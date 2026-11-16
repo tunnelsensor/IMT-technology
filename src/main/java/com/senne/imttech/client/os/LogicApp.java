@@ -137,6 +137,8 @@ final class LogicApp {
     /** Zijn naam uit een aambeeld ("" = geen: dan heet hij "SD card"). */
     private String cardName = "";
     private int cardGb;
+    /** Hoofdstuk 133: de kaart in je eigen inventaris (je laptop leest hem, van ver ingelogd). */
+    private boolean cardLaptop;
     private int cardMaxPrograms;
     private int cardMaxFiles;
     private int cardFiles;
@@ -280,6 +282,7 @@ final class LogicApp {
         cardIn = sd.getBoolean("in");
         cardName = sd.getString("name");
         cardGb = sd.getInt("gb");
+        cardLaptop = sd.getBoolean("lap");
         cardMaxPrograms = sd.getInt("maxP");
         cardMaxFiles = sd.getInt("maxF");
         cardPrograms.clear();
@@ -472,8 +475,9 @@ final class LogicApp {
      * mag dit diagram gebruiken. De controle hier (Check) en op de server (Save) kijken er allebei mee.
      */
     private com.senne.imttech.logic.program.Library library() {
-        if (kind == ProgramKind.CAR) {
-            // Een RC program (hoofdstuk 119) draait op de auto, die alleen zijn eigen kopie heeft: geen global scripts.
+        if (kind == ProgramKind.CAR || kind == ProgramKind.MALWARE) {
+            // Een RC program (hoofdstuk 119) draait op de auto, die alleen zijn eigen kopie heeft: geen global scripts. Malware
+            // (hoofdstuk 133) draait straks op de kern van een ander, die jouw global scripts niet heeft.
             return com.senne.imttech.logic.program.Library.EMPTY;
         }
         List<LogicProgram> programs = new ArrayList<>();
@@ -601,6 +605,7 @@ final class LogicApp {
             } else if (script.items().isEmpty()) {
                 // Hoofdstuk 119: een RC program begint met een def (een knop op de auto), een robot of drone met when started.
                 show(kind == ProgramKind.CAR ? "Empty: start with def strip_mine(): (a button on the car)"
+                        : kind == ProgramKind.MALWARE ? "Empty: start with the line when installed:"
                         : kind == ProgramKind.ROBOT || kind == ProgramKind.DRONE ? "Empty: start with the line when started:"
                         : "Empty: start with a line like when keycard(\"Reader 1\"):", HudStyle.ORANGE);
             } else if (kind == ProgramKind.CAR && script.handlers().isEmpty() && script.functions().isEmpty()) {
@@ -705,7 +710,7 @@ final class LogicApp {
         // Een droneprogramma heet "Flight 1": "Drone 1" is al de naam van je eerste drone. Een RC program (hoofdstuk 119):
         // "RC 1".
         String base = newKind == ProgramKind.ROBOT ? "Robot " : newKind == ProgramKind.DRONE ? "Flight "
-                : newKind == ProgramKind.CAR ? "RC " : "Diagram ";
+                : newKind == ProgramKind.CAR ? "RC " : newKind == ProgramKind.MALWARE ? "Malware " : "Diagram ";
         int number = 1;
         while (find(base + number) != null) {
             number++;
@@ -1010,7 +1015,9 @@ final class LogicApp {
             OsDraw.button(g, font, x + 4, top + 15 + 3 * (OsDraw.BUTTON_H + 3), "RC program", true, CAR_COLOUR);
             // Een global script (hoofdstuk 43): defs en gedeelde namen voor al je diagrammen.
             OsDraw.button(g, font, x + 4, top + 15 + 4 * (OsDraw.BUTTON_H + 3), "Global script", true, HudStyle.ORANGE);
-            OsDraw.button(g, font, x + 4, top + 15 + 5 * (OsDraw.BUTTON_H + 3), "Cancel", true, OsDraw.GREY);
+            // Malware (hoofdstuk 133): een programma voor op de kern van een ander (via een SD-kaart).
+            OsDraw.button(g, font, x + 4, top + 15 + 5 * (OsDraw.BUTTON_H + 3), "Malware", true, MALWARE_COLOUR);
+            OsDraw.button(g, font, x + 4, top + 15 + 6 * (OsDraw.BUTTON_H + 3), "Cancel", true, OsDraw.GREY);
             return;
         }
         // Onderaan in de lijst: de knop Templates (hoofdstuk 125), als er een programma open is (niet bij een programma op
@@ -1102,6 +1109,7 @@ final class LogicApp {
             case CAR -> "C";
             case DRONE -> "D";
             case ROBOT -> "R";
+            case MALWARE -> "M"; // hoofdstuk 133
             default -> global ? "G" : "";
         };
     }
@@ -1111,6 +1119,7 @@ final class LogicApp {
             case CAR -> CAR_COLOUR;
             case DRONE -> DRONE_COLOUR;
             case ROBOT -> 0xF1E87C;
+            case MALWARE -> MALWARE_COLOUR;
             default -> HudStyle.ORANGE;
         };
     }
@@ -1251,13 +1260,25 @@ final class LogicApp {
         String used = cardPrograms.size() + "/" + cardMaxPrograms + " programs  " + cardFiles + "/" + cardMaxFiles + " files";
         g.drawString(font, "SD CARD", x0, y0 + 2, HudStyle.argb(255, HudStyle.CYAN), false);
         int nx = x0 + font.width("SD CARD") + 6;
-        String title = (cardName.isBlank() ? "" : cardName + "  ") + cardGb + " GB";
+        String title = (cardName.isBlank() ? "" : cardName + "  ") + cardGb + " GB" + (cardLaptop ? "  (in your laptop)" : "");
         g.drawString(font, OsDraw.fitRight(font, title, right - font.width(used) - 8 - nx), nx, y0 + 2,
                 HudStyle.argb(255, HudStyle.WHITE), false);
         g.drawString(font, used, right - font.width(used), y0 + 2, HudStyle.argb(255, OsDraw.GREY), false);
         g.fill(x0, y0 + 12, right, y0 + 13, HudStyle.argb(255, OsDraw.DIM));
         boolean mayUse = screen.mayUse(SecurityOsScreen.App.LOGIC);
-        g.drawString(font, "Copy a program from this server onto the card:", x0, y0 + 17, HudStyle.argb(255, HudStyle.WHITE), false);
+        // Hoofdstuk 133: met Hide: kies je malware die Copy locked in het programma verstopt (rechts bovenaan).
+        List<String> malware = malwareNames();
+        if (hideMalware != null && !malware.contains(hideMalware)) {
+            hideMalware = null;
+        }
+        int hideW = 0;
+        if (!malware.isEmpty()) {
+            String label = "Hide: " + (hideMalware == null ? "nothing" : hideMalware);
+            hideW = OsDraw.buttonWidth(font, label) + 6;
+            cardButton(g, font, right - hideW + 6, y0 + 15, label, mayUse, MALWARE_COLOUR, this::nextHide);
+        }
+        g.drawString(font, OsDraw.fitRight(font, "Copy a program from this server onto the card:", width - hideW), x0, y0 + 17,
+                HudStyle.argb(255, HudStyle.WHITE), false);
         int top = y0 + 30;
         int bottom = a.y() + a.h() - 34;
         int rows = Math.max(1, (bottom - top) / CARD_ROW);
@@ -1284,13 +1305,18 @@ final class LogicApp {
                 continue;
             }
             String name = entry.name();
-            cardButton(g, font, right - lockedW - copyW - 3, ry, "Copy", mayUse, HudStyle.CYAN, () -> copyToCard(name, false));
+            // Malware (hoofdstuk 133) gaat altijd op slot (vermomd als een leeg diagram): Copy kan dan niet.
+            boolean isMalware = entry.kind() == ProgramKind.MALWARE;
+            cardButton(g, font, right - lockedW - copyW - 3, ry, "Copy", mayUse && !isMalware, HudStyle.CYAN,
+                    () -> copyToCard(name, false));
             // Een global script gaat altijd open op een kaart (je andere programma's hebben zijn namen nodig).
             cardButton(g, font, right - lockedW, ry, "Copy locked", mayUse && !global, 0xE8C25A, () -> copyToCard(name, true));
         }
         int ty = a.y() + a.h() - 30;
-        g.drawString(font, OsDraw.fitRight(font, "Locked: they can use it, never read or change it.", width), x0, ty,
-                HudStyle.argb(255, OsDraw.GREY), false);
+        String lockedTip = hideMalware != null ? "Copy locked hides " + hideMalware + " inside. They can't see it."
+                : "Locked: they can use it, never read or change it.";
+        g.drawString(font, OsDraw.fitRight(font, lockedTip, width), x0, ty,
+                HudStyle.argb(255, hideMalware != null ? MALWARE_COLOUR : OsDraw.GREY), false);
         g.drawString(font, OsDraw.fitRight(font, "Files: the card is the folder sd. Sneak + empty hand: out.", width), x0, ty + 10,
                 HudStyle.argb(255, OsDraw.GREY), false);
     }
@@ -1371,7 +1397,32 @@ final class LogicApp {
         CompoundTag args = new CompoundTag();
         args.putString("name", name);
         args.putBoolean("locked", locked);
+        Entry entry = find(name);
+        if (locked && hideMalware != null && (entry == null || entry.kind() != ProgramKind.MALWARE)) {
+            args.putString("hide", hideMalware); // hoofdstuk 133: de server verstopt hem erin
+        }
         screen.send("sd_copy", args);
+    }
+
+    /** Hoofdstuk 133: de malware die Copy locked verstopt (de knop Hide: op de kaartpagina), of null. */
+    private @Nullable String hideMalware;
+
+    /** De malware op deze server (die je kunt verstoppen): open, van jou. */
+    private List<String> malwareNames() {
+        List<String> names = new ArrayList<>();
+        for (Entry entry : entries) {
+            if (entry.kind() == ProgramKind.MALWARE && !entry.locked()) {
+                names.add(entry.name());
+            }
+        }
+        return names;
+    }
+
+    /** Hide: de volgende malware, en na de laatste weer niets. */
+    private void nextHide() {
+        List<String> names = malwareNames();
+        int at = hideMalware == null ? -1 : names.indexOf(hideMalware);
+        hideMalware = at + 1 < names.size() ? names.get(at + 1) : null;
     }
 
     private void installFromCard(String name) {
@@ -1397,6 +1448,8 @@ final class LogicApp {
     private static final int DRONE_COLOUR = 0x8FE3FF;
     /** De kleur van een RC program (hoofdstuk 119): groen, zoals de knop Start van de auto. */
     static final int CAR_COLOUR = 0x6BE88B;
+    /** De kleur van malware (hoofdstuk 133): rood, de M in de lijst en de knop na +. */
+    static final int MALWARE_COLOUR = 0xFF6B6B;
 
     // ================================================================ Templates (hoofdstuk 125)
 
@@ -1412,6 +1465,7 @@ final class LogicApp {
             case ROBOT -> 0xF1E87C;
             case DRONE -> DRONE_COLOUR;
             case CAR -> CAR_COLOUR;
+            case MALWARE -> MALWARE_COLOUR;
             default -> HudStyle.WHITE;
         };
     }
@@ -1422,6 +1476,7 @@ final class LogicApp {
             case ROBOT -> "ROBOT TEMPLATES";
             case DRONE -> "DRONE TEMPLATES";
             case CAR -> "RC TEMPLATES";
+            case MALWARE -> "MALWARE TEMPLATES";
             default -> "SERVER TEMPLATES";
         };
     }
@@ -1666,6 +1721,8 @@ final class LogicApp {
         String intro = ScriptTemplates.startsGlobal(editor.text())
                 ? "A global script: write defs and shared names (like bool lockdown = false) for all your diagrams."
                 : kind == ProgramKind.CAR ? "Empty. Write def name(): for a button on the car. Help shows what a car can do."
+                : kind == ProgramKind.MALWARE ? "Empty. Malware starts with when installed:. It only works on Security Cores in"
+                        + " this game, slowly, and leaves lines in their log. Help shows what it can do."
                 : "Empty. Type your code here, or click Help to see what you can use.";
         g.enableScissor(ex + 1, ey + 1, ex + ew - 1, ey + eh - 1);
         for (String line : OsDraw.wrap(font, intro, width, 3)) {
@@ -1725,7 +1782,9 @@ final class LogicApp {
                 newDiagram(ProgramKind.CAR);
             } else if (OsDraw.inside(mx, my, bx, top + 15 + 4 * (OsDraw.BUTTON_H + 3), OsDraw.buttonWidth(font, "Global script"), OsDraw.BUTTON_H)) {
                 newGlobalScript();
-            } else if (OsDraw.inside(mx, my, bx, top + 15 + 5 * (OsDraw.BUTTON_H + 3), OsDraw.buttonWidth(font, "Cancel"), OsDraw.BUTTON_H)) {
+            } else if (OsDraw.inside(mx, my, bx, top + 15 + 5 * (OsDraw.BUTTON_H + 3), OsDraw.buttonWidth(font, "Malware"), OsDraw.BUTTON_H)) {
+                newDiagram(ProgramKind.MALWARE);
+            } else if (OsDraw.inside(mx, my, bx, top + 15 + 6 * (OsDraw.BUTTON_H + 3), OsDraw.buttonWidth(font, "Cancel"), OsDraw.BUTTON_H)) {
                 choosingKind = false;
             }
             if (mx >= a.x() && mx < a.x() + SIDE) {
@@ -2052,6 +2111,12 @@ final class LogicApp {
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 130): de pagina van de SD-kaart. */
     void tourCard() {
         openCardPage();
+    }
+
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 133): de pagina van de SD-kaart, met Hide: op deze malware. */
+    void tourHide(String malware) {
+        openCardPage();
+        hideMalware = malware;
     }
 
     /** Alleen voor de screenshot-rondleiding: een programma op de SD-kaart (een open programma vraagt zijn code). */

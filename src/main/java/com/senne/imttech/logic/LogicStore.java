@@ -100,6 +100,13 @@ public final class LogicStore {
      */
     private final TreeMap<String, String> groupParents = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final List<LogicProgram> programs = new ArrayList<>();
+    /**
+     * Hoofdstuk 133: de malware die op deze kern staat, elk verstopt in een van de programma's hierboven (zie Infection).
+     * Niet in {@link #programs()}: de app Logic ziet ze nooit. Ze nemen wel plaats op je SSD's in (een spoor).
+     */
+    private final List<Infection> infections = new ArrayList<>();
+    /** Hoofdstuk 133: wat malware even uitzette (gaat na zijn tijd weer aan, ook als de malware intussen weg is). */
+    private final List<Infection.Sabotage> sabotage = new ArrayList<>();
     /** Telt elke verandering aan de diagrammen (zo weet de desktop wanneer hij ze opnieuw moet krijgen). */
     private int revision;
     /**
@@ -407,6 +414,15 @@ public final class LogicStore {
             }
         }
         if (at >= 0) {
+            // Hoofdstuk 133: krijgt het programma een andere naam, dan verhuist de malware erin mee.
+            String before = programs.get(at).name();
+            if (!before.equalsIgnoreCase(program.name())) {
+                for (Infection infection : infections) {
+                    if (infection.carrier.equalsIgnoreCase(before)) {
+                        infection.carrier = program.name();
+                    }
+                }
+            }
             programs.set(at, program);
             // Een tweede diagram met de oude of nieuwe naam (kan bij hernoemen) gaat weg.
             for (int i = programs.size() - 1; i > at; i--) {
@@ -425,6 +441,8 @@ public final class LogicStore {
     public boolean remove(String name) {
         boolean removed = programs.removeIf(program -> program.name().equalsIgnoreCase(name));
         if (removed) {
+            // Hoofdstuk 133: de malware die in dit programma zat, gaat mee weg.
+            infections.removeIf(infection -> infection.carrier.equalsIgnoreCase(name.strip()));
             revision++;
             syncShared();
         }
@@ -515,6 +533,7 @@ public final class LogicStore {
      */
     public void wipe() {
         programs.clear();
+        infections.clear(); // hoofdstuk 133: die stond ook op de SSD's
         cards.clear();
         groupParents.clear();
         shared.clear();
@@ -529,6 +548,13 @@ public final class LogicStore {
     public void restoreFrom(LogicStore saved, boolean withCards) {
         programs.clear();
         programs.addAll(saved.programs); // hoofdstuk 140: geen maximum van 16 meer
+        // Hoofdstuk 133: malware in een backup komt mee terug (een backup is een kopie van alles wat op de SSD's stond).
+        infections.clear();
+        for (Infection infection : saved.infections) {
+            if (program(infection.carrier) != null) {
+                infections.add(infection);
+            }
+        }
         if (withCards) {
             cards.clear();
             cards.putAll(saved.cards);
@@ -546,7 +572,37 @@ public final class LogicStore {
         for (LogicProgram program : programs) {
             total += program.graph().size();
         }
+        // Hoofdstuk 133: malware neemt ook plaats in. Je SSD's zijn dus voller dan je programma's samen: een spoor.
+        for (Infection infection : infections) {
+            total += infection.program.graph().size();
+        }
         return total;
+    }
+
+    // ================================================================ Malware (hoofdstuk 133)
+
+    /** De malware op deze kern (kijk, verander niets: dat doet Malware). */
+    public List<Infection> infections() {
+        return Collections.unmodifiableList(infections);
+    }
+
+    void addInfection(Infection infection) {
+        infections.add(infection);
+    }
+
+    /** Wat malware even uitzette (Malware verandert deze lijst). */
+    List<Infection.Sabotage> sabotage() {
+        return sabotage;
+    }
+
+    /** De malware met dit (interne) programma, of null. */
+    public @Nullable Infection infectionOf(LogicProgram program) {
+        for (Infection infection : infections) {
+            if (infection.program == program) {
+                return infection;
+            }
+        }
+        return null;
     }
 
     // ================================================================ Apparaten
@@ -658,6 +714,24 @@ public final class LogicStore {
             programList.add(program.save());
         }
         tag.put("Programs", programList);
+        if (!infections.isEmpty()) {
+            ListTag infectionList = new ListTag();
+            for (Infection infection : infections) {
+                infectionList.add(infection.save());
+            }
+            tag.put("Infections", infectionList); // hoofdstuk 133
+        }
+        if (!sabotage.isEmpty()) {
+            ListTag sabotageList = new ListTag();
+            for (Infection.Sabotage each : sabotage) {
+                CompoundTag entry = new CompoundTag();
+                entry.putString("Kind", each.kind());
+                entry.putLong("Until", each.until());
+                entry.putBoolean("Previous", each.previous());
+                sabotageList.add(entry);
+            }
+            tag.put("Sabotage", sabotageList);
+        }
         // Hoofdstuk 158: alleen het oude telefoonboek wordt bewaard; het nieuwe bouwt LogicDevices.refresh uit het netwerkboek.
         ListTag deviceList = new ListTag();
         for (Map.Entry<String, List<Target>> entry : legacy.entrySet()) {
@@ -724,6 +798,19 @@ public final class LogicStore {
         // Hoofdstuk 140: alles wat bewaard is, komt terug (eerst hooguit 16).
         for (Tag element : tag.getList("Programs", Tag.TAG_COMPOUND)) {
             store.programs.add(LogicProgram.load((CompoundTag) element));
+        }
+        // Hoofdstuk 133: malware, alleen als het programma waarin hij zit er nog is (hooguit één per programma).
+        for (Tag element : tag.getList("Infections", Tag.TAG_COMPOUND)) {
+            Infection infection = Infection.load((CompoundTag) element);
+            if (infection != null && store.program(infection.carrier) != null) {
+                store.infections.add(infection);
+            }
+        }
+        for (Tag element : tag.getList("Sabotage", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            if (store.sabotage.size() < 8) {
+                store.sabotage.add(new Infection.Sabotage(entry.getString("Kind"), entry.getLong("Until"), entry.getBoolean("Previous")));
+            }
         }
         // Hoofdstuk 158: het oude telefoonboek (zie legacy). Het nieuwe staat er tot de eerste LogicDevices.refresh ook in,
         // zodat een diagram dat meteen na het laden draait zijn apparaten vindt.

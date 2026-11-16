@@ -34,7 +34,9 @@ public final class EventLog {
     public static volatile @org.jetbrains.annotations.Nullable Boolean automaticOverride;
 
     /** Soort regel: bepaalt het icoontje en de kleur in het Logs-venster. */
-    public enum Type { ENTRY, SHOT, HACK, LOGIN_FAIL, LOGIN, TRAP, OWNER, DEVICE, SYSTEM, LOGIC, ALARM, HEAT, ZONE, TRAINING }
+    public enum Type { ENTRY, SHOT, HACK, LOGIN_FAIL, LOGIN, TRAP, OWNER, DEVICE, SYSTEM, LOGIC, ALARM, HEAT, ZONE, TRAINING,
+        /** Hoofdstuk 133: een verbinding naar buiten (wat malware stuurt, een achterdeur). */
+        NET }
 
     /**
      * Eén regel: wanneer (speltijd in ticks), wat voor soort, de tekst (Engels), en (hoofdstuk 138) waarom gemarkeerd ("" =

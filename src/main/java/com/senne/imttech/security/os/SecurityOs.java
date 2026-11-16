@@ -519,18 +519,24 @@ public final class SecurityOs {
                     + " and this one under Private IP.");
             return;
         }
-        SecurityCoreBlockEntity core = connect(player, ip, password, message -> reply(player, message));
+        SecurityCoreBlockEntity core = connect(player, ip, password, message -> reply(player, message),
+                reachesOtherDimension(player, ip), true);
         if (core == null) {
             return;
         }
         String name = player.getGameProfile().getName();
         boolean owner = isOwner(player, core);
+        // Hoofdstuk 133: kwam je binnen door de achterdeur van je malware (het wachtwoord klopte niet), dan gaat dat langs
+        // het inloggen heen: geen regel "logged in remotely" en geen alarm. Alleen het spoor van de malware (NET).
+        boolean backdoor = !core.checkPassword(password);
         if (!openFor(player, core, true)) {
             reply(player, "Connection refused.");
             return;
         }
-        core.logEvent(EventLog.Type.LOGIN, name + " logged in remotely");
-        if (!owner) {
+        if (!backdoor) {
+            core.logEvent(EventLog.Type.LOGIN, name + " logged in remotely");
+        }
+        if (!owner && !backdoor) {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
         rememberIp(player, core.ip());
@@ -691,8 +697,17 @@ public final class SecurityOs {
      * het End, en een bril die vanuit een andere dimensie verbindt met een kern die een Interdimensional Transmitter heeft).
      * Dan laden we zijn stuk wereld in zijn eigen dimensie.
      */
-    public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password,
+public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password,
                                                            java.util.function.Consumer<String> reply, boolean anyDimension) {
+        return connect(player, ip, password, reply, anyDimension, false);
+    }
+
+    /**
+     * Hetzelfde; {@code backdoor} (hoofdstuk 133, alleen de laptop): heeft deze speler een open achterdeur in die kern (zijn
+     * malware deed {@code backdoor()}), dan komt hij binnen zonder het goede wachtwoord, en zelfs als de kern er geen heeft.
+     */
+    public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password,
+            java.util.function.Consumer<String> reply, boolean anyDimension, boolean backdoor) {
         ServerLevel here = player.serverLevel();
         String address = ip.strip();
         long now = here.getGameTime();
@@ -726,10 +741,23 @@ public final class SecurityOs {
             reply.accept("ssh: " + address + " does not answer. That system has no power.");
             return null;
         }
-        if (!core.hasPassword()) {
+        com.senne.imttech.logic.Infection door = backdoor ? com.senne.imttech.logic.Malware.backdoorFor(core, player.getUUID())
+                : null;
+        if (door == null && !core.hasPassword()) {
             reply.accept(owner ? "Set a password in Settings on your core first: without one, nobody can log in from far away."
                     : "This system takes no logins: it has no password. Take it over on site with a Hacking Laptop.");
             return null;
+        }
+        if (door != null && !core.checkPassword(password)) {
+            // Door de achterdeur (na een valstrik blijft ook die dicht): alleen een spoor van de malware zelf in het logboek.
+            int locked = lockedSeconds(player, core);
+            if (locked > 0) {
+                reply.accept("ACCESS DENIED: you are locked out of this system for " + locked + " s.");
+                return null;
+            }
+            core.logEvent(EventLog.Type.NET, "net: " + door.process() + " let a connection in on port " + door.port());
+            WRONG.remove(player.getUUID());
+            return core;
         }
         return passwordOk(player, core, password, reply, true) ? core : null;
     }
@@ -772,6 +800,8 @@ public final class SecurityOs {
         }
         WRONG.remove(player.getUUID());
         WAIT_UNTIL.remove(player.getUUID());
+        // Hoofdstuk 133: de keylogger van malware op deze kern hoort het goede wachtwoord.
+        com.senne.imttech.logic.Malware.passwordTyped(here, core, password);
         return true;
     }
 
@@ -920,7 +950,7 @@ public final class SecurityOs {
             // Hoofdstuk 130: de programma's op de SD-kaart (in de app Logic).
             case "sd_copy" -> sdResult(player, core, session, com.senne.imttech.sdcard.SdDesktop.copyToCard(player, core,
                     com.senne.imttech.sdcard.SdDesktop.view(level, sdHolder(level, core, session)), args.getString("name"),
-                    args.getBoolean("locked")));
+                    args.getBoolean("locked"), args.getString("hide")));
             case "sd_install" -> sdResult(player, core, session, com.senne.imttech.sdcard.SdDesktop.install(player, core,
                     com.senne.imttech.sdcard.SdDesktop.view(level, sdHolder(level, core, session)), args.getString("name")));
             case "sd_delete" -> sdResult(player, core, session, com.senne.imttech.sdcard.SdDesktop.deleteFromCard(player, core,
@@ -1318,7 +1348,9 @@ public final class SecurityOs {
         }
         // De defs en gedeelde namen van de andere global scripts (hoofdstuk 43) mag dit diagram gebruiken. Een RC program
         // (hoofdstuk 119) niet: dat draait op de auto, die alleen zijn eigen kopie heeft en de server niet kan vragen.
-        var library = kind == com.senne.imttech.logic.program.ProgramKind.CAR ? com.senne.imttech.logic.program.Library.EMPTY
+        // Malware (hoofdstuk 133) ook niet: die draait straks op de kern van een ander, en die heeft jouw global scripts niet.
+        var library = kind == com.senne.imttech.logic.program.ProgramKind.CAR
+                || kind == com.senne.imttech.logic.program.ProgramKind.MALWARE ? com.senne.imttech.logic.program.Library.EMPTY
                 : com.senne.imttech.logic.program.Library.of(store.programs(), oldName.isEmpty() ? name : oldName);
         var problems = graph.problems(kind, library);
         if (!problems.isEmpty()) {
@@ -1415,8 +1447,10 @@ public final class SecurityOs {
     // ================================================================ De SD-kaart (hoofdstuk 130)
 
     /**
-     * Het blok waarvan deze desktop de SD-kaart gebruikt: op een Computer de kaart in die kast; op de kern zelf en met de
-     * laptop de kaart in de kern. De telefoon heeft geen Logic of Files, dus geen kaart.
+     * Het blok waarvan deze desktop de SD-kaart gebruikt: op een Computer de kaart in die kast; op de kern zelf de kaart in
+     * de kern. Met de laptop van ver (hoofdstuk 133) de kaart die je zelf bij je hebt (de kaartlezer van je laptop: zo
+     * installeer je iets op een systeem waar je binnen bent); heb je er geen bij je, dan die in de kern. De telefoon heeft
+     * geen Logic of Files, dus geen kaart.
      */
     private static @Nullable com.senne.imttech.sdcard.SdCardHolder sdHolder(ServerLevel level, SecurityCoreBlockEntity core,
                                                                           Session session) {
@@ -1426,6 +1460,13 @@ public final class SecurityOs {
         if (session.computer() != null) {
             return level.getBlockEntity(session.computer()) instanceof com.senne.imttech.computer.ComputerBlockEntity computer
                     ? computer : null;
+        }
+        if (session.remote() && level.getServer() != null) {
+            var laptop = com.senne.imttech.sdcard.InventoryCardHolder.of(
+                    level.getServer().getPlayerList().getPlayer(session.viewer()));
+            if (laptop != null) {
+                return laptop;
+            }
         }
         return core;
     }
@@ -1672,6 +1713,7 @@ public final class SecurityOs {
         }
         core.setPassword(newPassword, levelOf(player, core).random);
         core.logEvent(EventLog.Type.SYSTEM, player.getGameProfile().getName() + " changed the password");
+        com.senne.imttech.logic.Malware.passwordTyped(player.serverLevel(), core, newPassword); // hoofdstuk 133: de keylogger
         // Een nieuw wachtwoord verbreekt elke andere sessie op deze kern.
         kickOthers(player, core.getBlockPos());
         notify(player, core, session, "Password updated. Other sessions were logged out.", false);
@@ -2463,6 +2505,7 @@ public final class SecurityOs {
 
     public static void onServerStopped(ServerStoppedEvent event) {
         SESSIONS.clear();
+        com.senne.imttech.logic.Malware.clear(); // hoofdstuk 133
         com.senne.imttech.logic.AuthRequests.clear();
         LOCKOUTS.clear();
         WRONG.clear();

@@ -8,6 +8,7 @@ import com.senne.imttech.logic.program.Interpreter;
 import com.senne.imttech.logic.program.LogicGraph;
 import com.senne.imttech.logic.program.LogicProgram;
 import com.senne.imttech.logic.program.Op;
+import com.senne.imttech.logic.program.ProgramKind;
 import com.senne.imttech.network.ImtMessagePayload;
 import com.senne.imttech.redstone.ImtRedstone;
 import com.senne.imttech.registry.ModSounds;
@@ -178,7 +179,7 @@ public final class LogicRunner {
         }
 
         /** Een trigger zonder speler (een relais, een timer). */
-        static Context plain(Op trigger, String source) {
+        public static Context plain(Op trigger, String source) {
             return new Context(trigger, source, null, null, "", false, false, null, false, "");
         }
 
@@ -223,7 +224,8 @@ public final class LogicRunner {
         Merged merged = runtime.merged.get(program.name());
         int revision = core.logic().revision();
         if (merged == null || merged.program() != program || merged.revision() != revision) {
-            List<LogicGraph> globals = core.logic().globalGraphs();
+            // Malware (hoofdstuk 133) werd geschreven zonder de global scripts van deze kern: die voegen we er niet bij.
+            List<LogicGraph> globals = program.kind() == ProgramKind.MALWARE ? List.of() : core.logic().globalGraphs();
             merged = new Merged(program, revision, globals.isEmpty() ? program.graph() : program.graph().withLibrary(globals));
             runtime.merged.put(program.name(), merged);
         }
@@ -234,7 +236,7 @@ public final class LogicRunner {
     private static Run newRun(SecurityCoreBlockEntity core, Runtime runtime, LogicProgram program, int first, Context context,
                               long startAt) {
         return new Run(program, merged(core, runtime, program), first, context, startAt, globals(core, runtime, program),
-                core.logic().sharedValues());
+                shared(core, program));
     }
 
     /** De namen van links van één programma ({@code count = 0}), bij deze versie van dat programma. */
@@ -261,9 +263,18 @@ public final class LogicRunner {
         @Override
         public void report(String message) {
             // Hoofdstuk 130: van een programma op slot (van een SD-kaart) noemt het logboek geen stukjes code.
-            LogicRunner.report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": "
+            LogicRunner.report(level, core, runtime, EventLog.Type.LOGIC, "\"" + name(core, run) + "\": "
                     + (run.program.locked() ? LOCKED_PROBLEM : message));
         }
+    }
+
+    /**
+     * De naam van het programma van deze run, zoals het logboek en de app Monitor hem noemen. Malware (hoofdstuk 133) heet
+     * naar het programma waarin hij zit, met zijn procesnummer: "Mine car (#4711)".
+     */
+    private static String name(SecurityCoreBlockEntity core, Run run) {
+        Infection infection = run.program.kind() == ProgramKind.MALWARE ? core.logic().infectionOf(run.program) : null;
+        return infection != null ? infection.process() : run.program.name();
     }
 
     /** Hoofdstuk 130: wat het logboek zegt als een programma op slot iets niet kan (zonder de code te noemen). */
@@ -280,6 +291,7 @@ public final class LogicRunner {
         int timerRevision = -1;
         long windowStart;
         int windowCount;
+        int malwareCount;
         /** Meldingen die al in het logboek staan (niet elke seconde dezelfde fout), en wanneer we dat vergeten. */
         final Set<String> reported = new HashSet<>();
         long reportedReset;
@@ -299,6 +311,14 @@ public final class LogicRunner {
     }
 
     /**
+     * De gedeelde namen die dit programma ziet. Malware (hoofdstuk 133) is van een ander: die leest en verandert de namen
+     * van de global scripts van deze kern niet (er kan een code in staan).
+     */
+    private static Map<String, Object> shared(SecurityCoreBlockEntity core, LogicProgram program) {
+        return program.kind() == ProgramKind.MALWARE ? new HashMap<>() : core.logic().sharedValues();
+    }
+
+    /**
      * De namen van links van dit programma. Bij de eerste run (of na opnieuw bewaren: dan is het een
      * ander LogicProgram) rekenen we ze uit; daarna houden ze hun waarde tussen de runs.
      */
@@ -306,7 +326,7 @@ public final class LogicRunner {
         Globals globals = runtime.globals.get(program.name());
         if (globals == null || globals.program() != program) {
             // Met de gedeelde namen van de global scripts (hoofdstuk 135, nalezing): door = f"{building} lab door" bovenaan.
-            Map<String, Object> shared = core.logic().sharedValues();
+            Map<String, Object> shared = shared(core, program);
             Expr.Facts top = new Expr.Facts() {
                 @Override
                 public Object value(String variable) {
@@ -365,7 +385,7 @@ public final class LogicRunner {
         for (LogicProgram program : runnable(core, stats)) {
             for (LogicGraph.Node node : program.graph().nodes()) {
                 if (node.op == trigger && node.text.equalsIgnoreCase(name)) {
-                    if (!allowTrigger(level, core, runtime, now)) {
+                    if (!allowTrigger(level, core, runtime, now, program)) {
                         return matched;
                     }
                     enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
@@ -598,6 +618,31 @@ public final class LogicRunner {
         }
     }
 
+    /**
+     * Start de when-blokken met deze trigger van één programma (hoofdstuk 133: {@code when installed:} van malware die net
+     * begint). Draait de server niet, dan gebeurt er niets.
+     */
+    public static int fireProgram(ServerLevel level, SecurityCoreBlockEntity core, LogicProgram program, Op trigger) {
+        LogicServer.Stats stats = LogicServer.stats(level, core);
+        if (!stats.online()) {
+            return 0;
+        }
+        Runtime runtime = runtime(level, core);
+        long now = level.getGameTime();
+        int matched = 0;
+        for (LogicGraph.Node node : program.graph().nodes()) {
+            if (node.op == trigger) {
+                if (!allowTrigger(level, core, runtime, now, program)) {
+                    return matched;
+                }
+                enqueue(level, core, runtime, newRun(core, runtime, program, node.next, Context.plain(trigger, ""),
+                        now + stats.reactionTicks()));
+                matched++;
+            }
+        }
+        return matched;
+    }
+
     /** Elke robot en drone van deze squad ligt neer (hoofdstuk 26): start {@code when squad_down("Wave 1"):}. */
     public static int squadDown(ServerLevel level, SecurityCoreBlockEntity core, String squad) {
         return fire(level, core, Op.SQUAD_DOWN, squad, Context.plain(Op.SQUAD_DOWN, squad));
@@ -649,11 +694,36 @@ public final class LogicRunner {
         return null;
     }
 
+    /**
+     * Mag malware nu nog een trigger (hoofdstuk 133)? Hij heeft een eigen telling: zo eet hij nooit de triggers van je
+     * lezers en knoppen op.
+     */
+    private static boolean allowTrigger(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, long now,
+                                        LogicProgram program) {
+        if (program.kind() != ProgramKind.MALWARE) {
+            return allowTrigger(level, core, runtime, now);
+        }
+        if (now - runtime.windowStart >= 20 || now < runtime.windowStart) {
+            runtime.windowStart = now;
+            runtime.windowCount = 0;
+            runtime.malwareCount = 0;
+        }
+        return ++runtime.malwareCount <= MAX_TRIGGERS_PER_SECOND;
+    }
+
+    /** Is er nog een run van dit programma (in de rij of bezig)? */
+    static boolean busy(ServerLevel level, SecurityCoreBlockEntity core, LogicProgram program) {
+        Runtime runtime = RUNTIMES.get(GlobalPos.of(level.dimension(), core.getBlockPos()));
+        return runtime != null && (runtime.queue.stream().anyMatch(run -> run.program == program)
+                || runtime.running.stream().anyMatch(run -> run.program == program));
+    }
+
     /** Niet te veel triggers per seconde (anders zou een diagram dat zichzelf aanzet de server platleggen). */
     private static boolean allowTrigger(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, long now) {
         if (now - runtime.windowStart >= 20 || now < runtime.windowStart) {
             runtime.windowStart = now;
             runtime.windowCount = 0;
+            runtime.malwareCount = 0;
         }
         if (++runtime.windowCount > MAX_TRIGGERS_PER_SECOND) {
             report(level, core, runtime, EventLog.Type.LOGIC, "Too many triggers at once: the server skipped some");
@@ -696,6 +766,18 @@ public final class LogicRunner {
                 fits.add(program);
             }
         }
+        // Hoofdstuk 133: malware draait ook hier, als hij begonnen is en het programma waarin hij zit aan staat. Hij neemt
+        // plaats in op de SSD's (achter de echte programma's): past hij niet meer, dan draait hij niet.
+        for (Infection infection : core.logic().infections()) {
+            LogicProgram carrier = core.logic().program(infection.carrier);
+            used += infection.program.graph().size();
+            if (used > capacity) {
+                break;
+            }
+            if (infection.started && carrier != null && carrier.enabled()) {
+                fits.add(infection.program);
+            }
+        }
         return fits;
     }
 
@@ -704,6 +786,7 @@ public final class LogicRunner {
     /** Elke tick, vanuit de kern: timers, de rij, en de runs een stapje verder. */
     public static void tick(ServerLevel level, SecurityCoreBlockEntity core) {
         long now = level.getGameTime();
+        Malware.restore(level, core); // hoofdstuk 133: wat malware even uitzette, weer aan (altijd, ook zonder server)
         if ((now + core.getBlockPos().hashCode()) % REFRESH_DEVICES == 0) {
             // Hoofdstuk 158: eerst de namen van DLA's poort in het netwerkboek, dan het telefoonboek daaruit.
             com.senne.imttech.structures.TowerGuards.refreshDlaDevices(level, core); // een kern van niemand (hoofdstuk 54)
@@ -729,10 +812,12 @@ public final class LogicRunner {
             }
             runtime.running.clear();
             runtime.queue.clear();
+            Malware.drop(level, core); // hoofdstuk 133
             runtime.wasOnline = false;
             return;
         }
         runtime.wasOnline = true;
+        Malware.tick(level, core); // hoofdstuk 133: wat malware straks doet, en malware die begint
         dropStale(core, runtime);
         timers(level, core, runtime, stats, now);
         deviceWatch(level, core, runtime, stats, now);
@@ -745,8 +830,16 @@ public final class LogicRunner {
         Iterator<Run> it = runtime.running.iterator();
         while (it.hasNext()) {
             Run run = it.next();
+            // Hoofdstuk 133: malware waarvan het programma weg is of uit staat, stopt meteen (ook midden in een lus).
+            if (run.program.kind() == ProgramKind.MALWARE && !Malware.awake(core, run.program)) {
+                it.remove();
+                continue;
+            }
             if (run.machine.wakeAt() <= now && step(level, core, runtime, run, now)) {
                 it.remove();
+                if (run.program.kind() == ProgramKind.MALWARE && run.context.trigger() == Op.INSTALLED) {
+                    Malware.installFinished(core, run.program); // hoofdstuk 133
+                }
             }
         }
     }
@@ -812,7 +905,7 @@ public final class LogicRunner {
                     runtime.timers.put(key, now + interval);
                 } else if (now >= next) {
                     runtime.timers.put(key, now + interval);
-                    if (allowTrigger(level, core, runtime, now)) {
+                    if (allowTrigger(level, core, runtime, now, program)) {
                         enqueue(level, core, runtime, newRun(core, runtime, program, node.next, Context.plain(Op.EVERY, ""),
                                 now + stats.reactionTicks()));
                     }
@@ -835,7 +928,7 @@ public final class LogicRunner {
     private static boolean check(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, Run run, LogicGraph.Node node) {
         Expr condition = ExprCache.get(node.text, run.context.trigger());
         if (condition == null) {
-            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": "
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + name(core, run) + "\": "
                     + (run.program.locked() ? LOCKED_PROBLEM : "the check \"" + node.text + "\" is not valid, so it counts as no"));
             return false;
         }
@@ -901,7 +994,9 @@ public final class LogicRunner {
                     case "intrusion.x" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getX() : 0.0;
                     case "intrusion.y" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getY() : 0.0;
                     case "intrusion.z" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getZ() : 0.0;
-                    default -> false;
+                    // Hoofdstuk 133: de keylogger van malware, en de nieuwe regel na when logged:.
+                    case "typed_password" -> context.trigger() == Op.PASSWORD_TYPED ? context.code() : "";
+                    default -> variable.startsWith("victim.") ? Malware.victim(level, core, variable) : false;
                 };
             }
 
@@ -957,6 +1052,10 @@ public final class LogicRunner {
 
     private static void act(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, Run run, LogicGraph.Node node) {
         Context context = run.context;
+        if (run.program.kind() == ProgramKind.MALWARE) {
+            malware(level, core, runtime, run, node);
+            return;
+        }
         switch (node.op) {
             case ON, OFF, TOGGLE, PULSE -> {
                 ImtRedstone.Op op = switch (node.op) {
@@ -1019,6 +1118,33 @@ public final class LogicRunner {
             }
             default -> { }
         }
+    }
+
+    /**
+     * Een blokje van malware (hoofdstuk 133). Wat hij doet, gebeurt pas na een wachttijd (zie Malware.act): zolang wacht zijn
+     * programma. Malware zonder kern-plek (zou niet mogen) doet niets.
+     */
+    private static void malware(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, Run run, LogicGraph.Node node) {
+        Infection infection = core.logic().infectionOf(run.program);
+        if (infection == null || !Malware.handles(node.op)) {
+            return;
+        }
+        String text = switch (node.op) {
+            case SEND, STEAL_FILE, WIPE -> message(level, core, run, node);
+            case DISABLE, ON, OFF, TOGGLE, PULSE -> deviceName(level, core, run, node);
+            default -> "";
+        };
+        double number = switch (node.op) {
+            case DISABLE -> node.expr.isEmpty() ? node.number : number(level, core, run, node.expr);
+            case PULSE -> node.expr.isEmpty() ? node.number : number(level, core, run, node.expr);
+            default -> 0;
+        };
+        if (node.op == Op.DISABLE && !com.senne.imttech.logic.program.Checks.DISABLE_KINDS.contains(text)) {
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + name(core, run) + "\": " + LOCKED_PROBLEM);
+            return;
+        }
+        long delay = Malware.act(level, core, infection, node, text, number);
+        run.machine.wakeAt(level.getGameTime() + delay);
     }
 
     /**
@@ -1274,10 +1400,24 @@ public final class LogicRunner {
         List<String> names = new ArrayList<>();
         if (runtime != null) {
             for (Run run : runtime.running) {
-                names.add(run.program.name());
+                names.add(name(core, run)); // malware: "Mine car (#4711)" (hoofdstuk 133: een spoor in Monitor)
             }
         }
         return names;
+    }
+
+    /** Voor de tests (Malware.hurry): malware die op zijn actie wacht, gaat nu verder. */
+    public static void wakeMalware(ServerLevel level, SecurityCoreBlockEntity core) {
+        Runtime runtime = RUNTIMES.get(GlobalPos.of(level.dimension(), core.getBlockPos()));
+        if (runtime == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        for (Run run : runtime.running) {
+            if (run.program.kind() == ProgramKind.MALWARE && run.machine.wakeAt() > now) {
+                run.machine.wakeAt(now);
+            }
+        }
     }
 
     /** Stopt alles wat op deze server bezig is (bij een overname, of als de kern weg is). */

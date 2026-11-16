@@ -82,6 +82,15 @@ public enum Op {
      */
     NETWORK_INTRUSION(Kind.TRIGGER, "network_intrusion", Arg.NONE, Arg.NONE, "Someone taps a cable of this network with a laptop: "
             + "intrusion.result (refused, joined, copied), intrusion.mac, intrusion.x/y/z"),
+    /** {@code when installed:} (hoofdstuk 133): malware is op een kern geïnstalleerd en begint te werken (na een tijdje). */
+    INSTALLED(Kind.TRIGGER, "installed", Arg.NONE, Arg.NONE, "Malware: it is installed on someone's core and starts working "
+            + "(malware is slow: this comes a while after installing)"),
+    /**
+     * {@code when password_typed:} (hoofdstuk 133): de keylogger. Iemand typte het wachtwoord van deze kern om van ver in te
+     * loggen (laptop, telefoon), of zette een nieuw wachtwoord; {@code typed_password} is wat hij typte.
+     */
+    PASSWORD_TYPED(Kind.TRIGGER, "password_typed", Arg.NONE, Arg.NONE, "Malware: someone typed the password of this core "
+            + "(to log in from far away, or a new one): typed_password"),
 
     // ---------------------------------------------------------------- Je eigen blokjes (functies)
     /** Een eigen blok: in de code {@code def open_lab():} met de acties eronder. De tekst is de naam. */
@@ -151,8 +160,28 @@ public enum Op {
      * oktober: "richten op wat ik kies"). De waarden staan in expr.
      */
     AIM(Kind.ACTION, "aim", Arg.VALUES, Arg.NONE, "Point its weapons at a place: aim(x, y, z). aim() points them at whom the Scan sees again"),
-    /** {@code send("intruder")}: een bericht naar de server; daar begint {@code when message("intruder"):}. */
-    SEND(Kind.ACTION, "send", Arg.TEXT, Arg.NONE, "Send the server a message: its when message(...) starts"),
+    /**
+     * {@code send("intruder")}: een bericht naar de server; daar begint {@code when message("intruder"):}. In malware
+     * (hoofdstuk 133): naar wie de malware maakte, op zijn I.M.T-bril en in Messages op zijn kern.
+     */
+    SEND(Kind.ACTION, "send", Arg.TEXT, Arg.NONE, "Send the server a message: its when message(...) starts. "
+            + "Malware: send it to yourself (your I.M.T glasses and Messages)"),
+
+    // ---------------------------------------------------------------- Malware (hoofdstuk 133) en het logboek nakijken
+    /** {@code backdoor()}: een achterdeur: wie de malware maakte, logt van ver in zonder het wachtwoord. */
+    BACKDOOR(Kind.ACTION, "backdoor", Arg.NONE, Arg.NONE, "Malware: open a back door. You (who made it) can log in from far "
+            + "away with the Hacking Laptop without the password, as long as the malware is there"),
+    /** {@code disable("turrets", 30)}: een deel van de beveiliging een tijdje uit (turrets, lasers, cameras, drones). */
+    DISABLE(Kind.ACTION, "disable", Arg.TEXT, Arg.NUMBER, "Malware: switch part of the security off for a while: "
+            + "disable(\"turrets\", 30). Also \"lasers\", \"cameras\" and \"drones\""),
+    /** {@code steal_file("/home/sam/notes.txt")}: de tekst van een bestand naar jou sturen. */
+    STEAL_FILE(Kind.ACTION, "steal_file", Arg.TEXT, Arg.NONE, "Malware: send yourself the text of a file on this core: "
+            + "steal_file(\"/home/sam/notes.txt\")"),
+    /** {@code wipe("/home/sam/notes.txt")}: een bestand of map wissen (security.conf niet). */
+    WIPE(Kind.ACTION, "wipe", Arg.TEXT, Arg.NONE, "Malware: delete a file or folder on this core (not security.conf)"),
+    /** {@code spread()}: de worm. Elke SD-kaart die daarna in deze kern komt, krijgt de malware verstopt mee. */
+    SPREAD(Kind.ACTION, "spread", Arg.NONE, Arg.NONE, "Malware: be a worm. Every SD card put into this core from now on gets "
+            + "this malware hidden in its programs"),
 
     // ---------------------------------------------------------------- Een RC Car (hoofdstuk 108)
     /**
@@ -349,7 +378,7 @@ public enum Op {
     /** Het kleinste en grootste getal dat dit blokje aanneemt. */
     public double minNumber() {
         return switch (this) {
-            case EVERY, FORWARD, BACK, UP, DOWN, CHARGE, ARM_UP, ARM_DOWN -> 1;
+            case EVERY, FORWARD, BACK, UP, DOWN, CHARGE, ARM_UP, ARM_DOWN, DISABLE -> 1;
             default -> 0.05;
         };
     }
@@ -357,6 +386,7 @@ public enum Op {
     public double maxNumber() {
         return switch (this) {
             case EVERY -> 3600;
+            case DISABLE -> 300; // hoofdstuk 133: hooguit 5 minuten
             case WAIT -> 600;
             case FORWARD, BACK, UP, DOWN -> 64;
             // Zo hoog komt de arm van een RC Car (hoofdstuk 121): vijf blokken boven het blok vóór hem, dus zes kisten hoog.
@@ -377,6 +407,7 @@ public enum Op {
             case EVERY -> 10;
             case WAIT -> 2;
             case PULSE, FORWARD -> 3;
+            case DISABLE -> 30;
             case UP -> 2;
             case CHARGE -> 80;
             default -> 1;
@@ -394,6 +425,8 @@ public enum Op {
             case SQUAD_DOWN -> "Wave 1";
             case ACTIVATE, DEACTIVATE -> "Guard 1";
             case RAPORTLOG -> "Reached the vault";
+            case DISABLE -> "turrets";
+            case STEAL_FILE, WIPE -> "/home/notes.txt";
             case FLAG -> "Wrong password";
             default -> "Someone is at the door";
         };
@@ -553,12 +586,19 @@ public enum Op {
             case EVERY -> kind != ProgramKind.CAR;
             // Hoofdstuk 113: een RC Car krijgt zijn opdrachten van een Storage Interface (when ordered("fetch"):).
             case STARTED, FORWARD, BACK, TURN_LEFT, TURN_RIGHT, STOP, ORDERED -> kind.onBot() || kind == ProgramKind.CAR;
-            case HEARD, SPOTTED, BODY_SEEN, GOTO, CHARGE, WRITE, AIM, SEND -> kind.onBot();
+            case HEARD, SPOTTED, BODY_SEEN, GOTO, CHARGE, WRITE, AIM -> kind.onBot();
+            // Hoofdstuk 133: malware stuurt naar wie hem maakte.
+            case SEND -> kind.onBot() || kind == ProgramKind.MALWARE;
+            case INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD -> kind == ProgramKind.MALWARE;
             case UP, DOWN -> kind == ProgramKind.DRONE;
             case MINE, MINE_UP, MINE_DOWN, PLACE, PLACE_UP, PLACE_DOWN, HARVEST, COLLECT, UNLOAD, ARM_UP, ARM_DOWN, TAKE, PUT, CHECK ->
                     kind == ProgramKind.CAR;
-            // Wat via je server gaat (relais, het logboek, het alarm): een RC Car heeft geen server.
-            case ON, OFF, TOGGLE, PULSE, ALARM, LOG -> kind != ProgramKind.CAR;
+            // Wat via je server gaat (relais, het logboek, het alarm): een RC Car heeft geen server. Malware (hoofdstuk 133)
+            // schakelt wel apparaten van de kern waar hij op staat, maar schrijft geen logboek en slaat geen alarm: dat
+            // zou zijn slachtoffer meteen zien.
+            case ON, OFF, TOGGLE, PULSE -> kind != ProgramKind.CAR;
+            case ALARM, LOG -> kind != ProgramKind.CAR && kind != ProgramKind.MALWARE;
+            case SAY -> kind != ProgramKind.MALWARE;
             default -> true;
         };
     }
@@ -576,7 +616,8 @@ public enum Op {
         return switch (this) {
             // Hoofdstuk 138: logged en flag ook niet (een oud programma mag een naam flag of een def flag() hebben).
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
-            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, DEVICE_OFFLINE, SEEN, RECOGNIZED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT -> false;
+            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, DEVICE_OFFLINE, SEEN, RECOGNIZED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT,
+                    INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD -> false;
             default -> true;
         };
     }

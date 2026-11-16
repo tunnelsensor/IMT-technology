@@ -206,6 +206,7 @@ final class LogsApp {
             case "SHOT", "ENTRY", "HEAT" -> HudStyle.ORANGE;
             case "DEVICE", "ZONE" -> HudStyle.CYAN;
             case "TRAINING" -> 0x8FE3FF;
+            case "NET" -> 0xE8C25A; // hoofdstuk 133: een verbinding naar buiten
             default -> HudStyle.WHITE;
         };
     }

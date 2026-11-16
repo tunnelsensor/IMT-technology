@@ -42,7 +42,8 @@ public final class TurretTargeting {
             if (core == null && com.senne.imttech.lan.LanGrid.required()) {
                 return false;
             }
-            return com.senne.imttech.security.SecurityCores.isIntruder(level, core, entity);
+            return !(core != null && com.senne.imttech.logic.Malware.turretsDisabled(core))
+                    && com.senne.imttech.security.SecurityCores.isIntruder(level, core, entity);
         }
         if (ownerId != null && entity instanceof OwnableEntity pet && ownerId.equals(pet.getOwnerUUID())) {
             return false;
@@ -51,6 +52,9 @@ public final class TurretTargeting {
         // 38); zonder kabel werkt hij los (monsters, en spelers alleen met PvP).
         var core = com.senne.imttech.security.SecurityCores.deviceCore(level, turretPos);
         if (core != null && ownerId != null && ownerId.equals(core.ownerId())) {
+            if (com.senne.imttech.logic.Malware.turretsDisabled(core)) {
+                return false; // hoofdstuk 133: disable("turrets", ...)
+            }
             return com.senne.imttech.security.SecurityCores.isIntruder(level, core, entity);
         }
         if (entity instanceof DroneEntity) {

@@ -229,7 +229,19 @@ public sealed interface Expr {
         INTRUSION_MAC("intrusion.mac", Type.TEXT, "the MAC address the laptop used", Op.NETWORK_INTRUSION),
         INTRUSION_X("intrusion.x", Type.NUMBER, "where the cable lies: x", Op.NETWORK_INTRUSION),
         INTRUSION_Y("intrusion.y", Type.NUMBER, "where the cable lies: y", Op.NETWORK_INTRUSION),
-        INTRUSION_Z("intrusion.z", Type.NUMBER, "where the cable lies: z", Op.NETWORK_INTRUSION);
+        INTRUSION_Z("intrusion.z", Type.NUMBER, "where the cable lies: z", Op.NETWORK_INTRUSION),
+        // Hoofdstuk 133: malware weet dit van de kern waar hij op staat (het "slachtoffer")...
+        VICTIM_IP("victim.ip", Type.TEXT, "the IP of the core this malware is on, like \"10.1.2.3\"", null),
+        VICTIM_HOST("victim.host", Type.TEXT, "the name of that core (its hostname)", null),
+        VICTIM_OWNER("victim.owner", Type.TEXT, "who owns that core", null),
+        VICTIM_X("victim.x", Type.NUMBER, "where that core stands: x", null),
+        VICTIM_Y("victim.y", Type.NUMBER, "where that core stands: y", null),
+        VICTIM_Z("victim.z", Type.NUMBER, "where that core stands: z", null),
+        VICTIM_ONLINE("victim.owner_online", Type.BOOL, "true if the owner of that core is playing right now", null),
+        VICTIM_DEVICES("victim.devices", Type.TEXT, "the names of the devices of that core, with commas between", null),
+        VICTIM_TRUSTED("victim.trusted", Type.TEXT, "the players that core trusts (Access), with commas between", null),
+        // ...en na when password_typed: wat er getypt werd (de keylogger).
+        TYPED_PASSWORD("typed_password", Type.TEXT, "the password someone just typed on that core", Op.PASSWORD_TYPED);
 
         final String name;
         final Type type;
@@ -257,6 +269,12 @@ public sealed interface Expr {
          * {@code order.*} allebei. is_night en is_day kent iedereen.
          */
         public boolean allowedIn(ProgramKind kind) {
+            if (name.startsWith("victim.") || this == TYPED_PASSWORD) {
+                return kind == ProgramKind.MALWARE; // hoofdstuk 133
+            }
+            if (name.startsWith("log.")) {
+                return kind == ProgramKind.SERVER; // hoofdstuk 133: je logboek nakijken
+            }
             if (name.startsWith("robot.")) {
                 return kind == ProgramKind.ROBOT;
             }
@@ -280,6 +298,8 @@ public sealed interface Expr {
             }
             return switch (this) {
                 case IS_NIGHT, IS_DAY -> true;
+                // Hoofdstuk 133: de tijd en de autorisatiecode kent malware ook (het zit op die kern).
+                case AUTH_CODE -> kind == ProgramKind.SERVER || kind == ProgramKind.MALWARE;
                 default -> kind == ProgramKind.SERVER;
             };
         }

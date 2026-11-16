@@ -447,6 +447,12 @@ public class SecurityOsScreen extends Screen {
         logic.tourOpen(name);
     }
 
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 133): de pagina van de SD-kaart, met Hide: op deze malware. */
+    public void tourLogicHide(String malware) {
+        openApp(App.LOGIC);
+        logic.tourHide(malware);
+    }
+
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 130): de app Logic op de pagina van de SD-kaart. */
     public void tourLogicCard() {
         openApp(App.LOGIC);

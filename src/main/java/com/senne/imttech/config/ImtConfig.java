@@ -81,6 +81,7 @@ package com.senne.imttech.config;
  *   Network ...... netwerkkabels: welke apparaten er een nodig hebben (hoofdstuk 38)
  *   Alarms ....... de Alarm Speaker: eigen geluiden uploaden, hoe lang, hoe ver (hoofdstuk 126)
  *   SdCards ...... de SD-kaarten: hoeveel programma's en bestanden er op elke maat passen (hoofdstuk 130)
+ *   Malware ...... malware: hoe traag hij is (wachttijden), en hoeveel tekst hij steelt (hoofdstuk 133)
  *   Logic ........ serverkasten en het datacenter: snelheid, warmte, brand, backups
  *   Breach ....... hoe sterk blokken zijn tegen frags, en TNT en de satelliet tegen een beschermde zone
  *   Repair ....... barsten herstellen (Crusher, Compactor, Repair Paste)
@@ -1594,6 +1595,37 @@ public final class ImtConfig {
         /** Zoveel bestanden passen op een kaart van 8, 32 en 128 GB (en evenveel mappen). */
         @Tunable(value = "How many files fit on an SD card of 8 GB, 32 GB and 128 GB (it holds as many folders at most)", min = 1, max = 512)
         public static float[] FILES = {8.0f, 32.0f, 128.0f};
+    }
+
+    // =============================================================================================== Malware
+
+    @Section("Malware (chapter 133): programs players write to spy on, or sabotage, someone else's Security Core. Only in the "
+            + "game. Malware is slow on purpose: these are the seconds before it starts and before each action takes effect")
+    public static final class Malware {
+        private Malware() {}
+
+        /*
+         * Jouw wens (hoofdstuk 133): "het is niet omdat het op je securitycore opstaat dat alles meteen gaat". Mijn invulling:
+         * een minuut voor hij begint, en per actie een paar seconden (een achterdeur een minuut). Zijn programma wacht zolang.
+         */
+        @Tunable(value = "Seconds after installing before malware starts (when installed: and its timers)", min = 0, max = 3600)
+        public static float START_DELAY_SECONDS = 60.0f;
+        @Tunable(value = "Seconds a send(...) takes before the maker gets it", min = 0, max = 600)
+        public static float SEND_SECONDS = 5.0f;
+        @Tunable(value = "Seconds a steal_file(...) takes", min = 0, max = 600)
+        public static float STEAL_FILE_SECONDS = 10.0f;
+        @Tunable(value = "Seconds before a backdoor() is open", min = 0, max = 3600)
+        public static float BACKDOOR_SECONDS = 60.0f;
+        @Tunable(value = "Seconds before a disable(...) switches the security off", min = 0, max = 600)
+        public static float DISABLE_SECONDS = 15.0f;
+        @Tunable(value = "Seconds a wipe(...) takes", min = 0, max = 600)
+        public static float WIPE_SECONDS = 10.0f;
+        @Tunable(value = "Seconds before spread() starts watching the SD card slot", min = 0, max = 600)
+        public static float SPREAD_SECONDS = 20.0f;
+        @Tunable(value = "Seconds before malware switches a device (on, off, toggle, pulse)", min = 0, max = 600)
+        public static float SWITCH_SECONDS = 5.0f;
+        @Tunable(value = "How many characters of a file steal_file(...) sends at most", min = 10, max = 4096)
+        public static float MAX_STOLEN_CHARS = 500.0f;
     }
 
     // =============================================================================================== Logic

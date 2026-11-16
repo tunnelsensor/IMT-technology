@@ -61,6 +61,10 @@ bunkers to raid.
 - SD Cards (8, 32 and 128 GB) to give away or sell your programs and files: slide one into a Security Core or a
   Computer, copy a program onto it open or locked, and install it on another base. A locked program can be used
   (run it, switch it on and off, load it onto a robot or RC Car) but nobody can read or change its code.
+- Malware (only in the game): write spyware that sends you a base's IP and passwords, opens a back door for your
+  laptop or switches its turrets off for a while. Hide it in a useful program on an SD Card, install it while hacked in,
+  or let it spread as a worm. It is slow and leaves lines in the base's log, and a script with `when logged:` can flag
+  them.
 - Break-ins: hack keycard readers and code panels with the Bypass Kit, or pickpocket a keycard.
 
 **Robots and drones**

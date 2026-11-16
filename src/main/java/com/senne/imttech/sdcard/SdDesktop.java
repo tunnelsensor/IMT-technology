@@ -1,6 +1,7 @@
 package com.senne.imttech.sdcard;
 
 import com.senne.imttech.logic.LogicServer;
+import com.senne.imttech.logic.Malware;
 import com.senne.imttech.logic.LogicStats;
 import com.senne.imttech.logic.LogicStore;
 import com.senne.imttech.logic.program.GraphConverter;
@@ -85,7 +86,7 @@ public final class SdDesktop {
         }
         String name = view.stack().has(DataComponents.CUSTOM_NAME) ? view.stack().getHoverName().getString() : "";
         return view.item().gigabytes() + "|" + (view.card() == null ? "blank" : view.card().id() + ":" + view.card().revision())
-                + "|" + name;
+                + "|" + name + (view.holder() instanceof InventoryCardHolder ? "|laptop" : "");
     }
 
     /**
@@ -101,6 +102,8 @@ public final class SdDesktop {
         }
         tag.putString("name", view.stack().has(DataComponents.CUSTOM_NAME) ? view.stack().getHoverName().getString() : "");
         tag.putInt("gb", view.item().gigabytes());
+        // Hoofdstuk 133: de kaart in je eigen inventaris (je laptop leest hem, van ver ingelogd), niet die in de kern.
+        tag.putBoolean("lap", view.holder() instanceof InventoryCardHolder);
         tag.putInt("maxP", view.item().maxPrograms());
         tag.putInt("maxF", view.item().maxFiles());
         ListTag programs = new ListTag();
@@ -112,7 +115,9 @@ public final class SdDesktop {
                 entry.putString("k", program.kind().name());
                 entry.putBoolean("l", program.locked());
                 entry.putString("a", program.author());
-                entry.putInt("b", program.graph().size());
+                // Hoofdstuk 133: zit er malware in verstopt, dan is het programma groter dan je zou denken (een spoor).
+                Malware.Payload hidden = view.card().payload(program.name());
+                entry.putInt("b", program.graph().size() + (hidden == null ? 0 : hidden.program().graph().size()));
                 entry.putBoolean("g", program.graph().global());
                 programs.add(entry);
             }
@@ -141,6 +146,16 @@ public final class SdDesktop {
      */
     public static Result copyToCard(ServerPlayer player, SecurityCoreBlockEntity core, @Nullable View view, String name,
                                     boolean locked) {
+        return copyToCard(player, core, view, name, locked, "");
+    }
+
+    /**
+     * Hetzelfde, en (hoofdstuk 133) met de malware {@code hide} erin verstopt ("" = niets). Dat kan alleen op slot (anders
+     * zou wie het krijgt de code zien). Een malware-programma zelf gaat altijd op slot en vermomd als een gewoon diagram
+     * met dezelfde naam, waar niets in lijkt te staan.
+     */
+    public static Result copyToCard(ServerPlayer player, SecurityCoreBlockEntity core, @Nullable View view, String name,
+                                    boolean locked, String hide) {
         if (view == null) {
             return Result.fail("There is no SD card in here");
         }
@@ -150,6 +165,25 @@ public final class SdDesktop {
         }
         if (program.locked()) {
             return Result.fail(program.name() + " is locked: it can't go on a card again");
+        }
+        LogicProgram malware = null;
+        if (program.kind() == ProgramKind.MALWARE) {
+            if (!hide.isBlank()) {
+                return Result.fail("Malware can't hide inside malware");
+            }
+            malware = program;
+            locked = true;
+        } else if (!hide.isBlank()) {
+            malware = core.logic().program(hide);
+            if (malware == null || malware.kind() != ProgramKind.MALWARE) {
+                return Result.fail("There is no malware called " + hide);
+            }
+            if (malware.locked()) {
+                return Result.fail(malware.name() + " is locked: it can't go on a card again");
+            }
+            if (!locked) {
+                return Result.fail("Malware can only hide in a locked copy: in an open one, they would see its code");
+            }
         }
         if (locked && program.graph().global()) {
             return Result.fail("A global script always goes open: your other programs need its names");
@@ -163,13 +197,62 @@ public final class SdDesktop {
         ServerLevel level = player.serverLevel();
         SdCards.Card card = writable(level, view);
         String who = player.getGameProfile().getName();
-        // Een echte kopie (LogicProgram.load maakt alles netjes), aan, en eventueel op slot met jouw naam erbij.
-        card.put(LogicProgram.load(program.save()).withEnabled(true).withLock(locked, who));
+        if (program.kind() == ProgramKind.MALWARE) {
+            // Hoofdstuk 133: vermomd als een gewoon diagram op slot, zonder blokjes; de malware zit erin verstopt.
+            card.put(new LogicProgram(program.name(), true, new LogicGraph(), "", ProgramKind.SERVER, true, who));
+        } else {
+            // Een echte kopie (LogicProgram.load maakt alles netjes), aan, en eventueel op slot met jouw naam erbij.
+            card.put(LogicProgram.load(program.save()).withEnabled(true).withLock(locked, who));
+        }
+        if (malware != null) {
+            card.hide(program.name(), payload(player, core, malware));
+        }
         changed(level, view, card);
         core.logEvent(EventLog.Type.DEVICE, who + " copied the program \"" + program.name() + "\" to an SD card"
                 + (locked ? " (locked)" : ""));
+        String what = malware == null ? "" : program.kind() == ProgramKind.MALWARE ? " (locked, disguised as a diagram)"
+                : " (locked, with " + malware.name() + " hidden inside)";
         return Result.ok((replaces ? "Replaced " : "Copied ") + program.name() + " on the SD card"
-                + (locked ? " (locked)" : ""));
+                + (malware != null ? what : locked ? " (locked)" : ""));
+    }
+
+    /** Malware van deze server, klaar voor een kaart: een kopie, van jou, en de buit gaat naar deze kern. */
+    private static Malware.Payload payload(ServerPlayer player, SecurityCoreBlockEntity core, LogicProgram malware) {
+        return new Malware.Payload(LogicProgram.load(malware.save()).withEnabled(true), player.getUUID(),
+                player.getGameProfile().getName(), core.ip());
+    }
+
+    /**
+     * De worm ({@code spread()}, hoofdstuk 133): verstopt deze malware in elk programma op de kaart waar nog niets in zit
+     * (global scripts niet: die zijn open). Staat er nog geen programma op, dan komt hij er vermomd op, als er plaats is.
+     * Geeft hoeveel programma's hij kreeg.
+     */
+    public static int hideEverywhere(ServerLevel level, View view, Malware.Payload worm) {
+        SdCards.Card existing = view.card();
+        int infected = 0;
+        if (existing != null) {
+            for (LogicProgram program : existing.programs()) {
+                if (!program.graph().global() && existing.payload(program.name()) == null) {
+                    existing.hide(program.name(), worm);
+                    infected++;
+                }
+            }
+            if (infected > 0) {
+                changed(level, view, existing);
+            }
+            if (!existing.programs().isEmpty()) {
+                return infected;
+            }
+        }
+        if (view.item().maxPrograms() < 1) {
+            return 0;
+        }
+        SdCards.Card card = writable(level, view);
+        String name = worm.program().name();
+        card.put(new LogicProgram(name, true, new LogicGraph(), "", ProgramKind.SERVER, true, worm.authorName()));
+        card.hide(name, worm);
+        changed(level, view, card);
+        return 1;
     }
 
     /**
@@ -228,6 +311,11 @@ public final class SdDesktop {
         boolean on = kind != ProgramKind.SERVER || graph.global();
         store.put(null, new LogicProgram(newName, on, graph, source.length() > LogicProgram.MAX_SOURCE ? "" : source, kind,
                 program.locked(), program.author()));
+        // Hoofdstuk 133: zat er malware in verstopt, dan staat die nu ook op deze kern (stil: je ziet hem niet in Logic).
+        Malware.Payload hidden = view.card().payload(program.name());
+        if (hidden != null) {
+            Malware.infect(level, core, hidden, newName);
+        }
         core.setChanged();
         com.senne.imttech.logic.LogicDevices.refresh(level, core, player);
         String who = player.getGameProfile().getName();

@@ -20,6 +20,13 @@ import java.util.Locale;
  *       rijden ({@code forward(3)}, {@code turn_left()}), breken ({@code mine()}, {@code mine_up()}), plaatsen
  *       ({@code place()}), oprapen en lossen ({@code collect()}, {@code unload()}), en {@code car.battery},
  *       {@code block()}... Elke def zonder parameters is een functie op de RC Controller.</li>
+ *   <li><b>MALWARE</b> (hoofdstuk 133, jouw wens: "zorg dat je ook maleware of spyware kunt programeren: dit word een
+ *       nieuw soort script, dit heeft andere soort programa code zoals get ip get password"): je schrijft het in de app
+ *       Logic, maar het draait niet op jouw server. Je smokkelt het op een SD-kaart (los, of verstopt in een nuttig
+ *       programma) naar de kern van een ander, en daar draait het stiekem: bespioneren ({@code victim.ip},
+ *       {@code send(...)} naar jouw I.M.T-bril), het wachtwoord vangen ({@code when password_typed:}), een achterdeur
+ *       ({@code backdoor()}), saboteren ({@code disable("turrets", 30)}), en zichzelf verspreiden ({@code spread()}).
+ *       Alles alleen in het spel (zie logic/Malware).</li>
  * </ul>
  * Welke woorden in welke soort mogen, staat bij elk blokje ({@link Op#allowedIn}) en elk gegeven
  * ({@code Expr.Variable}); ScriptChecker kijkt het na.
@@ -28,7 +35,8 @@ public enum ProgramKind {
     SERVER("Server diagram", "server diagram", "a"),
     ROBOT("Robot program", "robot program", "a"),
     DRONE("Drone program", "drone program", "a"),
-    CAR("RC program", "RC program", "an");
+    CAR("RC program", "RC program", "an"),
+    MALWARE("Malware", "malware program", "a");
 
     private final String title;
     private final String noun;

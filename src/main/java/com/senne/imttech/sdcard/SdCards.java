@@ -1,5 +1,6 @@
 package com.senne.imttech.sdcard;
 
+import com.senne.imttech.logic.Malware;
 import com.senne.imttech.logic.program.LogicProgram;
 import com.senne.imttech.security.os.VirtualFs;
 import java.util.ArrayList;
@@ -37,6 +38,11 @@ public final class SdCards extends SavedData {
     public static final class Card {
         private final UUID id;
         private final List<LogicProgram> programs = new ArrayList<>();
+        /**
+         * Hoofdstuk 133: malware die in een programma van de kaart verstopt zit (naam van dat programma in kleine letters).
+         * Het scherm ziet hem nooit; installeer je dat programma, dan komt hij mee (zie Malware.infect).
+         */
+        private final Map<String, Malware.Payload> payloads = new HashMap<>();
         private VirtualFs files = new VirtualFs();
         /**
          * Gaat één omhoog bij elke verandering. Niet bewaard: alleen zodat een open desktop weet dat hij de lijst van de
@@ -67,8 +73,12 @@ public final class SdCards extends SavedData {
             return null;
         }
 
-        /** Zet een programma erop: een programma met dezelfde naam wordt vervangen (op zijn plek), anders komt het onderaan. */
+        /**
+         * Zet een programma erop: een programma met dezelfde naam wordt vervangen (op zijn plek), anders komt het onderaan.
+         * Wat er in het oude verstopt zat (hoofdstuk 133), is dan weg.
+         */
         void put(LogicProgram program) {
+            payloads.remove(key(program.name()));
             for (int i = 0; i < programs.size(); i++) {
                 if (programs.get(i).name().equalsIgnoreCase(program.name())) {
                     programs.set(i, program);
@@ -79,7 +89,24 @@ public final class SdCards extends SavedData {
         }
 
         boolean remove(String name) {
+            payloads.remove(key(name));
             return programs.removeIf(program -> program.name().equalsIgnoreCase(name.strip()));
+        }
+
+        /** De malware die in dit programma van de kaart zit (hoofdstuk 133), of null. */
+        public @Nullable Malware.Payload payload(String program) {
+            return payloads.get(key(program));
+        }
+
+        /** Verstopt malware in dit programma van de kaart (dat er al moet staan). */
+        void hide(String program, Malware.Payload payload) {
+            if (program(program) != null) {
+                payloads.put(key(program), payload);
+            }
+        }
+
+        private static String key(String name) {
+            return name.strip().toLowerCase(java.util.Locale.ROOT);
         }
 
         /** De bestanden en mappen op de kaart (dezelfde soort mappen als op een kern, maar zonder security.conf). */
@@ -167,6 +194,15 @@ public final class SdCards extends SavedData {
                 programs.add(program.save());
             }
             item.put("Programs", programs);
+            if (!card.payloads.isEmpty()) {
+                ListTag payloads = new ListTag();
+                for (Map.Entry<String, Malware.Payload> entry : card.payloads.entrySet()) {
+                    CompoundTag payload = entry.getValue().save();
+                    payload.putString("In", entry.getKey());
+                    payloads.add(payload);
+                }
+                item.put("Payloads", payloads); // hoofdstuk 133
+            }
             item.put("Files", card.files.save());
             list.add(item);
         }
@@ -189,6 +225,12 @@ public final class SdCards extends SavedData {
                 LogicProgram program = LogicProgram.load((CompoundTag) programTag);
                 if (!program.name().isBlank() && card.program(program.name()) == null) {
                     card.programs.add(program);
+                }
+            }
+            for (Tag payloadTag : item.getList("Payloads", Tag.TAG_COMPOUND)) {
+                Malware.Payload payload = Malware.Payload.load((CompoundTag) payloadTag);
+                if (payload != null) {
+                    card.hide(((CompoundTag) payloadTag).getString("In"), payload);
                 }
             }
             card.files = VirtualFs.load(item.getCompound("Files"));

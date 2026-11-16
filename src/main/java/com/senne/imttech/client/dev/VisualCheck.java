@@ -4051,6 +4051,12 @@ public final class VisualCheck {
             Bugs162Tour.noPower(t);
         }
 
+        // --- Hoofdstuk 133 (-Ponly=malware): + met Malware, de Help van malware, Hide: op de pagina van de kaart, Logs met
+        // gemarkeerde regels, WATCH YOUR LOG en de waarschuwing in Settings (mw01 tot mw10).
+        if (want("malware")) {
+            MalwareTour.tour(t);
+        }
+
         // --- De Remote Frag (hoofdstuk 35, in plaats van C4): drie tegen een muur, op de vloer en onder een overstekje,
         // van dichtbij; de Frag Trigger in je hand met de bordjes boven je ladingen; het alarm "FRAG!" op je zone; dan de
         // klap: een gat in de muur met barsten eromheen, en barsten in obsidiaan (na drie frags nog geen gat).

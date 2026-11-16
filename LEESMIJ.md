@@ -1319,6 +1319,71 @@ geef je de kaart in een aambeeld.
 - **Voor wie de server beheert** (`[sdCards]` in `imttech.toml`): `programs` (4, 16, 64) en `files` (8, 32, 128), voor
   de kaart van 8, 32 en 128 GB.
 
+### Malware: iemands kern bespioneren of saboteren (sinds 16 november)
+Malware is een eigen soort programma dat je schrijft om op de **Security Core van een ander** te draaien: het stuurt je
+zijn IP, steelt een wachtwoord of een notitie, opent een achterdeur, of zet even zijn torentjes uit. **Alleen in het
+spel**: de woorden werken alleen op Security Cores van deze mod en lijken op niets van echte hacks.
+
+- **Schrijven.** In Logic: **+**, dan **Malware** (een rode M in de lijst). Malware begint met `when installed:` (hij is
+  op iemands kern gezet en begint), `when password_typed:` (iemand typte het wachtwoord van die kern) of
+  `when every(60):`. Wat hij kan:
+  - `send(...)`: stuurt jou een bericht (op je **I.M.T-bril**, en in **Messages** op de kern waar je hem op een kaart
+    zette);
+  - `steal_file("/home/sam/notes.txt")`: stuurt jou de tekst van een bestand (hooguit 500 tekens; security.conf nooit);
+  - `backdoor()`: een achterdeur, alleen voor jou (zie hieronder);
+  - `disable("turrets", 30)`: zet een deel van de beveiliging een tijdje uit (`turrets`, `lasers`, `cameras` of
+    `drones`, hooguit 300 seconden), daarna staat het weer zoals het was;
+  - `wipe("/home/sam/notes.txt")`: gooit een bestand of map weg;
+  - `spread()`: een worm (zie hieronder);
+  - `on`, `off`, `toggle`, `pulse` en `wait` zoals altijd (de apparaten van die kern).
+  Wat hij weet: `victim.ip`, `victim.host`, `victim.owner`, `victim.owner_online`, `victim.x/y/z`, `victim.devices`
+  (de namen van de apparaten), `victim.trusted` (wie de kern vertrouwt), en na `when password_typed:` het wachtwoord in
+  `typed_password`. Malware kent geen `say`, `log` of `alarm` (die zou zijn slachtoffer meteen zien), en geen global
+  scripts (die heeft de kern van een ander niet). Op jouw eigen kern draait hij nooit.
+- **Op iemands kern krijgen.** Vier manieren:
+  1. **Los op een SD-kaart**: Copy locked (of Copy) zet hem erop als een gewoon diagram op slot, met dezelfde naam, waar
+     niets in lijkt te staan.
+  2. **Verstopt in een nuttig programma**: op de pagina van de kaart kies je met **Hide:** (rechtsboven) je malware, en
+     dan **Copy locked** bij bijvoorbeeld je mijnscript. Wie dat programma installeert, krijgt de malware erbij. Dat kan
+     alleen op slot: in een open programma zou hij de code zien.
+  3. **Rechtstreeks, als je binnen bent**: log van ver in met je Hacking Laptop (met het wachtwoord, of door je
+     achterdeur). In Logic is **SD** dan de kaart die je zelf bij je hebt (in je hand, of de eerste in je inventaris; er
+     staat "in your laptop" bij). Installeer je malware ervan, en zet hem aan.
+  4. **Een worm**: na `spread()` krijgt elke SD-kaart die in die kern komt de malware verstopt in zijn programma's (een
+     lege kaart krijgt hem vermomd). Wie zo'n programma op een andere kern installeert, is ook besmet.
+- **Traag** (jouw wens: "het is niet omdat het op je securitycore opstaat dat alles meteen gaat"): malware begint pas
+  **een minuut** nadat het programma waarin hij zit aan staat. Een geïnstalleerd diagram staat uit, dus pas als je
+  slachtoffer het aanzet (een robot- of RC program staat meteen "aan"). Elke actie duurt even, en zolang wacht zijn
+  programma: `send` 5 seconden, `steal_file` 10, `backdoor` een minuut, `disable` 15, `wipe` 10, `spread` 20, `on`/`off`
+  5.
+- **Sporen** (jouw wens: "hoe meer je doet hoe harder het opvalt bijvoorbeeld door logs"): alles wat malware doet, schrijft
+  een regel in **Logs** van die kern, met de naam van het programma waarin hij zit en een procesnummer, zoals
+  `net: Lights (#4711) sent 52 B to 10.4.7.2` (geel: een verbinding naar buiten) of
+  `device: Lights (#4711) switched the turrets off for 30 s`. Verder: **Monitor** toont zijn proces ("Lights (#4711)"),
+  de **SSD's** zijn voller dan je programma's samen, en op een kaart is een programma met malware erin groter dan het
+  lijkt. Een **valstrik** vangt malware ook: opent hij er een, dan hoor je het meteen (en krijgt de maker niets).
+- **Vinden en weggooien.** Laat een diagram je logboek nakijken met `when logged:` (bij elke nieuwe regel, met
+  `log.text` en `log.kind`: `net`, `login`, `login_fail`, `device`, `system`, `trap` ...) en markeer verdachte regels
+  met `flag("...")`:
+  ```
+  when logged:
+      if log.kind == "net":
+          flag("Unknown connection")
+  ```
+  Een gemarkeerde regel is rood in Logs, met de reden ervoor, en de knop **Flagged** toont alleen die regels; I.M.T
+  waarschuwt je ook (hooguit om de 10 seconden). Gevonden? Gooi het programma weg waarin hij zit (de naam staat in de
+  regel): de malware gaat mee. Zet je het uit, dan doet hij niets meer. Regels van je diagrammen zelf (`log`, `alarm`)
+  starten `when logged:` niet. Een backup neemt malware mee, net als je programma's.
+- **De achterdeur.** Na `backdoor()` kom jij (alleen jij, de maker) met je **Hacking Laptop** binnen met elk
+  wachtwoord, ook als de kern er geen heeft, zonder de regel "logged in remotely" en zonder alarm. Wel een spoor:
+  `net: Lights (#4711) let a connection in on port 44711`. Met een telefoon of een bril werkt hij niet.
+- **De keylogger.** Typt iemand het goede wachtwoord van die kern (van ver met een laptop, een telefoon of een bril, of
+  een nieuw wachtwoord in Settings), dan krijgt elke malware met `when password_typed:` het in `typed_password`.
+  **Gebruik daarom nooit een echt wachtwoord** (een dat je buiten Minecraft gebruikt): Settings zegt het ook.
+- **Voor wie de server beheert** (`[malware]` in `imttech.toml`): `startDelaySeconds` (60), `sendSeconds` (5),
+  `stealFileSeconds` (10), `backdoorSeconds` (60), `disableSeconds` (15), `wipeSeconds` (10), `spreadSeconds` (20),
+  `switchSeconds` (5), `maxStolenChars` (500) en `flagAlertSeconds` (10).
+
 ### Licht: de Arc Lamp en de lichtschakelaar
 De **Arc Lamp** (ijzer, glazen ruiten, gloeisteen en een computerchip) is een lamp met **lichtniveau
 100**. Een gewone lamp in Minecraft houdt op bij 15: dat licht reikt zo'n 15 blokken. Deze lamp geeft

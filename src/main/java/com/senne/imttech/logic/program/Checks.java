@@ -53,6 +53,9 @@ public final class Checks {
                 }
             }
         }
+        if (op == Op.DISABLE && text != null && !DISABLE_KINDS.contains(text)) {
+            return "disable(...) knows \"turrets\", \"lasers\", \"cameras\" and \"drones\", like disable(\"turrets\", 30)";
+        }
         if (text != null && text.length() > Op.MAX_TEXT) {
             return "That text is too long (at most " + Op.MAX_TEXT + " letters)";
         }
@@ -121,8 +124,12 @@ public final class Checks {
 
     /** Is de berekening van dit blokje het bericht (say, log, alarm)? Anders zijn het de seconden (wait, pulse). */
     public static boolean exprIsText(Op op) {
-        return op.textArg() == Op.Arg.TEXT;
+        // disable("turrets", 30) (hoofdstuk 133): het woord staat vast tussen aanhalingstekens, het getal mag berekend zijn.
+        return op.textArg() == Op.Arg.TEXT && op != Op.DISABLE;
     }
+
+    /** Wat malware kan uitzetten met disable(...) (hoofdstuk 133). */
+    public static final java.util.List<String> DISABLE_KINDS = java.util.List.of("turrets", "lasers", "cameras", "drones");
 
     /**
      * Klopt het rijtje waarden van een VALUES-blokje (hoofdstuk 23)? Genoeg waarden ({@code goto} 3,
