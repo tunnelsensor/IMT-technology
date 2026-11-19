@@ -264,8 +264,12 @@ public final class ScriptTemplates {
         try {
             JsonObject object = element.getAsJsonObject();
             String name = cleanName(object.get("name").getAsString());
-            // Een template van voor hoofdstuk 140 (count: int = 0) draait bij het lezen om, zoals bewaarde code.
-            String code = cleanCode(CodeUpgrade.source(object.get("code").getAsString()));
+            // Een template van vóór een verandering in de taal (count: int = 0, hoofdstuk 140; when spotted:, hoofdstuk 137) zetten we om, net als
+            // bewaarde code op de server (CodeUpgrade). Past hij dan niet meer (het commentaar maakt hem langer), dan
+            // blijft hij zoals hij was: zo valt er nooit een template uit je lijst.
+            String raw = cleanCode(object.get("code").getAsString());
+            String upgraded = cleanCode(CodeUpgrade.source(raw));
+            String code = upgraded.length() - 1 > MAX_CODE ? raw : upgraded;
             // Een soort die deze versie niet kent (IllegalArgumentException), of iets anders dan tekst: overslaan.
             ProgramKind kind = ProgramKind.valueOf(object.get("kind").getAsString().strip().toUpperCase(Locale.ROOT));
             if (name.isEmpty() || blank(code) || code.length() - 1 > MAX_CODE) {

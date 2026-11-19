@@ -106,7 +106,7 @@ public final class TrainingScenes {
         s.sound(ModSounds.ROBOT_POWER_ON.get(), 0.6f, 1.0f);
         s.text(95, out1.add(0, 2.1, 0), Side.LEFT,
                 "Your diagram hears *when training_started(\"Bootcamp\"):* and switches on a squad of robots:"
-                        + " *activate(\"Wave 1\")*. With *write(facePin, \"trainee\")* they only see you.");
+                        + " *activate(\"Wave 1\")*. With *write(facePin, \"trainee\")* (and *read(scanPin)*) they only see you.");
         s.idle(100);
 
         s.chapter("A hit");

@@ -343,7 +343,8 @@ public final class TrainingGameTests {
     /**
      * Robots in een training: met het filter "trainee" ziet een robot alleen de trainee, en alleen zolang de training
      * bezig is. Gaat er een neer (de Ion Blaster), dan blijft hij liggen tot de training voorbij is; dan staat hij op,
-     * gaat hij uit (naar zijn dock), en zegt het rapport dat er een robot neerging.
+     * gaat hij uit (naar zijn dock), en zegt het rapport dat er een robot neerging. (De kijker leest zijn Scan op pin 1:
+     * zonder dat ziet hij sinds hoofdstuk 137 niemand, ook de trainee niet.)
      */
     @GameTest(template = ARENA, timeoutTicks = 300, batch = "training_robots")
     public static void robots_in_a_training(GameTestHelper helper) {
@@ -354,7 +355,8 @@ public final class TrainingGameTests {
         ImtTechGameTests.placeServer(helper, rack, core);
         var board = com.senne.imttech.bot.BotBoard.EMPTY.with(1, "scan").with(2, "face_recognition");
         var watcher = BotSenseGameTests.robot(helper, new BlockPos(6, 2, 12), com.senne.imttech.robot.RobotStyle.COMMANDO, board,
-                "who = \"\"\nwhen started:\n    write(pin(2), \"trainee\")\n    while true:\n        who = read(pin(2))\n        wait(0.1)\n");
+                "seen = false\nwho = \"\"\nwhen started:\n    write(pin(2), \"trainee\")\n    while true:\n"
+                        + "        seen = read(pin(1))\n        who = read(pin(2))\n        wait(0.1)\n");
         var downed = BotSenseGameTests.robot(helper, new BlockPos(12, 2, 12), com.senne.imttech.robot.RobotStyle.COMMANDO,
                 com.senne.imttech.bot.BotBoard.EMPTY, "when started:\n    pass\n");
         watcher.setOwner(trainee);

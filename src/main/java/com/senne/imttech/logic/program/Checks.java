@@ -212,6 +212,8 @@ public final class Checks {
     private static final java.util.Set<String> RESERVED = java.util.Set.of("when", "if", "elif", "else", "pass", "and",
             "or", "not", "def", "true", "false", "True", "False", "return", "is_on", "code", "is_night", "is_day", "call",
             "in", "range", "repeat", "forever",
+            // Hoofdstuk 137: when spotted: bestaat niet meer; zo blijft het woord bezet en zegt de code wat je nu schrijft.
+            "spotted",
             // Hoofdstuk 43: het woord global, en de soort-woorden.
             "global", "int", "float", "string", "bool");
 

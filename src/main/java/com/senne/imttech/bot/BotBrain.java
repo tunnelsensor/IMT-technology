@@ -74,8 +74,9 @@ public final class BotBrain {
 
     /**
      * Een opdracht van de server: wat ({@code order.name}), en eventueel een plek ({@code order.x/y/z}). Sinds hoofdstuk 60
-     * ook een gebeurtenis van zijn zintuigen ({@code trigger} HEARD, SPOTTED of BODY_SEEN, zie BotAlert) met haar gegevens
-     * ({@code facts}: sound.x, target.name...): die onderbreekt wat hij deed, net als een opdracht.
+     * ook een gebeurtenis van zijn zintuigen ({@code trigger} HEARD of BODY_SEEN, zie BotAlert; SPOTTED is er sinds
+     * hoofdstuk 137 niet meer) met haar gegevens ({@code facts}: sound.x, body.x...): die onderbreekt wat hij deed, net als
+     * een opdracht.
      */
     public record Order(Op trigger, String name, @Nullable BlockPos place, Map<String, Object> facts) {}
     /** Meldingen die al in het logboek staan (niet elke tick dezelfde fout), en wanneer we dat vergeten. */
@@ -150,10 +151,18 @@ public final class BotBrain {
         return program != null;
     }
 
-    /** Een ander programma (of geen): wat bezig was stopt, en (als hij aan staat) begint het nieuwe bij when started. */
+    /**
+     * Een ander programma (of geen): wat bezig was stopt, en (als hij aan staat) begint het nieuwe bij when started. Zijn
+     * meter begint weer leeg (hoofdstuk 137: een nieuw programma leest zijn Scan misschien niet, en dan hoort er geen
+     * oogje meer te hangen).
+     */
     public void setProgram(@Nullable LogicProgram program) {
         stop();
+        boolean changed = program != this.program;
         this.program = program;
+        if (changed && bot.alert() != null) {
+            bot.alert().reset();
+        }
     }
 
     /** Zijn lijf: de kant waar hij naar kijkt, en of hij geblokkeerd was. */
@@ -245,9 +254,10 @@ public final class BotBrain {
     }
 
     /**
-     * Een gebeurtenis van zijn zintuigen (hoofdstuk 60): lawaai, iemand gezien, een lichaam. Elke {@code when heard:},
-     * {@code when spotted:} of {@code when body_seen:} begint, zoals een opdracht (wat hij deed wacht even). Heeft zijn
-     * programma die when niet, dan gebeurt er stil niets; een echte opdracht die nog moet beginnen gaat voor.
+     * Een gebeurtenis van zijn zintuigen (hoofdstuk 60): lawaai of een lichaam. Elke {@code when heard:} of
+     * {@code when body_seen:} begint, zoals een opdracht (wat hij deed wacht even). Heeft zijn programma die when niet, dan
+     * gebeurt er stil niets; een echte opdracht die nog moet beginnen gaat voor. ({@code when spotted:} is er sinds
+     * hoofdstuk 137 niet meer: wie iemand wil zien, leest zijn Scan met {@code read(scanPin)}.)
      */
     public void event(Op trigger, @Nullable BlockPos place, Map<String, Object> facts) {
         if (program == null || !bot.isActive() || bot.battery() <= 0 || !hasTrigger(trigger)) {
@@ -271,8 +281,8 @@ public final class BotBrain {
     private void startOrder(Order order, long now) {
         if (order.trigger() != Op.ORDERED
                 && runs.stream().anyMatch(run -> run.order != null && run.order.trigger() == Op.ORDERED)) {
-            // Een echte opdracht van de server is bezig: die gaat voor. De gebeurtenis (lawaai, iemand gezien, een
-            // lichaam) vervalt; zijn zintuigen melden het later gewoon opnieuw.
+            // Een echte opdracht van de server is bezig: die gaat voor. De gebeurtenis (lawaai, een lichaam) vervalt;
+            // zijn zintuigen melden het later gewoon opnieuw.
             return;
         }
         runs.removeIf(run -> run.order != null);
@@ -509,7 +519,7 @@ public final class BotBrain {
                         default -> false;
                     };
                 }
-                // Na when heard / spotted / body_seen (hoofdstuk 60): de gegevens van die gebeurtenis.
+                // Na when heard / body_seen (hoofdstuk 60): de gegevens van die gebeurtenis.
                 if (run != null && run.order != null) {
                     Object fact = run.order.facts().get(variable);
                     if (fact != null) {
@@ -554,9 +564,13 @@ public final class BotBrain {
                 return core == null ? null : core.logic().sharedValues().get(name);
             }
 
-            /** {@code read(scanPin)}: wat de module op die pin zegt (hoofdstuk 24). */
+            /**
+             * {@code read(scanPin)}: wat de module op die pin zegt (hoofdstuk 24). Alleen code van zijn programma komt hier,
+             * dus hier onthouden we ook dat zijn programma deze pin leest (hoofdstuk 137, voor een uitgerekend pinnummer).
+             */
             @Override
             public Object read(int pin) {
+                pins.noteRead(pin);
                 return pins.read(pin);
             }
         };

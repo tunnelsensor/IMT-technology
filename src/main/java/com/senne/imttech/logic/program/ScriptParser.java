@@ -201,6 +201,11 @@ public final class ScriptParser {
             Call call = line.tokens().get(1).type() == Lexer.Type.NAME && !line.tokens().get(2).is("(")
                     ? new Call(line.tokens().get(1).text(), List.of(), 2) : call(line, 1);
             Op trigger = Op.byCode(call.name());
+            if (trigger == null && call.name().equals("spotted")) {
+                // Hoofdstuk 137 (jouw antwoord: "de dingen when spotted moeten weg"): wat je in de plaats schrijft.
+                throw new LogicException(line.number(), "when spotted: is gone: a robot or drone only sees players with a Scan "
+                        + "its code reads. Put scanPin = pin(1) at the top and use if read(scanPin): in a when");
+            }
             if (trigger == null || !trigger.isTrigger()) {
                 String hint = functionNames.contains(call.name())
                         ? call.name() + " is your own block, not a trigger. A when starts with one of: " + triggers()

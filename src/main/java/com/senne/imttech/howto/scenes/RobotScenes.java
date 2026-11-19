@@ -156,7 +156,7 @@ public final class RobotScenes {
         s.chapter("What each part does");
         s.text(85, null, Side.LEFT,
                 "The *legs* set its speed; the *body* its health, armor and battery; the *arms* how fast it shoots; the *head*"
-                        + " how far and how wide it sees. Hover over a part to see its numbers.");
+                        + " how far its Scan sees (only in front). Hover over a part to see its numbers.");
         s.idle(95);
 
         s.chapter("The Robot Assembler");
@@ -457,8 +457,8 @@ public final class RobotScenes {
         s.chapter("Friend or stranger");
         s.player("you", 100, 100, 0.0f, Map.of(), new Vec3(6.8, 1.0, 5.6), new Vec3(2.5, 1.0, 5.2), new Vec3(0.3, 1.0, 4.5));
         s.text(95, above, Side.RIGHT,
-                "*Scan* sees players in front of it, not through walls. With *write(facePin, \"strangers\")* it only counts"
-                        + " people who don't belong to your base: you can walk by.");
+                "*Scan* sees players in front of it, only if its code reads it: *read(scanPin)*. With"
+                        + " *write(facePin, \"strangers\")* it only counts people who don't belong to your base: you can walk by.");
         s.idle(100);
 
         s.chapter("The laser");
@@ -596,8 +596,9 @@ public final class RobotScenes {
         s.actor("drone", ModEntities.GUARD_DRONE.get(), 4 * side, 4 * side, -90.0f, on, a, b, c, d, a);
         s.idle(4 * side);
         s.text(80, a.add(0, 0.6, 0), Side.RIGHT,
-                "*goto(x, y, z)* (with a *Pathfinding* module) flies around walls. Its Scan looks all around, %s blocks.",
-                HowToSceneBuilder.number(ImtConfig.Robots.DRONE_SCAN_RANGE));
+                "*goto(x, y, z)* (with a *Pathfinding* module) flies around walls. Its Scan looks ahead, up and down,"
+                        + " %s blocks (never behind).",
+                HowToSceneBuilder.number(ImtConfig.Robots.DRONE_SCAN_REACH));
         s.actor("drone", ModEntities.GUARD_DRONE.get(), 80, 0, 0.0f, on, a);
         s.idle(80);
 

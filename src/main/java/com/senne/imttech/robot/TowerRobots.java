@@ -33,6 +33,13 @@ import org.jetbrains.annotations.Nullable;
  * melden aan DLA's kern als hij iemand heeft (die geeft de hele squad en de drones de opdracht "alarm", zie
  * TowerGuards.SECURITY_SOURCE), "man down" bij een lichaam. Ze zijn van niemand (iedereen is een vreemde, ze schieten
  * ook zonder PvP), en wie de toren hackt, krijgt ze (TowerHack). Een robot die kapot gaat, komt niet terug.
+ *
+ * Hoofdstuk 137: een robot ziet je alleen nog met een Scan die zijn programma leest, en {@code when spotted:} bestaat niet
+ * meer. Het programma leest dus zelf zijn Scan: elke halve seconde kijkt hij ({@code look()}), en is zijn meter vol
+ * ({@code robot.alert} 100), dan gaat zijn laser aan en meldt hij één keer "contact" (pas opnieuw als zijn meter weer
+ * leeg was; elke melding stuurt de hele toren op pad). Zolang zijn Scan iemand ziet, loopt hij niet verder, zodat hij je
+ * voor zich houdt: hij kijkt alleen naar voren. Een robot uit een oude wereld krijgt dit programma bij het laden
+ * ({@link #upgrade}).
  */
 public final class TowerRobots {
     private TowerRobots() {}
@@ -42,16 +49,38 @@ public final class TowerRobots {
     /** De squad van de bewakersrobots (de drones heten "Tower drones"). */
     public static final String SQUAD = "Tower guards";
 
-    /** DLA's programma: zoals een bewaker in Hitman, in zijn eigen taal. Hack de toren en lees het in de app Logic. */
+    /**
+     * Hoe DLA's programma begint (elke versie; in een wereld van voor de nieuwe naam nog "Biebia"): zo herkennen we een
+     * oude versie bij het laden ({@link #upgrade}).
+     */
+    static final java.util.List<String> HEADERS = java.util.List.of("# DLA's guards:", "# Biebia's guards:");
+
+    /**
+     * DLA's programma: zoals een bewaker in Hitman, in zijn eigen taal. Sinds hoofdstuk 137 leest het zijn Scan
+     * ({@code read(scanPin)}): zonder dat zag hij niemand.
+     */
     public static final String PROGRAM = """
             # DLA's guards: patrol the floor, go and look when you hear something,
-            # call the others when you have someone, and report a body.
+            # call the others once when the Scan has someone, and report a body.
+            scanPin = pin(1)
             facePin = pin(2)
             laserPin = pin(3)
+            reported = false
+
+            def look():
+                if read(scanPin) and robot.alert >= 100:
+                    write(laserPin, true)
+                    if not reported:
+                        reported = true
+                        send("contact")
+                elif robot.alert == 0:
+                    reported = false
 
             when started:
                 write(facePin, "strangers")
                 while true:
+                    while read(scanPin):
+                        wait(0.5)
                     if robot.battery < 20:
                         charge()
                     forward(4)
@@ -60,16 +89,16 @@ public final class TowerRobots {
                     turn_right()
                     wait(2)
 
-            when heard:
-                goto(sound.x, sound.y, sound.z)
-                wait(4)
+            when started:
+                while true:
+                    look()
+                    wait(0.5)
 
-            when spotted:
-                send("contact")
-                aim(target.x, target.y, target.z)
-                write(laserPin, true)
-                wait(3)
-                aim()
+            when heard:
+                look()
+                if not read(scanPin):
+                    goto(sound.x, sound.y, sound.z)
+                    wait(4)
 
             when body_seen:
                 send("man down")
@@ -96,6 +125,20 @@ public final class TowerRobots {
     public static LogicProgram program() {
         return new LogicProgram(PROGRAM_NAME, true, GraphConverter.toGraph(ScriptParser.parse(PROGRAM, ProgramKind.ROBOT), null),
                 PROGRAM, ProgramKind.ROBOT);
+    }
+
+    /**
+     * Hoofdstuk 137: is dit een oude versie van DLA's programma (van vóór de Scan-regel, met {@code when spotted:} dat nu
+     * commentaar is)? Dan het nieuwe programma, anders null. We herkennen hem aan zijn naam en zijn eerste regel; wie de
+     * robot bezit, maakt niet uit (ook een gehackte robot draait nog DLA's code, tot zijn nieuwe eigenaar er een eigen
+     * programma op zet). Een programma dat je zelf schreef, raakt dit nooit.
+     */
+    public static @org.jetbrains.annotations.Nullable LogicProgram upgrade(LogicProgram program) {
+        if (program.kind() != ProgramKind.ROBOT || program.locked() || !program.name().equals(PROGRAM_NAME)
+                || HEADERS.stream().noneMatch(program.source()::startsWith) || program.source().equals(PROGRAM)) {
+            return null;
+        }
+        return program();
     }
 
     /**

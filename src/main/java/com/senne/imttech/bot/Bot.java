@@ -132,14 +132,16 @@ public interface Bot {
     /** Hoeveel zon er op zijn zonnepaneel valt, van 0 tot 1. */
     float sunlight(ServerLevel level);
 
-    /** Hoe ver en hoe breed hij kijkt (zijn Scan), en hoeveel ticks tussen twee schoten. */
+    /**
+     * Hoe ver zijn Scan kijkt (blokken). Hoe breed niet meer: sinds hoofdstuk 137 kijkt elke Scan naar de hele voorste
+     * helft (BotSense.FRONT_HALF), nooit achter zich.
+     */
     double scanRange();
 
     /** Zijn meter (hoofdstuk 60): hoe ver hij is met iemand in de gaten krijgen, en wat hij hoort en ziet liggen. */
     BotAlert alert();
 
-    double scanAngle();
-
+    /** Hoeveel ticks tussen twee schoten. */
     double fireInterval();
 
     /**

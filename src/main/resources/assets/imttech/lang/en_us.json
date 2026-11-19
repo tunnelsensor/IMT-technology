@@ -34,7 +34,7 @@
   "item.imttech.super_battle_body": "Super Battle Body",
   "item.imttech.super_battle_arms": "Super Battle Arms",
   "item.imttech.super_battle_legs": "Super Battle Legs",
-  "tooltip.imttech.robot_part.head": "Head: sees %s blocks far, %s degrees wide",
+  "tooltip.imttech.robot_part.head": "Head: its Scan sees %s blocks far (front half, never behind)",
   "tooltip.imttech.robot_part.body": "Body: %s health, %s armor, battery %s",
   "tooltip.imttech.robot_part.arms": "Arms: a shot every %s s",
   "tooltip.imttech.robot_part.legs": "Legs: speed %s (a zombie walks 0.25)",

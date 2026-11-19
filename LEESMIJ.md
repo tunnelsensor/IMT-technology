@@ -2171,8 +2171,9 @@ een van vier stijlen (in de sfeer van Star Wars, maar zonder "droid", dat is een
 Je mag ze mengen: een Commando-hoofd op een Super Battle-lijf kan gewoon. Elk onderdeel doet een beetje
 iets anders (beweeg over het item, dan zie je de getallen): **het lijf** geeft leven, pantser en de
 grootte van de batterij (Super Battle het meest), **de benen** de snelheid (Commando het snelst),
-**de armen** hoe snel hij straks schiet, en **het hoofd** hoe ver en hoe breed hij straks kijkt
-(Trainer rondom). Alle getallen staan in `config/imttech.toml` onder `[robots]`.
+**de armen** hoe snel hij straks schiet, en **het hoofd** hoe ver zijn Scan straks kijkt (Commando 30 blokken,
+Trainer en Super Battle 26, Battle 22; elk hoofd kijkt naar de hele voorkant, ook omhoog en omlaag, maar nooit achter
+zich). Alle getallen staan in `config/imttech.toml` onder `[robots]`.
 
 **Bouwen.** Je hebt de 16 onderdelen (recepten: ijzer plus de stof van de stijl: grijze kleurstof voor
 Commando, witte voor Trainer, koper voor Battle, een ijzerblok voor Super Battle; een hoofd heeft ook
@@ -2268,6 +2269,8 @@ when started:
         forward(4)
         turn_right()
         send("corner")
+        if read(scanPin):
+            send("intruder")
 
 when ordered("attack"):
     goto(order.x, order.y, order.z)
@@ -2284,8 +2287,9 @@ when ordered("attack"):
   was. Daarna gaat zijn programma verder.
 - `stop()`: hij zet zichzelf uit en loopt naar zijn dock.
 - `scanPin = pin(1)` geeft pin 1 een naam (zoals in C++); `read(scanPin)` en `write(laserPin, true)` gebruiken
-  de modules op zijn pinnen (zie hieronder, "Zien en schieten"). In de app Robots staat wat er op de pinnen
-  van je robots zit; typ `scanPin = pin(1)` zelf in je code (de Browser heeft een tutorial voor een robot).
+  de modules op zijn pinnen (zie hieronder, "Zien en schieten"). Een Scan ziet pas iets als je programma hem ergens
+  leest met `read(scanPin)`: de naam alleen is niet genoeg. In de app Robots staat wat er
+  op de pinnen van je robots zit; typ `scanPin = pin(1)` zelf in je code (de Browser heeft een tutorial voor een robot).
 - Gegevens: `robot.battery` (0-100), `robot.x`, `robot.y`, `robot.z`, `robot.facing`, `robot.name`,
   `robot.blocked` en `robot.connected`.
 
@@ -2306,13 +2310,39 @@ onderbreekt wat de robot doet: zijn `when ordered("attack"):` loopt (met `order.
 verder waar hij was. Heeft hij geen `when ordered` met die naam, dan negeert hij hem (dat staat in het
 logboek). Een robot die ver weg is, krijgt zijn opdracht als hij terug is.
 
-**Zintuigen zoals een bewaker** (7 november, hoofdstuk 60). Drie whens zonder haakjes: `when heard:` bij lawaai
-binnen zijn bereik (met `sound.x/y/z` en `sound.kind`: "shot", "explosion", "block", "steps", "door" of "fall"),
-`when spotted:` zodra zijn meter vol is (met `target.name` en `target.x/y/z`; de meter, `robot.alert` 0-100, loopt vol
-zolang zijn Scan iemand ziet die door het filter van zijn Face Recognition komt, sneller dichtbij of rennend, trager
-ver weg of sluipend) en `when body_seen:` één keer per lichaam dat hij ziet (met `body.x/y/z`). Ze beginnen zoals een
-opdracht: wat hij deed wacht even en gaat daarna verder; een echte opdracht van de server gaat voor. `read(scanPin)`
-blijft meteen waar. Boven een robot staat hetzelfde **?** of **!** als boven een DLA-soldaat.
+**Zintuigen zoals een bewaker** (7 november, hoofdstuk 60). Twee whens zonder haakjes: `when heard:` bij lawaai
+binnen zijn bereik (met `sound.x/y/z` en `sound.kind`: "shot", "explosion", "block", "steps", "door" of "fall"; dat
+hoort hij met zijn oren, daar is geen Scan voor nodig) en `when body_seen:` één keer per lichaam dat zijn Scan ziet
+(met `body.x/y/z`). Ze beginnen zoals een opdracht: wat hij deed wacht even en gaat daarna verder; een echte opdracht
+van de server gaat voor. Zijn meter, `robot.alert` (0-100; bij een drone `drone.alert`), loopt vol zolang zijn Scan
+iemand ziet die door het filter van zijn Face Recognition komt, sneller dichtbij of rennend, trager ver weg of
+sluipend; `read(scanPin)` is al meteen waar. Boven een robot staat dan hetzelfde **?** of **!** als boven een
+DLA-soldaat, en op je scherm loopt het oog vol. Sinds 17 november (hoofdstuk 137) kan dat alleen nog met een **Scan
+die zijn programma leest** (zie "Je Scan moet je lezen" bij "Zien en schieten"): zonder blijft zijn meter op 0, zonder
+oog en zonder **?** of **!**, en begint `when body_seen:` nooit.
+
+**`when spotted:` bestaat niet meer** (sinds 17 november). Wil je dat hij iets doet als hij iemand ziet, lees dan zelf
+zijn Scan in een when; moet hij eerst zeker zijn, kijk dan ook naar zijn meter. Dit doet wat `when spotted:` deed: één
+keer "contact" als zijn meter vol is, en pas opnieuw als die weer leeg was.
+
+```
+scanPin = pin(1)
+reported = false
+
+when every(1):
+    if read(scanPin) and robot.alert >= 100:
+        if not reported:
+            reported = true
+            send("contact")
+    elif robot.alert == 0:
+        reported = false
+```
+
+Ook `target.name` en `target.x/y/z` zijn weg: een wapen dat aan staat, schiet al op wie zijn Scan ziet, en
+`read(facePin)` zegt wie het is. Een oud programma met `when spotted:` (op je server, op een robot of drone, op een
+SD-kaart of in je templates) laadt gewoon: die hele when wordt commentaar (een `#` voor elke regel), met twee regels
+uitleg erboven, en de rest doet wat het deed (in de blokjes is die when weg). Typ je toch `when spotted:` of
+`target.x`, dan zegt Check wat je nu schrijft: `scanPin = pin(1)` bovenaan en `if read(scanPin):` in een when.
 
 Hoe snel hij loopt en hoeveel hij per tick doet, staat in `config/imttech.toml` onder `[robots]`
 (`stepsPerTick`, `maxRuns`, `walkFactor`, `stuckSeconds`, `turnSeconds`, `gotoSeconds`).
@@ -2327,17 +2357,29 @@ alles weer zo.
 
 | Module | `read(pin)` | Aan | Uit (`write(pin, false)`) |
 |---|---|---|---|
-| **Scan** | `true` als hij een speler ziet: binnen het bereik en de kijkhoek van zijn hoofd, niet door muren | zo begint hij | hij ziet niemand |
+| **Scan** | `true` als hij een speler ziet: voor hem, links, rechts, boven of onder (nooit achter hem), tot het bereik van zijn hoofd (een drone 30 blokken), niet door muren. Leest zijn programma hem nergens, dan ziet hij niemand (zie hieronder) | zo begint hij | hij ziet niemand |
 | **Distance** | hoeveel blokken tot wat recht voor hem staat (een muur vlak voor hem = 1, niets = 99) | zo begint hij | altijd 99 |
-| **Face Recognition** | de naam van wie hij ziet (`""` = niemand) | zo begint hij; met `write(facePin, "strangers")` kies je wie hij zoekt: `"everyone"`, `"strangers"`, `"trusted"`, `"trainee"` (zie Training) of een naam | hij herkent niemand, en zijn Scan telt iedereen |
+| **Face Recognition** | de naam van wie zijn Scan ziet (`""` = niemand; ook zonder Scan, of als zijn programma de Scan niet leest) | zo begint hij; met `write(facePin, "strangers")` kies je wie hij zoekt: `"everyone"`, `"strangers"`, `"trusted"`, `"trainee"` (zie Training) of een naam | hij herkent niemand, en zijn Scan telt iedereen |
 | **Pathfinding** | `true` zolang hij met `goto` onderweg is | zo begint hij; zonder deze module werkt `goto` niet | een nieuwe `goto` lukt niet (`robot.blocked`) |
 | **Laser** | `true` als hij kan schieten | hij schiet zodra hij klaar is (elk schot kost batterij) | zo begint hij: hij schiet niet |
 | **Gun** | hoeveel kogels hij nog heeft | hij schiet zodra hij klaar is (elk schot kost één Robot Ammo) | zo begint hij: hij schiet niet |
 | **Solar Panel** | hoeveel zon hij vangt (0-100); hij laadt er zelf mee, ook als hij uit staat | zo begint hij | 0, en hij laadt niet |
 | **Camera** | `true` als iemand door zijn ogen kijkt | zo begint hij | geen beeld |
 
+**Je Scan moet je lezen** (sinds 17 november, hoofdstuk 137). Een robot of drone ziet alleen iemand met een Scan die
+aan staat en die zijn programma ergens **leest**: `read(scanPin)` (met `scanPin = pin(1)` bovenaan) of `read(pin(1))`,
+in een when, een lus of een def. Alleen `scanPin = pin(1)` is niet genoeg, en `write(scanPin, ...)` telt niet. Een
+pinnummer dat pas uitgerekend wordt (`read(p)` met `p` uit een lus), telt vanaf de eerste keer dat die read echt
+gebeurt. Zonder zo'n Scan ziet hij niemand: `read(facePin)` is `""`, zijn meter blijft op 0 (geen oog op je scherm,
+geen **?** of **!**), `when body_seen:` begint niet, en een wapen dat aan staat, schiet recht vooruit (zie
+"Schieten"). Zijn Scan kijkt naar de hele voorkant, de kant van zijn hoofd (bij `aim(x, y, z)`: naar die plek):
+recht vooruit, links, rechts, boven en onder, maar nooit achter hem. Hoe ver hangt aan zijn hoofd (Commando 30 blokken,
+Trainer en Super Battle 26, Battle 22); een drone kijkt 30 blokken ver. Tot 17 november werkte een Scan ook als zijn
+programma hem niet las, minder ver en met een kijkhoek per hoofd (een Trainer-hoofd en een drone keken rondom).
+
 Een voorbeeld van een bewaker: hij zoekt vreemden, zet zijn laser aan, en schiet zodra hij er een ziet. Zie je het
-alarm? Dat gaat apart, om de seconde, zolang hij iemand ziet.
+alarm? Dat gaat apart, om de seconde, zolang hij iemand ziet. En die `read(scanPin)` doet nog iets: zonder die regel
+zag hij niemand en schoot zijn laser recht vooruit.
 
 ```
 scanPin = pin(1)
@@ -2359,15 +2401,20 @@ spelers. Dat vraagt hij aan de server: **zonder verbinding** ziet hij met die tw
 op een vriend omdat hij het niet weet). Een naam herkent hij altijd.
 
 **Schieten.** Een wapen dat aan staat, schiet zodra het klaar is, tot je het uitzet. Hij schiet op wie zijn Scan ziet
-(door het filter); ziet die niemand, dan wacht hij. Zonder Scan-module, of met zijn Scan uit, schiet hij recht vooruit en
-raakt hij wat daar staat (tot 24 blokken). De laser zit aan zijn rechterarm, het geweer aan zijn linker. Hoe snel hij
+(door het filter), de dichtste eerst; ziet die niemand, dan wacht hij. Een schot reikt 24 blokken (`shotRange`), een
+Scan soms verder (tot 30): staat iedereen die hij ziet verder dan zijn wapen reikt, dan wacht hij ook. Zonder werkende
+Scan (geen Scan-module, zijn Scan uit, of zijn programma leest hem nergens) schiet hij recht vooruit en raakt hij wat
+daar staat (tot 24 blokken). Schiet hij zo recht vooruit met een Scan die zijn programma niet leest, dan zegt het
+logboek van je kern dat (hooguit één keer per minuut): "Guard 1: its program never reads its Scan (read(scanPin)), so
+it sees nobody and fires straight ahead". De laser zit aan zijn rechterarm, het geweer aan zijn linker. Hoe snel hij
 opnieuw kan schieten, hangt aan zijn armen (Super Battle het snelst, Battle het traagst). Een muur en een schildkoepel houden een schot tegen; spelers raakt hij alleen
 als PvP aan staat (of als het de trainee van een training is). **Robot Ammo** maak je van buskruit, een koperstaaf en twee ijzerklompjes (16 kogels);
 rechtsklik je robot ermee om hem te laden (tot 64), en zijn scherm zegt hoeveel hij er nog heeft.
 
 **Richten op wat jij kiest.** `aim(x, y, z)` richt zijn wapens op die plek: zijn hoofd draait erheen (en zijn lijf, als
 hij stilstaat), en een wapen dat aan staat, schiet die kant op en raakt wat op die lijn staat, ook een muur of iets
-waar hij niet op richtte. `aim()` richt hem weer op wie zijn Scan ziet. Vooruit blijft vooruit: `forward(3)` loopt gewoon
+waar hij niet op richtte. `aim()` richt hem weer op wie zijn Scan ziet (leest zijn programma zijn Scan niet, dan op
+niemand: dan schiet hij weer recht vooruit). Vooruit blijft vooruit: `forward(3)` loopt gewoon
 de kant op die hij al op liep. Zo schiet hij op de plek uit een opdracht:
 
 ```
@@ -2391,7 +2438,10 @@ spelers en dieren doet de straal niets. Wil je een robot echt kapot, gebruik dan
 
 De getallen staan in `config/imttech.toml` onder `[robots]` (`laserDamage`, `laserEnergy`, `gunDamage`,
 `shotRange`, `maxAmmo`, `solarCharge`, `ionDownSeconds`, `ionRange`, `ionCooldown`, en per stijl
-`armsFireInterval`, `headScanRange`, `headScanAngle`).
+`armsFireInterval` en `headScanReach`). `headScanReach` is hoe ver zijn Scan kijkt: 30, 26, 22 en 26 blokken voor
+Commando, Trainer, Battle en Super Battle (tot 17 november `headScanRange` met 14, 12, 10 en 12, en `headScanAngle`
+voor hoe breed). Een nieuwe naam, zodat ook een bestaand configbestand de nieuwe getallen krijgt; had je het oude getal
+zelf veranderd, zet het dan opnieuw. Hoe breed staat niet meer in de config: elke Scan kijkt naar de voorkant.
 
 ### Security drones: een vliegende robot
 Een **Security Drone** is een guard robot die vliegt: dezelfde printplaat met 8 pinnen, dezelfde modules en
@@ -2433,6 +2483,8 @@ when started:
             charge(50)
         forward(3)
         turn_right()
+        if read(scanPin):
+            send("intruder")
 ```
 
 - `up(2)` en `down(1)`: blok voor blok recht omhoog of omlaag. Niet door een plafond en niet door de grond: dan
@@ -2442,8 +2494,9 @@ when started:
   was.
 - Gegevens: `drone.battery`, `drone.x`, `drone.y`, `drone.z`, `drone.height` (hoeveel blokken lucht er onder hem
   zijn), `drone.facing`, `drone.name`, `drone.blocked` en `drone.connected`.
-- Zijn Scan kijkt rondom (16 blokken); zijn camera in de app **Cameras** (met DRONE erbij) kijkt een beetje naar
-  beneden.
+- Zijn Scan kijkt 30 blokken ver, naar voren, opzij, omhoog en omlaag, maar nooit achter hem (tot 17 november
+  rondom, 16 blokken), en alleen als zijn programma hem leest (zie "Je Scan moet je lezen"). Zijn camera in de app
+  **Cameras** (met DRONE erbij) kijkt een beetje naar beneden.
 
 In de app **Robots** staat "drone" in de kolom TYPE, en **Program** toont je droneprogramma's. Je server stuurt hem
 aan zoals een robot: `order("Drone 1", "attack", x, y, z)`, `activate("Drone 1")`, `deactivate("Drone 1")`.
@@ -2456,14 +2509,20 @@ blijven werken tot ze neergeschoten worden.
 **DLA's drones.** In de hangar van een DLA Tower staan zes Drone Docks; op vier zette DLA een security drone
 ("Tower drone 1" tot 4) met Scan, Face Recognition, Laser en Pathfinding, en zijn programma **Tower patrol**: ze
 vliegen rondjes door de hangar en schieten op iedereen die ze zien (voor een drone van niemand is iedereen een
-vreemde, en het is de toren die schiet, dus ook zonder PvP). Gaat het alarm (iemand begint de kern te hacken), dan
-komen ze naar de indringer. **Hack je de toren, dan zijn ze van jou.** Let op: om te weten wie er vreemd is,
-hebben ze dan verbinding nodig (een eigen server in het gebied van de kern); zonder verbinding schieten ze op
-niemand.
+vreemde, en het is de toren die schiet, dus ook zonder PvP). Sinds 17 november leest dat programma zijn Scan
+(`read(scanPin)`): ziet een drone iemand, dan blijft hij hangen, en is zijn meter vol, dan meldt hij één keer
+"contact" (opnieuw pas als zijn meter weer leeg was). Bij lawaai komt hij kijken (als hij niemand ziet). Gaat het
+alarm (iemand begint de kern te hacken), dan komen ze naar de indringer. **Hack je de toren, dan zijn ze van jou.** Let
+op: om te weten wie er vreemd is, hebben ze dan verbinding nodig (een eigen server in het gebied van de kern); zonder
+verbinding schieten ze op niemand. Een drone die nog Biebia's oude programma draait (uit een oude wereld, ook als je
+hem al hackte), krijgt het nieuwe vanzelf als hij geladen of weer neergezet wordt; een programma dat je er zelf op
+zette, blijft staan.
 
 De getallen staan in `config/imttech.toml` onder `[robots]` (`droneHealth`, `droneBattery`,
-`droneDockChargeRate`, `droneDrainOn`, `droneDrainFlying`, `droneSpeed`, `droneScanRange`, `droneScanAngle`,
-`droneFireInterval`, `droneTakeOff`) en `[security]` (`towerDrones`).
+`droneDockChargeRate`, `droneDrainOn`, `droneDrainFlying`, `droneSpeed`, `droneScanReach`,
+`droneFireInterval`, `droneTakeOff`) en `[security]` (`towerDrones`). `droneScanReach` (30) heette tot 17 november
+`droneScanRange` (16), met `droneScanAngle` (360) erbij: een nieuwe naam, zodat ook een bestaand configbestand de 30
+krijgt.
 
 ### De RC Car: een autootje dat je programmeert (sinds 14 november)
 Een **RC Car** is een klein geel autootje met een boor vooraan en een laadbak achterop. Het doet niets uit zichzelf, en
@@ -2951,7 +3010,9 @@ staan, mag ook een squad staan: `activate("Wave 1")`, `deactivate("Wave 1")` en 
 gaan naar de hele squad tegelijk. `when squad_down("Wave 1"):` begint als elk lid neer ligt (de Ion Blaster), geen
 stroom meer heeft of kapot is. `active("Wave 1")` zegt hoeveel er nu aan staan en rechtop. Met het filter
 `"trainee"` (`write(facePin, "trainee")`) ziet een robot of drone alleen de trainee, en alleen zolang de training
-bezig is. Een robot of drone die tijdens de training neergaat, blijft liggen tot hij voorbij is.
+bezig is. Zijn programma moet dan wel zijn Scan lezen (`read(scanPin)`, zie "Je Scan moet je lezen"): anders ziet hij
+ook de trainee niet, en schiet een wapen dat aan staat recht vooruit. Een robot of drone die tijdens de training
+neergaat, blijft liggen tot hij voorbij is.
 
 Je diagram stuurt de golven:
 
@@ -3020,8 +3081,9 @@ je bij **Kind** niet *Training* maar
 **Break-in drill** of **Break-out drill**. Dat kan alleen in survival. Na het aftellen behandelt je hele basis jou
 als **indringer**, ook als het je eigen basis is:
 - je torentjes, laserwanden, oude patrouilledrones, robots en security drones schieten op je (met trainingsschoten
-  kost een treffer alleen een leven; ook zonder PvP), en een robot met het filter `"strangers"` ziet je; je eigen
-  I.M.T-drones zijn dan ook indringers, en die krijgen wel echte schade (trainingsschoten gelden alleen voor jou);
+  kost een treffer alleen een leven; ook zonder PvP), en een robot met het filter `"strangers"` ziet je (als zijn
+  programma zijn Scan leest, zoals altijd); je eigen I.M.T-drones zijn dan ook indringers, en die krijgen wel echte
+  schade (trainingsschoten gelden alleen voor jou);
 - in je zone bouw of sloop je niets (behalve de vrije klimblokken en een Remote Frag, zoals elke indringer), en je zone verandert
   je niet;
 - je apparaten (robots, de laserzender, lezers...) stel je niet in, je desktop gaat niet open (ook niet op afstand),
@@ -3060,10 +3122,14 @@ gate" in Devices: zo werken lezers, groepen en diagrammen ook bij jou.
 
 Sinds 7 november bewaken **DLA's robots** de lobby en de beveiligingsverdieping: op vier **Robot Docks** zet
 DLA's kern guard robots in de squad "Tower guards" met het programma **"Tower guard"**, in dezelfde taal als
-jouw robots (rondjes lopen, `when heard` gaat kijken, `when spotted` meldt "contact" en schiet, `when body_seen`
-meldt "man down"). DLA's tweede diagram **"Security"** geeft op zo'n melding alle robots ("Tower guards") en
-drones ("Tower drones") de opdracht "alarm" met de plek van de melder. Hack de toren en je leest het allemaal in
-de app Logic, en de robots en drones zijn dan van jou.
+jouw robots. Zo'n robot loopt rondjes en leest elke halve seconde zijn Scan (`read(scanPin)`; zijn Battle-hoofd kijkt
+22 blokken ver, alleen naar voren). Ziet hij iemand, dan loopt hij niet verder; is zijn meter vol, dan gaat zijn laser
+aan en meldt hij één keer "contact" (opnieuw pas als zijn meter weer leeg was). `when heard` gaat kijken (als hij
+niemand ziet), `when body_seen` meldt "man down". DLA's tweede diagram **"Security"** geeft op zo'n melding alle
+robots ("Tower guards") en drones ("Tower drones") de opdracht "alarm" met de plek van de melder. Hack de toren en je
+leest het allemaal in de app Logic, en de robots en drones zijn dan van jou. Tot 17 november meldde `when spotted`
+"contact"; een robot die nog DLA's oude programma draait (uit een oude wereld, ook als je hem al hackte), krijgt
+het nieuwe vanzelf als hij geladen of weer neergezet wordt.
 
 De bunker net zo: de ingang vooraan en de kluis achteraan liggen vast; daartussen **3 tot 6 zalen** (de
 reactorkamer met de stroomkast altijd; verder de grote hal met de slaapzaal, de wapenkamer, het lab, de

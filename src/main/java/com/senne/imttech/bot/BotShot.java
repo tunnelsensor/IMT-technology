@@ -51,6 +51,17 @@ public final class BotShot {
     }
 
     /**
+     * Haalt dit wapen deze speler, gemeten zoals {@link #fire} het doet (van zijn loop tot het midden van de speler, hooguit
+     * {@code SHOT_RANGE})? Sinds hoofdstuk 137 kijkt een Scan verder (tot 30) dan een schot gaat (24): wie verder staat,
+     * kiest BotPins niet als doel, want dan schoot fire() recht vooruit.
+     */
+    public static boolean inReach(Bot bot, Weapon weapon, LivingEntity target) {
+        Vec3 forward = Vec3.directionFromRotation(0, bot.getYRot());
+        Vec3 from = bot.muzzle(weapon == Weapon.LASER, forward);
+        return target.isAlive() && target.getBoundingBox().getCenter().distanceTo(from) <= ImtConfig.Robots.SHOT_RANGE;
+    }
+
+    /**
      * {@code aim(x, y, z)}: schiet richting deze plek en raak wat er op die lijn staat. Het schot gaat zo ver als een wapen
      * schiet (ook voorbij de plek), tot een muur of iets levends het tegenhoudt. Geeft het wezen dat geraakt werd, of null.
      */

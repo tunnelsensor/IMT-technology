@@ -42,8 +42,8 @@ public class RobotPartItem extends Item {
         // Een robot die helemaal uit deze stijl bestaat, geeft precies de getallen van dit onderdeel.
         RobotParts parts = new RobotParts(style, style, style, style);
         Component line = switch (slot) {
-            case HEAD -> Component.translatable("tooltip.imttech.robot_part.head",
-                    whole(parts.scanRange()), whole(parts.scanAngle()));
+            // Hoofdstuk 137: hoe breed hangt niet meer van het hoofd af (altijd de voorste helft), alleen hoe ver.
+            case HEAD -> Component.translatable("tooltip.imttech.robot_part.head", whole(parts.scanRange()));
             case BODY -> Component.translatable("tooltip.imttech.robot_part.body",
                     whole(parts.health()), whole(parts.armor()), com.senne.imttech.config.Numbers.amount(Math.round(parts.battery())));
             case ARMS -> Component.translatable("tooltip.imttech.robot_part.arms",

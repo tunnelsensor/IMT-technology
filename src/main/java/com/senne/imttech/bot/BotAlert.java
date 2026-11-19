@@ -22,21 +22,27 @@ import org.jetbrains.annotations.Nullable;
  * De meter van een robot of drone (hoofdstuk 60, stap 6, jouw antwoord 7: dezelfde nieuwe woorden voor je eigen robots).
  * Net als bij een DLA-soldaat (DlaSenses) loopt een meter (0-100, {@code robot.alert} / {@code drone.alert}) vol
  * zolang zijn Scan iemand ziet die door het filter van zijn Face Recognition komt: sneller dichtbij of rennend, trager
- * ver weg of sluipend (dezelfde getallen uit {@code [guards]}, met zijn eigen Scan-bereik als afstand). Is hij vol, dan
- * begint {@code when spotted:} één keer (met target.name en target.x/y/z), tot de meter weer leeg was. Verder:
+ * ver weg of sluipend (dezelfde getallen uit {@code [guards]}, met zijn eigen Scan-bereik als afstand).
+ *
+ * Hoofdstuk 137 (jouw wens: "zorg dat drones of robots je nooit spotten tenzij in hun code een scan pin wordt gebruikt";
+ * en je antwoord: "de dingen when spotted moeten weg, het oogje komt er enkel bij een scanpin"):
  * <ul>
- *   <li>{@code when heard:} bij elk geluid binnen zijn bereik (Noises; sound.x/y/z en sound.kind);</li>
- *   <li>{@code when body_seen:} één keer per lichaam dat hij ziet (Bodies; body.x/y/z).</li>
+ *   <li>de meter loopt alleen met een Scan die zijn programma leest ({@code read(scanPin)}, zie BotPins.scanWorks).
+ *       Zonder (geen Scan-module, uit, of nergens gelezen) blijft hij op 0: geen oogje en geen "?" of "!" boven hem;</li>
+ *   <li>{@code when spotted:} bestaat niet meer. Een programma kijkt zelf met {@code read(scanPin)} (meteen waar als hij
+ *       iemand ziet), en {@code robot.alert} zegt hoe ver de meter is;</li>
+ *   <li>{@code when body_seen:} één keer per lichaam dat hij ziet (Bodies; body.x/y/z), ook alleen met die Scan, en net
+ *       als een speler alleen aan de voorkant (BotSense.FRONT_HALF) tot zijn Scan-bereik;</li>
+ *   <li>{@code when heard:} bij elk geluid binnen zijn bereik (Noises; sound.x/y/z en sound.kind): dat zijn oren, geen
+ *       Scan, dus dat blijft zoals het was.</li>
  * </ul>
- * {@code read(scanPin)} blijft meteen waar: oude programma's veranderen niet. Boven zijn hoofd staat op je scherm hetzelfde
- * "?" of "!" als bij een soldaat, en ook een robot staat in het oogje (zie Watcher in BotEntity en hud/DetectionWidget).
+ * Boven zijn hoofd staat op je scherm hetzelfde "?" of "!" als bij een soldaat, en ook een robot staat in het oogje (zie
+ * Watcher in BotEntity en hud/DetectionWidget).
  */
 public final class BotAlert {
     private final BotEntity bot;
     private float level;
     private @Nullable Player suspect;
-    /** {@code when spotted:} is al begonnen voor deze keer dat hij iemand ziet. */
-    private boolean spottedFired;
     /** De lichamen die hij al meldde. */
     private final Set<UUID> seenBodies = new HashSet<>();
 
@@ -55,6 +61,7 @@ public final class BotAlert {
 
     /** Elke tick terwijl hij aan staat, stroom heeft en zijn programma draait. */
     void tick(ServerLevel level) {
+        // Zonder Scan die zijn programma leest, is dit leeg (BotPins.targets): dan zakt de meter.
         List<Player> targets = bot.brain().pins().targets();
         if (targets.isEmpty()) {
             decay();
@@ -62,17 +69,9 @@ public final class BotAlert {
             Player player = targets.getFirst();
             suspect = player;
             this.level = Math.min(100.0f, this.level + (float) rate(player));
-            if (this.level >= 100.0f && !spottedFired) {
-                spottedFired = true;
-                bot.brain().event(Op.SPOTTED, player.blockPosition(), Map.of(
-                        "target.name", player.getName().getString(),
-                        "target.x", (double) player.blockPosition().getX(),
-                        "target.y", (double) player.blockPosition().getY(),
-                        "target.z", (double) player.blockPosition().getZ()));
-            }
         }
-        if (bot.tickCount % 10 == 0 && bot.brain().hasTrigger(Op.BODY_SEEN)) {
-            Entity body = Bodies.visible(bot, bot.scanRange(), bot.scanAngle() / 2.0, b -> seenBodies.contains(b.getUUID()));
+        if (bot.tickCount % 10 == 0 && bot.brain().hasTrigger(Op.BODY_SEEN) && bot.brain().pins().scanWorks()) {
+            Entity body = Bodies.visible(bot, bot.scanRange(), BotSense.FRONT_HALF, b -> seenBodies.contains(b.getUUID()));
             if (body != null && seenBodies.add(body.getUUID())) {
                 BlockPos at = body.blockPosition();
                 bot.brain().event(Op.BODY_SEEN, at, Map.of("body.x", (double) at.getX(), "body.y", (double) at.getY(), "body.z", (double) at.getZ()));
@@ -94,7 +93,6 @@ public final class BotAlert {
         level = Math.max(0.0f, level - 100.0f / (Math.max(0.5f, ImtConfig.Guards.DECAY_SECONDS) * 20.0f));
         if (level <= 0) {
             suspect = null;
-            spottedFired = false;
         }
     }
 
@@ -119,11 +117,13 @@ public final class BotAlert {
                 "sound.z", (double) block.getZ(), "sound.kind", kind.word()));
     }
 
-    /** Opnieuw opstarten (uit en aan, een nieuw programma): alles vergeten. */
+    /**
+     * Een nieuw programma (BotBrain.setProgram): alles vergeten, ook de lichamen die hij al meldde. Zo blijft er geen oogje
+     * hangen van een programma dat zijn Scan las, als het nieuwe dat niet doet.
+     */
     void reset() {
         level = 0;
         suspect = null;
-        spottedFired = false;
         seenBodies.clear();
         sync();
     }

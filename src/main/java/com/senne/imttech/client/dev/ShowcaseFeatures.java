@@ -3556,6 +3556,34 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SD_CARD_128GB.get()));
                 })
                 .pause(160));
+        // ---------------------------------------------------------------- Robots zien je alleen met een Scan (hoofdstuk 137)
+        add("Robots only see you with a Scan", "Hoofdstuk 137. Voor je staan twee guard robots met dezelfde Scan-module op "
+                + "pin 1. De linker leest zijn Scan (read(scanPin)): boven zijn hoofd komt een ? en dan een !, en jouw "
+                + "oog loopt vol. De rechter noemt de pin alleen en ziet je niet. Stap achter de linker: daar ziet hij "
+                + "niets. Zet je Scan-module uit of haal de read weg en hij is ook blind.",
+                GameType.SURVIVAL, yard(20), 180, 0, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -12);
+                    for (com.senne.imttech.robot.GuardRobotEntity old : level.getEntitiesOfClass(
+                            com.senne.imttech.robot.GuardRobotEntity.class, new net.minecraft.world.phys.AABB(at).inflate(6))) {
+                        old.discard();
+                    }
+                    scanRobot(level, at.offset(-2, 0, 0), "Reads", """
+                            scanPin = pin(1)
+
+                            when every(0.5):
+                                if read(scanPin):
+                                    say("I see you")
+                            """);
+                    scanRobot(level, at.offset(2, 0, 0), "Blind", """
+                            scanPin = pin(1)
+
+                            when every(0.5):
+                                say("I never look")
+                            """);
+                })
+                .pause(300));
     }
 
     /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */
@@ -5879,6 +5907,15 @@ final class ShowcaseFeatures {
     /**
      * Een eigen plek voor elke functie van 18-19 december. De wereld wordt tussen functies niet leeggehaald, dus als ze allemaal op START bouwden, stonden hun blokken door elkaar. Elke plek ligt 14 blokken van de vorige, op een vlakke strook ten zuiden van de rest.
      */
+    /** Hoofdstuk 137: een guard robot van niemand met alleen een Scan op pin 1 en dit programma. */
+    private static void scanRobot(net.minecraft.server.level.ServerLevel level, BlockPos pos, String name, String code) {
+        level.setBlockAndUpdate(pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
+        com.senne.imttech.robot.TowerRobots.spawn(level, pos, net.minecraft.core.Direction.SOUTH,
+                com.senne.imttech.robot.RobotParts.DEFAULT,
+                com.senne.imttech.bot.BotBoard.EMPTY.with(1, com.senne.imttech.bot.BotModule.SCAN.id()),
+                program(name, code, com.senne.imttech.logic.program.ProgramKind.ROBOT), "Showcase", name, null);
+    }
+
     private static Vec3 yard(int n) {
         return at(new BlockPos(-105 + 14 * n, -60, 140));
     }

@@ -188,18 +188,14 @@ public sealed interface Expr {
         SOUND_Y("sound.y", Type.NUMBER, "where the noise came from: y", Op.HEARD),
         SOUND_Z("sound.z", Type.NUMBER, "where the noise came from: z", Op.HEARD),
         SOUND_KIND("sound.kind", Type.TEXT, "what it was: \"shot\", \"explosion\", \"block\", \"steps\", \"door\" or \"fall\"", Op.HEARD),
-        // ...na when spotted: wie, en waar...
-        TARGET_NAME("target.name", Type.TEXT, "the player the robot spotted", Op.SPOTTED),
-        TARGET_X("target.x", Type.NUMBER, "where that player stood: x", Op.SPOTTED),
-        TARGET_Y("target.y", Type.NUMBER, "where that player stood: y", Op.SPOTTED),
-        TARGET_Z("target.z", Type.NUMBER, "where that player stood: z", Op.SPOTTED),
+        // (target.name en target.x/y/z hoorden bij when spotted:, tot hoofdstuk 137; zie Parser.name voor de uitleg.)
         // ...na when body_seen: waar het lichaam ligt...
         BODY_X("body.x", Type.NUMBER, "where the body lies: x", Op.BODY_SEEN),
         BODY_Y("body.y", Type.NUMBER, "where the body lies: y", Op.BODY_SEEN),
         BODY_Z("body.z", Type.NUMBER, "where the body lies: z", Op.BODY_SEEN),
-        // ...en altijd: hoe ver zijn meter is.
-        ROBOT_ALERT("robot.alert", Type.NUMBER, "how far the robot is with noticing a player (0-100; at 100 when spotted: starts)", null),
-        DRONE_ALERT("drone.alert", Type.NUMBER, "how far the drone is with noticing a player (0-100; at 100 when spotted: starts)", null),
+        // ...en altijd: hoe ver zijn meter is (hoofdstuk 137: alleen met een Scan die zijn code leest, anders 0).
+        ROBOT_ALERT("robot.alert", Type.NUMBER, "how sure the robot is that it sees a player (0-100); only with a Scan its code reads", null),
+        DRONE_ALERT("drone.alert", Type.NUMBER, "how sure the drone is that it sees a player (0-100); only with a Scan its code reads", null),
         // Na when message(...) in een serverdiagram: de robot die het bericht stuurde.
         SENDER_NAME("sender.name", Type.TEXT, "the robot that sent the message", Op.MESSAGE),
         SENDER_X("sender.x", Type.NUMBER, "where that robot stood: x", Op.MESSAGE),
@@ -272,7 +268,7 @@ public sealed interface Expr {
             if (name.startsWith("order.")) {
                 return kind.onBot() || kind == ProgramKind.CAR;
             }
-            if (name.startsWith("sound.") || name.startsWith("target.") || name.startsWith("body.")) {
+            if (name.startsWith("sound.") || name.startsWith("body.")) {
                 return kind.onBot();
             }
             if (this == TRAINEE || this == LIVES || this == HITS) {
@@ -886,6 +882,11 @@ public sealed interface Expr {
                 throw new LogicException(word.equals("card.level")
                         ? "card.level is gone: keycards are in groups now. Use card.in_group(\"security\")"
                         : "A card can be in more than one group: use card.in_group(\"security\")");
+            }
+            if (word.startsWith("target.")) {
+                // Hoofdstuk 137: target.name en target.x/y/z hoorden bij when spotted:, en dat is er niet meer.
+                throw new LogicException(word + " went away with when spotted:. Read the Scan instead: if read(scanPin): "
+                        + "(aim() points at whom it sees)");
             }
             Function function = Function.byName(word);
             // item is alleen een functie met een haakje erachter: zonder is het een van je eigen namen (zie Function.reserved).

@@ -2,6 +2,7 @@ package com.senne.imttech.gametest;
 
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.arsenal.DroneDockBlockEntity;
+import com.senne.imttech.bot.BotBoard;
 import com.senne.imttech.bot.BotNetwork;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.logic.program.GraphConverter;
@@ -427,7 +428,8 @@ public final class DroneGameTests {
 
     /**
      * DLA's drones (hoofdstuk 25): een DLA Tower van niemand zet op vier van zijn zes hangar-docks een security drone,
-     * aan, met Scan, Face Recognition, Laser en Pathfinding, en het programma "Tower patrol".
+     * aan, met Scan, Face Recognition, Laser en Pathfinding, en het programma "Tower patrol" (sinds hoofdstuk 137 de versie
+     * die zijn Scan leest).
      */
     @GameTest(template = "dla_tower", timeoutTicks = 400, batch = "tower_drones")
     public static void dla_tower_has_dla_drones(GameTestHelper helper) {
@@ -452,6 +454,7 @@ public final class DroneGameTests {
                 String name = drone.getName().getString();
                 check(drone.owner() == null && drone.isActive(), name + " is van iemand, of staat uit");
                 check(drone.program() != null && drone.program().name().equals(TowerDrones.PROGRAM_NAME), name + " heeft DLA's programma niet");
+                check(drone.program().source().equals(TowerDrones.PROGRAM), name + " draait niet DLA's programma dat zijn Scan leest");
                 check(drone.board().has(BotModule.SCAN) && drone.board().has(BotModule.LASER) && drone.board().has(BotModule.PATHFINDING),
                         name + " mist modules: " + drone.board());
                 check(drone.home() != null && helper.getLevel().getBlockState(drone.home()).is(ModBlocks.DRONE_DOCK.get()),
@@ -463,9 +466,10 @@ public final class DroneGameTests {
     /**
      * Een drone van DLA schiet op een vreemde, ook zonder PvP (het is de toren die schiet). Het alarm (iemand hackt de
      * kern) stuurt hem naar de indringer. Na de hack is hij van de hacker, en dan gelden diens regels: zonder PvP
-     * schiet hij niet meer op spelers.
+     * schiet hij niet meer op spelers. Hoofdstuk 137: een drone ziet alleen nog wat voor hem is; de vreemde staat eerst
+     * achter hem, en pas als zijn rondje hem naar het zuiden draait, ziet en raakt hij hem.
      */
-    @GameTest(template = ARENA, timeoutTicks = 500, batch = "tower_drones")
+    @GameTest(template = ARENA, timeoutTicks = 700, batch = "tower_drones")
     public static void dla_drone_shoots_strangers_until_hacked(GameTestHelper helper) {
         SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), null);
         ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 2, 13), "dla-stranger");
@@ -480,26 +484,86 @@ public final class DroneGameTests {
                 came[0] = true;
             }
         });
-        helper.runAfterDelay(80, () -> {
-            check(stranger.getHealth() < stranger.getMaxHealth(), "DLA's drone schoot niet op een vreemde (zonder PvP)");
-            stranger.setHealth(stranger.getMaxHealth());
-            TowerDrones.alarm(helper.getLevel(), core, stranger);
-            alarmed[0] = true;
+        helper.startSequence()
+                .thenWaitUntil(() -> check(stranger.getHealth() < stranger.getMaxHealth(),
+                        "DLA's drone schoot niet op een vreemde (zonder PvP); hij hangt op " + drone.position()))
+                .thenExecute(() -> {
+                    stranger.setHealth(stranger.getMaxHealth());
+                    TowerDrones.alarm(helper.getLevel(), core, stranger);
+                    alarmed[0] = true;
+                })
+                .thenWaitUntil(() -> check(came[0], "Na het alarm kwam hij niet naar de indringer (hij hangt op " + drone.position() + ")"))
+                .thenExecute(() -> {
+                    ServerPlayer hacker = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(3, 2, 3), "dla-hacker");
+                    core.setOwner(hacker);
+                    TowerDrones.handOver(helper.getLevel(), core, hacker);
+                    check(hacker.getUUID().equals(drone.owner()), "Na de hack is de drone niet van de hacker");
+                    BotNetwork.Entry entry = BotNetwork.get(helper.getLevel()).get(drone.getUUID());
+                    check(entry != null && hacker.getUUID().equals(entry.owner()), "BotNetwork weet niet dat hij van de hacker is");
+                    stranger.setHealth(stranger.getMaxHealth());
+                })
+                .thenExecuteAfter(120, () -> check(stranger.getHealth() == stranger.getMaxHealth(),
+                        "Na de hack schoot hij toch op een speler (zonder PvP)"))
+                .thenSucceed();
+    }
+
+    /**
+     * Hoofdstuk 137 (jouw wens: "in elke richting: voor, links, rechts, onder en boven, niet achter"): een security drone
+     * ziet alleen met een Scan die zijn programma leest, tot 30 blokken ver (eerst 16), en alleen de voorste helft: een
+     * speler voor en onder hem, ook 20 blokken ver, ziet hij; achter hem (ook schuin achter) niet meer, terwijl een drone
+     * eerst rondom keek. Zijn Face Recognition telt alleen de testspeler. (De speler blijft in de arena: om elke testarena
+     * staat een muur van barrier-blokken, en daar kijkt geen Scan doorheen.)
+     */
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "drone_repair")
+    public static void drone_scan_sees_only_the_front_half(GameTestHelper helper) {
+        GuardDroneEntity drone = drone(helper, new BlockPos(12, 5, 20), """
+                scanPin = pin(1)
+                seen = false
+                who = ""
+                when started:
+                    write(pin(2), "drone-front")
+                    while true:
+                        seen = read(scanPin)
+                        who = read(pin(2))
+                        wait(0.1)
+                """);
+        drone.setBoard(BotBoard.EMPTY.with(1, "scan").with(2, "face_recognition"));
+        drone.setActive(true);
+        // Voor hem en 3 blokken lager.
+        ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(12, 2, 14), "drone-front");
+        helper.runAfterDelay(10, () -> {
+            check(drone.scanRange() >= 26, "Een drone kijkt maar " + drone.scanRange() + " blokken ver");
+            check(seen(drone) && "drone-front".equals(drone.brain().global("who")),
+                    "Voor en onder hem zag hij de speler niet: " + drone.brain().global("who"));
+            moveTo(helper, player, 12.5, 2, 0.5); // 20 blokken voor hem: verder dan de 16 van vroeger
         });
-        helper.runAfterDelay(260, () -> {
-            check(came[0], "Na het alarm kwam hij niet naar de indringer (hij hangt op " + drone.position() + ")");
-            ServerPlayer hacker = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(3, 2, 3), "dla-hacker");
-            core.setOwner(hacker);
-            TowerDrones.handOver(helper.getLevel(), core, hacker);
-            check(hacker.getUUID().equals(drone.owner()), "Na de hack is de drone niet van de hacker");
-            BotNetwork.Entry entry = BotNetwork.get(helper.getLevel()).get(drone.getUUID());
-            check(entry != null && hacker.getUUID().equals(entry.owner()), "BotNetwork weet niet dat hij van de hacker is");
-            stranger.setHealth(stranger.getMaxHealth());
+        helper.runAfterDelay(20, () -> {
+            check(seen(drone), "20 blokken voor hem zag hij de speler niet");
+            moveTo(helper, player, 12.5, 2, 23.5); // recht achter hem (en lager)
         });
-        helper.runAfterDelay(380, () -> {
-            check(stranger.getHealth() == stranger.getMaxHealth(), "Na de hack schoot hij toch op een speler (zonder PvP)");
+        helper.runAfterDelay(30, () -> {
+            check(!seen(drone) && "".equals(drone.brain().global("who")), "Achter hem zag hij de speler toch");
+            moveTo(helper, player, 12.5, 2, 19.5); // bijna recht onder hem, een blok naar voren
+        });
+        helper.runAfterDelay(40, () -> {
+            check(seen(drone), "Onder hem (een blok naar voren) zag hij de speler niet");
+            moveTo(helper, player, 16.5, 2, 22); // schuin achter hem: 110 graden opzij
+        });
+        helper.runAfterDelay(50, () -> {
+            check(!seen(drone), "Schuin achter hem zag hij de speler toch");
             helper.succeed();
         });
+    }
+
+    /** Zag de Scan van deze drone de testspeler de laatste keer dat zijn programma keek? */
+    private static boolean seen(GuardDroneEntity drone) {
+        return Boolean.TRUE.equals(drone.brain().global("seen"));
+    }
+
+    /** Zet deze speler op deze plek in de test, ook tussen blokken in. */
+    private static void moveTo(GameTestHelper helper, ServerPlayer player, double x, double y, double z) {
+        Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
+        player.teleportTo(at.x, at.y, at.z);
     }
 
     /** Geeft deze code (van deze soort) een fout met deze tekst, bij het lezen of bij de controle? */

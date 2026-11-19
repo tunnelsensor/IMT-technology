@@ -19,7 +19,13 @@ import org.jetbrains.annotations.Nullable;
  * alles weer zoals het begon. Wat een pin verder doet, hangt af van de module die erop gesoldeerd is:
  * <ul>
  *   <li><b>Scan</b>: {@code read} = true als hij een speler ziet (zie BotSense) die door het filter komt. Uit: hij ziet
- *       niemand;</li>
+ *       niemand. Hoofdstuk 137 (jouw wens: "nooit spotten tenzij in hun code een scan pin wordt gebruikt"): een Scan werkt
+ *       alleen als zijn programma hem <b>leest</b>, ergens in de code {@code read(...)} op de pin waar de Scan op zit
+ *       ({@code read(scanPin)} met {@code scanPin = pin(1)} bovenaan, of {@code read(pin(1))}, {@code read(1)}). Dat ziet
+ *       {@link ScanReads} meteen aan de code; een pinnummer dat pas tijdens het draaien uitgerekend wordt, telt vanaf de
+ *       eerste keer dat zo'n read echt gebeurt ({@link #noteRead}). Zonder zo'n Scan (geen module, uit, of nergens
+ *       gelezen) ziet hij niemand: geen meter, geen oogje, geen naam van zijn Face Recognition, geen doel voor zijn wapens
+ *       en geen {@code when body_seen:};</li>
  *   <li><b>Distance</b>: {@code read} = hoeveel blokken tot wat recht voor hem staat (99 = niets, ook als hij uit
  *       staat);</li>
  *   <li><b>Face Recognition</b>: {@code read} = de naam van wie hij ziet ("" = niemand), {@code write} met tekst = het
@@ -27,7 +33,8 @@ import org.jetbrains.annotations.Nullable;
  *       (de eigenaar, zijn team en vertrouwde spelers), "trainee" (hoofdstuk 26) of de naam van een speler.
  *       Wie bij de basis hoort, vraagt hij aan de server: zonder verbinding ziet hij met "strangers" en "trusted"
  *       niemand (zo schiet hij nooit op een vriend omdat hij het niet weet). Uit: hij herkent niemand ({@code read} =
- *       ""), en zijn Scan telt iedereen die hij ziet;</li>
+ *       ""), en zijn Scan telt iedereen die hij ziet. Leest zijn programma de Scan niet, dan is {@code read} altijd "":
+ *       hij herkent alleen wie zijn Scan ziet;</li>
  *   <li><b>Pathfinding</b>: {@code read} = true zolang hij met {@code goto} onderweg is. Uit: een nieuwe {@code goto}
  *       lukt niet (hij is dan geblokkeerd);</li>
  *   <li><b>Laser</b>: {@code read} = true als hij kan schieten (zijn armen zijn klaar en zijn batterij is vol
@@ -45,7 +52,10 @@ import org.jetbrains.annotations.Nullable;
  * <h2>Waar hij op schiet</h2>
  * Op de plek van {@code aim(x, y, z)} als je die gaf (jouw antwoord: "richten op wat ik kies"; hij raakt wat op die lijn
  * staat), en anders op wie zijn Scan ziet, door het filter van zijn Face Recognition. Ziet die niemand, dan wacht hij: een
- * wapen dat aan staat, schiet niet in het wilde weg. Alleen zonder werkende Scan schiet hij recht vooruit.
+ * wapen dat aan staat, schiet niet in het wilde weg. Alleen zonder werkende Scan (geen module, uit, of sinds hoofdstuk 137:
+ * zijn programma leest hem nergens) schiet hij recht vooruit. Ziet hij iemand, maar verder dan zijn wapen reikt
+ * ({@code SHOT_RANGE}, 24 blokken; een Scan kijkt sinds hoofdstuk 137 tot 30 ver), dan wacht hij ook, in plaats van recht
+ * vooruit te schieten.
  */
 public final class BotPins {
     private final Bot bot;
@@ -64,6 +74,14 @@ public final class BotPins {
     private @Nullable Vec3 aim;
     /** Tot wanneer (speltijd) er iemand door zijn camera kijkt (de app Cameras zegt het om de seconde). */
     private long watchedUntil = Long.MIN_VALUE;
+    /**
+     * Hoofdstuk 137: welke pinnen zijn programma leest (een bitje per pin, zoals {@link #flipped}). {@code codeReads}
+     * staat zo in de code ({@link ScanReads}); {@code runReads} kwam erbij toen een read met een uitgerekend pinnummer
+     * echt draaide. Beide horen bij {@code readsOf}: een ander programma begint opnieuw.
+     */
+    private @Nullable com.senne.imttech.logic.program.LogicProgram readsOf;
+    private int codeReads;
+    private int runReads;
 
     public static final String EVERYONE = "everyone";
     public static final String STRANGERS = "strangers";
@@ -117,6 +135,76 @@ public final class BotPins {
         return false;
     }
 
+    // ================================================================ Leest zijn programma de Scan? (hoofdstuk 137)
+
+    /**
+     * Werkt zijn Scan? Alleen als er op een pin een Scan-module zit die aan staat, en die pin leest zijn programma
+     * ({@code read(scanPin)}). Zo niet, dan ziet hij niemand (zie de uitleg bovenaan).
+     */
+    public boolean scanWorks() {
+        int reads = reads();
+        if (reads == 0) {
+            return false;
+        }
+        for (int pin = 1; pin <= BotBoard.PINS; pin++) {
+            if ((reads & 1 << pin) != 0 && bot.board().module(pin) == BotModule.SCAN && isOn(pin)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Staat er een Scan op zijn printplaat die zijn programma niet leest (voor de melding in het logboek)? */
+    private boolean scanUnread() {
+        int reads = reads();
+        for (int pin = 1; pin <= BotBoard.PINS; pin++) {
+            if (bot.board().module(pin) == BotModule.SCAN && (reads & 1 << pin) == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Zijn programma deed net {@code read(pin)} (alleen code van zijn programma komt hier, zie BotBrain.facts): die pin
+     * leest het. Nodig voor een pinnummer dat pas tijdens het draaien uitgerekend wordt ({@code read(p)} met p uit een
+     * lus of een def); een gewoon nummer of {@code scanPin = pin(1)} zag {@link ScanReads} al aan de code.
+     */
+    void noteRead(int pin) {
+        reads();
+        if (pin >= 1 && pin <= BotBoard.PINS) {
+            runReads |= 1 << pin;
+        }
+    }
+
+    /** De pinnen die zijn programma leest (een bitje per pin), opnieuw uitgezocht als hij een ander programma kreeg. */
+    private int reads() {
+        com.senne.imttech.logic.program.LogicProgram program = brain.program();
+        if (program != readsOf) {
+            readsOf = program;
+            codeReads = program == null ? 0 : ScanReads.pins(program.graph());
+            runReads = 0;
+        }
+        return codeReads | runReads;
+    }
+
+    /**
+     * Waar zijn Scan nu naartoe kijkt (een yaw): naar de plek van {@code aim(x, y, z)} als hij daarop richt (daar staat
+     * zijn hoofd dan ook), en anders zoals zijn hoofd staat. Zo kijkt hij binnen één tick altijd dezelfde kant op, ook al
+     * draait zijn lijf zijn hoofd eerst terug naar zijn richting en {@link #lookAtAim} het daarna weer naar het doel.
+     */
+    private float scanYaw() {
+        if (aim != null) {
+            Vec3 eye = bot.getEyePosition();
+            double dx = aim.x - eye.x;
+            double dz = aim.z - eye.z;
+            if (dx * dx + dz * dz >= 1.0e-4) {
+                return (float) Math.toDegrees(Math.atan2(-dx, dz));
+            }
+        }
+        return bot.getYHeadRot();
+    }
+
     // ================================================================ Schieten
 
     /** Kan de laser nu schieten? Zijn armen moeten klaar zijn, en zijn batterij vol genoeg voor een schot. */
@@ -155,16 +243,24 @@ public final class BotPins {
         if (!moduleOn(weapon) || !(laser ? laserReady() : gunReady())) {
             return;
         }
+        BotShot.Weapon kind = laser ? BotShot.Weapon.LASER : BotShot.Weapon.GUN;
         Player target = null;
-        if (aim == null && moduleOn(BotModule.SCAN)) {
-            List<Player> targets = targets();
-            if (targets.isEmpty()) {
-                return; // zijn Scan ziet niemand: hij wacht
+        if (aim == null && scanWorks()) {
+            // De dichtste die zijn wapen haalt: zijn Scan kijkt verder (30) dan een schot gaat (24), en een wapen schiet
+            // niet in het wilde weg.
+            for (Player seen : targets()) {
+                if (BotShot.inReach(bot, kind, seen)) {
+                    target = seen;
+                    break;
+                }
             }
-            target = targets.getFirst();
+            if (target == null) {
+                return; // zijn Scan ziet niemand (die hij kan raken): hij wacht
+            }
+        } else if (aim == null && scanUnread()) {
+            brain.report("its program never reads its Scan (read(scanPin)), so it sees nobody and fires straight ahead");
         }
         long next = bot.level().getGameTime() + fireInterval();
-        BotShot.Weapon kind = laser ? BotShot.Weapon.LASER : BotShot.Weapon.GUN;
         if (laser) {
             nextLaser = next;
             bot.setBattery(bot.battery() - ImtConfig.Robots.LASER_ENERGY);
@@ -276,11 +372,12 @@ public final class BotPins {
     }
 
     /**
-     * Wie hij ziet en die door het filter komt, de dichtste eerst. Staat zijn Scan uit, dan niemand; staat zijn Face
-     * Recognition uit, dan telt het filter niet.
+     * Wie hij ziet en die door het filter komt, de dichtste eerst. Zonder werkende Scan niemand: geen Scan-module, zijn
+     * Scan uit, of (hoofdstuk 137) zijn programma leest hem nergens; tot dan zag een robot zonder Scan-module iedereen.
+     * Staat zijn Face Recognition uit, dan telt het filter niet.
      */
     List<Player> targets() {
-        if (bot.board().has(BotModule.SCAN) && !moduleOn(BotModule.SCAN)) {
+        if (!scanWorks()) {
             return List.of();
         }
         if (filter.equals(EVERYONE) || !moduleOn(BotModule.FACE_RECOGNITION)) {
@@ -320,12 +417,12 @@ public final class BotPins {
                 && core.getLevel() != null && session.core().dimension() == core.getLevel().dimension();
     }
 
-    /** Wie hij nu ziet, de dichtste eerst (één keer per tick uitgerekend). */
+    /** Wie hij nu ziet, de dichtste eerst (één keer per tick uitgerekend, in de richting van {@link #scanYaw}). */
     List<Player> seen() {
         long now = bot.level().getGameTime();
         if (now != seenTick) {
             seenTick = now;
-            seen = BotSense.seen(bot);
+            seen = BotSense.seen(bot, scanYaw());
         }
         return seen;
     }

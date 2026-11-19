@@ -6,13 +6,21 @@ import com.senne.imttech.cuffs.Handcuffs;
 import com.senne.imttech.dla.Bodies;
 import com.senne.imttech.dla.Noises;
 import com.senne.imttech.dla.DlaBodyEntity;
+import com.senne.imttech.robot.GuardDroneEntity;
 import com.senne.imttech.robot.GuardRobotEntity;
+import com.senne.imttech.robot.RobotData;
+import com.senne.imttech.robot.RobotParts;
 import com.senne.imttech.robot.RobotStyle;
+import com.senne.imttech.robot.TowerDrones;
 import com.senne.imttech.robot.TowerRobots;
 import com.senne.imttech.registry.ModBlocks;
 import com.senne.imttech.security.SecurityCoreBlockEntity;
 import com.senne.imttech.bot.BotBoard;
+import com.senne.imttech.bot.BotEntity;
+import com.senne.imttech.bot.ScanReads;
+import com.senne.imttech.logic.program.GraphConverter;
 import com.senne.imttech.logic.program.LogicException;
+import com.senne.imttech.logic.program.LogicProgram;
 import com.senne.imttech.logic.program.ProgramKind;
 import com.senne.imttech.logic.program.ScriptParser;
 import com.senne.imttech.dla.DlaAlert;
@@ -25,6 +33,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -595,23 +604,70 @@ public final class GuardGameTests {
                 sx = sound.x
             """;
 
+    /**
+     * Hoofdstuk 137: leest zijn Scan (pin 1), wie zijn Face Recognition (pin 2) herkent, en hoe ver zijn meter is. Het
+     * filter is de naam van de testspeler.
+     */
     private static final String SPOT_PROGRAM = """
+            scanPin = pin(1)
             facePin = pin(2)
-            spotted_count = 0
+            seen = false
             who = ""
+            meter = 0
             when started:
-                write(facePin, "everyone")
-            when spotted:
-                spotted_count = spotted_count + 1
-                who = target.name
+                write(facePin, "robot-spot")
+                while true:
+                    seen = read(scanPin)
+                    who = read(facePin)
+                    meter = robot.alert
+                    wait(0.1)
             """;
 
+    /** Hetzelfde bord als SPOT_PROGRAM, maar dit programma leest alleen zijn Face Recognition, nooit zijn Scan. */
+    private static final String FACE_ONLY_PROGRAM = """
+            facePin = pin(2)
+            who = ""
+            meter = 0
+            when started:
+                write(facePin, "robot-spot")
+                while true:
+                    who = read(facePin)
+                    meter = robot.alert
+                    wait(0.1)
+            """;
+
+    /** Leest pin 1 en pin 2, op een robot die op pin 1 geen Scan heeft (alleen een Face Recognition op pin 2). */
+    private static final String NO_SCAN_PROGRAM = """
+            seen = false
+            who = ""
+            when started:
+                write(pin(2), "robot-spot")
+                while true:
+                    seen = read(pin(1))
+                    who = read(pin(2))
+                    wait(0.1)
+            """;
+
+    /** Telt de lichamen die hij ziet; hij leest zijn Scan (anders ziet hij sinds hoofdstuk 137 ook geen lichaam). */
     private static final String BODY_PROGRAM = """
+            scanPin = pin(1)
+            seen = false
             bodies = 0
             bx = 0
+            when started:
+                while true:
+                    seen = read(scanPin)
+                    wait(1)
             when body_seen:
                 bodies = bodies + 1
                 bx = body.x
+            """;
+
+    /** Telt ook de lichamen, maar leest zijn Scan nergens. */
+    private static final String BODY_PROGRAM_UNREAD = """
+            bodies = 0
+            when body_seen:
+                bodies = bodies + 1
             """;
 
     /** Een robot hoort lawaai binnen zijn bereik: when heard begint, met de plek en de soort; te ver (of door een muur) niet. */
@@ -634,32 +690,72 @@ public final class GuardGameTests {
         });
     }
 
-    /** Een robot heeft je pas na een tijdje (robot.alert loopt vol); when spotted begint dan één keer; read(scanPin) blijft meteen waar. */
+    /**
+     * Hoofdstuk 137 (jouw wens: "zorg dat drones of robots je nooit spotten tenzij in hun code een scan pin wordt gebruikt"):
+     * robot A leest zijn Scan; zijn meter (robot.alert) loopt vol tot hij je heeft, read(scanPin) is meteen waar en zijn Face
+     * Recognition zegt wie je bent. Robot B heeft hetzelfde bord maar leest alleen zijn Face Recognition, robot C leest pin 1
+     * maar heeft daar geen Scan: die zien je nooit (meter 0, geen oogje, geen naam), ook al sta je recht voor hen.
+     */
     @GameTest(template = ARENA, timeoutTicks = 300, batch = "guards_robot_spots")
     public static void robot_spots_a_player_after_a_while(GameTestHelper helper) {
-        GuardRobotEntity robot = BotSenseGameTests.robot(helper, new BlockPos(6, 2, 12), RobotStyle.COMMANDO,
-                BotBoard.EMPTY.with(1, "scan").with(2, "face_recognition"), SPOT_PROGRAM);
-        ServerPlayer player = player(helper, new BlockPos(6, 2, 6), "robot-spot");
+        BotBoard board = BotBoard.EMPTY.with(1, "scan").with(2, "face_recognition");
+        GuardRobotEntity robot = BotSenseGameTests.robot(helper, new BlockPos(6, 2, 12), RobotStyle.COMMANDO, board, SPOT_PROGRAM);
+        GuardRobotEntity faceOnly = BotSenseGameTests.robot(helper, new BlockPos(10, 2, 12), RobotStyle.COMMANDO, board,
+                FACE_ONLY_PROGRAM);
+        GuardRobotEntity noScan = BotSenseGameTests.robot(helper, new BlockPos(14, 2, 12), RobotStyle.COMMANDO,
+                BotBoard.EMPTY.with(2, "face_recognition"), NO_SCAN_PROGRAM);
+        // Recht voor alle drie (de buitenste twee zien hem 30 graden opzij), 7 tot 8 blokken ver.
+        ServerPlayer player = player(helper, new BlockPos(10, 2, 5), "robot-spot");
+        // Elke tick: B en C zien niemand, en hun meter blijft leeg.
+        helper.onEachTick(() -> {
+            checkBlind(faceOnly, "De robot die alleen zijn Face Recognition leest");
+            checkBlind(noScan, "De robot zonder Scan");
+        });
         helper.runAfterDelay(5, () -> {
-            check(Double.valueOf(0).equals(robot.brain().global("spotted_count")), "when spotted begon meteen");
+            check(robot.brain().pins().scanWorks(), "De Scan van de robot die hem leest, werkt niet");
             check(robot.alert().level() > 0, "De meter van de robot loopt niet vol");
-            check(Boolean.TRUE.equals(robot.brain().pins().read(1)), "read(scanPin) is niet meer meteen waar");
+            check(Boolean.TRUE.equals(robot.brain().pins().read(1)), "read(scanPin) is niet meteen waar");
         });
         helper.startSequence()
-                .thenWaitUntil(() -> check(Double.valueOf(1).equals(robot.brain().global("spotted_count")), "when spotted begon nog niet (meter " + robot.alert().level() + ")"))
+                .thenWaitUntil(() -> check(robot.alertState() == DlaAlert.COMBAT,
+                        "De robot heeft de speler nog niet (meter " + robot.alert().level() + ", " + robot.alertState() + ")"))
                 .thenExecute(() -> {
-                    check(player.getName().getString().equals(robot.brain().global("who")), "target.name klopt niet: " + robot.brain().global("who"));
-                    check(robot.alertState() == DlaAlert.COMBAT, "Je spel krijgt de toestand van de robot niet mee");
+                    check(Boolean.TRUE.equals(robot.brain().global("seen")), "read(scanPin) was niet waar in zijn programma");
+                    check(player.getName().getString().equals(robot.brain().global("who")),
+                            "Zijn Face Recognition zei niet wie hij zag: " + robot.brain().global("who"));
+                    check(robot.brain().global("meter") instanceof Double meter && meter > 50,
+                            "robot.alert liep in zijn programma niet mee: " + robot.brain().global("meter"));
+                    // Hun programma's liepen echt (anders zegt "" niets).
+                    check("".equals(faceOnly.brain().global("who")) && "".equals(noScan.brain().global("who"))
+                            && Boolean.FALSE.equals(noScan.brain().global("seen")) && Double.valueOf(0).equals(faceOnly.brain().global("meter")),
+                            "B of C zag toch iets: " + faceOnly.brain().global("who") + " / " + noScan.brain().global("who")
+                                    + " / " + noScan.brain().global("seen") + " / " + faceOnly.brain().global("meter"));
                 })
-                .thenExecuteAfter(30, () -> check(Double.valueOf(1).equals(robot.brain().global("spotted_count")), "when spotted begon een tweede keer terwijl de speler in beeld bleef"))
+                .thenExecuteAfter(30, () -> check(robot.alertState() == DlaAlert.COMBAT && "".equals(faceOnly.brain().global("who"))
+                        && "".equals(noScan.brain().global("who")), "Daarna veranderde het nog: " + robot.alertState()))
                 .thenSucceed();
     }
 
-    /** Een robot meldt een lichaam dat hij ziet één keer (when body_seen), en een tweede lichaam apart. */
+    /** Ziet deze robot niemand (geen werkende Scan, meter 0, geen oogje, geen naam)? */
+    private static void checkBlind(GuardRobotEntity robot, String name) {
+        check(!robot.brain().pins().scanWorks(), name + " heeft een werkende Scan");
+        check(robot.alert().level() == 0, name + " heeft een meter: " + robot.alert().level());
+        check(robot.alertState() == DlaAlert.CALM, name + " is niet rustig maar " + robot.alertState());
+        check(!Boolean.TRUE.equals(robot.brain().pins().read(1)), name + ": pin 1 zag iemand");
+        Object who = robot.brain().global("who");
+        check(who == null || "".equals(who), name + " herkende " + who);
+    }
+
+    /**
+     * Een robot meldt een lichaam dat hij ziet één keer (when body_seen), en een tweede lichaam apart. Hoofdstuk 137: alleen
+     * met een Scan die zijn programma leest; een robot met een Scan die hij nergens leest, ziet de lichamen niet.
+     */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "guards_robot_body")
     public static void robot_reports_a_body_once(GameTestHelper helper) {
         GuardRobotEntity robot = BotSenseGameTests.robot(helper, new BlockPos(6, 2, 12), RobotStyle.COMMANDO,
                 BotBoard.EMPTY.with(1, "scan"), BODY_PROGRAM);
+        GuardRobotEntity unread = BotSenseGameTests.robot(helper, new BlockPos(10, 2, 12), RobotStyle.COMMANDO,
+                BotBoard.EMPTY.with(1, "scan"), BODY_PROGRAM_UNREAD);
         DlaBodyEntity first = ModEntities.DLA_BODY.get().create(helper.getLevel());
         check(first != null, "Geen lichaam");
         Vec3 at = helper.absoluteVec(new Vec3(6.5, 2, 7.5));
@@ -678,17 +774,26 @@ public final class GuardGameTests {
         });
         helper.runAfterDelay(130, () -> {
             check(Double.valueOf(2).equals(robot.brain().global("bodies")), "De robot zag het tweede lichaam niet: " + robot.brain().global("bodies"));
+            check(Double.valueOf(0).equals(unread.brain().global("bodies")),
+                    "Een robot die zijn Scan niet leest, zag toch een lichaam: " + unread.brain().global("bodies"));
             helper.succeed();
         });
     }
 
-    /** De nieuwe woorden werken in een robot- of droneprogramma, niet in een serverdiagram. */
+    /**
+     * De nieuwe woorden werken in een robot- of droneprogramma, niet in een serverdiagram. Hoofdstuk 137: when spotted: en
+     * target.name/x/y/z bestaan niet meer; de foutmelding zegt wat je nu schrijft.
+     */
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "guards")
     public static void guard_words_only_work_in_robot_programs(GameTestHelper helper) {
         ScriptParser.parse("when heard:\n    goto(sound.x, sound.y, sound.z)\n", ProgramKind.ROBOT);
-        ScriptParser.parse("when spotted:\n    aim(target.x, target.y, target.z)\n    send(\"contact \" + target.name)\n", ProgramKind.DRONE);
         ScriptParser.parse("when body_seen:\n    send(\"man down\")\n", ProgramKind.ROBOT);
         ScriptParser.parse("when every(5):\n    if robot.alert > 50:\n        turn_left()\n", ProgramKind.ROBOT);
+        for (ProgramKind kind : new ProgramKind[] {ProgramKind.ROBOT, ProgramKind.DRONE}) {
+            expectGone("when spotted:\n    pass\n", kind, "read(scanPin)");
+            expectGone("when heard:\n    aim(target.x, target.y, target.z)\n", kind, "went away with when spotted");
+            expectGone("when heard:\n    send(\"contact \" + target.name)\n", kind, "went away with when spotted");
+        }
         for (String bad : new String[] {"when heard:\n    pass\n", "when spotted:\n    pass\n", "when body_seen:\n    pass\n"}) {
             try {
                 ScriptParser.parse(bad, ProgramKind.SERVER);
@@ -700,12 +805,24 @@ public final class GuardGameTests {
         helper.succeed();
     }
 
+    /** Geeft deze code (van deze soort) bij het lezen een fout met deze tekst (hoofdstuk 137: wat je nu schrijft)? */
+    private static void expectGone(String code, ProgramKind kind, String part) {
+        String first = code.split("\n")[0] + (code.contains("target.") ? " ... target." : "");
+        try {
+            ScriptParser.parse(code, kind);
+        } catch (LogicException e) {
+            check(e.getMessage().contains(part), first + " (" + kind + ") gaf niet \"" + part + "\" maar: " + e.getMessage());
+            return;
+        }
+        throw new GameTestAssertException(first + " mag niet meer in een " + kind + "-programma, maar las gewoon");
+    }
+
     // ================================================================ De toren (stap 7)
 
     /**
      * DLA's bewakersrobots (jouw antwoord 6): een DLA Tower van niemand zet op de Robot Docks van de
      * lobby en de beveiligingsverdieping guard robots, aan, van niemand, in de squad "Tower guards" met het programma
-     * "Tower guard".
+     * "Tower guard" (sinds hoofdstuk 137 de versie die zijn Scan leest).
      */
     @GameTest(template = "dla_tower", timeoutTicks = 400, batch = "tower_robots")
     public static void dla_tower_has_guard_robots(GameTestHelper helper) {
@@ -720,6 +837,7 @@ public final class GuardGameTests {
                 String name = robot.getName().getString();
                 check(robot.owner() == null && robot.isActive(), name + " is van iemand, of staat uit");
                 check(robot.program() != null && robot.program().name().equals(TowerRobots.PROGRAM_NAME), name + " heeft DLA's programma niet");
+                check(robot.program().source().equals(TowerRobots.PROGRAM), name + " draait niet DLA's programma dat zijn Scan leest");
                 check(TowerRobots.SQUAD.equals(robot.squad()), name + " zit niet in de squad Tower guards: " + robot.squad());
                 check(robot.board().has(com.senne.imttech.bot.BotModule.SCAN) && robot.board().has(com.senne.imttech.bot.BotModule.LASER),
                         name + " mist modules: " + robot.board());
@@ -738,7 +856,8 @@ public final class GuardGameTests {
 
     /**
      * Een bewakersrobot van DLA die iemand heeft, meldt "contact" aan DLA's kern; diens diagram "Security" geeft
-     * de hele squad "Tower guards" de opdracht "alarm" (een robot van niemand hoort bij een kern van niemand).
+     * de hele squad "Tower guards" de opdracht "alarm" (een robot van niemand hoort bij een kern van niemand). Hoofdstuk
+     * 137: zijn programma leest zelf zijn Scan en meldt één keer per keer dat hij iemand heeft (niet elke halve seconde).
      */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "tower_robots_contact")
     public static void dla_robot_contact_alarms_the_squad(GameTestHelper helper) {
@@ -758,10 +877,191 @@ public final class GuardGameTests {
             core.ensureSystem(helper.getLevel()); // DLA's systeem, met het diagram "Security"
             check(core.logic().program(com.senne.imttech.structures.TowerGuards.SECURITY) != null, "DLA's kern heeft het diagram Security niet");
         });
-        helper.succeedWhen(() -> {
-            check(spotter.alertState() == DlaAlert.COMBAT, "De robot heeft de vreemde nog niet (meter " + spotter.alert().level() + ")");
-            check(Double.valueOf(1).equals(mate.brain().global("got")), "De squad kreeg de opdracht alarm niet: " + mate.brain().global("got"));
-            check(stranger.isAlive(), "De vreemde is al dood");
-        });
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    check(spotter.alertState() == DlaAlert.COMBAT, "De robot heeft de vreemde nog niet (meter " + spotter.alert().level() + ")");
+                    check(Double.valueOf(1).equals(mate.brain().global("got")), "De squad kreeg de opdracht alarm niet: " + mate.brain().global("got"));
+                    check(stranger.isAlive(), "De vreemde is al dood");
+                })
+                .thenExecuteAfter(40, () -> check(Double.valueOf(1).equals(mate.brain().global("got")),
+                        "De robot meldde contact meer dan één keer terwijl hij dezelfde vreemde zag: " + mate.brain().global("got")))
+                .thenSucceed();
+    }
+
+    // ================================================================ Oude werelden (hoofdstuk 137)
+
+    /** DLA's "Tower guard" zoals het was tot hoofdstuk 137 (commit 2a6fe18): met when spotted:, zonder read(scanPin). */
+    private static final String OLD_TOWER_GUARD = """
+            # DLA's guards: patrol the floor, go and look when you hear something,
+            # call the others when you have someone, and report a body.
+            facePin = pin(2)
+            laserPin = pin(3)
+
+            when started:
+                write(facePin, "strangers")
+                while true:
+                    if robot.battery < 20:
+                        charge()
+                    forward(4)
+                    if robot.blocked:
+                        turn_right()
+                    turn_right()
+                    wait(2)
+
+            when heard:
+                goto(sound.x, sound.y, sound.z)
+                wait(4)
+
+            when spotted:
+                send("contact")
+                aim(target.x, target.y, target.z)
+                write(laserPin, true)
+                wait(3)
+                aim()
+
+            when body_seen:
+                send("man down")
+                goto(body.x, body.y, body.z)
+                wait(3)
+
+            when ordered("alarm"):
+                write(laserPin, true)
+                goto(order.x, order.y, order.z)
+            """;
+
+    /** DLA's "Tower patrol" zoals het was tot hoofdstuk 137 (2a6fe18): zijn laser aan, when spotted:, nergens read(scanPin). */
+    private static final String OLD_TOWER_PATROL = """
+            # DLA's drones: patrol the hangar, shoot strangers, and come when the alarm goes off.
+            facePin = pin(2)
+            laserPin = pin(3)
+
+            when started:
+                write(facePin, "strangers")
+                write(laserPin, true)
+                up(2)
+                while true:
+                    if drone.battery < 25:
+                        charge()
+                    forward(3)
+                    turn_right()
+
+            when heard:
+                goto(sound.x, sound.y + 2, sound.z)
+                wait(3)
+
+            when spotted:
+                send("contact")
+
+            when body_seen:
+                send("man down")
+
+            when ordered("alarm"):
+                goto(order.x, order.y + 2, order.z)
+            """;
+
+    /** Nog ouder (31 oktober, 8d91ecf): zonder when spotted:, maar ook zijn laser aan zonder dat hij zijn Scan leest. */
+    private static final String OLDER_TOWER_PATROL = """
+            # DLA's drones: patrol the hangar, shoot strangers, and come when the alarm goes off.
+            facePin = pin(2)
+            laserPin = pin(3)
+
+            when started:
+                write(facePin, "strangers")
+                write(laserPin, true)
+                up(2)
+                while true:
+                    if drone.battery < 25:
+                        charge()
+                    forward(3)
+                    turn_right()
+
+            when ordered("alarm"):
+                goto(order.x, order.y + 2, order.z)
+            """;
+
+    /**
+     * Hoofdstuk 137: DLA's robots en drones in een oude wereld draaien nog zijn oude programma (met when spotted:, zonder
+     * read(scanPin): dan zagen ze niemand meer, en schoot een torendrone recht vooruit). Bij het laden, en als ze uit een
+     * item komen, krijgen ze zijn nieuwe programma, dat zijn Scan leest. Een eigen programma dat ook "Tower guard" heet,
+     * blijft zoals jij het schreef.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "guards")
+    public static void dla_old_programs_upgraded_on_load(GameTestHelper helper) {
+        // DLA's nieuwe programma's kloppen (program() leest de code met de controle) en lezen hun Scan op pin 1.
+        check((ScanReads.pins(TowerRobots.program().graph()) & 1 << 1) != 0, "DLA's Tower guard leest zijn Scan (pin 1) niet");
+        check((ScanReads.pins(TowerDrones.program().graph()) & 1 << 1) != 0, "DLA's Tower patrol leest zijn Scan (pin 1) niet");
+
+        // Een torenrobot uit een oude wereld (zonder eigenaar).
+        GuardRobotEntity robot = helper.spawn(ModEntities.GUARD_ROBOT.get(), new BlockPos(4, 2, 4));
+        robot.setBoard(TowerRobots.board());
+        reload(robot, oldProgram(TowerRobots.PROGRAM_NAME, OLD_TOWER_GUARD, ProgramKind.ROBOT));
+        check(robot.program() != null && robot.program().source().equals(TowerRobots.PROGRAM),
+                "Een torenrobot uit een oude wereld kreeg DLA's nieuwe programma niet:\n" + (robot.program() == null ? "geen" : robot.program().source()));
+        check(robot.program().name().equals(TowerRobots.PROGRAM_NAME) && robot.program().kind() == ProgramKind.ROBOT,
+                "Het nieuwe programma heet " + robot.program().name() + " (" + robot.program().kind() + ")");
+        check(robot.brain().pins().scanWorks(), "De Scan van de omgezette torenrobot werkt niet");
+        // Een wereld van voor de naam DLA: dezelfde code met "Biebia's" bovenaan.
+        reload(robot, oldProgram(TowerRobots.PROGRAM_NAME, OLD_TOWER_GUARD.replace("# DLA's", "# Biebia's"), ProgramKind.ROBOT));
+        check(robot.program().source().equals(TowerRobots.PROGRAM), "Biebia's oude Tower guard werd niet omgezet");
+        // Nog eens laden verandert niets meer.
+        reload(robot, robot.program().save());
+        check(robot.program().source().equals(TowerRobots.PROGRAM), "Een tweede keer laden veranderde zijn programma");
+
+        // Een torenrobot in een item (opgepakt in een oude wereld) die je weer neerzet.
+        GuardRobotEntity placed = helper.spawn(ModEntities.GUARD_ROBOT.get(), new BlockPos(8, 2, 4));
+        placed.applyData(new RobotData(RobotParts.DEFAULT.pack(), TowerRobots.board(), "", 1.0f,
+                oldProgram(TowerRobots.PROGRAM_NAME, OLD_TOWER_GUARD, ProgramKind.ROBOT), 0, 1.0f));
+        check(placed.program() != null && placed.program().source().equals(TowerRobots.PROGRAM),
+                "Een torenrobot uit een oud item kreeg DLA's nieuwe programma niet");
+
+        // Je eigen programma dat toevallig ook "Tower guard" heet (het begint niet zoals dat van DLA): blijft van jou.
+        String mine = "# my own guard\nwhen started:\n    turn_left()\n";
+        GuardRobotEntity own = helper.spawn(ModEntities.GUARD_ROBOT.get(), new BlockPos(12, 2, 4));
+        reload(own, new LogicProgram(TowerRobots.PROGRAM_NAME, true,
+                GraphConverter.toGraph(ScriptParser.parse(mine, ProgramKind.ROBOT), null), mine, ProgramKind.ROBOT).save());
+        check(own.program() != null && own.program().source().equals(mine),
+                "Je eigen programma \"Tower guard\" werd vervangen:\n" + (own.program() == null ? "geen" : own.program().source()));
+
+        // Torendrones met beide oude versies van "Tower patrol".
+        int x = 4;
+        for (String old : List.of(OLD_TOWER_PATROL, OLDER_TOWER_PATROL,
+                OLD_TOWER_PATROL.replace("# DLA's", "# Biebia's"), OLDER_TOWER_PATROL.replace("# DLA's", "# Bibie's"))) {
+            GuardDroneEntity drone = helper.spawn(ModEntities.GUARD_DRONE.get(), new BlockPos(x, 4, 12));
+            drone.setBoard(TowerDrones.board());
+            reload(drone, oldProgram(TowerDrones.PROGRAM_NAME, old, ProgramKind.DRONE));
+            check(drone.program() != null && drone.program().source().equals(TowerDrones.PROGRAM),
+                    "Een torendrone met " + (old.equals(OLD_TOWER_PATROL) ? "de versie van 2a6fe18" : "de versie van 8d91ecf")
+                            + " kreeg DLA's nieuwe programma niet:\n" + (drone.program() == null ? "geen" : drone.program().source()));
+            check(drone.brain().pins().scanWorks(), "De Scan van de omgezette torendrone werkt niet");
+            x += 4;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Een programma zoals een oude wereld het bewaarde: deze naam en code, met de blokjes van wat de taal er nu nog van
+     * leest (when spotted: niet meer).
+     */
+    private static CompoundTag oldProgram(String name, String source, ProgramKind kind) {
+        String readable = withoutSpotted(source);
+        return new LogicProgram(name, true, GraphConverter.toGraph(ScriptParser.parse(readable, kind), null), source, kind).save();
+    }
+
+    /** Deze code zonder zijn when spotted: (tot en met de lege regel erna). */
+    private static String withoutSpotted(String code) {
+        int at = code.indexOf("when spotted:");
+        if (at < 0) {
+            return code;
+        }
+        int end = code.indexOf("\n\n", at);
+        return code.substring(0, at) + (end < 0 ? "" : code.substring(end + 2));
+    }
+
+    /** Bewaren met dit programma erin en zonder eigenaar, en weer laden: zoals een wereld die opnieuw opengaat. */
+    private static void reload(BotEntity bot, CompoundTag program) {
+        CompoundTag tag = bot.saveWithoutId(new CompoundTag());
+        tag.put("Program", program);
+        tag.remove("Owner");
+        bot.load(tag);
     }
 }

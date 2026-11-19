@@ -641,12 +641,18 @@ public final class LogicGraph {
         LogicGraph graph = new LogicGraph();
         graph.global = tag.getBoolean("Global");
         List<Node> repeats = new ArrayList<>();
+        // Hoofdstuk 137: waar de blokjes onder een when spotted: begonnen (die when bestaat niet meer).
+        List<Integer> spotted = new ArrayList<>();
         for (Tag element : tag.getList("Nodes", Tag.TAG_COMPOUND)) {
             if (graph.nodes.size() >= MAX_NODES) {
                 break;
             }
             CompoundTag entry = (CompoundTag) element;
             String opName = entry.getString("o");
+            if (opName.equals("SPOTTED")) {
+                spotted.add(entry.getInt("nx"));
+                continue;
+            }
             // Lussen van vóór 16 oktober: repeat(3) wordt een for (zijn naam komt hieronder), forever een while true.
             boolean repeat = opName.equals("REPEAT");
             boolean forever = opName.equals("FOREVER");
@@ -689,8 +695,39 @@ public final class LogicGraph {
             graph.nextId = Math.max(graph.nextId, id + 1);
         }
         graph.repair();
+        graph.dropChains(spotted, repeats);
         graph.nameConvertedLoops(repeats);
         return graph;
+    }
+
+    /**
+     * Hoofdstuk 137: haalt de blokjes weg die onder een weggevallen {@code when spotted:} hingen. Anders lagen ze los in het
+     * diagram (ze deden niets, maar telden mee op je SSD en de app zei "loose blocks"). Hun code werd commentaar
+     * (CodeUpgrade.spotted), dus code en blokjes passen daarna weer bij elkaar. Na {@link #repair} heeft elk blokje hooguit
+     * één draadje erin en lopen de draadjes nooit in een rondje: alles onder het eerste blokje hoort dus bij die when.
+     */
+    private void dropChains(List<Integer> heads, List<Node> repeats) {
+        for (int head : heads) {
+            Node first = nodes.get(head);
+            if (first == null || first.op.isRoot() || parentOf(head) != null) {
+                continue;
+            }
+            java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+            todo.push(head);
+            while (!todo.isEmpty()) {
+                Node node = nodes.remove(todo.pop());
+                if (node == null) {
+                    continue;
+                }
+                repeats.remove(node);
+                for (Port port : node.ports()) {
+                    Node below = nodes.get(node.link(port));
+                    if (below != null && !below.op.isRoot()) {
+                        todo.push(below.id);
+                    }
+                }
+            }
+        }
     }
 
     /**

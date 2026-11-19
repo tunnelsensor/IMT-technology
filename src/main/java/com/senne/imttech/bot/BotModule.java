@@ -12,8 +12,8 @@ import org.jetbrains.annotations.Nullable;
  * het model te tekenen. Zet een nieuwe module dus achteraan.
  */
 public enum BotModule {
-    /** Ziet hij een speler voor zich? */
-    SCAN("Scan", "Sees players in front of the robot"),
+    /** Ziet hij een speler voor zich? Alleen als zijn programma hem leest (hoofdstuk 137). */
+    SCAN("Scan", "Sees players in front of it, if its program reads it: read(scanPin)"),
     /** Hoeveel blokken tot wat er voor hem staat. */
     DISTANCE("Distance", "Measures how far it is to what stands in front"),
     /** Wie de scan ziet, en wie er telt (vreemden, vertrouwden...). */
