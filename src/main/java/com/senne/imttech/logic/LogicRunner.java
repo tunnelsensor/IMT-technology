@@ -74,9 +74,11 @@ public final class LogicRunner {
 
     /**
      * Wat er gebeurde toen een run startte: welke trigger, welk apparaat (de lezer of het paneel),
-     * welke speler, en de kaart of code. Bij een kaart weet de server niet wie het was (hoofdstuk 115): dan is
-     * {@code playerName} leeg en zijn {@code trusted} en {@code owner} false. Alleen {@code player} (de UUID) is er dan,
-     * zodat de beveiliging na een alarm op hem kan jagen.
+     * welke speler, en de kaart of code. Bij een kaart weet de server niet wie het was (hoofdstuk 115), en bij een code
+     * ook niet (hoofdstuk 139): dan is {@code playerName} leeg en zijn {@code trusted} en {@code owner} false. Alleen
+     * {@code player} (de UUID) is er dan, zodat de beveiliging na een alarm op hem kan jagen. Na een knop, hendel of
+     * verzoek zeggen {@code trusted} en {@code owner} alleen nog of een alarm op hem moet jagen: een diagram ziet ze
+     * nooit meer (zie Expr.Variable.retired).
      */
     public record Context(Op trigger, String source, @Nullable BlockPos sourcePos, @Nullable UUID player, String playerName,
                           boolean trusted, boolean owner, @Nullable KeycardData card, boolean cardValid, String code,
@@ -680,8 +682,11 @@ public final class LogicRunner {
         return new Expr.Facts() {
             @Override
             public Object value(String variable) {
-                if (variable.startsWith("player.") && context.trigger() == Op.KEYCARD) {
-                    return noPlayer(level, core, run, variable); // hoofdstuk 115: de lezer weet niet wie het was
+                // Hoofdstuk 115: een lezer weet niet wie het was. Hoofdstuk 139: een codepaneel ook niet, en of het de
+                // eigenaar of een vertrouwde speler was (player.trusted, player.owner) weet een diagram nooit meer.
+                if (variable.startsWith("player.") && (!variable.equals("player.name")
+                        || context.trigger() == Op.KEYCARD || context.trigger() == Op.CODEPANEL)) {
+                    return noPlayer(level, core, run, variable);
                 }
                 return switch (variable) {
                     case "card.number" -> (double) (context.card() == null ? 0 : context.card().number());
@@ -695,8 +700,6 @@ public final class LogicRunner {
                     case "auth.code" -> core.authCode();
                     case "request.accepted" -> context.requestAccepted();
                     case "player.name" -> context.playerName();
-                    case "player.trusted" -> context.trusted();
-                    case "player.owner" -> context.owner();
                     case "is_night" -> level.isNight();
                     case "is_day" -> !level.isNight();
                     // Na when message(...) (hoofdstuk 23): de robot die het stuurde.
@@ -745,14 +748,17 @@ public final class LogicRunner {
     }
 
     /**
-     * player.name, player.trusted of player.owner in een run die bij een keycardlezer begon (hoofdstuk 115): de lezer weet
-     * niet wie de kaart vasthoudt, dus er is geen naam ("") en niemand is vertrouwd of eigenaar (false). Een nieuw diagram
-     * kun je zo niet eens bewaren (de controle zegt het al); een diagram van vóór deze update draait nog, en dan zegt het
-     * logboek (hooguit één keer per minuut) waarom zijn check nu nee zegt.
+     * player.name in een run die bij een keycardlezer of een codepaneel begon (hoofdstuk 115 en 139): de lezer weet niet
+     * wie de kaart vasthoudt en het paneel niet wie de code intikte, dus er is geen naam (""). En player.trusted of
+     * player.owner, na welke trigger ook (hoofdstuk 139): die bestaan niet meer, dus niemand is vertrouwd of eigenaar
+     * (false). Een nieuw diagram kun je zo niet eens bewaren (de controle zegt het al); een diagram van vóór deze update
+     * draait nog, en dan zegt het logboek (hooguit één keer per minuut) waarom zijn check nu nee zegt, met dezelfde
+     * woorden als de controle.
      */
     private static Object noPlayer(ServerLevel level, SecurityCoreBlockEntity core, Run run, String variable) {
-        report(level, core, runtime(level, core), EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + variable
-                + " does not work after a keycard: the reader only knows the card, not who holds it");
+        Expr.Variable known = Expr.Variable.byName(variable);
+        String why = known == null ? "does not exist" : known.notAllowedAfter(run.context.trigger());
+        report(level, core, runtime(level, core), EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + variable + " " + why);
         return variable.equals("player.name") ? "" : false;
     }
 

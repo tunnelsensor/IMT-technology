@@ -2294,7 +2294,10 @@ public final class LogicGameTests {
         // Hoofdstuk 115: na een keycard bestaat player.* niet (de lezer weet niet wie de kaart vasthoudt).
         expectSuggestions("when keycard(\"Lab door\"):\n    if |", List.of("card.in_group(\"...\")", "card.valid"),
                 List.of("code", "player.trusted", "player.name", "player.owner"));
-        expectSuggestions("when codepanel(\"Front door\"):\n    if |", List.of("code", "player.trusted"), List.of("card.valid", "card.in_group(\"...\")"));
+        // Hoofdstuk 139: na een codepaneel ook niet (het paneel weet niet wie de code intikte), en player.trusted en
+        // player.owner stelt hij nergens meer voor.
+        expectSuggestions("when codepanel(\"Front door\"):\n    if |", List.of("code"),
+                List.of("card.valid", "card.in_group(\"...\")", "player.trusted", "player.owner", "player.name"));
         expectSuggestions("when every(5):\n    if |", List.of("is_night", "is_on(\"...\")"), List.of("card.valid", "card.in_group(\"...\")", "player.trusted"));
         expectSuggestions("when keycard(\"|", List.of("Lab door"), List.of("Front door", "Vault door"));
         expectSuggestions("when every(5):\n    on(\"|\")", List.of("Vault door", "Lab lights"), List.of("Lab door"));
@@ -2434,22 +2437,36 @@ public final class LogicGameTests {
     }
 
     /**
-     * Hoofdstuk 115 (jouw wens): bij een keycardlezer weet je diagram niet wie de kaart vasthoudt. player.name,
-     * player.trusted en player.owner geven na when keycard een fout die zegt waarom, ook via een def die zo'n when gebruikt,
-     * en Ctrl+Spatie stelt ze daar niet voor. Na een codepaneel, knop, hendel of verzoek weet de server het wel.
+     * Hoofdstuk 115 (jouw wens): bij een keycardlezer weet je diagram niet wie de kaart vasthoudt. player.name geeft na
+     * when keycard een fout die zegt waarom, ook via een def die zo'n when gebruikt, en Ctrl+Spatie stelt hem daar niet
+     * voor. Na een knop, hendel of verzoek kent je diagram de naam wel.
+     *
+     * Hoofdstuk 139 (jouw wens: "je mag nergens checken op is owner of trusted bij keycard is dat al zo maar niet bij de
+     * rest", en "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft"): player.trusted en player.owner bestaan nergens
+     * meer (ook niet na een knop of hendel, en niet in een def), en na een codepaneel is er ook geen player.name.
      */
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
     public static void logic_keycard_knows_no_player(GameTestHelper helper) {
         expectError("when keycard(\"Lab door\"):\n    if player.trusted:\n        accept()", 2,
-                "player.trusted does not work after a keycard");
+                "player.trusted does not exist anymore");
         expectError("when keycard(\"Lab door\"):\n    say(\"Hi \" + player.name)", 2, "player.name does not work after a keycard");
         expectError("when keycard(\"Lab door\"):\n    if card.valid and player.owner:\n        accept()", 2,
-                "player.owner does not work after a keycard");
+                "player.owner does not exist anymore");
         expectError("def greet():\n    say(player.name)\n\nwhen keycard(\"Lab door\"):\n    greet()", 5, "greet() uses player.name");
+        // Hoofdstuk 139: na een codepaneel geen naam, en nergens meer trusted of owner.
+        expectError("when codepanel(\"Front door\"):\n    if code == \"4321\" and player.trusted:\n        accept()", 2,
+                "player.trusted does not exist anymore: a diagram cannot check who it was");
+        expectError("when codepanel(\"Front door\"):\n    say(player.name)", 2, "player.name does not work after a code panel");
+        expectError("def greet():\n    say(player.name)\n\nwhen codepanel(\"Front door\"):\n    greet()", 5, "greet() uses player.name");
+        expectError("when lever(\"Night mode\"):\n    if player.owner:\n        on(\"Lamp\")", 2, "player.owner does not exist anymore");
+        expectError("when button(\"Doorbell\"):\n    if player.trusted:\n        on(\"Lamp\")", 2, "player.trusted does not exist anymore");
+        expectError("when request(\"Gate\"):\n    if player.trusted:\n        on(\"Lamp\")", 2, "player.trusted does not exist anymore");
+        expectError("def vip():\n    if player.trusted:\n        on(\"Lamp\")\n\nwhen button(\"Doorbell\"):\n    vip()", 2,
+                "player.trusted does not exist anymore");
         for (String code : List.of(
-                "when codepanel(\"Front door\"):\n    if code == \"4321\" and player.trusted:\n        accept()",
+                "when codepanel(\"Front door\"):\n    if code == \"4321\":\n        accept()",
                 "when button(\"Doorbell\"):\n    say(player.name + \" is at the door\")",
-                "when lever(\"Night mode\"):\n    if player.owner:\n        on(\"Lamp\")",
+                "when lever(\"Night mode\"):\n    say(player.name + \" switched it\")",
                 "when request(\"Gate\"):\n    if not request.accepted:\n        say(player.name + \" may not come in\")")) {
             try {
                 ScriptParser.parse(code);
@@ -2459,11 +2476,12 @@ public final class LogicGameTests {
         }
         expectSuggestions("when keycard(\"Lab door\"):\n    if |", List.of("card.valid"),
                 List.of("player.name", "player.trusted", "player.owner"));
-        expectSuggestions("when button(\"Doorbell\"):\n    if |", List.of("player.name", "player.trusted"), List.of("card.valid"));
+        expectSuggestions("when button(\"Doorbell\"):\n    if |", List.of("player.name"),
+                List.of("card.valid", "player.trusted", "player.owner"));
         // Een diagram van vóór hoofdstuk 115, met commentaar en player.owner na een kaart: de controle weigert het nu, maar
         // het past nog bij zijn blokjes. Zo toont de app Logic (LogicApp.codeFor) je eigen code met je commentaar.
         String old = "# master key for me\nwhen keycard(\"Lab door\"):\n    if player.owner or card.in_group(\"staff\"):\n        accept()\n";
-        expectError(old, 3, "player.owner does not work after a keycard");
+        expectError(old, 3, "player.owner does not exist anymore");
         Script oldScript = ScriptParser.parseUnchecked(old, ProgramKind.SERVER);
         check(ScriptPrinter.print(oldScript).equals(ScriptPrinter.print(GraphConverter.toScript(GraphConverter.toGraph(oldScript, null)))),
                 "Een oud keycard-diagram past niet meer bij zijn eigen blokjes");
@@ -2604,7 +2622,7 @@ public final class LogicGameTests {
                         on("Fan")
 
                     when codepanel("Front door"):
-                        if code == "4321" and player.owner:
+                        if code == "4321":
                             accept()
                             off("Lamp")
                             off("Fan")
@@ -2614,6 +2632,20 @@ public final class LogicGameTests {
             if (setup.core().logic().program("House") == null) {
                 throw new GameTestAssertException("Het diagram werd niet bewaard: " + lastLog(setup.core()));
             }
+            // Hoofdstuk 139: een diagram van vroeger (zonder controle bewaard) dat na een code nog naar de speler kijkt.
+            LogicGraph old = new LogicGraph();
+            LogicGraph.Node when = old.add(Op.CODEPANEL, 0, 0);
+            when.text = "Front door";
+            LogicGraph.Node who = old.add(Op.LOG, 0, 40);
+            who.expr = "\"Old: \" + player.name";
+            when.next = who.id;
+            LogicGraph.Node test = old.add(Op.IF, 0, 80);
+            test.text = "player.trusted or player.owner";
+            who.next = test.id;
+            LogicGraph.Node friend = old.add(Op.LOG, 100, 80);
+            friend.text = "Old: a friend";
+            test.yes = friend.id;
+            setup.core().logic().put(null, new LogicProgram("Old", true, old, ""));
         });
         // De timer gaat na 1 s af, dan nog 0,5 s reactietijd, en dan nog eens voor de ventilator.
         helper.runAfterDelay(70, () -> {
@@ -2636,6 +2668,22 @@ public final class LogicGameTests {
             if (level.getBlockState(fan).getValue(RelayBlock.POWERED)) {
                 throw new GameTestAssertException("De goede code zette de ventilator niet uit. Logboek: " + lastLog(setup.core()));
             }
+            // Hoofdstuk 139 (jouw wens: "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft"): het paneel weet niet wie
+            // de code intikte, ook niet als het de eigenaar zelf was. Geen naam in het logboek, en het oude diagram krijgt
+            // een lege naam en false, met in het logboek waarom.
+            String ownerName = setup.owner().getGameProfile().getName();
+            check(hasLog(setup.core(), EventLog.Type.ENTRY, "Someone entered a code at Front door"),
+                    "Het paneel schreef niet \"Someone entered a code ...\": " + lastLog(setup.core()));
+            check(setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ENTRY)
+                    .noneMatch(entry -> entry.text().contains(ownerName)), "Een naam bij een code in het logboek");
+            check(hasLog(setup.core(), EventLog.Type.LOGIC, "Old: ") && !hasLog(setup.core(), EventLog.Type.LOGIC, "Old: a friend"),
+                    "Het oude diagram kende na een code de speler nog: " + lastLog(setup.core()));
+            check(setup.core().log().entries().stream()
+                            .anyMatch(entry -> entry.text().contains("player.name does not work after a code panel")),
+                    "Het logboek zegt niet waarom player.name leeg is na een code: " + lastLog(setup.core()));
+            check(setup.core().log().entries().stream()
+                            .anyMatch(entry -> entry.text().contains("player.trusted does not exist anymore")),
+                    "Het logboek zegt niet waarom player.trusted nee zegt: " + lastLog(setup.core()));
             helper.succeed();
         });
     }

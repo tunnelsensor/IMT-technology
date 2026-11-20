@@ -651,7 +651,8 @@ public final class RcCars {
                 if (!near) {
                     player.displayClientMessage(Component.translatable("message.imttech.rc_car.too_far", name), true);
                 } else if (car.hasCell()) {
-                    car.brain().stop();
+                    // Hoofdstuk 139: de klus stopt hier niet meer. Zonder cel wacht hij bij zijn volgende stap, en met een
+                    // nieuwe cel gaat hij verder waar hij was (eerst gooide Cell out de klus weg).
                     give(player, car.swapCell(ItemStack.EMPTY));
                     car.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.7f, 1.1f);
                 }

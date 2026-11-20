@@ -559,12 +559,16 @@ public enum Op {
     }
 
     /**
-     * Weet de server bij deze trigger wie het deed ({@code player.name}, {@code player.trusted}, {@code player.owner})?
-     * Bij een codepaneel, een netwerkknop of -hendel en een toegangsverzoek wel. Bij een keycardlezer NIET (hoofdstuk 115,
-     * jouw wens): de lezer kent alleen de kaart, niet wie hem vasthoudt. Anders keek je diagram gewoon naar de speler, en
-     * had het geen zin om een kaart te stelen.
+     * Kent een diagram bij deze trigger de naam van wie het deed ({@code player.name})? Bij een netwerkknop of -hendel en
+     * een toegangsverzoek wel (de deurbel: "Senne is at the door"). Bij een keycardlezer NIET (hoofdstuk 115, jouw wens):
+     * de lezer kent alleen de kaart, niet wie hem vasthoudt. Bij een codepaneel ook NIET (hoofdstuk 139, jouw wens:
+     * "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft"): het paneel kent alleen de
+     * code. Anders keek je diagram gewoon naar de speler, en had het geen zin om een kaart of een code te stelen.
+     *
+     * {@code player.trusted} en {@code player.owner} bestaan sinds hoofdstuk 139 nergens meer (jouw wens: "je mag nergens
+     * checken op is owner of trusted"): zie Expr.Variable.retired.
      */
     public boolean knowsPlayer() {
-        return this == CODEPANEL || this == BUTTON || this == LEVER || this == REQUEST;
+        return this == BUTTON || this == LEVER || this == REQUEST;
     }
 }

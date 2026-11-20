@@ -73,6 +73,11 @@ public final class CarWork {
         return ImtConfig.RcCar.MINE_COST * Math.max(1.0 / 3.0, hardness);
     }
 
+    /** Hoeveel stroom het breken van het blok op deze plek kost (hoofdstuk 139: zoveel wacht de auto af als zijn cel leeg is). */
+    public static double mineCost(ServerLevel level, BlockPos pos, BlockState state) {
+        return mineCost(state.getDestroySpeed(level, pos));
+    }
+
     /**
      * Waarom de auto dit blok niet mag veranderen (Engels, voor achter "it may not break blocks "), of null als het mag.
      * Hij doet het namens wie zijn klus startte: buiten de wereld mag niemand iets, in de spawnbescherming alleen een

@@ -3669,7 +3669,7 @@ public final class VisualCheck {
                             alarm("Wrong card at the lab")
 
                     when codepanel("Front door"):
-                        if code == "4321" and player.trusted:
+                        if code == "4321":
                             open_vault()
                             on("Lab lights")
                         else:
@@ -7865,7 +7865,7 @@ public final class VisualCheck {
         // wie het was (hoofdstuk 115), alleen welke kaart.
         coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.ENTRY, "Someone used card #1001 (staff) at Front door");
         coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, "Senne set Cameras on Reception to view");
-        coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.ENTRY, "Senne entered a code at Front door");
+        coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.ENTRY, "Someone entered a code at Front door");
         coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN, "Lotte logged in at Reception");
         coreEntity.logEvent(com.senne.imttech.security.os.EventLog.Type.ENTRY, "Someone used card #1002 (guests) at Front door");
     }

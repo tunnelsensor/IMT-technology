@@ -995,7 +995,8 @@ final class BlockCanvas {
             }
         } else if (op == Op.IF || op == Op.WHILE) {
             if (kind == ProgramKind.SERVER) {
-                names.addAll(List.of("card.in_group(\"security\")", "card.valid", "code == \"1234\"", "player.trusted"));
+                // Hoofdstuk 139: "player.trusted" staat er niet meer bij (een diagram mag niet nagaan wie het was).
+                names.addAll(List.of("card.in_group(\"security\")", "card.valid", "code == \"1234\""));
             } else {
                 names.addAll(List.of("robot.battery < 10", "robot.blocked", "read(1)"));
             }

@@ -4,9 +4,13 @@ import com.senne.imttech.ImtTech;
 import com.senne.imttech.car.CarProgram;
 import com.senne.imttech.car.DrillHead;
 import com.senne.imttech.car.RcCarEntity;
+import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.energy.CableKind;
 import com.senne.imttech.energy.Cables;
+import com.senne.imttech.lan.LanGrid;
+import com.senne.imttech.lan.RouterBlock;
 import com.senne.imttech.lan.RouterBlockEntity;
+import com.senne.imttech.lan.RouterLinks;
 import com.senne.imttech.lan.Routers;
 import com.senne.imttech.logic.program.LogicException;
 import com.senne.imttech.logic.program.Op;
@@ -19,6 +23,7 @@ import com.senne.imttech.security.SecurityCoreBlockEntity;
 import com.senne.imttech.station.ChargerBlockEntity;
 import com.senne.imttech.storage.ChargingPadBlock;
 import com.senne.imttech.storage.ChestSensorBlock;
+import com.senne.imttech.storage.ChestSensorBlockEntity;
 import com.senne.imttech.storage.ItemKind;
 import com.senne.imttech.storage.StorageActionPayload;
 import com.senne.imttech.storage.StorageInterfaceBlockEntity;
@@ -763,6 +768,71 @@ public final class StorageGameTests {
                     + " goud (verwacht 2: de trechter)");
             helper.succeed();
         });
+    }
+
+    /**
+     * Hoofdstuk 139, jouw melding bij de Chest Sensor via een router: "Dit werkt niet doordat het geen power heeft maar zrog
+     * dat het geen power nodig heeft, het werkt op een infinite batterij". De test hierboven draait met de oude regel (geen
+     * netwerk-eis, zie LanGrid.required): daar had een router nooit stroom nodig, en zo zag geen test dit. Hier geldt de
+     * regel van een echte wereld, en doen we wat jij deed: een Storage Interface, een Router zonder één kabel en zonder
+     * stroom, en dan een kist met een sensor erop. De router pakt de interface, de sensor gaat zelf aan de router, en de
+     * interface ziet wat er in de kist ligt. Met {@code [power] routerDraw} boven 0 (het oude gedrag) heeft de router wel
+     * stroom nodig, en ziet de interface de kist zonder stroom niet.
+     *
+     * Alles gebeurt in één tick, zodat de netwerk-eis nooit aan staat terwijl een andere test bezig is.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40)
+    public static void chest_sensor_works_through_a_router_without_power(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(12, 2, 15), "sensor-router");
+        float range = ImtConfig.Network.ROUTER_RANGE;
+        float draw = ImtConfig.Power.ROUTER_DRAW;
+        // Bereik 8: zo pakt deze router niets uit de arena van een test ernaast (zie NetworkGameTests).
+        ImtConfig.Network.ROUTER_RANGE = 8;
+        LanGrid.overrideRequired(true);
+        try {
+            BlockPos stationPos = new BlockPos(9, 2, 12);
+            helper.setBlock(stationPos, StorageRegistry.STORAGE_INTERFACE.get());
+            StorageInterfaceBlockEntity station = (StorageInterfaceBlockEntity) helper.getBlockEntity(stationPos);
+            station.setOwner(owner);
+            // De router, neergezet zoals een speler dat doet: geen kabel, geen generator.
+            BlockPos routerPos = new BlockPos(12, 2, 12);
+            helper.setBlock(routerPos, ModBlocks.ROUTER.get());
+            BlockPos router = helper.absolutePos(routerPos);
+            ModBlocks.ROUTER.get().setPlacedBy(level, router, level.getBlockState(router), owner, new ItemStack(ModBlocks.ROUTER.get()));
+            helper.assertBlockProperty(routerPos, RouterBlock.ONLINE, true);
+            check(router.equals(RouterLinks.get(level).routerOf(helper.absolutePos(stationPos))),
+                    "De router pakte de Storage Interface in zijn buurt niet");
+            // Dan de kist met de sensor erop: die gaat zelf aan de router (zie Routers.onPlaced).
+            BlockPos chest = new BlockPos(15, 2, 12);
+            helper.setBlock(chest, Blocks.CHEST);
+            ((Container) helper.getBlockEntity(chest)).setItem(5, new ItemStack(Items.GOLD_INGOT, 3));
+            helper.setBlock(chest.above(), StorageRegistry.CHEST_SENSOR.get().defaultBlockState().setValue(ChestSensorBlock.FACING, Direction.UP));
+            BlockPos sensor = helper.absolutePos(chest.above());
+            ((ChestSensorBlockEntity) helper.getBlockEntity(chest.above())).setOwner(owner);
+            check(Storages.stationOf(level, sensor) == null, "Een sensor zonder router hangt al aan een interface");
+            check(router.equals(Routers.autoJoin(level, sensor, owner)), "De sensor ging niet zelf aan de router");
+            ItemKind gold = ItemKind.of(new ItemStack(Items.GOLD_INGOT));
+            check(Storages.stationOf(level, sensor) == station,
+                    "Via een router zonder stroom hangt de sensor niet aan de interface (jouw melding)");
+            StorageInterfaceBlockEntity.Stock stock = station.liveStock(level);
+            check(stock.count(gold) == 3 && stock.sensors() == 1, "Via een router zonder stroom ziet de interface "
+                    + stock.count(gold) + " goud (" + stock.sensors() + " sensors), verwacht 3 goud van 1 sensor");
+            // Het oude gedrag (routerDraw boven 0): zonder stroom geeft de router niets door.
+            RouterBlockEntity entity = (RouterBlockEntity) helper.getBlockEntity(routerPos);
+            ImtConfig.Power.ROUTER_DRAW = 30.0f;
+            entity.updateOnline(level);
+            helper.assertBlockProperty(routerPos, RouterBlock.ONLINE, false);
+            check(Storages.stationOf(level, sensor) == null, "Met routerDraw op 30 werkt een router zonder stroom nog");
+            ImtConfig.Power.ROUTER_DRAW = draw;
+            entity.updateOnline(level);
+            check(Storages.stationOf(level, sensor) == station, "Terug op routerDraw 0 werkt de router niet weer");
+        } finally {
+            ImtConfig.Power.ROUTER_DRAW = draw;
+            ImtConfig.Network.ROUTER_RANGE = range;
+            LanGrid.overrideRequired(null);
+        }
+        helper.succeed();
     }
 
     // ================================================================ De Charging Pad

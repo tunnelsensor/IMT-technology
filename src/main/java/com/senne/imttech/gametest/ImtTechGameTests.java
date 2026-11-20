@@ -1562,8 +1562,9 @@ public final class ImtTechGameTests {
             helper.assertBlockProperty(panel, com.senne.imttech.logic.InputDeviceBlock.LIGHT,
                     com.senne.imttech.logic.InputLight.BUSY);
             String last = core.log().entries().getLast().text();
-            if (!last.contains("entered a code at Front door") || last.contains("4321")) {
-                throw new GameTestAssertException("Het logboek klopt niet (of verraadt de code): " + last);
+            // Hoofdstuk 139: ook niet wie de code intikte (het paneel weet het niet).
+            if (!last.equals("Someone entered a code at Front door") || last.contains("4321")) {
+                throw new GameTestAssertException("Het logboek klopt niet (of verraadt de code of wie hem intikte): " + last);
             }
             // Van ver weg: niets.
             owner.teleportTo(panelAbs.getX() + 20, panelAbs.getY(), panelAbs.getZ());

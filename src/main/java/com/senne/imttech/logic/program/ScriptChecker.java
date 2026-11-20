@@ -654,7 +654,8 @@ public final class ScriptChecker {
         for (Expr expr : lenient(text, condition)) {
             for (String name : Expr.variables(expr)) {
                 Expr.Variable variable = Expr.Variable.byName(name);
-                if (variable != null && !variable.allowedAfter(trigger)) {
+                // Een woord dat niet meer bestaat (player.trusted, hoofdstuk 139) meldt de def zelf al, op zijn eigen regel.
+                if (variable != null && !variable.retired() && !variable.allowedAfter(trigger)) {
                     String where = variable.where() != null ? variable.where() : "when keycard(...) or when codepanel(...)";
                     return new Need(name, where);
                 }

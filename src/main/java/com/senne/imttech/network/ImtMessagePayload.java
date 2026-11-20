@@ -27,7 +27,19 @@ public record ImtMessagePayload(Component message, Level level) implements Custo
         /** Gevaar of toegang geweigerd (rood). */
         ALERT,
         /** Bericht van een andere speler via I.M.T-comms (groen). */
-        COMMS
+        COMMS,
+        /**
+         * Hoofdstuk 139 (jouw wens: "het gaat over al de dingen die je aanpast op de core zoals 'relay saved in group' dat
+         * moet je niet zeggen"): de bevestiging van iets wat je net zelf instelde (een relais hernoemd, een groep gemaakt).
+         * Hij staat in je HUD zoals een gewone mededeling (blauw, met het gewone geluidje), maar I.M.T leest hem niet voor.
+         * Staat onderaan: zo houden de soorten erboven hun nummer in het bericht.
+         */
+        SETTING;
+
+        /** Leest I.M.T dit soort bericht voor? Alles, behalve de bevestiging van een instelling. */
+        public boolean spoken() {
+            return this != SETTING;
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ImtMessagePayload> STREAM_CODEC = StreamCodec.composite(

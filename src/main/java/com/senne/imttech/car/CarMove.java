@@ -92,8 +92,21 @@ public final class CarMove {
     /** Staat hij al klaar voor dit plan (op de grond, in het midden van zijn blok)? */
     private boolean ready;
     private int ticks;
-    /** Zijn energiecel was leeg toen hij iets wilde doen: zijn brein stopt dan het programma. */
+    /** Zijn energiecel was leeg toen hij iets wilde doen: zijn brein laat de klus dan wachten (zie {@link #unfinished}). */
     private boolean powerOut;
+    /**
+     * Hoofdstuk 139 (jouw melding: als de batterij leeg is en je hem vervangt, moet het programma verdergaan waar het
+     * stopte): wat er van zijn plan nog te doen was toen zijn cel leeg raakte. Zijn brein haalt het op en geeft het terug
+     * aan {@link #start} zodra er weer stroom is.
+     */
+    private @Nullable Unfinished unfinished;
+
+    /**
+     * Wat er nog te doen was toen de cel leeg raakte, en hoeveel stroom (FE) de stap kost waar hij op vastliep.
+     * {@code forward(5)} waarvan hij er twee reed, is hier {@code Drive(3)}; een blok dat hij niet kon breken, plaatsen of
+     * een kist waar hij niet in kon, is het hele plan nog een keer (er was nog niets van gebeurd).
+     */
+    public record Unfinished(Plan plan, double cost) {}
 
     // Rijden: nog zoveel blokken, het blok waar hij vandaan komt en waar hij heen gaat.
     private int stepsLeft;
@@ -181,12 +194,28 @@ public final class CarMove {
 
     /**
      * Was zijn energiecel leeg toen hij iets wilde doen? Het brein vraagt dit één keer (daarna is het weer onwaar) en
-     * stopt dan het programma.
+     * laat de klus dan wachten op stroom.
      */
     public boolean takePowerOut() {
         boolean out = powerOut;
         powerOut = false;
         return out;
+    }
+
+    /**
+     * Wat er nog te doen was toen zijn cel leeg raakte (zie {@link Unfinished}), of null. Het brein vraagt dit één keer,
+     * net na {@link #takePowerOut}.
+     */
+    public @Nullable Unfinished takeUnfinished() {
+        Unfinished rest = unfinished;
+        unfinished = null;
+        return rest;
+    }
+
+    /** Zijn cel is te leeg voor deze stap: onthoud wat er nog te doen is en wat die stap kost. */
+    private void outOfPower(Plan rest, double cost) {
+        powerOut = true;
+        unfinished = new Unfinished(rest, cost);
     }
 
     /** Begin hieraan (zodra hij op de grond en in het midden van zijn blok staat). */
@@ -295,7 +324,9 @@ public final class CarMove {
             case Place place -> {
                 CarWork.Result result = CarWork.place(level, car, place.way(), way(place.way()), place.kind());
                 blocked = result != CarWork.Result.OK;
-                powerOut |= result == CarWork.Result.NO_POWER;
+                if (result == CarWork.Result.NO_POWER) {
+                    outOfPower(place, ImtConfig.RcCar.PLACE_COST);
+                }
                 finished = true;
             }
             case Arm arm when !car.hasRobotArm() -> {
@@ -312,7 +343,7 @@ public final class CarMove {
                     blocked = true; // hij staat al helemaal boven (of beneden)
                     finished = true;
                 } else if (!car.spend(ImtConfig.RcCar.ARM_COST * moved)) {
-                    powerOut = true;
+                    outOfPower(arm, ImtConfig.RcCar.ARM_COST * moved);
                     blocked = true;
                     finished = true;
                 } else {
@@ -329,7 +360,9 @@ public final class CarMove {
                     case CHECK -> CarWork.check(level, car);
                 };
                 blocked = result != CarWork.Result.OK;
-                powerOut |= result == CarWork.Result.NO_POWER;
+                if (result == CarWork.Result.NO_POWER) {
+                    outOfPower(chest, ImtConfig.RcCar.CHEST_COST);
+                }
                 // Lukte het, dan duurt het even (de arm reikt in de kist); anders gaat zijn programma meteen verder.
                 finished = blocked;
                 waitTicks = CHEST_TICKS;
@@ -360,8 +393,10 @@ public final class CarMove {
             blocked = true;
             stepsLeft = 0;
         } else if (!car.spend(ImtConfig.RcCar.MOVE_COST)) {
-            // Geen stroom voor deze stap: hij blijft staan, en zijn brein stopt het programma.
-            powerOut = true;
+            // Geen stroom voor deze stap: hij blijft staan, en zijn brein laat de klus wachten. Wat er nog te rijden was
+            // (deze stap en de rest), onthouden we: met stroom rijdt hij dat alsnog (hoofdstuk 139).
+            boolean back = plan instanceof Drive drive && drive.blocks() < 0;
+            outOfPower(new Drive(back ? -stepsLeft : stepsLeft), ImtConfig.RcCar.MOVE_COST);
             blocked = true;
             stepsLeft = 0;
             target = null;
@@ -499,7 +534,9 @@ public final class CarMove {
             if (result != CarWork.Result.OK) {
                 // Dit blok kan of mag hij niet breken (of zijn cel is leeg): wat erachter zit, bereikt hij dan ook niet.
                 blocked = true;
-                powerOut |= result == CarWork.Result.NO_POWER;
+                if (result == CarWork.Result.NO_POWER) {
+                    outOfPower(mine, CarWork.mineCost(level, pos, state)); // met stroom boort hij dit blok alsnog
+                }
                 drilling = false;
                 return true;
             }

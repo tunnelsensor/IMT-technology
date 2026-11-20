@@ -139,6 +139,10 @@ public final class ImtSpeech {
         if (!available() || com.senne.imttech.client.ImtClientState.batteryDead) {
             return 0;
         }
+        // Hoofdstuk 139: de bevestiging van iets wat je net zelf instelde ("Relay ... saved in group ...") leest ze niet voor.
+        if (!level.spoken()) {
+            return 0;
+        }
         if ((level == ImtMessagePayload.Level.INFO || level == ImtMessagePayload.Level.BOOT) && Util.getMillis() < holdInfoUntil) {
             return 0;
         }

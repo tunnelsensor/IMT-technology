@@ -83,6 +83,25 @@ public final class RelayGameTests {
     public static void relay_groups_nest_and_switch(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 2, 1));
         BlockPos door1 = relay(helper, owner, new BlockPos(3, 2, 3), "deur1", "security room");
+        // Hoofdstuk 139 (jouw wens: "'relay saved in group' dat moet je niet zeggen"): de bevestiging van een naam of een
+        // groep is van de soort SETTING, en die leest I.M.T niet voor. Hij komt heel over de lijn (als de laatste soort).
+        check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.SETTING
+                        && !com.senne.imttech.network.ImtMessagePayload.Level.SETTING.spoken(),
+                "'Relay ... saved in group ...' wordt nog voorgelezen: soort " + ImtRedstone.lastTold());
+        for (com.senne.imttech.network.ImtMessagePayload.Level kind : com.senne.imttech.network.ImtMessagePayload.Level.values()) {
+            net.minecraft.network.RegistryFriendlyByteBuf buffer = new net.minecraft.network.RegistryFriendlyByteBuf(
+                    io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess());
+            try {
+                com.senne.imttech.network.ImtMessagePayload.STREAM_CODEC.encode(buffer,
+                        new com.senne.imttech.network.ImtMessagePayload(net.minecraft.network.chat.Component.literal("test"), kind));
+                check(com.senne.imttech.network.ImtMessagePayload.STREAM_CODEC.decode(buffer).level() == kind,
+                        "De soort " + kind + " komt niet heel over de lijn");
+            } finally {
+                buffer.release();
+            }
+            check(kind.spoken() == (kind != com.senne.imttech.network.ImtMessagePayload.Level.SETTING),
+                    "Alleen SETTING wordt niet voorgelezen, maar " + kind + " zegt " + kind.spoken());
+        }
         BlockPos door2 = relay(helper, owner, new BlockPos(5, 2, 3), "deur2", "Security Room");
         BlockPos lamp = relay(helper, owner, new BlockPos(7, 2, 3), "Base", "garden");
         ImtRelays data = owner.getData(ModAttachments.RELAYS);
@@ -91,6 +110,8 @@ public final class RelayGameTests {
 
         // base > restricted (nieuw, meteen in base) > security room (verhuist erin).
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "base", ""));
+        check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.SETTING,
+                "'Group ... created' wordt nog voorgelezen: soort " + ImtRedstone.lastTold());
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "restricted", "base"));
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "security room", "restricted"));
         data = owner.getData(ModAttachments.RELAYS);
@@ -102,6 +123,9 @@ public final class RelayGameTests {
         // Rondjes kunnen niet (jouw voorbeeld: temp in base, dan base in temp), ook niet in zichzelf of via een omweg.
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "temp", "base"));
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "temp"));
+        // Wat niet lukt, hoor je nog wel: een waarschuwing leest ze voor.
+        check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.WARNING,
+                "Een rondje van groepen geeft geen waarschuwing: soort " + ImtRedstone.lastTold());
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "base"));
         ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "security room"));
         data = owner.getData(ModAttachments.RELAYS);

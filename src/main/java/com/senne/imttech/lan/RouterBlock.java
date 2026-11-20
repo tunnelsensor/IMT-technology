@@ -52,9 +52,10 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Verbinden</b> gaat vanzelf: zet je een apparaat binnen bereik van een router met een vrije plek, dan hangt het
  *       eraan; zet je een router neer, dan pakt hij de losse apparaten in zijn buurt. In zijn scherm (rechtsklik) zie je
  *       wat eraan hangt en wat er in de buurt staat, en verbind je met de hand (zie {@link Routers}).</li>
- *   <li><b>Stroom</b>: een beetje ({@code routerUpkeep} onder [power]), van een stroomkabel, een generator ertegen of een
- *       PoE-kabel. Zonder stroom (of in een EMP-puls) geeft hij niets door: alles wat alleen via hem aan het netwerk
- *       hangt, ligt dan plat. De lampjes op de voorkant laten zien of hij stroom heeft.</li>
+ *   <li><b>Stroom</b>: geen (hoofdstuk 139, jouw wens: "het werkt op een infinite batterij"); eerst vroeg hij een
+ *       beetje. Met {@code routerDraw} onder [power] boven 0 heeft hij het weer nodig (van
+ *       een stroomkabel, een generator ertegen of een PoE-kabel), en geeft hij zonder stroom niets door. In een EMP-puls
+ *       geeft hij nooit iets door. De lampjes op de voorkant laten zien of hij werkt.</li>
  * </ul>
  */
 public class RouterBlock extends BaseEntityBlock implements PowerConnectable, NetworkConnectable, DevicePower.Powered {
@@ -132,10 +133,10 @@ public class RouterBlock extends BaseEntityBlock implements PowerConnectable, Ne
         };
     }
 
-    /** Stroom die de router elke twee seconden gebruikt (uit [power]). */
+    /** Stroom die de router elke twee seconden gebruikt (uit [power]; standaard 0: hij draait op zijn eigen batterij). */
     @Override
     public float upkeep() {
-        return ImtConfig.Power.ROUTER_UPKEEP;
+        return ImtConfig.Power.ROUTER_DRAW;
     }
 
     /** Geeft deze router het netwerk door? Hij moet stroom hebben (ONLINE) en niet uit liggen door een EMP-puls. */

@@ -92,7 +92,7 @@ public final class HudStyle {
     /** Kleur die bij een soort melding hoort. */
     public static int colorFor(ImtMessagePayload.Level level) {
         return switch (level) {
-            case BOOT, INFO -> CYAN;
+            case BOOT, INFO, SETTING -> CYAN;
             case WARNING -> ORANGE;
             case ALERT -> RED;
             case COMMS -> GREEN;

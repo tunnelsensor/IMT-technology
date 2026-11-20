@@ -541,7 +541,11 @@ public final class PowerScenes {
      * De Router (jouw wens van 14 november: "een router: hier kun je elk ding draadloos tot op 32 blokken op connecten ...
      * elke router kan max 10 devices en kan ook verbinden met andere routers"). Zes hoofdstukjes: de router aan de kern
      * (één PoE-kabel), apparaten die zichzelf verbinden, tien plekken en een router aan een router, relais die nu een
-     * netwerk nodig hebben, zonder stroom valt alles eraf, en zijn scherm.
+     * netwerk nodig hebben, een EMP-puls legt hem even plat, en zijn scherm.
+     *
+     * Hoofdstuk 139: een router heeft geen stroom meer nodig (jouw wens: "het werkt op een infinite batterij"). Het
+     * hoofdstukje "No power, no link" is daarom "An EMP knocks it out" geworden: dat is het enige wat hem nog stillegt. Zijn
+     * lampjes blijven dan branden, net als in het spel (alleen het net erachter valt weg).
      */
     public static List<HowToScene> router() {
         HowToSceneBuilder s = new HowToSceneBuilder("router", "Router").plate(8, 6);
@@ -575,8 +579,8 @@ public final class PowerScenes {
         s.change(router, routerBlock(true));
         s.outline(80, router, router, HowToSceneBuilder.CYAN);
         s.text(100, HowToSceneBuilder.top(router), Side.RIGHT,
-                "A *Router* hangs on your network with one cable (a PoE cable also gives it its bit of power). What it links"
-                        + " needs no network cable anymore.");
+                "A *Router* hangs on your network with one cable. It needs no power: it runs on its own battery. What it"
+                        + " links needs no network cable anymore.");
         s.idle(105);
 
         s.chapter("Devices link by themselves");
@@ -606,7 +610,7 @@ public final class PowerScenes {
         s.outline(90, second, second, HowToSceneBuilder.CYAN);
         s.text(110, HowToSceneBuilder.top(second), Side.LEFT,
                 "One Router links *%s* devices. Need more, or more reach? A Router can hang on another Router: that link takes"
-                        + " one place on both. This one still needs power of its own.", places);
+                        + " one place on both, and this one needs no cable at all.", places);
         s.idle(115);
 
         s.chapter("Relays need the network");
@@ -629,16 +633,14 @@ public final class PowerScenes {
                         + " network cable. It still needs no power. Relays that already stood there keep working.");
         s.idle(120);
 
-        s.chapter("No power, no link");
-        s.change(router, routerBlock(false));
+        s.chapter("An EMP knocks it out");
         s.change(camera, SecurityScenes.camera(Direction.WEST).setValue(CameraBlock.ONLINE, false));
         s.sound(SoundEvents.STONE_BUTTON_CLICK_OFF, 0.4f, 1.4f);
         s.outline(70, router, router, HowToSceneBuilder.RED);
         s.text(95, HowToSceneBuilder.top(router), Side.RIGHT,
-                "Without power a Router passes nothing on: everything that only hangs on it drops off the network until the"
-                        + " power is back.");
+                "Only an *EMP* pulse stops a Router: for as long as it lasts, everything that only hangs on it drops off the"
+                        + " network.");
         s.idle(80);
-        s.change(router, routerBlock(true));
         s.change(camera, SecurityScenes.camera(Direction.WEST));
         s.idle(25);
 
@@ -650,7 +652,7 @@ public final class PowerScenes {
         s.idle(60);
         // Het echte scherm (het plaatje maakt de rondleiding: -Ponly=howtopics:router).
         s.picture(170, "router_screen", 300, 226,
-                s.arrow(0.84f, 0.06f, "*online*: it has power"),
+                s.arrow(0.84f, 0.06f, "*online*: it works"),
                 s.arrow(0.10f, 0.22f, "What hangs on this Router (at most %s)", places),
                 s.arrow(0.86f, 0.29f, "*Unlink* frees a place"),
                 s.arrow(0.12f, 0.57f, "Your devices in range that are not linked here"),

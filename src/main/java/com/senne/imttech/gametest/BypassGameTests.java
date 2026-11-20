@@ -731,7 +731,7 @@ public final class BypassGameTests {
                 when codepanel("Front door"):
                     if code == "1234":
                         accept()
-                    elif player.trusted and "9999" == code:
+                    elif is_night and "9999" == code:
                         accept()
 
                 when codepanel("Back door"):
@@ -798,8 +798,8 @@ public final class BypassGameTests {
             helper.assertBlockProperty(setup.panel(), InputDeviceBlock.LIGHT, InputLight.OK);
             check(level.getBlockState(setup.vault()).getValue(RelayBlock.POWERED), "De kluis ging niet open: "
                     + lastEntry(setup.core()));
-            check(setup.core().log().entries().stream().anyMatch(entry -> entry.text().equals("bypass-hacker entered a code at Front door")),
-                    "De gekraakte code staat niet als ingetypte code in het logboek");
+            check(setup.core().log().entries().stream().anyMatch(entry -> entry.text().equals("Someone entered a code at Front door")),
+                    "De gekraakte code staat niet als ingetypte code (zonder naam, hoofdstuk 139) in het logboek");
             helper.succeed();
         });
     }

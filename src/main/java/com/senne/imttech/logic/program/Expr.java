@@ -126,10 +126,12 @@ public sealed interface Expr {
         // Na when request(...) (hoofdstuk 49): het antwoord op het toegangsverzoek bij een Auth Console.
         REQUEST_ACCEPTED("request.accepted", Type.BOOL, "true if the request at the Auth Console was accepted (on the desktop, the laptop "
                 + "or the phone); false if it was denied or nobody answered in time", Op.REQUEST),
-        // Hoofdstuk 115: niet na een keycard (de lezer weet niet wie de kaart vasthoudt, zie Op.knowsPlayer).
-        PLAYER_NAME("player.name", Type.TEXT, "the name of the player (not after a keycard: a reader only knows the card)", null),
-        PLAYER_TRUSTED("player.trusted", Type.BOOL, "true for the owner, their team and trusted players (not after a keycard)", null),
-        PLAYER_OWNER("player.owner", Type.BOOL, "true if the player owns this network (not after a keycard)", null),
+        // Hoofdstuk 115: niet na een keycard (de lezer weet niet wie de kaart vasthoudt, zie Op.knowsPlayer). Hoofdstuk
+        // 139: ook niet na een codepaneel, en player.trusted en player.owner bestaan nergens meer (zie retired).
+        PLAYER_NAME("player.name", Type.TEXT, "the name of who pressed the button, switched the lever or asked at the Auth Console "
+                + "(a reader or a code panel does not know who it is)", null),
+        PLAYER_TRUSTED("player.trusted", Type.BOOL, "does not exist anymore: a diagram cannot check who it was", null),
+        PLAYER_OWNER("player.owner", Type.BOOL, "does not exist anymore: a diagram cannot check who it was", null),
         IS_NIGHT("is_night", Type.BOOL, "true at night", null),
         IS_DAY("is_day", Type.BOOL, "true during the day", null),
         // Een robot (hoofdstuk 23): over zichzelf.
@@ -265,10 +267,26 @@ public sealed interface Expr {
         }
 
         /**
-         * Mag dit gegeven na deze trigger? (player.* alleen na een paneel, knop, hendel of verzoek, niet na een keycardlezer:
-         * zie Op.knowsPlayer; trainee, lives en hits na elke trainingstrigger; null = in een def: alles.)
+         * Hoofdstuk 139 (jouw wens: "je mag nergens checken op is owner of trusted, bij keycard is dat al zo maar niet bij
+         * de rest"): {@code player.trusted} en {@code player.owner} bestaan niet meer, na geen enkele trigger en ook niet in
+         * een def. Een diagram mag niet kunnen nagaan of het de eigenaar, een vriend of een dief was: dan had een code of
+         * een kaart geen nut. De woorden staan nog in deze lijst, zodat de controle zegt waarom ze weg zijn (in plaats van
+         * "I don't know player.trusted") en een diagram van vroeger nog te lezen is; het krijgt dan altijd false (zie
+         * LogicRunner.noPlayer). Ctrl+Spatie en Help stellen ze niet meer voor.
+         */
+        public boolean retired() {
+            return this == PLAYER_TRUSTED || this == PLAYER_OWNER;
+        }
+
+        /**
+         * Mag dit gegeven na deze trigger? (player.name alleen na een knop, hendel of verzoek, niet na een keycardlezer of
+         * een codepaneel: zie Op.knowsPlayer; player.trusted en player.owner nergens: zie retired; trainee, lives en hits na
+         * elke trainingstrigger; null = in een def: alles wat nog bestaat.)
          */
         public boolean allowedAfter(@Nullable Op trigger) {
+            if (retired()) {
+                return false;
+            }
             if (name.startsWith("player.")) {
                 return trigger == null || trigger.knowsPlayer();
             }
@@ -282,7 +300,7 @@ public sealed interface Expr {
         /** Waar dit gegeven wel werkt, voor de foutmeldingen: "when keycard(...)". Null = overal. */
         public @Nullable String where() {
             if (name.startsWith("player.")) {
-                return "when codepanel(...), button(...), lever(...) or request(...)";
+                return "when button(...), lever(...) or request(...)";
             }
             if (this == TRAINEE || this == LIVES || this == HITS) {
                 return "when training_started(...), training_hit(...), training_ended(...) or (in a Training End block) when trainee_hit:";
@@ -297,14 +315,23 @@ public sealed interface Expr {
          * kaart vasthoudt, dus een gestolen kaart werkt net zo goed als de kaart van de eigenaar.
          */
         public String notAllowedAfter(@Nullable Op trigger) {
+            if (retired()) {
+                // Hoofdstuk 139: nergens meer (zie retired).
+                return "does not exist anymore: a diagram cannot check who it was. Use card.in_group(\"...\") or a code";
+            }
             if (name.startsWith("player.") && trigger == Op.KEYCARD) {
                 return "does not work after a keycard: the reader only knows the card, not who holds it. Use card.in_group(\"...\")";
+            }
+            if (name.startsWith("player.") && trigger == Op.CODEPANEL) {
+                // Hoofdstuk 139: het paneel kent alleen de code.
+                return "does not work after a code panel: the panel only knows the code, not who typed it";
             }
             String where = where();
             return "only works inside " + (where != null ? where : "when keycard(...) or when codepanel(...)");
         }
 
-        static @Nullable Variable byName(String name) {
+        /** Het gegeven met deze naam ("player.name"), of null. (Publiek sinds hoofdstuk 139: LogicRunner.noPlayer vraagt ernaar.) */
+        public static @Nullable Variable byName(String name) {
             for (Variable variable : values()) {
                 if (variable.name.equals(name)) {
                     return variable;

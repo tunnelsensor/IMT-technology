@@ -81,14 +81,15 @@ public final class ImtClientState {
      *
      * Staat "Voice text" uit (G > Systems), dan komt er GEEN tekst van I.M.T in beeld: ze
      * zegt het alleen. Behalve als haar stem niet geïnstalleerd is: dan zou je niets horen én
-     * niets zien, dus dan tonen we het toch.
+     * niets zien, dus dan tonen we het toch. Hetzelfde voor een bericht dat ze nooit voorleest
+     * (hoofdstuk 139: de bevestiging van een instelling, zie ImtMessagePayload.Level.SETTING).
      */
     public static void addNotification(Component text, ImtMessagePayload.Level level, boolean speak) {
         // Hoofdstuk 96: een lege bril zegt en toont niets meer.
         if (batteryDead) {
             return;
         }
-        if (ImtClientConfig.voiceTextInHud() || !ImtSpeech.available()) {
+        if (ImtClientConfig.voiceTextInHud() || !ImtSpeech.available() || !level.spoken()) {
             NOTIFICATIONS.add(new Notification(text, level, Util.getMillis()));
             while (NOTIFICATIONS.size() > MAX_NOTIFICATIONS) {
                 NOTIFICATIONS.removeFirst();

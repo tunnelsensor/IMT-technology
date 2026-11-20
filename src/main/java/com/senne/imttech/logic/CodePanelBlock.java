@@ -27,6 +27,11 @@ import net.minecraft.world.phys.BlockHitResult;
  * </pre>
  * Zo kan een hacker die het paneel openbreekt de code er niet uit halen.
  *
+ * Wie de code intikt, weet het paneel niet (hoofdstuk 139, jouw wens: "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft
+ * want dit haald het hele nut van een code weg als je gewoon weet wie het deed"): in het logboek staat "Someone entered a code at
+ * Front door", en {@code player.name} bestaat na {@code when codepanel} niet (net als na een keycard, hoofdstuk 115). Zo
+ * heeft het zin om een code af te kijken of te kraken. Zie LogicEvents.enter.
+ *
  * Een andere naam geven: sneak + rechtsklik met een lege hand (13 oktober), voor wie het neerzette of wie
  * vertrouwd is in de basis (zie InputDevices). Of op de desktop, in de app Devices of Logic.
  */

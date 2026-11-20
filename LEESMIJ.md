@@ -468,7 +468,10 @@ hele **groep**. Met je stem: *"zet de voordeur aan"*, *"doe de val uit"*, *"geef
   OS-desktop**, in de app **Groups** (jouw wens van 16 oktober): dezelfde boom, met je relais erin.
   Sleep een relais of groep op een groep om hem erin te zetten, of op de bovenste regel om hem uit
   elke groep te halen. Met **New group**, **Rename** en **Delete** bovenaan doe je de rest (een
-  groep weggooien laat wat erin zat een laag omhoog schuiven).
+  groep weggooien laat wat erin zat een laag omhoog schuiven). Wat je zo instelt (een relais
+  hernoemen, weghalen of omkeren; een groep maken, verplaatsen, hernoemen of weggooien) bevestigt
+  I.M.T alleen nog in je HUD ("Relay 'Lab door' saved in group 'lab'."): ze leest het niet meer voor
+  (20 november, jouw wens: "dat moet je niet zeggen"). Wat niet lukt, hoor je nog wel.
 
   Het redstone-scherm (G > Tech) toont alles als een boom, met per groep **ON**, **OFF** en
   **PULSE**; onderaan staat waar je groepen instelt. In het scherm van een relais zie je onder
@@ -905,9 +908,9 @@ Een **Router** (een ender pearl, twee ijzer, een Computer Chip, twee redstone en
 zwart kastje met twee antennes. Hij hangt zelf aan het netwerk, en geeft dat **draadloos** door aan de
 apparaten om hem heen: relais, camera's, lezers, panelen, laserpoorten, torentjes, serverracks... Die
 hebben dan **geen netwerkkabel** meer nodig.
-- **Aansluiten**: een netwerk- of PoE-kabel van je kern (of van een switch) naar de router. Een PoE-kabel
-  geeft hem meteen zijn stroom. Staat hij binnen bereik van je kern of van een andere router en heeft hij
-  geen kabel, dan verbindt hij daar zelf draadloos mee.
+- **Aansluiten**: een netwerk- of PoE-kabel van je kern (of van een switch) naar de router. Staat hij binnen
+  bereik van je kern of van een andere router en heeft hij geen kabel, dan verbindt hij daar zelf draadloos
+  mee.
 - **Bereik**: 32 blokken in een rechte lijn, ook door muren (`[network] routerRange`).
 - **Tien plekken**: één router heeft hooguit 10 verbindingen (`[network] routerDevices`). Een verbinding
   met een **andere router** telt als één ervan, bij allebei: zo is het "één router + negen andere
@@ -931,9 +934,10 @@ hebben dan **geen netwerkkabel** meer nodig.
   die van jou, of die in een basis waar je vertrouwd bent. De apparaten van een ander staan dus niet in
   je lijst, ook niet als ze binnen bereik staan: zo hangt niemand jouw camera of je torentje aan zijn
   router, en vindt niemand je basis met het scherm van zijn eigen router.
-- **Stroom**: een router gebruikt een beetje stroom (`[power] routerUpkeep`, zoals de switch). Zonder
-  stroom, of in een EMP-puls, geeft hij niets door: alles wat alleen via hem aan het netwerk hangt, valt
-  uit tot de stroom terug is. Zijn lampjes zijn dan uit.
+- **Stroom**: een router heeft **geen stroom** nodig (hoofdstuk 139, jouw wens: "het werkt op een infinite
+  batterij"); eerst vroeg hij een beetje. Een Chest Sensor of een relais aan een router werkt dus zonder één
+  stroomkabel. Wil je het oude gedrag, zet dan `[power] routerDraw` boven 0: dan geeft een router zonder stroom
+  niets door. In een EMP-puls geeft hij nooit iets door; zijn lampjes zijn dan uit.
 - **Stroom voor de apparaten zelf**: wat altijd al stroom nodig had (een camera, een lezer, een
   laserpoort) heeft dat nog steeds: de router vervangt alleen de netwerkkabel. Relais hebben geen stroom
   nodig.
@@ -1277,15 +1281,20 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    nooit meer terug. Kaarten van vóór 25 oktober (met een niveau) houden hun kleur en komen in de groepen
    `level 1` tot `level 5`. Die zitten in elkaar, dus `card.in_group("level 3")` doet wat
    `card.level >= 3` vroeger deed.
-   **Een lezer weet niet wie de kaart vasthoudt** (15 november). In het logboek staat "Someone used
-   card #1001 (staff) at Lab door", nooit een naam, en na `when keycard(...)` bestaan `player.name`,
-   `player.trusted` en `player.owner` niet (Logic zegt het als je ze toch typt). Een diagram dat je eerder
-   bewaarde en dat dat nog doet, draait wel, maar krijgt nu een lege naam en `false`: keek je deur naar
-   `player.trusted`, dan blijft hij dicht, en het logboek zegt waarom. Wie jouw kaart steelt
-   (zakkenrollen, een lichaam doorzoeken), komt dus echt binnen, tot je die kaart blokkeert. Wil je weten
-   wie er binnenkomt, hang dan een camera bij de deur, of gebruik een codepaneel of een Auth Console: die
-   weten wel wie het was. Zegt je diagram na een kaart `alarm(...)`, dan staat er geen naam achter het
-   alarm, maar je beveiliging jaagt wel op wie er stond (nooit op jou of je vertrouwde spelers).
+   **Een lezer weet niet wie de kaart vasthoudt** (15 november), **en een codepaneel niet wie de code
+   intikt** (20 november, jouw wens: "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft").
+   In het logboek staat "Someone used card #1001 (staff) at Lab door" en "Someone
+   entered a code at Front door", nooit een naam, en na `when keycard(...)` en `when codepanel(...)` bestaat
+   `player.name` niet. `player.trusted` en `player.owner` bestaan **nergens** meer: een diagram kan niet
+   nagaan of het de eigenaar, een vriend of een dief was (Logic zegt het als je ze toch typt). Een diagram
+   dat je eerder bewaarde en dat dat nog doet, draait wel, maar krijgt nu een lege naam en `false`: keek je
+   deur naar `player.trusted`, dan blijft hij dicht, en het logboek zegt waarom. Wie jouw kaart steelt
+   (zakkenrollen, een lichaam doorzoeken) of je code afkijkt of kraakt, komt dus echt binnen, tot je die
+   kaart blokkeert of de code verandert. Wil je weten wie er aan de deur staat, hang dan een camera bij de
+   deur, of gebruik een netwerkknop of een Auth Console: daar kent je diagram de naam nog (`player.name`,
+   voor "Senne is at the door"). Zegt je diagram na een kaart of een code `alarm(...)`, dan staat er geen
+   naam achter het alarm, maar je beveiliging jaagt wel op wie er stond (nooit op jou of je vertrouwde
+   spelers).
 4. **Programmeren**: de app **Logic** op de desktop. Links je diagrammen, rechts de code; de knop
    **Blocks** toont hetzelfde als blokjes met draadjes (en **Code** weer terug). **Check** zoekt
    fouten, **Save** zet het op de server, **Help** toont alles wat je kunt gebruiken (klik erop en
@@ -1322,8 +1331,8 @@ when keycard("Lab door"):
   `when every(10)` (elke 10 seconden).
 - **Kies** met `if ...:`, `elif ...:` en `else:`, met `and`, `or`, `not` en `==`, `!=`, `<`, `>`,
   `<=`, `>=`. Je kunt kijken naar `card.in_group("...")`, `card.valid`, `card.number`, `card.name`,
-  `code` (tekst: `code == "4321"`), `lever.on` (na `when lever`), `player.trusted`, `player.owner`,
-  `player.name` (wie het deed, na een codepaneel, knop, hendel of verzoek; **niet na een keycard**: de lezer weet niet wie de kaart vasthoudt), `is_night`, `is_day` en `is_on("...")` (ook een netwerkhendel). `card.in_group("staff")` is waar als de kaart in de groep `staff` zit, of
+  `code` (tekst: `code == "4321"`), `lever.on` (na `when lever`),
+  `player.name` (wie het deed, na een knop, hendel of verzoek; **niet na een keycard of een codepaneel**: die weten niet wie het was; `player.trusted` en `player.owner` bestaan niet meer), `is_night`, `is_day` en `is_on("...")` (ook een netwerkhendel). `card.in_group("staff")` is waar als de kaart in de groep `staff` zit, of
   in een groep die (ergens) in `staff` zit; alleen voor een geldige kaart (van jouw netwerk en niet
   geblokkeerd), dus `if card.in_group("staff"):` is op zichzelf al veilig. Hoofdletters maken niet uit,
   en `'staff'` mag ook.
@@ -2256,7 +2265,12 @@ dezelfde auto.
 **Stroom.** Hij rijdt op een **Energy Cell** (dezelfde als van de lasergeweren; je laadt hem in het **Charging
 Station**). **Rechtsklik op de auto met een cel**: die gaat erin, en de cel die erin zat krijg je terug. Rijden kost 10
 FE per blok, breken 30 FE per punt hardheid (steen 45, aarde 15), plaatsen 10: een volle cel is ruim 350 blokken steen.
-Is de cel leeg, dan stopt hij en lees je dat in de chat; zijn lichtjes zijn dan uit.
+Is de cel leeg midden in een klus, dan **wacht** hij en lees je dat in de chat (op zijn scherm staat WAITS FOR POWER); zijn
+lichtjes zijn dan uit. Wissel de cel (of haal hem eruit met **Cell out** en zet er een volle in) en hij gaat verder waar
+hij was: `forward(5)` waarvan hij er twee reed, rijdt nog drie, en het programma loopt door met al zijn namen en lussen
+(hoofdstuk 139; eerst begon je programma weer bij het begin). Ook op een Charging Pad gaat hij vanzelf verder. Met **Stop**
+gooi je de klus weg. Een stap met de pijltjes wacht niet, en laadt de wereld opnieuw, dan is de klus weg (zoals elke klus
+die liep).
 
 **De boorkop.** Hoe snel hij boort, hangt af van zijn boorkop. Er zijn er vier:
 
@@ -2527,8 +2541,9 @@ van iemand die niet meer bij je basis hoort), krijgt geen bestellingen meer. In 
 Loopt het programma af, dan is de bestelling `done` als alles gebracht of opgeborgen is, en anders staat erbij hoeveel
 wel. De auto werkt **namens wie bestelde** (in een beschermde zone opent hij alleen kisten als die speler daar mag
 bouwen). Elke auto doet één bestelling tegelijk; met meer auto's lopen er meer tegelijk. Stopt een auto halverwege
-(de knop Stop, een lege cel, een EMP), dan eindigt de bestelling daar: in de lijst staat hoeveel hij bracht en waarom hij
-stopte, en wat hij al bij zich had ligt nog in zijn kofferbak. Maak je hem los (Unlink), of verdwijnt hij (hij rijdt een
+(de knop Stop, een EMP), dan eindigt de bestelling daar: in de lijst staat hoeveel hij bracht en waarom hij
+stopte, en wat hij al bij zich had ligt nog in zijn kofferbak. Is zijn cel leeg, dan wacht de bestelling (in de lijst
+staat "its RC Car waits: its Energy Cell is empty") en gaat hij verder zodra de auto weer stroom heeft. Maak je hem los (Unlink), of verdwijnt hij (hij rijdt een
 stuk wereld in dat niet geladen is), dan wacht de bestelling op een volgende auto die thuis staat, en wat al gebracht was
 telt nog.
 
@@ -2746,7 +2761,7 @@ als **indringer**, ook als het je eigen basis is:
 - je apparaten (robots, de laserzender, lezers...) stel je niet in, je desktop gaat niet open (ook niet op afstand),
   en met je bril schakel je de relais van je basis niet (I.M.T: "Your base does not obey you during the drill");
 - de keycards die je bij het begin bij je had, werken niet ("not valid here"); een kaart die je onderweg vindt of
-  steelt, wel; en in je diagrammen is `player.owner` false en `player.trusted` false.
+  steelt, wel.
 
 Een **inbraak** is geslaagd als je de kern hackt: zet de Hacking Laptop op je eigen kern (dat mag nu) en speel de
 terminal uit. De kern blijft van jou, je krijgt de laptop terug, en het rapport zegt hoe lang het duurde: "Break-in

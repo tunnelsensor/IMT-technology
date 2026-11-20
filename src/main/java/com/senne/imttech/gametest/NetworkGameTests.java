@@ -1308,8 +1308,9 @@ public final class NetworkGameTests {
     /**
      * Jouw wens: "een router: hier kun je elk ding draadloos tot op 32 blokken op connecten". Een lezer zonder kabel hoort
      * bij geen kern; verbind je hem met een router die met een kabel aan de kern hangt, dan wel (en staat hij in Devices).
-     * De weg van de lezer naar de kern loopt via de router. Zonder stroom geeft de router niets door (hij hangt zelf nog
-     * wel aan de kern); maak je de lezer los, dan is hij weer van niemand. Buiten het bereik verbindt hij niet, en een
+     * De weg van de lezer naar de kern loopt via de router. Stroom heeft de router niet nodig (hoofdstuk 139); met
+     * routerDraw boven 0 wel, en dan geeft hij zonder stroom niets door (hij hangt zelf nog wel aan de kern). Maak je de
+     * lezer los, dan is hij weer van niemand. Buiten het bereik verbindt hij niet, en een
      * verbinding die buiten het bereik raakt (de config veranderde) telt niet meer.
      */
     @GameTest(template = ARENA, timeoutTicks = 40, batch = "lan")
@@ -1335,16 +1336,26 @@ public final class NetworkGameTests {
                 "De lezer, de router en de kern zitten niet in hetzelfde net: " + LanGrid.networkOf(level, readerAbs));
         check("screen.imttech.router.already".equals(Routers.whyNot(level, router, readerAbs)),
                 "Twee keer dezelfde verbinding kan: " + Routers.whyNot(level, router, readerAbs));
-        // Geen stroom: de router hangt zelf nog aan de kern, maar geeft niets door.
+        // Geen stroom. Hoofdstuk 139: een router heeft geen stroom meer nodig (routerDraw = 0), dus hij blijft werken.
         RouterBlockEntity entity = (RouterBlockEntity) helper.getBlockEntity(routerPos);
         helper.setBlock(routerPos.below(), Blocks.AIR);
         entity.updateOnline(level);
-        helper.assertBlockProperty(routerPos, RouterBlock.ONLINE, false);
-        check(coreOf(helper, reader) == null, "Een router zonder stroom geeft het netwerk nog door");
-        check(coreOf(helper, routerPos) == core, "Een router zonder stroom hangt zelf niet meer aan de kern");
-        generator(helper, routerPos.below());
-        entity.updateOnline(level);
-        check(coreOf(helper, reader) == core, "Met stroom terug geeft de router het netwerk niet weer door");
+        helper.assertBlockProperty(routerPos, RouterBlock.ONLINE, true);
+        check(coreOf(helper, reader) == core, "Een router zonder stroom geeft het netwerk niet meer door (hij heeft geen stroom nodig)");
+        // Met het oude gedrag (routerDraw boven 0): de router hangt zelf nog aan de kern, maar geeft niets door.
+        float draw = ImtConfig.Power.ROUTER_DRAW;
+        ImtConfig.Power.ROUTER_DRAW = 30.0f;
+        try {
+            entity.updateOnline(level);
+            helper.assertBlockProperty(routerPos, RouterBlock.ONLINE, false);
+            check(coreOf(helper, reader) == null, "Een router zonder stroom geeft het netwerk nog door");
+            check(coreOf(helper, routerPos) == core, "Een router zonder stroom hangt zelf niet meer aan de kern");
+            generator(helper, routerPos.below());
+            entity.updateOnline(level);
+            check(coreOf(helper, reader) == core, "Met stroom terug geeft de router het netwerk niet weer door");
+        } finally {
+            ImtConfig.Power.ROUTER_DRAW = draw;
+        }
         // Het bereik: buiten bereik verbindt hij niet, en wat buiten bereik raakt, telt niet meer.
         BlockPos panel = new BlockPos(9, 3, 2);
         helper.setBlock(panel, ModBlocks.CODE_PANEL.get());
@@ -1712,7 +1723,8 @@ public final class NetworkGameTests {
      * dan heeft een relay wel een netwerkkabel nodig". Een relais van vóór de Router (hier: neergezet zonder speler) werkt
      * zoals vroeger. Een nieuw relais luistert niet zonder netwerk: niet naar een diagram (switchAt), niet naar je bril;
      * alleen zijn eigen knop (je staat ernaast, zonder bril) schakelt het. Met een netwerkkabel naar de kern luistert het,
-     * en na het doorknippen weer niet. Aan een router met stroom ook, zonder stroom niet. In het telefoonboek van de kern
+     * en na het doorknippen weer niet. Aan een router ook, met of zonder stroom (hoofdstuk 139: een router heeft geen
+     * stroom meer nodig; met routerDraw boven 0 luistert het relais zonder stroom niet). In het telefoonboek van de kern
      * staat een nieuw relais alleen als het aan zijn netwerk hangt. En met oldRelaysNeedNetwork heeft ook een oud relais
      * een netwerk nodig.
      */
@@ -1781,17 +1793,29 @@ public final class NetworkGameTests {
         Cables.remove(CableKind.NETWORK, level, helper.absolutePos(new BlockPos(5, 3, 2)));
         check(ImtRedstone.offline(level, freshAbs) && !relay.linked(), "Na het doorknippen heeft het relais nog een netwerk");
         check(!ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.ON, 20), "Na het doorknippen schakelt het relais nog");
-        // Een router (zelf draadloos aan de kern) met stroom: het relais luistert. Zonder stroom niet.
+        // Een router (zelf draadloos aan de kern): het relais luistert, met stroom en (hoofdstuk 139) ook zonder.
         BlockPos routerPos = new BlockPos(8, 3, 8);
         BlockPos router = router(helper, routerPos);
         check(Routers.link(level, router, core.getBlockPos()) && Routers.link(level, router, freshAbs),
                 "De router verbond de kern en het relais niet");
         check(!ImtRedstone.offline(level, freshAbs) && ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.ON, 20),
                 "Aan een router met stroom luistert het relais niet");
+        RouterBlockEntity routerEntity = (RouterBlockEntity) helper.getBlockEntity(routerPos);
         helper.setBlock(routerPos.below(), Blocks.AIR);
-        ((RouterBlockEntity) helper.getBlockEntity(routerPos)).updateOnline(level);
-        check(ImtRedstone.offline(level, freshAbs) && !ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.OFF, 20),
-                "Aan een router zonder stroom luistert het relais nog");
+        routerEntity.updateOnline(level);
+        check(!ImtRedstone.offline(level, freshAbs) && ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.OFF, 20),
+                "Aan een router zonder stroom luistert het relais niet meer (hij heeft geen stroom nodig)");
+        // Het oude gedrag (routerDraw boven 0): zonder stroom luistert het relais niet.
+        float routerDraw = ImtConfig.Power.ROUTER_DRAW;
+        ImtConfig.Power.ROUTER_DRAW = 30.0f;
+        try {
+            routerEntity.updateOnline(level);
+            check(ImtRedstone.offline(level, freshAbs) && !ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.ON, 20),
+                    "Met routerDraw op 30 luistert het relais aan een router zonder stroom nog");
+        } finally {
+            ImtConfig.Power.ROUTER_DRAW = routerDraw;
+            routerEntity.updateOnline(level);
+        }
         // Met de config-knop hebben ook oude relais een netwerk nodig.
         boolean before = ImtConfig.Network.OLD_RELAYS_NEED_NETWORK;
         ImtConfig.Network.OLD_RELAYS_NEED_NETWORK = true;

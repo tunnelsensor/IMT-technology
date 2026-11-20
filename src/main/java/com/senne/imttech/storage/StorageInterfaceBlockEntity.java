@@ -650,6 +650,18 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements BaseTrus
         }
     }
 
+    /**
+     * Hoofdstuk 139: de auto die deze bestelling doet, wacht op stroom (zijn cel is leeg) of gaat weer verder ({@code note}
+     * leeg). Dat staat dan bij de bestelling in het scherm, zodat je ziet waarom hij stilstaat.
+     */
+    public void orderNote(long id, UUID car, String note) {
+        StorageOrder order = order(id);
+        if (order != null && order.state == StorageOrder.State.RUNNING && car.equals(order.car) && !order.note.equals(note)) {
+            order.note = note;
+            changed();
+        }
+    }
+
     /** Afgelopen bestellingen: alleen de laatste paar blijven staan. */
     private void prune() {
         int ended = 0;

@@ -171,7 +171,7 @@ public final class LogicEvents {
 
     /**
      * Een gekraakte code (hoofdstuk 12): de Bypass Kit typt hem in op het paneel. Verder precies alsof
-     * de speler hem zelf intypte: dezelfde regel in het logboek ("... entered a code at ..."), en je
+     * de speler hem zelf intypte: dezelfde regel in het logboek ("Someone entered a code at ..."), en je
      * diagram beslist.
      */
     public static void crackedCode(ServerLevel level, BlockPos panel, ServerPlayer player, String code) {
@@ -233,23 +233,31 @@ public final class LogicEvents {
                 SecurityCores.isFriend(level, core, player), isOwner(level, core, player), null, false, "", null, List.of(), on));
     }
 
-    /** Er is een code ingetypt: oranje lampje, een regel in het logboek (zonder de code), en de server aan het werk. */
+    /**
+     * Er is een code ingetypt: oranje lampje, een regel in het logboek (zonder de code), en de server aan het werk.
+     *
+     * Wie de code intikte, weet het paneel niet (hoofdstuk 139, jouw wens: "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft
+     * want dit haald het hele nut van een code weg als je gewoon weet wie het deed"). Net als bij een kaart (zie {@link #read}):
+     * geen naam in het logboek ("Someone entered a code at Front door"), en in je diagram geen player.name. Zo werkt een
+     * afgekeken of gekraakte code net zo goed als die van de eigenaar. Alleen wie er stond (zijn UUID) gaat mee, zodat de
+     * beveiliging op hem kan jagen als je diagram alarm() zegt; een vriend van de kern is nooit een indringer.
+     */
     private static void enter(ServerLevel level, BlockPos panel, InputDeviceBlockEntity device, SecurityCoreBlockEntity core,
                               ServerPlayer player, String code) {
         InputDeviceBlock.flash(level, panel, InputLight.BUSY);
         com.senne.imttech.lan.CableTraffic.signal(level, panel, true);
         level.playSound(null, panel, ModSounds.IMT_BLIP.get(), SoundSource.BLOCKS, 0.5f, 1.4f);
-        String name = player.getGameProfile().getName();
-        core.logEvent(EventLog.Type.ENTRY, name + " entered a code at " + device.name());
+        core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at " + device.name());
         // De autorisatiecode (hoofdstuk 49): de vorige code komt altijd in het logboek, ook als hij nog mag.
         SecurityCoreBlockEntity.AuthCheck auth = core.checkAuthCode(code);
         if (auth.old()) {
-            core.logEvent(EventLog.Type.ENTRY, name + " used the previous authorization code at " + device.name()
+            core.logEvent(EventLog.Type.ENTRY, "Someone used the previous authorization code at " + device.name()
                     + (auth.valid() ? " (still allowed)" : " (not allowed anymore)"));
         }
+        // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
         LogicRunner.fire(level, core, Op.CODEPANEL, device.name(), new LogicRunner.Context(Op.CODEPANEL, device.name(),
-                panel.immutable(), player.getUUID(), name, SecurityCores.isFriend(level, core, player),
-                isOwner(level, core, player), null, false, code).withAuth(auth.valid(), auth.old(), core.authCode()));
+                panel.immutable(), player.getUUID(), "", false, false, null, false, code)
+                .withAuth(auth.valid(), auth.old(), core.authCode()));
     }
 
     /**
@@ -286,8 +294,9 @@ public final class LogicEvents {
     }
 
     /**
-     * Is deze speler de eigenaar van de kern ({@code player.owner} in je diagram)? Niet als hij de trainee is van een
-     * oefening bij die kern (hoofdstuk 27): dan is hij voor zijn eigen basis een indringer.
+     * Is deze speler de eigenaar van de kern? Niet als hij de trainee is van een oefening bij die kern (hoofdstuk 27):
+     * dan is hij voor zijn eigen basis een indringer. (Een diagram ziet dit sinds hoofdstuk 139 niet meer: player.owner
+     * bestaat niet meer.)
      */
     static boolean isOwner(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer player) {
         return player.getUUID().equals(core.ownerId())

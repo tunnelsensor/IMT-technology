@@ -456,7 +456,7 @@ public final class ClientPayloadHandlers {
         ImtClientState.addNotification(payload.message(), payload.level());
         switch (payload.level()) {
             case BOOT -> ImtClientEvents.playUi(ModSounds.IMT_BOOT.get(), 1.0f);
-            case INFO -> ImtClientEvents.playUi(ModSounds.IMT_NOTIFY.get(), 1.0f);
+            case INFO, SETTING -> ImtClientEvents.playUi(ModSounds.IMT_NOTIFY.get(), 1.0f);
             case WARNING -> ImtClientEvents.playUi(ModSounds.IMT_ALERT.get(), 1.2f);
             case ALERT -> ImtClientEvents.playUi(ModSounds.IMT_DENIED.get(), 1.0f);
             case COMMS -> ImtClientEvents.playUi(ModSounds.COMMS_MESSAGE.get(), 1.0f);

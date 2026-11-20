@@ -363,9 +363,19 @@ public final class ImtConfig {
         /** Stroom die een Network Switch elke twee seconden haalt (zonder: geen netwerk door de switch). */
         @Tunable(value = "Grid energy a network switch uses every two seconds (without it, no network passes through it)", energy = true)
         public static float NETWORK_SWITCH_UPKEEP = 30.0f;
-        /** Hoofdstuk 112: stroom die een Router elke twee seconden haalt (zonder: zijn draadloze verbindingen geven niets door). */
-        @Tunable(value = "Grid energy a Router uses every two seconds (without it, its wireless links pass nothing)", energy = true)
-        public static float ROUTER_UPKEEP = 30.0f;
+        /**
+         * Hoofdstuk 112: stroom die een Router elke twee seconden haalt. 0 = geen: hij draait op zijn eigen batterij.
+         *
+         * Hoofdstuk 139 (jouw melding bij de Chest Sensor via een router: "Dit werkt niet doordat het geen power heeft maar
+         * zrog dat het geen power nodig heeft, het werkt op een infinite batterij"): dit was 30, een eigen invulling van mij.
+         * Een Chest Sensor en een relais hebben geen stroom nodig, maar zonder stroom gaf hun router niets door, dus hadden
+         * ze toch een stroomkabel nodig. Nu staat het op 0. Wil je het oude gedrag, zet er dan weer een getal: dan geeft een
+         * router zonder stroom niets door. De instelling heet nu {@code routerDraw} (was {@code routerUpkeep}): in elk
+         * bestaand configbestand stond die 30, en een waarde in het bestand wint van het getal hier.
+         */
+        @Tunable(value = "Grid energy a Router uses every two seconds (0 = none: it runs on its own battery; "
+                + "above 0, a Router without power passes nothing)", energy = true)
+        public static float ROUTER_DRAW = 0.0f;
         /** Stroom die een netwerkknop elke twee seconden haalt (zonder: de server hoort hem niet). */
         @Tunable(value = "Grid energy a network button uses every two seconds (without it, the server does not hear it)", energy = true)
         public static float BUTTON_UPKEEP = 5.0f;

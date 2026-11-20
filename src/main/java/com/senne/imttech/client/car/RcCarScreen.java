@@ -359,6 +359,10 @@ public class RcCarScreen extends Screen {
         if (!signal(car)) {
             state = "NO SIGNAL";
             stateColour = HudStyle.RED;
+        } else if (!job.isEmpty() && CarBrain.waitsForPower(car.note())) {
+            // Hoofdstuk 139: zijn cel is leeg (of eruit) midden in een klus. Hij wacht, en gaat met stroom verder.
+            state = "WAITS FOR POWER";
+            stateColour = HudStyle.ORANGE;
         } else if (!job.isEmpty()) {
             // Hoofdstuk 113: een bestelling van zijn Storage Interface.
             state = job.equals(CarBrain.MAIN) ? "RUNNING" : job.equals(CarBrain.MANUAL) ? "DRIVING"

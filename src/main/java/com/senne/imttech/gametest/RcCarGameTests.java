@@ -604,10 +604,20 @@ public final class RcCarGameTests {
     // ================================================================ Stroom
 
     /**
-     * Zonder energiecel doet de auto niets (de klus stopt meteen, het blok staat er nog). Met een bijna lege cel rijdt
-     * hij tot de cel op is: twee blokken van de vier, en dan stopt de klus.
+     * Zonder energiecel doet de auto niets (het blok staat er nog). Met een bijna lege cel rijdt hij tot de cel op is: twee
+     * blokken van de vier.
+     *
+     * Hoofdstuk 139, jouw melding: als de batterij leeg is en je hem vervangt, moet het programma verdergaan waar het
+     * stopte (eerst stopte de klus, en begon Start weer bij het begin). De klus wacht nu: de auto blijft bezig, en zijn
+     * scherm zegt waarom. Met een volle cel erin gaat hij vanzelf verder waar hij was:
+     * <ul>
+     *   <li>de auto zonder cel boort zijn blok alsnog weg en rijdt erin;</li>
+     *   <li>{@code forward(4)} waarvan hij er twee reed, rijdt nog twee (niet nog eens vier);</li>
+     *   <li>een lus met een teller telt door van 2 naar 4 (het programma begon niet opnieuw);</li>
+     *   <li>een klus die wacht en die je stopt, is weg: met een volle cel blijft die auto staan.</li>
+     * </ul>
      */
-    @GameTest(template = ARENA, timeoutTicks = 300)
+    @GameTest(template = ARENA, timeoutTicks = 600)
     public static void rc_car_needs_an_energy_cell(GameTestHelper helper) {
         BlockPos noCellStart = new BlockPos(4, 2, 10);
         helper.setBlock(noCellStart.north(), Blocks.STONE);
@@ -630,15 +640,84 @@ public final class RcCarGameTests {
         float twoSteps = (float) (2 * com.senne.imttech.config.ImtConfig.RcCar.MOVE_COST / cellEnergy * EnergyCellItem.FULL);
         low.swapCell(EnergyCellItem.withCharge(twoSteps + 0.0001f));
         check(low.brain().startFunction("drive"), "De functie drive begon niet");
-        helper.succeedWhen(() -> {
-            check(!noCell.brain().busy(), "De auto zonder cel is nog bezig");
-            helper.assertBlockPresent(Blocks.STONE, noCellStart.north());
-            checkAt(helper, noCell, noCellStart, "Zonder cel");
-            check(!low.brain().busy(), "De auto met de bijna lege cel is nog bezig");
-            checkAt(helper, low, lowStart.north(2), "Met stroom voor twee blokken");
-            check(low.cellPercent() < 0.01f, "De cel is niet leeg: " + low.cellPercent());
-            check(low.batteryFraction() >= 0 && low.batteryFraction() <= 0.001f, "Je spel hoort een lege cel te zien, geen " + low.batteryFraction());
-        });
+
+        // Een lus met een teller: zo zien we dat het programma doorloopt en niet opnieuw begint.
+        BlockPos loopStart = new BlockPos(14, 2, 12);
+        RcCarEntity loop = car(helper, loopStart, """
+                steps = 0
+                def drive():
+                    for i in range(4):
+                        forward(1)
+                        steps = steps + 1
+                """);
+        loop.swapCell(EnergyCellItem.withCharge(twoSteps + 0.0001f));
+        check(loop.brain().startFunction("drive"), "De functie drive (met de lus) begon niet");
+
+        // Een klus die wacht en die je stopt.
+        BlockPos stoppedStart = new BlockPos(18, 2, 12);
+        RcCarEntity stopped = car(helper, stoppedStart, """
+                def drive():
+                    forward(4)
+                """);
+        stopped.swapCell(ItemStack.EMPTY);
+        check(stopped.brain().startFunction("drive"), "De functie drive (van de auto die we stoppen) begon niet");
+
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    // De klussen wachten: de auto's zijn nog bezig, staan waar hun stroom op was, en hun scherm zegt waarom.
+                    check(noCell.brain().busy() && noCell.brain().waitingForPower(), "De auto zonder cel wacht niet op stroom");
+                    check(com.senne.imttech.car.CarBrain.NOTE_NO_CELL.equals(noCell.note()), "Zonder cel zegt zijn scherm: " + noCell.note());
+                    helper.assertBlockPresent(Blocks.STONE, noCellStart.north());
+                    checkAt(helper, noCell, noCellStart, "Zonder cel");
+                    check(low.brain().busy() && low.brain().waitingForPower(), "De auto met de bijna lege cel wacht niet op stroom");
+                    check(com.senne.imttech.car.CarBrain.NOTE_CELL_EMPTY.equals(low.note()), "Met een lege cel zegt zijn scherm: " + low.note());
+                    checkAt(helper, low, lowStart.north(2), "Met stroom voor twee blokken");
+                    check(low.cellPercent() < 0.01f, "De cel is niet leeg: " + low.cellPercent());
+                    check(low.batteryFraction() >= 0 && low.batteryFraction() <= 0.001f, "Je spel hoort een lege cel te zien, geen " + low.batteryFraction());
+                    check(loop.brain().waitingForPower() && Double.valueOf(2).equals(loop.brain().global("steps")),
+                            "De lus wacht niet na twee stappen: steps = " + loop.brain().global("steps"));
+                    checkAt(helper, loop, loopStart.north(2), "De lus, met stroom voor twee blokken");
+                    check(stopped.brain().waitingForPower(), "De auto die we gaan stoppen wacht niet op stroom");
+                })
+                .thenExecute(() -> {
+                    // Stop gooit een klus die wacht weg (en zijn scherm zegt niet meer dat hij verdergaat).
+                    stopped.brain().stop();
+                    check(!stopped.brain().busy() && !stopped.brain().waitingForPower() && stopped.note().isEmpty(),
+                            "Na Stop wacht de klus nog (zijn scherm: \"" + stopped.note() + "\")");
+                    // De cel eruit en een lege erin: dan wacht hij nog steeds, en zegt zijn scherm het juiste.
+                    low.swapCell(ItemStack.EMPTY);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    check(low.brain().waitingForPower() && com.senne.imttech.car.CarBrain.NOTE_NO_CELL.equals(low.note()),
+                            "Met de cel eruit zegt zijn scherm: " + low.note());
+                    // Volle cellen erin: ze gaan vanzelf verder.
+                    noCell.swapCell(EnergyCellItem.withCharge(EnergyCellItem.FULL));
+                    low.swapCell(EnergyCellItem.withCharge(EnergyCellItem.FULL));
+                    loop.swapCell(EnergyCellItem.withCharge(EnergyCellItem.FULL));
+                    stopped.swapCell(EnergyCellItem.withCharge(EnergyCellItem.FULL));
+                })
+                .thenWaitUntil(() -> {
+                    check(!noCell.brain().busy(), "De auto die een cel kreeg, is nog bezig");
+                    helper.assertBlockPresent(Blocks.AIR, noCellStart.north());
+                    checkAt(helper, noCell, noCellStart.north(), "Met een cel erin boorde en reed hij alsnog");
+                    check(!low.brain().busy(), "De auto met de nieuwe cel is nog bezig");
+                    checkAt(helper, low, lowStart.north(4), "Met een nieuwe cel reed hij de rest van forward(4)");
+                    check(!loop.brain().busy() && Double.valueOf(4).equals(loop.brain().global("steps")),
+                            "De lus liep niet door tot 4: steps = " + loop.brain().global("steps"));
+                    checkAt(helper, loop, loopStart.north(4), "De lus, met een nieuwe cel");
+                    check(noCell.note().isEmpty() && low.note().isEmpty() && loop.note().isEmpty(),
+                            "Zijn scherm zegt nog dat hij wacht: \"" + low.note() + "\"");
+                })
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    // Ze rijden niet verder dan hun programma zegt, en de gestopte auto staat nog waar hij stond.
+                    checkAt(helper, low, lowStart.north(4), "Na afloop");
+                    checkAt(helper, loop, loopStart.north(4), "Na afloop (de lus)");
+                    check(!stopped.brain().busy(), "De gestopte auto begon vanzelf weer");
+                    checkAt(helper, stopped, stoppedStart, "De gestopte auto");
+                })
+                .thenSucceed();
     }
 
     // ================================================================ Kofferbak

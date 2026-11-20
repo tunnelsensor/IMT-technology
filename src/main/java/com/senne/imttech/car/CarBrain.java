@@ -36,8 +36,14 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>met de hand</b>: één stap van de pijltjes op zijn scherm (vooruit, achteruit, draaien, breken).</li>
  * </ul>
  * Is hij bezig, dan begint er niets nieuws: eerst Stop. Elke run doet hooguit {@code stepsPerTick} blokjes per tick
- * (het getal van de robots), dus een lus zonder wachten laat de wereld niet hangen. Is zijn energiecel leeg, dan
- * stopt de klus en hoort zijn eigenaar dat.
+ * (het getal van de robots), dus een lus zonder wachten laat de wereld niet hangen.
+ *
+ * <b>Een lege energiecel</b> (hoofdstuk 139, jouw melding: als de batterij leeg is en je hem vervangt, moet het programma
+ * verdergaan waar het stopte): de klus stopt niet meer, hij <b>wacht</b>. Het programma blijft staan waar het was (met al
+ * zijn namen en lussen), en het brein onthoudt wat zijn lijf nog moest doen ({@link #waiting}). Zit er weer genoeg stroom
+ * in zijn cel (je wisselt de cel, of hij staat op een Charging Pad), dan doet hij dat alsnog en loopt het programma door.
+ * Zijn eigenaar hoort dat hij wacht en dat hij verdergaat. Stop gooit de klus wel weg. Een stap met de hand (de pijltjes)
+ * wacht niet: die is gewoon voorbij. Laadt de wereld opnieuw, dan is de klus weg, zoals elke klus die liep.
  *
  * De namen van links ({@code count = 0}) houden hun waarde tussen de klussen, tot hij een ander programma krijgt of de
  * wereld opnieuw laadt.
@@ -72,6 +78,27 @@ public final class CarBrain {
     private long reportedReset;
     /** De bestelling van zijn Storage Interface waar hij nu mee bezig is (hoofdstuk 113), of null. */
     private @Nullable Job order;
+    /**
+     * Hoofdstuk 139: zijn cel raakte leeg midden in een klus, en de klus wacht. Dit is wat zijn lijf nog moest doen (en wat
+     * de stap kost waar hij op vastliep); null = hij wacht niet.
+     */
+    private CarMove.@Nullable Unfinished waiting;
+    /** Wanneer zijn eigenaar voor het laatst las dat hij op stroom wacht (hooguit één keer per minuut). */
+    private long waitTold = Long.MIN_VALUE;
+    /** Las zijn eigenaar dat hij wacht? Dan leest hij ook dat hij verdergaat. */
+    private boolean tellGoesOn;
+
+    /**
+     * Wat er op zijn scherm staat zolang een klus op stroom wacht (zie RcCarEntity.setNote). Zijn scherm herkent deze twee
+     * zinnen ({@link #waitsForPower}): dan staat er rechtsboven WAITS FOR POWER in plaats van RUNNING.
+     */
+    public static final String NOTE_CELL_EMPTY = "its Energy Cell is empty: it goes on when it has power";
+    public static final String NOTE_NO_CELL = "it has no Energy Cell: it goes on when it has power";
+
+    /** Zegt deze regel van zijn scherm dat een klus op stroom wacht? (Ook in je spel.) */
+    public static boolean waitsForPower(String note) {
+        return note.equals(NOTE_CELL_EMPTY) || note.equals(NOTE_NO_CELL);
+    }
 
     /**
      * Een bestelling waar de auto mee bezig is: wat (halen of opbergen), welke soort en hoeveel, bij welke interface, en
@@ -153,9 +180,14 @@ public final class CarBrain {
         return job;
     }
 
-    /** Is hij met een klus bezig? */
+    /** Is hij met een klus bezig? (Ook als die klus op stroom wacht: eerst Stop, dan pas iets nieuws.) */
     public boolean busy() {
         return !job.isEmpty();
+    }
+
+    /** Wacht zijn klus op stroom (hoofdstuk 139: zijn cel is leeg, of hij heeft er geen)? */
+    public boolean waitingForPower() {
+        return waiting != null;
     }
 
     // ================================================================ Een klus beginnen
@@ -247,6 +279,11 @@ public final class CarBrain {
         pending.clear();
         job = "";
         stopRequested = false;
+        if (waiting != null) {
+            waiting = null;
+            tellGoesOn = false;
+            car.setNote(""); // "it goes on when it has power" klopt niet meer
+        }
         body.stop();
         endOrder(why);
     }
@@ -376,11 +413,35 @@ public final class CarBrain {
         long now = level.getGameTime();
         boolean moved = body.tick(level); // true op de tick dat zijn lijf klaar is
         if (body.takePowerOut()) {
-            // Zijn cel is leeg: de klus stopt hier, en zijn eigenaar hoort het.
-            String was = job;
-            stop(car.hasCell() ? "the Energy Cell of the car is empty" : "the car has no Energy Cell");
-            car.tell(Component.translatable(car.hasCell() ? "message.imttech.rc_car.cell_empty" : "message.imttech.rc_car.no_cell",
-                    car.displayName(), jobTitle(was)), false);
+            CarMove.Unfinished rest = body.takeUnfinished();
+            if (rest == null || run == null || job.isEmpty() || job.equals(MANUAL)) {
+                // Een stap met de hand (of niets om mee verder te gaan): die is voorbij, en zijn eigenaar hoort het.
+                String was = job;
+                stop(car.hasCell() ? "the Energy Cell of the car is empty" : "the car has no Energy Cell");
+                car.tell(Component.translatable(car.hasCell() ? "message.imttech.rc_car.cell_empty" : "message.imttech.rc_car.no_cell",
+                        car.displayName(), jobTitle(was)), false);
+                return;
+            }
+            // Hoofdstuk 139: de klus wacht hier. Het programma staat al stil (het wacht op zijn lijf, zie move).
+            waiting = rest;
+            showWaiting(now, true);
+            return;
+        }
+        if (waiting != null) {
+            if (!car.hasEnergy(waiting.cost())) {
+                showWaiting(now, false); // nog niet genoeg (of de cel is eruit: dan zegt zijn scherm dat)
+                return;
+            }
+            // Er is weer stroom: zijn lijf doet alsnog wat er te doen was, en daarna loopt het programma door.
+            CarMove.Plan plan = waiting.plan();
+            waiting = null;
+            car.setNote("");
+            setOrderNote("");
+            body.start(plan);
+            if (tellGoesOn) {
+                tellGoesOn = false;
+                car.tell(Component.translatable("message.imttech.rc_car.goes_on", car.displayName(), jobTitle(job)), true);
+            }
             return;
         }
         if (job.isEmpty()) {
@@ -423,6 +484,34 @@ public final class CarBrain {
         }
         if (stopRequested) {
             stop("the program of the car said stop()");
+        }
+    }
+
+    /**
+     * De klus wacht op stroom: zijn scherm zegt waarom (geen cel, of een lege), en de bestelling waar hij mee bezig was ook.
+     * Begint het wachten nu ({@code entering}), dan leest zijn eigenaar het in de chat; hooguit één keer per minuut, want op
+     * een Charging Pad die langzaam laadt, kan hij vaak even verder en weer wachten.
+     */
+    private void showWaiting(long now, boolean entering) {
+        boolean empty = car.hasCell();
+        String note = empty ? NOTE_CELL_EMPTY : NOTE_NO_CELL;
+        if (!car.note().equals(note)) {
+            car.setNote(note);
+            setOrderNote(empty ? "its RC Car waits: its Energy Cell is empty" : "its RC Car waits: it has no Energy Cell");
+        }
+        if (entering && (waitTold == Long.MIN_VALUE || now - waitTold >= 1200 || now < waitTold)) {
+            waitTold = now;
+            tellGoesOn = true;
+            car.tell(Component.translatable(empty ? "message.imttech.rc_car.cell_empty_wait" : "message.imttech.rc_car.no_cell_wait",
+                    car.displayName(), jobTitle(job)), false);
+        }
+    }
+
+    /** Wat er in de lijst van zijn Storage Interface bij zijn bestelling staat ("" = niets), als hij er een heeft. */
+    private void setOrderNote(String note) {
+        if (order != null && car.level() instanceof ServerLevel level && level.isLoaded(order.station)
+                && level.getBlockEntity(order.station) instanceof com.senne.imttech.storage.StorageInterfaceBlockEntity station) {
+            station.orderNote(order.id, car.link(), note);
         }
     }
 

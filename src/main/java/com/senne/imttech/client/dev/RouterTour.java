@@ -41,7 +41,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * <ul>
  *   <li>{@code gradlew runVisualCheck -Ponly=router}: een kern met één PoE-kabel naar een router, en daaromheen apparaten
  *   zonder kabel: een relais met een lamp, een camera, een lezer op een pilaar, en verderop een tweede router met nog een
- *   relais. De router met en zonder stroom, het overzicht, zijn scherm (met de muis op een knop), de vonkjes als je een
+ *   relais. De router met en zonder zijn kabel, het overzicht, zijn scherm (met de muis op een knop), de vonkjes als je een
  *   regel aanklikt, een signaal dat door de lucht vliegt, het scherm van een relais met en zonder netwerk, en het item met
  *   zijn tooltip. Screenshots rt01 tot rt11.</li>
  *   <li>{@code gradlew runVisualCheck -Ponly=howtopics:router}: het plaatje van het echte scherm voor de animatie van How
@@ -90,8 +90,9 @@ final class RouterTour {
     }
 
     /**
-     * Een router op deze plek, van jou, met deze naam. {@code power} is waar zijn generator komt (er tegenaan), of null: dan
-     * komt zijn stroom van de PoE-kabel.
+     * Een router op deze plek, van jou, met deze naam. {@code power} is waar een generator komt (er tegenaan), of null. Sinds
+     * hoofdstuk 139 heeft een router geen stroom meer nodig; de generator staat er nog voor wie {@code [power] routerDraw}
+     * boven 0 zet.
      */
     private static void router(ServerPlayer player, BlockPos pos, String name, @org.jetbrains.annotations.Nullable BlockPos power) {
         ServerLevel level = player.serverLevel();
@@ -184,8 +185,9 @@ final class RouterTour {
     }
 
     /**
-     * Router 1 met of zonder stroom: zijn PoE-kabel doorgeknipt (dan heeft hij geen stroom en geen netwerk meer) of weer
-     * heel. Hij kijkt zelf maar om de twee seconden of hij stroom heeft; hier meteen.
+     * Router 1 met of zonder zijn PoE-kabel: doorgeknipt (dan hangt hij niet meer aan de kern) of weer heel. Hoofdstuk 139:
+     * stroom heeft hij niet meer nodig, dus zijn lampjes blijven branden; wat aan hem hangt, heeft alleen geen kern meer.
+     * Hij kijkt zelf maar om de twee seconden hoe hij ervoor staat; hier meteen.
      */
     private static void power(ServerPlayer player, boolean on) {
         ServerLevel level = player.serverLevel();
@@ -209,12 +211,12 @@ final class RouterTour {
         t.step(0, () -> LanGrid.overrideRequired(true));
         t.onServer(10, RouterTour::stage);
         t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
-        // De router van dichtbij (ingezoomd: het is een klein kastje): met stroom, en zonder (de lampjes uit).
+        // De router van dichtbij (ingezoomd: het is een klein kastje): aan zijn kabel, en zonder (de lampjes blijven aan).
         t.step(0, () -> zoom(true));
         t.view(20, ROUTER.getX() + 2.6, YARD.getY() + 0.4, ROUTER.getZ() + 3.2, 148, 18);
         t.shot(30, "rt01_router_on");
         t.onServer(0, player -> power(player, false));
-        t.shot(15, "rt02_router_no_power");
+        t.shot(15, "rt02_router_no_cable");
         t.onServer(0, player -> power(player, true));
         t.step(5, () -> zoom(false));
         // Het overzicht: de kern met zijn ene kabel, de router, en de apparaten eromheen zonder kabels.
@@ -330,8 +332,8 @@ final class RouterTour {
 
     /**
      * De showcase-functie "Router": het toneel (een kern met één kabel naar een router, en apparaten zonder kabels), het
-     * scherm van de router, vonkjes van het relais naar de router, het relais schakelt (de lamp), de router zonder stroom
-     * (het relais luistert niet meer) en weer met stroom, en de tweede router die aan de eerste hangt.
+     * scherm van de router, vonkjes van het relais naar de router, het relais schakelt (de lamp), de router zonder zijn kabel
+     * (het relais luistert niet meer) en weer met, en de tweede router die aan de eerste hangt.
      */
     static void showcase(DevScript s) {
         double x = YARD.getX() + 0.5;
@@ -354,7 +356,7 @@ final class RouterTour {
                 .pause(60)
                 .onServer(0, player -> ImtRedstone.switchAt(player.serverLevel(), RELAY, -1, ImtRedstone.Op.OFF, 20))
                 .pause(40)
-                // De router zonder stroom: zijn lampjes uit, en het relais luistert niet meer.
+                // De router zonder zijn kabel naar de kern: het relais luistert niet meer (zijn lampjes blijven aan).
                 .onServer(0, player -> power(player, false))
                 .pause(30)
                 .onServer(0, player -> ImtRedstone.switchAt(player.serverLevel(), RELAY, -1, ImtRedstone.Op.ON, 20))

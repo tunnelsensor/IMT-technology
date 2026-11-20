@@ -335,7 +335,7 @@ public final class ImtRedstone {
                 if (relay != null) {
                     player.setData(ModAttachments.RELAYS, data.without(payload.index()));
                     tell(player, Component.translatable("imt.imttech.msg.relay_removed", relay.name()),
-                            ImtMessagePayload.Level.INFO);
+                            ImtMessagePayload.Level.SETTING);
                 }
             }
             case SWITCH -> {
@@ -373,7 +373,7 @@ public final class ImtRedstone {
         tell(player, group.isEmpty()
                         ? Component.translatable("imt.imttech.msg.relay_named_ungrouped", name)
                         : Component.translatable("imt.imttech.msg.relay_named", name, group),
-                ImtMessagePayload.Level.INFO);
+                ImtMessagePayload.Level.SETTING);
     }
 
     // ================================================================ Omkeren (13 oktober)
@@ -403,7 +403,7 @@ public final class ImtRedstone {
         level.setBlock(relay.pos(), state.setValue(RelayBlock.INVERTED, inverted), Block.UPDATE_ALL);
         level.playSound(null, relay.pos(), SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5f, inverted ? 0.55f : 0.5f);
         tell(player, Component.translatable(inverted ? "imt.imttech.msg.relay_inverted" : "imt.imttech.msg.relay_not_inverted",
-                relay.name()), ImtMessagePayload.Level.INFO);
+                relay.name()), ImtMessagePayload.Level.SETTING);
     }
 
     // ================================================================ Groepen in groepen (14 oktober)
@@ -435,7 +435,7 @@ public final class ImtRedstone {
         tell(player, data.hasGroup(parent)
                         ? Component.translatable("imt.imttech.msg.group_created_in", group, data.spelling(parent))
                         : Component.translatable("imt.imttech.msg.group_created", group),
-                ImtMessagePayload.Level.INFO);
+                ImtMessagePayload.Level.SETTING);
     }
 
     /**
@@ -455,7 +455,7 @@ public final class ImtRedstone {
         tell(player, parent.isEmpty()
                         ? Component.translatable("imt.imttech.msg.group_moved_top", data.spelling(group))
                         : Component.translatable("imt.imttech.msg.group_moved", data.spelling(group), data.spelling(parent)),
-                ImtMessagePayload.Level.INFO);
+                ImtMessagePayload.Level.SETTING);
     }
 
     /** Een groep een andere naam geven. De relais en groepen erin gaan mee. */
@@ -470,7 +470,7 @@ public final class ImtRedstone {
         }
         String old = data.spelling(group);
         player.setData(ModAttachments.RELAYS, data.renameGroup(group, fresh));
-        tell(player, Component.translatable("imt.imttech.msg.group_renamed", old, fresh), ImtMessagePayload.Level.INFO);
+        tell(player, Component.translatable("imt.imttech.msg.group_renamed", old, fresh), ImtMessagePayload.Level.SETTING);
     }
 
     /** Gooit een groep weg. Wat erin zat, schuift een laag omhoog; de relais zelf blijven. */
@@ -483,7 +483,7 @@ public final class ImtRedstone {
         tell(player, parent.isEmpty()
                         ? Component.translatable("imt.imttech.msg.group_deleted", data.spelling(group))
                         : Component.translatable("imt.imttech.msg.group_deleted_into", data.spelling(group), data.spelling(parent)),
-                ImtMessagePayload.Level.INFO);
+                ImtMessagePayload.Level.SETTING);
     }
 
     /**
@@ -773,13 +773,27 @@ public final class ImtRedstone {
     /**
      * Iets zeggen tegen de speler. Met je bril op zegt I.M.T het (in je HUD); zonder bril zie je
      * het even boven je hotbar, anders merk je niet dat het gelukt is.
+     *
+     * Hoofdstuk 139 (jouw wens: "al de dingen die je aanpast op de core zoals 'relay saved in group' dat moet je niet
+     * zeggen"): de bevestiging van wat je zelf instelt (een relais hernoemen, weghalen of omkeren; een groep maken,
+     * verplaatsen, hernoemen of weggooien) is van de soort SETTING: wel in je HUD, niet voorgelezen. Wat niet lukt (een
+     * waarschuwing) en wat je bril zelf doet (schakelen, een nieuw relais aanmelden) leest ze nog voor.
      */
     private static void tell(ServerPlayer player, Component message, ImtMessagePayload.Level level) {
+        lastTold = level;
         if (ImtServer.authorizedGlasses(player) != null) {
             ImtServer.send(player, message, level);
         } else {
             player.displayClientMessage(message, true);
         }
+    }
+
+    /** Voor de tests: de soort van het laatste bericht van {@link #tell} (null = nog geen). */
+    private static ImtMessagePayload.@Nullable Level lastTold;
+
+    /** Voor de tests: de soort van het laatste bericht dat het relaisbeheer aan een speler gaf (null = nog geen). */
+    public static ImtMessagePayload.@Nullable Level lastTold() {
+        return lastTold;
     }
 
     /** Maakt een naam netjes: geen opmaakcodes of rare tekens, niet te lang, nooit leeg. */
