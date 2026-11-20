@@ -53,6 +53,11 @@ import org.jetbrains.annotations.Nullable;
  * Wat iedereen wel mag (ook weer weghalen): de "vrije" blokken uit de tag
  * {@code imttech:zone_free}: ladders, scaffolding, klimplanten, fakkels en lantaarns (en de Remote Frag en
  * Remote EMP, zie hoofdstuk 35). "In het echt zou dat ook gaan."
+ *
+ * Hoofdstuk 157 (21 november): ook de Hacking Laptop. Die zet zichzelf opengeklapt bovenop een kern (TowerHack), en
+ * omdat dat in de {@code useOn} van het item gebeurt, meldt NeoForge het als plaatsen: zonder deze uitzondering draaide
+ * onPlace hieronder de laptop van een vreemde meteen terug, en kon niemand een kern in een zone hacken. De laptop kan
+ * alleen op een kern staan, dus zo komt er geen ander blok door.
  */
 public final class Zones {
     private Zones() {}

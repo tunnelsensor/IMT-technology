@@ -11013,6 +11013,18 @@ Gemeten, niet geraden: een opname van 60 seconden van je eigen spel (Java Flight
 
 Mijn invullingen (zeg het als je iets anders wil): het chunk-laden heb ik niet veranderd, want in je spel kwam het niet voor en de server kon ik niet meten; de omtrek ontbreekt in camerabeelden; geen nieuwe versie (het is een fix).
 
+### 157. De Hacking Laptop in een zone (21 november)
+
+Jouw melding: "Omdat je niet kunt bouwen in een zone kun je ook geen laptop gebruiken om te hacken kun je dat fixen"
+
+Wat er misging: met de laptop op een kern klikken zet hem opengeklapt bovenop die kern. NeoForge meldt elk blok dat een item zo verandert als "een blok plaatsen" (het plaats-event), en in een zone draaide `Zones.onPlace` dat voor een vreemde meteen terug ("Protected zone"). De tests van de hack zetten de laptop rechtstreeks neer (`TowerHack.placeLaptop`), niet met een klik met het item, en zagen het daarom niet. Inloggen op afstand (IP en wachtwoord) had er geen last van.
+
+- [x] **De laptop is een vrij blok** (`data/imttech/tags/block/zone_free.json`, net als de Remote Frag en de Remote EMP): iedereen mag hem in een zone op een kern zetten en er weer af halen. Hij kan alleen op een kern staan en heeft geen gewone manier om neergezet te worden, dus voor andere blokken verandert er niets: een gewoon blok op de kern blijft op slot.
+- [x] **Test** `zone_lets_an_outsider_hack_the_core`: een vreemde in een actieve zone klikt echt met het item op de kern, zoals in het spel. De laptop staat erop, de hack loopt, en hij pakt zijn laptop terug; een kei op de kern mag niet. Zonder de fix faalde deze test. 673 tests: alle groen, op de bekende wiebeltest met de raiddrone na (die faalde ook zonder deze fix).
+- [ ] **Nog te doen in het spel**: zet de nieuwe jar op de server (de zone kijkt alleen op de server; wie nog de vorige jar heeft, kan gewoon verbinden) en hack de kern.
+
+Mijn invullingen (zeg het als je iets anders wil): iedereen mag een laptop van een kern in een zone halen, ook een andere vreemde (en een RC Car namens iemand), net als een Remote Frag; de eigenaar kon dat al. Geen nieuwe versie (het is een fix), protocol blijft 54.
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het

@@ -317,6 +317,61 @@ public final class ZoneGameTests {
     }
 
     /**
+     * Jouw melding van 21 november: "Omdat je niet kunt bouwen in een zone kun je ook geen laptop gebruiken om te
+     * hacken". De Hacking Laptop zet zichzelf opengeklapt bovenop de kern, en NeoForge meldt elk blok dat een item zo
+     * verandert als "een blok plaatsen": de zone draaide de laptop dus meteen terug. Nu staat hij bij de vrije blokken
+     * (zoals de Remote Frag): een vreemde in de zone klikt met de laptop op de kern en de hack begint, en hij mag zijn
+     * laptop ook weer weghalen. Een gewoon blok op de kern blijft op slot.
+     * <p>
+     * We klikken echt met het item ({@link #place}, via ItemStack.useOn): alleen die weg gaat langs het plaats-event.
+     * De tests van de hack zelf roepen TowerHack.placeLaptop rechtstreeks aan, en zagen dit daarom niet.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "zones")
+    public static void zone_lets_an_outsider_hack_the_core(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(3, 3, 7), "zone-owner");
+        ServerPlayer hacker = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 3, 2), "zone-hacker");
+        hacker.getAbilities().instabuild = false; // anders blijft de laptop (zoals in creative) in je hand
+        SecurityCoreBlockEntity core = zoneCore(helper, owner);
+        // Een kleine kubus om de kern zelf (zoals de Autoscan een kamer met de kern erin vindt): zo ligt ook de plek
+        // bovenop de kern in de zone.
+        core.setZoneBoxes(List.of(box(helper, new BlockPos(1, 2, 1), new BlockPos(6, 7, 6))));
+        BlockPos top = CORE.above();
+        if (!Zones.denies(level, helper.absolutePos(top), hacker)) {
+            throw new GameTestAssertException("De plek bovenop de kern hoort in een actieve zone te liggen (anders test dit niets)");
+        }
+
+        // Een gewoon blok op de kern: nog altijd niet.
+        if (place(helper, hacker, Items.COBBLESTONE, CORE, Direction.UP)) {
+            throw new GameTestAssertException("Een vreemde kon een gewoon blok op de kern van de zone zetten");
+        }
+        helper.assertBlockNotPresent(Blocks.COBBLESTONE, top);
+
+        // De laptop wel: hij staat op de kern, de terminal is open, en de laptop is uit je hand.
+        if (!place(helper, hacker, ModItems.HACKING_LAPTOP.get(), CORE, Direction.UP)) {
+            throw new GameTestAssertException("Met de laptop op de kern van een zone klikken deed niets");
+        }
+        helper.assertBlockPresent(ModBlocks.HACKING_LAPTOP.get(), top);
+        if (!com.senne.imttech.security.TowerHack.isHacking(hacker)) {
+            throw new GameTestAssertException("De laptop staat op de kern, maar de hack ging niet open");
+        }
+        if (!hacker.getMainHandItem().isEmpty()) {
+            throw new GameTestAssertException("De laptop staat op de kern en zit ook nog in je hand");
+        }
+
+        // Je eigen laptop pak je terug (het scherm gaat dan dicht); de kern blijft staan.
+        if (!breakBlock(helper, hacker, top)) {
+            throw new GameTestAssertException("De hacker kon zijn laptop niet van de kern in de zone halen");
+        }
+        helper.assertBlockNotPresent(ModBlocks.HACKING_LAPTOP.get(), top);
+        helper.assertBlockPresent(ModBlocks.SECURITY_CORE.get(), CORE);
+        if (com.senne.imttech.security.TowerHack.isHacking(hacker)) {
+            throw new GameTestAssertException("De laptop is weg, maar de terminal bleef open");
+        }
+        finish(helper, core);
+    }
+
+    /**
      * Jouw keuze: de zone werkt alleen als de kern stroom heeft. Zonder stroom (of met te weinig voor
      * de zone) kan iedereen er weer bouwen; dat staat in het logboek. Komt de stroom terug, dan is hij
      * weer beschermd. Een grote zone kost meer stroom (1 per ZONE_BLOCKS_PER_POWER blokken).

@@ -1721,7 +1721,7 @@ een herstart van de server: je torentjes, generatoren, machines, serverkasten, r
 **Wie mag wat.** In een zone mogen alleen **jij en je vertrouwde spelers** (de app Access)
 blokken plaatsen en breken; in creative mag iedereen. Een vreemde kan er niets breken of neerzetten;
 hij ziet dan "Protected zone". Wel mag iedereen **ladders, scaffolding, klimplanten, fakkels en
-lantaarns** plaatsen en weer weghalen (klimmen kan in het echt ook), en natuurlijk een Remote Frag of Remote EMP.
+lantaarns** plaatsen en weer weghalen (klimmen kan in het echt ook), en natuurlijk een Remote Frag of Remote EMP, en een Hacking Laptop op de kern om hem te hacken (sinds 21 november; die laptop mag ook iedereen er weer af halen).
 Ook mag iedereen
 een **emmer leeggieten of vullen, maar alleen op de grond** (niet tegen een muur: zo klim je niet met
 water omhoog), **vuur aansteken**, een **bijl of schoffel** op een blok gebruiken, en **stroomkabels
