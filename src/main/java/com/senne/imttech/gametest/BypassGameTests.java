@@ -255,6 +255,9 @@ public final class BypassGameTests {
      * (je mag verder puzzelen); een goed opgelost raster met de groep "lab" laat de lezer een geldige kaart van "lab"
      * lezen, met een verzonnen nummer dat niet op de lijst staat, en de kluisdeur gaat open ("lab" zit in "staff"). Een
      * nagemaakte kaart van "guest" geeft rood: het diagram beslist. Elke hack kost één gebruik van de kit.
+     *
+     * Hoofdstuk 139: het scherm sluiten terwijl de klok loopt (je koos al een groep) is mislukken: alarm, en een minuut
+     * niet meer proberen. Zo begin je niet opnieuw met een volle klok.
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "bypass_reader")
     public static void bypass_reader_fake_card(GameTestHelper helper) {
@@ -299,6 +302,20 @@ public final class BypassGameTests {
             helper.assertBlockProperty(setup.reader(), InputDeviceBlock.LIGHT, InputLight.DENIED);
             check(!level.getBlockState(setup.vault()).getValue(RelayBlock.POWERED), "Een kaart van guest opende de kluis");
             check(setup.hacker().getMainHandItem().getDamageValue() == 2, "Twee hacks kostten niet twee gebruiken");
+            // Hoofdstuk 139: een derde hack, een groep kiezen (de klok loopt), en dan het scherm sluiten.
+            long alarms = setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count();
+            Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            chooseGroup(setup, "guest");
+            check(Bypass.clockRuns(setup.hacker()), "De klok van de derde hack loopt niet");
+            send(setup, "cancel", new CompoundTag());
+            check(!Bypass.isHacking(setup.hacker()), "Na het sluiten van het scherm liep de hack nog");
+            check(setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count() == alarms + 1,
+                    "Het scherm sluiten terwijl de klok liep gaf geen alarm: " + lastEntry(setup.core()));
+            check(Bypass.lockedFor(setup.hacker(), setup.readerAbs()) > 20 * (ImtConfig.Bypass.LOCKOUT_SECONDS - 2),
+                    "Na het sluiten van het scherm mag de hacker meteen weer proberen (met een volle klok)");
+            Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            check(!Bypass.isHacking(setup.hacker()) && setup.hacker().getMainHandItem().getDamageValue() == 3,
+                    "Tijdens de wachttijd begon er toch een hack (of hij kostte een gebruik)");
             helper.succeed();
         });
     }
@@ -306,12 +323,25 @@ public final class BypassGameTests {
     /**
      * Mislukt (ALARM, of de tijd is om): rood lampje, een alarm in het logboek, de beveiliging jaagt op
      * de hacker, en die lezer laat hem een minuut niet meer proberen (dat kost hem dan ook niets).
+     *
+     * Hoofdstuk 139: het scherm sluiten vóór je een groep koos (de klok loopt nog niet) mag nog zonder alarm. Een
+     * codepaneel telt meteen: daar is het scherm sluiten altijd mislukken (anders kreeg je telkens nieuwe pogingen).
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "bypass_alarm")
     public static void bypass_reader_alarm_and_lockout(GameTestHelper helper) {
         Setup setup = setup(helper, true);
         helper.runAfterDelay(2, () -> {
             startLab(helper, setup);
+            // Eerst: de lezer openen en meteen weer sluiten, zonder een groep te kiezen. Dat mag zonder gevolg.
+            Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            check(Bypass.isHacking(setup.hacker()) && !Bypass.clockRuns(setup.hacker()), "De hack begon niet (of de klok liep al)");
+            send(setup, "cancel", new CompoundTag());
+            check(!Bypass.isHacking(setup.hacker()), "Na het sluiten van het scherm liep de hack nog");
+            check(setup.core().log().entries().stream().noneMatch(entry -> entry.type() == EventLog.Type.ALARM),
+                    "Sluiten voor je een groep koos gaf een alarm: " + lastEntry(setup.core()));
+            check(Bypass.lockedFor(setup.hacker(), setup.readerAbs()) <= 0, "Sluiten voor je een groep koos gaf een wachttijd");
+            setup.hacker().getMainHandItem().setDamageValue(0);
+
             Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
             chooseGroup(setup, "guest");
             CompoundTag args = new CompoundTag();
@@ -328,6 +358,19 @@ public final class BypassGameTests {
             Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
             check(!Bypass.isHacking(setup.hacker()), "Tijdens de wachttijd begon er toch een hack");
             check(setup.hacker().getMainHandItem().getDamageValue() == 1, "Een geweigerde hack kostte toch een gebruik");
+
+            // Het codepaneel "Front door" (een ander apparaat, dus geen wachttijd): openen en het scherm sluiten.
+            long alarms = setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count();
+            Bypass.start(setup.hacker(), setup.panelAbs(), InteractionHand.MAIN_HAND);
+            check(Bypass.isHacking(setup.hacker()), "De hack van het paneel begon niet");
+            Bypass.handle(setup.hacker(), BypassPayload.of(setup.panelAbs(), "cancel"));
+            check(!Bypass.isHacking(setup.hacker()), "Na het sluiten van het scherm liep de hack van het paneel nog");
+            boolean panelAlarm = setup.core().log().entries().stream().anyMatch(entry -> entry.type() == EventLog.Type.ALARM
+                    && entry.text().contains("Someone is tampering with Front door"));
+            check(panelAlarm && setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count()
+                    == alarms + 1, "Het scherm van het paneel sluiten gaf geen alarm: " + lastEntry(setup.core()));
+            check(Bypass.lockedFor(setup.hacker(), setup.panelAbs()) > 20 * (ImtConfig.Bypass.LOCKOUT_SECONDS - 2),
+                    "Na het sluiten mag de hacker het paneel meteen weer proberen (met nieuwe pogingen)");
             helper.succeed();
         });
     }
@@ -599,7 +642,8 @@ public final class BypassGameTests {
     /**
      * De verkeerde draad: een schok voor de hacker, de poort gaat 5 minuten op slot (ook voor een andere hacker, en dat
      * kost hem niets), en het alarm gaat af (met zijn naam erbij). Is de tijd om, dan gaat de poort ook op slot met
-     * alarm, maar zonder schok. Weglopen stopt de hack zonder iets.
+     * alarm, maar zonder schok. Weglopen is hetzelfde als te laat zijn (hoofdstuk 139; eerst stopte dat de hack zonder
+     * iets, en begon je daarna opnieuw met een volle klok).
      */
     @GameTest(template = ARENA, timeoutTicks = 160, batch = "bypass_laser_alarm")
     public static void bypass_laser_wrong_wire_shocks_and_locks(GameTestHelper helper) {
@@ -615,8 +659,10 @@ public final class BypassGameTests {
         Bypass.clear();
         BlockPos first = laserGate(helper, owner, new BlockPos(2, 2, 4));
         BlockPos other = laserGate(helper, owner, new BlockPos(2, 2, 1));
+        BlockPos third = laserGate(helper, owner, new BlockPos(2, 2, 7));
         BlockPos firstAbs = helper.absolutePos(first);
         BlockPos otherAbs = helper.absolutePos(other);
+        BlockPos thirdAbs = helper.absolutePos(third);
         // Even wachten: een nieuwe speler kan de eerste drie seconden geen schade krijgen.
         helper.runAfterDelay(70, () -> {
             float health = hacker.getHealth();
@@ -637,26 +683,28 @@ public final class BypassGameTests {
             check(!Bypass.isHacking(second) && second.getMainHandItem().getDamageValue() == 0,
                     "Een poort op slot liet zich toch hacken (of kostte een gebruik)");
 
-            // De andere poort: weglopen stopt de hack zonder slot of alarm.
+            // De andere poort: weglopen is mislukken (hoofdstuk 139): op slot en alarm, maar geen schok.
             long alarms = core.log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count();
+            float secondHealth = second.getHealth();
             Bypass.start(second, otherAbs, InteractionHand.MAIN_HAND);
             check(Bypass.isHacking(second), "De hack van de tweede poort begon niet");
             second.teleportTo(otherAbs.getX() + 0.5, otherAbs.getY(), otherAbs.getZ() + 9.5);
             second.tickCount = 5;
             Bypass.onPlayerTick(new PlayerTickEvent.Post(second));
             check(!Bypass.isHacking(second), "Weglopen stopte de hack niet");
-            check(LaserEmitters.lockedFor(level, LaserEmitterBlock.group(level, otherAbs)) <= 0, "Weglopen zette de poort op slot");
-            check(core.log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count() == alarms,
-                    "Weglopen gaf een alarm");
-
-            // Nog eens, en nu is de tijd om: op slot en alarm, maar geen schok.
-            second.teleportTo(otherAbs.getX() + 0.5, otherAbs.getY(), otherAbs.getZ() + 2.5);
-            float secondHealth = second.getHealth();
-            Bypass.start(second, otherAbs, InteractionHand.MAIN_HAND);
-            Bypass.handle(second, BypassPayload.of(otherAbs, "fail"));
-            check(!Bypass.isHacking(second), "Na 'de tijd is om' liep de hack nog");
-            check(LaserEmitters.lockedFor(level, LaserEmitterBlock.group(level, otherAbs)) > 0, "Te laat zette de poort niet op slot");
+            check(LaserEmitters.lockedFor(level, LaserEmitterBlock.group(level, otherAbs)) > 0, "Weglopen zette de poort niet op slot");
             check(core.log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count() == alarms + 1,
+                    "Weglopen gaf geen alarm");
+            check(second.getHealth() >= secondHealth, "Weglopen gaf een schok");
+
+            // De derde poort, en nu is de tijd om: op slot en alarm, maar geen schok.
+            second.teleportTo(thirdAbs.getX() + 0.5, thirdAbs.getY(), thirdAbs.getZ() - 1.5);
+            Bypass.start(second, thirdAbs, InteractionHand.MAIN_HAND);
+            check(Bypass.isHacking(second), "De hack van de derde poort begon niet");
+            Bypass.handle(second, BypassPayload.of(thirdAbs, "fail"));
+            check(!Bypass.isHacking(second), "Na 'de tijd is om' liep de hack nog");
+            check(LaserEmitters.lockedFor(level, LaserEmitterBlock.group(level, thirdAbs)) > 0, "Te laat zette de poort niet op slot");
+            check(core.log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count() == alarms + 2,
                     "Te laat gaf geen alarm");
             check(second.getHealth() >= secondHealth, "Te laat gaf toch een schok");
             helper.succeed();

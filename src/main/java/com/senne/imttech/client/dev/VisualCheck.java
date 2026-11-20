@@ -5376,6 +5376,13 @@ public final class VisualCheck {
             GunScaleTour.tour(t);
         }
 
+        // --- De zichtbare bugs van hoofdstuk 139 (-Ponly=bugs139): de magazijnpouch en het wiel met een extended magazijn,
+        // de melding over de zone op twee regels, het geweer over de rugzak, je eigen stuwvlammen, het dunnere harnas, de
+        // werkbank zonder stroom en de holotafel met kisten erachter (Bugs139Tour).
+        if (want("bugs139")) {
+            Bugs139Tour.tour(t);
+        }
+
         // --- Raiddrones vliegen weg na je dood (hoofdstuk 75): drie drones voor je (je bent in creative, dus ze laten je
         // met rust), dan leave() alsof je net stierf; de boog omhoog in een paar shots.
         if (want("raidleave")) {

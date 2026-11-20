@@ -144,6 +144,9 @@ public final class ArmorGameTests {
      * Een vest met staal voor en polymeer achter: een kogel van voren verliest het deel dat staal tegenhoudt, een van achteren
      * het deel van polymeer, een headshot niets. Zonder plate achter (tweede speler) komt een schot in de rug helemaal aan.
      * Vallen en vuur houden de plates niet tegen. Het tegengehouden deel kost de plate duurzaamheid.
+     *
+     * Hoofdstuk 139: de klap van een zombie (of van een speler) gaat langs de plate: hij komt helemaal aan en de plate
+     * slijt er niet van. Een pijl en de laser van een torentje vangt de plate wel op.
      */
     @GameTest(template = ARENA, timeoutTicks = 120, batch = "backpacks")
     public static void vest_plates_stop_hits_from_their_own_side(GameTestHelper helper) {
@@ -172,6 +175,32 @@ public final class ArmorGameTests {
             check(near(fall, 4), "Een plate hield valschade tegen: " + fall);
             float fire = hit(player, player.damageSources().inFire(), 2);
             check(near(fire, 2), "Een plate hield vuur tegen: " + fire);
+
+            // Hoofdstuk 139: een klap van een mob (van voren), en van een speler: langs de plate, zonder slijtage.
+            int wornBefore = VestItem.data(Gear.vest(player)).front().getDamageValue();
+            net.minecraft.world.entity.monster.Zombie zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+            zombie.setPos(front.x, at.y, front.z);
+            zombie.setNoAi(true);
+            DamageSource bite = player.damageSources().mobAttack(zombie);
+            check(com.senne.imttech.armor.PlateArmor.side(player, bite) == null, "Een plate vangt de klap van een zombie op");
+            check(com.senne.imttech.armor.PlateArmor.side(player, player.damageSources().playerAttack(bare)) == null,
+                    "Een plate vangt de klap van een speler op");
+            float punch = hit(player, bite, 6);
+            check(punch > 0, "De klap van de zombie deed niets");
+            check(VestItem.data(Gear.vest(player)).front().getDamageValue() == wornBefore,
+                    "De plate sleet van een klap: " + VestItem.data(Gear.vest(player)).front().getDamageValue() + " (was " + wornBefore + ")");
+            check(com.senne.imttech.armor.PlateArmor.melee(bite) && !com.senne.imttech.armor.PlateArmor.melee(shot(level, front, false)),
+                    "Wat een klap is, klopt niet");
+            // Een pijl van voren (onder het hoofd) en de laser van een torentje: die vangt de stalen plate wel op.
+            net.minecraft.world.entity.projectile.Arrow arrow = new net.minecraft.world.entity.projectile.Arrow(level,
+                    front.x, at.y + 1.0, front.z, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            arrow.setDeltaMovement(0, 0, -1);
+            float arrowHit = hit(player, player.damageSources().arrow(arrow, null), 6);
+            check(near(arrowHit, 6 * (1 - PlateTier.STEEL.reduction())), "Een pijl ving de plate niet op: " + arrowHit + " schade");
+            DamageSource turret = ModDamageTypes.turretLaser(level, null);
+            float laser = hit(player, new DamageSource(turret.typeHolder(), null, null, front), 6);
+            check(near(laser, 6 * (1 - PlateTier.STEEL.reduction())), "De laser van een torentje ving de plate niet op: " + laser);
+            check(VestItem.data(Gear.vest(player)).front().getDamageValue() > wornBefore, "De plate sleet niet van een pijl en een laser");
 
             Vec3 bareAt = bare.position();
             check(near(hit(bare, shot(level, bareAt.add(0, 1.2, -4), false), 10), 10), "Zonder plate achter werd een schot in de rug toch kleiner");

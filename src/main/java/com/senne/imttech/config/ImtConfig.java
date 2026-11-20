@@ -256,9 +256,19 @@ public final class ImtConfig {
 
         // ------------------------------------------------------------------------- Laadstation (voor de bril)
         // (Sinds hoofdstuk 54 gaat er geen redstone meer in het station: alleen stroom van het net.)
-        /** Hoeveel het laadstation zelf kan opslaan (hooguit 32000, anders klopt de balk in het scherm niet). */
-        @Tunable(value = "Energy a charging station can store", min = 1, max = 32_000, energy = true)
-        public static float STATION_CAPACITY = 300_000.0f;
+        /**
+         * Hoeveel het laadstation zelf kan opslaan: genoeg om een lege bril (100 000 FE, met batterij-upgrades meer) een
+         * paar keer te vullen als het net even niets levert.
+         *
+         * Hoofdstuk 139 (jouw melding: "het laadstation laadt tot 32.000 in plaats van tot 100%"): dit getal stond al op
+         * 300 000, maar de instelling mocht hooguit 32 000 zijn (het scherm kon geen groter getal aan), dus het spel
+         * maakte er overal 32 000 van. Een vol station laadde je bril zo maar voor een derde. Het scherm kan nu grote
+         * getallen aan (zie ChargingStationBlockEntity), en de grens is weg. De instelling heet nu
+         * {@code stationStorage} (was {@code stationCapacity}): in elk bestaand configbestand stond die oude 32 000, en
+         * een waarde in het bestand wint van het getal hier; met een nieuwe naam krijgt iedereen de 300 000.
+         */
+        @Tunable(value = "Energy a charging station can store", min = 1, max = 100_000_000, energy = true)
+        public static float STATION_STORAGE = 300_000.0f;
         /** Hoeveel energie het station per tick in de bril stopt. */
         @Tunable(value = "Energy per tick a charging station puts into the glasses", energy = true)
         public static float STATION_CHARGE_RATE = 500.0f;

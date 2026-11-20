@@ -43,7 +43,8 @@ import org.jetbrains.annotations.Nullable;
  *    Je vliegt waar je KIJKT met W/S/A/D, spatie geeft extra lift, sprinten is sneller,
  *    en met shift (sluipen) stop je: de drone zet je netjes neer.
  * 2. AUTOPILOOT (rol CARRIER, met bestemming): de drone brengt je naar je huidige
- *    bestemming uit de navigatie (waypoint of sterfplek) en landt daar zelf.
+ *    bestemming uit de navigatie (waypoint of sterfplek) en landt daar zelf. Kies je onderweg een
+ *    andere bestemming, dan vliegt hij daarheen (hoofdstuk 139, zie followNavigation).
  * 3. VRACHTDRONE (rol CARGO): haalt de spullen uit de kist waar je naar kijkt en brengt ze
  *    naar de kist bij je bestemming (past er niets in, dan legt hij ze op de grond).
  * 4. IEMAND VERVOEREN (rol GRABBER): pakt een speler, dier of monster op en zet het bij je
@@ -375,6 +376,25 @@ public final class ImtTransport {
         return target.orElse(null);
     }
 
+    /**
+     * Op de autopiloot volgt de drone je navigatie (hoofdstuk 139): kies je onderweg een andere bestemming (een ander
+     * waypoint, of je sterfplek), dan vliegt hij daarheen. Elke seconde nagekeken (zie tickRider). Zet je de navigatie uit,
+     * of ligt de nieuwe bestemming in een andere wereld, dan vliegt hij gewoon door naar waar hij heen ging.
+     */
+    private static void followNavigation(ServerPlayer owner, DroneEntity carrier) {
+        if (carrier.destination() == null) {
+            return; // je vliegt zelf
+        }
+        GlobalPos target = navigationTarget(owner);
+        if (target == null || target.dimension() != owner.level().dimension()) {
+            return;
+        }
+        if (carrier.retarget(target.pos())) {
+            ImtServer.send(owner, Component.translatable("imt.imttech.msg.transport_new_destination"),
+                    ImtMessagePayload.Level.INFO);
+        }
+    }
+
     // ================================================================ Veiligheid bij afsluiten
 
     /**
@@ -398,7 +418,11 @@ public final class ImtTransport {
      */
     public static void tickRider(ServerPlayer owner, ItemStack glasses) {
         DroneEntity carrier = carrierOf(owner);
-        if (carrier == null || carrier.isLanding()) {
+        if (carrier == null) {
+            return;
+        }
+        followNavigation(owner, carrier);
+        if (carrier.isLanding()) {
             return;
         }
         if (!ImtData.tryUseEnergy(glasses, ImtConfig.Transport.DRAIN) || ImtData.getEnergy(glasses) <= 0) {

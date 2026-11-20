@@ -185,6 +185,10 @@ public class ImtTechClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 com.senne.imttech.client.hud.CoordinatesWidget::onEffectsPre);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.hud.CoordinatesWidget::onEffectsPost);
+        // Hoofdstuk 139: doorschijnende hologrammen pas na de kisten tekenen (anders verdwenen ze erachter).
+        NeoForge.EVENT_BUS.addListener(LateHolograms::onRenderLevel);
+        // Hoofdstuk 139: een melding in de actiebalk die te breed is voor je scherm, komt over twee regels.
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.hud.WrappedActionBar::onRenderLayer);
         // De holster en de pouches (hoofdstuk 52, stap 2): het wiel op linker Alt en de eigen vakjes in je inventaris.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.guns.GearControl::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.guns.GearSlotsOverlay::onRender);

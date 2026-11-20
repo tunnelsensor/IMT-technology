@@ -224,10 +224,10 @@ public class FingerprintScreen extends Screen implements BypassScreen {
             colour = ok ? HudStyle.GREEN : HudStyle.RED;
         } else if (phase == Phase.DUST) {
             one = "Hold the mouse button and move over the keys.";
-            two = "Esc: stop";
+            two = "Esc: give up (alarm)";
         } else {
             one = "The kit tries your order and counts the panel's clicks.";
-            two = "Click or type the digits    Enter: try    Backspace    Esc: stop";
+            two = "Click or type the digits    Enter: try    Backspace    Esc: give up (alarm)";
         }
         g.drawString(font, one, cx - font.width(one) / 2, by, HudStyle.argb(255, colour), false);
         g.drawString(font, two, cx - font.width(two) / 2, by + 11, HudStyle.argb(255, 0x7F93A0), false);

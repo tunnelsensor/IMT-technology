@@ -27,8 +27,14 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    /** Verhoog dit getal als je de berichten verandert, zodat oude en nieuwe versies niet door elkaar lopen. */
-    private static final String PROTOCOL_VERSION = "52";
+    /**
+     * Verhoog dit getal als je de berichten verandert, zodat oude en nieuwe versies niet door elkaar lopen.
+     *
+     * 53 (hoofdstuk 139): het scherm van het laadstation krijgt vier getallen van de server in plaats van één (zie
+     * ChargingStationBlockEntity.DATA_COUNT). Een oudere versie van de mod zou op zo'n server vastlopen zodra je een
+     * laadstation opent; nu krijgt die speler bij het inloggen de melding dat zijn versie niet past.
+     */
+    private static final String PROTOCOL_VERSION = "53";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

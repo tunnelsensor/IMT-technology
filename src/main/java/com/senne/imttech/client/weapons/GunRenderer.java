@@ -518,7 +518,8 @@ public final class GunRenderer {
         pose.translate(shoulder.x, shoulder.y, shoulder.z);
         pose.mulPose(turn);
         pose.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
-        LaserCannonHand.drawArm(mc, player, side, suit, false, pose, buffers, light);
+        // Hoofdstuk 139: zonder de dikke onderarmbeschermer van het harnas (zie LaserCannonHand.drawArm).
+        LaserCannonHand.drawArm(mc, player, side, suit, true, pose, buffers, light);
         pose.popPose();
     }
 

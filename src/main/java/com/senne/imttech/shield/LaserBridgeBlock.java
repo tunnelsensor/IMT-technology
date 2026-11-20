@@ -266,6 +266,11 @@ public class LaserBridgeBlock extends Block implements PowerConnectable, com.sen
             if (!wanted(level, pos, state)) {
                 setActive(level, pos, state, false);
             } else if (pay(level, pos)) {
+                // Hoofdstuk 139: een plaat die weg is (in creative gebroken, of weggehaald door het spel), schuift er weer
+                // in, net als een pane van een rayshield (zie LaserAnimations.repair).
+                Direction facing = state.getValue(FACING);
+                LaserAnimations.repair(level, platePositions(level, pos, facing), plateState(state, facing),
+                        state.getValue(COLOR));
                 level.scheduleTick(pos, this, UPKEEP_INTERVAL);
             } else {
                 // De stroom is op: de brug trekt zich terug (dat geluid is genoeg), en daarna wacht hij stil.
@@ -397,10 +402,15 @@ public class LaserBridgeBlock extends Block implements PowerConnectable, com.sen
         if (partnerIsOn(level, pos, facing)) {
             return;
         }
-        BlockState plate = ModBlocks.LASER_BRIDGE_PLATE.get().defaultBlockState()
+        LaserAnimations.start(level, platePositions(level, pos, facing), plateState(emitter, facing),
+                emitter.getValue(COLOR), true);
+    }
+
+    /** De brugplaat die bij deze zender hoort: zijn kleur en zijn richting. */
+    private static BlockState plateState(BlockState emitter, Direction facing) {
+        return ModBlocks.LASER_BRIDGE_PLATE.get().defaultBlockState()
                 .setValue(LaserBridgePlateBlock.COLOR, emitter.getValue(COLOR))
                 .setValue(LaserBridgePlateBlock.AXIS, facing.getAxis());
-        LaserAnimations.start(level, platePositions(level, pos, facing), plate, emitter.getValue(COLOR), true);
     }
 
     /**

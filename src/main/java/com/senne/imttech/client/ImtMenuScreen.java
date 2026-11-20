@@ -399,7 +399,9 @@ public class ImtMenuScreen extends Screen {
             return lines;
         }
         int energy = ImtData.getEnergy(glasses);
-        double drain = PowerReadout.drainPerSecond(glasses);
+        // Hoofdstuk 139: wat er echt uit de batterij gaat (ook het vliegen met je harnas), rustig gemeten: eerst telde
+        // alleen wat de functies horen te kosten, en liep de tijd tijdens het vliegen twintig seconden per seconde terug.
+        double drain = PowerReadout.usagePerSecond(glasses);
         lines.add(Component.translatable("hud.imttech.sys.energy", Numbers.amount(energy), Numbers.amount(ImtData.getMaxEnergy(glasses))));
         lines.add(Component.translatable("hud.imttech.sys.drain", PowerUnit.current().rate(drain / 20.0),
                 PowerReadout.timeLeft(energy, drain)));

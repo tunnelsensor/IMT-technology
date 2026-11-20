@@ -536,8 +536,8 @@ public final class SecurityItemScenes {
         s.chapter("No card, no code");
         s.text(110, wallCorner(), Side.RIGHT,
                 "No card and no code? With a *Bypass Kit* you hack someone else's keycard reader, code panel or laser emitter"
-                        + " (%s uses). The game keeps running: turrets still shoot at you. Esc or walking away stops without an"
-                        + " alarm.", ImtConfig.Bypass.KIT_USES);
+                        + " (%s uses). The game keeps running: turrets still shoot at you. Once a hack runs, Esc or walking"
+                        + " away sets off the alarm.", ImtConfig.Bypass.KIT_USES);
         s.idle(115);
 
         s.chapter("A reader: the circuit");

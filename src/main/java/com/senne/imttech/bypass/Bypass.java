@@ -62,7 +62,14 @@ import org.jetbrains.annotations.Nullable;
  *       gaat 5 minuten op slot (voor iedereen), en het alarm gaat af. Ook een zender zonder kern mag je hacken.</li>
  * </ul>
  * Mislukt het (ALARM, de tijd is om, of geen pogingen meer), dan gaat het alarm af en laat dat apparaat jou een minuut
- * niet meer proberen. Esc of weglopen stopt de hack zonder alarm.
+ * niet meer proberen.
+ *
+ * <b>Weggaan is ook mislukken</b> (hoofdstuk 139, jouw melding: "bij het hacken begint de tijd opnieuw als je het scherm
+ * sluit en weer opent"). Eerst stopte Esc of weglopen de hack zonder alarm; je sloot dus het scherm als de tijd bijna om
+ * was (of je pogingen bijna op waren) en begon opnieuw met een volle klok. Nu geldt: zodra een hack <b>telt</b> (zie
+ * {@link #counts}), is het scherm sluiten, weglopen, doodgaan, uitloggen of aan een ander apparaat beginnen hetzelfde
+ * als mislukken: het alarm gaat af en je mag een minuut niet meer proberen (een laserpoort gaat op slot). Alleen bij een
+ * lezer mag je nog vrij weg zolang je geen groep gekozen hebt: dan loopt de klok nog niet en heb je niets gezien.
  */
 public final class Bypass {
     private Bypass() {}
@@ -101,6 +108,38 @@ public final class Bypass {
             this.pos = pos;
             this.seed = seed;
             this.openedAt = openedAt;
+        }
+    }
+
+    /**
+     * Telt deze hack al? Een paneel en een laserzender meteen (je ziet de afdrukken of de draden zodra het scherm open is,
+     * en de klok van de laser loopt dan al); een lezer pas als je een groep gekozen hebt (dan begint zijn klok).
+     */
+    private static boolean counts(Session session) {
+        return session.kind != Kind.READER || session.startedAt >= 0;
+    }
+
+    /**
+     * De speler gaat weg uit zijn hack (scherm dicht, weggelopen, dood, uitgelogd, of hij begint een andere). Telde de
+     * hack al, dan is hij mislukt: alarm, en zijn scherm (als dat nog open is) toont waarom. Anders stopt hij gewoon.
+     *
+     * @param tell zijn spel kan nog berichten krijgen (niet bij uitloggen)
+     */
+    private static void leave(ServerPlayer player, boolean tell) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session == null) {
+            return;
+        }
+        if (!counts(session)) {
+            stop(player, tell);
+            return;
+        }
+        if (tell) {
+            fail(player, session, "left");
+            player.displayClientMessage(Component.translatable("bypass.imttech.msg.left").withStyle(ChatFormatting.RED), true);
+        } else {
+            SESSIONS.remove(player.getUUID());
+            punish(player, session);
         }
     }
 
@@ -159,7 +198,7 @@ public final class Bypass {
         // Eén gebruik van de kit, ook als je straks stopt (in creative niet: dat regelt hurtAndBreak zelf).
         ItemStack kit = player.getItemInHand(hand);
         kit.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-        stop(player, false);
+        leave(player, true); // was hij nog ergens anders bezig, dan is dat mislukt
         Session session = new Session(kind, level.dimension(), pos.immutable(), level.random.nextLong(),
                 level.getGameTime());
         SESSIONS.put(player.getUUID(), session);
@@ -212,7 +251,7 @@ public final class Bypass {
         }
         ItemStack kit = player.getItemInHand(hand);
         kit.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-        stop(player, false);
+        leave(player, true); // was hij nog ergens anders bezig, dan is dat mislukt
         long now = level.getGameTime();
         Session session = new Session(Kind.LASER, level.dimension(), pos.immutable(), level.random.nextLong(), now);
         session.wires = WireTangle.wiresFor(gate.size());
@@ -291,7 +330,8 @@ public final class Bypass {
                     fail(player, session, "time");
                 }
             }
-            case "cancel" -> SESSIONS.remove(player.getUUID());
+            // Het scherm ging dicht (Esc, of een ander scherm kwam ervoor): hoofdstuk 139, dat is weggaan.
+            case "cancel" -> leave(player, true);
             default -> { }
         }
     }
@@ -375,6 +415,11 @@ public final class Bypass {
     private static void fail(ServerPlayer player, Session session, String why) {
         SESSIONS.remove(player.getUUID());
         reply(player, session, why);
+        punish(player, session);
+    }
+
+    /** Wat er na een mislukte hack gebeurt: het alarm, en de wachttijd (of de poort op slot). */
+    private static void punish(ServerPlayer player, Session session) {
         ServerLevel level = player.serverLevel();
         if (session.kind == Kind.LASER) {
             LaserEmitters.lock(level, session.pos, level.getGameTime() + Math.round(ImtConfig.Bypass.LASER_LOCK_SECONDS * 20));
@@ -408,12 +453,27 @@ public final class Bypass {
         boolean deviceThere = session.kind == Kind.LASER ? level.getBlockEntity(session.pos) instanceof LaserEmitterBlockEntity
                 : level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity;
         boolean gone = !player.isAlive() || session.dimension != level.dimension()
-                || player.distanceToSqr(session.pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH
-                || !deviceThere;
+                || player.distanceToSqr(session.pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH;
         boolean tooLong = session.kind == Kind.PANEL ? now - session.openedAt > PANEL_TIMEOUT
                 : session.startedAt < 0 && now - session.openedAt > CHOOSE_TIMEOUT;
-        if (gone || tooLong) {
+        if (!deviceThere) {
+            // Het apparaat is weg (iemand brak het): daar kan de hacker niets aan doen, en er valt niets te alarmeren.
             stop(player, true);
+        } else if (gone) {
+            // Hoofdstuk 139: weggelopen of dood terwijl de hack telde = mislukt. Zijn scherm gaat daarna dicht.
+            boolean counted = counts(session);
+            leave(player, true);
+            if (counted) {
+                ModNetwork.sendTo(player, BypassPayload.of(session.pos, "close"));
+            }
+        } else if (tooLong) {
+            // Te lang gewacht. Een paneel telt al (je hebt de afdrukken gezien): dat is mislukt. Een lezer waar je nog geen
+            // groep koos: het scherm gaat gewoon dicht.
+            if (session.kind == Kind.PANEL) {
+                fail(player, session, "time");
+            } else {
+                stop(player, true);
+            }
         } else if (session.startedAt >= 0 && session.kind != Kind.PANEL
                 && now - session.startedAt > clockTicks(session) + CLOCK_SLACK * 2) {
             // Je spel zei niets meer (te laat): dan is de tijd gewoon om.
@@ -446,7 +506,11 @@ public final class Bypass {
         }
     }
 
-    /** Stopt de hack van deze speler, zonder alarm. {@code tell}: zijn scherm moet ook dicht. */
+    /**
+     * Stopt de hack van deze speler, zonder alarm. {@code tell}: zijn scherm moet ook dicht. Alleen voor wat de hacker
+     * niet zelf deed (het apparaat is weg) en voor een lezer waar de klok nog niet liep; al het andere gaat via
+     * {@link #leave}.
+     */
     public static void stop(ServerPlayer player, boolean tell) {
         Session session = SESSIONS.remove(player.getUUID());
         if (session != null && tell) {
@@ -495,7 +559,11 @@ public final class Bypass {
         return session != null && session.kind == Kind.READER && session.startedAt >= 0;
     }
 
+    /** Uitloggen midden in een hack die telt, is ook weggaan (hoofdstuk 139): anders was Alt+F4 de uitweg. */
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            leave(player, false);
+        }
         SESSIONS.remove(event.getEntity().getUUID());
     }
 

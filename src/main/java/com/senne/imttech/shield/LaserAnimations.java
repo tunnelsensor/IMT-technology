@@ -69,6 +69,56 @@ public final class LaserAnimations {
         RUNNING.add(new Sliding(level.dimension(), List.copyOf(cells), wall, color, closing));
     }
 
+    /**
+     * Een stuk van het veld dat weg is terwijl het veld aan staat, schuift er weer in (hoofdstuk 139, jouw wens: "als een
+     * rayshield pane wordt gebroken, dan moet die geregenereerd worden in plaats van wachten op een nieuwe pulse").
+     *
+     * Een pane kan verdwijnen doordat iemand in creative hem breekt, of doordat het spel de plek leegmaakt (het
+     * obsidiaan-platform in het End: telkens als iemand het End binnenkomt, maakt het spel dat platform opnieuw en haalt
+     * het de blokken erboven weg). De zender zette zijn veld alleen neer op het moment dat hij aanging; daarna keek hij
+     * er niet meer naar. Nu roept hij dit elke seconde dat hij aan staat (zie LaserEmitterBlock.tick en
+     * LaserBridgeBlock.tick): elke lege plek in zijn veld krijgt weer een pane, één per tick en met een vonkje, zoals bij
+     * het uitschuiven.
+     *
+     * @param cells de plekken van het veld (lucht of veld), op volgorde vanaf de zender
+     * @param wall  wat we neerzetten als er geen enkel stuk veld meer staat om na te doen
+     * @return true als er iets te herstellen was
+     */
+    public static boolean repair(ServerLevel level, List<BlockPos> cells, BlockState wall, ShieldColor color) {
+        // Schuift dit veld nog uit of in? Dan zijn de lege plekken de bedoeling.
+        if (cells.isEmpty() || sliding(level, cells)) {
+            return false;
+        }
+        List<BlockPos> missing = new ArrayList<>();
+        BlockState same = null;
+        for (BlockPos cell : cells) {
+            BlockState there = level.getBlockState(cell);
+            if (there.isAir()) {
+                missing.add(cell);
+            } else if (same == null && there.is(wall.getBlock())) {
+                // Een stuk dat er nog staat: precies zo zetten we de rest terug (de zender aan de overkant kan het veld
+                // gemaakt hebben, en dan wijst het de andere kant op).
+                same = there;
+            }
+        }
+        if (missing.isEmpty()) {
+            return false;
+        }
+        start(level, missing, same != null ? same : wall, color, true);
+        return true;
+    }
+
+    /** Schuift er nu een veld uit of in op een van deze plekken? */
+    public static boolean sliding(ServerLevel level, List<BlockPos> cells) {
+        for (Sliding running : RUNNING) {
+            if (running.dimension == level.dimension() && running.step < running.cells.size()
+                    && !java.util.Collections.disjoint(running.cells, cells)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Stopt de animatie voor deze plekken (bv. als de zender gesloopt wordt). */
     public static void forget(ServerLevel level, List<BlockPos> cells) {
         RUNNING.removeIf(running -> running.dimension == level.dimension() && running.cells.equals(cells));

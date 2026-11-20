@@ -1,6 +1,5 @@
 package com.senne.imttech.station;
 
-import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.registry.ModMenus;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -73,12 +72,23 @@ public class ChargingStationMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- Gegevens voor het scherm
 
+    /** Een getal dat in twee helften kwam (zie ChargingStationBlockEntity.DATA_ENERGY). */
+    private int pair(int low) {
+        return (data.get(low) & 0xFFFF) | ((data.get(low + 1) & 0xFFFF) << 16);
+    }
+
     public int getStationEnergy() {
-        return data.get(ChargingStationBlockEntity.DATA_ENERGY);
+        return pair(ChargingStationBlockEntity.DATA_ENERGY);
+    }
+
+    /** Hoeveel er in het station past. Komt van de server; zolang die nog niets stuurde, wat jouw eigen config zegt. */
+    public int getStationCapacity() {
+        int capacity = pair(ChargingStationBlockEntity.DATA_CAPACITY);
+        return capacity > 0 ? capacity : ChargingStationBlockEntity.capacity();
     }
 
     public float getStationEnergyFraction() {
-        return (float) getStationEnergy() / ImtConfig.Power.STATION_CAPACITY;
+        return Math.min(1.0f, (float) getStationEnergy() / getStationCapacity());
     }
 
     public ItemStack getGlasses() {

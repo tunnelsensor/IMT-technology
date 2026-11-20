@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 665 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 670 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -10694,6 +10694,302 @@ Mijn invullingen (zeg het als je iets anders wil): de soorten LOGIC en ALARM tel
 waarschuwing hooguit om de 10 seconden; de knop Flagged toont alle soorten; een markering schrijft zelf geen regel; flag
 mag ook in een def.
 
+### 139. Bugs uit jouw lijst van 19 november (eerst)
+
+Eerst de zes punten uit de foto's in `temp/` (20 november, bovenaan). Daarna jouw lijst van 19 november, met de bugs eerst. Een paar hiervan zette je bij "klein" of schreef je als "zorg dat ...", maar alles wat kapot is of anders werkt dan het hoort, staat hier. Waar ik in de code iets vond, staat de plek erbij. Het screenshot van de holotafel staat in `temp/Schermafbeelding_2026-11-12_193018.png`.
+
+- [x] **Magazijnteller klopt niet in het QUICKDRAW-wiel en de Magazine Pouch**: in de Magazine Pouch staat bij twee magazijnen "33 / 15", en het wiel toont "Glock 33+1". Een magazijn van 15 kan niet 33 hebben. Foto's: `temp/2026-11-15_17.57.45.png` (Magazine Pouch) en `temp/2026-11-15_18.10.26.png` (het QUICKDRAW-wiel).
+      Jouw woorden: "de magcount klopt niet bij de quicdraw reload screen"
+      Gedaan: het lag aan het tweede getal, niet aan de 33. Een extended Glock-magazijn is 33 patronen, maar de Magazine Pouch toonde bij elk magazijn wat er in een gewoon magazijn kan (15). Het scherm vraagt het nu aan het magazijn zelf: "33 / 33", "20 / 33". "33+1" op het wiel klopte al (33 in het lange magazijn en 1 in de kamer), de teller rechtsonder ook.
+- [x] **Extended magazine staat buiten het oranje vakje in het QUICKDRAW-wiel**: het vakje van het extended magazine (1/4) komt uit de kolom van de oranje vakjes. Foto: `temp/2026-11-15_18.10.26.png`.
+      Jouw woorden: "bij de quicdraw menu komt je extende mag uit het oranje vakje"
+      Gedaan, anders gelezen dan hierboven: op de foto steekt het lange magazijn van de Glock onder zijn tegel uit (een wapen wordt uit zijn onderdelen getekend, met het magazijn dat erin zit). Een tegel tekent nu niets meer buiten zijn rand. Het vakje "1/4" rechts is de vijfde knop; die begint een tweede kolom, en dat is zo bedoeld.
+- [x] **Melding over de beschermde zone loopt uit beeld**: de melding "... the protected zone of tunnelsensor (also when it has no power): you can't put a security c..." loopt aan beide kanten buiten het scherm. Zet een enter tussen de twee delen. Foto: `temp/2026-11-15_19.49.42.png`.
+      Jouw woorden: "de message '... the portekted zone of tussensensor...' komt een deel uit beeld, zorg dat hier een enter tussen zit"
+      Gedaan: de melding staat in de actiebalk, de ene regel boven je werkbalk. Een melding die daar niet past, komt nu over twee regels (`client/hud/WrappedActionBar`); dat geldt voor elke melding in het spel. Deze twee (de zone, en een gebouw van Biebia's) hebben een vaste enter na de dubbele punt.
+- [x] **Geholsterd geweer met sling zweeft boven je hoofd of rug**: als je vliegt of staat, hangt het geweer met sling niet aan je rug maar zweeft het achter je backpack, boven je hoofd of schouder. Foto's: `temp/2026-11-15_21.40.20.png` t/m `temp/2026-11-15_21.40.29.png` (het geweer van de speler `gusty8177` zweeft zo).
+      Jouw woorden: "je geholsterende gun met sling vliegt achter je backpack, boven je hoofd/rug/schil als je vliegt/staat"
+      Gedaan: `gusty8177` droeg een lila Assault Pack. Met een rugzak hangt het geweer over de rugzak (jouw keuze, hoofdstuk 72), maar het hing er 2 tot 4 pixels achter in de lucht. Nu ligt het op de voorste zak van de rugzak (of op een MOLLE-pouch die daar zit), bij elke maat. Zonder rugzak maar met een vest hangt het net achter het vest.
+- [x] **Je eigen thruster zichtbaar als je vliegt en naar beneden kijkt**: in de eerste persoon zie je dan je thruster rechtsonder in beeld. Dat is raar en moet weg. Foto: `temp/2026-11-15_21.49.20.png`. Bevestigd (20 nov): "truster" is de thruster van je laarzen.
+      Jouw woorden: "als je vliegt en naar beneden kijkt zie je je eigen truster, dat is raar"
+      Gedaan: in je eigen ogen tekenen we je eigen stuwvlammen niet meer. Met F5, door een drone-camera en bij andere spelers zie je ze nog.
+- [x] **Harnas veel te dik**: het pak is te dik, in de eerste én de derde persoon. Dit stond al bij hoofdstuk 140 en staat nu bovenaan. Foto's: `temp/2026-11-15_21.40.20.png` t/m `temp/2026-11-15_21.40.29.png` (de speler `gusty8177` in het harnas).
+      Jouw woorden: "er zit een foto bij van dat het armor veel te dik is wat ik al eerder had besproken"
+      Gedaan: het harnas staat nog een halve pixel om je lijf (was 1; de broek 0,4), en de schouderstukken, onderarmbeschermers en laarzen steken 0,3 pixel uit (was 0,5). Je arm is 5 pixels dik (was 6), het schouderstuk 5,6 (was 7), je romp 5 diep (was 6). In je eigen beeld, met een wapen vast, zit de mouw strak om je arm en is de onderarmbeschermer weg: die viel over de greep van je wapen.
+- [x] **Autopilot: van locatie wisselen kan niet**: midden in de autopilot van een drone kun je geen andere locatie kiezen; de drone vliegt door naar de oude. Fix: ook tijdens de vlucht een nieuwe plek kiezen, en de drone vliegt daarheen.
+      Gedaan: de drone volgt je navigatie. Kies je onderweg een ander waypoint (of je sterfplek), dan draait hij binnen een seconde bij en zegt I.M.T "New destination. Changing course.", ook als hij al aan het dalen was. Test: `transport_autopilot_follows_a_new_destination`.
+- [x] **Hologram van de werkbank zonder stroom**: het hologram van de harnas-werkbank (`WorkbenchHologram`) toont iets, ook als er geen stroom is. Zonder stroom moet het niets tonen.
+      Gedaan: zonder stroom is er geen hologram meer (geen ringen, geen blauw stuk; eerst flikkerde het zwakker door). De werkbank doet dan ook niets nieuws: niet bouwen, niets opleggen en niets inbouwen ("No power"). Een echt stuk dat er al lag, pak je nog terug. Test: `workbench_without_power_does_nothing_new`.
+- [x] **Holotafel: satellietbeeld achter de kisten**: staan er kisten achter het hologram terwijl je de satelliet bekijkt, dan verdwijnt het satellietbeeld erachter, terwijl het erboven hoort te zweven. Zie het screenshot in `temp/`.
+      Gedaan: een hologram (de satelliet en de drones boven de holotafel, het blauwe stuk boven de werkbank) werd getekend voor de kisten, en die kwamen er dan overheen. Hologrammen worden nu net na de kisten, borden, bedden en banners getekend (`client/LateHolograms`).
+- [x] **Tabblad Systemen: de tijd die nog over is springt**: het scherm is bevestigd: het tabblad Systemen in het G-menu (`ImtMenuScreen.systemInfo`, via `PowerReadout.timeLeft`). De tijd springt van 10:30 naar 10:10 in één seconde. Ik vermoed dat het verbruik (`drainPerSecond`) per moment verandert; nog te controleren. Fix: een rustige schatting.
+      Gedaan: de tijd rekende alleen met wat de functies horen te kosten. Vliegen met het harnas (120 tot 450 FE per seconde) zat er niet in, dus tijdens het vliegen liep de tijd twintig seconden per seconde terug. De bril meet nu wat er echt uit de batterij gaat: de middelste waarde van de laatste 9 seconden, zodat een schot of een klap de tijd niet laat springen. Ook het antwoord van I.M.T op "hoe lang nog" gebruikt dat.
+- [x] **Rayshield-pane die breekt, wordt pas hersteld bij een nieuwe pulse**: een pane breekt in creative (iemand breekt hem), of doordat de obsidiaan in het End-spawnhokje opnieuw verschijnt. Na zo'n breuk moet de pane zichzelf herstellen, zonder op een nieuwe pulse te wachten.
+      Gedaan: een zender die aan staat, kijkt elke seconde of zijn wand nog heel is en schuift een pane die weg is er weer in. Hetzelfde voor de platen van een laserbrug. Test: `rayshield_pane_comes_back_by_itself`.
+- [x] **Hacken: heropenen reset de tijd**: bij het hacken van een kaartlezer of paneel begint de tijd opnieuw als je het scherm sluit en weer opent. Fix: wie het hacken verlaat, laat het alarm afgaan; heropenen reset niets.
+      Gedaan: weggaan uit een hack die loopt is mislukken. Het scherm sluiten, weglopen, doodgaan, uitloggen of aan een ander apparaat beginnen laat het alarm afgaan, en je mag een minuut niet meer proberen (een laserpoort gaat op slot). Bij een lezer telt dat zodra je een groep koos; bij een paneel en een laserzender meteen. De schermen zeggen nu "Esc: give up (alarm)".
+- [x] **Plates van de body armor nemen schade van gewone mob-aanvallen**: dat mag niet (hoofdstuk 109). De plates nemen wel schade van pijlen, en van de laserstraal van torentjes en drones.
+      Gedaan: de plates vangen alleen nog op wat geschoten wordt of ontploft: kogels, lasers (van een geweer, een torentje, een drone of een robot), pijlen en ontploffingen. Een klap gaat erlangs: de plate houdt er niets van tegen en slijt er niet van.
+- [x] **AWP: elk onderdeel vraagt groene verf**: alle twaalf AWP-recepten (barrel, trigger, striker, springs, slide en frame, in staal en titanium) hebben `c:dyes/green` (in de staalversies: de barrel 1, de frame 4). Fix: alleen de receiver vraagt verf. Mijn lezing: de receiver is de frame (`awp_frame`).
+      Gedaan: de tien recepten van Bolt, Barrel, Mainspring, Firing Pin en Trigger Group (staal en titanium) vragen geen verf meer; alleen de Receiver nog (4). De Trigger Group kost nu 3 staven en 2 ijzerklompjes: zonder verf kostte hij hetzelfde als de trigger van de Glock, en geen twee recepten mogen hetzelfde zijn (hoofdstuk 78).
+- [x] **Laadstation laadt tot 32.000 in plaats van tot 100%**: het laadstation kan zelf maar 32.000 FE opslaan (`ImtConfig`, `max = 32_000`, omdat de balk op het scherm anders niet klopt). Fix: tot 100% laden; dan moet het scherm grote getallen aankunnen en het maximum omhoog.
+      Gedaan: de instelling stond al op 300 000 FE, maar mocht hooguit 32 000 zijn, dus het spel maakte er overal 32 000 van. Een vol station laadde je bril (100 000 FE) zo maar voor een derde. De grens is weg, het scherm krijgt grote getallen in twee helften, en de instelling heet nu `stationStorage` (was `stationCapacity`): zo krijgt ook elk bestaand configbestand de 300 000. Test: `charging_station_stores_enough_for_the_glasses`.
+- [x] **Status opent zichzelf op de laptop in een remote session**: alleen als jij hem opent.
+      Gedaan: sloot je alle vensters en verliet je de desktop, dan zag de kern dat als "niets onthouden" en opende hij Status de volgende keer weer (ook als je venster een andere maat kreeg). De kern onthoudt nu ook dat er niets open stond. Op afstand met de laptop opent er nooit meer vanzelf een app. Op de kern zelf alleen nog de allereerste keer en na Shut down; op de telefoon blijft het zoals het was.
+- [x] **Vliegen geeft "moved too quickly" in de serverlog**: de server meldt `tunnelsensor moved too quickly!` met een positie. Vliegen mag dat niet veroorzaken. Nog te zien welke vlucht het is: het harnas, een drone, of de vervoersrit (`Fly with drones`).
+      Gedaan: het is het harnas. Je vliegt tot 2,6 blokken per tick (3,5 met stuwraket-upgrades). Loopt de server even achter, dan telt hij zes van jouw berichten samen als een sprong van meer dan 10 blokken: dan schrijft hij "moved too quickly" en zet hij je terug. Zolang je stuwraketten aan staan geldt nu een ruimere grens, zoals Minecraft zelf voor de elytra heeft (`suit/SuitMoveCheck`). Test: `suit_flight_passes_the_servers_speed_check`.
+- [ ] **Chest Sensor via een router werkt niet**: een Chest Sensor op een kist, verbonden via een router (hoofdstuk 112 en 113), reageert niet. Dit stond al bij "Nog nooit in het spel bekeken"; jij hebt het nu bevestigd. Dit werkt niet doordat het geen power heeft maar zrog dat het geen power nodig heeft, het werkt op een infinite batterij. Jouw antwoord (20 nov): de sensor moet geen stroom nodig hebben; alleen een router- of netwerkkabelverbinding, geen power- of PoE-kabel.
+- [ ] **RC Car: het programma begint na een batterijwissel bij 0**: als de batterij leeg is en je hem vervangt, moet het programma verdergaan waar het stopte.
+- [ ] **Meldingen over wijzigingen op de core worden hardop voorgelezen**: de stem leest bijvoorbeeld "Relay '...' saved in group '...'." voor (`imt.imttech.msg.relay_named`). Zulke meldingen, over wat je op de core aanpast, worden niet meer voorgelezen. De brilmeldingen zelf blijven zoals ze zijn.
+- [ ] **"Is owner" en "is trusted" in de code**: het gaat om wie een code invoert. Je mag nergens kunnen nagaan wie een code heeft ingevoerd; dan heeft een code geen nut meer, want je weet het gewoon. Bij de keycard is dat al aangepast; bij de rest van de code nog niet. Fix: die checks overal weg.
+- [ ] **Training: het inbreekblok start alleen in je eigen basis**: je kunt niet buiten starten. Zet je het inbreekblok in je basis en klik je op Start, dan moet je eerst naar buiten; dan staat er al `getStateForPlacement`. Fix: de start- en stopblokken verdwijnen; de training start vanaf je laptop, ook van buiten (hoofdstuk 154).
+
+Mijn invullingen (zeg het als je iets anders wil): de receiver van de AWP is de frame; "voorlezen" geldt alleen voor meldingen over wijzigingen op de core; "system information" is het tabblad Systemen. Bij het bouwen kwamen erbij: (1) plates: ook de klap van een speler (vuist of zwaard) gaat langs de plate, niet alleen die van een mob; (2) hacken: bij een lezer mag je nog vrij weg zolang je geen groep koos, een paneel en een laserzender tellen meteen; (3) Status: op de telefoon opent hij nog vanzelf, op de laptop nooit meer; (4) de werkbank zonder stroom: een echt stuk dat er lag, pak je nog terug; (5) het geweer over de rugzak blijft over de rugzak hangen (jouw keuze van hoofdstuk 72), maar ligt er nu op; (6) het laadstation slaat 300 000 FE op, het getal dat al in de code stond.
+
+### 140. Kleine dingen uit jouw lijst van 19 november
+
+Aanpassingen, geen nieuwe systemen. De bugs staan bij 139; de grote dingen bij 141 t/m 155.
+
+- [ ] **Logs: echte datum en tijd, sorteren op datum, device en keycard-groep**: de eerste kolom toont nu seconden geleden (`SecurityOsScreen`, `entry.getInt("ago") + "s"`). Dat wordt de echte datum en tijd van de server, bijvoorbeeld `19/11/26 - 22:18`. Een tabel: tijd links, wat er gebeurde rechts, en een lange regel breekt af binnen het venster. Sorteren op datum, op de naam van een device, en op de groep van de keycards. Zoeken op één apparaat (al gevraagd). Logs nemen opslag in: zie hoofdstuk 151.
+- [ ] **Keycard-info: alle groepen zien en makkelijk weghalen**: het infoscherm van een keycard moet alle groepen tonen waar de kaart in zit (hoofdstuk 32), en je haalt er makkelijk een groep uit.
+- [ ] **Stemcommando's: geen dubbele, en een controle**: elke I.M.T-brilfunctie moet een stemcommando hebben. Er mag geen dubbele in zitten, ook niet tussen de standaard: `rayshield` mag niet tegelijk je persoonlijke commando zijn én dat van een rayshield-emitter. Voegt iemand zelf een commando toe dat al bestaat, dan zegt I.M.T dat het al bestaat en wordt het niet toegevoegd. De GUI om een commando toe te voegen wordt beter.
+- [ ] **Eén volumebalk voor alle I.M.T-geluiden, in de Minecraft-instellingen**: de balk komt bij Opties > Muziek & geluid, en alles staat standaard zachter. Nu zijn er losse knoppen in `imttech-client.toml` (zoals `robotHumVolume` en `droneRotorVolume`); die gaan op in die ene balk (uit te werken bij de bouw).
+- [ ] **Spydrone: je ziet hem, en je kunt hem vernietigen**: nu zie je niets; de drone is er wel, maar visueel niet. Hij moet je stiekem volgen, maar je moet hem kunnen spotten en vernietigen.
+- [ ] **Spydrone-rapport op de core**: het rapport van je spydrone komt op de core, en je kunt het daar terugkijken (hoofdstuk 155). Zoveel als je wilt, net als de logs; ze nemen MB/GB in.
+- [ ] **Device-tab: IP en MAC overzichtelijk**: in de device-tab zie je het IP en het MAC-adres van elk apparaat. Die twee staan overzichtelijk naast elkaar (zie hoofdstuk 147 en 148).
+- [ ] **"Fly with drones": de twee begeleidende drones weg**: bij de vervoersrit (`transport_ride`) vliegen nu twee drones mee die niets doen. Die gaan weg.
+- [ ] **Harnas te dik**: staat nu eerst bij hoofdstuk 139 (met de foto's).
+- [ ] **Sniper zonder scope: het ijzeren vizier is iets te dik**: je ziet te weinig. Dunner maken.
+- [ ] **AWP-magazijnen even breed in je inventaris**: nu verschillen ze in breedte; de breedste ziet er het beste uit, dus alle magazijnen even breed.
+- [ ] **Camera's verder uitzoomen**: de cameraweergave zoomt niet ver genoeg uit.
+- [ ] **Charging pads: RC-Charger en HomeChargingPad, zonder groene omlijning en afstand**: de pad voor de energiecel van de RC Car heet **RC-Charger**; de Landing Pad heet **HomeChargingPad**. De groene omlijning en de eis van een afstand vervallen.
+- [ ] **Laser Turret craftbaar**: de Laser Turret bestaat, maar alleen in de oude bunker: geen recept, en in geen enkel creative-tabblad (hoofdstuk 54). Mijn invulling: een recept en een plek in de creative-tab.
+- [ ] **Geen limiet meer op het aantal diagrammen**: zoveel scripts als je wilt; de SD-kaart-formaten (4, 16, 64 programma's) blijven zoals ze zijn. Dus `LogicStore.MAX_PROGRAMS = 16` gaat weg. Let op: `RcCarProgramsPayload` rekent met die 16 en moet dan anders begrensd worden.
+- [ ] **Variabelen in een script: `bool test = false`**: nu schrijf je `test: bool = false`; dat wordt `bool test = false`, zoals bij een functie (`def start(bool test)`). Mijn invulling: oude scripts worden bij het laden omgezet, net als bij de parameters van hoofdstuk 114.
+- [ ] **x += 1, x -= 1, x *= 1 en x /= 1 werken**: naast x = x + 1. Nu werkt alleen de lange vorm.
+
+Mijn invullingen: het spydrone-rapport houdt de rapporten per spydrone bij op de security core/datacenter, zoveel als je wilt (net als de logs, ze nemen MB/GB in), nieuwste bovenaan; de Laser Turret krijgt een recept in dezelfde orde als de andere torens.
+
+### 141. De RC Car: drie soorten, drie tabs, en programma's op de auto zelf (19 november)
+
+Jouw wensen: "rc car gebruiken voor te farmen", de tabs ("twee nieuwe tabs voor de rccar ...") en "je kunt ook lokaal zonder server een programa maken op een rc car". Jouw antwoorden maken er drie soorten van, elk met een eigen tab, en programma's kunnen op de auto zelf staan.
+
+Huidige stand: de RC Car mijnt, bouwt, haalt en bergt op (hoofdstuk 108, 113, 118 en 121). Zijn programma staat op de server (hoofdstuk 119).
+
+- [ ] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
+- [ ] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
+- [ ] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
+- [ ] **Welke gewassen precies**: zie Open vragen.
+- [ ] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
+
+Mijn invulling: de server-download komt niet in deze ronde, omdat jij zei dat dat in de eerste plaats niet hoeft.
+
+### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november)
+
+Jouw wens: "een manier om resources (coal, iron... te automaten)". Jouw antwoorden zetten de keten vast, met een grote fabriek als doel: "je moet dus als speler een grote fabriek maken om een deftig aantal ijzer te hebben."
+
+Huidige stand: er zijn al de Crusher en de Polymerizer (hoofdstuk 85), de Electric Furnace (hoofdstuk 87), de RC Car die mijnt (hoofdstuk 108) en het opslagsysteem (hoofdstuk 113). Pomp, zeefblok, belt, smelter (multiblock), pipe en cast bestaan nog niet. De Electric Furnace blijft zoals hij is; de smelter is een nieuw multiblock.
+
+De keten, zoals jij hem beschreef (alles nieuw):
+1. **Pomp** (nieuw blok op water, heeft stroom nodig): pompt water naar het eerste zeefblok.
+2. **Zeefblok** (nieuw blok; je gebruikt hetzelfde zeefblok meerdere keren achter elkaar in hetzelfde proces, en vult het telkens met een zeefmesh): van water krijg je zand.
+3. **Belt** (nieuw blok, heeft stroom nodig): het zand gaat naar het volgende zeefblok.
+4. **Zeefblok met een ander mesh**: uit het zand haal je grind, flint en clay.
+5. **Belt** (nieuw blok, heeft stroom nodig): het grind gaat naar het volgende zeefblok.
+6. **Zeefblok met een mesh voor ijzer**: van grind krijg je iron nuggets. Per gravel is de kans op een nugget afhankelijk van het mesh-level: level 1 geeft 1%, level 2 geeft 5%, level 3 geeft 10%. Je kunt dus ook één grind in de zeef doen, met een kleine kans op een nugget.
+7. **Belt** (nieuw blok, heeft stroom nodig): de iron nuggets gaan naar de smelter.
+8. **Smelter** (nieuw multiblock, werkt op stroom): van iron nuggets maak je vloeibaar ijzer.
+9. **Pipe** (nieuw, een eigen netwerk zoals de kabels): het vloeibare ijzer loopt door de pipe. Pipes hebben zelf geen stroom, wel een pomp om vloeistof te laten stromen. Water en lava kun je er ook door laten stromen. De pipe ziet eruit als een kabel, met meer textuur en iets dikker; om de zoveel afstand staan vijsjes als textuur.
+10. **Cast** (nieuw): een vorm waar je vloeibaar ijzer in giet; daar krijg je een ingot uit.
+
+Jouw bevestiging (25 nov): belts hebben stroom nodig; pipes hebben zelf geen stroom, wel een pomp om te stromen.
+
+Onderzoek (20 november, met een webzoekopdracht; niet in het spel gecontroleerd):
+- Zeven bestaat al in andere mods. In Ex Nihilo Sequentia hangen de kansen op een item aan het type zeef (de mesh): een duurdere zeef geeft meer kans. Bron: https://ex-nihilo-sequentia.readthedocs.io/en/1.16/sieve/
+- In de Create Sifting-addon geeft grind met een andesite-zeef in 10% van de gevallen koper- of zinkkorrels. Bron: https://www.curseforge.com/minecraft/mc-mods/create-sifting-refabricated In Le Sieve geeft de ijzer-zeef in het voorbeeld alleen vuursteen of niets. Bron: https://modrinth.com/mod/le-sieve
+- Vanilla: kwasten op verdachte zand of grind. Voor ijzerkorrels vond ik geen betrouwbare kans. Eén feedbackpost noemt ongeveer 5% voor gewoon grind; de wiki lijkt dat tegen te spreken. Niet als feit gebruiken. Bronnen: https://minecraft.wiki/w/Suspicious_sand en https://feedback.minecraft.net/hc/en-us/community/posts/23188593221389-Brushing-Normal-Sand-and-Gravel
+
+Mijn invulling: per zeef haal je maar een klein beetje eruit; door veel grind te zeven en grote fabrieken te bouwen krijg je veel ijzer. Met level 3 is dat gemiddeld 1 nugget per 10 grind; de "1 tot 5 per 10" van eerder vervalt.
+
+### 143. Telefoon en laptop in de Nether en het End (19 november)
+
+Jouw wens: "een manier om multi dimention je gsm en laptop en zo te kunnen gebruiken". Jouw antwoord: laptop en telefoon moeten verbindingen kunnen maken in de Nether en het End, zodat je mensen kunt autoriseren terwijl je in de Nether bent en zij bij je basis.
+
+Huidige stand: de Hacking Laptop maakt nu alleen verbinding in dezelfde dimensie (hoofdstuk 40); een kern in een andere dimensie antwoordt niet ("That system is in another dimension"). De I.M.T Phone (hoofdstuk 50) heeft dezelfde grens; nog te controleren.
+
+- [ ] **Laptop en telefoon in de Nether en het End**: verbinden en autoriseren, ook als je in een andere dimensie bent dan je basis.
+- [ ] **De satelliet blijft uit in de Nether en het End**: jouw antwoord: "ja de satelie blijft uit de nether en ent". Dat blijft zoals hoofdstuk 107 het heeft.
+
+### 144. Vingerscanner, oogscanner, proximity mines, en kopiëren van lezers (19 november)
+
+Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
+
+Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
+
+- [ ] **Vingerscanner en oogscanner: op de speler**: ze controleren een specifieke speler (`if player`). Je kunt een vingerafdruk of oog namaken om ze toch te hacken. Dat is iets moeilijker dan de basis hacking kit. Jouw wens: de basis hacking kit wordt ook moeilijker.
+- [ ] **Keycard-signaal kopiëren**: je kunt het signaal van een keycard kopiëren en zo zelf een keycard maken.
+- [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
+- [ ] **Proximity mines: je kiest wie er ontploft**: per mine stel je in door wie hij ontploft.
+- [ ] **Beweginssensor (nieuw idee)**: een beweginssensor die merkt dat er iets beweegt, samen met de AI-camera uit hoofdstuk 146, die kan zien of het een speler is en wie. Nog niet uitgewerkt.
+
+Mijn invulling: de details van de kopieer-items en de scanners bepalen we bij de bouw.
+
+### 145. De security core: 20 MB eigen opslag, de rest op SSD's (19 november)
+
+Jouw wens: "er mag niks onthouden worden op een security core, alles word op een ssd bewaard", met de regels over stelen en verplaatsen. Jouw antwoord: de core heeft zelf 20 MB opslag, zodat je al een beetje kunt programmeren zonder datacenter. Al de rest staat op een SSD.
+
+Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang en diagrammen bij. De SSD's zijn nu opslag voor diagrammen en back-ups (hoofdstuk 9, 64 en 86).
+
+- [ ] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter.
+- [ ] **Al de rest op SSD**: haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
+- [ ] **Een SSD in een ander datacenter**: die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
+- [ ] **Een gestolen core**: de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
+
+Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
+
+### 146. Camera's: opnames, een face chip voor bewakingscamera's, en een AI-camera (19 november)
+
+Jouw wensen: opnames op je SSD's, met een instelbaar maximum in GB (jouw "xB"). Een face chip voor bewakingscamera's, zodat een script kan reageren op wie er voor de camera staat, en zodat je in de opnames kunt zoeken naar een speler. En een AI-camera die een speler bij naam herkent, met de AI chip. Jouw correctie: de chip heet gewoon AI chip, niet AI call chip.
+
+Mijn uitleg, met jouw correcties (28 nov):
+- **Robots** houden hun scan chip en face chip zoals nu.
+- **Bewakingscamera met face chip**: de camera ziet wie er voor hem staat en meldt dat aan je script. Het script beslist met een if/else-structuur, met `player` of `trusted`: iemand die mag, laat je door; iemand die niet mag, geeft een alarm. Met dezelfde face chip zoek je in de camera-opnames naar het moment dat een speler voor de camera stond.
+- **AI-camera met AI chip**: de chip herkent zelf en kan zelf een script-commando sturen, net zoals een robot een bericht stuurt. De AI-camera wacht dus niet tot het script iets vraagt; hij start het script zelf.
+- In één zin: de face chip is een camera die iets ziet en het aan je script meldt; de AI chip is een camera die zelf herkent en zelf een commando afvuurt.
+
+Huidige stand: camera's houden nu geen opnames bij. Face recognition zit nu in de robot-modules (hoofdstuk 22).
+
+- [ ] **Opnames**: per camera, op je SSD, met een instelbaar maximum in GB. Terugkijken op de security core of op de camera-monitors.
+- [ ] **Face chip voor bewakingscamera's**: zoals de face chip van de robot, maar op een camera. Een script-trigger die afgaat als de camera iemand ziet (mijn invulling: `when seen:`). Het script beslist met if/else op `player` of `trusted`.
+- [ ] **Zoeken in de opnames**: met de face chip zoek je in de opnames naar een speler.
+- [ ] **AI chip**: een nieuwe chip die je combineert met een camera. Hij herkent zelf en kan zelf een script-commando sturen (mijn invulling: `when recognized:`). De robot heeft er niets mee te maken.
+- [ ] **AI-camera**: een camera met de AI chip erin.
+- [ ] **Fototoestel**: maakt een foto van een speler. Met die foto kun je de AI-camera omzeilen; dat is het tegenwicht.
+- [ ] **Robots**: houden hun scan chip en face chip zoals nu.
+
+### 147. Het publieke IP van de core, een privaat IP per apparaat, en wie het IP mag veranderen (19 november)
+
+Jouw wens eerst: "er moet een public en private ip zijn". Jouw antwoord verandert het model: het publieke IP is van de core, het privaat IP van elk apparaat. Het IP en het MAC-adres van een apparaat zie je in de device-tab.
+
+Huidige stand: elke kern heeft één IP. Je logt er met de laptop op in (hoofdstuk 40 en 123). De router (hoofdstuk 112) maakt een draadloos netwerk binnen de basis.
+
+- [ ] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden.
+- [ ] **Privaat IP = het IP van elk apparaat**: louter informatief ("omdat het kan"); je hebt het niet nodig.
+- [ ] **Wie het IP mag veranderen**: iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
+- [ ] **Device-tab**: het IP en het MAC-adres van elk apparaat staan overzichtelijk in de device-tab (zie hoofdstuk 148).
+
+Mijn invulling: de router verandert het IP niet (nog te bevestigen).
+
+### 148. Een open netwerk- of PoE-kabel als zwakke plek, met MAC-adressen en een lockdown die je zelf programmeert (19 november)
+
+Jouw wens: "zorg dat een open netwerk of poe kabel ook een zwakke plek is, je kunt je laptop daar aanhangen ... lockdown of block die kabel/deel ... shut een poort op een switch". Jouw antwoorden: elk apparaat krijgt een uniek MAC-adres, en je zegt welke MAC-adressen op het netwerk mogen. Een MAC die er niet op staat, krijgt geen toegang. Een MAC kan worden nagemaakt (spoofing), en met een hacking laptop kun je op een open kabel klikken om toegang te proberen. Wat er bij een lockdown gebeurt, programmeert de speler zelf helemaal; een van de keuzes is een switch-poort uitzetten.
+
+Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Een diagram kan dat nog niet.
+
+- [ ] **Unieke MAC per apparaat**: elk apparaat krijgt er een (jouw antwoord: "elke decice krijgt nu een uniek MAC adres"; in de code nog te controleren).
+- [ ] **Toegestane MAC-adressen**: je zegt welke MAC-adressen op het netwerk mogen. Een MAC die niet op de lijst staat, krijgt geen toegang.
+- [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
+- [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
+- [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.
+- [ ] **Zichtbaar in de device-tab**: het IP en het MAC-adres van een apparaat staan overzichtelijk in de device-tab (hoofdstuk 147).
+
+### 149. Security cores samenvoegen (19 november)
+
+Jouw wens: "mergable securitycores for bigger bases/range". Jouw antwoord: je voegt twee cores samen met `connect` en het IP van de andere core. Dan wordt alles één: IP, wachtwoord en data. De zones moeten tegen elkaar liggen om één te worden; een zone die 1000 blokken verder ligt, kun je niet samenvoegen.
+
+Huidige stand: het bereik van je zone is het bereik van je kern (hoofdstuk 117).
+
+- [ ] **Samenvoegen met `connect`**: je geeft het IP van de andere core. Daarna is alles één: IP, wachtwoord en data.
+- [ ] **De zones moeten aan elkaar liggen**: pas dan worden ze één zone. Een zone die 1000 blokken verder ligt, kan niet samen met de jouwe.
+
+### 150. Een powerbank om de bril onderweg op te laden (19 november)
+
+Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
+
+Huidige stand: de bril laadt bij het laadstation (hoofdstuk 83 en 84) en bij het landingsplatform (straks: HomeChargingPad). Onderweg kan het niet.
+
+- [ ] **Powerbank om mee te nemen**: een item dat je op pad bij je hebt, waarmee je de bril oplaadt.
+- [ ] **Drie maten**: 100k FE, 250k FE en 400k FE. Wat ze kosten, en hoe snel ze de bril vullen: bij de bouw. Mijn invulling: hoe groter de maat, hoe duurder.
+- [ ] **Opladen bij een charging station**: je laadt de powerbank weer op bij een charging station.
+
+Mijn invulling: de powerbank is een item in je inventaris.
+
+### 151. Logs: niets wordt meer vanzelf gelogd, en de trigger when device offline (19 november)
+
+Jouw wens: "vanaf nu word er niets vanzelf gelogd, je moet elke log zelf schrijven. Ook wil ik een when device offline: die gaat af als een apparaat geen verbinding meer heeft door een stroom-, ethernet- of PoE-kabel die loskomt, of door een tamper met de cut-wire van een laserpoort." Jouw antwoord: er blijft geen enkele automatische log over. Alles wat nu automatisch gelogd wordt, wordt een "when ... gebeurt"-trigger, en dan schrijf je de logregel zelf: wat, hoe en hoeveel je bijhoudt. Logs nemen MB/GB op; dat maakt je zuiniger met loggen, of je bouwt een groter datacenter.
+
+Huidige stand: de kern schrijft nu zelf logs (login, login_fail, trap, entry, device, system, owner, zone, heat en training; hoofdstuk 138).
+
+- [ ] **Geen automatische logs meer**: alles wat nu vanzelf gelogd wordt, wordt een trigger (zoals `when logged:` voor logs), en jij schrijft de regel zelf.
+- [ ] **Logs nemen opslag in**: MB/GB op de SSD of het datacenter.
+- [ ] **when device offline**: een nieuwe trigger. Gaat af als een apparaat het contact verliest door een losse stroom-, ethernet- of PoE-kabel, of door een tamper met de cut-wire van een laserpoort (hoofdstuk 33).
+
+Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, trap, ...) komen er allemaal; welke precies, bepalen we bij de bouw.
+
+### 152. Een browser op de core, met de tutorials (19 november)
+
+Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
+
+Huidige stand: het Help-menu zit in de Logic-app. "How it works" (hoofdstuk 63) is de animatie-uitleg.
+
+- [ ] **De browser staat op de security core**: je opent de tutorials vanaf de core; het Help-menu voor de code gaat weg.
+- [ ] **How it works blijft**: de browser is een makkelijke weg ernaartoe.
+- [ ] **Elke tutorial: blokken én lijncode**: voor elk ding één nuttig voorbeeld, in beide vormen.
+- [ ] **Opslag programmeren makkelijker**: het opslagsysteem (hoofdstuk 113) vanzelfsprekender maken. Mijn invulling: eerst een voorbeeld van het hele opslagprogramma in de browser, en de blokken zo dat je ze vanzelf vindt.
+
+### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november)
+
+Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
+
+Huidige stand: er is geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
+
+- [ ] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
+- [ ] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
+- [ ] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
+
+### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
+
+Jouw antwoorden: het startblok veroorzaakte het probleem: staat het in je basis, dan kun je niet buiten beginnen. Daarom start je de training remote vanaf je laptop, ook van buiten. Er zijn drie oefeningen:
+1. **Een trainingsruimte zoals in Star Wars**: die bouwt de speler zelf. Ik hoef daar alleen het wavesysteem voor te doen (zie hieronder).
+2. **Een pentest om in te breken**: een basis testen, en proberen erin te komen.
+3. **Uitbreken**: je zit vast en probeert eruit te komen.
+
+Na de oefening krijg je een **rapport**. Dat rapport wordt opgeslagen op de core/server en neemt MB's in; je kunt het later terugkijken (hoofdstuk 155).
+
+Jouw woorden over de blokken: "de blocken voor staren en stoppen van training mogen weg, de end goal ook". Jouw woorden over de script-acties: "End game moet aan elkaar in script dus het word endGame en raportLog", en "Make report moet niet want dat gebeurt vanzelf bij het eindigen van de game". Jouw woorden over het eind: "Spelers worden nooit terug gezet en krijgen geen eindscerm dat is enkel in het rapport".
+
+Huidige stand: training zoals Rookie squad (hoofdstuk 26) en de inbraak- en uitbraakoefening (hoofdstuk 27). Het eindblok (`TrainingEndBlock`) en het start- en stopblok gaan weg. Het eindscherm van de training (`TrainingEndScreen`) verdwijnt ook. Het wavesysteem bestaat al: de trainingsmodus "Waves" met de squads "Wave 1" (zie `TrainingGameTests`). De twee nieuwe script-acties bestaan nog niet.
+
+- [ ] **Blokken voor start, stop en de end goal weg**: die verdwijnen uit de training, inclusief het eindblok (`TrainingEndBlock`).
+- [ ] **Remote starten vanaf je laptop**: je start een training vanaf de Hacking Laptop, ook van buiten de basis.
+- [ ] **Twee nieuwe script-acties**: `endGame()` (beëindigt de game en de training) en `raportLog("tekst")` (zet extra tekst in het rapport). Ze werken alleen als er een game actief is. Er is geen `make report`: het rapport komt vanzelf als een game eindigt. De endgoal van de speler is een netwerkknop (bijvoorbeeld "endgoal") met in zijn script `when button("endgoal"):`, en daarin `endGame()`.
+- [ ] **Geen terugzetten en geen eindscherm**: spelers worden nooit teruggezet en krijgen geen eindscherm. Het einde staat alleen in het rapport.
+- [ ] **Wat in het rapport staat**: de tijd, hoeveel er geraakt is, en of de oefening gehaald is (jouw "goed rapport"), plus wat je met `raportLog` toevoegt.
+- [ ] **Wavesysteem blijft zoals het is**: de trainingsmodus "Waves" (squads "Wave 1", aanzetten met `activate("Wave 1")`, `when squad_down("Wave 1")`) blijft configureerbaar en werkt zoals nu.
+- [ ] **Oefening 1: trainingsruimte zoals in Star Wars**: de speler bouwt die zelf; ik doe alleen het wavesysteem (hierboven).
+- [ ] **Oefening 2: pentest, inbreken**: een basis testen, en proberen erin te komen.
+- [ ] **Oefening 3: uitbreken**: je zit vast en probeert eruit te komen.
+- [ ] **Rapport na elke oefening**: het rapport staat op de core/server, neemt MB's in, en je kunt het later terugkijken (hoofdstuk 155).
+
+Vragen (de vragen uit mijn lijst, met jouw antwoorden):
+- [x] Moet de inbraakoefening vanuit je eigen basis kunnen starten, of vanaf buiten? → Vanaf buiten, remote via de laptop.
+- [x] Wat moet de oefening je leren: inbreken, je basis verdedigen, of allebei? → De oefeningen zijn: de trainingsruimte, inbreken (pentest) en uitbreken.
+- [x] Wat krijg je aan het eind: een score, een rapport, of niets? → Een rapport, op de core.
+- [x] Welke blokken van de training vind je raar? → De blokken voor start, stop en de end goal gaan weg.
+
+### 155. Rapporten op de core: training en spydrone, opslag in MB, en terugkijken (19 november)
+
+Jouw wensen: "dit raport word opgeslagen op de core/server en neemt MB's in je kunt dus raporten terug kijken" (training), en "Kun je ook zorgen dat het spydrone raport op de core komt en je dat kunt herbekijken" (spydrone). Jouw antwoord op de hoeveelheid: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in". Het zijn dezelfde rapporten, dus één systeem.
+
+Huidige stand: het spydrone-rapport bestaat (hoofdstuk 129), maar het wordt niet op de core opgeslagen. De training heeft nog geen rapport.
+
+- [ ] **Eén rapportsysteem op de core**: training-rapporten en spydrone-rapporten worden op de core of de server opgeslagen.
+- [ ] **Automatisch**: het rapport wordt gemaakt als een game eindigt, ook als dat met `endGame()` gebeurt. Je hoeft er niets voor te doen; er is geen `make report`.
+- [ ] **Geen limiet op het aantal**: zoveel rapporten als je wilt, net als de logs. Elk rapport neemt MB's of GB in.
+- [ ] **Terugkijken**: je opent een rapport later weer. Mijn invulling: een lijst met datum en tijd, in dezelfde notatie als de logs (bijvoorbeeld `19/11/26 - 22:18`).
+- [ ] **Spydrone-rapporten op de core**: het spydrone-rapport komt op de core, en je kunt het daar herbekijken.
+- [ ] **Extra tekst met `raportLog("tekst")`**: zet iets extra in het rapport (zie hoofdstuk 154).
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
@@ -11126,6 +11422,252 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 - [x] **Hoofdstuk 106: moet de satelliet ook niet kunnen in het End?** Jouw antwoord (13 november): "zorg dat de sateliet
       niet in nether en end werkt". Gebouwd als hoofdstuk 107. (Mijn vraag klopte niet helemaal: een aanval lukte in het
       End ook al niet, alleen met een misleidende melding.)
+
+**Uit jouw lijst van 19 november** (hoofdstuk 139 t/m 155):
+
+- [x] **Klopt de indeling bugs, klein en groot?** (139–155)
+      Jouw woorden: "klein:" en "groot:", en de kop "bug die gepached moet worden:".
+      Antwoord (20 nov): ja, de indeling is goed.
+
+- [x] **Welk scherm bedoel je met "system information"?** (139)
+      Jouw woorden: "system information de time remaining klopt niet die gaat van 10 min 30 naar 10min 10 in 1 sec"
+      Antwoord (20 nov): het scherm bij systeem info in het G-menu: het tabblad Systemen.
+
+- [x] **Op welke manier breekt een rayshield-pane?** (139)
+      Jouw woorden: "als een rayshield pane word gebroken op een manier dan moet die geregenerate worden ipv wachten op een nieuwe pulse"
+      Antwoord (20 nov): in creative gebroken, of doordat de obsidiaan in het End-spawnhokje opnieuw verschijnt (respawn).
+
+- [x] **"Is owner" en "is trusted" in de code** (139)
+      Jouw woorden: "je mag nergens checken op is owner of trusted bij keycard is dat al zo maar niet bij de rest"
+      Antwoord (20 nov): het gaat om het programmeren: je mag niet kunnen nagaan wie een code heeft ingevoerd. Bij de keycard is dat al aangepast, bij de rest van de code nog niet.
+
+- [x] **Wat is er raar aan de training?** (154)
+      Jouw woorden: "training is nog steeds wat raar" en "de blocken voor staren en stoppen van training mogen weg, de end goal ook"
+      Antwoord (20 nov): de blokken voor start, stop en de end goal gaan weg. De endgoal is van de speler zelf (hoofdstuk 154).
+
+- [x] **Het screenshot van de holotafel** (139)
+      Jouw woorden: "when looking at sattelite on holotable and behind it are chests, then the sattelite image is behind them zie screenshot"
+      Antwoord (20 nov): staat in `temp/Schermafbeelding_2026-11-12_193018.png`.
+
+- [x] **Welke tijd in de Logs?** (140)
+      Jouw woorden: "logs verader aantal sec geleden naar datam + tijd, maak er een mooie tabel van met datum en tijd links"
+      Antwoord (20 nov): de echte datum en tijd van de server, bijvoorbeeld `19/11/26 - 22:18`.
+
+- [x] **Sorteren in de Logs** (140)
+      Jouw woorden: "er moet ook filter zijn voor sorteer op datum, plaats..."
+      Antwoord (20 nov): sorteren op datum, op de naam van een device, en op de groep van de keycards.
+
+- [x] **Stemcommando's: ook tegen de standaard?** (140)
+      Jouw woorden: "zorg dat geen enkele voicecommande het zelfde kan zijn, add voicecommand GUI beter maken, een warning geven als je zelf de zelfde voicecommands in geeft"
+      Antwoord (20 nov): ja. Elke brilfunctie heeft een stemcommando, zonder dubbele (ook niet tussen de standaard, bijvoorbeeld rayshield en rayshield-emitter). Een dubbele die iemand zelf toevoegt, wordt geweigerd.
+
+- [x] **Waar moet de volumebalk staan?** (140)
+      Jouw woorden: "al de IMT technology sounds zijn vaak heel luid, kun je zorgen dat je dit in steling kunt aapassen met een eigen balk en dat standaar alles wat stiller is"
+      Antwoord (20 nov): in de Minecraft-instellingen, bij Opties > Muziek & geluid.
+
+- [x] **Spydrone: wat zie je nu?** (140)
+      Jouw woorden: "zorg dat je een spydrone ziet vliegen zodat je kunt kijken of je word gevolgd"
+      Antwoord (20 nov): je ziet niets; de drone is er wel, maar visueel niet. Hij moet je stiekem volgen, maar je moet hem kunnen spotten en vernietigen.
+
+- [x] **Welke naam voor de Charging Pad?** (140)
+      Jouw woorden: "een landing pad vervangen naar chargingpad en die groene ouline en afstand is niet nodig"
+      Antwoord (20 nov): de pad van de RC Car heet RC-Charger, de Landing Pad heet HomeChargingPad.
+
+- [x] **Het maximum van 16 diagrammen** (140)
+      Jouw woorden: "max 16 diagrams, haal dit maximum weg"
+      Antwoord (20 nov): zoveel scripts als je wilt; de SD-kaart-formaten blijven zoals ze zijn.
+
+- [x] **Het voorbeeld met `bool alarmArmed = false`** (140)
+      Jouw woorden: "net zoals bij het aanmaken van variable in een function wil ik de datatype fix ook bij het begin voorbeel bool alarmArmed = false"
+      Antwoord (20 nov): in een script schrijf je nu `test: bool = false`; dat wordt `bool test = false`, zoals bij een functie.
+
+- [x] **RC Car farmen** (141)
+      Jouw woorden: "rc car gebruiken voor te farmen" en "de farming rc car zou elk gewas moeten kunnen oogsten, ... er moet ook weer een arm zijn ..."
+      Antwoord (20 nov, bijgesteld): alle gewassen, met een arm. Dit vervangt het eerdere antwoord (geen arm, wel een harvester).
+
+- [x] **Welke soorten RC Car?** (141)
+      Jouw woorden: "twee nieuwe tabs voor de rccar hier staat al de mining en de andere al storage, je moet kunnen kiezen tussen 2 rccars, de rccar met drill en arm of de rccar met storagearm"
+      Antwoord (20 nov): drie tabs: farming, mining en storage.
+
+- [x] **Lokaal programmeren zonder server** (141)
+      Jouw woorden: "je kunt ook lokaal zonder server een programa maken op een rc car"
+      Antwoord (20 nov): ja, programma's staan op de auto zelf. Van de server halen kan ook, maar dat hoeft niet eerst.
+
+- [x] **Farming RC Car: alleen volledig gegroeide gewassen?** (141)
+      Jouw woorden: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten"
+      Antwoord (20 nov): ja, de RC Car controleert of een gewas volledig gegroeid is, en oogst pas dan.
+
+- [x] **Farming RC Car: welke gewassen?** (141)
+      Jouw woorden: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp"
+      Antwoord (20 nov): ja, dat klopt. Alles wat je kunt zaaien (tarwe, wortels, aardappel, bietjes, nether wart, suikerriet, kelp), plus meloen, pompoen, cactus, bamboe, cacao en sweet berries.
+
+- [x] **Water → zand: welke machine?** (142)
+      Jouw woorden: "het water word via een pomp (nieuw item) in een zeef machine gestuurd (nieuw blok) hieruit krijgt zand"
+      Antwoord (20 nov): een pomp stuurt water naar een zeefblok, dat er zand van maakt. Zie hoofdstuk 142.
+
+- [x] **Pomp: blok of item, en stroom?** (142)
+      Jouw woorden: "het water word via een pomp (nieuw item)"
+      Antwoord (20 nov): de pomp is een blok op water en heeft stroom nodig.
+
+- [x] **Zeefblok: aparte zeef of dezelfde?** (142)
+      Jouw woorden: "grind moet je zeven tot iron nuggets"
+      Antwoord (20 nov): je maakt één zeefblok dat je meerdere keren achter elkaar gebruikt in hetzelfde proces; je vult het telkens met een zeefmesh.
+
+- [x] **Hoeveel zeven voor één ijzer?** (142)
+      Jouw woorden: "je krijgt van 10 grind tussen de 1-5 nuggets, je moet dus als speler een grote fabriek maken om een deftig aantal ijzer te hebben"
+      Antwoord (20 nov): van 10 grind krijg je 1 tot 5 iron nuggets. Je bouwt een grote fabriek voor een deftig aantal ijzer.
+
+- [x] **Kans per gravel** (142)
+      Jouw woorden: "zet de kans 1 tot 5 voor 10 om naar hoeveel kans dat per 1 gravel is, je kunt dus altijd 1 gravel in de zeef doen met kleine kans op nugget"
+      Antwoord (20 nov): 1 tot 5 per 10 is 10% tot 50% kans per gravel. Je kunt dus altijd één grind in de zeef doen, met een kleine kans op een nugget.
+
+- [x] **Kans per gravel: welke mesh geeft welke kans?** (142)
+      Jouw woorden: "Level 1 geeft 1% level 2 heeft 5% level 3 10% per gravel"
+      Antwoord (26 nov): level 1 geeft 1% kans per gravel op een nugget, level 2 geeft 5%, level 3 geeft 10%.
+
+- [x] **Grind → ijzer: direct naar de smelter, of via een extra zeef?** (142)
+      Jouw woorden: "grind moet je zeven tot iron nuggets"
+      Antwoord (20 nov): je zeeft grind tot iron nuggets, met het zeefblok uit de keten (hoofdstuk 142).
+
+- [x] **Pipes: eigen netwerk?** (142)
+      Jouw woorden: "ja pipes zijn een eigen netwerk zoals kables je kunt hier ook water en lava door laten stropen als je wilt, de pipes zijn zoals de cabels maar met meer textrue en iets dikker"
+      Antwoord (20 nov): ja, de pipe is een eigen netwerk, zoals de kabels. Water en lava kan er ook door. De pipe heeft meer textuur en is iets dikker, met vijsjes om de zoveel afstand.
+
+- [x] **Wat maakt de cast?** (142)
+      Jouw woorden: "dan in een pipe en dan casten allebij ook nieuw"
+      Antwoord (20 nov): de cast is een vorm waar je vloeibaar ijzer in giet; je krijgt een ingot.
+
+- [x] **Belts en pipes: stroom, en pomp?** (142)
+      Jouw woorden: "dit gaat dan via een belt naar de smelter" en "ja pipes zijn een eigen netwerk zoals kables"
+      Antwoord (25 nov): ja, je lezing klopt. Belts hebben stroom nodig. Pipes hebben zelf geen stroom, wel een pomp om vloeistof te laten stromen.
+
+- [x] **Smelter: stroom?** (142)
+      Jouw woorden: "dit gaat dan via een belt naar de smelter (nieuw multiblock)"
+      Antwoord (20 nov): ja, de smelter werkt op stroom.
+
+- [x] **Telefoon en laptop in de Nether en het End** (143)
+      Jouw woorden: "een manier om multi dimention je gsm en laptop en zo te kunnen gebruiken"
+      Antwoord (20 nov): ja, laptop en telefoon verbinden in de Nether en het End, ook om mensen te autoriseren. De satelliet blijft uit.
+
+- [x] **Fingerscanner en eye scanner** (144)
+      Jouw woorden: "fingerscanner" en "eye scanner"
+      Antwoord (20 nov): ze controleren een specifieke speler (`if player`). Je kunt vingerafdrukken en ogen namaken om ze te hacken; dat is iets moeilijker dan de basis hacking kit, en die kit wordt ook moeilijker. De code van het codepaneel en het doorknippen van gates blijven zoals ze zijn.
+
+- [x] **Proximity mines: wie laat hij ontploffen?** (144)
+      Jouw woorden: "proxymity mines"
+      Antwoord (20 nov): je stelt per mine in door wie hij ontploft. Daarbij komt het idee van een beweginssensor en een AI-camera (hoofdstuk 144 en 146).
+
+- [x] **SSD's: wat blijft op de core?** (145)
+      Jouw woorden: "er mag niks onthouden worden op een security core, alles word op een ssd bewaard, steel je die ssd dan verdwijnt er een deel van de dingen op de security core"
+      Antwoord (20 nov): de core heeft 20 MB eigen opslag; de rest staat op SSD's. Een SSD eruit: dat deel verdwijnt en sommige dingen werken niet meer, bijvoorbeeld waypoints. Een SSD in een ander datacenter: die persoon krijgt de data.
+
+- [x] **Een gestolen core** (145)
+      Jouw woorden: "steel je iemand zijn core dan houd die alles steel je iemand zijn ssd's dan neem je de gegevens mee"
+      Antwoord (20 nov): de dief krijgt alleen wat op die core zelf staat (20 MB). Het datacenter houdt zijn data; je kunt je core vervangen, je beschermde zone verdwijnt dan wel.
+
+- [x] **Camera's: opnames en face recognition** (146)
+      Jouw woorden: "cams hebben een recording, deze worden op je ssd's opgeslagen ..." en "Ik wil toch een andere chip, een AI call chip deze moet je combineren met een cam de robot heeft er niks meer mee te maken"
+      Antwoord (26 nov): ja, opnames, terug te kijken op de core of op de camera-monitors. Een AI-camera herkent spelers bij naam; die is alleen te omzeilen met een foto van het hoofd, dus er komt een fototoestel. De AI-camera maak je met een camera en een nieuwe AI call chip, niet met de chip van de robot.
+
+- [x] **Face recognition in de robots: verdwijnt die module?** (146)
+      Jouw woorden: "de robot heeft er niks meer mee te maken" en "Robot doen het ook nog"
+      Antwoord (27 nov): nee. Robots houden hun scan chip en face chip zoals nu. De nieuwe face chip is voor bewakingscamera's.
+
+- [x] **IP: publiek en privaat, en wie het veranderen mag** (147)
+      Jouw woorden: "er moet een public en private ip zijn ..." en "dat je je ip kunt veranderen"
+      Antwoord (20 nov): het publieke IP is het IP van de core (voor de laptop). Het privaat IP is het IP van elk apparaat, alleen informatief. Wie het IP mag veranderen: iedereen die op de core komt. IP en MAC staan in de device-tab.
+
+- [x] **Netwerk: welke acties, en hoe zie je een MAC?** (148)
+      Jouw woorden: "zorg dat een open netwerk of poe kabel ook een zwakke plek is ... lockdown of block die kabel/deel ... shut een poort op een switch"
+      Antwoord (20 nov): elk apparaat heeft een uniek MAC-adres; je zegt welke MAC-adressen mogen; een onbekende MAC krijgt geen toegang. Spoofing kan dat omzeilen. Lockdown programmeert de speler zelf; een van de keuzes is een switch-poort uitzetten. MAC en IP zie je in de device-tab.
+
+- [x] **Samenvoegen van cores** (149)
+      Jouw woorden: "mergable securitycores for bigger bases/range"
+      Antwoord (20 nov): met `connect` en het IP van de andere core wordt alles één: IP, wachtwoord en data. De zones moeten tegen elkaar liggen; een zone 1000 blokken verder kan niet.
+
+- [x] **Bril opladen onderweg** (150)
+      Jouw woorden: "A way to charge i.m.t glasses whilst exploring" en "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE"
+      Antwoord (20 nov): een powerbank die je meeneemt, in drie maten (100k, 250k en 400k FE). Je laadt de powerbank weer op bij een charging station.
+
+- [x] **Powerbank: laadt hij weer op?** (150)
+      Jouw woorden: "de powerbank laat je bij een charing station"
+      Antwoord (20 nov): ja, bij een charging station.
+
+- [x] **Logs zonder automatische regels** (151)
+      Jouw woorden: "vanaf nu word er niets vanzelf gelogd, je moet elke log zelf schrijven ..."
+      Antwoord (20 nov): er blijft geen enkele automatische log over. Alles wordt een when-trigger, en jij schrijft de regel. Logs nemen MB/GB op.
+
+- [x] **De browser** (152)
+      Jouw woorden: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials"
+      Antwoord (20 nov): de browser staat alleen op de core en is een leuke manier om naar How it works te gaan. How it works blijft.
+
+- [x] **"Met blokken en lijnen"** (152)
+      Jouw woorden: "... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld"
+      Antwoord (20 nov): ja, elke tutorial laat zowel het blok als de lijncode zien.
+
+- [x] **JEI** (153)
+      Jouw woorden: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepies op te zoeken ..."
+      Antwoord (20 nov): alleen als JEI er is; het is geen verlies als het er niet is.
+
+- [x] **Training: remote starten, de oefeningen, en het rapport** (154)
+      Jouw woorden: "ik wil dat je zo een training remote kunt starten via je laptop, ... de eerste zoals starwars in een training room, de tweede pentest om in te breken en de derde uitbreken, je krijgt een raport ..."
+      Antwoord (20 nov): remote starten via de laptop, ook van buiten; drie oefeningen (trainingsruimte zoals Star Wars, pentest om in te breken, uitbreken); een rapport dat op de core staat en MB's kost (hoofdstuk 154 en 155).
+
+- [x] **Star Wars-trainingsruimte** (154)
+      Jouw woorden: "stawar trainingruimte mag je negeren dat is iets wat de speler zelf kan maken, het enige wat jij daar voor moet doen is het wavesysteem dat je kunt configureren zrogen dat dat er in blijft zoals het was"
+      Antwoord (20 nov): de speler bouwt de trainingsruimte zelf. Ik doe alleen het wavesysteem: het blijft configureerbaar en werkt zoals nu.
+
+- [x] **Wavesysteem: klopt de omschrijving?** (154)
+      Jouw woorden: "ja dat is iderdaat correct, het is het wavesysteem met squits dat nu al bestaat"
+      Antwoord (20 nov): klopt. De trainingsmodus "Waves" met de squads "Wave 1" bestaat al.
+
+- [x] **Spydrone-rapporten: blijven het de laatste drie?** (140, 155)
+      Jouw woorden: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in"
+      Antwoord (20 nov): zoveel als je wilt, net als de logs; ze nemen MB/GB in.
+
+- [x] **Endgoal: wat doet `when button("endgoal")`?** (154)
+      Jouw woorden: "ja je kunt in het script iets nieuws doen make end game en make report, dit kan enkel als er een game actief is"
+      Antwoord (25 nov): de speler maakt een netwerkknop (bijvoorbeeld "endgoal") en schrijft in zijn script `when button("endgoal")`. Daarin gebruikt hij twee nieuwe acties: `make end game` en `make report`. Die werken alleen als er een game actief is.
+
+- [x] **Endgoal-knop: welk blok of item, en waar?** (154)
+      Jouw woorden: "de end goal knop is gewoon een netwerkknop die nu al bestaad die je in je script gewoon gaat gebruiken om de endgoal te doen via when"
+      Antwoord (20 nov): een netwerkknop die al bestaat (`when button("...")`), die je in je script gebruikt.
+
+- [x] **Chest Sensor: stroom?** (139)
+      Jouw woorden: "ja de sensor moet geen sroom hebben enkel een router of netwerkkabel connectie geen cabel of poe cable nodig"
+      Antwoord (20 nov): de sensor heeft geen stroom nodig; alleen een router- of netwerkkabelverbinding, geen power- of PoE-kabel.
+
+- [x] **De bril zegt te veel: welke meldingen?** (139)
+      Jouw woorden: "Ik vind dat de IMT glasses te veel zeggen" en "de bril zegt niet te veel het gaat over al de dingen die je aanpast op de core zoals 'relay saved in group' dat moet je niet zeggen, de bril dingen zijn wel goed"
+      Antwoord (20 nov): het gaat niet om de bril, maar om meldingen over wijzigingen op de core, zoals "relay saved in group". Die worden niet voorgelezen. De brilmeldingen zijn goed.
+
+- [x] **De MP5-magazijn op de foto van 16 november** (139, geen bug)
+      Jouw woorden: "dit is gewoon iets wat spelers kunnen doen jij moet hier niets voor doen"
+      Antwoord (20 nov): geen bug; er is niets aan gedaan. Ik las het als de magazijn die groot in beeld staat bij "Hold right-click".
+
+- [x] **Rapport: wat staat erin?** (154, 155)
+      Jouw woorden: "Goed rapport, maak ook nog een code die je kunt gebruiken rapportlog("")"
+      Antwoord (26 nov): het rapport zoals voorgesteld: de tijd, hoeveel er geraakt is, en of de oefening gehaald is. Plus wat je met `rapportlog("tekst")` toevoegt.
+
+- [x] **Script-acties: klopt de invulling?** (154)
+      Jouw woorden: "End game moet aan elkaar in script dus het word endGame en raportLog", "Make report moet niet want dat gebeurt vanzelf bij het eindigen van de game ..." en "Spelers worden nooit terug gezet en krijgen geen eindscerm dat is enkel in het rapport"
+      Antwoord (28 nov): de acties heten `endGame` en `raportLog`; ze werken alleen als er een game actief is. Er is geen make report: het rapport komt vanzelf als een game eindigt. Spelers worden nooit teruggezet en krijgen geen eindscherm; het einde staat alleen in het rapport.
+
+- [x] **1 tot 5 per 10 grind: vervalt dat?** (142)
+      Jouw woorden: "je krijgt van 10 grind tussen de 1-5 nuggets" en "Ja die vervalt"
+      Antwoord (27 nov): de "1 tot 5 per 10" vervalt. Het zijn de kansen per gravel: level 1 1%, level 2 5%, level 3 10%.
+
+- [x] **AI chip: wat doet hij precies?** (146)
+      Jouw woorden: "Ik wil toch een andere chip, een AI call chip deze moet je combineren met een cam" en "De AI cam chip kan dit zelf en can een script commando triggeren zoals een robot een message stuurt"
+      Antwoord (28 nov): de chip heet gewoon AI chip (niet AI call chip). Hij herkent zelf, en kan zelf een script-commando triggeren, zoals een robot een bericht stuurt.
+
+- [x] **Face chip voor bewakingscamera's: klopt mijn uitleg?** (146)
+      Jouw woorden: "ik wil dat je een face chip maakt voor de bewakingscamera's zo kun een scrip triggeren als er iemand is die wel of niet binnen mag"
+      Antwoord (28 nov): de uitleg klopt, behalve de correcties in je bericht: de chip heet AI chip, de acties heten endGame en raportLog, en spelers worden niet teruggezet en krijgen geen eindscherm.
+
+- [x] **Wel of niet binnen mag: op basis waarvan beslist het script?** (146)
+      Jouw woorden: "Het script met een of else structuur, hier kun je wel werken met player of trusted"
+      Antwoord (28 nov): met een if/else-structuur in het script, waarin je `player` of `trusted` gebruikt.
 
 ---
 

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * Je kunt maar één keer knippen. Dit scherm stuurt alleen welke stekker; de server rekent zelf na of dat de draad
  * naar de LENS is (zie bypass/Bypass). De klok loopt meteen. Het spel loopt door terwijl dit scherm open is; Esc
- * stopt de hack (zonder alarm).
+ * stopt de hack, en dat telt als mislukt (hoofdstuk 139: de poort gaat op slot en het alarm gaat af).
  */
 public class WireScreen extends Screen implements BypassScreen {
     private enum Phase { PLAY, WAIT, DONE }
@@ -290,7 +290,7 @@ public class WireScreen extends Screen implements BypassScreen {
             String text = ready ? "CUT WIRE " + (selected + 1) : "CHOOSE A PLUG";
             g.drawString(font, text, cx - font.width(text) / 2, buttonY() + 4, HudStyle.argb(255, ready ? HudStyle.WHITE : GREY), false);
             centred(g, "Follow the wire from the LENS back to its plug, then cut it.", cx, ty, HudStyle.WHITE);
-            centred(g, "1-" + tangle.wires() + " or click a plug: choose    Enter: cut    Esc: stop", cx, ty + 11, GREY);
+            centred(g, "1-" + tangle.wires() + " or click a plug: choose    Enter: cut    Esc: give up (alarm)", cx, ty + 11, GREY);
         } else if (phase == Phase.WAIT) {
             centred(g, "Snip...", cx, buttonY() + 4, HudStyle.CYAN);
         } else {
@@ -358,6 +358,8 @@ public class WireScreen extends Screen implements BypassScreen {
             case "ok" -> new String[] {"CUT! The laser gate is dead.", "It stays off until someone repairs the wires."};
             case "wrong" -> new String[] {"ZAP! That wire went to the " + (cutWire >= 0 ? tangle.label(tangle.endRow(cutWire)) : "wrong part") + ".",
                     "Locked for " + lockText() + ". If it guards a base, the owner is warned."};
+            case "left" -> new String[] {"YOU LEFT: the gate locked up for " + lockText() + ".",
+                    "If it guards a base, the owner is warned."};
             default -> new String[] {"TOO SLOW: the gate locked up for " + lockText() + ".",
                     "If it guards a base, the owner is warned."};
         };

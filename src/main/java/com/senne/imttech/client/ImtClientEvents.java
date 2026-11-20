@@ -59,6 +59,8 @@ public final class ImtClientEvents {
         ImtClientState.operational = ImtClientState.authorized && ImtData.getEnergy(glasses) > 0
                 && !com.senne.imttech.weapons.Emp.isJammed(player);
         trackBattery(ImtClientState.authorized && ImtData.getEnergy(glasses) <= 0, wasWearing);
+        // Hoofdstuk 139: meten wat er echt uit de batterij gaat (ook het vliegen), voor de tijd op het tabblad Systemen.
+        com.senne.imttech.client.hud.PowerReadout.tick(glasses, mc.isPaused());
 
         if (ImtClientState.wearing && !wasWearing) {
             ImtClientState.bootPending = true;
@@ -534,6 +536,7 @@ public final class ImtClientEvents {
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         DroneCamera.exit();
+        com.senne.imttech.client.hud.PowerReadout.forget();
         LaserCannonControl.reset();
         SuitFlight.reset();
         com.senne.imttech.client.suit.SuitEffects.clear();

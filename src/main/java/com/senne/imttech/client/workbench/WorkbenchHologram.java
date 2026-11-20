@@ -118,6 +118,11 @@ public final class WorkbenchHologram {
                     }
                     // Alleen het gekozen stuk staat op het hologram (hoofdstuk 62): alleen dat kun je aanklikken.
                     HoloPiece piece = bench.selected();
+                    // Hoofdstuk 139: zonder stroom is er geen hologram. Alleen een echt stuk dat er nog ligt, kun je
+                    // aanwijzen (om het terug te pakken).
+                    if (!bench.powered() && bench.laid(piece).isEmpty()) {
+                        continue;
+                    }
                     Optional<Vec3> hit = piece.box().move(pos).clip(eye, end);
                     if (hit.isPresent()) {
                         double distance = hit.get().distanceTo(eye);
@@ -180,14 +185,17 @@ public final class WorkbenchHologram {
         ItemStack hand = mc.player.getMainHandItem();
         boolean working = bench.job() != SuitWorkbenchBlockEntity.JOB_NONE;
         boolean busyHere = working && bench.jobPiece() == piece;
-        if (busyHere) {
+        if (!bench.powered()) {
+            // Hoofdstuk 139: zonder stroom kun je alleen een echt stuk terugpakken (zie SuitWorkbenchBlockEntity.interact).
+            lines.add(new Line(Component.translatable("workbench.imttech.no_power"), HudStyle.RED));
+            if (!busyHere && HoloPiece.ofItem(hand) == null && !SuitWorkbenchBlockEntity.isUpgrade(hand) && !onIt.isEmpty()) {
+                lines.add(new Line(click.copy().append(Component.translatable("workbench.imttech.action.take")), HudStyle.WHITE));
+            }
+        } else if (busyHere) {
             boolean install = bench.job() == SuitWorkbenchBlockEntity.JOB_INSTALL;
             progress = bench.total() == 0 ? 0 : bench.progress() / (float) bench.total();
             lines.add(new Line(Component.translatable(install ? "workbench.imttech.installing" : "workbench.imttech.building",
                     install ? bench.module().getHoverName() : name, Math.round(progress * 100)), HudStyle.WHITE));
-            if (!bench.powered()) {
-                lines.add(new Line(Component.translatable("workbench.imttech.no_power"), HudStyle.RED));
-            }
         } else if (!bench.flying().isEmpty()) {
             lines.add(new Line(Component.translatable("workbench.imttech.busy"), HudStyle.ORANGE));
         } else if (HoloPiece.ofItem(hand) != null) {
@@ -245,9 +253,10 @@ public final class WorkbenchHologram {
             lines.add(new Line(Component.translatable(install ? "workbench.imttech.installing" : "workbench.imttech.building",
                     install ? bench.module().getHoverName() : Component.translatable(bench.jobPiece().langKey()), percent),
                     HudStyle.WHITE));
-            if (!bench.powered()) {
-                lines.add(new Line(Component.translatable("workbench.imttech.no_power"), HudStyle.RED));
-            }
+        }
+        if (!bench.powered()) {
+            // Hoofdstuk 139: ook zonder werk zeggen dat er geen stroom is (het hologram is dan uit).
+            lines.add(new Line(Component.translatable("workbench.imttech.no_power"), HudStyle.RED));
         }
         lines.add(new Line(click.copy().append(Component.translatable("workbench.imttech.action.next",
                 Component.translatable(piece.next().langKey()))), HudStyle.WHITE));
@@ -256,7 +265,9 @@ public final class WorkbenchHologram {
                 .append(" + ").append(mc.options.keyUse.getTranslatedKeyMessage()).append("] ");
         lines.add(new Line(sneakClick.append(Component.translatable("workbench.imttech.action.previous",
                 Component.translatable(piece.previous().langKey()))), HudStyle.WHITE));
-        lines.add(new Line(Component.translatable("workbench.imttech.action.use_hologram"), 0x8A9BA0));
+        if (bench.powered()) {
+            lines.add(new Line(Component.translatable("workbench.imttech.action.use_hologram"), 0x8A9BA0));
+        }
     }
 
     /** Per materiaal: hoeveel nodig, en hoeveel je bij je hebt (groen genoeg, rood te weinig). */

@@ -405,7 +405,8 @@ naar jouw spel).
 ### Transport
 - **Zelf vliegen**: drones tillen je op. Je vliegt de kant op waar je **kijkt**, spatie geeft
   extra lift, sprinten is sneller, **sluipen (shift) = landen**.
-- **Autopiloot**: naar je huidige waypoint.
+- **Autopiloot**: naar je huidige waypoint. Kies je onderweg een ander waypoint (of je sterfplek), dan draait de
+  drone bij en vliegt hij daarheen (hoofdstuk 139); I.M.T zegt "New destination. Changing course."
 - **Landen** gaat altijd hetzelfde, hoe de rit ook stopt (sluipen, "Land" in het G-menu, een lege batterij, je bril
   af, na 5 minuten, een EMP, of aangekomen): de drone zakt met je mee en laat je pas los als je voeten vlak boven de
   grond zijn. Geen zweefval, dus ook op een server geen "Flying is not enabled". Boven de leegte (het End) of boven
@@ -1833,7 +1834,10 @@ De getallen staan in `config/imttech.toml` onder `[breach]` (`reinforced` en `re
 Geen kaart en geen code? Dan kun je een **keycardlezer**, een **codepaneel** of een **laserzender** van
 iemand anders hacken met de **Bypass Kit** (zonder vaste vorm: een computerchip, een schaar, glowstonestof,
 redstone en ijzer). Rechtsklik ermee op de lezer, het paneel of de zender; de kit gaat 16 keer mee. Het
-spel loopt door terwijl je hackt (torentjes schieten gewoon op je); Esc of weglopen stopt zonder alarm.
+spel loopt door terwijl je hackt (torentjes schieten gewoon op je). **Weggaan is mislukken** (hoofdstuk 139): zodra
+een hack loopt (bij een lezer: zodra je een groep koos; bij een paneel en een laserzender: meteen), laat Esc, weglopen,
+doodgaan of uitloggen het alarm afgaan, net als wanneer de tijd om is. Het scherm sluiten en opnieuw beginnen met een
+volle klok kan dus niet meer. Alleen bij een lezer kun je nog vrij weg zolang je geen groep gekozen hebt.
 Hangt een lezer of paneel niet aan een draaiende server, dan valt er niets te bedotten (en kost het niets).
 
 **Een keycardlezer: het stroomcircuit.** Eerst kies je van welke **groep** van dat netwerk je een
@@ -3124,9 +3128,9 @@ blokken.
 - **Zijn zes onderdelen**: Receiver (de kolf met de stalen behuizing en de rail), **Bolt** (de grendel met zijn knop),
   Barrel (de zware loop met de mondingsrem), **Mainspring** (de slagveer), Firing Pin en Trigger Group, in staal of
   titanium. Met een stalen Receiver is de kolf **groen**, met een van titanium **zandkleurig**. Je maakt ze onder **AWP**
-  op "Make parts": Receiver 12, Bolt 8, Barrel 8 en 4 ijzerklompjes, Mainspring 2 en 3 ijzerklompjes, Firing Pin 1 en 2
-  ijzerklompjes, Trigger Group 3; en bij elk onderdeel **groene verf** (4 voor de Receiver, 1 voor de rest): dat is het
-  kenmerk van de AWP. Het **AWP Magazine**: 5 staal en een AWP Mainspring.
+  op "Make parts": Receiver 12 en **4 groene verf**, Bolt 8, Barrel 8 en 4 ijzerklompjes, Mainspring 2 en 3
+  ijzerklompjes, Firing Pin 1 en 2 ijzerklompjes, Trigger Group 3 en 2 ijzerklompjes. Alleen de Receiver vraagt verf
+  (jouw wens, hoofdstuk 139; eerst vroeg elk onderdeel groene verf). Het **AWP Magazine**: 5 staal en een AWP Mainspring.
 - Met een Gun Sling eraan hangt hij op je rug of voor je borst (hij is lang: de loop steekt boven je hoofd uit); op het
   Pegboard neemt hij 12 x 3 gaatjes in, zijn magazijn 2 x 2.
 
@@ -3636,11 +3640,14 @@ hij tegenhoudt (`plateReduction`) en hoe langer hij meegaat (`plateDurability`: 
 | Titanium Plate | III+ | 55 % | 120 | 5 titanium en 1 polymeer |
 | Netherite Plate | IV | 70 % | 200 | een **hele** Titanium Plate en 2 netherite |
 
-- **Van welke kant**: komt een treffer van voren (de schutter, de klap of de ontploffing ligt voor je lijf), dan vangt de
+- **Van welke kant**: komt een treffer van voren (de schutter of de ontploffing ligt voor je lijf), dan vangt de
   voorste plate hem op; van achteren de achterste. Zonder plate aan die kant komt hij helemaal aan. Een **headshot** gaat
   langs beide plates (een kogel en een laserstraal weten waar ze raakten, een pijl ook).
-- **Wat telt**: kogels, lasers, pijlen, klappen en ontploffingen. Vallen, vuur, lava, verdrinken, honger, magie en de leegte
-  niet. De plate komt na je gewone harnas: eerst haalt je borstplaat zijn deel eraf, dan de plate van wat overblijft.
+- **Wat telt**: wat geschoten wordt of ontploft: kogels, lasers (van een geweer, een torentje, een drone of een robot),
+  pijlen en ontploffingen. Vallen, vuur, lava, verdrinken, honger, magie en de leegte niet. En **geen klappen**
+  (hoofdstuk 139): de klap van een zombie, een bewaker of een zwaard gaat langs de plate; hij houdt er niets van tegen en
+  slijt er ook niet van (daar is je gewone harnas voor). De plate komt na je gewone harnas: eerst haalt je borstplaat
+  zijn deel eraf, dan de plate van wat overblijft.
 - **Slijten** (jouw keuze): wat een plate tegenhoudt, kost hem duurzaamheid (het balkje onder het item). Is hij op, dan is hij
   **gebarsten** (het plaatje toont de barsten) en houdt hij niets meer tegen. Je hoort een doffe tik als een plate een treffer
   opvangt (de schutter ook) en een krak als hij barst, met een regel boven je werkbalk.

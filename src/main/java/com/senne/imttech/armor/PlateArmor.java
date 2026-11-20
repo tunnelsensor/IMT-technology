@@ -24,8 +24,11 @@ import org.jetbrains.annotations.Nullable;
  *       en zonder achterste plate met niets.</li>
  *   <li><b>Een headshot</b> gaat langs de plates (een kogel of laserstraal weet waar hij raakte, zie HitSource; een pijl die
  *       boven je ogen min een stukje binnenkomt ook).</li>
- *   <li><b>Wat telt</b>: alles wat een richting heeft en niet door harnas heen gaat: kogels, lasers, pijlen, klappen,
- *       ontploffingen. Vallen, vuur, lava, verdrinken, honger, magie en de leegte niet.</li>
+ *   <li><b>Wat telt</b>: wat geschoten wordt of ontploft, en niet door harnas heen gaat: kogels, lasers (van een geweer,
+ *       een torentje, een drone, een robot), pijlen en ontploffingen. Vallen, vuur, lava, verdrinken, honger, magie en de
+ *       leegte niet. En sinds hoofdstuk 139 ook <b>geen klappen</b> meer (jouw melding: "plates nemen schade van gewone
+ *       mob-aanvallen, dat mag niet"): de klap van een zombie, een bewaker of een zwaard gaat langs de plate. Daar is je
+ *       gewone harnas voor; de plate houdt er niets van tegen en slijt er ook niet van (zie {@link #melee}).</li>
  *   <li><b>Hoeveel</b>: de plate houdt zijn deel van de treffer tegen ({@code [armor] plateReduction}), nadat je gewone
  *       harnas zijn deel deed; dat tegengehouden deel kost de plate duurzaamheid. Een gebarsten plate houdt niets tegen.</li>
  * </ul>
@@ -129,6 +132,10 @@ public final class PlateArmor {
         if (source.is(com.senne.imttech.registry.ModDamageTypes.ORBITAL_LASER)) {
             return null;
         }
+        // Hoofdstuk 139: een klap is niets voor een plate (hij vangt hem niet op en slijt er niet van).
+        if (melee(source)) {
+            return null;
+        }
         if (head(victim, source)) {
             return null;
         }
@@ -140,6 +147,21 @@ public final class PlateArmor {
             return null;
         }
         return inFront(victim, from) ? Side.FRONT : Side.BACK;
+    }
+
+    /**
+     * Is dit een gewone klap: een mob die je slaat of bijt, een speler met zijn vuist of zwaard, of de angel van een bij?
+     * Dus geen kogel, laser, pijl of ontploffing (die hebben hun eigen soort schade). Een kogel of laser waarvan we weten
+     * waar hij raakte ({@link HitSource}) is nooit een klap.
+     */
+    public static boolean melee(DamageSource source) {
+        if (source instanceof HitSource) {
+            return false;
+        }
+        return source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.STING);
     }
 
     /**

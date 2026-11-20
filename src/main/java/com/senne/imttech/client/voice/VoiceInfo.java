@@ -99,7 +99,7 @@ final class VoiceInfo {
         ItemStack glasses = ImtData.getWornGlasses(player);
         int energy = ImtData.getEnergy(glasses);
         return Component.translatable(KEY + "battery", Math.round(ImtData.getEnergyFraction(glasses) * 100),
-                PowerReadout.timeLeft(energy, PowerReadout.drainPerSecond(glasses)));
+                PowerReadout.timeLeft(energy, PowerReadout.usagePerSecond(glasses)));
     }
 
     private static Component health(LocalPlayer player) {

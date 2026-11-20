@@ -379,6 +379,31 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
         return destination;
     }
 
+    /**
+     * Een andere bestemming, midden in een rit op de autopiloot (hoofdstuk 139, jouw melding: "midden in de autopilot kun
+     * je geen andere locatie kiezen; de drone vliegt door naar de oude"). De drone onthield zijn bestemming alleen bij het
+     * opstijgen. Nu kan ze onderweg veranderen: hij draait bij en vliegt naar de nieuwe plek.
+     *
+     * Was hij al aan het dalen omdat hij bij de oude plek was, dan stopt hij met dalen en vliegt hij door. Daalt hij om
+     * een andere reden (je sloop, de batterij is leeg, een EMP), dan blijft hij landen: die rit is voorbij.
+     *
+     * @return true als hij nu naar de nieuwe plek vliegt
+     */
+    public boolean retarget(BlockPos newDestination) {
+        if (transportRole != TransportRole.CARRIER || destination == null || destination.equals(newDestination)) {
+            return false;
+        }
+        if (landing && !arrived) {
+            return false;
+        }
+        destination = newDestination.immutable();
+        landing = false;
+        arrived = false;
+        lastLandingY = Double.NaN;
+        stuckTicks = 0;
+        return true;
+    }
+
     /** Stelt een transportdrone in: welke rol, waar naartoe en met welke vracht. */
     public void setupTransport(TransportRole role, @Nullable BlockPos destination, List<ItemStack> cargo) {
         this.landing = false;

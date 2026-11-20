@@ -98,15 +98,60 @@ public class BackpackLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         };
     }
 
+    /** Zo ver achter het midden van je lijf hangt een geweer zonder rugzak (zie GearLayer.renderSlung). */
+    public static final float SLING_REST = 0.265f;
+    /**
+     * In {@link #depth} zitten ook de gespen op de voorste zak en een randje lucht (samen 0,7 model-pixel). Voor het
+     * geweer tellen die niet mee: dat ligt tegen de zak zelf.
+     */
+    private static final float BUCKLES = 0.7f / 16f;
+    /** Zo diep is de dikste MOLLE-pouch met zijn klep en gesp (model-pixels, zie tools/generate_backpack_models.py). */
+    private static final float POUCH_DEEP = 2.9f;
+
     /**
      * Zoveel moet een geweer op je rug (GearLayer) naar achteren, zodat het over de rugzak hangt in plaats van erdoor
-     * (jouw keuze: "het geweer hangt dan over de rugzak heen"). 0 zonder rugzak.
+     * (jouw keuze: "het geweer hangt dan over de rugzak heen"). 0 zonder rugzak en zonder vest.
+     *
+     * Hoofdstuk 139 (jouw melding: "je geholsterde gun met sling vliegt achter je backpack"): het geweer hing een flink
+     * stuk ACHTER de rugzak in de lucht. Het stond zo ver van de rugzak als het zonder rugzak van je rug staat (ruim 2
+     * pixels), en dat nog eens voorbij de gespen van de voorste zak; boven die zak was het gat bijna 4 pixels. Nu ligt het
+     * geweer op de voorste zak, half erin gedrukt (zoals onder een spanband): er zit geen lucht meer tussen. Zit er een
+     * MOLLE-pouch op de voorkant van je rugzak, dan ligt het op die pouch.
      */
     public static float slingShift(AbstractClientPlayer player) {
-        BackpackItem.Size size = BackpackItem.sizeOf(Gear.back(player));
+        ItemStack pack = Gear.back(player);
+        BackpackItem.Size size = BackpackItem.sizeOf(pack);
         // Hoofdstuk 109: een vest maakt je rug dikker; de rugzak (en het geweer erover) schuift zoveel naar achteren.
         float vest = com.senne.imttech.client.armor.VestRenderer.backDepth(player, com.senne.imttech.armor.Vests.worn(player));
-        return size == null ? 0 : depth(size) + 0.02f + vest;
+        if (size == null) {
+            // Geen rugzak, wel een vest: net achter het vest, zoals het geweer voor je borst vóór het vest hangt.
+            return Math.max(0, vest - 0.12f);
+        }
+        boolean armour = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        // Waar de voorste zak van de rugzak ophoudt, gemeten vanaf het midden van je lijf: daar komt het midden van het geweer.
+        float face = packBack(armour, vest) + depth(size) - BUCKLES + frontPouch(pack, size);
+        return face - SLING_REST;
+    }
+
+    /** Waar de achterkant van de schouderbanden komt: tegen je rug, of tegen je borstplaat of je vest. */
+    private static float packBack(boolean armour, float vestBack) {
+        return 0.13f + (vestBack > 0 ? vestBack + 0.005f : armour ? 1 / 16f : 0);
+    }
+
+    /** Zoveel verder (blokken) steekt een MOLLE-pouch op de voorkant van deze rugzak uit dan zijn voorste zak. 0 zonder. */
+    private static float frontPouch(ItemStack pack, BackpackItem.Size size) {
+        java.util.List<ItemStack> pouches = BackpackItem.molle(pack);
+        float[][] spots = MOLLE_SPOTS[size.ordinal()];
+        // De voorkant van de voorste zak, in de pixels van het model (de achterkant van de banden min de diepte).
+        float pocket = anchor(size)[1] - (depth(size) * 16f - 0.7f);
+        float extra = 0;
+        for (int i = 0; i < pouches.size() && i < spots.length; i++) {
+            // Alleen een pouch die naar voren wijst (draaiing 0): die op de zijkanten zitten het geweer niet in de weg.
+            if (!pouches.get(i).isEmpty() && spots[i][3] == 0) {
+                extra = Math.max(extra, pocket - (spots[i][2] - POUCH_DEEP * spots[i][4]));
+            }
+        }
+        return extra / 16f;
     }
 
     /**
@@ -133,7 +178,7 @@ public class BackpackLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         // Het model staat rechtop met zijn voorkant naar -z; op je rug moet het ondersteboven (+y is hier omlaag) en
         // achterstevoren (de banden tegen je rug): samen een halve draai om de x-as.
         float top = a[2] + (a[0] - 8) / 16f;
-        float back = 0.13f + (vestBack > 0 ? vestBack + 0.005f : armour ? 1 / 16f : 0) + (a[1] - 8) / 16f;
+        float back = packBack(armour, vestBack) + (a[1] - 8) / 16f;
         pose.translate(0, top, back);
         pose.mulPose(Axis.XP.rotationDegrees(180));
         Minecraft.getInstance().getItemRenderer().renderStatic(pack, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY,

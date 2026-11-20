@@ -47,6 +47,8 @@ import org.joml.Matrix4f;
  * - een upgrade die erin gaat: het upgrade-item draait om het stuk en krimpt erin weg, met een
  *   ring die volloopt;
  * - het stuk waar je naar kijkt, gloeit op.
+ * Zonder stroom is er geen hologram (hoofdstuk 139): geen ringen, geen blauw stuk, geen gloed. Een echt stuk dat je
+ * erop legde, ligt er nog wel (stil, zonder te draaien), en dat kun je nog terugpakken.
  * Een klaar (of gepakt) stuk vliegt in een boog naar de speler en wordt onderweg even groot als
  * zijn eigen harnas, zodat het precies om hem heen valt.
  */
@@ -88,27 +90,34 @@ public class SuitHologramRenderer implements BlockEntityRenderer<SuitWorkbenchBl
         int worldLight = LevelRenderer.getLightColor(level, pos.above());
         WorkbenchHologram.Target hover = WorkbenchHologram.hovered();
         HoloPiece hovered = hover != null && hover.pos().equals(pos) ? hover.piece() : null;
-        // Zonder stroom flikkert het hologram en is het zwakker.
-        float power = bench.powered() ? 1.0f : 0.45f + 0.2f * (float) Math.abs(Math.sin(time * 0.9) * Math.sin(time * 0.23));
+        // Hoofdstuk 139 (jouw wens: "zonder stroom moet het niets tonen"): zonder stroom is het hologram uit. Eerst
+        // flikkerde het dan zwakker door.
+        boolean on = bench.powered();
+        float power = 1.0f;
+        if (!on) {
+            spin = 0; // een echt stuk dat er nog ligt, hangt stil
+        }
         int job = bench.job();
         float fraction = bench.total() == 0 ? 0 : Mth.clamp((bench.progress() + (bench.powered() ? partialTick : 0))
                 / bench.total(), 0, 1);
 
         // Let op: de lijntjes-buffer telkens opnieuw ophalen. Tekenen we tussendoor een model (een
         // andere soort buffer), dan is de oude lijntjes-buffer al afgesloten.
-        pose.pushPose();
-        pose.translate(0.5, 0, 0.5);
-        base(pose, buffers.getBuffer(RenderType.lines()), time, power);
-        pose.popPose();
+        if (on) {
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            base(pose, buffers.getBuffer(RenderType.lines()), time, power);
+            pose.popPose();
+        }
 
         // Hoofdstuk 62 (jouw opmerking): niet het hele harnas, alleen het gekozen stuk (klik op de werkbank = het
         // volgende, sneak + klik = het vorige). Wat aan een ander stuk gebeurt, loopt gewoon door.
         {
             HoloPiece piece = bench.selected();
             ItemStack onIt = bench.laid(piece);
-            boolean glow = piece == hovered;
-            boolean building = job == SuitWorkbenchBlockEntity.JOB_BUILD && bench.jobPiece() == piece;
-            boolean installing = job == SuitWorkbenchBlockEntity.JOB_INSTALL && bench.jobPiece() == piece;
+            boolean glow = on && piece == hovered;
+            boolean building = on && job == SuitWorkbenchBlockEntity.JOB_BUILD && bench.jobPiece() == piece;
+            boolean installing = on && job == SuitWorkbenchBlockEntity.JOB_INSTALL && bench.jobPiece() == piece;
             pose.pushPose();
             holoPose(pose, piece, spin);
             if (!onIt.isEmpty()) {
@@ -119,6 +128,8 @@ public class SuitHologramRenderer implements BlockEntityRenderer<SuitWorkbenchBl
                     holo(pose, buffers, piece, onIt, alpha(glow ? 0.35f : 0.2f), HudStyle.WHITE, 1.0f);
                     pose.popPose();
                 }
+            } else if (!on) {
+                // Geen stroom en niets echts erop: er is niets te zien.
             } else if (building) {
                 // Eerst het hele stuk heel zwak, dan wat al af is fel eroverheen.
                 holo(pose, buffers, piece, ItemStack.EMPTY, alpha(0.14f * power), HOLO, 1.0f);
@@ -182,7 +193,10 @@ public class SuitHologramRenderer implements BlockEntityRenderer<SuitWorkbenchBl
         for (int i = shown; i < parts.size(); i++) {
             parts.get(i).skipDraw = true; // de kinderen (details) worden nog wel getekend
         }
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(
+        // Hoofdstuk 139: het doorschijnende stuk pas na de kisten tekenen (zie LateHolograms), anders verdween het achter
+        // een kist die erachter staat.
+        model.renderToBuffer(pose, com.senne.imttech.client.LateHolograms.buffers(buffers).getBuffer(
+                RenderType.entityTranslucentEmissive(
                         piece == HoloPiece.GLASSES ? GLASSES_TEXTURE : piece == HoloPiece.LEGS ? HOLO_INNER : HOLO_OUTER)),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (alpha << 24) | rgb);
         for (ModelPart part : parts) {

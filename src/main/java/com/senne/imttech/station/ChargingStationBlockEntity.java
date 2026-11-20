@@ -32,9 +32,17 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
     public static final int SLOT_GLASSES = 0;
     public static final int SLOT_COUNT = 1;
 
-    /** Nummers voor de gegevens die naar het scherm gestuurd worden. */
+    /**
+     * Nummers voor de gegevens die naar het scherm gestuurd worden: hoeveel erin zit en hoeveel erin past.
+     *
+     * Een scherm-getal past maar in 16 bits (tot 32 767), en het station slaat veel meer op (hoofdstuk 139). Daarom
+     * sturen we elk getal in twee helften (de onderste 16 bits en de rest) en plakt het menu ze weer aan elkaar, zoals bij
+     * de stroomkast (ChargerBlockEntity). Wat erin past gaat ook mee: op een server kan dat anders ingesteld zijn dan in
+     * jouw eigen configbestand.
+     */
     public static final int DATA_ENERGY = 0;
-    public static final int DATA_COUNT = 1;
+    public static final int DATA_CAPACITY = 2;
+    public static final int DATA_COUNT = 4;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     /** Hoeveel stroom erin zit; een kommagetal, zodat ook 0.5 per redstone werkt. */
@@ -48,14 +56,14 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
-            return index == DATA_ENERGY ? (int) energy : 0;
+            int value = index < DATA_CAPACITY ? (int) energy : capacity();
+            // Even nummers: de onderste helft; oneven: de bovenste.
+            return index % 2 == 0 ? value & 0xFFFF : (value >>> 16) & 0xFFFF;
         }
 
         @Override
         public void set(int index, int value) {
-            if (index == DATA_ENERGY) {
-                energy = value;
-            }
+            // Alleen de server weet hoeveel erin zit; het scherm stuurt niets terug.
         }
 
         @Override
@@ -93,7 +101,7 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
         }
         double missing = (cell ? com.senne.imttech.weapons.EnergyCellItem.missingEnergy(glasses)
                 : ImtData.getMaxEnergy(glasses) - ImtData.getEnergy(glasses)) - energy;
-        double room = ImtConfig.Power.STATION_CAPACITY - energy;
+        double room = capacity() - energy;
         int wanted = (int) Math.min(Math.min(missing, room), gridCarry.take(ImtConfig.Power.STATION_GRID_RATE));
         if (wanted <= 0) {
             return false;
@@ -110,7 +118,7 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
      * altijd voorgaan; alleen wat daarboven zit, gaat langzaam het station in.
      */
     private boolean storeSpareFromGrid(ServerLevel level, BlockPos pos) {
-        double room = ImtConfig.Power.STATION_CAPACITY - energy;
+        double room = capacity() - energy;
         if (room < 1) {
             return false;
         }
@@ -133,6 +141,17 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
     /** Hoeveel energie er in het station zit. */
     public int energy() {
         return (int) energy;
+    }
+
+    /** Hoeveel energie er in het station past (uit de config). */
+    public static int capacity() {
+        return Math.max(1, Math.round(ImtConfig.Power.STATION_STORAGE));
+    }
+
+    /** Voor de tests en de rondleiding: het station zoveel vol (hooguit wat erin past). */
+    public void fill(int amount) {
+        energy = Math.max(0, Math.min(capacity(), amount));
+        setChanged();
     }
 
     /** Stuurt energie van het station naar de bril. */

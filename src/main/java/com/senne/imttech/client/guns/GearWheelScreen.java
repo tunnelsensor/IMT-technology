@@ -549,11 +549,15 @@ public class GearWheelScreen extends Screen {
             // Niets in je hand (de tegel "wegsteken"): alleen een groot pijltje omlaag.
             arrow(g, x + s / 2 - 8, y + s / 2 - 8, 2, HudStyle.argb(120, GREY));
         } else {
+            // Hoofdstuk 139: een wapen wordt uit zijn onderdelen getekend, dus met het magazijn dat erin zit. Een extended
+            // magazijn is langer dan de tegel en stak er onderaan uit; nu tekenen we niets buiten de rand van de tegel.
+            g.enableScissor(x + 1, y + 1, x + s - 1, y + s - 1);
             g.pose().pushPose();
             g.pose().translate(x + (s - ICON) / 2f, y + (s - ICON) / 2f, 0);
             g.pose().scale(ICON / 16f, ICON / 16f, 1);
             g.renderItem(o.icon, 0, 0);
             g.pose().popPose();
+            g.disableScissor();
         }
         g.pose().pushPose();
         g.pose().translate(0, 0, 200); // boven het item (dat op diepte 150 staat)

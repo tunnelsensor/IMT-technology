@@ -69,6 +69,11 @@ public final class LaserCannonHand {
     /** Waren we de vorige keer al aan het richten? Zo zien we wanneer je arm omhoog moet. */
     private static boolean wasArmed;
     private static float armedAt;
+    /**
+     * Zoveel pixels staat de mouw van het harnas om je arm in je eigen beeld, als je een wapen vasthoudt (hoofdstuk 139).
+     * Voor anderen (en met F5) is dat TechSuitModel.OUTER_GROW, een halve pixel; vlak voor je ogen lijkt dat veel dikker.
+     */
+    private static final float TIGHT = 0.15f;
     /** De extra 3D-stukken op een arm van het harnas (zie TechSuitModel). */
     private static final String[] ARM_EXTRAS = {"pauldron", "gauntlet", "laser_cannon"};
 
@@ -166,9 +171,9 @@ public final class LaserCannonHand {
         private void reactor(PoseStack pose, VertexConsumer out, float ageInTicks) {
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
-            // Net voor de voorkant van de reactor (die steekt uit tot 4 pixels voor de borst), en
+            // Net voor de voorkant van de reactor (zie TechSuitModel.REACTOR_FRONT), en
             // gedraaid zodat onze schijfjes (die plat liggen) rechtop naar voren kijken.
-            pose.translate(0, 3 / 16f, -4.05f / 16f);
+            pose.translate(0, 3 / 16f, -(TechSuitModel.REACTOR_FRONT + 0.05f) / 16f);
             pose.mulPose(Axis.XP.rotationDegrees(90));
             Matrix4f m = pose.last().pose();
             float pulse = 0.85f + 0.15f * Mth.sin(ageInTicks * 0.15f);
@@ -252,6 +257,11 @@ public final class LaserCannonHand {
      * Je arm met alles erop: huid, mouw van je skin, en de mouw van het harnas als je dat draagt.
      * Voor de hand ({@code hand}) laten we de extra stukken van het harnas weg (schouderstuk,
      * onderarmbeschermer en laser cannon): die horen bij de arm, niet bij een platgedrukte hand.
+     *
+     * Hoofdstuk 139 (jouw melding: het harnas is te dik, ook in de eerste persoon): de armen waarmee je een wapen
+     * vasthoudt, tekenen we ook zo ({@code hand} = true). De onderarmbeschermer zit vlak bij je pols, dus vlak voor je
+     * ogen: hij vulde je beeld en viel over de greep van je wapen. En de mouw van het harnas tekenen we daar strak om
+     * je arm (zie {@link #TIGHT}): je armen zijn dan zo dik als zonder harnas, alleen in de kleuren van je pak.
      */
     public static void drawArm(Minecraft mc, LocalPlayer player, HumanoidArm arm, boolean suit, boolean hand,
                                 PoseStack pose, MultiBufferSource buffers, int light) {
@@ -259,8 +269,11 @@ public final class LaserCannonHand {
         PlayerRenderer renderer = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();
         ResourceLocation skin = player.getSkin().texture();
+        // De mouw van het harnas strak om je arm (hoofdstuk 139)? Dan zit de mouw van je skin eronder: die tekenen we
+        // niet (hij is een kwart pixel dikker dan je arm en zou door het harnas heen steken).
+        boolean tight = suit && hand;
         drawPart(pose, right ? model.rightArm : model.leftArm, buffers.getBuffer(RenderType.entitySolid(skin)), light);
-        if (player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE)) {
+        if (!tight && player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE)) {
             drawPart(pose, right ? model.rightSleeve : model.leftSleeve,
                     buffers.getBuffer(RenderType.entityTranslucent(skin)), light);
         }
@@ -270,7 +283,21 @@ public final class LaserCannonHand {
                 // De laser cannon zit aan het eind van de arm, precies waar de hand zit: weglaten.
                 suitArm.getChild(extra).visible = !hand && !extra.equals("laser_cannon");
             }
+            pose.pushPose();
+            if (tight) {
+                // De arm van het harnas is 4 + 2 x OUTER_GROW pixels dik en 12 + 2 x OUTER_GROW lang. We krimpen hem om
+                // het midden van je arm (dat ligt 1 pixel naast de draaias, 4 pixels onder de schouder) tot hij nog maar
+                // TIGHT pixels om je arm heen staat.
+                float centreX = (right ? -1 : 1) / 16f;
+                float centreY = 4 / 16f;
+                float around = (4 + 2 * TIGHT) / (4 + 2 * TechSuitModel.OUTER_GROW);
+                float along = (12 + 2 * TIGHT) / (12 + 2 * TechSuitModel.OUTER_GROW);
+                pose.translate(centreX, centreY, 0);
+                pose.scale(around, along, around);
+                pose.translate(-centreX, -centreY, 0);
+            }
             drawPart(pose, suitArm, buffers.getBuffer(RenderType.armorCutoutNoCull(SUIT_TEXTURE)), light);
+            pose.popPose();
             for (String extra : ARM_EXTRAS) {
                 suitArm.getChild(extra).visible = true;
             }

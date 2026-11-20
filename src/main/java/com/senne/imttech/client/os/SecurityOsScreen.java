@@ -179,10 +179,15 @@ public class SecurityOsScreen extends Screen {
     public void update(CompoundTag snapshot) {
         this.data = snapshot;
         boolean first = !gotFirstSnapshot;
+        // Begint deze desktop vers (de kern onthield niets: de allereerste keer, of na Shut down)?
+        boolean fresh = false;
         if (first) {
             gotFirstSnapshot = true;
-            // De vensters van de vorige keer weer op hun plek (19 oktober), zoals bij een pc die aan bleef.
-            restoreDesktop(snapshot.getList("desk", Tag.TAG_COMPOUND));
+            // De vensters van de vorige keer weer op hun plek (19 oktober), zoals bij een pc die aan bleef. Onthield de kern
+            // dat er niets open stond (zie desktopToSave), dan blijft het bureaublad leeg.
+            net.minecraft.nbt.ListTag desk = snapshot.getList("desk", Tag.TAG_COMPOUND);
+            fresh = desk.isEmpty();
+            restoreDesktop(desk);
             // Jouw eigen kern, nog zonder wachtwoord: meteen Settings open, klaar om er een te typen.
             if (snapshot.getBoolean("isOwner") && !snapshot.getBoolean("hasPassword") && shows(App.SETTINGS)) {
                 openApp(App.SETTINGS);
@@ -202,10 +207,14 @@ public class SecurityOsScreen extends Screen {
                 closedAny = true;
             }
         }
-        // Alleen de eerste keer (of als de kern net een app wegnam) begint hij met een venster open. Sluit je zelf het
-        // laatste venster, dan blijft het bureaublad leeg (hoofdstuk 54, jouw notitie: Status kwam steeds terug).
+        // Alleen op een verse desktop (of als de kern net een app wegnam) begint hij met een venster open. Sluit je zelf het
+        // laatste venster, dan blijft het bureaublad leeg (hoofdstuk 54, jouw notitie: Status kwam steeds terug), ook de
+        // volgende keer dat je de desktop opent (hoofdstuk 139: toen kwam Status toch weer terug).
+        // Hoofdstuk 139 (jouw melding: "Status opent zichzelf op de laptop in een remote session: alleen als jij hem
+        // opent"): op afstand met de laptop opent er nooit vanzelf een app. Op de telefoon wel: daar is Status het begin.
+        boolean opensByItself = !remote || snapshot.getBoolean("phone");
         List<App> visible = visibleApps();
-        if ((first || closedAny) && windows.isEmpty() && !visible.isEmpty()) {
+        if (((first && fresh) || closedAny) && opensByItself && windows.isEmpty() && !visible.isEmpty()) {
             openApp(visible.getFirst());
         }
         if (snapshot.contains("fs")) {
@@ -238,7 +247,8 @@ public class SecurityOsScreen extends Screen {
 
     /**
      * Zet de vensters terug die de kern onthield (het onderste eerst), op de plek waar ze stonden (binnen het scherm).
-     * Onthield hij niets (de eerste keer, of na Shut down), dan blijft alleen Status open.
+     * Onthield hij niets (de eerste keer, of na Shut down), dan opent {@link #update} alleen Status (niet op afstand).
+     * Onthield hij dat er niets open stond ({@link #NOTHING_OPEN}), dan blijft het bureaublad leeg.
      */
     private void restoreDesktop(net.minecraft.nbt.ListTag saved) {
         List<Win> restored = new ArrayList<>();
@@ -268,6 +278,14 @@ public class SecurityOsScreen extends Screen {
         focus(windows.getLast());
     }
 
+    /**
+     * Wat de kern onthoudt als je de desktop verlaat terwijl er geen enkel venster open staat (hoofdstuk 139): één regel
+     * met deze naam in plaats van een app. Een lege lijst betekent voor de kern "niets onthouden" (zoals na Shut down), en
+     * dan zette hij de volgende keer Status weer open, ook al had jij hem gesloten. Geen app heet zo, dus bij het
+     * terugzetten valt deze regel vanzelf weg (zie restoreDesktop).
+     */
+    private static final String NOTHING_OPEN = "NONE";
+
     /** Wat de kern moet onthouden: elk open venster (het onderste eerst) met de app en waar het staat. */
     private net.minecraft.nbt.ListTag desktopToSave() {
         net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
@@ -277,6 +295,11 @@ public class SecurityOsScreen extends Screen {
             window.putInt("x", win.x);
             window.putInt("y", win.y);
             list.add(window);
+        }
+        if (list.isEmpty()) {
+            CompoundTag nothing = new CompoundTag();
+            nothing.putString("a", NOTHING_OPEN);
+            list.add(nothing);
         }
         return list;
     }
@@ -622,11 +645,13 @@ public class SecurityOsScreen extends Screen {
         return false;
     }
 
+    /**
+     * Het scherm gaat open (of je venster kreeg een andere maat). Hier openen we geen app meer (hoofdstuk 139): welke
+     * vensters er staan, beslist de eerste momentopname van de server (zie {@link #update}). Eerst opende dit Status
+     * zodra er geen venster was, dus ook telkens als je alles gesloten had en je venster van maat veranderde.
+     */
     @Override
     protected void init() {
-        if (windows.isEmpty()) {
-            openApp(App.STATUS);
-        }
     }
 
     // ================================================================ Vensters openen/focussen

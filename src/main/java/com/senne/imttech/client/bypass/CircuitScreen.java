@@ -33,7 +33,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * narekent (zie Bypass). Raakt het signaal ALARM, dan heb je {@link ImtConfig.Bypass#ALARM_GRACE_TICKS}
  * ticks om dat stukje weg te draaien.
  *
- * Het spel loopt door terwijl dit scherm open is. Esc stopt de hack (zonder alarm).
+ * Het spel loopt door terwijl dit scherm open is. Esc stopt de hack: zonder alarm zolang je nog geen groep koos,
+ * daarna met alarm (hoofdstuk 139: anders sloot je het scherm als de tijd bijna om was en begon je opnieuw).
  */
 public class CircuitScreen extends Screen implements BypassScreen {
     private enum Phase { CHOOSE, PLAY, WAIT, DONE }
@@ -48,7 +49,7 @@ public class CircuitScreen extends Screen implements BypassScreen {
     private static final int TILE_HOVER = 0x1C3340;
     private static final int WIRE_OFF = 0x56636E;
     private static final String HELP_ONE = "Lead the card signal to ACCEPT. Don't let it touch ALARM.";
-    private static final String HELP_TWO = "Left click: turn right    Right click: turn left    Esc: stop";
+    private static final String HELP_TWO = "Left click: turn right    Right click: turn left    Esc: give up (alarm)";
 
     /** Voor de showcase: het scherm speelt zichzelf (kiest {@link #autoGroup} en draait de goede stukjes). */
     public static boolean autoPlay;
@@ -409,6 +410,7 @@ public class CircuitScreen extends Screen implements BypassScreen {
                     : "ACCESS: the reader read a card of \"" + group + "\".",
                     "Its server now decides what happens."};
             case "alarm" -> new String[] {"ALARM! The reader caught you.", "The owner is warned, the security hunts you."};
+            case "left" -> new String[] {"YOU LEFT: the reader raised the alarm.", "The owner is warned, the security hunts you."};
             default -> new String[] {"TOO SLOW: the reader raised the alarm.", "The owner is warned, the security hunts you."};
         };
     }

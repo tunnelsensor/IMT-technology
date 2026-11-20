@@ -275,7 +275,9 @@ public final class OrbitView {
         float k = size / (SatelliteModel.BASE_WIDTH / 16.0f);
         pose.scale(-k, -k, k);
         if (argb != 0) {
-            satellite.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(SATELLITE)), LIGHT,
+            // Hoofdstuk 139: het hologram pas na de kisten tekenen (zie LateHolograms), anders verdween het erachter.
+            satellite.render(pose, com.senne.imttech.client.LateHolograms.buffers(buffers)
+                            .getBuffer(RenderType.entityTranslucentEmissive(SATELLITE)), LIGHT,
                     OverlayTexture.NO_OVERLAY, argb);
             pose.popPose();
             return;
@@ -310,7 +312,8 @@ public final class OrbitView {
         pose.scale(-k, -k, k);
         pose.translate(0, -20 / 16.0f, 0); // de romp zit 20 pixels hoog in het model
         if (argb != 0) {
-            drone.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(DRONE)), LIGHT,
+            drone.renderToBuffer(pose, com.senne.imttech.client.LateHolograms.buffers(buffers)
+                            .getBuffer(RenderType.entityTranslucentEmissive(DRONE)), LIGHT,
                     OverlayTexture.NO_OVERLAY, argb);
             pose.popPose();
             return;

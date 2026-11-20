@@ -79,8 +79,12 @@ public class MagPickerScreen extends Screen {
         return laser != null ? Math.round(EnergyCellItem.charge(stack)) : MagazineItem.rounds(stack);
     }
 
-    private int full() {
-        return laser != null ? Math.round(EnergyCellItem.FULL) : type == null ? 1 : type.capacity();
+    /**
+     * Hoeveel er in DIT magazijn kan. Hoofdstuk 139: eerst stond hier altijd de inhoud van een gewoon magazijn, zodat
+     * een extended magazijn "33 / 15" toonde; nu vraagt het scherm het aan het magazijn zelf (33 / 33).
+     */
+    private int full(ItemStack stack) {
+        return laser != null ? Math.round(EnergyCellItem.FULL) : Math.max(1, MagazineItem.capacityOf(stack));
     }
 
     @Override
@@ -178,7 +182,7 @@ public class MagPickerScreen extends Screen {
             }
             g.renderItem(inside, x + CARD_W / 2 - 8, top + 8);
             // Wat er niet in dit wapen past (een magazijn tussen de cellen, of andersom): alleen een streepje.
-            String text = !fits ? "-" : laser != null ? amount(inside) + "%" : amount(inside) + " / " + full();
+            String text = !fits ? "-" : laser != null ? amount(inside) + "%" : amount(inside) + " / " + full(inside);
             g.drawCenteredString(font, text, x + CARD_W / 2, top + 30, HudStyle.argb(255, !fits ? 0x8A9BA0 : amount(inside) == 0
                     ? HudStyle.RED : hot ? HudStyle.CYAN : HudStyle.WHITE));
             g.pose().pushPose();

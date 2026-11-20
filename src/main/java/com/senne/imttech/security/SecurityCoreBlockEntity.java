@@ -466,7 +466,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         setChanged();
     }
 
-    /** De vensters die op de desktop open stonden (een kopie; leeg = hij start met alleen Status). */
+    /**
+     * De vensters die op de desktop open stonden (een kopie; leeg = hij start met alleen Status). Stond er niets open toen
+     * de desktop dichtging, dan staat er één regel "NONE" in (hoofdstuk 139, zie SecurityOsScreen.desktopToSave): dan
+     * blijft het bureaublad de volgende keer leeg.
+     */
     public net.minecraft.nbt.ListTag desktop() {
         return desktop.copy();
     }

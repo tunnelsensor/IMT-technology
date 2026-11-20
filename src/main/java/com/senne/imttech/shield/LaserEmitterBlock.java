@@ -351,6 +351,10 @@ public class LaserEmitterBlock extends Block implements PowerConnectable, Entity
     /**
      * Elke seconde terwijl hij aan staat: stroom betalen, anders gaat hij uit. Staat de wand er niet terwijl hij wel aan
      * staat (geen stroom), dan proberen we hem weer aan te zetten.
+     *
+     * Hoofdstuk 139: en hij kijkt of zijn wand nog heel is. Een pane die weg is (in creative gebroken, of weggehaald
+     * door het spel, zoals boven het platform in het End), schuift er meteen weer in (zie LaserAnimations.repair);
+     * eerst bleef dat gat tot je de poort uit en weer aan zette.
      */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
@@ -358,6 +362,9 @@ public class LaserEmitterBlock extends Block implements PowerConnectable, Entity
             if (!wanted(level, pos, state)) {
                 setActive(level, pos, state, false);
             } else if (pay(level, pos)) {
+                Direction facing = state.getValue(FACING);
+                LaserAnimations.repair(level, wallPositions(level, pos, facing), wallState(state, facing),
+                        state.getValue(COLOR));
                 level.scheduleTick(pos, this, UPKEEP_INTERVAL);
             } else {
                 // De stroom is op: de wand gaat uit (dat geluid is genoeg), en daarna wacht hij stil.
@@ -545,11 +552,15 @@ public class LaserEmitterBlock extends Block implements PowerConnectable, Entity
         }
         BlockState state = level.getBlockState(pos);
         ShieldColor colour = state.hasProperty(COLOR) ? state.getValue(COLOR) : ShieldColor.BLUE;
-        BlockState wall = ModBlocks.LASER_WALL.get().defaultBlockState()
+        LaserAnimations.start(level, wallPositions(level, pos, facing), wallState(state, facing), colour, true);
+    }
+
+    /** Het stuk wand dat bij deze zender hoort: zijn richting, zijn kleur en liggend of staand. */
+    private static BlockState wallState(BlockState emitter, Direction facing) {
+        return ModBlocks.LASER_WALL.get().defaultBlockState()
                 .setValue(LaserWallBlock.AXIS_FACING, facing)
-                .setValue(LaserWallBlock.COLOR, colour)
-                .setValue(LaserWallBlock.TURNED, state.hasProperty(TURNED) && state.getValue(TURNED));
-        LaserAnimations.start(level, wallPositions(level, pos, facing), wall, colour, true);
+                .setValue(LaserWallBlock.COLOR, emitter.hasProperty(COLOR) ? emitter.getValue(COLOR) : ShieldColor.BLUE)
+                .setValue(LaserWallBlock.TURNED, emitter.hasProperty(TURNED) && emitter.getValue(TURNED));
     }
 
     /**

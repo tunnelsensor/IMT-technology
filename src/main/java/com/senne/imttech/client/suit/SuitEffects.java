@@ -151,7 +151,10 @@ public final class SuitEffects {
         Matrix4f m = pose.last().pose();
 
         // De vlammen: van jezelf (als je vliegt) en van anderen (volgens de server).
-        if (SuitFlight.isEngaged() && !mc.player.onGround()) {
+        // Hoofdstuk 139 (jouw wens: "als je vliegt en naar beneden kijkt zie je je eigen thruster, dat is raar"): in je
+        // eigen ogen zie je je benen niet, dus daar ook geen vlammen die los onder je hangen. Met F5, of als je door een
+        // andere camera kijkt (een drone), zie je jezelf wel, en dan horen de vlammen erbij.
+        if (SuitFlight.isEngaged() && !mc.player.onGround() && !ownEyes(mc)) {
             float power = Mth.clamp(SuitFlight.thrust() * 0.6f + (SuitFlight.isBoosting() ? 0.4f : 0), 0, 1);
             flames(m, glow, mc.player, power, partialTick, time, cam);
         }
@@ -184,6 +187,11 @@ public final class SuitEffects {
         }
         pose.popPose();
         buffers.endBatch(GLOW);
+    }
+
+    /** Kijk je nu door je eigen ogen (eerste persoon, en niet door een andere camera zoals die van een drone)? */
+    public static boolean ownEyes(Minecraft mc) {
+        return mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == mc.player;
     }
 
     /**

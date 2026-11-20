@@ -2,7 +2,6 @@ package com.senne.imttech.client;
 
 import com.senne.imttech.client.hud.HudStyle;
 import com.senne.imttech.ImtTech;
-import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.config.NumberStyle;
 import com.senne.imttech.config.Numbers;
 import com.senne.imttech.imt.ImtData;
@@ -100,7 +99,7 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
         renderTooltip(g, mouseX, mouseY);
         if (isHovering(STATION_BAR_X, STATION_BAR_Y, STATION_BAR_W, STATION_BAR_H, mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable("screen.imttech.station.energy",
-                    Numbers.amount(menu.getStationEnergy()), Numbers.amount(ImtConfig.Power.STATION_CAPACITY)), mouseX, mouseY);
+                    Numbers.amount(menu.getStationEnergy()), Numbers.amount(menu.getStationCapacity())), mouseX, mouseY);
         }
     }
 }

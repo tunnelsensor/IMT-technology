@@ -7,7 +7,11 @@
     "FireBlockMixin",
     "LevelChunkMixin",
     "BlockLightEngineMixin",
-    "LightEngineMixin"
+    "LightEngineMixin",
+    "ServerMoveCheckMixin"
+  ],
+  "client": [
+    "GuiOverlayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

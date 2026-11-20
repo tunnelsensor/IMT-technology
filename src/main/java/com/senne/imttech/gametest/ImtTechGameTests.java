@@ -958,6 +958,21 @@ public final class ImtTechGameTests {
             if (!core.desktop().isEmpty() || com.senne.imttech.security.os.SecurityOs.hasDesktop(owner)) {
                 throw new GameTestAssertException("Shut down vergat de vensters niet, of sloot de desktop niet");
             }
+            // Hoofdstuk 139: de desktop verlaten terwijl er niets open staat. Het scherm stuurt dan één regel "NONE", en die
+            // moet de kern onthouden: een lege lijst betekent "niets onthouden", en dan kwam Status de volgende keer terug.
+            com.senne.imttech.security.os.SecurityOs.open(owner, coreAbs);
+            net.minecraft.nbt.ListTag nothing = new net.minecraft.nbt.ListTag();
+            net.minecraft.nbt.CompoundTag marker = new net.minecraft.nbt.CompoundTag();
+            marker.putString("a", "NONE");
+            nothing.add(marker);
+            net.minecraft.nbt.CompoundTag closed = new net.minecraft.nbt.CompoundTag();
+            closed.put("w", nothing);
+            com.senne.imttech.security.os.SecurityOs.handleAction(owner,
+                    new com.senne.imttech.network.OsActionPayload(coreAbs, "desk_save", closed));
+            osAction(owner, coreAbs, "close");
+            if (core.desktop().size() != 1 || !core.desktop().getCompound(0).getString("a").equals("NONE")) {
+                throw new GameTestAssertException("De kern onthield niet dat er niets open stond: " + core.desktop());
+            }
             helper.succeed();
         });
     }
@@ -2567,6 +2582,12 @@ public final class ImtTechGameTests {
         transportAutopilotLands(helper);
     }
 
+    /** Hoofdstuk 139: kies je op de autopiloot een andere bestemming, dan vliegt de drone daarheen. */
+    @GameTest(template = ARENA, timeoutTicks = 2400, batch = "transport")
+    public static void transport_autopilot_follows_a_new_destination(GameTestHelper helper) {
+        transportAutopilotNewDestination(helper);
+    }
+
     /**
      * De schuivende laser trekt van het beginpunt naar het eindpunt dat je koos: een vijand die
      * aan het eind staat (en niet aan het begin) wordt geraakt, en een vijand ver achter het
@@ -3462,6 +3483,67 @@ public final class ImtTechGameTests {
             throw new GameTestAssertException("De stuwraketten bleven aan zonder bril");
         }
         helper.succeed();
+    }
+
+    /**
+     * Het spel van een testspeler bevestigt de plek waar de server hem bij het inloggen neerzette (anders negeert de
+     * server alles wat hij over zijn plek stuurt), en dan zetten we hem terug op {@code at}.
+     */
+    private static void settle(ServerPlayer player, Vec3 at) {
+        for (int id = 1; id <= 8; id++) {
+            player.connection.handleAcceptTeleportPacket(
+                    new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(id));
+        }
+        player.moveTo(at.x, at.y, at.z);
+    }
+
+    /**
+     * Hoofdstuk 139 (jouw melding: "vliegen geeft 'moved too quickly' in de serverlog"). Loopt de server even achter, dan
+     * komen de berichten van je spel in één keer binnen en ziet hij een sprong van meer dan 10 blokken: die gelooft hij
+     * niet, en hij zet je terug. Met je stuwraketten aan geldt nu een ruimere grens (zie SuitMoveCheck).
+     *
+     * Twee spelers sturen allebei "ik sta nu 12 blokken verder". Wie niet vliegt, wordt teruggezet (zoals altijd). Wie
+     * met het harnas vliegt, mag door. Dat de server onze grens echt opvraagt (de mixin doet mee), tellen we ook.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "suit")
+    public static void suit_flight_passes_the_servers_speed_check(GameTestHelper helper) {
+        ServerPlayer walker = makeSuitOwner(helper, new BlockPos(2, 3, 6));
+        ServerPlayer flyer = makeSuitOwner(helper, new BlockPos(2, 3, 2));
+        wearSuit(flyer);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(flyer));
+        ImtSuit.setEngaged(flyer, true);
+        if (!ImtSuit.isEngaged(flyer) || ImtSuit.isEngaged(walker)) {
+            throw new GameTestAssertException("De stuwraketten staan niet goed: vlieger " + ImtSuit.isEngaged(flyer)
+                    + ", loper " + ImtSuit.isEngaged(walker));
+        }
+        float plain = com.senne.imttech.suit.SuitMoveCheck.allowance(walker, 100.0f);
+        float wide = com.senne.imttech.suit.SuitMoveCheck.allowance(flyer, 100.0f);
+        if (plain != 100.0f || wide < 10_000.0f) {
+            throw new GameTestAssertException("De grens klopt niet: zonder vliegen " + plain + ", met vliegen " + wide);
+        }
+        helper.runAfterDelay(5, () -> {
+            Vec3 walkerAt = helper.absoluteVec(new Vec3(2.5, 3, 6.5));
+            Vec3 flyerAt = helper.absoluteVec(new Vec3(2.5, 3, 2.5));
+            settle(walker, walkerAt);
+            settle(flyer, flyerAt);
+            int asked = com.senne.imttech.suit.SuitMoveCheck.asked();
+            walker.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(
+                    walkerAt.x + 12, walkerAt.y, walkerAt.z, false));
+            flyer.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(
+                    flyerAt.x + 12, flyerAt.y, flyerAt.z, false));
+            if (com.senne.imttech.suit.SuitMoveCheck.asked() < asked + 2) {
+                throw new GameTestAssertException("De server vroeg onze grens niet op: de mixin doet niet mee");
+            }
+            if (Math.abs(walker.getX() - walkerAt.x) > 0.01) {
+                throw new GameTestAssertException("Wie niet vliegt, mocht toch 12 blokken springen: "
+                        + (walker.getX() - walkerAt.x) + " blokken verder");
+            }
+            if (Math.abs(flyer.getX() - (flyerAt.x + 12)) > 0.01) {
+                throw new GameTestAssertException("Wie met het harnas vliegt, werd teruggezet: "
+                        + (flyer.getX() - flyerAt.x) + " blokken verder in plaats van 12");
+            }
+            helper.succeed();
+        });
     }
 
     /** Zonder het hele harnas gaan de stuwraketten niet aan, ook niet als je spel dat vraagt. */
@@ -5610,6 +5692,54 @@ public final class ImtTechGameTests {
                     double away = Math.hypot(owner.getX() - (there[0].getX() + 0.5), owner.getZ() - (there[0].getZ() + 0.5));
                     if (away > 0.6) {
                         throw new GameTestAssertException("Neergezet op " + away + " blokken van de bestemming");
+                    }
+                });
+    }
+
+    /**
+     * Hoofdstuk 139 (jouw melding: "midden in de autopilot kun je geen andere locatie kiezen"): de drone is op de
+     * autopiloot al aan het dalen boven zijn bestemming (2 blokken naar het oosten). Dan kies je een ander waypoint (1 blok
+     * naar het noorden): hij stopt met dalen, zegt het, en zet je daar neer. Dezelfde bestemming nog eens kiezen verandert
+     * niets, en een drone die om een andere reden landt (je sloop), luistert niet meer.
+     */
+    private static void transportAutopilotNewDestination(GameTestHelper helper) {
+        BlockPos[] old = new BlockPos[1];
+        BlockPos[] next = new BlockPos[1];
+        int[] held = {0};
+        boolean[] turned = {false};
+        landingTest(helper, (owner, carrier) -> {
+                    old[0] = owner.blockPosition().east(2);
+                    next[0] = owner.blockPosition().north(1);
+                    carrier.setupTransport(DroneEntity.TransportRole.CARRIER, old[0], List.of());
+                }, (owner, carrier) -> {
+                    if (++held[0] != 4 || turned[0]) {
+                        return;
+                    }
+                    if (!carrier.isLanding()) {
+                        throw new GameTestAssertException("De drone daalde na 4 ticks nog niet boven zijn eerste bestemming");
+                    }
+                    // Dezelfde bestemming: er verandert niets.
+                    if (carrier.retarget(old[0])) {
+                        throw new GameTestAssertException("Dezelfde bestemming telde als een nieuwe");
+                    }
+                    // Een ander waypoint in je navigatie: de volgende seconde hoort de rit het (zie ImtTransport.tickRider).
+                    owner.setData(ModAttachments.WAYPOINTS, com.senne.imttech.nav.ImtWaypoints.EMPTY
+                            .with(new com.senne.imttech.nav.Waypoint("Second", owner.level().dimension(), next[0],
+                                    com.senne.imttech.nav.Waypoint.COLORS[0])).withActive(0));
+                    ImtTransport.tickRider(owner, ImtData.getWornGlasses(owner));
+                    if (!next[0].equals(carrier.destination()) || carrier.isLanding()) {
+                        throw new GameTestAssertException("De drone nam de nieuwe bestemming niet over: " + carrier.destination()
+                                + ", landt " + carrier.isLanding());
+                    }
+                    turned[0] = true;
+                },
+                owner -> {
+                    if (!turned[0]) {
+                        throw new GameTestAssertException("De rit was voorbij voor de bestemming veranderde");
+                    }
+                    double away = Math.hypot(owner.getX() - (next[0].getX() + 0.5), owner.getZ() - (next[0].getZ() + 0.5));
+                    if (away > 0.6) {
+                        throw new GameTestAssertException("Neergezet op " + away + " blokken van de nieuwe bestemming");
                     }
                 });
     }

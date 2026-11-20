@@ -214,6 +214,16 @@ public class SuitWorkbenchBlockEntity extends BlockEntity {
         }
         ItemStack hand = player.getMainHandItem();
         HoloPiece own = HoloPiece.ofItem(hand);
+        // Hoofdstuk 139 (jouw wens: "zonder stroom moet het hologram niets tonen"): zonder stroom is er geen hologram,
+        // dus ook niets om op te bouwen, iets op te leggen of iets in te bouwen. Een echt stuk dat er al lag, pak je
+        // nog wel terug (anders zat je harnas vast tot er weer stroom was).
+        if (!hasPower()) {
+            boolean takeBack = own == null && !isUpgrade(hand) && !laid(piece).isEmpty()
+                    && !(job != JOB_NONE && jobPiece == piece);
+            if (!takeBack) {
+                return refuse(player, "workbench.imttech.no_power");
+            }
+        }
         if (own != null) {
             return lay(player, own, hand);
         }
@@ -385,6 +395,14 @@ public class SuitWorkbenchBlockEntity extends BlockEntity {
             powered = now;
             sync();
         }
+    }
+
+    /**
+     * Is er nu stroom? {@link #powered} is wat de laatste tick zag (en wat je spel weet); een werkbank die net is
+     * neergezet, heeft nog geen tick gehad, dus dan vragen we het net zelf.
+     */
+    private boolean hasPower() {
+        return powered || (level != null && PowerGrid.available(level, worldPosition) > 0);
     }
 
     private void finish(ServerLevel level) {
