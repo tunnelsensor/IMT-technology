@@ -3493,6 +3493,9 @@ heeft 8 x 8 gaatjes, en alles klikt vast op dat raster.
   magazijnplek, elke Laser Rifle op een rifle-plek. **Rechtsklik op de schaduw** met zo'n item en het hangt er weer,
   precies zoals het hing (ook gedraaid), en weer vastgezet. Sneak + linksklik op een schaduw veegt hem weg. Een schaduw
   is geen echt item: breek je het paneel af, dan valt hij niet op de grond.
+  Sinds hoofdstuk 156 rekent je spel de vorm van elk wapen één keer uit en tekent het daarna alleen een lintje langs de
+  rand (eerst werd elk wapen voor zijn omtrek negen keer per beeld getekend: dat gaf lag in een armory). Een wapen dat je
+  net ophangt, krijgt zijn omtrek daarom een fractie van een seconde later. Op een camerabeeld zie je de omtrek niet.
 - **Elke soort granaat** heeft zijn eigen kleur omtrek, zodat je ziet wat waar hoort: EMP roodachtig, frag groen,
   smokebom donkerder grijs (een gekleurde smokebom een beetje in zijn rookkleur), flashbang het lichtst. De sticky's,
   Remote EMP/Frag en hun triggers krijgen de kleur van hun soort (en ze hebben elk een andere vorm). De rest is grijs.

@@ -22,16 +22,19 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
  * Tekent de rand van je zones (hoofdstuk 10): doorzichtige blauwe wanden met een fijn raster aan de
@@ -46,6 +49,10 @@ import org.joml.Matrix4f;
  *
  * Een zone bestaat uit kubussen die tegen of over elkaar mogen liggen. Waar twee kubussen elkaar
  * raken, hoort geen wand: we tekenen alleen de echte buitenkant (zie ZoneShape.boundary).
+ *
+ * Hoofdstuk 156 (jouw melding: "in mijn base is er veel lag"): alleen de tegels die in beeld zijn. Eerst tekenden we elk
+ * beeld alle tegels tot 48 blokken rondom, ook die achter je: in je basis, met de wanden overal om je heen, een tiende van
+ * al het tekenwerk van je spel.
  */
 public final class ZoneBorderRenderer {
     private ZoneBorderRenderer() {}
@@ -147,14 +154,15 @@ public final class ZoneBorderRenderer {
         }
         float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cam = event.getCamera().getPosition();
+        Frustum frustum = frustum(event, cam);
 
-        // Eerst alle tegels in de buurt verzamelen, dan twee keer tekenen: het raster en de glans.
+        // Eerst alle tegels in de buurt (en in beeld) verzamelen, dan twee keer tekenen: het raster en de glans.
         List<Tile> tiles = new ArrayList<>();
         for (Walls walls : cached) {
             float strength = walls.active() ? 1.0f : 0.55f + 0.25f * Mth.sin(time * 0.12f);
             int rgb = walls.active() ? ACTIVE_RGB : OFFLINE_RGB;
             for (Rect rect : walls.rects()) {
-                collectTiles(rect, cam, rgb, strength, tiles);
+                collectTiles(rect, cam, frustum, rgb, strength, tiles);
             }
         }
         if (tiles.isEmpty()) {
@@ -215,8 +223,24 @@ public final class ZoneBorderRenderer {
         }
     }
 
-    /** Knipt een stuk wand in tegels, alleen het deel binnen RANGE van de camera. */
-    private static void collectTiles(Rect rect, Vec3 cam, int rgb, float strength, List<Tile> out) {
+    /**
+     * Wat de camera dit beeld ziet (hoofdstuk 156). We rekenen het zelf uit, met de draaiing van de camera en de projectie
+     * van dit beeld (zoals de camerabeelden, zie FeedRenderer): Sodium (dat jij gebruikt) doet de zichtbaarheid van de
+     * wereld op zijn eigen manier, dus op die van Minecraft vertrouwen we niet.
+     */
+    private static Frustum frustum(RenderLevelStageEvent event, Vec3 cam) {
+        Matrix4f view = new Matrix4f().rotation(event.getCamera().rotation().conjugate(new Quaternionf()));
+        Frustum frustum = new Frustum(view, new Matrix4f(event.getProjectionMatrix()));
+        frustum.prepare(cam.x, cam.y, cam.z);
+        return frustum;
+    }
+
+    /**
+     * Knipt een stuk wand in tegels, alleen het deel binnen RANGE van de camera, en (hoofdstuk 156) alleen de tegels die in
+     * beeld zijn. Elke tegel krijgt een blok speling, zodat er aan de rand van je scherm (of als je hoofd wiebelt bij het
+     * lopen) nooit een stukje wand ontbreekt.
+     */
+    private static void collectTiles(Rect rect, Vec3 cam, Frustum frustum, int rgb, float strength, List<Tile> out) {
         Direction.Axis normal = rect.face().getAxis();
         Direction.Axis axisA = ZoneShape.axisA(normal);
         Direction.Axis axisB = ZoneShape.axisB(normal);
@@ -239,6 +263,11 @@ public final class ZoneBorderRenderer {
             int a2 = nextTile(a, toA);
             for (int b = fromB; b < toB; b = nextTile(b, toB)) {
                 int b2 = nextTile(b, toB);
+                Vec3 low = point(rect.face(), n, a, b);
+                Vec3 high = point(rect.face(), n, a2, b2);
+                if (!frustum.isVisible(new AABB(low, high).inflate(1.0))) {
+                    continue;
+                }
                 float k00 = fade(cam, rect.face(), n, a, b) * strength;
                 float k10 = fade(cam, rect.face(), n, a2, b) * strength;
                 float k11 = fade(cam, rect.face(), n, a2, b2) * strength;

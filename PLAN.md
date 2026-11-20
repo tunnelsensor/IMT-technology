@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 671 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 672 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -10995,6 +10995,23 @@ Huidige stand: het spydrone-rapport bestaat (hoofdstuk 129), maar het wordt niet
 - [ ] **Terugkijken**: je opent een rapport later weer. Mijn invulling: een lijst met datum en tijd, in dezelfde notatie als de logs (bijvoorbeeld `19/11/26 - 22:18`).
 - [ ] **Spydrone-rapporten op de core**: het spydrone-rapport komt op de core, en je kunt het daar herbekijken.
 - [ ] **Extra tekst met `raportLog("tekst")`**: zet iets extra in het rapport (zie hoofdstuk 154).
+
+### 156. Lag in je basis (20 november)
+
+Jouw melding: "In mijn base is er veel lag, ik denk dat dat komt door de chunkload, kun je dit nakijken en als dat zo is het verhelpen."
+
+Gemeten, niet geraden: een opname van 60 seconden van je eigen spel (Java Flight Recorder, bijna zonder belasting), terwijl je op de server in je basis was. Het chunk-laden (hoofdstuk 120) draait alleen op de server en komt in je spel niet voor; de server zelf kon ik niet meten (die staat bij je host). Wat er in je spel gebeurde: de Render thread (die elk beeld tekent) was gemiddeld voor 66 % bezig, met pieken van 88 %. Van het tekenwerk van de mod ging:
+- **64,5 %** naar de geverfde omtrek rond vastgezette wapens op de Pegboards (hoofdstuk 71 en 95): 31 % in je eigen beeld en 33 % in de camerabeelden die de borden zien. Elke omtrek tekende het hele wapen negen keer (een masker en acht keer een randje opgeschoven), elk beeld, via een trage weg die Sodium niet kan versnellen;
+- **10 %** naar de zone-rand, ook de tegels achter je;
+- **3,5 %** naar de wapens zelf.
+
+- [x] **De omtrek als lintje** (`armory/PegboardOutline`, `client/armory/PegboardOutlines`): de vorm van elk wapen (van voren gezien) wordt één keer opgevangen, met precies dezelfde code als het echte tekenen, en op de achtergrond omgerekend naar lussen langs zijn rand (een fijn raster, trapjes gladgestreken). Elk beeld tekent alleen nog een dun lintje langs die lussen, naar buiten toe, met hoekstukjes in de bolle hoeken. Dezelfde kleur en dezelfde haardunne lijn als eerst (ook om een gat zoals de trekkerbeugel), voor een fractie van het werk. Tot de vorm uitgerekend is (een paar beelden), heeft een wapen nog geen omtrek. Een plat plaatje (de Ion Blaster) en een item waarvan het opvangen niet lukt, gaan op de oude manier. Test: `pegboard_outline_follows_the_shape`.
+- [x] **Camerabeelden**: daar tekent een Pegboard geen omtrek en geen kader meer (`CameraFeeds.drawing`). Op een beeld van 192 pixels breed zie je een haarlijntje toch niet, en elk beeld tekende hem opnieuw.
+- [x] **De zone-rand**: alleen nog de tegels die in beeld zijn (een eigen kijkkegel uit de draaiing van de camera en de projectie van dat beeld, zoals bij de camerabeelden; Sodium doet de zichtbaarheid van de wereld op zijn eigen manier).
+- [ ] **Nog te zien in het spel**: je spel stond open, dus geen screenshots (een tweede Minecraft-venster pakt je muis af). Te bekijken met `gradlew runVisualCheck -Ponly=armory`: de omtrek van een vastgezet wapen en van een schaduw, van dichtbij en schuin.
+- [ ] **De server**: is er daarna nog lag van het soort "je wordt teruggezet, blokken komen terug", dan is het de server. Typ `/neoforge tps` (meer dan 50 ms per tick = de server loopt achter). Om het chunk-laden uit te sluiten: zet op de server `zoneChunkLoading = false` (onder `[security]` in `imttech.toml` van de server) en kijk of het verschil maakt.
+
+Mijn invullingen (zeg het als je iets anders wil): het chunk-laden heb ik niet veranderd, want in je spel kwam het niet voor en de server kon ik niet meten; de omtrek ontbreekt in camerabeelden; geen nieuwe versie (het is een fix).
 
 ## Nog nooit in het spel bekeken
 

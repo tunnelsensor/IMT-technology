@@ -663,4 +663,131 @@ public final class ArmoryGameTests {
         check(board.hung().isEmpty() && MagazineItem.typeOf(near.getMainHandItem()) != null, "Vlak ervoor pakte je het magazijn niet");
         helper.succeed();
     }
+
+    // ================================================================ Hoofdstuk 156: de omtrek als lintje
+
+    /** Een rechthoek van (x0, y0) tot (x1, y1) als vlakje (8 getallen), rond tegen de klok in, of met de klok mee. */
+    private static float[] rect(float x0, float y0, float x1, float y1, boolean clockwise) {
+        return clockwise ? new float[] {x0, y0, x0, y1, x1, y1, x1, y0} : new float[] {x0, y0, x1, y0, x1, y1, x0, y1};
+    }
+
+    /** Deze vlakjes achter elkaar, zoals PegboardOutline.trace ze krijgt. */
+    private static float[] quads(float[]... quads) {
+        float[] all = new float[quads.length * 8];
+        for (int i = 0; i < quads.length; i++) {
+            System.arraycopy(quads[i], 0, all, i * 8, 8);
+        }
+        return all;
+    }
+
+    private static com.senne.imttech.armory.PegboardOutline trace(float[] quads) {
+        return com.senne.imttech.armory.PegboardOutline.trace(quads, quads.length / 8, 200,
+                com.senne.imttech.armory.PegboardOutline.TOLERANCE);
+    }
+
+    /** De oppervlakte van een lus, en of die ongeveer {@code expected} is (binnen {@code slack}, een deel van 1). */
+    private static boolean about(double value, double expected, double slack) {
+        return Math.abs(value - expected) <= Math.abs(expected) * slack;
+    }
+
+    /**
+     * Hoofdstuk 156 (jouw melding: "in mijn base is er veel lag"): de omtrek van een vastgezet wapen op een Pegboard tekende
+     * elk beeld het hele wapen negen keer. Nu rekenen we de vorm één keer uit (PegboardOutline) en tekenen we een lintje
+     * langs de rand. Dit rekent dat na zonder scherm: een rechthoek (ook met een achterkant en een zijkant die je van voren
+     * niet ziet), een L, een vorm met een gat (de rand van het gat loopt de andere kant op), een schuin vierkant (het raster
+     * maakt er trapjes van; die worden weer rechte lijnen), twee losse stukken, niets, en dat het lintje altijd buiten de
+     * vorm ligt en hem helemaal rondom volgt.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "armory")
+    public static void pegboard_outline_follows_the_shape(GameTestHelper helper) {
+        // Een rechthoek: één lus van vier hoeken, tegen de klok in, en op de goede plek.
+        com.senne.imttech.armory.PegboardOutline box = trace(quads(rect(0, 0, 10, 4, false)));
+        check(box != null && box.loops().length == 1 && box.loops()[0].length == 8,
+                "Een rechthoek gaf geen lus van vier hoeken: " + (box == null ? "niets" : java.util.Arrays.toString(box.loops()[0])));
+        double area = com.senne.imttech.armory.PegboardOutline.area(box.loops()[0]);
+        check(about(area, 40, 0.02), "De rechthoek van 10 x 4 heeft een omtrek met oppervlakte " + area);
+        for (int i = 0; i < 8; i += 2) {
+            float x = box.loops()[0][i], y = box.loops()[0][i + 1];
+            check((Math.abs(x) < 0.06f || Math.abs(x - 10) < 0.06f) && (Math.abs(y) < 0.06f || Math.abs(y - 4) < 0.06f),
+                    "Een hoek van de rechthoek ligt op " + x + ", " + y);
+        }
+        // Met een achterkant (de andere kant op) en een zijkant zonder oppervlak: dezelfde omtrek.
+        com.senne.imttech.armory.PegboardOutline both = trace(quads(rect(0, 0, 10, 4, false), rect(0, 0, 10, 4, true),
+                new float[] {0, 0, 10, 0, 10, 0, 0, 0}));
+        check(both != null && both.loops().length == 1 && both.loops()[0].length == 8,
+                "Een voor- en achterkant gaven niet één lus van vier hoeken");
+        // Het lintje: vier stukken langs de randen en vier hoekstukjes, allemaal buiten de rechthoek en binnen de rand.
+        float[] corners = new float[64 * 8];
+        int[] count = {0};
+        int quads = box.emit(0.5f, (x0, y0, x1, y1, x2, y2, x3, y3) -> {
+            float[] q = {x0, y0, x1, y1, x2, y2, x3, y3};
+            System.arraycopy(q, 0, corners, count[0] * 8, 8);
+            count[0]++;
+        });
+        check(quads == 8 && box.quads() == 8 && count[0] == 8, "Het lintje van een rechthoek heeft " + quads + " stukken (verwacht 8)");
+        for (int i = 0; i < count[0] * 8; i += 2) {
+            float x = corners[i], y = corners[i + 1];
+            boolean outside = x <= 0.06f || x >= 9.94f || y <= 0.06f || y >= 3.94f;
+            boolean near = x >= -0.56f && x <= 10.56f && y >= -0.56f && y <= 4.56f;
+            check(outside && near, "Een hoek van het lintje ligt op " + x + ", " + y + " (binnen de vorm of te ver weg)");
+        }
+        // Rondom dicht: de vier punten net buiten het midden van elke rand liggen in een stuk lintje, en ook net buiten
+        // een hoek (schuin), waar zonder hoekstukje een gat zat.
+        float[][] probes = {{5, -0.25f}, {5, 4.25f}, {-0.25f, 2}, {10.25f, 2}, {-0.15f, -0.15f}, {10.15f, 4.15f}};
+        for (float[] probe : probes) {
+            boolean covered = false;
+            for (int q = 0; q < count[0]; q++) {
+                covered |= insideQuad(corners, q * 8, probe[0], probe[1]);
+            }
+            check(covered, "Het lintje dekt " + probe[0] + ", " + probe[1] + " niet (er zit een gat in de omtrek)");
+        }
+
+        // Een L: één lus van zes hoeken (vijf bol, één hol: daar komt geen hoekstukje).
+        com.senne.imttech.armory.PegboardOutline ell = trace(quads(rect(0, 0, 4, 1, false), rect(0, 0, 1, 4, false)));
+        check(ell != null && ell.loops().length == 1 && ell.loops()[0].length == 12,
+                "Een L gaf geen lus van zes hoeken: " + (ell == null ? "niets" : ell.loops()[0].length / 2 + " hoeken"));
+        check(about(com.senne.imttech.armory.PegboardOutline.area(ell.loops()[0]), 7, 0.04), "De L heeft niet de oppervlakte 7");
+        check(ell.quads() == 11, "Het lintje van een L heeft " + ell.quads() + " stukken (verwacht 6 randen en 5 hoeken)");
+
+        // Een vierkant met een gat (zoals een trekkerbeugel): twee lussen, de rand van het gat de andere kant op.
+        com.senne.imttech.armory.PegboardOutline frame = trace(quads(rect(0, 0, 10, 3, false), rect(0, 7, 10, 10, false),
+                rect(0, 3, 3, 7, false), rect(7, 3, 10, 7, false)));
+        check(frame != null && frame.loops().length == 2, "Een vorm met een gat gaf geen twee lussen");
+        double outer = Math.max(com.senne.imttech.armory.PegboardOutline.area(frame.loops()[0]),
+                com.senne.imttech.armory.PegboardOutline.area(frame.loops()[1]));
+        double hole = Math.min(com.senne.imttech.armory.PegboardOutline.area(frame.loops()[0]),
+                com.senne.imttech.armory.PegboardOutline.area(frame.loops()[1]));
+        check(about(outer, 100, 0.02) && about(hole, -16, 0.05), "De buitenrand en het gat: " + outer + " en " + hole);
+
+        // Een schuin vierkant (45 graden): het raster maakt er trapjes van, maar de omtrek heeft weer vier rechte randen.
+        com.senne.imttech.armory.PegboardOutline diamond = trace(quads(new float[] {5, 0, 10, 5, 5, 10, 0, 5}));
+        check(diamond != null && diamond.loops().length == 1, "Een schuin vierkant gaf geen lus");
+        int points = diamond.loops()[0].length / 2;
+        check(points >= 4 && points <= 8, "Het schuine vierkant heeft " + points + " hoeken (de trapjes zijn niet glad)");
+        check(about(com.senne.imttech.armory.PegboardOutline.area(diamond.loops()[0]), 50, 0.03), "Het schuine vierkant heeft niet de oppervlakte 50");
+
+        // Twee losse stukken: twee lussen. Niets te zien (alleen een zijkant): geen omtrek.
+        com.senne.imttech.armory.PegboardOutline two = trace(quads(rect(0, 0, 2, 2, false), rect(6, 0, 8, 2, false)));
+        check(two != null && two.loops().length == 2, "Twee losse stukken gaven geen twee lussen");
+        check(trace(quads(new float[] {0, 0, 4, 0, 4, 0, 0, 0})) == null, "Een zijkant zonder oppervlak gaf toch een omtrek");
+        helper.succeed();
+    }
+
+    /** Ligt (x, y) in de (bolle) vierhoek die op {@code at} in {@code quads} begint? */
+    private static boolean insideQuad(float[] quads, int at, float x, float y) {
+        double area = 0;
+        for (int c = 0; c < 4; c++) {
+            int d = (c + 1) % 4;
+            area += quads[at + 2 * c] * quads[at + 2 * d + 1] - quads[at + 2 * d] * quads[at + 2 * c + 1];
+        }
+        for (int c = 0; c < 4; c++) {
+            int d = (c + 1) % 4;
+            double cross = (quads[at + 2 * d] - quads[at + 2 * c]) * (y - quads[at + 2 * c + 1])
+                    - (quads[at + 2 * d + 1] - quads[at + 2 * c + 1]) * (x - quads[at + 2 * c]);
+            if (cross * Math.signum(area) < -1.0e-6) {
+                return false;
+            }
+        }
+        return Math.abs(area) > 1.0e-9;
+    }
 }

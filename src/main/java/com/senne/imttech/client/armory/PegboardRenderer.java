@@ -29,8 +29,10 @@ import com.senne.imttech.weapons.RemoteChargeItem;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
@@ -78,6 +80,12 @@ import org.joml.Vector4f;
  * echt gereedschapsbord. Elke soort granaat heeft zijn eigen kleur grijs (zie {@link #paintColour}), zodat je ziet wat
  * waar hoort. Hoofdstuk 95: die omtrek is een dun lijntje in een kleur dicht bij die van het bord, ook als je er schuin
  * naar kijkt (zie {@link #paint}). Pak je het wapen, dan blijft alleen dat lijntje (de schaduw), niet opgevuld.
+ *
+ * Hoofdstuk 156 (jouw melding: "in mijn base is er veel lag"): die omtrek tekende elk beeld het hele wapen negen keer, en
+ * dat was bijna twee derde van al het tekenwerk van je spel in je basis (ook in elk camerabeeld dat het bord zag). Nu
+ * rekenen we de vorm van elk wapen één keer uit (armory/PegboardOutline, op de achtergrond) en tekenen we elk beeld alleen
+ * een dun lintje langs die rand. In een camerabeeld tekenen we de omtrek en het kader niet: een haarlijntje zie je op zo'n
+ * klein beeld toch niet.
  */
 public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity> {
     /** Het haakje (tools/generate_armory_models.py: models/armory/peg.json). */
@@ -134,8 +142,21 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
                     .setLayeringState(RenderStateShard.POLYGON_OFFSET_LAYERING)
                     .createCompositeState(false));
     /**
+     * Hoofdstuk 156: de omtrek als lintje langs de rand van het wapen (zie {@link #paint}). Zoals de verf hiervoor (de
+     * schaduw van tekst: een effen kleur met het licht van de plek), maar van twee kanten te zien en niet doorzichtig.
+     */
+    private static final RenderType PAINT = RenderType.create("imttech_pegboard_paint", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP,
+            VertexFormat.Mode.QUADS, 1536, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.RENDERTYPE_TEXT_BACKGROUND_SHADER)
+                    .setTextureState(RenderStateShard.NO_TEXTURE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setLightmapState(RenderStateShard.LIGHTMAP)
+                    .createCompositeState(false));
+    /**
      * De omtrek tekenen we 8 keer, telkens een randje opgeschoven: zo wordt de vorm overal even veel groter, ook bij een
-     * dunne loop. Het masker haalt de vorm zelf er weer uit.
+     * dunne loop. Het masker haalt de vorm zelf er weer uit. (Sinds hoofdstuk 156 alleen nog voor een plat plaatje, de Ion
+     * Blaster, en als het uitrekenen van de vorm niet lukte.)
      */
     private static final float[][] SPREAD = {{1, 0}, {-1, 0}, {0, 1}, {0, -1},
             {0.7f, 0.7f}, {-0.7f, 0.7f}, {0.7f, -0.7f}, {-0.7f, -0.7f}};
@@ -206,7 +227,10 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
             int[] size = Pegboard.size(hung.stack(), hung.turn());
             renderHung(pose, buffers, light, board.getLevel(), wall, hung, hung.x() * 2f, hung.y() * 2f, size[0] * 2f, size[1] * 2f);
         }
-        renderFrame(board, wall, pose, buffers);
+        // Het kader van wat je vasthoudt of aankijkt: niet in een camerabeeld.
+        if (!com.senne.imttech.client.os.camera.CameraFeeds.drawing()) {
+            renderFrame(board, wall, pose, buffers);
+        }
         pose.popPose();
     }
 
@@ -233,10 +257,11 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
         float depth = (float) (box.getZsize() * 16 * scale);
 
         // Hoofdstuk 71 en 95: van een vastgezet wapen is de omtrek op het paneel geverfd, een dun lijntje. Pakte iemand het,
-        // dan blijft alleen dat lijntje (de schaduw), zonder haakjes.
-        if (hung.locked()) {
+        // dan blijft alleen dat lijntje (de schaduw), zonder haakjes. Hoofdstuk 156: niet in een camerabeeld (daar zie je
+        // een haarlijntje toch niet, en elk camerabeeld tekende hem opnieuw).
+        if (hung.locked() && !com.senne.imttech.client.os.camera.CameraFeeds.drawing()) {
             float shade = level == null ? 1.0f : level.getShade(wall, true);
-            paint(pose, buffers, light, level, stack, model, like, likeModel, box, turn, scale, x0 + w / 2, y0 + h / 2,
+            paint(pose, buffers, light, level, stack, model, like, likeModel, box, turn, hung.turn(), scale, x0 + w / 2, y0 + h / 2,
                     boardPaint(stack, shade));
         }
         if (hung.shadow()) {
@@ -288,10 +313,28 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
      * (jouw wens: "als je het gun er afhaalt moet het een outline blijven en niet opgevuld worden").
      */
     private static void paint(PoseStack pose, MultiBufferSource buffers, int light, Level level, ItemStack stack, BakedModel model,
-                              ItemStack like, BakedModel likeModel, AABB box, Quaternionf turn, float scale, float cx, float cy,
-                              int rgb) {
+                              ItemStack like, BakedModel likeModel, AABB box, Quaternionf turn, Pegboard.Turn which, float scale,
+                              float cx, float cy, int rgb) {
         boolean flat = stack.is(ModItems.ION_BLASTER.get());
         float outline = outlineWidth(pose, cx, cy, Pegboard.THICKNESS + PAINT_Z);
+        // Hoofdstuk 156: de vorm van het wapen één keer uitrekenen, en dan alleen een lintje langs zijn rand (zie
+        // armory/PegboardOutline). Een plat plaatje (de Ion Blaster) heeft doorzichtige pixels: dat blijft op de oude manier.
+        if (!flat) {
+            PegboardOutlines.Entry entry = PegboardOutlines.get(stack, which, model, likeModel);
+            if (entry == null) {
+                PegboardOutlines.start(stack, which, model, likeModel, capture(level, stack, model, like, likeModel, box, turn));
+                return; // de omtrek komt zodra hij uitgerekend is (een paar beelden)
+            }
+            if (!entry.done) {
+                return;
+            }
+            com.senne.imttech.armory.PegboardOutline shape = entry.shape;
+            if (shape != null) {
+                ribbon(pose, buffers.getBuffer(PAINT), shape, light, scale, cx, cy, outline, rgb);
+                return;
+            }
+            // Het uitrekenen lukte niet (een item dat zich anders laat tekenen): dan op de oude manier hieronder.
+        }
         pose.pushPose();
         pose.translate(cx, cy, Pegboard.THICKNESS + PAINT_Z + MASK_Z);
         pose.scale(16 * scale, 16 * scale, FLAT);
@@ -312,6 +355,128 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
             pose.popPose();
         }
     }
+
+    /**
+     * Hoofdstuk 156: de omtrek als lintje langs de rand van de vorm ({@code shape}, in de ruimte van het model zoals
+     * {@link #placeModel} het neerzet), {@code outline} pixels van het paneel breed, net voor het paneel.
+     */
+    private static void ribbon(PoseStack pose, VertexConsumer out, com.senne.imttech.armory.PegboardOutline shape, int light,
+                               float scale, float cx, float cy, float outline, int rgb) {
+        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+        pose.pushPose();
+        pose.translate(cx, cy, Pegboard.THICKNESS + PAINT_Z);
+        pose.scale(16 * scale, 16 * scale, 1);
+        Matrix4f m = pose.last().pose();
+        shape.emit(outline / (16 * scale), (x0, y0, x1, y1, x2, y2, x3, y3) -> {
+            out.addVertex(m, x0, y0, 0).setColor(r, g, b, 255).setLight(light);
+            out.addVertex(m, x1, y1, 0).setColor(r, g, b, 255).setLight(light);
+            out.addVertex(m, x2, y2, 0).setColor(r, g, b, 255).setLight(light);
+            out.addVertex(m, x3, y3, 0).setColor(r, g, b, 255).setLight(light);
+        });
+        pose.popPose();
+    }
+
+    /**
+     * Hoofdstuk 156: de vlakjes van dit wapen zoals het op het bord getekend wordt (met {@link #placeModel}, maar zonder
+     * het groot te maken), van voren gezien: 8 getallen per vlakje (x en y van zijn vier hoeken). We tekenen het wapen
+     * daarvoor één keer "naar een opnemer" in plaats van naar je scherm, met precies dezelfde code als het echte tekenen;
+     * zo klopt de vorm altijd met wat je ziet. Null als dat niet lukte.
+     */
+    private static float @org.jetbrains.annotations.Nullable [] capture(Level level, ItemStack stack, BakedModel model, ItemStack like,
+                                                                       BakedModel likeModel, AABB box, Quaternionf turn) {
+        FloatArrayList out = new FloatArrayList();
+        // Elk soort tekenen krijgt een eigen opnemer: een glans (een betoverd item) tekent elk vlakje twee keer tegelijk, en
+        // met één opnemer liepen de hoeken van die twee door elkaar.
+        MultiBufferSource recording = type -> type.mode() == VertexFormat.Mode.QUADS ? new Recorder(out) : IGNORE;
+        PoseStack pose = new PoseStack();
+        placeModel(pose, box, turn, stack, like, model, likeModel);
+        try {
+            draw(pose, recording, LightTexture.FULL_BRIGHT, level, stack, model);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return out.isEmpty() ? null : out.toFloatArray();
+    }
+
+    /** Neemt de hoeken van de vlakjes op (alleen x en y), vier per vlakje. */
+    private static final class Recorder implements VertexConsumer {
+        private final FloatArrayList out;
+        private final float[] quad = new float[8];
+        private int corner;
+
+        Recorder(FloatArrayList out) {
+            this.out = out;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            quad[2 * corner] = x;
+            quad[2 * corner + 1] = y;
+            if (++corner == 4) {
+                out.addElements(out.size(), quad);
+                corner = 0;
+            }
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    }
+
+    /** Wat niet uit vierhoeken bestaat (lijnen), nemen we niet op. */
+    private static final VertexConsumer IGNORE = new VertexConsumer() {
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    };
 
     /**
      * Hoe breed het lijntje op het paneel moet zijn (pixels van het paneel) om op je scherm {@link #LINE_PX} breed te zijn.
@@ -699,9 +864,10 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
                 new AABB(x0, y0, Pegboard.THICKNESS, x0 + w * 2f, y0 + h * 2f, Pegboard.FRONT), r, g, b, 0.8f);
     }
 
-    /** Voor de tests in het spel: de gemeten dozen vergeten (na het herladen van de modellen). */
+    /** Voor de tests in het spel: de gemeten dozen vergeten (na het herladen van de modellen), en de omtrekken. */
     public static void forget() {
         BOUNDS.clear();
         RAW.clear();
+        PegboardOutlines.clear();
     }
 }

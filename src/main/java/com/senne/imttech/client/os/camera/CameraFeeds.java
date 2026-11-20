@@ -99,6 +99,17 @@ public final class CameraFeeds {
     private static int ticks;
     /** De wereld waar de stukjes van de server bij horen (een andere dimensie: alles opnieuw). */
     private static @Nullable ClientLevel knownLevel;
+    /** Tekenen we nu een camerabeeld (zie {@link #drawing})? */
+    private static boolean drawing;
+
+    /**
+     * Hoofdstuk 156: tekenen we nu een camerabeeld? Een blok dat zich dan anders (eenvoudiger) mag tekenen, vraagt het hier:
+     * de Pegboard laat dan de omtrek van zijn wapens weg (een haarlijntje zie je op zo'n klein beeld toch niet, en elk beeld
+     * tekende hem opnieuw).
+     */
+    public static boolean drawing() {
+        return drawing;
+    }
 
     // ================================================================ Wat de schermen vragen
 
@@ -310,12 +321,15 @@ public final class CameraFeeds {
             } else if (feed.target.width != width || feed.target.height != height) {
                 feed.target.resize(width, height, Minecraft.ON_OSX);
             }
+            drawing = true;
             try {
                 FeedRenderer.render(feed.target, feed.eye, feed.yaw, feed.pitch, partialTick, distance, feed.skip);
                 feed.ready = true;
             } catch (RuntimeException e) {
                 feed.broken = true;
                 ImtTech.LOGGER.warn("[cameras] could not draw a camera image", e);
+            } finally {
+                drawing = false;
             }
             PLANNER.rendered(key, now);
             rendered++;
