@@ -2901,6 +2901,53 @@ final class ShowcaseFeatures {
         addSkills();
         addLaserParts();
         addBigUpdate();
+        addGas();
+    }
+
+    /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */
+    private static void addGas() {
+        BlockPos o = GasTour.YARD;
+        double gx = o.getX() - 3.5;
+        double gy = o.getY() + 1;
+        double gz = o.getZ() + 0.5;
+        add("Poison gas, the gas mask and grenades from a dispenser", "Hoofdstuk 160. Je draagt een gasmasker over je neus en mond "
+                + "(van voren in derde persoon; je bril past erboven). Dan je inventaris: het maskervakje links naast je helm, boven "
+                + "het vest-vakje, met het balkje van de filter. Dan rolt er een Poison Grenade in een kamer met een glazen dak: na 2 "
+                + "seconden sist hij en vult een dunne groene waas de kamer, niet door de muren of de dichte deur. Je staat erin met "
+                + "je masker: niets aan de hand, onderaan zie je hoeveel filter je nog hebt. Dan zonder masker: groene hartjes en "
+                + "schade. Daarna een dispenser in de lucht die een EMP Grenade laat vallen zodra hij een signaal krijgt. Tot slot "
+                + "How it works van de Poison Grenade.",
+                GameType.SURVIVAL, new Vec3(gx, gy, gz), 180, 0, s -> s
+                .onServer(0, player -> GasTour.buildYard(player.serverLevel(), o))
+                .onServer(0, player -> GasTour.wear(player, DevWorld.ownGlasses(player)))
+                .pause(20)
+                .camera(0, CameraType.THIRD_PERSON_FRONT)
+                .pause(70)
+                .camera(0, CameraType.FIRST_PERSON)
+                .open(10, () -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))
+                .pause(70)
+                .close(10)
+                .onServer(0, player -> GasTour.throwPoison(player, o))
+                .command(0, "gamemode creative @a")
+                .view(0, o.getX() - 1.5, o.getY() + 6.5, o.getZ() + 6.5, -145, 45)
+                .pause(110)
+                .command(0, "gamemode survival @a")
+                .stand(0, o.getX() + 5.5, gy, o.getZ() + 1.5, 120, 10)
+                .pause(70)
+                .onServer(0, player -> com.senne.imttech.guns.Gear.setMask(player, ItemStack.EMPTY))
+                .pause(60)
+                .onServer(0, player -> {
+                    player.setHealth(player.getMaxHealth());
+                    player.removeAllEffects();
+                })
+                .stand(0, o.getX() - 3.5, gy, o.getZ() - 1.5, 0, -25)
+                .pause(20)
+                .onServer(0, player -> GasTour.fireDispenser(player, o))
+                .pause(100)
+                .step(0, () -> com.senne.imttech.client.howto.HowToScreen.open(
+                        new ItemStack(com.senne.imttech.gas.GasRegistry.POISON_GRENADE.get())))
+                .pause(300)
+                .close(10));
     }
 
     /** Hoofdstuk 52, stap 3: de skilltree. */

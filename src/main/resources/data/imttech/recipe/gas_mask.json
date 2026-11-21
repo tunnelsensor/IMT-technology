@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "imttech:polymer"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "imttech:gas_filter"
+    }
+  },
+  "pattern": [
+    "LPL",
+    "PIP",
+    " F "
+  ],
+  "result": {
+    "id": "imttech:gas_mask",
+    "count": 1
+  }
+}

@@ -72,6 +72,8 @@ public class ImtTechClient {
         com.senne.imttech.client.backpack.BackpackClient.register(modEventBus);
         // Hoofdstuk 109: de body armor (het scherm van het vest, het vest op je lijf, kleur en camo, de plates in beeld).
         com.senne.imttech.client.armor.ArmorClient.register(modEventBus);
+        // Hoofdstuk 160: de Poison Grenade als bol en het gasmasker op je gezicht.
+        com.senne.imttech.client.gas.GasClient.register(modEventBus);
         // Hoofdstuk 113: het scherm van de Storage Interface.
         com.senne.imttech.client.storage.StorageClient.register(modEventBus);
         modEventBus.addListener(com.senne.imttech.client.shield.PersonalShieldLayer::addLayers);

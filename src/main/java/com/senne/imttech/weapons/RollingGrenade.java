@@ -36,17 +36,30 @@ import org.joml.Vector3f;
  *       waarmee je hem maakte. Hij blijft liggen tot de rook op is;</li>
  *   <li>de <b>Flashbang</b>: een felle flits en een knal (zie {@link Flashbang}). Alleen spelers merken iets, zoals in
  *       CS.</li>
+ *   <li>de <b>Poison Grenade</b> (hoofdstuk 160): sist zoals de smokebom, maar maakt een wolk gifgas die een kamer vult (zie
+ *       gas/PoisonGas). Wie erin staat zonder gasmasker, krijgt gif.</li>
  * </ul>
+ *
+ * Een granaat die rookt of gas maakt, onthoudt bij het opslaan (ook als zijn chunk uit beeld gaat) wanneer zijn wolk op is.
+ * Komt hij terug terwijl de wolk nog bezig is, dan gaat hij verder (en zet hij zijn wolk terug als de server intussen
+ * herstartte); is de wolk al op, dan is hij weg. Zo blijft er nooit een dode granaat liggen.
  */
 public class RollingGrenade extends GrenadeEntity {
-    public enum Kind { EMP, FRAG, SMOKE, FLASH }
+    /**
+     * De soorten. Hoofdstuk 160: de <b>Poison Grenade</b> (jouw wens: "nog 1 bom toevoegen namelijk poison"): rolt en sist
+     * zoals de smokebom, maar maakt een wolk gifgas (zie gas/PoisonGas). Hij blijft liggen tot het gas op is.
+     */
+    public enum Kind { EMP, FRAG, SMOKE, FLASH, POISON }
 
     /** De kleur van de rook (een DyeColor), of -1 = gewoon grijs. */
     private static final EntityDataAccessor<Integer> SMOKE_COLOR =
             SynchedEntityData.defineId(RollingGrenade.class, EntityDataSerializers.INT);
-    /** Sinds welke tick hij rookt (-1 = nog niet). */
-    private static final EntityDataAccessor<Integer> SMOKING_SINCE =
-            SynchedEntityData.defineId(RollingGrenade.class, EntityDataSerializers.INT);
+    /**
+     * Sinds welke speltijd hij rookt (of gas maakt), -1 = nog niet. Hoofdstuk 160: een speltijd, geen tick van het wezen zelf:
+     * die telt na het laden opnieuw vanaf 0 (en in je spel vanaf het moment dat je hem zag), de speltijd is overal dezelfde.
+     */
+    private static final EntityDataAccessor<Long> SMOKING_START =
+            SynchedEntityData.defineId(RollingGrenade.class, EntityDataSerializers.LONG);
 
     /** Zo hard trekt de zwaartekracht (blokken per tick per tick), zoals bij een sneeuwbal. */
     private static final double GRAVITY = 0.04;
@@ -75,20 +88,33 @@ public class RollingGrenade extends GrenadeEntity {
         return grenade;
     }
 
+    /**
+     * Hoofdstuk 160: een nieuwe granaat van deze soort zonder gooier (uit een dispenser), op scherp met dezelfde lont als met
+     * de hand. Waar hij staat en hoe hij vliegt, zet de dispenser (zie GrenadeItem.asProjectile).
+     */
+    public static RollingGrenade armed(Kind kind, Level level) {
+        RollingGrenade grenade = new RollingGrenade(type(kind), level);
+        grenade.arm(Math.round(fuseSeconds(kind) * 20));
+        return grenade;
+    }
+
     public static EntityType<RollingGrenade> type(Kind kind) {
         return switch (kind) {
             case EMP -> ModEntities.ROLLING_EMP_GRENADE.get();
             case FRAG -> ModEntities.FRAG_GRENADE.get();
             case SMOKE -> ModEntities.SMOKE_GRENADE.get();
             case FLASH -> ModEntities.FLASHBANG.get();
+            case POISON -> com.senne.imttech.gas.GasRegistry.POISON_GRENADE_ENTITY.get();
         };
     }
 
-    private static float fuseSeconds(Kind kind) {
+    /** Hoe lang (seconden) de lont van deze soort is, vanaf het gooien (ook uit een dispenser). */
+    public static float fuseSeconds(Kind kind) {
         return switch (kind) {
             case EMP, FRAG -> ImtConfig.Weapons.ROLLING_FUSE_SECONDS;
             case SMOKE -> ImtConfig.Weapons.SMOKE_FUSE_SECONDS;
             case FLASH -> ImtConfig.Weapons.FLASH_FUSE_SECONDS;
+            case POISON -> ImtConfig.Weapons.POISON_FUSE_SECONDS;
         };
     }
 
@@ -96,14 +122,20 @@ public class RollingGrenade extends GrenadeEntity {
     public Kind kind() {
         EntityType<?> type = getType();
         return type == ModEntities.SMOKE_GRENADE.get() ? Kind.SMOKE : type == ModEntities.FLASHBANG.get() ? Kind.FLASH
-                : type == ModEntities.FRAG_GRENADE.get() ? Kind.FRAG : Kind.EMP;
+                : type == ModEntities.FRAG_GRENADE.get() ? Kind.FRAG
+                : type == com.senne.imttech.gas.GasRegistry.POISON_GRENADE_ENTITY.get() ? Kind.POISON : Kind.EMP;
+    }
+
+    /** Maakt deze soort een wolk (rook of gas) als hij afgaat, in plaats van een knal? */
+    public boolean makesCloud() {
+        return kind() == Kind.SMOKE || kind() == Kind.POISON;
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SMOKE_COLOR, -1);
-        builder.define(SMOKING_SINCE, -1);
+        builder.define(SMOKING_START, -1L);
     }
 
     @Override
@@ -127,6 +159,7 @@ public class RollingGrenade extends GrenadeEntity {
             case FRAG -> com.senne.imttech.registry.ModItems.FRAG_GRENADE.get();
             case SMOKE -> com.senne.imttech.registry.ModItems.SMOKE_GRENADE.get();
             case FLASH -> com.senne.imttech.registry.ModItems.FLASHBANG.get();
+            case POISON -> com.senne.imttech.gas.GasRegistry.POISON_GRENADE.get();
         });
         if (smokeColor() != null) {
             stack.set(com.senne.imttech.registry.ModDataComponents.SMOKE_COLOR.get(), smokeColor());
@@ -146,20 +179,32 @@ public class RollingGrenade extends GrenadeEntity {
         entityData.set(SMOKE_COLOR, color == null ? -1 : color.getId());
     }
 
-    /** Rookt hij nu? */
+    /** Rookt hij nu (of maakt hij gas)? */
     public boolean isSmoking() {
-        return entityData.get(SMOKING_SINCE) >= 0;
+        return entityData.get(SMOKING_START) >= 0;
     }
 
     /** Hoe lang hij al rookt (ticks), of -1. */
     public int smokingFor() {
-        int since = entityData.get(SMOKING_SINCE);
-        return since < 0 ? -1 : tickCount - since;
+        long start = entityData.get(SMOKING_START);
+        return start < 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, Math.max(0, level().getGameTime() - start));
+    }
+
+    /** Begint te roken (of gas te maken): nu, met zijn wolk rond {@code center}. */
+    private void startCloud(ServerLevel level, Vec3 center) {
+        disarm();
+        entityData.set(SMOKING_START, level.getGameTime());
+        cloudCenter = center;
     }
 
     /** Hoe lang (ticks) de rook duurt. */
     public static int smokeTicks() {
         return Math.max(1, Math.round(ImtConfig.Weapons.SMOKE_SECONDS * 20));
+    }
+
+    /** Hoe lang (ticks) de wolk van deze granaat duurt: rook, of (hoofdstuk 160) gifgas. */
+    public int cloudTicks() {
+        return kind() == Kind.POISON ? com.senne.imttech.gas.PoisonGas.ticks() : smokeTicks();
     }
 
     // ================================================================ Afgaan
@@ -183,30 +228,54 @@ public class RollingGrenade extends GrenadeEntity {
             }
             case SMOKE -> {
                 // Hij blijft liggen en rookt; als de rook op is, verdwijnt hij (zie tick).
-                disarm();
-                entityData.set(SMOKING_SINCE, tickCount);
-                Smoke.add(level, position().add(0, 0.5, 0), smokeTicks());
+                startCloud(level, position().add(0, 0.5, 0));
+                Smoke.add(level, cloudCenter, smokeTicks(), getUUID());
                 level.playSound(null, getX(), getY(), getZ(), ModSounds.SMOKE_GRENADE_HISS.get(), SoundSource.PLAYERS,
                         1.0f, 1.0f);
+            }
+            case POISON -> {
+                // Hoofdstuk 160: net als de smokebom blijft hij liggen en sist hij (iets lager), maar dan met gifgas.
+                startCloud(level, position().add(0, 0.5, 0));
+                com.senne.imttech.gas.PoisonGas.add(level, cloudCenter, cloudTicks(), getUUID());
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.SMOKE_GRENADE_HISS.get(), SoundSource.PLAYERS,
+                        1.0f, POISON_HISS_PITCH);
             }
         }
     }
 
+    /** Het sissen van een Poison Grenade klinkt iets lager dan dat van een smokebom. */
+    private static final float POISON_HISS_PITCH = 0.75f;
+
+    /**
+     * Hoofdstuk 160: waar zijn wolk hangt (waar hij begon te roken: hij kan daarna nog wat doorrollen), of null als hij niet
+     * rookt. Alleen op de server.
+     */
+    private @Nullable Vec3 cloudCenter;
+    /**
+     * Hoofdstuk 160: hij werd net geladen terwijl hij rookte of gas maakte (zie {@link #readAdditionalSaveData}); de eerste tick
+     * op de server zet zijn wolk terug als die er niet meer is (zie {@link #resumeCloud}).
+     */
+    private boolean resumePending;
+
     @Override
     public void tick() {
         super.tick();
+        if (resumePending && level() instanceof ServerLevel server) {
+            resumeCloud(server);
+        }
         int smoking = smokingFor();
         if (smoking < 0 || !isAlive()) {
             return;
         }
+        int ticks = cloudTicks();
         if (level().isClientSide) {
             com.senne.imttech.client.weapons.SmokeView.puff(this, smoking);
-        } else if (smoking >= smokeTicks()) {
+        } else if (smoking >= ticks) {
             discard();
-        } else if (smoking % 60 == 0 && smoking < smokeTicks() / 2) {
+        } else if (smoking % 60 == 0 && smoking < ticks / 2) {
             // Het sissen herhalen, steeds zachter.
             level().playSound(null, getX(), getY(), getZ(), ModSounds.SMOKE_GRENADE_HISS.get(), SoundSource.PLAYERS,
-                    1.0f - smoking / (float) smokeTicks(), 0.95f);
+                    1.0f - smoking / (float) ticks, kind() == Kind.POISON ? POISON_HISS_PITCH : 0.95f);
         }
     }
 
@@ -288,6 +357,40 @@ public class RollingGrenade extends GrenadeEntity {
     protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("SmokeColor", entityData.get(SMOKE_COLOR));
+        // Hoofdstuk 160: rookt hij of maakt hij gas, dan onthouden we wanneer zijn wolk begon (in speltijd) en waar hij hangt.
+        long start = entityData.get(SMOKING_START);
+        if (start >= 0) {
+            tag.putLong("CloudStart", start);
+            Vec3 center = cloudCenter != null ? cloudCenter : position().add(0, 0.5, 0);
+            tag.putDouble("CloudX", center.x);
+            tag.putDouble("CloudY", center.y);
+            tag.putDouble("CloudZ", center.z);
+        }
+    }
+
+    /**
+     * Hoofdstuk 160: de eerste tick op de server van een granaat die geladen werd terwijl hij rookte of gas maakte (zijn chunk
+     * kwam terug in beeld, of de server startte opnieuw). Is zijn wolk al op, dan is hij weg (dat doet tick ook: hij rookt dan
+     * al langer dan zijn wolk duurt); anders staat zijn wolk weer op de server, als die er niet meer was. Zijn eigen wolk
+     * herkent hij aan zijn UUID.
+     */
+    private void resumeCloud(ServerLevel level) {
+        resumePending = false;
+        long start = entityData.get(SMOKING_START);
+        if (start < 0) {
+            return;
+        }
+        long end = start + cloudTicks();
+        if (end <= level.getGameTime()) {
+            discard();
+            return;
+        }
+        Vec3 center = cloudCenter != null ? cloudCenter : position().add(0, 0.5, 0);
+        if (kind() == Kind.POISON) {
+            com.senne.imttech.gas.PoisonGas.resume(level, center, start, end, getUUID());
+        } else {
+            Smoke.resume(level, center, start, end, getUUID());
+        }
     }
 
     @Override
@@ -295,6 +398,14 @@ public class RollingGrenade extends GrenadeEntity {
         super.readAdditionalSaveData(tag);
         if (tag.contains("SmokeColor")) {
             entityData.set(SMOKE_COLOR, tag.getInt("SmokeColor"));
+        }
+        // Hoofdstuk 160: hij rookte of maakte gas. Dat weet hij meteen weer (ook als hij nog niet tikt, zoals aan de rand van de
+        // zichtafstand, en dan opnieuw opgeslagen wordt); zijn wolk op de server zet de eerste tick terug.
+        if (tag.contains("CloudStart")) {
+            entityData.set(SMOKING_START, tag.getLong("CloudStart"));
+            cloudCenter = tag.contains("CloudX")
+                    ? new Vec3(tag.getDouble("CloudX"), tag.getDouble("CloudY"), tag.getDouble("CloudZ")) : null;
+            resumePending = true;
         }
     }
 }

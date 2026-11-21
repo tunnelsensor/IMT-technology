@@ -29,6 +29,11 @@ public class SmokeCloudParticle extends TextureSheetParticle {
 
     /** Zo groot wil deze pluk zijn (de helft van zijn breedte, in blokken), als er ruimte genoeg is. */
     private final float wanted;
+    /**
+     * Zo ondoorzichtig is deze pluk op zijn dikst: THICK voor rook, of (hoofdstuk 160) wat in de bovenste byte van zijn kleur
+     * staat, voor het dunne gifgas waar je doorheen kijkt.
+     */
+    private final float thick;
     /** Hij dreef uit de wolk: snel weg. */
     private boolean leaving;
     private float fade = 1;
@@ -49,6 +54,8 @@ public class SmokeCloudParticle extends TextureSheetParticle {
         this.rCol = ((options.rgb() >> 16) & 0xFF) / 255f * shade;
         this.gCol = ((options.rgb() >> 8) & 0xFF) / 255f * shade;
         this.bCol = (options.rgb() & 0xFF) / 255f * shade;
+        int opacity = options.rgb() >>> 24;
+        this.thick = opacity == 0 ? THICK : opacity / 255f;
         this.alpha = 0;
         this.roll = random.nextFloat() * Mth.TWO_PI;
         this.oRoll = roll;
@@ -77,7 +84,7 @@ public class SmokeCloudParticle extends TextureSheetParticle {
         }
         float in = Math.min(1, age / (float) FADE_IN);
         float out = Math.min(1, (lifetime - age) / (float) FADE_OUT);
-        alpha = THICK * Math.min(in, out) * fade;
+        alpha = thick * Math.min(in, out) * fade;
     }
 
     @Override

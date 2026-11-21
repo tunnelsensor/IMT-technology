@@ -2,6 +2,7 @@ package com.senne.imttech.client.weapons;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.senne.imttech.gas.PoisonGas;
 import com.senne.imttech.weapons.RollingGrenade;
 import com.senne.imttech.weapons.Smoke;
 import com.senne.imttech.weapons.SmokeCloudOptions;
@@ -27,6 +28,9 @@ import org.joml.Matrix4f;
  * rekent je spel zelf uit met dezelfde blokken als de server (Smoke.Volume): hij gaat niet door muren, dichte deuren of
  * glas (jouw wens). Bewakingscamera's tekenen geen deeltjes; daarom tekenen we in hun beeld de wolk als dichte grijze
  * blokjes (jouw keuze: "een camera die in de rook kijkt ziet grijs", zie {@link #renderInFeed}).
+ *
+ * Hoofdstuk 160: het gifgas van de Poison Grenade gaat op dezelfde manier, maar groen en dun: je kijkt erdoorheen (ook een
+ * camera), het is een waarschuwing, geen muur.
  */
 public final class SmokeView {
     private SmokeView() {}
@@ -48,18 +52,25 @@ public final class SmokeView {
         return color == null ? GREY : color.getTextureDiffuseColor() & 0xFFFFFF;
     }
 
-    /** Een rokende granaat, elke tick in je spel: nieuwe plukken rook, en de wolk onthouden. */
+    /**
+     * Een rokende granaat, elke tick in je spel: nieuwe plukken rook, en de wolk onthouden. Hoofdstuk 160: een Poison Grenade
+     * blaast op dezelfde manier groen gifgas, maar dun (je kijkt erdoorheen), en het vult een vaste hoeveelheid lucht (zie
+     * gas/PoisonGas).
+     */
     public static void puff(RollingGrenade grenade, int age) {
         if (!(grenade.level() instanceof ClientLevel level)) {
             return;
         }
-        int duration = RollingGrenade.smokeTicks();
-        double radius = Smoke.radius(age, duration);
-        int rgb = rgb(grenade.smokeColor());
+        boolean gas = grenade.kind() == RollingGrenade.Kind.POISON;
+        int duration = grenade.cloudTicks();
+        // De kleur, met in de bovenste byte hoe dik (0 = de gewone dikke rook, zie SmokeCloudParticle).
+        int rgb = gas ? (PoisonGas.OPACITY << 24) | PoisonGas.RGB : rgb(grenade.smokeColor());
         Cloud before = CLOUDS.get(grenade.getId());
         // De eerste keer: uitrekenen waar de rook kan komen (vanaf hetzelfde midden als op de server).
+        Vec3 center = grenade.position().add(0, 0.5, 0);
         Smoke.Volume volume = before != null ? before.volume()
-                : Smoke.Volume.fill(level, grenade.position().add(0, 0.5, 0));
+                : gas ? PoisonGas.volume(level, center) : Smoke.Volume.fill(level, center);
+        double radius = gas ? PoisonGas.radius(age, duration, volume.fullRadius()) : Smoke.radius(age, duration);
         CLOUDS.put(grenade.getId(), new Cloud(volume, radius, rgb, level.getGameTime()));
         int cells = volume.count(radius);
         if (radius <= 0.2 || cells == 0) {
@@ -152,7 +163,8 @@ public final class SmokeView {
         int red = (cloud.rgb() >> 16) & 0xFF;
         int green = (cloud.rgb() >> 8) & 0xFF;
         int blue = cloud.rgb() & 0xFF;
-        int alpha = 235;
+        // Rook is dicht (235); het gifgas (hoofdstuk 160) heeft zijn dikte in de bovenste byte: een camera kijkt erdoorheen.
+        int alpha = (cloud.rgb() >>> 24) == 0 ? 235 : (cloud.rgb() >>> 24);
         Smoke.Volume volume = cloud.volume();
         int count = volume.count(cloud.radius());
         float[][] corner = new float[8][3];
@@ -171,10 +183,15 @@ public final class SmokeView {
                     continue; // daar zit ook rook: geen kant ertussen
                 }
                 int[] face = FACES[side.ordinal()];
-                // Twee keer: één keer met de klok mee en één keer tegen de klok in, zodat je hem van beide kanten ziet.
+                // Twee keer: één keer met de klok mee en één keer tegen de klok in, zodat je hem van beide kanten ziet. Hoofdstuk
+                // 160: het dunne gifgas maar één keer (deze tekenlaag laat beide kanten al zien; twee keer over elkaar zou het
+                // gas veel dikker maken dan het is, zodat een camera er niet meer doorheen kijkt).
                 for (int k = 0; k < 4; k++) {
                     float[] p = corner[face[k]];
                     out.addVertex(m, p[0], p[1], p[2]).setColor(red, green, blue, alpha);
+                }
+                if (alpha < 235) {
+                    continue;
                 }
                 for (int k = 3; k >= 0; k--) {
                     float[] p = corner[face[k]];

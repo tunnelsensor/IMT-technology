@@ -89,6 +89,9 @@ public class ImtTech {
         com.senne.imttech.backpack.Backpacks.register(modEventBus);
         // Hoofdstuk 109: de body armor, het vest met plates (eigen lijsten, bericht en schade, zie armor/Vests).
         com.senne.imttech.armor.Vests.register(modEventBus);
+        // Hoofdstuk 160: de Poison Grenade, het gasmasker en de filter (eigen lijsten), het gifgas elke tick, en granaten uit
+        // een dispenser (zie gas/PoisonGas).
+        com.senne.imttech.gas.PoisonGas.register(modEventBus);
         // Hoofdstuk 113: het opslagsysteem met de RC Car: de Storage Interface, de Chest Sensor en de Charging Pad (eigen
         // lijsten en berichten, zie storage/Storages).
         com.senne.imttech.storage.Storages.register(modEventBus);

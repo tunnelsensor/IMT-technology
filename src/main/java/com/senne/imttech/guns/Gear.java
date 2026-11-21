@@ -51,6 +51,8 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Je vest</b> (hoofdstuk 109): de Plate Carrier in het vest-vakje ({@link #VEST}, met Curios het slot "body"), over je
  *       borstplaat. Zijn drie magazijnvakjes komen na je magazijnpouch: wegsteken vult eerst de pouch, dan het vest, dan de
  *       MOLLE-pouches (zie armor/Vests en backpack/Molle).</li>
+ *   <li><b>Je gasmasker</b> (hoofdstuk 160): het masker in het maskervakje ({@link #MASK}, met Curios het slot "head"), links naast
+ *       je helm. Jouw keuze: een eigen vakje, zodat je bril, helm en masker samen op kunnen (zie gas/GasMasks).</li>
  * </ul>
  */
 public final class Gear {
@@ -92,8 +94,13 @@ public final class Gear {
      * nek. Met Curios: het slot "body". Een oude wereld zonder dit vakje vult het rijtje vanzelf aan.
      */
     public static final int VEST = NECK + 1;
-    /** Zoveel vakjes heeft de attachment: de drie van GearItem.Kind, dan de slings, je rugzak, je nek en je vest. */
-    public static final int SLOTS = VEST + 1;
+    /**
+     * Hoofdstuk 160: het vakje van je gasmasker (jouw keuze: "een eigen vakje", zodat je bril, helm en masker tegelijk kunt
+     * dragen), na je vest. Met Curios: het slot "head". Een oude wereld zonder dit vakje vult het rijtje vanzelf aan.
+     */
+    public static final int MASK = VEST + 1;
+    /** Zoveel vakjes heeft de attachment: de drie van GearItem.Kind, dan de slings, je rugzak, je nek, je vest en je masker. */
+    public static final int SLOTS = MASK + 1;
 
     private static Boolean curiosLoaded;
 
@@ -205,6 +212,23 @@ public final class Gear {
             return CuriosGear.setVest(player, stack);
         }
         setSlot(player, VEST, stack);
+        return true;
+    }
+
+    /** Het gasmasker dat je draagt (een kopie), of leeg (hoofdstuk 160). */
+    public static ItemStack mask(Player player) {
+        if (curios()) {
+            return CuriosGear.mask(player);
+        }
+        return player.getData(ModAttachments.GEAR).get(MASK);
+    }
+
+    /** Dit gasmasker (of leeg) in je maskervakje. Geeft false als dat niet kan (Curios zonder slot "head"). */
+    public static boolean setMask(Player player, ItemStack stack) {
+        if (curios()) {
+            return CuriosGear.setMask(player, stack);
+        }
+        setSlot(player, MASK, stack);
         return true;
     }
 
@@ -619,7 +643,8 @@ public final class Gear {
     /**
      * Een klik op een van de eigen vakjes (zie GearClickPayload): de drie naast je harnas (holster, granaatpouch,
      * magazijnpouch; {@code index} 0-2), de twee sling-vakjes onder het craftraster (3 en 4), (hoofdstuk 72) je rugzak
-     * ernaast (5), (hoofdstuk 100) je nek daarnaast (6) of (hoofdstuk 109) je vest links naast je borstplaat (7). Wat je aan je muis hebt
+     * ernaast (5), (hoofdstuk 100) je nek daarnaast (6), (hoofdstuk 109) je vest links naast je borstplaat (7) of (hoofdstuk 160)
+     * je gasmasker links naast je helm (8). Wat je aan je muis hebt
      * gaat erin, wat erin zat komt aan je muis (of ze wisselen). In een sling-vakje past alleen een geweer met een sling,
      * aan je nek alleen een keycard (van een stapel kaarten één).
      */
@@ -634,6 +659,10 @@ public final class Gear {
         ItemStack carried = menu.getCarried();
         if (index == NECK) {
             clickNeck(player, menu, carried);
+            return;
+        }
+        if (index == MASK) {
+            clickMask(player, menu, carried);
             return;
         }
         boolean back = index == BACK;
@@ -682,6 +711,39 @@ public final class Gear {
             menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
         } else if (neckAccepts(carried) && carried.getCount() == 1) {
             setSlot(player, NECK, carried.copy());
+            menu.setCarried(worn);
+        } else {
+            return;
+        }
+        menu.broadcastChanges();
+        sound(player, ModSounds.HOLSTER_DRAW.get(), 0.4f);
+    }
+
+    /**
+     * Hoofdstuk 160: een klik op het maskervakje. Met een lege muis pak je het masker; met een gasmasker aan je muis wisselen ze;
+     * met een filter aan je muis draai je die in het masker dat je draagt (als zijn filter niet vol is).
+     */
+    private static void clickMask(ServerPlayer player, AbstractContainerMenu menu, ItemStack carried) {
+        ItemStack worn = mask(player);
+        if (carried.getItem() instanceof com.senne.imttech.gas.GasFilterItem) {
+            if (!com.senne.imttech.gas.GasMasks.insertFilter(worn)) {
+                return; // geen masker, of de filter is nog vol
+            }
+            setSlot(player, MASK, worn);
+            carried.shrink(1);
+            menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+            menu.broadcastChanges();
+            com.senne.imttech.gas.GasMasks.filterSound(player);
+            return;
+        }
+        if (carried.isEmpty()) {
+            if (worn.isEmpty()) {
+                return;
+            }
+            setSlot(player, MASK, ItemStack.EMPTY);
+            menu.setCarried(worn);
+        } else if (com.senne.imttech.gas.GasMasks.isMask(carried) && carried.getCount() == 1) {
+            setSlot(player, MASK, carried.copy());
             menu.setCarried(worn);
         } else {
             return;

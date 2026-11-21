@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:gunpowders"
+    },
+    "S": {
+      "item": "minecraft:spider_eye"
+    }
+  },
+  "pattern": [
+    " I ",
+    "GSG",
+    " I "
+  ],
+  "result": {
+    "id": "imttech:poison_grenade",
+    "count": 2
+  }
+}

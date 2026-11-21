@@ -78,7 +78,8 @@ bunkers to raid.
 - Attachments you make and mount at the Gunsmith Table: a Red Dot Sight, a Sniper Scope that zooms from 1x to
   10x, suppressors, grips, a bipod, a tube extension and extended magazines.
 - Four laser guns built from parts around a Nether Star, the Ion Blaster, EMP and frag grenades (sticky and
-  rolling), smoke grenades, flashbangs and remote charges.
+  rolling), smoke grenades, flashbangs, poison grenades that fill a room with gas (wear a gas mask), and remote
+  charges. Any grenade also fires from a dispenser.
 - A holster, pouches and gun slings with a quickdraw wheel, an armory pegboard, ammo boxes, military backpacks
   with MOLLE pouches, and gun skills you level up.
 - Body armor: a Plate Carrier with a front and a back plate (polymer, steel, titanium or netherite) that wear out

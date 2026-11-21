@@ -207,13 +207,14 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   **wijs je een blok aan**, dan zie je hoe het heet. Heeft een item meer animaties, dan blader je met de
   pijltjes bovenaan. **Esc** brengt je terug naar je inventaris, met alles nog zoals het was. In je eigen
   wereld staat het spel stil terwijl je kijkt.
-- **Alles is er** (67 van de 67), per tabblad:
+- **Alles is er** (69 van de 69), per tabblad:
   - *Equipment*: de bril, het harnas (minder schade, vliegen, landen, de laser cannon), de mini-raketten, de
     drones van je arsenaal, de Illusion Jammer, de holster, de pouches en de slings, de militaire rugzakken, de
     MOLLE-pouches en de body armor.
   - *Weapons*: de lasergeweren, de Ion Blaster, EMP-granaten, fraggranaten, rook en de flashbang, de Remote EMP en
-    Remote Frag, granaten terugwerpen (en ladingen verplaatsen), de Glock 19, de MP5 en de AK-47, de AWP, de
-    Remington 870, de Reloading Bench, en de armory (het Pegboard en de Ammo Box).
+    Remote Frag, granaten terugwerpen (en ladingen verplaatsen), de Poison Grenade en het gasmasker, granaten uit een
+    dispenser, de Glock 19, de MP5 en de AK-47, de AWP, de Remington 870, de Reloading Bench, en de armory (het Pegboard
+    en de Ammo Box).
   - *Gun Parts*: de Gunsmith Table (een wapen uit zijn onderdelen bouwen, en onderdelen maken) en lasergeweren uit
     onderdelen.
   - *Attachments*: de attachments (twee animaties).
@@ -2916,6 +2917,42 @@ en kolen = 2 Smoke Grenades.
 zien (tot 20 blokken, geen muur ertussen) krijgt een wit scherm en een piep in zijn oren, en hoort de rest even gedempt;
 recht ernaar kijken = 5 seconden helemaal wit, wegkijken veel minder. Ook jijzelf. Robots, turrets, drones en monsters
 merken er niets van. Recept: 2 ijzer, 2 buskruit en glowstone = 2 Flashbangs.
+
+**De Poison Grenade (een bol) en het gasmasker** (hoofdstuk 160). Een gifgroene bol die stuitert en rolt zoals de
+smokebom; na 2 seconden sist hij en komt er gifgas uit, 20 seconden lang. Het gas gaat net als rook **niet door
+blokken** (muren, glas, een dichte deur of een luik houden het tegen), maar het vult een vaste hoeveelheid lucht: 450
+blokken. Een dichte kamer die kleiner is, loopt dus helemaal vol; in de open lucht wordt het een bol van zo'n 4,7 blokken,
+en door een lange gang komt het hoogstens 12 blokken ver. Je ziet het als een dunne groene waas (je kijkt erdoorheen, een
+camera ook; alleen rook houdt het zicht van robots tegen). Wie met zijn hoofd in het gas zit zonder werkend gasmasker,
+krijgt **elke seconde 1 hart schade**, ook tot hij dood is ("choked on poison gas"); je harnas, een schild en betoveringen
+helpen niet, en je hartjes worden groen. Het gas kiest geen kant: het raakt jou en je vrienden ook. Machines (robots,
+drones, de RC Car) en wezens die immuun zijn voor gif (zombies, skeletten, spinnen) merken niets; de Raven-soldaten,
+bewakers, dieren en dorpelingen wel. Recept: 2 ijzer, 2 buskruit en een spinnenoog = 2 Poison Grenades.
+- **Het gasmasker** draag je in een **eigen vakje**, links naast je helm (in je inventaris net buiten het scherm, boven het
+  vest-vakje; met Curios in het slot "head"). Zo kun je je bril, een helm en het masker tegelijk dragen. Rechtsklik met het
+  masker zet het meteen op. Zolang de filter niet op is, doet het gas je niets; onderaan je scherm staat hoeveel filter je
+  nog hebt.
+- **De filter** raakt alleen op terwijl je in het gas staat: 120 seconden gas. Het balkje onder het masker toont hoeveel er
+  nog over is. Is hij op, dan beschermt het masker niet meer tot je er een nieuwe **Gas Mask Filter** in steekt: klik de
+  filter op het masker (in je inventaris of op het maskervakje), of rechtsklik met de filter als je het masker draagt. De
+  oude filter gooi je weg; een volle filter vervang je niet.
+- Recepten: een filter = 2 ijzerklompjes, 2 papier en houtskool (= 2 filters); een gasmasker = 2 leer, 3 polymeer, een
+  ijzerstaaf en een filter (een nieuw masker heeft een volle filter). Het masker en de filter hangen op het Pegboard, en je
+  lichaam heeft na je dood een vakje voor je masker.
+- In de config onder `[weapons]`: `poisonFuseSeconds`, `gasSeconds`, `gasCells`, `gasReach`, `gasDamage`,
+  `gasFilterSeconds`.
+
+**Granaten uit een dispenser** (hoofdstuk 160). Elke granaat (EMP, frag, de sticky's, smoke, flashbang en de Poison
+Grenade) kan uit een gewone **dispenser** komen. Geef de dispenser een redstonesignaal en hij vuurt er een af in de
+richting waarin hij kijkt, **op scherp met dezelfde lont als met de hand** (de bal 3 seconden, een sticky 2 seconden nadat
+hij plakt, smoke en poison 2, de flashbang 1,6). Kijkt hij naar beneden, dan laat hij de granaat gewoon vallen. Het signaal
+komt van een **I.M.T-relais** ernaast (dat geeft redstone als je het aanzet: met je bril, een diagram of een Relay Emitter
+op Pulse), of van een knop, hendel, drukplaat of struikeldraad. Elk nieuw signaal = één granaat. Een dropper laat een
+granaat gewoon als item vallen (niet op scherp).
+- Het voorbeeld van jouw wens: iemand loopt of vliegt over je laserbrug. Je zet de brug uit, en wie met het harnas vliegt,
+  valt niet. Een dispenser met een EMP Grenade in het plafond erboven: na de lont valt zijn harnas 20 seconden uit (niet
+  vliegen, zijn bril ook niet), en hij valt toch. Met Poison Grenades in dispensers vul je een kamer met gas.
+- Hoe hard hij gooit: `dispenserSpeed` onder `[weapons]` (0,6; naar beneden altijd zachtjes).
 
 **De lasergeweren.** Het **Laser Pistol** (één klik = één schot), de **Laser Rifle** (knop inhouden: automatisch), de
 **Laser Sniper** (één zware straal, een kijker die 4 keer inzoomt) en de **Laser Shotgun** (een waaier van stralen).

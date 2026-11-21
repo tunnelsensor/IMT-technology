@@ -241,6 +241,8 @@ final class SceneLife {
             Gear.setBack(person, Gear.BACK < worn.size() ? worn.get(Gear.BACK).copy() : ItemStack.EMPTY);
             // Hoofdstuk 109: op plek Gear.VEST (de achtste) het vest.
             Gear.setVest(person, Gear.VEST < worn.size() ? worn.get(Gear.VEST).copy() : ItemStack.EMPTY);
+            // Hoofdstuk 160: op plek Gear.MASK (de negende) het gasmasker.
+            Gear.setMask(person, Gear.MASK < worn.size() ? worn.get(Gear.MASK).copy() : ItemStack.EMPTY);
         } catch (RuntimeException e) {
             ImtTech.LOGGER.warn("[how it works] de uitrusting van een speler lukt niet", e);
         }

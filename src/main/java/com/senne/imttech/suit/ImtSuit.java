@@ -206,6 +206,11 @@ public final class ImtSuit {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
+        // Hoofdstuk 160: gifgas gaat door elk harnas heen, ook door het harnas met stroom (jouw ontwerp: alleen een gasmasker
+        // helpt tegen het gas).
+        if (source.is(com.senne.imttech.gas.GasRegistry.POISON_GAS)) {
+            return;
+        }
         // Elke gedragen stuk houdt een deel tegen, en de bepantsering (werkbank) er nog wat bij.
         double share = Math.min(0.9, ImtConfig.Suit.POWERED_REDUCTION_PER_PIECE * pieces
                 + ImtConfig.Workbench.PLATING_REDUCTION

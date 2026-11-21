@@ -5366,6 +5366,10 @@ public final class VisualCheck {
         if (want("vest")) {
             VestTour.tour(t);
         }
+        // --- Hoofdstuk 160: het gasmasker op je gezicht, het maskervakje, een kamer vol gifgas en een dispenser (GasTour).
+        if (want("gas")) {
+            GasTour.tour(t);
+        }
         // Hoofdstuk 111: de twee plaatjes van de Armor Workbench voor How it works (dat verandert bestanden van de mod).
         if (ONLY.contains("howtopics:armor")) {
             VestTour.pictures(t);

@@ -29,7 +29,7 @@ public final class WeaponModels {
     private WeaponModels() {}
 
     public static final String[] GRENADES = {"emp_grenade", "sticky_emp_grenade", "frag_grenade", "sticky_frag_grenade",
-            "smoke_grenade", "flashbang"};
+            "smoke_grenade", "flashbang", "poison_grenade"};
     public static final String[] GRENADE_PARTS = {"body", "light"};
 
     public static ModelResourceLocation location(String name, String part) {

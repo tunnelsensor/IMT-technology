@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 678 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 685 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -11052,6 +11052,33 @@ Mijn invullingen (zeg het als je iets anders wil):
 
 Open vraag:
 - [ ] Een blok dat vanzelf (of met gereedschap) een ánder blok wordt, verliest zijn plaat nog, zoals altijd: koper dat oxideert of dat je in de was zet, een stam die je schilt met een bijl, een ketel die volloopt, betonpoeder dat beton wordt. Moet de plaat ook daar blijven?
+
+### 160. Granaten uit een dispenser, de Poison Grenade en het gasmasker (21 november)
+
+Jouw wens: "Kun je zorgen dat je de bommen (frag, emp, flashbang, smoke) kunt activeren met een dispenser: dit kan helpen omdat je dan als bijvoorbeeld iemand bij jou probeert in te breken je een laserbrug kan deactiveren maar als die dan kan vliegen helpt dat niet dus wil ik dat je die bommen kunt droppen in dit geval een emp om zijn vliegen even uit te krijgen." En: "Kun je ook nog 1 bom toevoegen namelijk poison dat kun je dan ook gebruiken om een kamer te vullen als beveiliging, een counter hiervoor is een gasmask".
+
+Jouw antwoorden (21 november):
+- **Lont uit een dispenser**: dezelfde als met de hand (niet mijn voorstel van 1 seconde).
+- **Het gas kan doden**: ongeveer 1 hart per seconde zolang je erin staat zonder masker.
+- **Het gasmasker**: een eigen vakje naast je helm (met Curios een Curios-slot), zodat bril, helm en masker samen kunnen.
+- **De filter raakt op**: alleen terwijl je in het gas staat; daarna een nieuwe filter (een klein item om te maken).
+
+Wat er al was (nagekeken): de EMP zet het harnas al uit (niet vliegen) en laat een drone waar je op zit vallen; een I.M.T-relais geeft redstone 15, dus je bril, een diagram of een Relay Emitter kan een dispenser naast het relais laten vuren.
+
+- [x] **Uit een dispenser** (`weapons/GrenadeDispensing`, `GrenadeItem` is een `ProjectileItem`): elke granaat (EMP, frag, de sticky's, smoke, flashbang, poison) vuurt bij elk nieuw signaal één keer, in de richting waarin de dispenser kijkt (`dispenserSpeed` 0,6), op scherp met dezelfde lont als met de hand; een sticky gaat pas op scherp als hij plakt. Naar beneden laat hij de granaat gewoon vallen, net onder de dispenser. Een opgeraapte (scherpe) granaat vliegt met de rest van zijn lont. Een granaat uit een dispenser heeft geen gooier. Een dropper laat hem als item vallen.
+- [x] **De Poison Grenade** (`gas/GasRegistry`, `RollingGrenade.Kind.POISON`): een gifgroene bol zoals de smokebom; na 2 seconden (`poisonFuseSeconds`) sist hij en maakt hij een wolk gifgas (`gas/PoisonGas`), 20 seconden (`gasSeconds`). Het gas gaat niet door blokken (dezelfde berekening als de rook), maar vult een vaste hoeveelheid lucht: 450 blokken (`gasCells`), hoogstens 12 blokken ver (`gasReach`). Een dichte kamer die kleiner is, loopt helemaal vol; in de open lucht een bol van zo'n 4,7 blokken. Het is een dunne groene waas: je kijkt erdoorheen (ook camera's en robots). Recept: 2 ijzer, 2 buskruit en een spinnenoog = 2.
+- [x] **Het gas**: wie met zijn hoofd in het gas zit zonder werkend masker, krijgt elke seconde `gasDamage` (2 = 1 hart) schade, een eigen soort schade (`imttech:poison_gas`, "choked on poison gas") die door harnas, schild en betoveringen gaat en niet wegduwt. Je hartjes worden groen: het gewone gif-effect, maar zo kort (24 ticks) dat het zelf nooit schade doet. Machines (alles wat een EMP uitschakelt) en wezens die immuun zijn voor gif merken niets.
+- [x] **Het gasmasker** (`gas/GasMaskItem`, `Gear.MASK`): een eigen vakje links naast je helm (net buiten het scherm, boven het vest-vakje, in hetzelfde randje; met Curios het slot "head"). Rechtsklik met het masker zet het op. Op je gezicht een half masker over neus en mond met een filterbus vooraan, onder je ogen (je bril past erboven). Het lichaam van een speler heeft een vakje voor het masker en toont het.
+- [x] **De filter** (`gas/GasFilterItem`): in het masker loopt hij alleen in het gas leeg (`gasFilterSeconds` 120). Het balkje onder het masker toont hoeveel er over is; in het gas staat onderaan je scherm hoeveel procent. Op = geen bescherming. Een nieuwe filter: op het masker klikken (inventaris of maskervakje) of rechtsklik als je het draagt; een volle filter vervang je niet. Recepten: filter = 2 ijzerklompjes, 2 papier en houtskool (= 2); masker = 2 leer, 3 polymeer, een ijzerstaaf en een filter.
+- [x] **Een rokende of gassende granaat na het laden**: zijn chunk uit beeld en terug (of de server herstart) liet tot nu toe een dode smokebom liggen die nooit meer wegging. Nu onthoudt hij in speltijd wanneer zijn wolk begon en waar die hangt (een tick van het wezen zelf telt na het laden opnieuw vanaf 0, de speltijd niet): is de wolk voorbij, dan is hij weg; anders rookt hij verder, en na een herstart zet hij zijn wolk terug. Een wolk hoort bij zijn granaat (zijn UUID), niet bij een plek. Ook in je spel klopt nu hoe oud een wolk is als je hem pas later ziet.
+- [x] **Overal bij**: Pegboard (het masker 4 x 3, de filter 2 x 2, de Poison Grenade 2 x 2 met een gelig groene schaduw), granaatpouch, oprapen en teruggooien, het creative-tabblad, How it works (twee nieuwe onderwerpen: "Poison grenade and gas mask" en "Grenades from a dispenser", 69 van de 69), LEESMIJ.
+- [x] **Ook opgelost bij het lichaam van een speler**: wat bij "Everything back" maar half in je inventaris paste (een stapel van een andere mod), bleef helemaal in het lichaam liggen terwijl het deel dat paste al bij jou zat: zo kreeg je dat deel dubbel. Nu blijft alleen de rest in het lichaam.
+- [x] **Tests** (`GasGameTests`, in de bestaande batches "weapons", "guns" en "bodies"): `dispenser_fires_grenades_like_by_hand`, `dispenser_emp_grounds_a_flying_suit`, `poison_gas_fills_a_closed_room_and_hurts`, `gas_mask_keeps_the_gas_out_until_the_filter_is_used_up`, `a_gassing_grenade_resumes_after_loading`, `gas_mask_slot_and_filters`, `body_gives_back_the_gas_mask_and_keeps_what_does_not_fit`.
+- [x] **Review** (3 reviewers met elk een eigen invalshoek, en een controleur per invalshoek): 8 echte fouten gevonden, alle 8 opgelost. De ernstigste: een granaat die opnieuw geladen werd, rekende zijn wolk met de leeftijd van het wezen (na het laden weer 0) en bleef dan als dode bol liggen, met onzichtbaar gas eromheen; het harnas met stroom hield 60 tot 90 % van het gas tegen (alleen een masker mag helpen); een wolk werd teruggezocht aan zijn plek in plaats van aan zijn granaat; het dubbele "Everything back" hierboven; How it works op de Poison Grenade opende eerst de uitleg over terugwerpen; in een camerabeeld was het gas twee keer zo dik getekend; twee tests telden ook granaten van buurtests.
+- [x] **Gezien** met `gradlew runVisualCheck -Ponly=gas` (ga01 tot ga10) en de twee animaties (`-Ponly=howtoall,howto:poison_gas,howto:grenade_dispenser`): het masker op je gezicht (alleen, met je bril, met een helm, van achteren), het vakje, de kamer vol gas, in het gas zonder en met masker, de dispenser.
+- [ ] **Nog te zien**: het Pegboard met het masker (dat hing eerst op zijn zijkant; nu met de voorkant naar je toe, maar die foto heb ik nog niet opnieuw gemaakt, want jouw spel draaide).
+
+Mijn invullingen (zeg het als je iets anders wil): de Poison Grenade is een bol (geen sticky); het gas raakt iedereen, ook jou en je vrienden (zoals een flashbang), en ook met PvP uit (het gas zelf doet het, zoals lava); de Raven-soldaten dragen geen maskers en gooien geen gas; het masker en de filter maak je in de crafting table (niet aan de Armor Workbench, zodat JEI ze toont); een oude filter gooi je weg; geen eigen geluid (het sissen is dat van de smokebom, lager); geen nieuw protocolnummer (geen enkel bericht veranderde), maar wel nieuwe items en een nieuw wezen: iedereen heeft deze versie nodig (een oudere jar wordt geweigerd). Versie 2.26.
 
 ## Nog nooit in het spel bekeken
 

@@ -2591,6 +2591,35 @@ public final class ImtConfig {
                 max = 60)
         public static float FLASH_SECONDS = 5.0f;
 
+        // ------------------------------------------------------------------------- Hoofdstuk 160: de Poison Grenade en het gasmasker
+        /** Na hoeveel seconden een Poison Grenade gas begint te maken, vanaf het gooien (net als de smokebom). */
+        @Tunable(value = "Seconds from throwing until a Poison Grenade starts releasing gas", max = 30)
+        public static float POISON_FUSE_SECONDS = 2.0f;
+        /** Hoe lang het gifgas blijft hangen (seconden). */
+        @Tunable(value = "How long the gas of a Poison Grenade lasts (seconds)", min = 1, max = 600)
+        public static float GAS_SECONDS = 20.0f;
+        /**
+         * Hoeveel blokken lucht het gas van één Poison Grenade vult (jouw wens: "een kamer vullen"). Een dichte kamer met minder
+         * lucht loopt helemaal vol; in de open lucht wordt het een bol (450 blokken: zo'n 4,7 blokken ver).
+         */
+        @Tunable(value = "How many blocks of air the gas of one Poison Grenade fills (a closed room with fewer fills up completely)",
+                min = 1, max = 4000)
+        public static float GAS_CELLS = 450.0f;
+        /** Hoe ver het gas hoogstens stroomt (blokken, om muren heen), ook door een lange gang. */
+        @Tunable(value = "How far the gas of a Poison Grenade flows at most (blocks, around walls; also along a long corridor)",
+                min = 1, max = 32)
+        public static double GAS_REACH = 12.0;
+        /** Zoveel schade per seconde krijg je in het gas zonder werkend gasmasker (2 = één hart). Jouw keuze: het gas kan doden. */
+        @Tunable(value = "Damage per second in the gas without a working gas mask (2 = one heart; the gas can kill)", max = 100)
+        public static float GAS_DAMAGE = 2.0f;
+        /** Zo lang (seconden) beschermt één filter je in het gas. Jouw keuze: hij raakt alleen op terwijl je in het gas staat. */
+        @Tunable(value = "How many seconds of gas one gas mask filter lasts (it only drains while you are in the gas)", min = 1,
+                max = 3600)
+        public static float GAS_FILTER_SECONDS = 120.0f;
+        /** Zo hard schiet een dispenser een granaat weg (kijkt hij naar beneden, dan laat hij hem gewoon vallen). */
+        @Tunable(value = "How hard a dispenser throws a grenade (pointing down it just drops it)", max = 5)
+        public static float DISPENSER_SPEED = 0.6f;
+
         // ------------------------------------------------------------------------- Energiecellen
         /** Zoveel stroom kost het om een lege cel helemaal op te laden in het Charging Station. */
         @Tunable(value = "Energy the Charging Station uses to fill one empty energy cell", min = 1, energy = true)

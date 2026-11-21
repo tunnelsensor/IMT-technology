@@ -45,6 +45,8 @@ public class PlayerBodyRenderer extends LivingEntityRenderer<PlayerBodyEntity, P
         addLayer(new PackLayer(this));
         // Hoofdstuk 109: zijn vest (hij ligt op zijn buik, dus de tekst op zijn rug kijkt naar boven).
         addLayer(new com.senne.imttech.client.armor.VestLayer<>(this, PlayerBodyEntity::vest));
+        // Hoofdstuk 160: zijn gasmasker.
+        addLayer(new com.senne.imttech.client.gas.MaskLayer<>(this, PlayerBodyEntity::mask));
     }
 
     /** De huid van de eigenaar: van de speler als hij online is, anders de standaardhuid bij zijn naam. */

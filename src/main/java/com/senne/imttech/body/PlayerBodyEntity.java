@@ -81,7 +81,12 @@ public class PlayerBodyEntity extends LivingEntity {
      * van "andere mods": ligt daar geen vest, dan gaat het bij "Everything back" gewoon in je inventaris.
      */
     public static final int VEST = 47;
-    public static final int EXTRA = 48;
+    /**
+     * Hoofdstuk 160: je gasmasker, na je vest. In een lichaam van voor hoofdstuk 160 was dit het eerste vakje van "andere mods":
+     * ligt daar geen gasmasker, dan gaat het bij "Everything back" gewoon in je inventaris.
+     */
+    public static final int MASK = 48;
+    public static final int EXTRA = 49;
 
     private static final EntityDataAccessor<Optional<UUID>> OWNER =
             SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -92,6 +97,9 @@ public class PlayerBodyEntity extends LivingEntity {
             SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.ITEM_STACK);
     /** Hoofdstuk 109: het vest in zijn vakje, ook in jouw spel (om het te tekenen, met de tekst op zijn rug). */
     private static final EntityDataAccessor<ItemStack> SHOWN_VEST =
+            SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** Hoofdstuk 160: het gasmasker in zijn vakje, ook in jouw spel (om het op zijn gezicht te tekenen). */
+    private static final EntityDataAccessor<ItemStack> SHOWN_MASK =
             SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.ITEM_STACK);
 
     /** Zo ver achter je sleept het lichaam mee. */
@@ -120,6 +128,13 @@ public class PlayerBodyEntity extends LivingEntity {
         builder.define(OWNER_NAME, "");
         builder.define(PACK, ItemStack.EMPTY);
         builder.define(SHOWN_VEST, ItemStack.EMPTY);
+        builder.define(SHOWN_MASK, ItemStack.EMPTY);
+    }
+
+    /** Hoofdstuk 160: het gasmasker dat hij draagt (om te tekenen), of leeg. */
+    public ItemStack mask() {
+        ItemStack mask = level().isClientSide ? entityData.get(SHOWN_MASK) : loot.getItem(MASK);
+        return com.senne.imttech.gas.GasMasks.isMask(mask) ? mask : ItemStack.EMPTY;
     }
 
     /** Hoofdstuk 109: het vest dat hij draagt (om te tekenen), of leeg. */
@@ -258,6 +273,11 @@ public class PlayerBodyEntity extends LivingEntity {
         ItemStack vest = vest();
         if (!ItemStack.matches(entityData.get(SHOWN_VEST), vest)) {
             entityData.set(SHOWN_VEST, vest.copy());
+        }
+        // Hoofdstuk 160: net zo het gasmasker.
+        ItemStack mask = mask();
+        if (!ItemStack.matches(entityData.get(SHOWN_MASK), mask)) {
+            entityData.set(SHOWN_MASK, mask.copy());
         }
         float minutes = ImtConfig.Backpacks.BODY_MINUTES;
         if (minutes > 0 && age >= Math.round(minutes * 1200)) {

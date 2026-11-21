@@ -99,6 +99,9 @@ public final class ModCreativeTabs {
                 for (com.senne.imttech.armor.PlateTier tier : com.senne.imttech.armor.PlateTier.values()) {
                     output.accept(com.senne.imttech.armor.ArmorRegistry.plate(tier));
                 }
+                // Hoofdstuk 160: het gasmasker en zijn filter.
+                output.accept(com.senne.imttech.gas.GasRegistry.GAS_MASK.get());
+                output.accept(com.senne.imttech.gas.GasRegistry.GAS_FILTER.get());
             });
 
     /**
@@ -120,6 +123,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.STICKY_FRAG_GRENADE.get());
                 output.accept(ModItems.SMOKE_GRENADE.get());
                 output.accept(ModItems.FLASHBANG.get());
+                output.accept(com.senne.imttech.gas.GasRegistry.POISON_GRENADE.get()); // hoofdstuk 160
                 output.accept(ModItems.REMOTE_EMP.get());
                 output.accept(ModItems.EMP_TRIGGER.get());
                 output.accept(ModItems.REMOTE_FRAG.get());

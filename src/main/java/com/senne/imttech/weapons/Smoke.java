@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * De rookwolken van de Smoke Grenade (hoofdstuk 35). Jouw keuze: de rook blokkeert het zicht van "alles wat kijkt":
@@ -43,8 +45,11 @@ public final class Smoke {
     public static final int GROW_TICKS = 40;
     public static final int FADE_TICKS = 60;
 
-    /** Eén wolk: waar, van wanneer tot wanneer (speltijd), en welke plekken de rook kan bereiken. */
-    public record Cloud(Vec3 center, long start, long end, Volume volume) {
+    /**
+     * Eén wolk: waar, van wanneer tot wanneer (speltijd), welke plekken de rook kan bereiken, en (hoofdstuk 160) van welke
+     * granaat hij is (of null), zodat een granaat die opnieuw geladen wordt zijn eigen wolk terugvindt.
+     */
+    public record Cloud(Vec3 center, long start, long end, Volume volume, @Nullable UUID source) {
         /** Hoe groot hij nu is (blokken). */
         public double radius(long now) {
             return Smoke.radius(now - start, end - start);
@@ -66,10 +71,31 @@ public final class Smoke {
 
     /** Een nieuwe wolk rond {@code center}, die {@code ticks} lang blijft. */
     public static Cloud add(ServerLevel level, Vec3 center, int ticks) {
+        return add(level, center, ticks, null);
+    }
+
+    /** Hetzelfde, van deze granaat ({@code source}, of null). */
+    public static Cloud add(ServerLevel level, Vec3 center, int ticks, @Nullable UUID source) {
         long now = level.getGameTime();
-        Cloud cloud = new Cloud(center, now, now + ticks, Volume.fill(level, center));
+        Cloud cloud = new Cloud(center, now, now + ticks, Volume.fill(level, center), source);
         CLOUDS.computeIfAbsent(level.dimension(), key -> new ArrayList<>()).add(cloud);
         return cloud;
+    }
+
+    /**
+     * Hoofdstuk 160: een smokebom die geladen werd terwijl hij rookte (zie RollingGrenade): zijn wolk (rond {@code center}, van
+     * {@code start} tot {@code end} in speltijd) weer neerzetten, als hij er niet meer is (de server startte opnieuw). Hing hij
+     * er nog (alleen zijn chunk was even uit beeld), dan verandert er niets. Zijn wolk herkennen we aan de granaat
+     * ({@code source}), niet aan de plek: twee granaten kunnen op dezelfde plek liggen.
+     */
+    public static void resume(ServerLevel level, Vec3 center, long start, long end, UUID source) {
+        List<Cloud> clouds = CLOUDS.computeIfAbsent(level.dimension(), key -> new ArrayList<>());
+        for (Cloud cloud : clouds) {
+            if (source.equals(cloud.source())) {
+                return;
+            }
+        }
+        clouds.add(new Cloud(center, start, end, Volume.fill(level, center), source));
     }
 
     /**
@@ -151,6 +177,19 @@ public final class Smoke {
         /** Hoeveel cellen de rook kan vullen (als de wolk op zijn grootst is). */
         public int size() {
             return order.size();
+        }
+
+        /**
+         * Hoofdstuk 160: hoe groot de wolk moet zijn om alle cellen te vullen (de weg naar de verste cel), of 0 als er geen
+         * cellen zijn. Voor het gifgas, dat een vaste hoeveelheid lucht vult in plaats van een vaste afstand.
+         */
+        public double fullRadius() {
+            return orderNeed.isEmpty() ? 0 : orderNeed.getFloat(orderNeed.size() - 1);
+        }
+
+        /** Hoofdstuk 160: het blok (in wereldcoördinaten) waar alle cellen in liggen, om wezens in de wolk te zoeken. */
+        public AABB bounds() {
+            return bounds;
         }
 
         /** Heeft deze cel rook, bij een wolk van deze grootte? */
@@ -280,8 +319,16 @@ public final class Smoke {
          * één meer.
          */
         public static Volume fill(BlockGetter level, Vec3 center) {
+            return fill(level, center, ImtConfig.Weapons.SMOKE_RADIUS, Integer.MAX_VALUE);
+        }
+
+        /**
+         * Hetzelfde, maar de rook stroomt hoogstens {@code max} blokken ver, en vult hoogstens {@code maxCells} cellen: de
+         * dichtstbijzijnde (hoofdstuk 160: het gifgas vult zo een vaste hoeveelheid lucht, en een kleine dichte kamer
+         * helemaal).
+         */
+        public static Volume fill(BlockGetter level, Vec3 center, double max, int maxCells) {
             Volume volume = new Volume();
-            double max = ImtConfig.Weapons.SMOKE_RADIUS;
             Long2IntOpenHashMap sealed = new Long2IntOpenHashMap();
             sealed.defaultReturnValue(-1);
             BlockPos start = BlockPos.containing(center);
@@ -318,6 +365,9 @@ public final class Smoke {
                 maxX = Math.max(maxX, step.pos().getX() + 1);
                 maxY = Math.max(maxY, step.pos().getY() + 1);
                 maxZ = Math.max(maxZ, step.pos().getZ() + 1);
+                if (volume.order.size() >= maxCells) {
+                    break; // hoofdstuk 160: genoeg cellen (de dichtstbijzijnde eerst, dus dit zijn de verste die nog meedoen)
+                }
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         for (int dz = -1; dz <= 1; dz++) {

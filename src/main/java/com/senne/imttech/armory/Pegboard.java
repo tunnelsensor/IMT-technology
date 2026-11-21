@@ -156,6 +156,13 @@ public final class Pegboard {
         if (com.senne.imttech.armor.PlateItem.tierOf(stack) != null) {
             return new int[]{3, 4};
         }
+        // Hoofdstuk 160: het gasmasker (met zijn band als een boog erboven) en een losse filter.
+        if (com.senne.imttech.gas.GasMasks.isMask(stack)) {
+            return new int[]{4, 3};
+        }
+        if (stack.getItem() instanceof com.senne.imttech.gas.GasFilterItem) {
+            return new int[]{2, 2};
+        }
         if (stack.is(ModItems.ION_BLASTER.get())) {
             return new int[]{4, 4};
         }

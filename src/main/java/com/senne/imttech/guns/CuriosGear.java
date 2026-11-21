@@ -130,6 +130,46 @@ final class CuriosGear {
         }).orElse(false);
     }
 
+    // ================================================================ Het gasmasker (hoofdstuk 160)
+
+    /**
+     * Het gasmasker in het slot "head" van Curios (een kopie), of leeg. Dat slot kan ook een hoed van een andere mod hebben (en
+     * soms meer vakjes): we nemen het eerste vakje met een gasmasker.
+     */
+    static ItemStack mask(Player player) {
+        return handler(player, "head").map(handler -> {
+            for (int i = 0; i < handler.getStacks().getSlots(); i++) {
+                ItemStack stack = handler.getStacks().getStackInSlot(i);
+                if (com.senne.imttech.gas.GasMasks.isMask(stack)) {
+                    return stack.copy();
+                }
+            }
+            return ItemStack.EMPTY;
+        }).orElse(ItemStack.EMPTY);
+    }
+
+    /** Het gasmasker vervangen (in het vakje waar het zit, anders in het eerste lege). Geeft false als het niet kan. */
+    static boolean setMask(Player player, ItemStack stack) {
+        return handler(player, "head").map(handler -> {
+            int index = -1;
+            for (int i = 0; i < handler.getStacks().getSlots() && index < 0; i++) {
+                if (com.senne.imttech.gas.GasMasks.isMask(handler.getStacks().getStackInSlot(i))) {
+                    index = i;
+                }
+            }
+            for (int i = 0; i < handler.getStacks().getSlots() && index < 0; i++) {
+                if (handler.getStacks().getStackInSlot(i).isEmpty()) {
+                    index = i;
+                }
+            }
+            if (index < 0 || (stack.isEmpty() && !com.senne.imttech.gas.GasMasks.isMask(handler.getStacks().getStackInSlot(index)))) {
+                return stack.isEmpty(); // niets weg te halen (geen masker), of geen plek
+            }
+            handler.getStacks().setStackInSlot(index, stack);
+            return true;
+        }).orElse(false);
+    }
+
     static boolean setSling(Player player, int index, ItemStack stack) {
         return handler(player, "sling").map(handler -> {
             if (index >= handler.getStacks().getSlots()) {

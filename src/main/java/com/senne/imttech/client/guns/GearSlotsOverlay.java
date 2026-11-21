@@ -22,7 +22,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * sinds hoofdstuk 55 de twee <b>sling-vakjes</b> (een geweer met sling op je rug, een voor je borst) in een rij onder
  * het craftraster, naast het vakje van je andere hand, en daarnaast (hoofdstuk 72) het vakje van je <b>rugzak</b> en
  * (hoofdstuk 100) dat van je <b>nek</b>, voor een keycard. Hoofdstuk 109: je <b>vest</b> (de Plate Carrier) links naast je
- * borstplaat, net buiten het scherm (die rij is vol), met een eigen randje. Ze zijn geen echte vakjes van het inventarisscherm (dat is van
+ * borstplaat, net buiten het scherm (die rij is vol), met een eigen randje. Hoofdstuk 160: je <b>gasmasker</b> links naast je helm,
+ * erboven, in hetzelfde randje. Ze zijn geen echte vakjes van het inventarisscherm (dat is van
  * Minecraft), maar we tekenen ze erbij en vangen de klik: wat je aan je muis hebt gaat erin, wat erin zat komt aan je
  * muis (zie Gear.click). Met Curios erbij zie je ze niet: dan zitten ze in de Curios-slots.
  */
@@ -38,6 +39,8 @@ public final class GearSlotsOverlay {
     /** Hoofdstuk 109: het vest-vakje, links naast het vakje van je borstplaat (dat staat op x 8, y 26). */
     private static final int VEST_X = -22;
     private static final int VEST_Y = 25;
+    /** Hoofdstuk 160: het maskervakje, links naast het vakje van je helm (dat staat op x 8, y 8), boven het vest-vakje. */
+    private static final int MASK_Y = 7;
 
     private static boolean shown(Screen screen) {
         return screen instanceof InventoryScreen && !Gear.curios();
@@ -45,6 +48,11 @@ public final class GearSlotsOverlay {
 
     /** De linkerbovenhoek van vakje {@code index} (0-2 naast je harnas, 3-4 de slings, 5 je rugzak, 6 je nek), op het scherm. */
     private static int[] at(InventoryScreen screen, int index) {
+        if (index == Gear.MASK) {
+            // Hoofdstuk 160: je gasmasker, links naast je helm (of rechts naast het scherm als het receptenboek open staat).
+            int x = screen.getRecipeBookComponent().isVisible() ? screen.getGuiLeft() + 176 + 4 : screen.getGuiLeft() + VEST_X;
+            return new int[]{x, screen.getGuiTop() + MASK_Y};
+        }
         if (index == Gear.VEST) {
             // Hoofdstuk 109: je vest, links naast je borstplaat (net buiten het scherm: de rij onder het craftraster is vol). Staat
             // het receptenboek open (dat ligt links), dan rechts naast het scherm.
@@ -74,6 +82,9 @@ public final class GearSlotsOverlay {
 
     /** Wat er in dit vakje hoort, als vaag plaatje in een leeg vakje. */
     private static ItemStack ghost(int index) {
+        if (index == Gear.MASK) {
+            return new ItemStack(com.senne.imttech.gas.GasRegistry.GAS_MASK.get());
+        }
         if (index == Gear.VEST) {
             return new ItemStack(com.senne.imttech.armor.ArmorRegistry.PLATE_CARRIER.get());
         }
@@ -94,6 +105,9 @@ public final class GearSlotsOverlay {
     }
 
     private static ItemStack worn(LocalPlayer player, int index) {
+        if (index == Gear.MASK) {
+            return Gear.mask(player);
+        }
         if (index == Gear.VEST) {
             return Gear.vest(player);
         }
@@ -110,6 +124,9 @@ public final class GearSlotsOverlay {
     }
 
     private static Component slotName(int index) {
+        if (index == Gear.MASK) {
+            return Component.translatable("screen.imttech.gear_slot.mask");
+        }
         if (index == Gear.VEST) {
             return Component.translatable("screen.imttech.gear_slot.vest");
         }
@@ -136,17 +153,18 @@ public final class GearSlotsOverlay {
         GuiGraphics g = event.getGuiGraphics();
         ItemStack hoveredStack = ItemStack.EMPTY;
         int hoveredIndex = -1;
+        // Buiten het scherm (het masker en het vest, onder elkaar): één eigen randje om allebei, zodat ze niet los in de lucht
+        // hangen.
+        int[] mask = at(screen, Gear.MASK);
+        int[] vest = at(screen, Gear.VEST);
+        g.fill(mask[0] - 3, mask[1] - 3, mask[0] + 21, vest[1] + 21, HudStyle.argb(235, 0x10141A));
+        g.renderOutline(mask[0] - 3, mask[1] - 3, 24, vest[1] + 24 - mask[1], HudStyle.argb(255, 0x465460));
         for (int index = 0; index < Gear.SLOTS; index++) {
             int[] at = at(screen, index);
             int x0 = at[0];
             int y = at[1];
             ItemStack worn = worn(player, index);
             boolean hover = over(at, event.getMouseX(), event.getMouseY());
-            if (index == Gear.VEST) {
-                // Buiten het scherm: een eigen randje eromheen, zodat het niet los in de lucht hangt.
-                g.fill(x0 - 3, y - 3, x0 + 21, y + 21, HudStyle.argb(235, 0x10141A));
-                g.renderOutline(x0 - 3, y - 3, 24, 24, HudStyle.argb(255, 0x465460));
-            }
             g.fill(x0, y, x0 + 18, y + 18, HudStyle.argb(255, 0x1E2128));
             g.renderOutline(x0, y, 18, 18, HudStyle.argb(255, hover ? HudStyle.CYAN : 0x465460));
             if (worn.isEmpty()) {
@@ -167,7 +185,8 @@ public final class GearSlotsOverlay {
                     g.pose().scale(0.6f, 0.6f, 1);
                     g.drawString(Minecraft.getInstance().font, String.valueOf(filled), 0, 0, HudStyle.argb(255, 0xD6AC58), true);
                     g.pose().popPose();
-                } else if (LaserGunItem.typeOf(worn) != null) {
+                } else if (LaserGunItem.typeOf(worn) != null || com.senne.imttech.gas.GasMasks.isMask(worn)) {
+                    // Hoofdstuk 160: bij het masker het balkje van zijn filter.
                     g.renderItemDecorations(Minecraft.getInstance().font, worn, x0 + 1, y + 1);
                 }
             }

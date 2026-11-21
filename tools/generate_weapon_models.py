@@ -53,6 +53,8 @@ MATERIALS = {
     "olive": (4, 0), "orange": (5, 0), "glow_red": (6, 0),
     # Hoofdstuk 55: netherite (de tweede kwaliteit van de laseronderdelen), leer (de sling) en de Nether Star (de kern).
     "netherite": (4, 1), "netherite_dark": (5, 1), "leather": (6, 1), "star": (7, 1),
+    # Hoofdstuk 160: de Poison Grenade (gifgroen en donkergroen) en het gasmasker (glad, donker rubber).
+    "toxic": (4, 2), "toxic_dark": (5, 2), "mask": (6, 2),
 }
 
 # Het plaatje is 128 pixels breed en hoog: een vakje van 16 pixels is in de 0-16-eenheden van een model 2 breed.
@@ -172,6 +174,10 @@ def materials():
     tile(im, "netherite_dark", (58, 50, 56), (36, 30, 34), 3, flecks, 21)
     tile(im, "leather", (124, 84, 50), (88, 58, 32), 5, grain, 22)
     tile(im, "star", (0, 0, 0), (0, 0, 0), 0, star, 23)
+    # Hoofdstuk 160: gifgroen (gelakt, met een glimlijntje), donkergroen, en glad donker rubber voor het gasmasker.
+    tile(im, "toxic", (170, 204, 64), (108, 140, 32), 5, highlight, 24)
+    tile(im, "toxic_dark", (72, 98, 36), (44, 62, 22), 4, None, 25)
+    tile(im, "mask", (62, 66, 62), (36, 39, 37), 3, None, 26)
     path = ASSETS / "textures" / "item" / "weapons.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     im.save(path)
@@ -396,6 +402,90 @@ def flashbang():
         box((11.15, 7.7, 8.5), (11.25, 8.3, 9.1), "glow_white"),
     ]
     save_parts("flashbang", {"body": body, "light": []}, display(1.6, (0, 0, 0), 0.7, 0.7, **BALL_DISPLAY))
+
+
+def poison_grenade():
+    """
+    Hoofdstuk 160: de Poison Grenade, een bol zoals de smokebom: gifgroen met een zwarte band, bovenop een rooster waar het
+    gas uit sist, en twee donkergroene klemmen over de band. Hij piept niet en heeft geen lampje.
+    """
+    body = ball("toxic", "black") + [
+        box((6.6, 10.85, 6.6), (9.4, 11.4, 9.4), "vent"),
+        box((7.6, 11.4, 6.9), (8.4, 11.55, 9.1), "toxic_dark"),
+        box((6.9, 11.4, 7.6), (9.1, 11.55, 8.4), "toxic_dark"),
+        box((4.8, 7.4, 7.6), (5.1, 8.6, 8.4), "toxic_dark"),
+        box((10.9, 7.4, 7.6), (11.2, 8.6, 8.4), "toxic_dark"),
+        box((7.6, 7.4, 4.8), (8.4, 8.6, 5.1), "toxic_dark"),
+        box((7.6, 7.4, 10.9), (8.4, 8.6, 11.2), "toxic_dark"),
+    ]
+    save_parts("poison_grenade", {"body": body, "light": []}, display(1.6, (0, 0, 0), 0.7, 0.7, **BALL_DISPLAY))
+
+
+# Hoofdstuk 160: het gasmasker staat in de pixels van een hoofd: het hoofd is x 4 tot 12, y 4 (je kin) tot 12 (je kruin),
+# z 4 (je achterhoofd) tot 12 (je gezicht). Je ogen zitten op y 7 tot 8, je mond rond y 5. De hoed-laag van een skin steekt
+# een halve pixel uit (3,5 tot 12,5): wat je van het masker moet zien, ligt daarbuiten. Zie client/gas/MaskLayer.
+
+def gas_mask_front():
+    """Het masker zelf: een rubberen plaat over je neus en mond, wangstukken, twee uitademkleppen en vooraan de filterbus."""
+    parts = [
+        # De plaat over je neus, mond en kin, en een smaller stuk tot net onder je ogen (de neusbrug).
+        box((4.6, 4.3, 12.0), (11.4, 6.9, 13.0), "mask"),
+        box((6.4, 6.9, 12.0), (9.6, 7.3, 12.8), "mask"),
+        box((5.2, 3.9, 11.6), (10.8, 4.3, 12.8), "mask"),
+        # De gesp van de band, vooraan op de plaat.
+        box((7.3, 6.5, 13.0), (8.7, 6.9, 13.15), "steel_dark"),
+        # Twee kleine uitademkleppen links en rechts onderaan.
+        box((5.0, 4.6, 13.0), (6.1, 5.7, 13.5), "graphite"),
+        box((9.9, 4.6, 13.0), (11.0, 5.7, 13.5), "graphite"),
+        # De filterbus vooraan (achthoekig): legergroen, met een gifgroene band, een donkere dop en een rooster.
+        box((6.7, 4.5, 13.0), (9.3, 6.5, 14.7), "olive"),
+        box((7.1, 4.1, 13.0), (8.9, 6.9, 14.7), "olive"),
+        box((6.65, 5.3, 13.6), (9.35, 5.7, 14.05), "toxic"),
+        box((7.05, 4.05, 13.6), (8.95, 6.95, 14.05), "toxic"),
+        box((6.9, 4.7, 14.7), (9.1, 6.3, 15.0), "steel_dark"),
+        box((7.2, 4.9, 15.0), (8.8, 6.1, 15.1), "vent"),
+    ]
+    # De wangstukken: het rubber loopt om je kaak heen naar achteren (tot buiten de hoed-laag).
+    parts += both(box((3.4, 4.3, 10.0), (4.6, 6.9, 13.0), "mask"))
+    return parts
+
+
+def gas_mask():
+    """
+    Hoofdstuk 160: het gasmasker. Als item (in je inventaris, je hand en op het Pegboard) het masker met twee korte stukjes
+    band; gedragen (models/weapon/gas_mask/worn.json) met de band helemaal om je hoofd.
+    """
+    front = gas_mask_front()
+    # Als item hangt de band als een boog boven het masker (zoals een masker in een winkel): zo is het icoon herkenbaar.
+    stubs = both(box((3.6, 6.9, 10.2), (4.1, 10.6, 10.8), "black")) + [
+        box((3.6, 10.6, 10.2), (12.4, 11.1, 10.8), "black"),
+    ]
+    worn = front + both(box((3.38, 5.9, 3.5), (3.5, 6.5, 10.0), "black")) + [
+        box((3.5, 5.9, 3.38), (12.5, 6.5, 3.5), "black"),
+    ]
+    write("weapon/gas_mask/worn.json", part_model(worn))
+    item = front + stubs
+    write("item/gas_mask.json", item_model(item, centred_display(item, gui_rotation=(8, -28, 0), max_scale=2.4,
+                                                                 hand_scale=0.75, ground_scale=0.6)))
+
+
+def gas_filter():
+    """
+    Hoofdstuk 160: een losse filter voor het gasmasker: een korte legergroene bus (achthoekig) met een gifgroene band, een
+    schroefdraad bovenop en een rooster onderaan.
+    """
+    elements = [
+        box((6.0, 4.0, 5.0), (10.0, 10.0, 11.0), "olive"),
+        box((5.0, 4.0, 6.0), (11.0, 10.0, 10.0), "olive"),
+        box((5.5, 4.0, 5.5), (10.5, 10.0, 10.5), "olive"),
+        box((4.9, 6.4, 5.9), (11.1, 7.6, 10.1), "toxic"),
+        box((5.9, 6.4, 4.9), (10.1, 7.6, 11.1), "toxic"),
+        box((6.6, 10.0, 6.6), (9.4, 11.2, 9.4), "steel_dark"),
+        box((7.1, 11.2, 7.1), (8.9, 11.4, 8.9), "graphite"),
+        box((6.2, 3.85, 6.2), (9.8, 4.0, 9.8), "vent"),
+    ]
+    write("item/gas_filter.json", item_model(elements, centred_display(elements, gui_rotation=(25, -35, 0), max_scale=2.2,
+                                                                         hand_scale=0.55, ground_scale=0.5)))
 
 
 def sticky(name, shell, ring, light_material):
@@ -992,6 +1082,9 @@ def main():
     frag_grenade()
     smoke_grenade()
     flashbang()
+    poison_grenade()
+    gas_mask()
+    gas_filter()
     sticky_emp_grenade()
     sticky_frag_grenade()
     remote_emp()

@@ -83,10 +83,19 @@ public final class HowToTopics {
                     ModItems.FLASHBANG),
             topic("remote_charges", "weapons", "Remote EMP and Remote Frag", GrenadeScenes::remotes, ModItems.REMOTE_EMP,
                     ModItems.EMP_TRIGGER, ModItems.REMOTE_FRAG, ModItems.FRAG_TRIGGER),
+            // Hoofdstuk 160: de Poison Grenade en het gasmasker (voor het teruggooien: W op de granaat opent eerst zijn eigen
+            // uitleg).
+            topic("poison_gas", "weapons", "Poison grenade and gas mask", com.senne.imttech.howto.scenes.GasScenes::poisonGas,
+                    com.senne.imttech.gas.GasRegistry.POISON_GRENADE, com.senne.imttech.gas.GasRegistry.GAS_MASK,
+                    com.senne.imttech.gas.GasRegistry.GAS_FILTER),
             // Hoofdstuk 69: oprapen en teruggooien, en ladingen verplaatsen (bij elke granaat en lading, na hun eigen uitleg).
             topic("grenade_throwback", "weapons", "Throwing grenades back", GrenadeScenes::throwback, ModItems.EMP_GRENADE,
                     ModItems.STICKY_EMP_GRENADE, ModItems.FRAG_GRENADE, ModItems.STICKY_FRAG_GRENADE, ModItems.SMOKE_GRENADE,
-                    ModItems.FLASHBANG, ModItems.REMOTE_EMP, ModItems.REMOTE_FRAG),
+                    ModItems.FLASHBANG, com.senne.imttech.gas.GasRegistry.POISON_GRENADE, ModItems.REMOTE_EMP, ModItems.REMOTE_FRAG),
+            // Hoofdstuk 160: elke granaat uit een dispenser.
+            topic("grenade_dispenser", "weapons", "Grenades from a dispenser", com.senne.imttech.howto.scenes.GasScenes::dispenser,
+                    ModItems.EMP_GRENADE, ModItems.STICKY_EMP_GRENADE, ModItems.FRAG_GRENADE, ModItems.STICKY_FRAG_GRENADE,
+                    ModItems.SMOKE_GRENADE, ModItems.FLASHBANG, com.senne.imttech.gas.GasRegistry.POISON_GRENADE),
             topic("glock", "weapons", "Glock 19", WeaponScenes::glock, ModItems.GLOCK_19, ModItems.GLOCK_19_MAGAZINE, ModItems.ROUND_9MM,
                     () -> ModItems.magazine(com.senne.imttech.guns.FirearmType.GLOCK_19, true)),
             // Hoofdstuk 103, stap 9: de vuurwapens van de grote update hebben hun eigen uitleg (wat anders is dan bij de

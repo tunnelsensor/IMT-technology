@@ -42,6 +42,7 @@ public class GrenadeRenderer extends EntityRenderer<GrenadeEntity> {
                 case FRAG -> "frag_grenade";
                 case SMOKE -> "smoke_grenade";
                 case FLASH -> "flashbang";
+                case POISON -> "poison_grenade"; // hoofdstuk 160
             };
             if (ball.kind() == RollingGrenade.Kind.SMOKE) {
                 tint = new ItemStack(ModItems.SMOKE_GRENADE.get());

@@ -7,6 +7,8 @@ import com.senne.imttech.registry.ModSounds;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,11 +21,14 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,9 +46,19 @@ import org.jetbrains.annotations.Nullable;
  * lont; laat je hem vallen (Q), dan ligt hij weer als granaat op de grond; wacht je te lang, dan gaat hij bij jou af. Een
  * scherpe granaat past niet in je granaatpouch, op een Pegboard, in een bundel of in een shulkerdoos (daar zou hij stil
  * blijven staan). In een kist blijft hij wel scherp: wie hem eruit haalt, krijgt hem meteen af.
+ *
+ * <b>De Poison Grenade</b> (hoofdstuk 160): een bol zoals de smokebom, maar met een wolk gifgas (zie gas/PoisonGas).
+ *
+ * <b>Uit een dispenser</b> (hoofdstuk 160, jouw wens: "zorgen dat je de bommen kunt activeren met een dispenser", bijvoorbeeld
+ * een EMP op iemand die over je uitgeschakelde laserbrug vliegt): elke granaat is een {@link ProjectileItem}. Een dispenser
+ * met een signaal (een I.M.T-relais ernaast, een knop, een hendel...) vuurt er een af in de richting waarin hij kijkt; kijkt
+ * hij naar beneden, dan valt de granaat gewoon (zie {@link #shoot}). Jouw keuze: de lont is dezelfde als met de hand (de bal
+ * 3 seconden, de sticky 2 seconden na het plakken, de smokebom en de Poison Grenade 2 seconden, de flashbang 1,6). Zie
+ * GrenadeDispensing.
  */
-public class GrenadeItem extends Item {
-    public enum Kind { EMP, STICKY_EMP, FRAG, STICKY_FRAG, SMOKE, FLASH }
+public class GrenadeItem extends Item implements ProjectileItem {
+    /** De soorten (de volgorde telt: het wiel stuurt het nummer van een soort; een nieuwe soort komt achteraan). */
+    public enum Kind { EMP, STICKY_EMP, FRAG, STICKY_FRAG, SMOKE, FLASH, POISON }
 
     /** Zo lang (ticks) moet je wachten tussen twee worpen. */
     private static final int COOLDOWN = 10;
@@ -67,10 +82,7 @@ public class GrenadeItem extends Item {
             GrenadeEntity grenade = switch (kind) {
                 case STICKY_EMP -> new StickyGrenade(level, player, false);
                 case STICKY_FRAG -> new StickyGrenade(level, player, true);
-                case EMP -> RollingGrenade.thrown(RollingGrenade.Kind.EMP, level, player);
-                case FRAG -> RollingGrenade.thrown(RollingGrenade.Kind.FRAG, level, player);
-                case SMOKE -> RollingGrenade.thrown(RollingGrenade.Kind.SMOKE, level, player);
-                case FLASH -> RollingGrenade.thrown(RollingGrenade.Kind.FLASH, level, player);
+                case EMP, FRAG, SMOKE, FLASH, POISON -> RollingGrenade.thrown(rollingKind(), level, player);
             };
             if (grenade instanceof RollingGrenade ball) {
                 ball.setSmokeColor(stack.get(ModDataComponents.SMOKE_COLOR.get()));
@@ -126,9 +138,75 @@ public class GrenadeItem extends Item {
         return stack;
     }
 
-    /** Piept deze soort (zoals de granaat zelf: de EMP- en frag-granaten wel, de smokebom en de flashbang niet)? */
+    /**
+     * Piept deze soort (zoals de granaat zelf: de EMP- en frag-granaten wel, de smokebom, de flashbang en de Poison Grenade
+     * niet)?
+     */
     private boolean beeps() {
-        return kind != Kind.SMOKE && kind != Kind.FLASH;
+        return kind != Kind.SMOKE && kind != Kind.FLASH && kind != Kind.POISON;
+    }
+
+    /** De soort bal die deze granaat is (voor de sticky's: EMP of FRAG, maar die rollen niet). */
+    private RollingGrenade.Kind rollingKind() {
+        return switch (kind) {
+            case EMP, STICKY_EMP -> RollingGrenade.Kind.EMP;
+            case FRAG, STICKY_FRAG -> RollingGrenade.Kind.FRAG;
+            case SMOKE -> RollingGrenade.Kind.SMOKE;
+            case FLASH -> RollingGrenade.Kind.FLASH;
+            case POISON -> RollingGrenade.Kind.POISON;
+        };
+    }
+
+    // ================================================================ Uit een dispenser (hoofdstuk 160)
+
+    /**
+     * De granaat die een dispenser afvuurt: op scherp zoals met de hand (jouw keuze: dezelfde lont), een sticky pas als hij
+     * vastplakt. Een opgeraapte (scherpe) granaat in een dispenser vliegt met de rest van zijn lont. Hij heeft geen gooier.
+     */
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction) {
+        GrenadeEntity grenade = switch (kind) {
+            case STICKY_EMP -> new StickyGrenade(ModEntities.STICKY_EMP_GRENADE.get(), level);
+            case STICKY_FRAG -> new StickyGrenade(ModEntities.STICKY_FRAG_GRENADE.get(), level);
+            case EMP, FRAG, SMOKE, FLASH, POISON -> RollingGrenade.armed(rollingKind(), level);
+        };
+        if (grenade instanceof RollingGrenade ball) {
+            ball.setSmokeColor(stack.get(ModDataComponents.SMOKE_COLOR.get()));
+        }
+        int left = ticksLeft(stack, level);
+        if (left >= 0) {
+            grenade.arm(Math.max(1, left));
+        }
+        grenade.setPos(position.x(), position.y(), position.z());
+        return grenade;
+    }
+
+    /**
+     * Waar de granaat uit de dispenser komt: net voor zijn opening, met het midden van de bol op de hoogte van het midden van
+     * de dispenser. Kijkt hij naar beneden, dan net onder hem (zo zit de granaat nooit in de dispenser vast). Een kleine
+     * spreiding, zodat twee granaten na elkaar niet precies op elkaar liggen.
+     */
+    @Override
+    public DispenseConfig createDispenseConfig() {
+        return DispenseConfig.builder()
+                .positionFunction((source, facing) -> facing == Direction.DOWN
+                        ? source.center().add(0, -0.5 - 0.375 - 0.05, 0)
+                        : DispenserBlock.getDispensePosition(source, 0.7, new Vec3(0, -0.19, 0)))
+                .uncertainty(2.0f)
+                .build();
+    }
+
+    /**
+     * Wegschieten: zo hard als DISPENSER_SPEED in de config (die lezen we hier, niet in createDispenseConfig: dat gebeurt maar
+     * één keer, bij het opstarten). Kijkt de dispenser naar beneden, dan laat hij de granaat gewoon vallen.
+     */
+    @Override
+    public void shoot(Projectile projectile, double x, double y, double z, float velocity, float inaccuracy) {
+        if (y < -0.5) {
+            projectile.shoot(x, y, z, 0.05f, 0);
+        } else {
+            projectile.shoot(x, y, z, ImtConfig.Weapons.DISPENSER_SPEED, inaccuracy);
+        }
     }
 
     /**
@@ -175,10 +253,7 @@ public class GrenadeItem extends Item {
         GrenadeEntity grenade = switch (item.kind) {
             case STICKY_EMP -> new StickyGrenade(ModEntities.STICKY_EMP_GRENADE.get(), level);
             case STICKY_FRAG -> new StickyGrenade(ModEntities.STICKY_FRAG_GRENADE.get(), level);
-            case EMP -> new RollingGrenade(RollingGrenade.type(RollingGrenade.Kind.EMP), level);
-            case FRAG -> new RollingGrenade(RollingGrenade.type(RollingGrenade.Kind.FRAG), level);
-            case SMOKE -> new RollingGrenade(RollingGrenade.type(RollingGrenade.Kind.SMOKE), level);
-            case FLASH -> new RollingGrenade(RollingGrenade.type(RollingGrenade.Kind.FLASH), level);
+            case EMP, FRAG, SMOKE, FLASH, POISON -> new RollingGrenade(RollingGrenade.type(item.rollingKind()), level);
         };
         if (grenade instanceof RollingGrenade ball) {
             ball.setSmokeColor(stack.get(ModDataComponents.SMOKE_COLOR.get()));
@@ -271,7 +346,14 @@ public class GrenadeItem extends Item {
                 tooltip.add(Component.translatable("tooltip.imttech.flashbang").withStyle(ChatFormatting.GRAY));
                 tooltip.add(Component.translatable("tooltip.imttech.flashbang.what").withStyle(ChatFormatting.DARK_AQUA));
             }
+            case POISON -> {
+                tooltip.add(Component.translatable("tooltip.imttech.poison_grenade").withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.imttech.poison_grenade.what",
+                        Math.round(ImtConfig.Weapons.GAS_SECONDS)).withStyle(ChatFormatting.DARK_GREEN));
+            }
         }
+        // Hoofdstuk 160: elke granaat kan uit een dispenser komen.
+        tooltip.add(Component.translatable("tooltip.imttech.grenade.dispenser").withStyle(ChatFormatting.DARK_GRAY));
         if (kind != Kind.STICKY_EMP && kind != Kind.STICKY_FRAG) {
             tooltip.add(Component.translatable("tooltip.imttech.emp_grenade.toss").withStyle(ChatFormatting.DARK_GRAY));
         }

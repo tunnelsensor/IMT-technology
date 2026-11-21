@@ -106,6 +106,9 @@ public final class PlayerBodies {
         // Hoofdstuk 109: je vest, met zijn plates en magazijnen (je ziet het op het lichaam, met de tekst op zijn rug).
         body.loot().setItem(PlayerBodyEntity.VEST, keep(Gear.vest(player)));
         Gear.setVest(player, ItemStack.EMPTY);
+        // Hoofdstuk 160: je gasmasker (je ziet het op het gezicht van het lichaam).
+        body.loot().setItem(PlayerBodyEntity.MASK, keep(Gear.mask(player)));
+        Gear.setMask(player, ItemStack.EMPTY);
         Vec3 at = player.position();
         if (at.y < level.getMinBuildHeight()) {
             at = LAST_GROUND.getOrDefault(player.getUUID(), Vec3.atBottomCenterOf(level.getSharedSpawnPos()));
@@ -232,9 +235,9 @@ public final class PlayerBodies {
                     placed = true;
                 }
             } else if (slot < PlayerBodyEntity.EXTRA) {
-                placed = restoreGear(player, slot - PlayerBodyEntity.GEAR, stack);
+                placed = restoreGear(player, body, slot, stack);
             } else {
-                placed = inventory.add(stack.copy());
+                placed = intoInventory(inventory, body, slot, stack);
             }
             if (placed) {
                 body.loot().setItem(slot, ItemStack.EMPTY);
@@ -263,18 +266,26 @@ public final class PlayerBodies {
      * 5) de keycard aan je nek. Ligt daar in een oud lichaam iets anders (het was het eerste vakje van "andere mods"), dan
      * gaat dat in je inventaris.
      */
-    private static boolean restoreGear(ServerPlayer player, int index, ItemStack stack) {
+    private static boolean restoreGear(ServerPlayer player, PlayerBodyEntity body, int slot, ItemStack stack) {
+        int index = slot - PlayerBodyEntity.GEAR;
         GearItem.Kind[] kinds = GearItem.Kind.values();
+        if (index == PlayerBodyEntity.MASK - PlayerBodyEntity.GEAR) {
+            // Hoofdstuk 160: je gasmasker terug in je maskervakje (in een oud lichaam lag hier iets van een andere mod: inventaris).
+            if (!com.senne.imttech.gas.GasMasks.isMask(stack)) {
+                return intoInventory(player.getInventory(), body, slot, stack);
+            }
+            return Gear.mask(player).isEmpty() && Gear.setMask(player, stack.copy());
+        }
         if (index == PlayerBodyEntity.VEST - PlayerBodyEntity.GEAR) {
             // Hoofdstuk 109: je vest terug in je vest-vakje (in een oud lichaam lag hier iets van een andere mod: inventaris).
             if (!com.senne.imttech.armor.VestItem.isVest(stack)) {
-                return player.getInventory().add(stack.copy());
+                return intoInventory(player.getInventory(), body, slot, stack);
             }
             return Gear.vest(player).isEmpty() && Gear.setVest(player, stack.copy());
         }
         if (index == PlayerBodyEntity.NECK - PlayerBodyEntity.GEAR) {
             if (!Gear.neckAccepts(stack)) {
-                return player.getInventory().add(stack.copy());
+                return intoInventory(player.getInventory(), body, slot, stack);
             }
             return Gear.neck(player).isEmpty() && Gear.setNeck(player, stack.copy());
         }
@@ -283,6 +294,23 @@ public final class PlayerBodies {
         }
         int sling = index - kinds.length;
         return sling < Gear.SLINGS && Gear.sling(player, sling).isEmpty() && Gear.setSling(player, sling, stack.copy());
+    }
+
+    /**
+     * Zoveel van deze stapel als in je inventaris past; wat niet past, blijft in het lichaam (in hetzelfde vakje). Geeft true als
+     * alles weg is. (Hoofdstuk 160: Minecraft's Inventory.add zegt false als maar een deel paste. Vroeger bleef dan de hele
+     * stapel in het lichaam liggen terwijl dat deel al in je inventaris zat: met "Everything back" kreeg je het dubbel.)
+     */
+    private static boolean intoInventory(Inventory inventory, PlayerBodyEntity body, int slot, ItemStack stack) {
+        ItemStack copy = stack.copy();
+        inventory.add(copy);
+        if (copy.isEmpty()) {
+            return true;
+        }
+        if (copy.getCount() != stack.getCount()) {
+            body.loot().setItem(slot, copy);
+        }
+        return false;
     }
 
     /** Alles vergeten (de server stopt, of een speler gaat weg). */

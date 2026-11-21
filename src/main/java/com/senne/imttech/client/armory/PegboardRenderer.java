@@ -166,7 +166,7 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
      * Hoofdstuk 95: we verven er niet meer zo fel mee, maar mengen ze met het grijs van het bord (zie {@link #boardPaint}).
      */
     private static final int PAINT_GREY = 0xB4B6BC, PAINT_EMP = 0xD49C9C, PAINT_FRAG = 0xA6B88A, PAINT_SMOKE = 0x8C9098,
-            PAINT_FLASH = 0xEEEADC;
+            PAINT_FLASH = 0xEEEADC, PAINT_POISON = 0xBCD08A;
     /** Het grijs van het bord tussen de gaatjes (textures/block/pegboard.png). */
     private static final int BOARD = 0x6B717B;
     /**
@@ -523,6 +523,10 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
         if (stack.is(ModItems.FLASHBANG.get())) {
             return PAINT_FLASH;
         }
+        // Hoofdstuk 160: de Poison Grenade een gelig groen grijs (lichter en geler dan de frag).
+        if (stack.is(com.senne.imttech.gas.GasRegistry.POISON_GRENADE.get())) {
+            return PAINT_POISON;
+        }
         if (stack.is(ModItems.SMOKE_GRENADE.get())) {
             DyeColor dye = stack.get(ModDataComponents.SMOKE_COLOR.get());
             return dye == null ? PAINT_SMOKE : mix(PAINT_GREY, dye.getTextureDiffuseColor(), 0.45f);
@@ -691,6 +695,10 @@ public class PegboardRenderer implements BlockEntityRenderer<PegboardBlockEntity
         // Hoofdstuk 109: een vest hangt met zijn rug (en je tekst, zoals SWAT) naar je toe; in zijn model kijkt de rug naar -z.
         if (com.senne.imttech.armor.VestItem.isVest(stack)) {
             q.rotateY((float) Math.PI);
+            return q;
+        }
+        // Hoofdstuk 160: een gasmasker hangt met zijn voorkant (de filterbus) naar je toe; in zijn model kijkt die al naar +z.
+        if (com.senne.imttech.gas.GasMasks.isMask(stack)) {
             return q;
         }
         q.rotateY((float) Math.toRadians(turn == Pegboard.Turn.RIGHT ? -90 : 90));
