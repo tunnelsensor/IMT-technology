@@ -828,8 +828,12 @@ public final class NetworkGameTests {
             BlockPos firstAbs = helper.absolutePos(first);
             check(row.getInt("x") == firstAbs.getX() && row.getInt("y") == firstAbs.getY() && row.getInt("z") == firstAbs.getZ(),
                     "De brug staat niet onder zijn eerste zender in Devices: " + row);
-            check(row.getString("name").equals("Laser bridge (2 emitters)") && row.getString("st").equals("active"),
-                    "De regel van de brug klopt niet: " + row);
+            // Hoofdstuk 158: Devices toont de naam uit het netwerk van de kern.
+            check(row.getString("name").equals("Bridge 1") && row.getString("st").equals("active"),
+                    "De regel van de brug klopt niet: " + row + " ; boek: " + ForwardGameTests.book(core).relays());
+            // Hoofdstuk 158 (nalezing): de brug van de vreemde hangt aan dezelfde kabel, maar komt niet in het netwerk van de kern.
+            check(com.senne.imttech.security.net.Networks.entryOf(level, List.of(helper.absolutePos(new BlockPos(4, 3, 1)))) == null,
+                    "De brug van een vreemde aan jouw kabel kwam in jouw netwerk");
         });
     }
 
@@ -1728,11 +1732,20 @@ public final class NetworkGameTests {
      * staat een nieuw relais alleen als het aan zijn netwerk hangt. En met oldRelaysNeedNetwork heeft ook een oud relais
      * een netwerk nodig.
      */
+    /** Hoofdstuk 158: een apparaat in de app Groups op de kern een naam geven (zoals de eigenaar aan zijn desktop). */
+    private static void nameOnDesktop(ServerPlayer owner, SecurityCoreBlockEntity core, com.senne.imttech.redstone.Relay entry, String name) {
+        net.minecraft.nbt.CompoundTag args = com.senne.imttech.security.net.DeviceKey.of(entry).save();
+        args.putString("via", "");
+        args.putString("name", name);
+        var result = com.senne.imttech.security.net.GroupsDesktop.handle(owner, core, "grp_dev", args);
+        check(!result.error(), "Het apparaat de naam " + name + " geven lukte niet: " + result.text());
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 40, batch = "lan")
     public static void new_relays_need_a_network(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 3, 5), "lan-relay");
-        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(2, 3, 2), owner);
         // Een oud relais (twee blokken van de kern, dus niet er tegenaan).
         BlockPos old = new BlockPos(2, 3, 4);
         helper.setBlock(old, ModBlocks.RELAY.get());
@@ -1751,43 +1764,52 @@ public final class NetworkGameTests {
         check(!ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.ON, 20) && !helper.getBlockState(fresh).getValue(RelayBlock.POWERED),
                 "Een nieuw relais zonder netwerk schakelde van op afstand");
         check(withNetwork(false, () -> !ImtRedstone.needsNetwork(level, freshAbs)), "Zonder netwerk-eis heeft een relais toch een netwerk nodig");
-        // Met je bril (op afstand): niets. Zonder bril, ernaast, met zijn eigen knop: wel.
+        // Hoofdstuk 158: het oude relais komt in het netwerk van de kern (het staat in zijn gebied); het nieuwe zonder kabel
+        // nog niet: het wacht tot het aangesloten is.
         ImtRedstone.register(owner, freshAbs);
         ImtRedstone.register(owner, oldAbs);
-        int index = owner.getData(ModAttachments.RELAYS).indexAt(level.dimension(), freshAbs);
-        int oldIndex = owner.getData(ModAttachments.RELAYS).indexAt(level.dimension(), oldAbs);
-        check(index >= 0 && oldIndex >= 0, "De relais kwamen niet in de lijst");
-        ImtRedstone.handleAction(owner, RelayActionPayload.rename(index, "Fresh", ""));
-        ImtRedstone.handleAction(owner, RelayActionPayload.rename(oldIndex, "Old", ""));
-        // Van ver (meer dan 6 blokken), met je bril: niets.
+        com.senne.imttech.redstone.Relay oldEntry = com.senne.imttech.security.net.Networks.entryOf(level, List.of(oldAbs));
+        check(oldEntry != null, "Het oude relais kwam niet in het netwerk van de kern");
+        check(com.senne.imttech.security.net.Networks.entryOf(level, List.of(freshAbs)) == null,
+                "Een nieuw relais zonder kabel kwam toch in het netwerk van de kern");
+        nameOnDesktop(owner, core, oldEntry, "Old");
+        ForwardGameTests.connectGlasses(owner, core);
+        com.senne.imttech.security.net.DeviceKey freshKey = new com.senne.imttech.security.net.DeviceKey(level.dimension(), freshAbs, -1);
+        // Van ver (meer dan 6 blokken), met je bril: niets (het staat niet op het netwerk van je bril).
         owner.teleportTo(owner.getX() + 14, owner.getY(), owner.getZ());
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.ON));
+        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(freshKey, "", ImtRedstone.Op.ON));
         check(!helper.getBlockState(fresh).getValue(RelayBlock.POWERED), "Je bril schakelde van ver een relais zonder netwerk");
-        // Ernaast is het zijn eigen knop: die werkt, ook met je bril op (gevonden door de nalezing)...
+        // Ernaast is het zijn eigen knop (Pulse in zijn scherm): die werkt, ook met je bril op (gevonden door de nalezing)...
         owner.teleportTo(owner.getX() - 14, owner.getY(), owner.getZ());
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.ON));
+        RelayActionPayload button = RelayActionPayload.local(RelayActionPayload.Op.LOCAL_PULSE, level.dimension(), freshAbs, "");
+        ImtRedstone.handleAction(owner, button);
         check(helper.getBlockState(fresh).getValue(RelayBlock.POWERED),
                 "De eigen knop van een relais zonder netwerk werkt niet met je bril op");
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.OFF));
+        level.setBlock(freshAbs, helper.getBlockState(fresh).setValue(RelayBlock.POWERED, false), 3);
         // ...en zonder bril.
         ItemStack glasses = owner.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         owner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.ON));
+        ImtRedstone.handleAction(owner, button);
         check(helper.getBlockState(fresh).getValue(RelayBlock.POWERED), "De eigen knop van een relais zonder netwerk werkt niet");
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.OFF));
+        level.setBlock(freshAbs, helper.getBlockState(fresh).setValue(RelayBlock.POWERED, false), 3);
         owner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, glasses);
         // Het telefoonboek van de kern: het oude relais wel (het staat in zijn gebied), het nieuwe zonder netwerk niet.
-        com.senne.imttech.logic.LogicDevices.refresh(level, core, owner);
+        com.senne.imttech.logic.LogicDevices.refresh(level, core);
         check(!core.logic().devices("Old").isEmpty(), "Het oude relais staat niet in het telefoonboek van de kern");
-        check(core.logic().devices("Fresh").isEmpty(), "Een nieuw relais zonder netwerk staat in het telefoonboek van de kern");
-        // Een netwerkkabel van de kern naar het relais.
+        check(core.logic().namesAt(level.dimension(), freshAbs, -1).isEmpty(),
+                "Een nieuw relais zonder netwerk staat in het telefoonboek van de kern");
+        // Een netwerkkabel van de kern naar het relais: om de vijf seconden kijkt de kern wie er wacht, en dan staat het erin.
         line(helper, CableKind.NETWORK, new BlockPos(3, 3, 2), new BlockPos(7, 3, 2));
         check(!ImtRedstone.offline(level, freshAbs) && relay.linked(), "Met een netwerkkabel heeft het relais geen netwerk");
+        com.senne.imttech.security.net.Networks.reconcile(level, core);
+        com.senne.imttech.redstone.Relay freshEntry = com.senne.imttech.security.net.Networks.entryOf(level, List.of(freshAbs));
+        check(freshEntry != null, "Een relais dat op zijn netwerk wachtte, kwam er na de kabel niet in");
+        nameOnDesktop(owner, core, freshEntry, "Fresh");
         check(ImtRedstone.switchAt(level, freshAbs, -1, ImtRedstone.Op.ON, 20) && helper.getBlockState(fresh).getValue(RelayBlock.POWERED),
                 "Met een netwerkkabel schakelt het relais niet");
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index, ImtRedstone.Op.OFF));
+        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(freshKey, "", ImtRedstone.Op.OFF));
         check(!helper.getBlockState(fresh).getValue(RelayBlock.POWERED), "Met een netwerkkabel schakelt je bril het relais niet");
-        com.senne.imttech.logic.LogicDevices.refresh(level, core, owner);
+        com.senne.imttech.logic.LogicDevices.refresh(level, core);
         check(!core.logic().devices("Fresh").isEmpty(), "Een relais aan het netwerk staat niet in het telefoonboek van de kern");
         // Doorgeknipt: weer niets (en het relais weet dat).
         Cables.remove(CableKind.NETWORK, level, helper.absolutePos(new BlockPos(5, 3, 2)));

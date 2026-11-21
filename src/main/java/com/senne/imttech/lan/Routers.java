@@ -470,15 +470,13 @@ public final class Routers {
 
     /**
      * De eigen naam van het apparaat op deze plek, voor de lijst in het scherm ("" als het er geen heeft): de naam in het
-     * blok zelf (een lezer, een switch, een router), of de naam die deze speler zijn relais gaf.
+     * blok zelf (een lezer, een switch, een router), of (hoofdstuk 158) de naam in het netwerk waar het bij hoort.
      */
     private static String deviceName(ServerLevel level, BlockPos pos, ServerPlayer viewer) {
         if (level.getBlockEntity(pos) instanceof NamedDevice named) {
             return named.name();
         }
-        ImtRelays relays = viewer.getData(ModAttachments.RELAYS);
-        Relay relay = relays.at(level.dimension(), pos);
-        return relay == null ? "" : relay.name();
+        return com.senne.imttech.security.net.Networks.nameOf(level, java.util.List.of(pos));
     }
 
     // ================================================================ Het scherm

@@ -452,10 +452,11 @@ public final class RcCars {
 
     /**
      * Komt het RC program op de auto van deze server? Ook als dat niet bekend is (een auto die nergens een programma
-     * kreeg): dan vergelijken we alleen de naam.
+     * kreeg): dan vergelijken we alleen de naam. Sinds hoofdstuk 158 onthoudt de auto het vaste nummer van de server, niet
+     * zijn IP (dat kan veranderen); een auto van daarvoor kent het IP van toen (zie SecurityCoreBlockEntity.isSystem).
      */
     private static boolean sameServer(RcCarEntity car, SecurityCoreBlockEntity core) {
-        return car.programServer().isEmpty() || car.programServer().equals(core.ip());
+        return car.programServer().isEmpty() || core.isSystem(car.programServer());
     }
 
     /** Heeft de server van deze basis intussen een andere versie van het RC program dat op de auto staat? */
@@ -468,7 +469,8 @@ public final class RcCars {
 
     /**
      * Het RC program met deze naam van de server op de auto laden: een kopie (jouw keuze: verander je het later op de
-     * server, dan houdt de auto zijn kopie tot je het opnieuw laadt, zoals een robot), met het IP van de server erbij. Wat
+     * server, dan houdt de auto zijn kopie tot je het opnieuw laadt, zoals een robot), met het vaste nummer van de server
+     * erbij (hoofdstuk 158; daarvoor zijn IP). Wat
      * de auto deed, stopt. Een lege naam laadt niets: "geen programma" bestaat niet voor een auto (gevonden door de
      * nalezing: dat wiste zonder vragen de code van een auto van vóór hoofdstuk 119). Geeft de melding terug en of het
      * een fout is.
@@ -482,7 +484,7 @@ public final class RcCars {
         if (program == null || program.kind() != ProgramKind.CAR) {
             return new Robots.Desktop("There is no RC program called " + name + " on this server", true);
         }
-        String problem = car.loadProgram(program.name(), code(program), core.ip(), program.locked());
+        String problem = car.loadProgram(program.name(), code(program), core.systemKey(), program.locked());
         return problem != null ? new Robots.Desktop("Not loaded: " + problem, true)
                 : new Robots.Desktop("Loaded " + program.name() + " onto " + carName, false);
     }

@@ -123,7 +123,12 @@ public final class DesktopRights {
             }
             case "cam_watch" -> shows("CAMERAS");
             case "cam_aim", "cam_rename" -> mayUse("CAMERAS");
-            case "dev_toggle", "sw_port", "dev_rename" -> mayUse("DEVICES");
+            case "dev_toggle", "sw_port" -> mayUse("DEVICES");
+            // Hoofdstuk 158: een naam in Devices is de naam in het netwerkboek van de kern, die ook je diagrammen gebruiken:
+            // op een Computer of telefoon alleen als daar ook Logic bediend mag worden (net als input_rename; gevonden door de
+            // nalezing). Een geforward apparaat aan of uit (in Devices) is gewoon bedienen.
+            case "dev_rename" -> mayUse("DEVICES") && mayUse("LOGIC");
+            case "fwd_toggle" -> mayUse("DEVICES");
             case "trust_add", "trust_remove" -> mayUse("ACCESS");
             case "req_answer" -> mayUse("REQUESTS");
             case "msg_send" -> mayUse("MESSAGES");
@@ -176,7 +181,7 @@ public final class DesktopRights {
         if (op.startsWith("cam_")) {
             return "CAMERAS";
         }
-        if (op.startsWith("dev_") || op.equals("sw_port")) {
+        if (op.startsWith("dev_") || op.equals("sw_port") || op.equals("fwd_toggle")) {
             return "DEVICES";
         }
         if (op.startsWith("trust_")) {

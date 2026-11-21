@@ -52,8 +52,22 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private String ownerName = "";
 
     // ---------------------------------------------------------------- Het systeem
-    /** Het IP-adres (10.x.y.z), leeg tot de eerste tick. */
+    /** Het IP-adres (10.x.y.z), leeg tot de eerste tick. Sinds hoofdstuk 158 kun je het veranderen (Settings). */
     private String ip = "";
+    /**
+     * Hoofdstuk 158: het vaste, verborgen nummer van deze kern (jouw wens van 21 november: "een keycard gewoon een unique
+     * id ... deze unique id is verbonden aan een core ... het ip adres hoeft hij dus niet te weten en kan dus ook
+     * veranderen"). Keycards, RC Cars, backups en het netwerkboek (de namen en groepen van je apparaten, zie
+     * security/net/NetworkBooks) onthouden dit nummer, niet het IP. Null tot de eerste tick ({@link #ensureSystem}); het
+     * gaat mee als je de kern weghakt.
+     */
+    private @Nullable UUID systemId;
+    /**
+     * Hoofdstuk 158: het IP dat deze kern had toen hij zijn vaste nummer kreeg, voor een kern van vóór hoofdstuk 158 (""
+     * voor een nieuwe kern). Keycards, RC Cars en backups van toen kennen alleen dat IP: zo blijven ze bij deze kern werken,
+     * ook als hij later een ander IP krijgt.
+     */
+    private String legacyIp = "";
     private int sshPort;
     private String hostname = "";
     /** De echte naam van het beveiligingsprogramma (staat in security.conf). Leeg = nog geen systeem. */
@@ -207,7 +221,31 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      */
     public void ensureSystem(ServerLevel level) {
         GlobalPos here = GlobalPos.of(level.dimension(), worldPosition);
-        String allocated = CoreNetworkData.get(level).allocate(here, ip);
+        CoreNetworkData network = CoreNetworkData.get(level);
+        // Hoofdstuk 158: meteen bij de geladen kernen. NeoForge roept onLoad pas de tick na het neerzetten aan, en een apparaat
+        // dat in dezelfde tick naast een nieuwe kern kwam, zag die kern dan nog niet (en kwam in het netwerk van een andere).
+        if (!isRemoved() && level.getBlockEntity(worldPosition) == this) {
+            SecurityCores.loaded(level, worldPosition);
+        }
+        // Hoofdstuk 158: het vaste nummer. Een kern van vóór dit hoofdstuk heeft al een IP: dat onthouden we eerst (zijn oude
+        // keycards, RC Cars en backups dragen dat IP), want allocate hieronder kan hem een ander IP geven. Maar alleen als dat
+        // IP van deze plek is (of van niemand): een kopie in creative van een oude kern draagt het IP van het origineel, en
+        // dan horen de oude kaarten niet bij de kopie (gevonden door de nalezing).
+        if (systemId == null) {
+            GlobalPos holder = ip.isEmpty() ? null : network.find(ip);
+            legacyIp = holder == null || holder.equals(here) ? ip : "";
+            systemId = UUID.randomUUID();
+            setChanged();
+        }
+        if (!network.claimSystem(systemId, here)) {
+            // Een andere kern heeft dit nummer al: dit is een kopie (creative, middelklik met Ctrl). Die krijgt een eigen
+            // nummer, en de oude kaarten van het origineel werken hier niet.
+            systemId = UUID.randomUUID();
+            legacyIp = "";
+            network.claimSystem(systemId, here);
+            setChanged();
+        }
+        String allocated = network.allocate(here, ip);
         if (!allocated.equals(ip)) {
             ip = allocated;
             setChanged();
@@ -240,6 +278,60 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
 
     public String ip() {
         return ip;
+    }
+
+    /** Hoofdstuk 158: het vaste, verborgen nummer van deze kern (null tot de eerste tick). */
+    public @Nullable UUID systemId() {
+        return systemId;
+    }
+
+    /** Hoofdstuk 158: het vaste nummer als tekst ("" tot de eerste tick). Dit staat op keycards, RC Cars en backups. */
+    public String systemKey() {
+        return systemId == null ? "" : systemId.toString();
+    }
+
+    /** Hoofdstuk 158: het IP van vóór hoofdstuk 158 (zie {@link #legacyIp}), of "" voor een nieuwe kern. */
+    public String legacyIp() {
+        return legacyIp;
+    }
+
+    /**
+     * Hoofdstuk 158: wijst deze verwijzing (van een keycard, een RC Car of een backup) naar deze kern? Sinds hoofdstuk 158 is
+     * dat zijn vaste nummer; iets van daarvoor kent alleen zijn IP van toen ({@link #legacyIp}). Zijn IP van NU telt niet:
+     * dat kan intussen van een andere kern geweest zijn.
+     */
+    public boolean isSystem(@Nullable String ref) {
+        if (ref == null || ref.isEmpty()) {
+            return false;
+        }
+        return systemId != null && ref.equals(systemId.toString()) || !legacyIp.isEmpty() && ref.equals(legacyIp);
+    }
+
+    /**
+     * Voor de tests: doe alsof deze kern van vóór hoofdstuk 158 is. Hij vergeet zijn vaste nummer en krijgt meteen een nieuw,
+     * net als een oude kern bij zijn eerste tick: zijn IP van nu wordt zijn {@link #legacyIp}.
+     */
+    public void pretendBeforeSystemIdsForTests(ServerLevel level) {
+        CoreNetworkData.get(level).forgetSystem(GlobalPos.of(level.dimension(), worldPosition));
+        systemId = null;
+        legacyIp = "";
+        ensureSystem(level);
+    }
+
+    /** Hoofdstuk 158: is deze keycard door deze kern geschreven? (Of hij nog geldig is, zegt LogicStore.isValid.) */
+    public boolean wroteCard(com.senne.imttech.logic.KeycardData card) {
+        return isSystem(card.system().isEmpty() ? card.ip() : card.system());
+    }
+
+    /**
+     * Hoofdstuk 158 (jouw melding: "ip kun je nog niet veranderen kun je dat fixen"): de kern krijgt een ander IP. Het is al
+     * nagekeken (IpAddresses) en vrij (zie SecurityOs.setIp). Wie het oude IP nog gebruikt (een bril, een telefoon, een forward
+     * van een andere kern), vindt deze kern daar niet meer; keycards, RC Cars en backups werken gewoon door (vast nummer).
+     */
+    public void changeIp(ServerLevel level, String newIp) {
+        CoreNetworkData.get(level).reassign(GlobalPos.of(level.dimension(), worldPosition), newIp);
+        ip = newIp;
+        setChanged();
     }
 
     public int sshPort() {
@@ -723,6 +815,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         // Hoofdstuk 124: camera's, torentjes, switches en routers op zijn net in een stuk wereld dat niet draait (vaak aan het
         // eind van een lange kabel) werken hun stand niet zelf bij: dat doet de kern dan.
         com.senne.imttech.lan.DevicePower.refreshIdle(level, worldPosition);
+        // Hoofdstuk 158: heeft hij een Interdimensional Transmitter met stroom op zijn netwerk? Dat staat dan in het netwerk van
+        // de wereld, waar een kern in een andere dimensie (of een bril) het kan nakijken.
+        CoreNetworkData.get(level).setTransmitter(GlobalPos.of(level.dimension(), worldPosition),
+                com.senne.imttech.lan.Transmitters.hasOnline(level, this), level.getServer().overworld().getGameTime());
     }
 
     // ================================================================ Elke tick
@@ -733,11 +829,19 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     public void serverTick(ServerLevel level, BlockPos pos) {
         if (!registered) {
             ensureSystem(level);
+            // Hoofdstuk 158 (nalezing): het telefoonboek van de diagrammen wordt niet meer bewaard (de namen staan in het
+            // netwerkboek); meteen opbouwen, anders vond een kaart of drukplaat vlak na het laden tot vijf seconden niets.
+            com.senne.imttech.logic.LogicDevices.refresh(level, this);
             syncZone();
             showSdCard(); // hoofdstuk 130: na laden klopt het kaartje vooraan weer met wat erin zit
             // Hoofdstuk 117: een toren of bunker van Biebia's die nu pas opduikt in de zone van een ander, maakt zich vrij.
             SecurityCores.freeBuilding(level, pos);
             registered = true;
+        }
+        // Hoofdstuk 158: om de vijf seconden het netwerkboek bijhouden (nieuwe apparaten op de kabels, wat weg is of verhuisde),
+        // vlak voor de diagrammen hun telefoonboek eruit opbouwen (zie LogicRunner.tick).
+        if ((level.getGameTime() + pos.hashCode()) % com.senne.imttech.logic.LogicRunner.REFRESH_DEVICES == 0) {
+            com.senne.imttech.security.net.Networks.reconcile(level, this);
         }
         // De server: diagrammen die bezig zijn, timers, de rij (zie LogicRunner).
         com.senne.imttech.logic.LogicRunner.tick(level, this);
@@ -1016,6 +1120,13 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         tag.putString("OwnerName", ownerName);
         // Het systeem
         tag.putString("Ip", ip);
+        // Hoofdstuk 158: het vaste nummer (en het IP van vóór dit hoofdstuk), zodat ze meegaan als je de kern weghakt.
+        if (systemId != null) {
+            tag.putUUID("SystemId", systemId);
+        }
+        if (!legacyIp.isEmpty()) {
+            tag.putString("LegacyIp", legacyIp);
+        }
         tag.putInt("SshPort", sshPort);
         tag.putString("Hostname", hostname);
         tag.putString("Daemon", daemon);
@@ -1159,6 +1270,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         // Een kern uit een oude wereld heeft dit allemaal nog niet: dan blijft het leeg, en maakt
         // ensureSystem het bij de eerste tick.
         ip = tag.getString("Ip");
+        // Hoofdstuk 158. Een kern van daarvoor heeft geen vast nummer: dat krijgt hij bij de eerste tick (ensureSystem), en
+        // dan wordt zijn IP van nu zijn legacyIp.
+        systemId = tag.hasUUID("SystemId") ? tag.getUUID("SystemId") : null;
+        legacyIp = tag.getString("LegacyIp");
         sshPort = tag.getInt("SshPort");
         hostname = tag.getString("Hostname");
         daemon = tag.getString("Daemon");

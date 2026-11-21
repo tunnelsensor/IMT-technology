@@ -177,6 +177,9 @@ public final class HowToTopics {
                     SecurityItemScenes::bypassWires, SecurityItemScenes::pickpocket), ModItems.BYPASS_KIT),
             topic("hacking_laptop", "security", "Hacking Laptop", SecurityItemScenes::laptop, ModItems.HACKING_LAPTOP),
             topic("phone", "security", "I.M.T Phone", SecurityItemScenes::phone, ModItems.PHONE),
+            // Hoofdstuk 158: één netwerk per kern, IP forwarding (de app Forward) en de Interdimensional Transmitter.
+            topic("forwarding", "security", "Forwarding and transmitters", com.senne.imttech.howto.scenes.ForwardScenes::forwarding,
+                    ModItems.INTERDIMENSIONAL_TRANSMITTER),
             // Hoofdstuk 130: de SD-kaarten (programma's en bestanden doorgeven of verkopen, open of op slot).
             topic("sd_card", "security", "SD Card", SecurityItemScenes::sdCard, ModItems.SD_CARD_8GB, ModItems.SD_CARD_32GB,
                     ModItems.SD_CARD_128GB),

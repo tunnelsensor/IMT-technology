@@ -55,6 +55,21 @@ public final class PackedCores extends SavedData {
         return config;
     }
 
+    /**
+     * Hoofdstuk 158: de vaste nummers van de kernen die hier ingepakt liggen. Hun netwerkboek (NetworkBooks) moet blijven:
+     * zet je de kern weer neer, dan heeft hij zijn namen en forwards terug.
+     */
+    public java.util.Set<UUID> systems() {
+        java.util.Set<UUID> systems = new java.util.HashSet<>();
+        for (CompoundTag config : packed.values()) {
+            CompoundTag core = config.getCompound("Core");
+            if (core.hasUUID("SystemId")) {
+                systems.add(core.getUUID("SystemId"));
+            }
+        }
+        return systems;
+    }
+
     /** Staan er instellingen onder dit nummer? (Voor de tests.) */
     public boolean has(UUID id) {
         return packed.containsKey(id);

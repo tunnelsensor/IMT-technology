@@ -158,6 +158,8 @@ public final class BridgeGameTests {
                 && !LaserBridgeBlock.FACING.getPossibleValues().contains(Direction.DOWN), "Een brug kan omhoog of omlaag kijken");
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 2, 12), "bridge-owner");
         ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 2, 12), "bridge-stranger");
+        // Hoofdstuk 158: de namen staan in het netwerk van een kern.
+        var core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 7), owner);
         BlockPos floor = new BlockPos(3, 2, 10);
         helper.setBlock(floor, Blocks.STONE);
         helper.setBlock(floor.south(), Blocks.STONE);
@@ -192,9 +194,10 @@ public final class BridgeGameTests {
         BlockPos second = first.south();
         check(colour(helper, second) == ShieldColor.GREEN && !helper.getBlockState(second).getValue(LaserBridgeBlock.SWITCHED_ON),
                 "Een zender naast de brug nam haar instellingen niet over");
-        var relays = owner.getData(com.senne.imttech.registry.ModAttachments.RELAYS);
+        var relays = ForwardGameTests.book(core);
         check(relays.relays().size() == 1 && relays.relays().getFirst().name().equals("Bridge 1"),
-                "De brug staat niet één keer, als Bridge 1, in de I.M.T-lijst: " + relays.relays());
+                "De brug staat niet één keer, als Bridge 1, in het netwerk van de kern: " + relays.relays()
+                        + ForwardGameTests.diagnose(helper.getLevel(), helper.absolutePos(first), core));
         check(LaserBridgeBlock.group(helper.getLevel(), helper.absolutePos(first)).size() == 2, "De twee zenders zijn niet één brug");
         // Rood geldt voor allebei.
         LaserBridges.handleAction(owner, new LaserActionPayload(helper.absolutePos(second), LaserActionPayload.Op.COLOR,

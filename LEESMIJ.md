@@ -207,7 +207,7 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   **wijs je een blok aan**, dan zie je hoe het heet. Heeft een item meer animaties, dan blader je met de
   pijltjes bovenaan. **Esc** brengt je terug naar je inventaris, met alles nog zoals het was. In je eigen
   wereld staat het spel stil terwijl je kijkt.
-- **Alles is er** (69 van de 69), per tabblad:
+- **Alles is er** (70 van de 70), per tabblad:
   - *Equipment*: de bril, het harnas (minder schade, vliegen, landen, de laser cannon), de mini-raketten, de
     drones van je arsenaal, de Illusion Jammer, de holster, de pouches en de slings, de militaire rugzakken, de
     MOLLE-pouches en de body armor.
@@ -226,7 +226,8 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   - *Security*: de Security Core, computer en monitor, zones, de Block Reinforcer, handboeien, keycards en lezers,
     het codepaneel, autorisatiecodes en de Auth Console, de netwerkknop en -hendel, laserpoorten, de laserbrug, de
     schildkoepel, camera's en de schermmuur, de Speaker, torentjes, de Bypass Kit (lezers en panelen hacken, laserdraden
-    knippen en zakkenrollen), de Hacking Laptop, de I.M.T Phone en de SD-kaarten.
+    knippen en zakkenrollen), de Hacking Laptop, de I.M.T Phone, forwarden en de Interdimensional Transmitter, en de
+    SD-kaarten.
   - *Robots*: een guard robot bouwen en programmeren, modules solderen en wat ze doen, security drones, de RC Car, het
     opslagsysteem (de Storage Interface, de Chest Sensor en de Charging Pad) en training.
   - *Datacenter*: serverracks en warmte en fans.
@@ -307,9 +308,13 @@ je je bril **verbond**, met zijn IP en wachtwoord (zie "Je bril verbinden met ee
 Je bril hangt niet meer vanzelf aan je sterkste datacenter: je **verbindt** hem met een security core, en dan draait alles
 wat de bril uitrekent of bewaart, en ook het brein, op het datacenter van **die** kern.
 - **Verbinden**: G-menu, tabblad **Systems**, **Datacenter**. Typ het **IP** van de kern (dat staat in zijn app Status) en
-  zijn **wachtwoord**, en klik **Connect**. Het gaat zoals met de Hacking Laptop: de kern moet in dezelfde dimensie staan,
-  stroom hebben en een wachtwoord (zet er een in Settings); een fout wachtwoord staat in zijn logboek, de eigenaar hoort
-  het, en na 5 keer moet je even wachten. (Nachtzicht staat daarom sinds 15 november op het tabblad **Tech**.)
+  zijn **wachtwoord**, en klik **Connect**. Het gaat zoals met de Hacking Laptop: de kern moet in dezelfde dimensie staan
+  (of, sinds 21 november, in een andere dimensie een **Interdimensional Transmitter** met stroom hebben), stroom hebben en
+  een wachtwoord (zet er een in Settings); een fout wachtwoord staat in zijn logboek, de eigenaar hoort het, en na 5 keer
+  moet je even wachten. (Nachtzicht staat daarom sinds 15 november op het tabblad **Tech**.)
+- **Je bril hoort bij het netwerk van die kern** (sinds 21 november): je redstone-lijst (G > Tech) toont de apparaten en
+  groepen van dat netwerk, en alleen die schakel en hernoem je, ook met je stem. Een relais van een andere kern van jou
+  niet. Zie "Eén netwerk per kern" hieronder.
 - **Het wachtwoord is genoeg**: wie het kent, mag verbinden, ook zonder in Access te staan. Vertrouwd zijn (Access) is voor
   iets anders, zoals de kabels in de zone van de basis door de muur zien. Verbindt iemand anders dan de eigenaar, dan krijgt
   de eigenaar een bericht van I.M.T, en het staat in het logboek en in Messages.
@@ -318,8 +323,9 @@ wat de bril uitrekent of bewaart, en ook het brein, op het datacenter van **die*
 - **Een nieuw wachtwoord gooit iedereen eraf**: zet de eigenaar een nieuw wachtwoord (in Settings), dan moet elke bril die
   met het oude verbond opnieuw verbinden, ook die van de eigenaar zelf. In de HUD staat dan **DATACENTER PASSWORD
   CHANGED**. Ook een overname met de Hacking Laptop wist het wachtwoord, dus dan hangt er geen enkele bril meer aan.
-- **Daarna** werkt het waar je ook bent (ook in de Nether, als je kern in de gewone wereld staat). Is de kern weg, dan staat
-  er **NO DATACENTER**.
+- **Daarna** werkt het overal in dezelfde dimensie. Ben je in een andere dimensie dan je kern, dan alleen als je kern een
+  Interdimensional Transmitter met stroom heeft (sinds 21 november, jouw antwoord: "Ook de bril heeft hem nodig"); zo niet,
+  dan staat er **NO SIGNAL**. Is de kern weg, dan staat er **NO DATACENTER**.
 - Wie aan **jouw** serverruimte hangt, neemt rekenkracht en RAM van jouw datacenter, en zijn waypoints staan op jouw SSD's.
   In de app **Monitor** zie je onder RUNNING wiens bril eraan hangt ("Glasses: Lotte, Senne").
 - **Niet verbonden**: in je HUD staat **DATACENTER NOT CONNECTED**, onder de acties in het G-menu **NOT CONNECTED**, en
@@ -445,12 +451,15 @@ In creative zet de knop **Max all** alles in één keer op 10.
 
 ### Redstone-relais (')
 Craft een **I.M.T-relais**, zet het naast een deur, lamp, zuiger of trechter en klik er
-rechts op (daar heb je je bril niet voor nodig) om het een **naam** te geven. Daarna kan I.M.T het
-overal in dezelfde wereld aan- of uitzetten, omschakelen of een korte puls geven — per relais of per
-hele **groep**. Met je stem: *"zet de voordeur aan"*, *"doe de val uit"*, *"geef de poort een puls"*.
+rechts op (daar heb je je bril niet voor nodig) om het een **naam** te geven. Die naam staat (sinds 21
+november) op het **netwerk van de kern** waar het relais bij hoort. Daarna kan I.M.T het aan- of uitzetten,
+omschakelen of een korte puls geven — per relais of per hele **groep** — met een bril die met die kern
+verbonden is, met je stem, of met een diagram op die kern. Met je stem: *"zet de voordeur aan"*, *"doe de
+val uit"*, *"geef de poort een puls"*.
 
-- **Van jou**: een relais is van wie het neerzet. Alleen jij kunt het openen, in je lijst zetten,
-  hernoemen, omkeren en schakelen; een ander hoort van wie het is.
+- **Van jou**: een relais is van wie het neerzet. Alleen jij kunt zijn scherm openen (een naam, Invert,
+  Pulse); een ander hoort van wie het is. Van op afstand schakelen en hernoemen kan sinds 21 november
+  iedereen wiens bril verbonden is met de kern van zijn netwerk (wie het wachtwoord kent, zoals een vriend).
 - **Groepen in groepen**: een relais zit in hooguit één groep, en een groep in hooguit één andere
   groep. Zo bouw je een boom:
 
@@ -466,7 +475,9 @@ hele **groep**. Met je stem: *"zet de voordeur aan"*, *"doe de val uit"*, *"geef
 
   Zet je `base` aan, dan gaat alles eronder mee. Een groep kan nooit (via een omweg) in zichzelf:
   zit `temp` in `base`, dan kan `base` niet in `temp`. Groepen stel je alleen in op de **Security
-  OS-desktop**, in de app **Groups** (jouw wens van 16 oktober): dezelfde boom, met je relais erin.
+  OS-desktop**, in de app **Groups** (jouw wens van 16 oktober): dezelfde boom, met je relais erin. Sinds
+  21 november zijn het de groepen van het netwerk van **die kern**: iedereen die zijn bril met die kern
+  verbindt, ziet dezelfde namen en groepen, en je diagrammen ook.
   Sleep een relais of groep op een groep om hem erin te zetten, of op de bovenste regel om hem uit
   elke groep te halen. Met **New group**, **Rename** en **Delete** bovenaan doe je de rest (een
   groep weggooien laat wat erin zat een laag omhoog schuiven). Wat je zo instelt (een relais
@@ -479,8 +490,8 @@ hele **groep**. Met je stem: *"zet de voordeur aan"*, *"doe de val uit"*, *"geef
   **Group** in welke groep het zit. (Tot 14 oktober waren dit tags; een oude wereld houdt van elk
   relais de eerste tag als groep.)
 - **Invert**: in het scherm van een relais zet de knop **Invert** het om: dan geeft het redstone
-  als het **uit** staat. Je ziet het aan een rode rand om het lampje. Zonder bril moet je ernaast
-  staan.
+  als het **uit** staat. Je ziet het aan een rode rand om het lampje. Je moet ernaast staan (sinds 21
+  november ook met je bril op).
 - **Aan het netwerk** (sinds 14 november): een relais dat je **vanaf nu** neerzet, luistert alleen van
   op afstand (je bril, je stem, een diagram, een relay emitter) als het aan een netwerk hangt: een
   **Router** binnen 32 blokken, of een netwerkkabel naar je kern. Stroom heeft het niet nodig. In zijn
@@ -947,6 +958,44 @@ hebben dan **geen netwerkkabel** meer nodig.
   signals).
 - Een router krijgt een naam ("Router 1"; een andere naam geef je op een aambeeld) en breekt met een
   pickaxe; zijn naam gaat mee in het item. In de app Devices staat hij (nog) niet.
+
+### Eén netwerk per kern: Forward en de Interdimensional Transmitter (sinds 21 november)
+Jouw wens: "vanaf nu moet alles bij 1 netwerk horen, ben je niet verbonden met dat netwerk dan heb je die dingen niet".
+
+- **Eén netwerk per kern**: elk apparaat (relais, lichtschakelaar, koepel, laserpoort en -brug, torentje, camera,
+  speaker, de kanten van een stroomkast) hoort bij **één** kern: die aan het eind van zijn netwerkkabel, of zonder kabel
+  die in wiens gebied het staat. Daar staan zijn **naam en groep** (de app **Groups**), voor iedereen op dat netwerk: je
+  bril, je diagrammen en Devices gebruiken dezelfde namen. Zet je een apparaat neer, dan komt het in het netwerk van zijn
+  kern ("Relay 3"); hangt het nog nergens aan, dan wacht het, en komt het erin zodra je het aansluit. Hoogstens 256
+  apparaten per netwerk (`[relays] maxNetworkDevices`).
+- **Je bril** ziet en schakelt alleen het netwerk van de kern waarmee hij verbonden is (G-menu, Systems, Datacenter). Wie
+  het wachtwoord kent en zijn bril verbindt (een vriend), ziet en schakelt alles van dat netwerk.
+- **Wie mag er iets in zetten**: de eigenaar van de kern, wie hij vertrouwt, en wie zijn bril ermee verbond. Een apparaat van
+  een vreemde in het gebied of aan de kabel van je kern komt niet in je netwerk (bij het neerzetten hoort hij dat).
+- **Forward** (een nieuwe app op de kern, ook met de laptop; niet op een Computer of telefoon): kies een apparaat, typ het
+  **IP en het wachtwoord** van een **andere** kern, en klik Forward. Ook de ingangen kunnen: keycardlezers, codepanelen,
+  netwerkknoppen en -hendels, Auth Consoles. Daarna hoort het er ook bij voor die kern: zijn diagrammen schakelen het
+  (`on("Vault door")`) en horen het (`when keycard`, `when button`...), en wie zijn bril met die kern verbond, ziet en
+  schakelt het. Je eigen kern houdt het ook. Een fout wachtwoord telt zoals bij de laptop.
+- **Op de kern die het krijgt**: in Forward staat onder **IN** wat er binnenkomt en werkt (met **Refuse** om het te weigeren); in
+  Groups geef je het een **bijnaam** en een groep van jouw netwerk; in Devices staat het onder **FORWARDED HERE**, met aan
+  en uit.
+- **Hoe lang**: zolang het **IP en het wachtwoord** van die andere kern hetzelfde blijven (jouw antwoord). Is je kern
+  gehackt, verander dan je wachtwoord en je IP: elke forward naar je kern stopt dan. In Forward staat waarom een forward niet
+  werkt ("password changed", "needs transmitters", ...).
+- **Een ander IP**: op de desktop, **Settings**, de rij **IP**: typ een IP (vier getallen tot 255, zoals 10.4.7.21) of
+  klik **Random**. Laptops en telefoons die op afstand binnen waren, liggen eruit, en wie je IP kende (een bril, een
+  forward, een laptop), heeft het nieuwe nodig. **Keycards werken gewoon verder**: een kaart kent het verborgen vaste nummer
+  van zijn kern, niet zijn IP. Ook een RC Car en een backup onthouden dat nummer.
+- **De Interdimensional Transmitter** (een nieuw blok): nodig om naar een kern in een **andere dimensie** te forwarden, op
+  het netwerk van **beide** kernen (aan een netwerkkabel van de kern, of zonder netwerkregel in zijn gebied). Hij gebruikt
+  veel stroom: 2000 FE om de twee seconden (`[power] transmitterUpkeep`). Zolang hij stroom heeft, houdt hij zijn eigen stuk
+  wereld en dat van zijn kern draaiend, ook als niemand in die dimensie is. Ook je bril heeft hem nodig, als je in een
+  andere dimensie bent dan je kern. Zo laat een kern in de gewone wereld iets gebeuren in het End.
+- **Een overname met de laptop**: de forwards van die kern blijven staan (de nieuwe eigenaar ziet ze in Forward), en wie
+  verder nog op die kern zat, ligt eruit.
+- **Oude werelden**: de lijst die je vroeger zelf had (je relais met hun namen en groepen), verhuist bij het inloggen naar
+  het netwerk van de kern waar elk apparaat bij hoort. Een apparaat dat nog nergens aan hangt, verhuist zodra het kan.
 
 ### Bewakingscamera's: beeld zo ver als je kabel reikt
 Een **Security Camera** hang je aan de muur, aan het plafond of op de vloer. Met een netwerkkabel naar de desktop van je kern
@@ -1767,8 +1816,8 @@ anders kan een inbreker ze van buitenaf kapotmaken. Wie je kern hackt, krijgt oo
 **Je kern weghakken.** Hak je je beveiligingskern weg (met een diamanten houweel), dan neemt hij
 **alles** mee: wachtwoord, bestanden en notities, logboek, keycards, diagrammen, vertrouwde spelers,
 de knoppen van de desktop, zijn zone en de backups die op dit datacenter stonden. In de tooltip zie
-je welke kern het is. Zet hem terug en alles is er weer, met hetzelfde IP (dus je keycards werken nog)
-als dat nog vrij is. Op een andere plek blijft van de zone over wat in het nieuwe gebied past. Ook in
+je welke kern het is. Zet hem terug en alles is er weer, met hetzelfde IP als dat nog vrij is (je keycards
+werken sowieso nog: die kennen het verborgen vaste nummer van je kern). Op een andere plek blijft van de zone over wat in het nieuwe gebied past. Ook in
 creative valt hij eruit. Een kern die een ander weghaalt of opblaast, blijft van jou en houdt jouw
 wachtwoord: de dief moet hem nog steeds hacken. De Biebia's Industries Tower die nog van niemand is, valt als een
 nieuwe kern.

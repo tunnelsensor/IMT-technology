@@ -3028,6 +3028,60 @@ def router_textures():
     save(img(16, 16, (36, 52, 40, 255)), "block/router_led_off.png")
 
 
+def transmitter_textures():
+    """
+    Hoofdstuk 158: de Interdimensional Transmitter, een zware zendkast met een paarse zender bovenop.
+    - side: donker staal met een verticale antenne-sleuf in het midden, twee rijen klinknagels en onderaan een rij
+      lampjes; zonder stroom donker ('side'), met stroom paars ('side_on');
+    - top: een ronde zender (een ring met een kern) in een stalen rand; met stroom gloeit hij paars ('top_on');
+    - bottom: effen staal met een rand.
+    Alleen deze functie draaien:
+        python -c "import sys; sys.path.insert(0,'tools'); import generate_textures as g; g.transmitter_textures()"
+    """
+    steel = (58, 62, 74, 255)
+    steel_dark = (32, 34, 42, 255)
+    steel_light = (98, 104, 120, 255)
+    slot = (18, 16, 24, 255)
+    purple_off = (54, 40, 70, 255)
+    purple = (176, 92, 255, 255)
+    purple_glow = (226, 170, 255, 255)
+
+    def side(lit):
+        im = img(16, 16, steel)
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 15, 15], outline=steel_dark)
+        d.rectangle([1, 1, 14, 14], outline=steel_light)
+        # De antenne-sleuf in het midden, met de antenne erin (paars als hij zendt).
+        d.rectangle([6, 2, 9, 11], fill=slot)
+        d.line([7, 3, 7, 10], fill=purple if lit else purple_off)
+        d.line([8, 3, 8, 10], fill=purple_glow if lit else purple_off)
+        # Klinknagels in de hoeken van het paneel.
+        px(im, [(3, 3), (12, 3), (3, 10), (12, 10)], steel_dark)
+        # Onderaan een rij lampjes.
+        for x in (3, 6, 9, 12):
+            px(im, [(x, 13)], purple if lit else purple_off)
+        save(im, "block/interdimensional_transmitter_side_on.png" if lit else "block/interdimensional_transmitter_side.png")
+
+    def top(lit):
+        im = img(16, 16, steel)
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 15, 15], outline=steel_dark)
+        d.ellipse([2, 2, 13, 13], fill=slot, outline=steel_light)
+        d.ellipse([4, 4, 11, 11], outline=purple if lit else purple_off)
+        d.ellipse([6, 6, 9, 9], fill=purple_glow if lit else purple_off)
+        save(im, "block/interdimensional_transmitter_top_on.png" if lit else "block/interdimensional_transmitter_top.png")
+
+    side(False)
+    side(True)
+    top(False)
+    top(True)
+    bottom = img(16, 16, steel)
+    d = ImageDraw.Draw(bottom)
+    d.rectangle([0, 0, 15, 15], outline=steel_dark)
+    d.rectangle([2, 2, 13, 13], outline=steel_light)
+    save(bottom, "block/interdimensional_transmitter_bottom.png")
+
+
 def network_switch_textures():
     """
     Hoofdstuk 38: de Network Switch, een netwerkkast naast de stroomkast.

@@ -117,7 +117,7 @@ public final class TowerGuards {
             return ItemStack.EMPTY;
         }
         ItemStack stack = new ItemStack(ModItems.KEYCARD.get());
-        KeycardItem.write(stack, new KeycardData(core.ip(), core.hostname(), card.number(), card.colour(), card.label()));
+        KeycardItem.write(stack, KeycardData.forCore(core, card.number(), card.colour(), card.label()));
         core.setChanged();
         return stack;
     }
@@ -138,11 +138,12 @@ public final class TowerGuards {
     }
 
     /**
-     * Het telefoonboek van een kern van niemand: de laserzenders bij een lezer "Power door" heten "Power gate". (Een
-     * kern met een eigenaar neemt de namen uit diens apparatenlijst, zie LogicDevices.refresh.)
+     * Het netwerk van een kern van niemand: de laserpoorten bij een lezer "Power door" zitten in de groep "Power gate" (zo
+     * schakelt Biebia's diagram ze). Sinds hoofdstuk 158 staat dat in het netwerkboek van de kern (zie NetworkBooks), dus wie
+     * de kern hackt, houdt die groep.
      */
     public static void refreshBiebiaDevices(ServerLevel level, SecurityCoreBlockEntity core) {
-        if (core.ownerId() != null) {
+        if (core.ownerId() != null || core.systemId() == null) {
             return;
         }
         SecurityDevices.Found found = SecurityDevices.scan(level, core);
@@ -155,17 +156,30 @@ public final class TowerGuards {
         if (readers.isEmpty()) {
             return;
         }
-        Map<String, List<LogicStore.Target>> fresh = new LinkedHashMap<>();
+        var books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
+        java.util.UUID system = core.systemId();
         for (BlockPos emitter : found.emitters()) {
+            boolean near = false;
             for (BlockPos reader : readers) {
-                if (emitter.distSqr(reader) <= GATE_REACH * GATE_REACH) {
-                    fresh.computeIfAbsent(POWER_GATE, key -> new ArrayList<>()).add(new LogicStore.Target(emitter.immutable(), -1));
-                    break;
-                }
+                near |= emitter.distSqr(reader) <= GATE_REACH * GATE_REACH;
             }
-        }
-        if (!fresh.isEmpty() && core.logic().setDevices(fresh)) {
-            core.setChanged();
+            if (!near) {
+                continue;
+            }
+            List<BlockPos> members = com.senne.imttech.security.net.Networks.members(level, emitter);
+            if (com.senne.imttech.security.net.Networks.entryOf(level, members) == null) {
+                com.senne.imttech.security.net.Networks.register(level, emitter, members, null);
+            }
+            com.senne.imttech.redstone.Relay entry = com.senne.imttech.security.net.Networks.entryOf(level, members);
+            if (entry == null || !system.equals(books.ownerOf(com.senne.imttech.security.net.DeviceKey.of(entry)))
+                    || entry.hasGroup()) {
+                continue;
+            }
+            var tree = books.bookOf(system).devices();
+            if (!tree.hasGroup(POWER_GATE)) {
+                books.setTree(system, tree.withGroup(POWER_GATE, ""));
+            }
+            books.setGroup(system, com.senne.imttech.security.net.DeviceKey.of(entry), POWER_GATE);
         }
     }
 }

@@ -167,9 +167,9 @@ public final class DatacenterGameTests {
         input(helper, new BlockPos(7, 3, 8), ModBlocks.KEYCARD_READER.get(), "Spare reader");
         // Acht relais op de bril van de eigenaar: Light 1 tot 7, en Spare light.
         for (int i = 1; i <= 7; i++) {
-            relay(helper, setup.owner(), new BlockPos(9, 3, i), "Light " + i);
+            relay(helper, core, new BlockPos(9, 3, i), "Light " + i);
         }
-        relay(helper, setup.owner(), new BlockPos(10, 3, 8), "Spare light");
+        relay(helper, core, new BlockPos(10, 3, 8), "Spare light");
         helper.runAfterDelay(2, () -> {
             ImtTechGameTests.startServer(helper, setup.rack(), core);
             com.senne.imttech.logic.LogicDevices.refresh(level, core, setup.owner());
@@ -228,12 +228,10 @@ public final class DatacenterGameTests {
         ((com.senne.imttech.logic.InputDeviceBlockEntity) helper.getBlockEntity(pos)).setName(name);
     }
 
-    /** Een relais met deze naam op de bril van de eigenaar (zoals LogicGameTests.relay). */
-    private static void relay(GameTestHelper helper, ServerPlayer owner, BlockPos pos, String name) {
+    /** Een relais met deze naam in het netwerk van de kern (hoofdstuk 158; zoals LogicGameTests.relay). */
+    private static void relay(GameTestHelper helper, SecurityCoreBlockEntity core, BlockPos pos, String name) {
         helper.setBlock(pos, ModBlocks.RELAY.get());
-        var data = owner.getData(com.senne.imttech.registry.ModAttachments.RELAYS);
-        owner.setData(com.senne.imttech.registry.ModAttachments.RELAYS, data.with(new com.senne.imttech.redstone.Relay(name, "",
-                helper.getLevel().dimension(), helper.absolutePos(pos))));
+        ForwardGameTests.nameInNetwork(helper.getLevel(), core, helper.absolutePos(pos), name);
     }
 
     /** Een diagram op de server zetten (aan of uit), zoals de app Logic het bewaart. */

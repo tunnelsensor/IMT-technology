@@ -149,7 +149,8 @@ public final class BrainPrompt {
             waypoints.add(waypoint.name());
         }
         line(text, "Waypoints", waypoints.isEmpty() ? "none" : String.join(", ", waypoints));
-        com.senne.imttech.redstone.ImtRelays relayData = player.getData(ModAttachments.RELAYS);
+        // Hoofdstuk 158: de apparaten van het netwerk van je bril (niet meer je eigen lijst).
+        com.senne.imttech.redstone.ImtRelays relayData = player.getData(ModAttachments.NETWORK_VIEW).list();
         Set<String> relays = new LinkedHashSet<>();
         for (Relay relay : relayData.relays()) {
             relays.add(relay.hasGroup() ? relay.name() + " (group " + relay.group() + ")" : relay.name());

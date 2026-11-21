@@ -157,8 +157,8 @@ public final class BypassGameTests {
         BlockPos vault = new BlockPos(9, 3, 4);
         helper.setBlock(vault, ModBlocks.RELAY.get());
         BlockPos vaultAbs = helper.absolutePos(vault);
-        owner.setData(ModAttachments.RELAYS, owner.getData(ModAttachments.RELAYS).with(new Relay("Vault door",
-                "", helper.getLevel().dimension(), vaultAbs)));
+        // Hoofdstuk 158: de naam staat in het netwerk van de kern.
+        ForwardGameTests.nameInNetwork(helper.getLevel(), core, vaultAbs, "Vault door");
         BlockPos reader = new BlockPos(8, 3, 8);
         helper.setBlock(reader, ModBlocks.KEYCARD_READER.get());
         ((InputDeviceBlockEntity) helper.getBlockEntity(reader)).setName("Lab door");

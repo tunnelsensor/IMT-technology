@@ -373,6 +373,10 @@ public class OsLoginScreen extends Screen {
                     state = ": password changed";
                     rgb = HudStyle.RED;
                 }
+                case 6 -> { // hoofdstuk 158: een andere dimensie, en geen Interdimensional Transmitter
+                    state = ": no signal (other dimension)";
+                    rgb = HudStyle.RED;
+                }
                 default -> { // creative, of de regel staat uit in de config: je bril heeft er dan geen nodig
                     state = "";
                     rgb = HudStyle.WHITE;

@@ -3231,7 +3231,7 @@ public final class VisualCheck {
                         lights.append("    pulse(\"Lamp ").append(i).append("\", 2)\n");
                     }
                     player.setData(com.senne.imttech.registry.ModAttachments.RELAYS, relays);
-                    com.senne.imttech.logic.LogicDevices.refresh(level, be, player);
+                    DevNetworks.adopt(player, be, false); // hoofdstuk 158: de lampen in het netwerk van deze kern
                     String lamps = lights.toString();
                     be.logic().put(null, new com.senne.imttech.logic.program.LogicProgram("Lights", true,
                             com.senne.imttech.logic.program.GraphConverter.toGraph(
@@ -3708,6 +3708,10 @@ public final class VisualCheck {
                     player.setData(com.senne.imttech.registry.ModAttachments.RELAYS, data.with(new com.senne.imttech.redstone.Relay(
                             names[i], "", level.dimension(), relay)));
                 }
+                // Hoofdstuk 158: de twee relais in het netwerk van deze kern.
+                if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity owned) {
+                    DevNetworks.adopt(player, owned, false);
+                }
                 level.setBlockAndUpdate(core.offset(-3, 0, 3), ModBlocks.KEYCARD_READER.get().defaultBlockState());
                 if (level.getBlockEntity(core.offset(-3, 0, 3)) instanceof com.senne.imttech.logic.InputDeviceBlockEntity be) {
                     be.setName("Lab door");
@@ -4044,16 +4048,10 @@ public final class VisualCheck {
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
             t.open(0, RelayListScreen::new);
             t.shot(20, "rl03_relay_tree");
-            t.open(0, () -> {
-                var data = Minecraft.getInstance().player.getData(com.senne.imttech.registry.ModAttachments.RELAYS);
-                return new com.senne.imttech.client.RelayEditScreen(data.indexAt(Minecraft.getInstance().level.dimension(), y.offset(1, 0, 0)));
-            });
+            t.open(0, () -> com.senne.imttech.client.RelayEditScreen.ofViewAt(y.offset(1, 0, 0)));
             t.shot(20, "rl043_relay_edit_group");
             t.close(0);
-            t.open(0, () -> {
-                var data = Minecraft.getInstance().player.getData(com.senne.imttech.registry.ModAttachments.RELAYS);
-                return new com.senne.imttech.client.RelayEditScreen(data.indexAt(Minecraft.getInstance().level.dimension(), y.offset(5, 0, 0)));
-            });
+            t.open(0, () -> com.senne.imttech.client.RelayEditScreen.ofViewAt(y.offset(5, 0, 0)));
             t.shot(20, "rl05_relay_edit_inverted");
             t.close(0);
             t.onServer(5, player -> com.senne.imttech.redstone.RelayEmitters.open(player, y.offset(6, 0, 2)));
@@ -4074,6 +4072,8 @@ public final class VisualCheck {
             t.stand(0, y.getX() + 3.5, y.getY(), y.getZ() + 2.5, 180, 65);
             t.shot(30, "rl07_relays_closeup");
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
+            // Hoofdstuk 158: de bril weer los van de kern van de relais (de rest van de rondleiding verwacht geen verbinding).
+            t.onServer(0, DevNetworks::disconnect);
         }
 
         // --- Barsten herstellen (hoofdstuk 11): de Crusher en de Compactor aan het werk, elk naast een
@@ -6289,6 +6289,8 @@ public final class VisualCheck {
             be.setOwner(player);
             be.ensureSystem(level);
             be.setPassword("bitech1", level.random);
+            // Hoofdstuk 158: de relais en de groepen in het netwerk van deze kern, en je bril ermee verbonden.
+            DevNetworks.adopt(player, be, true);
         }
         BlockPos emitter = y.offset(6, 0, 2);
         level.setBlockAndUpdate(emitter, ModBlocks.RELAY_EMITTER.get().defaultBlockState());

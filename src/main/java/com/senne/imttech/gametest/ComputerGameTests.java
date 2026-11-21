@@ -391,7 +391,7 @@ public final class ComputerGameTests {
         check(!SecurityOs.hasDesktop(visitor), "Zonder kaart kwam de vreemde op een computer voor een keycard-groep");
         var card = core.logic().issue("Visitor", 1, "pc-boss", "staff");
         ItemStack keycard = new ItemStack(ModItems.KEYCARD.get());
-        com.senne.imttech.logic.KeycardItem.write(keycard, new com.senne.imttech.logic.KeycardData(core.ip(), core.hostname(),
+        com.senne.imttech.logic.KeycardItem.write(keycard, com.senne.imttech.logic.KeycardData.forCore(core,
                 card.number(), card.colour(), card.label()));
         visitor.getInventory().add(keycard);
         Computers.use(visitor, monitor);

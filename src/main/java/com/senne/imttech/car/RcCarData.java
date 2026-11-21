@@ -24,7 +24,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * @param drill    zijn boorkop (een nieuwe auto heeft de ijzeren, zie DrillHead)
  * @param robotArm heeft hij een RC Robot Arm (hoofdstuk 118)? Een nieuwe auto niet.
  * @param program  de naam van het RC program van de server waar zijn code een kopie van is (hoofdstuk 119); "" = geen
- * @param programServer van welke server dat RC program kwam (het IP van die Security Core); "" = onbekend
+ * @param programServer van welke server dat RC program kwam: het vaste nummer van die Security Core (hoofdstuk 158; een
+ *                      auto van daarvoor heeft het IP van toen); "" = onbekend
  *                 (een nieuwe auto, of een auto met code die je vóór hoofdstuk 119 op de auto zelf schreef)
  * @param programRef hoofdstuk 130: is dat RC program op slot (van een SD-kaart), dan staat hier de vingerafdruk van zijn
  *                 code op de server (zie logic/LockedPrograms) en is {@code source} leeg. Zo staat de code nooit op het

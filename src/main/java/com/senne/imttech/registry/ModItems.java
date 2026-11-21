@@ -121,6 +121,9 @@ public final class ModItems {
     /** Hoofdstuk 112: de Router. */
     public static final DeferredItem<BlockItem> ROUTER = ITEMS.registerSimpleBlockItem("router",
             ModBlocks.ROUTER, new Item.Properties().rarity(Rarity.UNCOMMON));
+    /** Hoofdstuk 158: de Interdimensional Transmitter. */
+    public static final DeferredItem<BlockItem> INTERDIMENSIONAL_TRANSMITTER = ITEMS.registerSimpleBlockItem(
+            "interdimensional_transmitter", ModBlocks.INTERDIMENSIONAL_TRANSMITTER, new Item.Properties().rarity(Rarity.RARE));
     /** Hoofdstuk 40: de Computer en de Monitor. */
     public static final DeferredItem<BlockItem> COMPUTER = ITEMS.registerSimpleBlockItem("computer",
             ModBlocks.COMPUTER, new Item.Properties().rarity(Rarity.UNCOMMON));

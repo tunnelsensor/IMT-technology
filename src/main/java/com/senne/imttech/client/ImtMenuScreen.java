@@ -255,6 +255,8 @@ public class ImtMenuScreen extends Screen {
             case 3 -> new Status(Component.translatable("screen.imttech.datacenter_offline"), HudStyle.RED);
             case 4 -> new Status(Component.translatable("screen.imttech.menu.connect"), HudStyle.CYAN);
             case 5 -> new Status(Component.translatable("screen.imttech.reconnect"), HudStyle.RED);
+            // Hoofdstuk 158: de kern staat in een andere dimensie zonder Interdimensional Transmitter.
+            case 6 -> new Status(Component.translatable("screen.imttech.no_signal"), HudStyle.RED);
             // Creative, of de regel staat uit: je bril heeft er geen nodig (maar kan wel verbonden zijn, voor het brein).
             default -> host.isEmpty() ? new Status(Component.translatable("screen.imttech.menu.connect"), GREY)
                     : new Status(Component.literal(host), HudStyle.CYAN);

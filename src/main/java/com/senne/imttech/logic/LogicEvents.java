@@ -40,18 +40,23 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, reader, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, reader, player);
-        if (core == null) {
+        List<Listener> listeners = listenersFor(level, reader, player);
+        if (listeners.isEmpty()) {
             return;
         }
-        // Tijdens een oefening (hoofdstuk 27) werken de kaarten die de trainee bij het begin al had niet: een indringer heeft
-        // ze ook niet. Een kaart die hij onderweg vond of stal, wel.
-        boolean fromBefore = card != null && com.senne.imttech.training.Training.isCardFromBefore(level, core.getBlockPos(),
-                player.getUUID(), card.number());
-        boolean valid = core.logic().isValid(core.ip(), card) && !fromBefore;
-        // De groepen staan in de kern (25 oktober). Een ongeldige kaart zit nergens in.
-        LogicStore.Card listed = valid ? core.logic().card(card.number()) : null;
-        read(level, reader, device, core, player, card, valid, listed == null ? List.of() : listed.groups());
+        readEffects(level, reader);
+        for (Listener listener : listeners) {
+            SecurityCoreBlockEntity core = listener.core();
+            // Tijdens een oefening (hoofdstuk 27) werken de kaarten die de trainee bij het begin al had niet: een indringer
+            // heeft ze ook niet. Een kaart die hij onderweg vond of stal, wel.
+            boolean fromBefore = card != null && com.senne.imttech.training.Training.isCardFromBefore(listener.level(),
+                    core.getBlockPos(), player.getUUID(), card.number());
+            // Hoofdstuk 158: elke kern kijkt met zijn eigen kaarten (een geforwarde lezer: de kaarten van de kern die hem kreeg).
+            boolean valid = core.logic().isValid(core, card) && !fromBefore;
+            // De groepen staan in de kern (25 oktober). Een ongeldige kaart zit nergens in.
+            LogicStore.Card listed = valid ? core.logic().card(card.number()) : null;
+            read(listener, reader, device, player, card, valid, listed == null ? List.of() : listed.groups());
+        }
     }
 
     /**
@@ -67,13 +72,17 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, reader, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, reader, player);
-        if (core == null) {
+        List<Listener> listeners = listenersFor(level, reader, player);
+        if (listeners.isEmpty()) {
             return;
         }
-        KeycardData card = new KeycardData(core.ip(), core.hostname(), fakeNumber(level, core), 1, "");
-        String own = core.logic().spelling(group);
-        read(level, reader, device, core, player, card, true, own == null ? List.of() : List.of(own));
+        readEffects(level, reader);
+        for (Listener listener : listeners) {
+            SecurityCoreBlockEntity core = listener.core();
+            KeycardData card = KeycardData.forCore(core, fakeNumber(listener.level(), core), 1, "");
+            String own = core.logic().spelling(group);
+            read(listener, reader, device, player, card, true, own == null ? List.of() : List.of(own));
+        }
     }
 
     /**
@@ -86,17 +95,24 @@ public final class LogicEvents {
      * UUID) gaat mee, zodat de beveiliging op hem kan jagen als je diagram alarm() zegt (zie LogicRunner.alarm); die UUID
      * komt nergens in het logboek, in een bericht of in je diagram.
      */
-    private static void read(ServerLevel level, BlockPos reader, InputDeviceBlockEntity device, SecurityCoreBlockEntity core,
-                             ServerPlayer player, @Nullable KeycardData card, boolean valid, List<String> groups) {
+    private static void read(Listener listener, BlockPos reader, InputDeviceBlockEntity device, ServerPlayer player,
+                             @Nullable KeycardData card, boolean valid, List<String> groups) {
+        SecurityCoreBlockEntity core = listener.core();
+        String name = listener.name(device);
+        String what = card == null ? "a blank card"
+                : "card #" + card.number() + " (" + (!valid ? "not valid here" : groups.isEmpty() ? "no group" : String.join(", ", groups)) + ")";
+        core.logEvent(EventLog.Type.ENTRY, "Someone used " + what + " at " + name);
+        // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
+        LogicRunner.fire(listener.level(), core, Op.KEYCARD, name, new LogicRunner.Context(Op.KEYCARD, name,
+                reader.immutable(), player.getUUID(), "", false, false, card, valid, "", null, groups)
+                .withSourceDim(listener.sourceDim()));
+    }
+
+    /** De lezer zelf: oranje lampje, het witte vakje naar de kern en een piepje. Eén keer, hoeveel kernen er ook luisteren. */
+    private static void readEffects(ServerLevel level, BlockPos reader) {
         InputDeviceBlock.flash(level, reader, InputLight.BUSY);
         com.senne.imttech.lan.CableTraffic.signal(level, reader, true); // het witte vakje naar de kern
         level.playSound(null, reader, ModSounds.IMT_BLIP.get(), SoundSource.BLOCKS, 0.5f, 1.4f);
-        String what = card == null ? "a blank card"
-                : "card #" + card.number() + " (" + (!valid ? "not valid here" : groups.isEmpty() ? "no group" : String.join(", ", groups)) + ")";
-        core.logEvent(EventLog.Type.ENTRY, "Someone used " + what + " at " + device.name());
-        // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
-        LogicRunner.fire(level, core, Op.KEYCARD, device.name(), new LogicRunner.Context(Op.KEYCARD, device.name(),
-                reader.immutable(), player.getUUID(), "", false, false, card, valid, "", null, groups));
     }
 
     /** Een kaartnummer dat niet op de lijst van dit netwerk staat (#2000 tot #9999). */
@@ -162,11 +178,7 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, panel, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, panel, player);
-        if (core == null) {
-            return;
-        }
-        enter(level, panel, device, core, player, code);
+        enterAll(level, panel, device, player, code);
     }
 
     /**
@@ -182,11 +194,21 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, panel, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, panel, player);
-        if (core == null) {
+        enterAll(level, panel, device, player, code);
+    }
+
+    /** Een code naar elke kern die op dit paneel luistert (hoofdstuk 158: ook die waar het naartoe geforward wordt). */
+    private static void enterAll(ServerLevel level, BlockPos panel, InputDeviceBlockEntity device, ServerPlayer player, String code) {
+        List<Listener> listeners = listenersFor(level, panel, player);
+        if (listeners.isEmpty()) {
             return;
         }
-        enter(level, panel, device, core, player, code);
+        InputDeviceBlock.flash(level, panel, InputLight.BUSY);
+        com.senne.imttech.lan.CableTraffic.signal(level, panel, true);
+        level.playSound(null, panel, ModSounds.IMT_BLIP.get(), SoundSource.BLOCKS, 0.5f, 1.4f);
+        for (Listener listener : listeners) {
+            enter(listener, panel, device, player, code);
+        }
     }
 
     /**
@@ -200,15 +222,20 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, button, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, button, player);
-        if (core == null) {
+        List<Listener> listeners = listenersFor(level, button, player);
+        if (listeners.isEmpty()) {
             return;
         }
         com.senne.imttech.lan.CableTraffic.signal(level, button, true);
-        core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " pressed " + device.name());
-        LogicRunner.fire(level, core, Op.BUTTON, device.name(), new LogicRunner.Context(Op.BUTTON, device.name(),
-                button.immutable(), player.getUUID(), player.getGameProfile().getName(),
-                SecurityCores.isFriend(level, core, player), isOwner(level, core, player), null, false, ""));
+        for (Listener listener : listeners) {
+            SecurityCoreBlockEntity core = listener.core();
+            String name = listener.name(device);
+            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " pressed " + name);
+            LogicRunner.fire(listener.level(), core, Op.BUTTON, name, new LogicRunner.Context(Op.BUTTON, name,
+                    button.immutable(), player.getUUID(), player.getGameProfile().getName(),
+                    SecurityCores.isFriend(listener.level(), core, player), isOwner(listener.level(), core, player), null, false, "")
+                    .withSourceDim(listener.sourceDim()));
+        }
     }
 
     /**
@@ -222,15 +249,20 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, lever, player)) {
             return;
         }
-        SecurityCoreBlockEntity core = serverFor(level, lever, player);
-        if (core == null) {
+        List<Listener> listeners = listenersFor(level, lever, player);
+        if (listeners.isEmpty()) {
             return;
         }
         com.senne.imttech.lan.CableTraffic.signal(level, lever, true);
-        core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " switched " + device.name() + (on ? " on" : " off"));
-        LogicRunner.fire(level, core, Op.LEVER, device.name(), new LogicRunner.Context(Op.LEVER, device.name(),
-                lever.immutable(), player.getUUID(), player.getGameProfile().getName(),
-                SecurityCores.isFriend(level, core, player), isOwner(level, core, player), null, false, "", null, List.of(), on));
+        for (Listener listener : listeners) {
+            SecurityCoreBlockEntity core = listener.core();
+            String name = listener.name(device);
+            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " switched " + name + (on ? " on" : " off"));
+            LogicRunner.fire(listener.level(), core, Op.LEVER, name, new LogicRunner.Context(Op.LEVER, name,
+                    lever.immutable(), player.getUUID(), player.getGameProfile().getName(),
+                    SecurityCores.isFriend(listener.level(), core, player), isOwner(listener.level(), core, player), null, false,
+                    "", null, List.of(), on).withSourceDim(listener.sourceDim()));
+        }
     }
 
     /**
@@ -242,22 +274,61 @@ public final class LogicEvents {
      * afgekeken of gekraakte code net zo goed als die van de eigenaar. Alleen wie er stond (zijn UUID) gaat mee, zodat de
      * beveiliging op hem kan jagen als je diagram alarm() zegt; een vriend van de kern is nooit een indringer.
      */
-    private static void enter(ServerLevel level, BlockPos panel, InputDeviceBlockEntity device, SecurityCoreBlockEntity core,
-                              ServerPlayer player, String code) {
-        InputDeviceBlock.flash(level, panel, InputLight.BUSY);
-        com.senne.imttech.lan.CableTraffic.signal(level, panel, true);
-        level.playSound(null, panel, ModSounds.IMT_BLIP.get(), SoundSource.BLOCKS, 0.5f, 1.4f);
-        core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at " + device.name());
+    private static void enter(Listener listener, BlockPos panel, InputDeviceBlockEntity device, ServerPlayer player, String code) {
+        SecurityCoreBlockEntity core = listener.core();
+        ServerLevel level = listener.level();
+        String name = listener.name(device);
+        core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at " + name);
         // De autorisatiecode (hoofdstuk 49): de vorige code komt altijd in het logboek, ook als hij nog mag.
         SecurityCoreBlockEntity.AuthCheck auth = core.checkAuthCode(code);
         if (auth.old()) {
-            core.logEvent(EventLog.Type.ENTRY, "Someone used the previous authorization code at " + device.name()
+            core.logEvent(EventLog.Type.ENTRY, "Someone used the previous authorization code at " + name
                     + (auth.valid() ? " (still allowed)" : " (not allowed anymore)"));
         }
         // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
-        LogicRunner.fire(level, core, Op.CODEPANEL, device.name(), new LogicRunner.Context(Op.CODEPANEL, device.name(),
+        LogicRunner.fire(level, core, Op.CODEPANEL, name, new LogicRunner.Context(Op.CODEPANEL, name,
                 panel.immutable(), player.getUUID(), "", false, false, null, false, code)
-                .withAuth(auth.valid(), auth.old(), core.authCode()));
+                .withAuth(auth.valid(), auth.old(), core.authCode()).withSourceDim(listener.sourceDim()));
+    }
+
+    /**
+     * Hoofdstuk 158: een kern die op een ingang luistert: zijn wereld, de kern, en (voor een kern waar de ingang naartoe
+     * geforward wordt) de wereld van de ingang en de bijnaam die hij daar heeft.
+     */
+    record Listener(ServerLevel level, SecurityCoreBlockEntity core,
+                    net.minecraft.resources.@Nullable ResourceKey<net.minecraft.world.level.Level> sourceDim, String alias) {
+        /** De naam waaronder de diagrammen van deze kern de ingang kennen. */
+        String name(InputDeviceBlockEntity device) {
+            return alias.isEmpty() ? device.name() : alias;
+        }
+    }
+
+    /**
+     * Hoofdstuk 158: de kernen die op deze ingang luisteren: zijn eigen kern (als zijn server draait), en de kern waar hij
+     * naartoe geforward wordt (als die forward werkt, die kern geladen is en zijn server draait), wat de eigen kern ook doet
+     * (gevonden door de nalezing: een kern die alleen forwardt, heeft vaak zelf geen racks). Luistert er geen enkele, dan wordt
+     * het lampje rood en hoort de speler waarom, zoals vroeger (zie {@link #serverFor}).
+     */
+    static List<Listener> listenersFor(ServerLevel level, BlockPos device, ServerPlayer player) {
+        List<Listener> listeners = new java.util.ArrayList<>();
+        SecurityCoreBlockEntity own = SecurityCores.deviceCore(level, device);
+        if (own != null && LogicServer.stats(level, own).online()) {
+            listeners.add(new Listener(level, own, null, ""));
+        }
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        com.senne.imttech.security.net.DeviceKey key = new com.senne.imttech.security.net.DeviceKey(level.dimension(), device, -1);
+        net.minecraft.core.GlobalPos to = com.senne.imttech.security.net.Networks.forwardTarget(server, key);
+        ServerLevel there = to == null ? null : server.getLevel(to.dimension());
+        if (there != null && there.isLoaded(to.pos()) && there.getBlockEntity(to.pos()) instanceof SecurityCoreBlockEntity receiver
+                && receiver != own && LogicServer.stats(there, receiver).online()) {
+            var book = com.senne.imttech.security.net.NetworkBooks.get(server).book(receiver.systemId());
+            listeners.add(new Listener(there, receiver, there == level ? null : level.dimension(),
+                    book == null ? "" : book.foreignName(key)));
+        }
+        if (listeners.isEmpty()) {
+            serverFor(level, device, player); // zegt waarom er niets gebeurt (rood lampje)
+        }
+        return listeners;
     }
 
     /**

@@ -169,6 +169,20 @@ public final class TowerHack {
         // dit bleven de vrienden van de vorige eigenaar hun bril op het datacenter van de hacker draaien, en werkte het
         // oude wachtwoord nog (ook met de laptop van op afstand).
         core.resetAccessForNewOwner();
+        // Hoofdstuk 158 (gevonden door de nalezing van het ontwerp): wie nog een desktop van deze kern open had (de vorige
+        // eigenaar met zijn laptop), ligt eruit; anders kon hij nog alles van deze kern naar zijn eigen kern forwarden. De
+        // forwards van deze kern naar andere kernen blijven staan (ze werken zolang het IP en het wachtwoord van DIE kern
+        // kloppen); de nieuwe eigenaar ziet ze in de app Forward, en het logboek zegt hoeveel het er zijn.
+        com.senne.imttech.security.os.SecurityOs.kickOthers(player, corePos);
+        int forwards = 0;
+        if (core.systemId() != null) {
+            var book = com.senne.imttech.security.net.NetworkBooks.get(level.getServer()).book(core.systemId());
+            forwards = book == null ? 0 : book.forwards().size();
+        }
+        if (forwards > 0) {
+            core.logEvent(com.senne.imttech.security.os.EventLog.Type.SYSTEM, forwards + (forwards == 1 ? " device of this system is"
+                    : " devices of this system are") + " forwarded to other systems: see the app Forward");
+        }
         // Biebia's drones (hoofdstuk 25) zijn nu van jou.
         com.senne.imttech.robot.TowerDrones.handOver(level, core, player);
         com.senne.imttech.robot.TowerRobots.handOver(level, core, player); // en zijn bewakersrobots (hoofdstuk 60)

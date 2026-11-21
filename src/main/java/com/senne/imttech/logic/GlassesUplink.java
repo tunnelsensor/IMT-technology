@@ -74,7 +74,13 @@ public final class GlassesUplink {
             reply(player, false, "Your glasses are rebooting after an EMP: try again in a moment.");
             return;
         }
-        SecurityCoreBlockEntity core = SecurityOs.connect(player, ip, password, message -> reply(player, false, message));
+        // Hoofdstuk 158: een kern in een andere dimensie bereik je alleen als hij een Interdimensional Transmitter met stroom heeft.
+        GlobalPos where = CoreNetworkData.get(player.server).find(ip.strip());
+        boolean reachable = where != null && !where.dimension().equals(player.level().dimension())
+                && CoreNetworkData.get(player.server).hasTransmitter(player.server, where);
+        SecurityCoreBlockEntity core = SecurityOs.connect(player, ip, password, message -> reply(player, false,
+                message.contains("another dimension") ? "No signal: that system is in another dimension and has no powered "
+                        + "Interdimensional Transmitter." : message), reachable);
         if (core == null) {
             return; // SecurityOs.connect zei al waarom niet (geen systeem, geen stroom, fout wachtwoord...)
         }
@@ -88,7 +94,8 @@ public final class GlassesUplink {
         String stamp = core.passwordStamp();
         ImtData.setUplink(glasses, new ImtUplink(core.ip(), core.hostname(), stamp));
         // Het datacenter weet meteen welk wachtwoord hij nu heeft (anders pas bij zijn volgende melding, om de twee seconden).
-        Datacenters.get(level).updateStamp(GlobalPos.of(level.dimension(), core.getBlockPos()), stamp);
+        // De wereld van de kern, niet die van de speler (sinds hoofdstuk 158 kan dat een andere dimensie zijn; nalezing).
+        Datacenters.get(level).updateStamp(GlobalPos.of(core.getLevel().dimension(), core.getBlockPos()), stamp);
         core.logEvent(EventLog.Type.LOGIN, name + " connected I.M.T glasses");
         if (!player.getUUID().equals(core.ownerId())) {
             // Iemand anders kent het wachtwoord: dat moet de eigenaar weten (zoals bij een login met de laptop).

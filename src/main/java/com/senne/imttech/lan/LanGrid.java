@@ -162,7 +162,11 @@ public final class LanGrid {
             if (core == null && flags[0]) {
                 core = coreByReach(level, device);
             }
-            link = new Link(version, now, core, core != null || !flags[0] && !flags[1]);
+            // Volledig alleen als de zoektocht alles zag (hoofdstuk 158, gevonden door de nalezing): een kern die we vonden langs
+            // een stuk wereld dat niet geladen is, is misschien niet de dichtstbijzijnde (die kan daarachter zitten), en dan mag
+            // een apparaat niet naar de gevonden kern verhuizen (Networks.membership). ImtRedstone.offline kijkt eerst of er een
+            // kern is, dus voor "heeft het een netwerk" verandert er niets.
+            link = new Link(version, now, core, !flags[0] && !flags[1]);
             perLevel.put(device.immutable(), link);
         }
         return link;
@@ -425,8 +429,12 @@ public final class LanGrid {
             } else {
                 Map<BlockPos, Link> perLevel = CORE_OF.computeIfAbsent(level.dimension(), key -> new HashMap<>());
                 long now = level.getGameTime();
+                // Hoofdstuk 158 (gevonden door de nalezing van het ontwerp): kwamen we langs een stuk wereld dat niet geladen
+                // is, dan kan daarachter een andere kern zitten die dichterbij is. De kern klopt dan waarschijnlijk, maar
+                // niet zeker: "volledig" alleen als we alles zagen. (Het netwerkboek verhuist een apparaat alleen op een
+                // volledig antwoord, zie Networks.membership.)
                 for (BlockPos device : devices) {
-                    perLevel.put(device, new Link(version, now, self, true));
+                    perLevel.put(device, new Link(version, now, self, !unloaded));
                 }
             }
         } finally {

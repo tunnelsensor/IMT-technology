@@ -432,8 +432,8 @@ public final class BotProgramGameTests {
         ImtTechGameTests.placeServer(helper, rack, core);
         BlockPos door = new BlockPos(4, 2, 12);
         helper.setBlock(door, ModBlocks.RELAY.get());
-        owner.setData(ModAttachments.RELAYS, owner.getData(ModAttachments.RELAYS).with(new Relay("Door", "",
-                helper.getLevel().dimension(), helper.absolutePos(door))));
+        // Hoofdstuk 158: de naam staat in het netwerk van de kern.
+        ForwardGameTests.nameInNetwork(helper.getLevel(), core, helper.absolutePos(door), "Door");
         String code = """
                 done = false
                 open = false

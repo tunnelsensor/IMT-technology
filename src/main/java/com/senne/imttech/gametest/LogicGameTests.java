@@ -1415,7 +1415,7 @@ public final class LogicGameTests {
             var card = setup.core().logic().issue("Lab access", 1, "test", "");
             LogicEvents.clear();
             LogicEvents.keycard(level, readerAbs, setup.owner(),
-                    new KeycardData(setup.core().ip(), setup.core().hostname(), card.number(), 1, "Lab access"));
+                    KeycardData.forCore(setup.core(), card.number(), 1, "Lab access"));
         });
         helper.runAfterDelay(20, () -> {
             helper.assertBlockProperty(reader, InputDeviceBlock.LIGHT, InputLight.OK);
@@ -1463,7 +1463,7 @@ public final class LogicGameTests {
             var lab = store.issue("Lab access", 3, "test", "");
             var guest = store.issue("Guest", 1, "test", "");
             var lost = store.issue("Lost card", 2, "test", "");
-            KeycardData labData = new KeycardData(setup.core().ip(), "x", lab.number(), 3, "Lab access");
+            KeycardData labData = KeycardData.forCore(setup.core(), lab.number(), 3, "Lab access");
             // Een actieve kaart: eerst blokkeren.
             cardAction(setup, "card_delete", lab.number(), false);
             if (store.card(lab.number()) == null) {
@@ -1472,7 +1472,7 @@ public final class LogicGameTests {
             // Blokkeren en weggooien: weg uit de lijst, en niet meer geldig.
             cardAction(setup, "card_block", lab.number(), true);
             cardAction(setup, "card_delete", lab.number(), false);
-            if (store.card(lab.number()) != null || store.isValid(setup.core().ip(), labData)) {
+            if (store.card(lab.number()) != null || store.isValid(setup.core(), labData)) {
                 throw new GameTestAssertException("Een geblokkeerde kaart werd niet weggegooid (of is nog geldig)");
             }
             // De andere twee blokkeren en allemaal tegelijk weggooien.
@@ -2329,13 +2329,11 @@ public final class LogicGameTests {
         return new Setup(owner, core, helper.absolutePos(corePos), rack);
     }
 
-    /** Zet een relais neer en meldt het aan op de bril van de eigenaar, met deze naam. */
+    /** Zet een relais neer, in het netwerk van de kern (hoofdstuk 158), met deze naam. */
     private static BlockPos relay(GameTestHelper helper, Setup setup, BlockPos pos, String name) {
         helper.setBlock(pos, ModBlocks.RELAY.get());
         BlockPos abs = helper.absolutePos(pos);
-        var data = setup.owner().getData(ModAttachments.RELAYS);
-        setup.owner().setData(ModAttachments.RELAYS, data.with(new Relay(name, "",
-                helper.getLevel().dimension(), abs)));
+        ForwardGameTests.nameInNetwork(helper.getLevel(), setup.core(), abs, name);
         return abs;
     }
 
@@ -2389,7 +2387,7 @@ public final class LogicGameTests {
             var card = store.issue("Lab access", 3, "test", "night shift");
             LogicEvents.clear();
             LogicEvents.keycard(level, readerAbs, setup.owner(),
-                    new KeycardData(setup.core().ip(), setup.core().hostname(), card.number(), 3, "Lab access"));
+                    KeycardData.forCore(setup.core(), card.number(), 3, "Lab access"));
         });
         // Na de reactietijd (met 2 apparaten op één CPU meteen): groen, en de kluisdeur aan.
         helper.runAfterDelay(20, () -> {
@@ -2422,7 +2420,7 @@ public final class LogicGameTests {
             setup.core().logic().setBlocked(card.number(), true);
             LogicEvents.clear();
             LogicEvents.keycard(level, readerAbs, setup.owner(),
-                    new KeycardData(setup.core().ip(), setup.core().hostname(), card.number(), 3, "Lab access"));
+                    KeycardData.forCore(setup.core(), card.number(), 3, "Lab access"));
         });
         helper.runAfterDelay(115, () -> {
             helper.assertBlockProperty(reader, InputDeviceBlock.LIGHT, InputLight.DENIED);
@@ -2537,8 +2535,7 @@ public final class LogicGameTests {
             number[0] = setup.core().logic().issue("Staff card", 3, "test", "staff").number();
             // De dief stal de kaart van de eigenaar: voor de lezer is dat gewoon die kaart.
             LogicEvents.clear();
-            LogicEvents.keycard(level, readerAbs, thief, new KeycardData(setup.core().ip(), setup.core().hostname(), number[0], 3,
-                    "Staff card"));
+            LogicEvents.keycard(level, readerAbs, thief, KeycardData.forCore(setup.core(), number[0], 3, "Staff card"));
         });
         helper.runAfterDelay(20, () -> {
             helper.assertBlockProperty(reader, InputDeviceBlock.LIGHT, InputLight.OK);

@@ -99,7 +99,43 @@ final class DevicesApp {
                 }
             }
         }
+        // Hoofdstuk 158: wat andere kernen naar deze kern forwarden (de app Forward). Aan en uit kan hier ook.
+        boolean anyForwarded = false;
+        for (Tag element : screen.data().getCompound("forward").getList("in", Tag.TAG_COMPOUND)) {
+            CompoundTag in = (CompoundTag) element;
+            if (!anyForwarded) {
+                rows.add(new Row("FORWARDED HERE", null, false));
+                anyForwarded = true;
+            }
+            CompoundTag device = in.copy();
+            BlockPos pos = BlockPos.of(in.getLong("P"));
+            device.putString("k", "fwd");
+            device.putInt("x", pos.getX());
+            device.putInt("y", pos.getY());
+            device.putInt("z", pos.getZ());
+            device.putString("name", in.getString("name") + " (" + in.getString("kind") + ", from " + in.getString("from") + ")");
+            device.putString("st", forwardStatus(in.getString("st")));
+            rows.add(new Row(null, device, false));
+        }
         return rows;
+    }
+
+    /** Hoofdstuk 158: wat de stand van een forward betekent (zie Networks.ForwardState); "online" = hij werkt (groen). */
+    private static String forwardStatus(String state) {
+        return switch (state) {
+            case "LIVE" -> "online";
+            case "PASSWORD" -> "password changed";
+            case "NO_TRANSMITTER" -> "needs transmitters";
+            case "NO_SYSTEM" -> "no system at that IP";
+            case "LEFT_NETWORK" -> "left its network";
+            case "NO_SOURCE" -> "its core is gone";
+            default -> state.toLowerCase(java.util.Locale.ROOT);
+        };
+    }
+
+    /** Hoofdstuk 158: een apparaat dat een andere kern hierheen forwardt (in de lijst als soort "fwd"). */
+    private static boolean forwarded(CompoundTag device) {
+        return device.getString("k").equals("fwd");
     }
 
     private static int height(Row row) {
@@ -130,7 +166,15 @@ final class DevicesApp {
         if (device.getString("k").equals("switch")) {
             return isRenaming(device) ? "Save" : posOf(device).equals(portsOpen) ? "Close" : "Ports";
         }
-        return renamable(device) || speaker(device) ? renameLabel(device) : null;
+        return (renamable(device) || speaker(device)) && mayRename() ? renameLabel(device) : null;
+    }
+
+    /**
+     * Hernoemen (dev_rename en input_rename) mag op een Computer of telefoon alleen als daar ook Logic bediend mag worden, zoals
+     * de server het zegt (DesktopRights; gevonden door de nalezing: anders stond er een knop Rename die altijd geweigerd werd).
+     */
+    private boolean mayRename() {
+        return screen.mayUse(SecurityOsScreen.App.DEVICES) && screen.mayUse(SecurityOsScreen.App.LOGIC);
     }
 
     /**
@@ -139,7 +183,8 @@ final class DevicesApp {
      */
     private static boolean switchable(CompoundTag device) {
         String kind = device.getString("k");
-        return kind.equals("turret") || kind.equals("laser") || kind.equals("bridge") || kind.equals("camera");
+        return kind.equals("turret") || kind.equals("laser") || kind.equals("bridge") || kind.equals("camera")
+                || kind.equals("fwd") && device.getBoolean("sw") && device.getString("st").equals("online");
     }
 
     /**
@@ -162,10 +207,12 @@ final class DevicesApp {
      * naam typt is er alleen Save. Of null als het apparaat er geen heeft.
      */
     private @Nullable String extraLabel(CompoundTag device) {
-        if (!screen.mayUse(SecurityOsScreen.App.DEVICES)) {
+        if (!mayRename()) {
             return null;
         }
-        return (device.getString("k").equals("switch") || switchable(device)) && !isRenaming(device) ? "Rename" : null;
+        // Een geforward apparaat hernoem je op zijn eigen kern (of geef het een bijnaam in Groups).
+        return (device.getString("k").equals("switch") || switchable(device)) && !forwarded(device) && !isRenaming(device)
+                ? "Rename" : null;
     }
 
     // ================================================================ De poorten van een switch (hoofdstuk 38)
@@ -452,6 +499,15 @@ final class DevicesApp {
                     if (device.getString("k").equals("switch") && !isRenaming(device)) {
                         // Ports / Close: de regel met de zes poorten open of dicht.
                         portsOpen = posOf(device).equals(portsOpen) ? null : posOf(device);
+                        renaming = null;
+                    } else if (switchable(device) && forwarded(device)) {
+                        // Hoofdstuk 158: een geforward apparaat, in zijn eigen wereld (zie Forwards.toggle).
+                        CompoundTag args = new CompoundTag();
+                        args.putString("D", device.getString("D"));
+                        args.putLong("P", device.getLong("P"));
+                        args.putInt("C", device.getInt("C"));
+                        args.putBoolean("on", !device.getBoolean("on"));
+                        screen.send("fwd_toggle", args);
                         renaming = null;
                     } else if (switchable(device) && !isRenaming(device)) {
                         CompoundTag args = new CompoundTag();

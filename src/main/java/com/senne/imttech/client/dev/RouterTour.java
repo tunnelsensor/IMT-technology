@@ -83,10 +83,8 @@ final class RouterTour {
             relay.setNetworked(true);
         }
         ImtRedstone.register(player, pos);
-        int index = player.getData(ModAttachments.RELAYS).indexAt(level.dimension(), pos);
-        if (index >= 0) {
-            ImtRedstone.handleAction(player, RelayActionPayload.rename(index, name, ""));
-        }
+        // Hoofdstuk 158: de naam staat in het netwerkboek van de kern (niet meer in de lijst van de speler).
+        com.senne.imttech.security.net.Networks.rename(level, com.senne.imttech.security.net.Networks.members(level, pos), pos, name);
     }
 
     /**

@@ -186,6 +186,8 @@ public abstract class InputDeviceBlock extends HorizontalDirectionalBlock implem
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
             com.senne.imttech.lan.LanGrid.changed();
+            // Hoofdstuk 158: werd hij geforward, dan is die forward weg (een nieuwe lezer op deze plek is een ander apparaat).
+            com.senne.imttech.security.net.Networks.forget(serverLevel, pos);
             SecurityCoreBlockEntity core = SecurityCores.deviceCore(serverLevel, pos);
             if (core != null) {
                 SecurityDevices.forget(serverLevel, core);

@@ -103,6 +103,18 @@ public class DomeGeneratorBlock extends BaseEntityBlock implements ImtSwitchable
         }
     }
 
+    /**
+     * Hoofdstuk 158: afgebroken (of opgeblazen): uit het netwerkboek van zijn kern. Vroeger bleef zijn naam in je lijst hangen
+     * tot hij opgeruimd werd.
+     */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
+            com.senne.imttech.security.net.Networks.forget(server, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     /** Rechtsklikken: het instelscherm openen (alleen voor de eigenaar). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

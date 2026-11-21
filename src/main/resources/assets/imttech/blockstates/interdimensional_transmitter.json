@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "online=false": {
+      "model": "imttech:block/interdimensional_transmitter"
+    },
+    "online=true": {
+      "model": "imttech:block/interdimensional_transmitter_on"
+    }
+  }
+}

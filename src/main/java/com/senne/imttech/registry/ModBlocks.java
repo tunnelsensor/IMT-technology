@@ -223,6 +223,16 @@ public final class ModBlocks {
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(com.senne.imttech.lan.RouterBlock.ONLINE) ? 3 : 0));
 
+    /** Hoofdstuk 158: de Interdimensional Transmitter, de verbinding van een kern met de andere dimensies (zie lan/TransmitterBlock). */
+    public static final DeferredBlock<com.senne.imttech.lan.TransmitterBlock> INTERDIMENSIONAL_TRANSMITTER = BLOCKS.registerBlock(
+            "interdimensional_transmitter", com.senne.imttech.lan.TransmitterBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(4.0f, 9.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.senne.imttech.lan.TransmitterBlock.ONLINE) ? 7 : 0));
+
     /** Hoofdstuk 40: de Computer, een pc-kast op het netwerk van een kern (zie computer/ComputerBlock). */
     public static final DeferredBlock<com.senne.imttech.computer.ComputerBlock> COMPUTER = BLOCKS.registerBlock(
             "computer", com.senne.imttech.computer.ComputerBlock::new,

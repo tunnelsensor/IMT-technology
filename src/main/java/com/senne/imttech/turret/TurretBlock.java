@@ -233,6 +233,10 @@ public class TurretBlock extends BaseEntityBlock implements ImtSwitchable, Power
         }
         if (!state.is(newState.getBlock())) {
             com.senne.imttech.lan.LanGrid.changed();
+            // Hoofdstuk 158: uit het netwerkboek van zijn kern (vroeger bleef zijn naam in je lijst hangen tot hij opgeruimd werd).
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                com.senne.imttech.security.net.Networks.forget(server, pos);
+            }
         }
         super.onRemove(state, level, pos, newState, moved);
     }

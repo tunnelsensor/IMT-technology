@@ -64,8 +64,23 @@ public final class LogicStore {
         }
     }
 
-    /** Een apparaat dat een diagram kan schakelen: een blok, en welke schakelaar ervan (-1 = het hele blok). */
-    public record Target(BlockPos pos, int channel) {}
+    /**
+     * Een apparaat dat een diagram kan schakelen: een blok, en welke schakelaar ervan (-1 = het hele blok). Hoofdstuk 158:
+     * {@code dimension} is null voor een apparaat in de dimensie van de kern zelf, en gezet voor een apparaat dat een andere
+     * kern hierheen forwardt (dat kan in een andere dimensie staan).
+     */
+    public record Target(@Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, BlockPos pos,
+                         int channel) {
+        /** Een apparaat in de dimensie van de kern zelf. */
+        public Target(BlockPos pos, int channel) {
+            this(null, pos, channel);
+        }
+
+        /** Geforward van een andere kern? */
+        public boolean forwarded() {
+            return dimension != null;
+        }
+    }
 
     private final TreeMap<Integer, Card> cards = new TreeMap<>();
     private int nextCard = FIRST_CARD;
@@ -139,11 +154,12 @@ public final class LogicStore {
     }
 
     /**
-     * Is deze kaart hier geldig? Hij moet door DIT netwerk geschreven zijn (zijn IP), nog in de lijst
-     * staan en niet geblokkeerd zijn.
+     * Is deze kaart hier geldig? Hij moet door DIT netwerk geschreven zijn, nog in de lijst staan en niet geblokkeerd zijn.
+     * Sinds hoofdstuk 158 herkent de kern zijn kaarten aan zijn vaste nummer, niet aan zijn IP (zie
+     * SecurityCoreBlockEntity.wroteCard): een kaart werkt nog als de kern een ander IP krijgt.
      */
-    public boolean isValid(String networkIp, @Nullable KeycardData data) {
-        if (data == null || !data.ip().equals(networkIp)) {
+    public boolean isValid(com.senne.imttech.security.SecurityCoreBlockEntity core, @Nullable KeycardData data) {
+        if (data == null || !core.wroteCard(data)) {
             return false;
         }
         Card card = cards.get(data.number());
@@ -525,6 +541,25 @@ public final class LogicStore {
 
     // ================================================================ Apparaten
 
+    /**
+     * Hoofdstuk 158: het oude telefoonboek, van vóór de netwerkboeken (de namen die de eigenaar zijn apparaten gaf, en zijn
+     * groepen). Het wordt nog bewaard (als "Devices"), maar niet meer bijgewerkt: tot de oude lijst van de eigenaar naar het
+     * netwerkboek verhuisd is (NetworkMigration), vinden je diagrammen er hun apparaten nog onder hun oude naam (zie
+     * LogicDevices.refresh).
+     */
+    private final TreeMap<String, List<Target>> legacy = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+    /** De apparaten met deze naam in het oude telefoonboek; leeg als er geen is. */
+    public List<Target> legacyDevices(String name) {
+        List<Target> found = legacy.get(name);
+        return found == null ? List.of() : found;
+    }
+
+    /** Alle namen in het oude telefoonboek. */
+    public List<String> legacyDeviceNames() {
+        return new ArrayList<>(legacy.keySet());
+    }
+
     /** De apparaten met deze naam (hoofdletters maken niet uit); leeg als er geen is. */
     public List<Target> devices(String name) {
         List<Target> found = devices.get(name);
@@ -540,12 +575,21 @@ public final class LogicStore {
         return names;
     }
 
-    /** De namen van het apparaat op deze plek (meestal één). */
+    /** De namen van het apparaat op deze plek in de dimensie van de kern (meestal één, plus de groepen waar het in zit). */
     public List<String> namesAt(BlockPos pos, int channel) {
+        return namesAt(null, pos, channel);
+    }
+
+    /**
+     * Hoofdstuk 158: hetzelfde, voor een apparaat in deze dimensie ({@code dimension}; null = de dimensie van de kern, gezet =
+     * een apparaat dat een andere kern hierheen forwardt).
+     */
+    public List<String> namesAt(@Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+                                BlockPos pos, int channel) {
         List<String> names = new ArrayList<>();
         for (Map.Entry<String, List<Target>> entry : devices.entrySet()) {
             for (Target target : entry.getValue()) {
-                if (target.pos().equals(pos) && target.channel() == channel) {
+                if (target.dimension() == dimension && target.pos().equals(pos) && target.channel() == channel) {
                     names.add(entry.getKey());
                     break;
                 }
@@ -604,8 +648,9 @@ public final class LogicStore {
             programList.add(program.save());
         }
         tag.put("Programs", programList);
+        // Hoofdstuk 158: alleen het oude telefoonboek wordt bewaard; het nieuwe bouwt LogicDevices.refresh uit het netwerkboek.
         ListTag deviceList = new ListTag();
-        for (Map.Entry<String, List<Target>> entry : devices.entrySet()) {
+        for (Map.Entry<String, List<Target>> entry : legacy.entrySet()) {
             for (Target target : entry.getValue()) {
                 CompoundTag device = new CompoundTag();
                 device.putString("N", entry.getKey());
@@ -671,10 +716,13 @@ public final class LogicStore {
                 store.programs.add(LogicProgram.load((CompoundTag) element));
             }
         }
+        // Hoofdstuk 158: het oude telefoonboek (zie legacy). Het nieuwe staat er tot de eerste LogicDevices.refresh ook in,
+        // zodat een diagram dat meteen na het laden draait zijn apparaten vindt.
         for (Tag element : tag.getList("Devices", Tag.TAG_COMPOUND)) {
             CompoundTag device = (CompoundTag) element;
-            store.devices.computeIfAbsent(device.getString("N"), key -> new ArrayList<>())
-                    .add(new Target(BlockPos.of(device.getLong("P")), device.getInt("C")));
+            Target target = new Target(BlockPos.of(device.getLong("P")), device.getInt("C"));
+            store.legacy.computeIfAbsent(device.getString("N"), key -> new ArrayList<>()).add(target);
+            store.devices.computeIfAbsent(device.getString("N"), key -> new ArrayList<>()).add(target);
         }
         // De gedeelde namen (hoofdstuk 43); daarna gelijktrekken met wat de global scripts nu verklaren.
         for (Tag element : tag.getList("Shared", Tag.TAG_COMPOUND)) {

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "C": {
+      "item": "imttech:computer_chip"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "K": {
+      "item": "imttech:network_cable"
+    }
+  },
+  "pattern": [
+    " E ",
+    "OCO",
+    "IKI"
+  ],
+  "result": {
+    "id": "imttech:interdimensional_transmitter"
+  }
+}

@@ -382,6 +382,9 @@ public final class CameraWallGameTests {
         BlockPos wall = new BlockPos(3, 3, 4);
         helper.setBlock(wall, Blocks.STONE);
         ImtTechGameTests.withReach(4, () -> {
+            // Hoofdstuk 158: de naam staat in het netwerk van een kern. Deze reikt (4 blokken) tot de nieuwe camera, niet tot de
+            // oude zonder eigenaar verderop (die mag een vreemde alleen buiten iemands basis overnemen).
+            ForwardGameTests.poweredCore(helper, new BlockPos(7, 2, 3), owner);
             // Neergezet met de muis, tegen de noordkant van een steen: dan is de eigenaar wie hem neerzette.
             check(ZoneGameTests.place(helper, owner, com.senne.imttech.registry.ModItems.SECURITY_CAMERA.get(), wall, Direction.NORTH),
                     "Neerzetten lukte niet");

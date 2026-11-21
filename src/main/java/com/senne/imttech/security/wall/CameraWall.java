@@ -201,6 +201,9 @@ public final class CameraWall {
     /** Wat het instelscherm nodig heeft: de camera's van deze kern (zoals de app Cameras) en de tegels die er nu staan. */
     public static CompoundTag snapshot(ServerLevel level, SecurityCoreBlockEntity core, Shape shape) {
         ListTag cameras = SecurityDevices.cameras(level, core);
+        // Hoofdstuk 158 (nalezing): een camera die een andere kern hierheen forwardt, kan niet op een tegel van de muur (de muur
+        // toont alleen camera's van zijn eigen kern): niet aanbieden, anders verdween hij stil bij Save.
+        cameras.removeIf(tag -> tag instanceof net.minecraft.nbt.CompoundTag camera && camera.getBoolean("fwd"));
         cameras.addAll(Robots.cameras(level, core));
         ListTag tiles = new ListTag();
         for (BlockPos member : members(shape)) {

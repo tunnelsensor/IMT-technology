@@ -26,11 +26,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * De binnenkant van een relay emitter: van wie hij is, welke relais hij schakelt en hoe.
  *
- * <h2>Werkt ook als je offline bent</h2>
- * Welke relais "base" zijn, staat in de lijst van de eigenaar (ImtRelays), en die hoort bij de speler:
- * is hij offline, dan kan niemand erin kijken. Daarom onthoudt de emitter zelf waar die relais staan
- * ({@link #targets}), net als het "telefoonboek" van een server (LogicDevices). Die kopie werken we bij
- * zolang de eigenaar online is: als je het scherm opslaat, elke 5 seconden, en vlak voor het schakelen.
+ * <h2>Het netwerk van zijn plek (hoofdstuk 158)</h2>
+ * Sinds hoofdstuk 158 hoort alles bij één netwerk (jouw wens van 21 november), ook wat een emitter schakelt: de apparaten
+ * van de kern in wiens gebied hij staat ({@link #network}), met de namen uit het telefoonboek van die kern (zijn eigen
+ * apparaten en groepen, wat andere kernen ernaartoe forwarden, en de oude namen tot die verhuisd zijn: LogicDevices). Dat
+ * werkt ook als de eigenaar offline is. Hij onthoudt zelf waar die apparaten staan ({@link #targets}), voor als het stuk
+ * wereld van de kern even niet geladen is; die kopie werkt hij bij als je het scherm opslaat, elke 5 seconden, en vlak voor
+ * het schakelen. Alleen de eigenaar van de kern en wie hij vertrouwt, kunnen er een emitter voor zetten (anders kon een
+ * vreemde met een emitter vlak bij jouw kern zonder zone jouw relais op hun naam schakelen).
  *
  * <h2>In een gebouw (hoofdstuk 39)</h2>
  * Een emitter die een gebouw neerzet (de val in de kluis van de Biebia's Industries Tower: een drukplaat met vier
@@ -65,8 +68,12 @@ public class RelayEmitterBlockEntity extends BlockEntity {
         }
     }
 
-    /** Om de hoeveel ticks hij zijn kopie bijwerkt als de eigenaar online is (100 = 5 seconden). */
+    /** Om de hoeveel ticks hij zijn kopie bijwerkt (100 = 5 seconden). */
     private static final int REFRESH_TICKS = 100;
+    /** Hoofdstuk 158: het netwerk (het vaste nummer van de kern) waar hij bij hoort; null = nog geen. */
+    private @Nullable UUID network;
+    /** Hoofdstuk 158: mag zijn eigenaar dit netwerk schakelen (de eigenaar van de kern, of vertrouwd)? Laatst nagekeken. */
+    private boolean allowed;
 
     private @Nullable UUID owner;
     private String ownerName = "";
@@ -120,14 +127,39 @@ public class RelayEmitterBlockEntity extends BlockEntity {
 
     // ================================================================ De kopie bijwerken
 
-    /** Kijkt in de lijst van de eigenaar welke relais nu bij zijn naam of groep horen. */
+    /** Voor wie het zo nog aanroept (het scherm, met de eigenaar erbij): kijkt in zijn netwerk. */
     public void refresh(ServerPlayer player) {
-        List<Target> fresh = new ArrayList<>();
-        for (Relay relay : player.getData(ModAttachments.RELAYS).named(target)) {
-            fresh.add(Target.of(relay));
+        if (level instanceof ServerLevel server) {
+            refresh(server);
         }
-        if (!fresh.equals(targets)) {
-            targets = List.copyOf(fresh);
+    }
+
+    /**
+     * Hoofdstuk 158: kijkt in het telefoonboek van de kern van zijn plek welke apparaten nu bij zijn naam of groep horen.
+     * Is die kern even niet geladen, dan houdt hij zijn kopie; is zijn netwerk weg (de kern bestaat niet meer), dan schakelt hij
+     * niets meer. Een emitter uit een gebouw (zonder naam, met LinkAround) houdt zijn eigen doelen.
+     */
+    public void refresh(ServerLevel level) {
+        if (target.isEmpty()) {
+            return;
+        }
+        com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.SecurityCores.coreAt(level, worldPosition);
+        if (core != null && core.systemId() != null) {
+            network = core.systemId();
+            allowed = owner != null && (owner.equals(core.ownerId()) || core.isTrusted(owner));
+            List<Target> fresh = new ArrayList<>();
+            for (com.senne.imttech.logic.LogicStore.Target found : core.logic().devices(target)) {
+                fresh.add(new Target(found.dimension() == null ? level.dimension() : found.dimension(), found.pos().immutable(),
+                        found.channel()));
+            }
+            if (!fresh.equals(targets)) {
+                targets = List.copyOf(fresh);
+            }
+            setChanged();
+        } else if (network != null && com.senne.imttech.security.net.CoreNetworkData.get(level).findSystem(network) == null) {
+            network = null;
+            allowed = false;
+            targets = List.of();
             setChanged();
         }
     }
@@ -161,10 +193,7 @@ public class RelayEmitterBlockEntity extends BlockEntity {
         if (Math.floorMod(level.getGameTime() + worldPosition.hashCode(), REFRESH_TICKS) != 0) {
             return;
         }
-        ServerPlayer player = onlineOwner(level);
-        if (player != null) {
-            refresh(player);
-        }
+        refresh(level); // hoofdstuk 158: zijn netwerk, ook als de eigenaar offline is
     }
 
     // ================================================================ Schakelen
@@ -185,9 +214,10 @@ public class RelayEmitterBlockEntity extends BlockEntity {
         if (op == null) {
             return;
         }
-        ServerPlayer player = onlineOwner(level);
-        if (player != null) {
-            refresh(player);
+        refresh(level); // hoofdstuk 158: zijn netwerk, ook als de eigenaar offline is
+        boolean fromBuilding = owner == null && target.isEmpty();
+        if (!fromBuilding && (network == null || !allowed)) {
+            return; // geen netwerk, of zijn eigenaar mag dat netwerk niet schakelen (hoofdstuk 158)
         }
         for (Target target : targets) {
             ServerLevel targetLevel = level.getServer().getLevel(target.dimension());
@@ -197,10 +227,9 @@ public class RelayEmitterBlockEntity extends BlockEntity {
             if (!targetLevel.hasChunkAt(target.pos())) {
                 targetLevel.getChunk(target.pos());
             }
-            // Nooit het relais van iemand anders (13 oktober), ook niet uit een oude kopie.
-            UUID relayOwner = ImtRedstone.relayOwner(targetLevel, target.pos());
-            if (relayOwner != null && !relayOwner.equals(owner)) {
-                continue;
+            if (!fromBuilding && !com.senne.imttech.logic.LogicDevices.mayReach(level.getServer(), network,
+                    new com.senne.imttech.security.net.DeviceKey(target.dimension(), target.pos(), target.channel()))) {
+                continue; // hoort niet (meer) bij zijn netwerk, of de forward werkt niet meer
             }
             ImtRedstone.switchAt(targetLevel, target.pos(), target.channel(), op, Math.round(ImtConfig.Relays.PULSE_TICKS));
         }
@@ -228,6 +257,10 @@ public class RelayEmitterBlockEntity extends BlockEntity {
             list.add(one);
         }
         tag.put("Targets", list);
+        if (network != null) {
+            tag.putUUID("Network", network);
+        }
+        tag.putBoolean("Allowed", allowed);
         if (linkAround > 0) {
             tag.putInt("LinkAround", linkAround);
         }
@@ -254,6 +287,8 @@ public class RelayEmitterBlockEntity extends BlockEntity {
             }
         }
         targets = List.copyOf(list);
+        network = tag.hasUUID("Network") ? tag.getUUID("Network") : null;
+        allowed = tag.getBoolean("Allowed");
         linkAround = tag.getInt("LinkAround");
     }
 }

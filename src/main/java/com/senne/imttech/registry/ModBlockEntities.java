@@ -54,6 +54,12 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.lan.RouterBlockEntity::new,
                             java.util.Set.of(ModBlocks.ROUTER.get()), null));
 
+    /** Hoofdstuk 158: de Interdimensional Transmitter (eigenaar, en of hij stroom heeft). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.lan.TransmitterBlockEntity>> INTERDIMENSIONAL_TRANSMITTER =
+            BLOCK_ENTITIES.register("interdimensional_transmitter",
+                    () -> new BlockEntityType<>(com.senne.imttech.lan.TransmitterBlockEntity::new,
+                            java.util.Set.of(ModBlocks.INTERDIMENSIONAL_TRANSMITTER.get()), null));
+
     /** Hoofdstuk 40: de Computer (naam, eigenaar, en wat de kern erop toestaat). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.computer.ComputerBlockEntity>> COMPUTER =
             BLOCK_ENTITIES.register("computer",

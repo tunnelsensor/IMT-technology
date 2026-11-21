@@ -9,10 +9,15 @@ import com.senne.imttech.redstone.ImtRedstone;
 import com.senne.imttech.redstone.ImtRelays;
 import com.senne.imttech.redstone.Relay;
 import com.senne.imttech.redstone.RelayBlock;
+import com.senne.imttech.redstone.RelayBlockEntity;
 import com.senne.imttech.redstone.RelayEmitterBlockEntity;
 import com.senne.imttech.redstone.RelayEmitters;
-import com.senne.imttech.registry.ModAttachments;
 import com.senne.imttech.registry.ModBlocks;
+import com.senne.imttech.security.SecurityCoreBlockEntity;
+import com.senne.imttech.security.net.DeviceKey;
+import com.senne.imttech.security.net.GroupsDesktop;
+import com.senne.imttech.security.net.NetworkBooks;
+import com.senne.imttech.security.net.Networks;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.List;
@@ -40,6 +45,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * inverten", en (14 oktober, in plaats van de tags van de 13e) "groepen in groepen: base > restricted >
  * security room; tags zijn volledig weg, je kunt enkel relays in groepen steken en groepen in groepen, en base
  * kan niet in temp als temp in base zit".
+ *
+ * Sinds hoofdstuk 158 staan de namen en groepen in het netwerkboek van de kern waar het relais bij hoort (jouw antwoord van
+ * 21 november: "Op de kern"), niet meer in de lijst van de speler. Daarom zet elke test hier eerst een kern neer, en verbindt
+ * hij de bril van wie van op afstand schakelt met die kern.
  */
 @GameTestHolder(ImtTech.MODID)
 @PrefixGameTestTemplate(false)
@@ -54,40 +63,80 @@ public final class RelayGameTests {
         }
     }
 
-    /** Zet een relais neer, meldt het aan, en geeft het een naam en een groep ("" = geen groep). */
-    private static BlockPos relay(GameTestHelper helper, ServerPlayer owner, BlockPos pos, String name, String group) {
+    /** Een desktop-opdracht van de app Groups (zie GroupsDesktop), met tekst-argumenten (naam, waarde, naam, waarde...). */
+    private static GroupsDesktop.Result groups(ServerPlayer player, SecurityCoreBlockEntity core, String op, String... keyValues) {
+        CompoundTag args = new CompoundTag();
+        for (int i = 0; i + 1 < keyValues.length; i += 2) {
+            args.putString(keyValues[i], keyValues[i + 1]);
+        }
+        return GroupsDesktop.handle(player, core, op, args);
+    }
+
+    /**
+     * Zet een relais van deze eigenaar neer, in het netwerk van de kern (het staat in zijn gebied), en geeft het in de app
+     * Groups een naam en een groep ("" = geen groep; een groep die er nog niet is, wordt eerst gemaakt).
+     */
+    private static BlockPos relay(GameTestHelper helper, ServerPlayer owner, SecurityCoreBlockEntity core, BlockPos pos,
+                                  String name, String group) {
+        ServerLevel level = helper.getLevel();
         helper.setBlock(pos, ModBlocks.RELAY.get());
         BlockPos abs = helper.absolutePos(pos);
+        ((RelayBlockEntity) helper.getBlockEntity(pos)).setOwner(owner);
         ImtRedstone.register(owner, abs);
-        int index = owner.getData(ModAttachments.RELAYS).indexAt(helper.getLevel().dimension(), abs);
-        check(index >= 0, "Het relais " + name + " kwam niet in de lijst");
-        ImtRedstone.handleAction(owner, RelayActionPayload.rename(index, name, group));
+        Relay entry = Networks.entryOf(level, List.of(abs));
+        check(entry != null, "Het relais " + name + " kwam niet in het netwerk van de kern");
+        if (!group.isEmpty() && !book(core).hasGroup(group)) {
+            check(!groups(owner, core, "grp_new", "name", group, "parent", "").error(), "De groep " + group + " maken lukte niet");
+        }
+        CompoundTag args = DeviceKey.of(entry).save();
+        args.putString("via", "");
+        args.putString("name", name);
+        args.putString("group", group);
+        GroupsDesktop.Result result = GroupsDesktop.handle(owner, core, "grp_dev", args);
+        check(!result.error(), "Het relais " + name + " een naam en groep geven lukte niet: " + result.text());
         return pos;
+    }
+
+    /** De namen en groepen in het netwerk van deze kern. */
+    private static ImtRelays book(SecurityCoreBlockEntity core) {
+        var data = NetworkBooks.get(core.getLevel().getServer()).book(core.systemId());
+        return data == null ? ImtRelays.EMPTY : data.devices();
+    }
+
+    /** De regel van het relais op deze plek in het netwerk van de kern. */
+    private static Relay entry(GameTestHelper helper, BlockPos pos) {
+        Relay relay = Networks.entryOf(helper.getLevel(), List.of(helper.absolutePos(pos)));
+        check(relay != null, "Het relais op " + pos + " staat in geen netwerk");
+        return relay;
     }
 
     private static boolean on(GameTestHelper helper, BlockPos pos) {
         return helper.getBlockState(pos).getValue(RelayBlock.POWERED);
     }
 
-    private static int index(GameTestHelper helper, ServerPlayer owner, BlockPos pos) {
-        return owner.getData(ModAttachments.RELAYS).indexAt(helper.getLevel().dimension(), helper.absolutePos(pos));
+    private static RelayActionPayload local(GameTestHelper helper, RelayActionPayload.Op op, BlockPos pos, String name) {
+        return RelayActionPayload.local(op, helper.getLevel().dimension(), helper.absolutePos(pos), name);
     }
 
     /**
      * Groepen in groepen (jouw voorbeeld): deur1 en deur2 zitten in "security room", die in "restricted", die in
-     * "base". "base" schakelen zet de deuren om, de tuinlamp niet. Een groep zit in hooguit één groep (verhuizen
-     * vervangt de oude plek), een relais ook. Rondjes worden geweigerd: "temp" in "base", en dan "base" in
-     * "temp" kan niet. Een relais dat zelf "Base" heet, verstopt de groep niet voor de groepsknoppen.
+     * "base". "base" schakelen (met je bril, verbonden met de kern) zet de deuren om, de tuinlamp niet. Een groep zit in
+     * hooguit één groep (verhuizen vervangt de oude plek), een relais ook. Rondjes worden geweigerd: "temp" in "base", en dan
+     * "base" in "temp" kan niet. Een relais dat zelf "Base" heet, verstopt de groep niet voor de groepsknoppen. Sinds
+     * hoofdstuk 158 staat dat allemaal op de kern (de app Groups).
      */
     @GameTest(template = ARENA, timeoutTicks = 40, batch = "relays")
     public static void relay_groups_nest_and_switch(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 2, 1));
-        BlockPos door1 = relay(helper, owner, new BlockPos(3, 2, 3), "deur1", "security room");
-        // Hoofdstuk 139 (jouw wens: "'relay saved in group' dat moet je niet zeggen"): de bevestiging van een naam of een
-        // groep is van de soort SETTING, en die leest I.M.T niet voor. Hij komt heel over de lijn (als de laatste soort).
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 8), owner);
+        ForwardGameTests.connectGlasses(owner, core);
+        BlockPos door1 = relay(helper, owner, core, new BlockPos(3, 2, 3), "deur1", "security room");
+        // Hoofdstuk 139 (jouw wens: "'relay saved in group' dat moet je niet zeggen"): de bevestiging van een naam is van de soort
+        // SETTING, en die leest I.M.T niet voor. Hij komt heel over de lijn (als de laatste soort).
+        ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_RENAME, door1, "deur1"));
         check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.SETTING
                         && !com.senne.imttech.network.ImtMessagePayload.Level.SETTING.spoken(),
-                "'Relay ... saved in group ...' wordt nog voorgelezen: soort " + ImtRedstone.lastTold());
+                "'Renamed to ...' wordt nog voorgelezen: soort " + ImtRedstone.lastTold());
         for (com.senne.imttech.network.ImtMessagePayload.Level kind : com.senne.imttech.network.ImtMessagePayload.Level.values()) {
             net.minecraft.network.RegistryFriendlyByteBuf buffer = new net.minecraft.network.RegistryFriendlyByteBuf(
                     io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess());
@@ -102,45 +151,40 @@ public final class RelayGameTests {
             check(kind.spoken() == (kind != com.senne.imttech.network.ImtMessagePayload.Level.SETTING),
                     "Alleen SETTING wordt niet voorgelezen, maar " + kind + " zegt " + kind.spoken());
         }
-        BlockPos door2 = relay(helper, owner, new BlockPos(5, 2, 3), "deur2", "Security Room");
-        BlockPos lamp = relay(helper, owner, new BlockPos(7, 2, 3), "Base", "garden");
-        ImtRelays data = owner.getData(ModAttachments.RELAYS);
-        check(data.relays().get(index(helper, owner, door2)).group().equals("security room"),
-                "deur2 kwam niet in de bestaande groep 'security room': " + data.relays().get(index(helper, owner, door2)).group());
+        BlockPos door2 = relay(helper, owner, core, new BlockPos(5, 2, 3), "deur2", "Security Room");
+        BlockPos lamp = relay(helper, owner, core, new BlockPos(7, 2, 3), "Base", "garden");
+        check(entry(helper, door2).group().equals("security room"),
+                "deur2 kwam niet in de bestaande groep 'security room': " + entry(helper, door2).group());
 
         // base > restricted (nieuw, meteen in base) > security room (verhuist erin).
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "base", ""));
-        check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.SETTING,
-                "'Group ... created' wordt nog voorgelezen: soort " + ImtRedstone.lastTold());
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "restricted", "base"));
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "security room", "restricted"));
-        data = owner.getData(ModAttachments.RELAYS);
+        check(!groups(owner, core, "grp_new", "name", "base", "parent", "").error(), "De groep 'base' maken lukte niet");
+        groups(owner, core, "grp_new", "name", "restricted", "parent", "base");
+        groups(owner, core, "grp_parent", "group", "security room", "parent", "restricted");
+        ImtRelays data = book(core);
         check(data.parentOf("restricted").equals("base"), "'restricted' kwam niet in 'base'");
         check(data.pathOf("security room").equals(List.of("base", "restricted", "security room")),
                 "De weg naar 'security room' klopt niet: " + data.pathOf("security room"));
         check(data.inGroup("base").size() == 2, "In 'base' zitten " + data.inGroup("base").size() + " relais in plaats van 2");
 
         // Rondjes kunnen niet (jouw voorbeeld: temp in base, dan base in temp), ook niet in zichzelf of via een omweg.
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "temp", "base"));
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "temp"));
-        // Wat niet lukt, hoor je nog wel: een waarschuwing leest ze voor.
-        check(ImtRedstone.lastTold() == com.senne.imttech.network.ImtMessagePayload.Level.WARNING,
-                "Een rondje van groepen geeft geen waarschuwing: soort " + ImtRedstone.lastTold());
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "base"));
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "base", "security room"));
-        data = owner.getData(ModAttachments.RELAYS);
+        groups(owner, core, "grp_new", "name", "temp", "parent", "base");
+        check(groups(owner, core, "grp_parent", "group", "base", "parent", "temp").error(),
+                "Een rondje van groepen gaf geen foutmelding");
+        groups(owner, core, "grp_parent", "group", "base", "parent", "base");
+        groups(owner, core, "grp_parent", "group", "base", "parent", "security room");
+        data = book(core);
         check(data.parentOf("base").isEmpty(), "Een rondje van groepen werd toch aangenomen: 'base' zit in '" + data.parentOf("base") + "'");
         check(data.parentOf("temp").equals("base"), "'temp' zit niet meer in 'base'");
 
         // Eén plek: 'temp' verhuist naar 'restricted' en zit dan niet meer (direct) in 'base'.
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "temp", "restricted"));
-        data = owner.getData(ModAttachments.RELAYS);
+        groups(owner, core, "grp_parent", "group", "temp", "parent", "restricted");
+        data = book(core);
         check(data.parentOf("temp").equals("restricted") && !data.childrenOf("base").contains("temp"),
                 "'temp' zit nu in '" + data.parentOf("temp") + "', of nog steeds direct in 'base'");
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "temp", ""));
-        check(owner.getData(ModAttachments.RELAYS).parentOf("temp").isEmpty(), "'temp' kwam niet bovenaan");
+        groups(owner, core, "grp_parent", "group", "temp", "parent", "");
+        check(book(core).parentOf("temp").isEmpty(), "'temp' kwam niet bovenaan");
 
-        // De groepsknop schakelt de groep, ook al heet de lamp zelf "Base".
+        // De groepsknop (met je bril) schakelt de groep, ook al heet de lamp zelf "Base".
         ImtRedstone.handleAction(owner, RelayActionPayload.switchGroup("base", ImtRedstone.Op.ON));
         check(on(helper, door1) && on(helper, door2), "'base' zette de deuren in 'security room' niet aan");
         check(!on(helper, lamp), "De groep 'base' zette ook het relais aan dat zo heet");
@@ -149,40 +193,43 @@ public final class RelayGameTests {
         check(on(helper, lamp), "Het relais dat 'Base' heet, ging niet aan op zijn naam");
 
         // Een relais zit in één groep: deur2 naar 'garden' is weg uit 'base'.
-        ImtRedstone.handleAction(owner, RelayActionPayload.rename(index(helper, owner, door2), "deur2", "garden"));
-        data = owner.getData(ModAttachments.RELAYS);
+        CompoundTag move = DeviceKey.of(entry(helper, door2)).save();
+        move.putString("via", "");
+        move.putString("group", "garden");
+        GroupsDesktop.handle(owner, core, "grp_dev", move);
+        data = book(core);
         check(data.inGroup("base").size() == 1 && data.inGroup("garden").size() == 2, "deur2 zit nog in 'base', of niet in 'garden'");
         // En zonder groep.
-        ImtRedstone.handleAction(owner, RelayActionPayload.rename(index(helper, owner, door2), "deur2", ""));
-        check(!owner.getData(ModAttachments.RELAYS).relays().get(index(helper, owner, door2)).hasGroup(), "deur2 zit nog in een groep");
+        move.putString("group", "");
+        GroupsDesktop.handle(owner, core, "grp_dev", move);
+        check(!entry(helper, door2).hasGroup(), "deur2 zit nog in een groep");
 
         // Een andere naam: wat erin zit gaat mee. Een naam die al bestaat, mag niet.
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_RENAME, "restricted", "garden"));
-        check(owner.getData(ModAttachments.RELAYS).hasGroup("restricted"), "'restricted' kreeg een naam die al bestond");
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_RENAME, "restricted", "secure"));
-        data = owner.getData(ModAttachments.RELAYS);
+        check(groups(owner, core, "grp_rename", "group", "restricted", "name", "garden").error(), "Een bestaande naam gaf geen fout");
+        check(book(core).hasGroup("restricted"), "'restricted' kreeg een naam die al bestond");
+        groups(owner, core, "grp_rename", "group", "restricted", "name", "secure");
+        data = book(core);
         check(!data.hasGroup("restricted") && data.parentOf("secure").equals("base") && data.parentOf("security room").equals("secure"),
                 "Na het hernoemen klopt de boom niet: security room in '" + data.parentOf("security room") + "'");
         check(data.inGroup("base").size() == 1, "Na het hernoemen zit deur1 niet meer in 'base'");
 
         // Weggooien: wat erin zat, schuift een laag omhoog; de relais blijven.
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_DELETE, "secure", ""));
-        data = owner.getData(ModAttachments.RELAYS);
+        groups(owner, core, "grp_delete", "group", "secure");
+        data = book(core);
         check(!data.hasGroup("secure") && data.parentOf("security room").equals("base"), "'security room' schoof niet omhoog naar 'base'");
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_DELETE, "security room", ""));
-        data = owner.getData(ModAttachments.RELAYS);
+        groups(owner, core, "grp_delete", "group", "security room");
+        data = book(core);
         check(data.relays().size() == 3, "Bij het weggooien van een groep verdwenen relais");
-        check(data.relays().get(index(helper, owner, door1)).group().equals("base"), "deur1 schoof niet omhoog naar 'base'");
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_DELETE, "base", ""));
-        check(!owner.getData(ModAttachments.RELAYS).relays().get(index(helper, owner, door1)).hasGroup(),
-                "Na het weggooien van 'base' zit deur1 nog in een groep");
+        check(entry(helper, door1).group().equals("base"), "deur1 schoof niet omhoog naar 'base'");
+        groups(owner, core, "grp_delete", "group", "base");
+        check(!entry(helper, door1).hasGroup(), "Na het weggooien van 'base' zit deur1 nog in een groep");
 
         // Niet meer groepen dan de config toestaat.
         float max = ImtConfig.Relays.MAX_GROUPS;
         try {
-            ImtConfig.Relays.MAX_GROUPS = owner.getData(ModAttachments.RELAYS).groups().size();
-            ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "one too many", ""));
-            check(!owner.getData(ModAttachments.RELAYS).hasGroup("one too many"), "Er kwam een groep bij boven het maximum");
+            ImtConfig.Relays.MAX_GROUPS = book(core).groups().size();
+            check(groups(owner, core, "grp_new", "name", "one too many", "parent", "").error(), "Boven het maximum gaf geen fout");
+            check(!book(core).hasGroup("one too many"), "Er kwam een groep bij boven het maximum");
         } finally {
             ImtConfig.Relays.MAX_GROUPS = max;
         }
@@ -243,109 +290,112 @@ public final class RelayGameTests {
         ByteBuf buffer = Unpooled.buffer();
         ImtRelays.STREAM_CODEC.encode(buffer, data);
         check(ImtRelays.STREAM_CODEC.decode(buffer).equals(data), "Doorsturen naar je eigen spel gaf iets anders");
+        // Hoofdstuk 158: een geforward apparaat ("via") komt ook heel over de lijn.
+        Relay forwarded = new Relay("End door", "", Level.END, new BlockPos(1, 2, 3), -1, "end-base");
+        ByteBuf more = Unpooled.buffer();
+        Relay.STREAM_CODEC.encode(more, forwarded);
+        check(Relay.STREAM_CODEC.decode(more).equals(forwarded), "Een geforward apparaat kwam niet heel over de lijn");
         helper.succeed();
     }
 
     /**
-     * Zonder bril: naam en groep geven mag, omkeren en testen ook als je ernaast staat. Omgekeerd geeft het
-     * relais redstone als het UIT staat. Van ver weg (zonder bril) mag omkeren niet; met bril wel. Een vreemde
-     * die ernaast staat, kan het niet in zijn lijst zetten en dus ook niet omkeren.
+     * Zonder bril, naast het relais (zijn eigen scherm): hernoemen (in het netwerk van zijn kern), omkeren en testen mag.
+     * Omgekeerd geeft het relais redstone als het UIT staat. Van ver weg mag omkeren niet, ook niet met bril (hoofdstuk 158,
+     * gevonden door de nalezing: eerst kon het met je bril van overal). Een vreemde die ernaast staat, kan het niet omkeren,
+     * testen of hernoemen.
      */
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "relays")
     public static void relay_rename_and_invert_without_glasses(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 2, 1));
         ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 2, 1), "relay-intruder");
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 8), owner);
         stranger.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         ItemStack glasses = owner.getItemBySlot(EquipmentSlot.HEAD).copy();
         owner.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         check(ImtServer.authorizedGlasses(owner) == null, "De testspeler heeft nog een bril op");
-        BlockPos pos = relay(helper, owner, new BlockPos(3, 2, 3), "Front door", "house");
+        BlockPos pos = relay(helper, owner, core, new BlockPos(3, 2, 3), "Front door", "house");
         BlockPos abs = helper.absolutePos(pos);
 
         helper.startSequence().thenIdle(2).thenExecute(() -> {
-            Relay relay = owner.getData(ModAttachments.RELAYS).get(index(helper, owner, pos));
-            check(relay != null && relay.name().equals("Front door") && relay.group().equals("house"),
-                    "Zonder bril kreeg het relais geen naam en groep: " + relay);
+            // Zonder bril, ernaast: een andere naam (in het netwerk van de kern).
+            ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_RENAME, pos, "Main door"));
+            Relay relay = entry(helper, pos);
+            check(relay.name().equals("Main door") && relay.group().equals("house"),
+                    "Zonder bril kreeg het relais geen nieuwe naam (of verloor het zijn groep): " + relay);
 
-            // Een vreemde (ook als hij het relais in zijn lijst probeert te zetten): niet omkeren.
-            ImtRedstone.register(stranger, abs);
-            check(stranger.getData(ModAttachments.RELAYS).indexAt(level.dimension(), abs) < 0,
-                    "Een vreemde kon jouw relais in zijn lijst zetten");
-            ImtRedstone.handleAction(stranger, new RelayActionPayload(RelayActionPayload.Op.INVERT, ImtRedstone.Op.TOGGLE,
-                    stranger.getData(ModAttachments.RELAYS).indexAt(level.dimension(), abs), "", ""));
+            // Een vreemde ernaast: niet omkeren, niet testen, niet hernoemen.
+            ImtRedstone.handleAction(stranger, local(helper, RelayActionPayload.Op.LOCAL_INVERT, pos, ""));
             check(!helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Een vreemde kon het relais in jouw basis omkeren");
+            ImtRedstone.handleAction(stranger, local(helper, RelayActionPayload.Op.LOCAL_PULSE, pos, ""));
+            check(!on(helper, pos), "Een vreemde kon het relais testen");
+            ImtRedstone.handleAction(stranger, local(helper, RelayActionPayload.Op.LOCAL_RENAME, pos, "Mine"));
+            check(entry(helper, pos).name().equals("Main door"), "Een vreemde kon het relais hernoemen");
 
             // Omkeren: uit = redstone.
             check(!level.hasNeighborSignal(abs.east()), "Een nieuw relais geeft al redstone");
-            ImtRedstone.handleAction(owner, new RelayActionPayload(RelayActionPayload.Op.INVERT, ImtRedstone.Op.TOGGLE,
-                    index(helper, owner, pos), "", ""));
+            ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_INVERT, pos, ""));
             check(helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Het relais werd niet omgekeerd");
             check(level.hasNeighborSignal(abs.east()), "Omgekeerd en uit, maar het geeft geen redstone");
             // Testen zonder bril (je staat ernaast): aan = geen redstone meer.
-            ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index(helper, owner, pos), ImtRedstone.Op.ON));
+            ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_PULSE, pos, ""));
             check(on(helper, pos), "Zonder bril, naast het relais, ging het niet aan");
             check(!level.hasNeighborSignal(abs.east()), "Omgekeerd en aan, maar het geeft nog redstone");
 
-            // Ver weg zonder bril: niet omkeren, niet schakelen.
+            // Ver weg: niet omkeren, ook niet met bril.
             owner.moveTo(abs.getX() + 30.5, abs.getY(), abs.getZ() + 0.5);
-            ImtRedstone.handleAction(owner, new RelayActionPayload(RelayActionPayload.Op.INVERT, ImtRedstone.Op.TOGGLE,
-                    index(helper, owner, pos), "", ""));
+            ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_INVERT, pos, ""));
             check(helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Van ver weg, zonder bril, kon je het omkeren");
-            ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index(helper, owner, pos), ImtRedstone.Op.OFF));
-            check(on(helper, pos), "Van ver weg, zonder bril, kon je het schakelen");
-            // Met bril kan het van ver weg wel.
             owner.setItemSlot(EquipmentSlot.HEAD, glasses);
-            ImtRedstone.handleAction(owner, new RelayActionPayload(RelayActionPayload.Op.INVERT, ImtRedstone.Op.TOGGLE,
-                    index(helper, owner, pos), "", ""));
-            check(!helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Met bril kon je het van ver weg niet terugzetten");
+            ImtRedstone.handleAction(owner, local(helper, RelayActionPayload.Op.LOCAL_INVERT, pos, ""));
+            check(helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Met bril kon je het nog van ver weg omkeren");
         }).thenSucceed();
     }
 
     /**
-     * Alleen wie een relais neerzet, kan het bewerken (13 oktober: "zorg dat de relay die je zelf plaatst, jij
-     * de enige bent die die kan bewerken"). Een ander (met bril) kan het niet openen, niet in zijn lijst zetten,
-     * en als het er van vroeger nog in stond, niet schakelen, omkeren of hernoemen: dan gaat het eruit. Een
-     * relais zonder eigenaar (van vóór 13 oktober) wordt van wie het als eerste gebruikt. En een emitter van
-     * een ander schakelt het niet, ook niet uit zijn oude kopie.
+     * Alleen wie een relais neerzet, kan zijn scherm gebruiken (13 oktober: "zorg dat de relay die je zelf plaatst, jij de enige
+     * bent die die kan bewerken"). Een ander kan het niet openen. Sinds hoofdstuk 158 hoort het relais bij het netwerk van de
+     * kern: een vreemde met zijn bril op zijn EIGEN kern schakelt het niet (het hoort bij een ander netwerk); verbindt hij zijn
+     * bril met jouw kern (hij kent het wachtwoord), dan wel (jouw antwoord: "ook een vriend"). Een relais zonder eigenaar (van
+     * vóór 13 oktober) wordt van wie het als eerste opent. En een emitter van iemand die niets met de kern te maken heeft,
+     * schakelt het niet.
      */
     @GameTest(template = ARENA, timeoutTicks = 40, batch = "relays")
     public static void relay_only_owner_can_edit(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 2, 1));
         ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 2, 1), "relay-stranger");
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 8), owner);
         // Neergezet door de eigenaar, zoals met de muis.
         BlockPos pos = new BlockPos(3, 2, 3);
         helper.setBlock(pos, ModBlocks.RELAY.get());
         BlockPos abs = helper.absolutePos(pos);
         ModBlocks.RELAY.get().setPlacedBy(level, abs, helper.getBlockState(pos), owner, ItemStack.EMPTY);
         check(owner.getUUID().equals(ImtRedstone.relayOwner(level, abs)), "Wie het neerzette, is niet de eigenaar");
-        check(index(helper, owner, pos) >= 0, "Het relais staat niet in de lijst van de eigenaar");
+        String name = entry(helper, pos).name();
+        check(name.startsWith("Relay"), "Het relais kreeg geen standaardnaam in het netwerk van de kern: " + name);
 
-        // Een ander: rechtsklikken of aanmelden doet niets.
+        // Een ander: rechtsklikken of de knoppen in het scherm doen niets.
         ImtRedstone.openEditor(stranger, abs);
-        ImtRedstone.register(stranger, abs);
-        check(index(helper, stranger, pos) < 0, "Een ander kon het relais in zijn lijst zetten");
+        ImtRedstone.handleAction(stranger, local(helper, RelayActionPayload.Op.LOCAL_PULSE, pos, ""));
+        check(!on(helper, pos), "Een ander kon het relais met zijn knop testen");
 
-        // Stond het er van vroeger nog in: schakelen, omkeren, hernoemen en opruimen gooien het eruit.
-        Relay stolen = new Relay("Loot", "loot", level.dimension(), abs);
-        stranger.setData(ModAttachments.RELAYS, ImtRelays.EMPTY.with(stolen));
-        ImtRedstone.handleAction(stranger, RelayActionPayload.switchNamed("loot", ImtRedstone.Op.ON));
-        check(!on(helper, pos), "Een ander kon het relais schakelen");
-        check(index(helper, stranger, pos) < 0, "Na schakelen stond het relais nog in de lijst van de ander");
-        stranger.setData(ModAttachments.RELAYS, ImtRelays.EMPTY.with(stolen));
-        ImtRedstone.handleAction(stranger, new RelayActionPayload(RelayActionPayload.Op.INVERT, ImtRedstone.Op.TOGGLE, 0, "", ""));
-        check(!helper.getBlockState(pos).getValue(RelayBlock.INVERTED), "Een ander kon het relais omkeren");
-        stranger.setData(ModAttachments.RELAYS, ImtRelays.EMPTY.with(stolen));
-        ImtRedstone.handleAction(stranger, new RelayActionPayload(RelayActionPayload.Op.RENAME, ImtRedstone.Op.TOGGLE, 0, "Mine", ""));
-        check(index(helper, stranger, pos) < 0, "Een ander kon het relais hernoemen");
-        stranger.setData(ModAttachments.RELAYS, ImtRelays.EMPTY.with(stolen));
-        ImtRedstone.pruneGhosts(stranger);
-        check(index(helper, stranger, pos) < 0, "Opruimen liet het relais van een ander in de lijst");
+        // Een vreemde met zijn bril op zijn eigen kern: dit relais hoort niet bij zijn netwerk.
+        SecurityCoreBlockEntity otherCore = ForwardGameTests.poweredCore(helper, new BlockPos(13, 2, 13), stranger);
+        ForwardGameTests.connectGlasses(stranger, otherCore);
+        ImtRedstone.handleAction(stranger, RelayActionPayload.switchNamed(name, ImtRedstone.Op.ON));
+        ImtRedstone.handleAction(stranger, RelayActionPayload.switchOne(DeviceKey.of(entry(helper, pos)), "", ImtRedstone.Op.ON));
+        check(!on(helper, pos), "Een vreemde schakelde een relais van een ander netwerk met zijn bril");
 
-        // De eigenaar kan alles nog.
-        ImtRedstone.handleAction(owner, RelayActionPayload.switchOne(index(helper, owner, pos), ImtRedstone.Op.ON));
+        // De eigenaar met zijn bril op zijn kern: wel.
+        ForwardGameTests.connectGlasses(owner, core);
+        ImtRedstone.handleAction(owner, RelayActionPayload.switchNamed(name, ImtRedstone.Op.ON));
         check(on(helper, pos), "De eigenaar kon zijn eigen relais niet schakelen");
+        ImtRedstone.handleAction(owner, RelayActionPayload.switchNamed(name, ImtRedstone.Op.OFF));
+        // Kent de vreemde het wachtwoord van jouw kern en verbindt hij zijn bril ermee, dan hoort hij bij jouw netwerk.
+        ForwardGameTests.connectGlasses(stranger, core);
+        ImtRedstone.handleAction(stranger, RelayActionPayload.switchNamed(name, ImtRedstone.Op.ON));
+        check(on(helper, pos), "Wie zijn bril met jouw kern verbond (het wachtwoord kent), kon het relais niet schakelen");
 
         // Een oud relais zonder eigenaar: wie het als eerste opent, is de eigenaar.
         BlockPos old = new BlockPos(7, 2, 3);
@@ -353,18 +403,18 @@ public final class RelayGameTests {
         BlockPos oldAbs = helper.absolutePos(old);
         check(ImtRedstone.relayOwner(level, oldAbs) == null, "Een relais zonder neerzetter heeft toch een eigenaar");
         ImtRedstone.openEditor(stranger, oldAbs);
-        check(stranger.getUUID().equals(ImtRedstone.relayOwner(level, oldAbs)) && index(helper, stranger, old) >= 0,
-                "Wie het oude relais als eerste opende, werd niet de eigenaar");
+        check(stranger.getUUID().equals(ImtRedstone.relayOwner(level, oldAbs)), "Wie het oude relais als eerste opende, werd niet de eigenaar");
         ImtRedstone.openEditor(owner, oldAbs);
-        check(index(helper, owner, old) < 0, "Daarna kon een ander het oude relais nog in zijn lijst zetten");
+        check(stranger.getUUID().equals(ImtRedstone.relayOwner(level, oldAbs)), "Daarna kon een ander het oude relais nog overnemen");
 
-        // Een emitter van iemand anders (offline), met een oude kopie die naar dit relais wijst: niets.
-        BlockPos emitterPos = new BlockPos(3, 2, 7);
+        // Een emitter van iemand die niets met de kern te maken heeft, met een oude kopie die naar dit relais wijst: niets.
+        ImtRedstone.handleAction(owner, RelayActionPayload.switchNamed(name, ImtRedstone.Op.OFF));
+        BlockPos emitterPos = new BlockPos(3, 2, 6);
         helper.setBlock(emitterPos, ModBlocks.RELAY_EMITTER.get());
         RelayEmitterBlockEntity emitter = (RelayEmitterBlockEntity) helper.getBlockEntity(emitterPos);
         CompoundTag saved = emitter.saveWithoutMetadata(level.registryAccess());
         saved.putUUID("Owner", UUID.randomUUID());
-        saved.putString("Target", "Loot");
+        saved.putString("Target", name);
         saved.putString("Mode", RelayEmitterBlockEntity.Mode.FOLLOW.name());
         ListTag targets = new ListTag();
         CompoundTag target = new CompoundTag();
@@ -376,19 +426,23 @@ public final class RelayGameTests {
         targets.add(target);
         saved.put("Targets", targets);
         emitter.loadWithComponents(saved, level.registryAccess());
-        check(emitter.targets().size() == 1, "De oude kopie van de emitter werd niet ingeladen");
-        emitter.signalChanged(level, false);
-        check(on(helper, pos), "De emitter van een ander zette het relais uit");
+        emitter.signalChanged(level, true);
+        check(!on(helper, pos), "De emitter van een vreemde zette het relais aan");
         helper.succeed();
     }
 
-    /** De emitter in de wereld: een redstoneblok ernaast zet de relais in "base" aan, weghalen weer uit. */
+    /**
+     * De emitter in de wereld: hij hoort bij het netwerk van de kern van zijn plek (hoofdstuk 158). Een redstoneblok ernaast
+     * zet de relais in "base" aan, weghalen weer uit. Een ander mag hem niet omzetten.
+     */
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "relays")
     public static void relay_emitter_follows_redstone(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 2, 1));
-        BlockPos door = relay(helper, owner, new BlockPos(2, 2, 3), "deur1", "security room");
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, "base", ""));
-        ImtRedstone.handleAction(owner, RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, "security room", "base"));
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 8), owner);
+        BlockPos door = relay(helper, owner, core, new BlockPos(2, 2, 3), "deur1", "security room");
+        groups(owner, core, "grp_new", "name", "base", "parent", "");
+        groups(owner, core, "grp_parent", "group", "security room", "parent", "base");
+        com.senne.imttech.logic.LogicDevices.refresh(helper.getLevel(), core);
         BlockPos emitterPos = new BlockPos(7, 2, 3);
         helper.setBlock(emitterPos, ModBlocks.RELAY_EMITTER.get());
         RelayEmitterBlockEntity emitter = (RelayEmitterBlockEntity) helper.getBlockEntity(emitterPos);
@@ -412,14 +466,16 @@ public final class RelayGameTests {
     }
 
     /**
-     * Toggle en Pulse, en: de emitter werkt ook als zijn eigenaar offline is (hij onthoudt zelf waar de
-     * relais staan).
+     * Toggle en Pulse, en: de emitter werkt ook als zijn eigenaar offline is (hij hoort bij het netwerk van de kern, en
+     * onthoudt zelf waar de relais staan).
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "relays")
     public static void relay_emitter_toggle_pulse_offline(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 2, 1));
-        BlockPos door = relay(helper, owner, new BlockPos(2, 2, 3), "deur1", "base");
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 8), owner);
+        BlockPos door = relay(helper, owner, core, new BlockPos(2, 2, 3), "deur1", "base");
+        com.senne.imttech.logic.LogicDevices.refresh(level, core);
         BlockPos emitterPos = new BlockPos(7, 2, 3);
         helper.setBlock(emitterPos, ModBlocks.RELAY_EMITTER.get());
         RelayEmitterBlockEntity emitter = (RelayEmitterBlockEntity) helper.getBlockEntity(emitterPos);
@@ -434,12 +490,10 @@ public final class RelayGameTests {
         emitter.signalChanged(level, true);
         check(!on(helper, door), "Toggle: de tweede keer ging het relais niet uit");
 
-        // Offline: de eigenaar verlaat de server (en zijn lijst is leeg), de emitter staat op Pulse. Hij weet
-        // zelf nog waar het relais staat.
+        // Offline: de eigenaar verlaat de server, de emitter staat op Pulse. Hij hoort bij het netwerk van de kern.
         CompoundTag saved = emitter.saveWithoutMetadata(level.registryAccess());
         saved.putString("Mode", RelayEmitterBlockEntity.Mode.PULSE.name());
         emitter.loadWithComponents(saved, level.registryAccess());
-        owner.setData(ModAttachments.RELAYS, ImtRelays.EMPTY);
         level.getServer().getPlayerList().remove(owner);
         check(level.getServer().getPlayerList().getPlayer(owner.getUUID()) == null, "De eigenaar is nog online");
         emitter.signalChanged(level, true);

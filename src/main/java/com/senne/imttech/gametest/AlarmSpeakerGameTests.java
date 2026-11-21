@@ -140,8 +140,8 @@ public final class AlarmSpeakerGameTests {
         BlockPos pos = placeSpeaker(helper, new BlockPos(8, 4, 2), owner);
         BlockPos abs = helper.absolutePos(pos);
         AlarmSpeakerBlockEntity speaker = speaker(helper, pos);
-        check(speaker.name().equals("Speaker 1") && DeviceNames.nameOf(owner, List.of(abs)).equals("Speaker 1"),
-                "De speaker heet niet Speaker 1 in het blok en in de I.M.T-lijst: " + speaker.name());
+        // Hoofdstuk 158: zonder kabel hoort hij bij geen netwerk, en dan heeft hij nog geen naam (hij wacht op een netwerk).
+        check(DeviceNames.nameOf(owner, List.of(abs)).isEmpty(), "Zonder kabel staat de speaker toch in een netwerk");
         speaker.updateOnline(level);
         helper.assertBlockProperty(pos, AlarmSpeakerBlock.ONLINE, false);
         check(SecurityCores.deviceCore(level, abs) == null, "Zonder kabel hoort de speaker toch bij een kern");
@@ -150,6 +150,11 @@ public final class AlarmSpeakerGameTests {
         speaker.updateOnline(level);
         helper.assertBlockProperty(pos, AlarmSpeakerBlock.ONLINE, true);
         check(SecurityCores.deviceCore(level, abs) == core, "Met een PoE-kabel hoort de speaker niet bij de kern");
+        // Om de vijf seconden kijkt de kern wie er op hem wacht: dan staat de speaker in zijn netwerk, als "Speaker 1".
+        com.senne.imttech.security.net.Networks.reconcile(level, core);
+        check(speaker.name().equals("Speaker 1") && DeviceNames.nameOf(owner, List.of(abs)).equals("Speaker 1"),
+                "De speaker heet niet Speaker 1 in het blok en in het netwerk van de kern: " + speaker.name()
+                        + ForwardGameTests.diagnose(level, abs, core));
         SecurityDevices.forget(level, core);
         check(SecurityDevices.scan(level, core).alarms().contains(abs), "De kern kent zijn speaker niet (SecurityDevices)");
         String status = "";

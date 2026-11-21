@@ -36,8 +36,13 @@ import org.jetbrains.annotations.Nullable;
 public final class AuthRequests {
     private AuthRequests() {}
 
-    /** Eén verzoek: van wie, bij welke console, en sinds wanneer (speltijd). */
-    public record Request(int id, UUID player, String playerName, BlockPos console, String consoleName, long since) {}
+    /**
+     * Eén verzoek: van wie, bij welke console, en sinds wanneer (speltijd). Hoofdstuk 158: {@code consoleDim} is de wereld van
+     * de console, en {@code also} de kern waar de console naartoe geforward wordt (of null): het verzoek staat dan ook in
+     * diens app Requests, met de naam {@code alias} die de console daar heeft. Het eerste antwoord telt, voor allebei.
+     */
+    public record Request(int id, UUID player, String playerName, BlockPos console, String consoleName, long since,
+                          ResourceKey<Level> consoleDim, net.minecraft.core.@Nullable GlobalPos also, String alias) {}
 
     /** Per wereld, per kern: de verzoeken die nog op een antwoord wachten. */
     private static final Map<ResourceKey<Level>, Map<BlockPos, List<Request>>> PENDING = new HashMap<>();
@@ -52,9 +57,47 @@ public final class AuthRequests {
         return PENDING.computeIfAbsent(level.dimension(), key -> new HashMap<>()).computeIfAbsent(core.immutable(), key -> new ArrayList<>());
     }
 
-    /** De verzoeken die bij deze kern wachten (de oudste eerst). */
+    /**
+     * De verzoeken die bij deze kern wachten (de oudste eerst): die van zijn eigen consoles, en (hoofdstuk 158) die van
+     * consoles die een andere kern hierheen forwardt.
+     */
     public static List<Request> pendingAt(ServerLevel level, SecurityCoreBlockEntity core) {
-        return List.copyOf(pending(level, core.getBlockPos()));
+        List<Request> list = new ArrayList<>(pending(level, core.getBlockPos()));
+        net.minecraft.core.GlobalPos here = net.minecraft.core.GlobalPos.of(level.dimension(), core.getBlockPos());
+        PENDING.values().forEach(perCore -> perCore.values().forEach(open -> {
+            for (Request request : open) {
+                if (here.equals(request.also()) && !list.contains(request) && stillForwarded(level, request)) {
+                    list.add(request);
+                }
+            }
+        }));
+        return list;
+    }
+
+    /**
+     * Wordt de console van dit verzoek nu nog naar de kern van {@code also} geforward (met een forward die werkt)? Een forward
+     * die intussen stopte (een nieuw wachtwoord, Stop, Refuse, een transmitter zonder stroom), stuurt niets meer door
+     * (gevonden door de nalezing).
+     */
+    private static boolean stillForwarded(ServerLevel level, Request request) {
+        return request.also() != null && request.also().equals(com.senne.imttech.security.net.Networks.forwardTarget(
+                level.getServer(), new com.senne.imttech.security.net.DeviceKey(request.consoleDim(), request.console(), -1)));
+    }
+
+    /**
+     * Hoort de console van dit verzoek nog bij deze kern? Bij zijn eigen kern altijd. Stond het verzoek bij een kern waar de
+     * console naartoe geforward wordt (omdat zijn eigen kern niet draaide), dan alleen zolang die forward werkt (nalezing).
+     */
+    private static boolean stillHere(ServerLevel level, SecurityCoreBlockEntity core, Request request) {
+        net.minecraft.core.GlobalPos here = net.minecraft.core.GlobalPos.of(level.dimension(), core.getBlockPos());
+        if (here.equals(com.senne.imttech.security.net.Networks.forwardTarget(level.getServer(),
+                new com.senne.imttech.security.net.DeviceKey(request.consoleDim(), request.console(), -1)))) {
+            return true;
+        }
+        if (request.consoleDim() != level.dimension()) {
+            return false; // een eigen console staat altijd in de wereld van zijn kern
+        }
+        return !level.isLoaded(request.console()) || SecurityCores.controllerOf(level, request.console()) == core;
     }
 
     // ================================================================ Vragen
@@ -70,12 +113,16 @@ public final class AuthRequests {
                 || com.senne.imttech.lan.DevicePower.dead(level, console, player)) {
             return false;
         }
-        SecurityCoreBlockEntity core = LogicEvents.serverFor(level, console, player);
-        if (core == null) {
+        // Hoofdstuk 158: de kernen die op deze console luisteren (zijn eigen kern, en de kern waar hij naartoe geforward wordt).
+        List<LogicEvents.Listener> listeners = LogicEvents.listenersFor(level, console, player);
+        if (listeners.isEmpty()) {
             return false;
         }
+        SecurityCoreBlockEntity core = listeners.getFirst().core();
+        ServerLevel home = listeners.getFirst().level();
+        LogicEvents.Listener other = listeners.size() > 1 ? listeners.get(1) : null;
         long now = level.getGameTime();
-        for (Request open : pending(level, core.getBlockPos())) {
+        for (Request open : pending(home, core.getBlockPos())) {
             if (open.player().equals(player.getUUID())) {
                 int left = (int) Math.max(1, (timeoutTicks() - (now - open.since()) + 19) / 20);
                 player.displayClientMessage(Component.translatable("auth.imttech.console.waiting", left).withStyle(ChatFormatting.YELLOW), true);
@@ -83,20 +130,30 @@ public final class AuthRequests {
             }
         }
         String name = player.getGameProfile().getName();
-        Request request = new Request(nextId++, player.getUUID(), name, console.immutable(), device.name(), now);
-        pending(level, core.getBlockPos()).add(request);
+        Request request = new Request(nextId++, player.getUUID(), name, console.immutable(), listeners.getFirst().name(device), now,
+                level.dimension(), other == null ? null
+                : net.minecraft.core.GlobalPos.of(other.level().dimension(), other.core().getBlockPos()),
+                other == null ? "" : other.name(device));
+        pending(home, core.getBlockPos()).add(request);
         InputDeviceBlock.flash(level, console, InputLight.BUSY);
         com.senne.imttech.lan.CableTraffic.signal(level, console, true);
         level.playSound(null, console, ModSounds.IMT_NOTIFY.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
-        core.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + device.name());
+        core.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + listeners.getFirst().name(device));
         player.displayClientMessage(Component.translatable("auth.imttech.console.sent", Math.round(ImtConfig.Security.AUTH_REQUEST_SECONDS))
                 .withStyle(ChatFormatting.AQUA), true);
-        core.addMessage(name + " asks for access at " + device.name(), false);
-        // De eigenaar hoort het meteen (ook zonder desktop open): in de app Requests kan hij antwoorden.
-        ServerPlayer owner = core.ownerId() == null ? null : level.getServer().getPlayerList().getPlayer(core.ownerId());
-        if (owner != null && owner != player) {
-            owner.displayClientMessage(Component.translatable("auth.imttech.console.owner_notice", name, device.name(), core.hostname())
-                    .withStyle(ChatFormatting.AQUA), false);
+        for (LogicEvents.Listener listener : listeners) {
+            SecurityCoreBlockEntity each = listener.core();
+            String consoleName = listener.name(device);
+            if (each != core) {
+                each.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + consoleName);
+            }
+            each.addMessage(name + " asks for access at " + consoleName, false);
+            // De eigenaar hoort het meteen (ook zonder desktop open): in de app Requests kan hij antwoorden.
+            ServerPlayer owner = each.ownerId() == null ? null : level.getServer().getPlayerList().getPlayer(each.ownerId());
+            if (owner != null && owner != player) {
+                owner.displayClientMessage(Component.translatable("auth.imttech.console.owner_notice", name, consoleName,
+                        each.hostname()).withStyle(ChatFormatting.AQUA), false);
+            }
         }
         return true;
     }
@@ -108,9 +165,32 @@ public final class AuthRequests {
         List<Request> open = pending(level, core.getBlockPos());
         for (Request request : open) {
             if (request.id() == id) {
+                if (!stillHere(level, core, request)) {
+                    return false; // een geforwarde console waarvan de forward intussen stopte
+                }
                 open.remove(request);
                 finish(level, core, request, accepted, by == null ? null : by.getGameProfile().getName());
                 return true;
+            }
+        }
+        // Hoofdstuk 158: een verzoek van een console die een andere kern hierheen forwardt. Het staat bij die andere kern; het
+        // eerste antwoord telt (voor allebei).
+        net.minecraft.core.GlobalPos here = net.minecraft.core.GlobalPos.of(level.dimension(), core.getBlockPos());
+        for (Map.Entry<ResourceKey<Level>, Map<BlockPos, List<Request>>> perLevel : PENDING.entrySet()) {
+            for (Map.Entry<BlockPos, List<Request>> perCore : perLevel.getValue().entrySet()) {
+                for (Request request : perCore.getValue()) {
+                    if (request.id() != id || !here.equals(request.also()) || !stillForwarded(level, request)) {
+                        continue;
+                    }
+                    ServerLevel homeLevel = level.getServer().getLevel(perLevel.getKey());
+                    if (homeLevel == null || !homeLevel.isLoaded(perCore.getKey())
+                            || !(homeLevel.getBlockEntity(perCore.getKey()) instanceof SecurityCoreBlockEntity home)) {
+                        return false;
+                    }
+                    perCore.getValue().remove(request);
+                    finish(homeLevel, home, request, accepted, by == null ? null : by.getGameProfile().getName());
+                    return true;
+                }
             }
         }
         return false;
@@ -130,8 +210,12 @@ public final class AuthRequests {
             if (waited >= timeout) {
                 open.remove(request);
                 finish(level, core, request, false, null);
-            } else if (waited % 20 == 0 && level.isLoaded(request.console())) {
-                InputDeviceBlock.flash(level, request.console(), InputLight.BUSY);
+            } else if (waited % 20 == 0) {
+                // Hoofdstuk 158: de console staat misschien in een andere wereld dan deze kern (nalezing).
+                ServerLevel at = level.getServer().getLevel(request.consoleDim());
+                if (at != null && at.isLoaded(request.console())) {
+                    InputDeviceBlock.flash(at, request.console(), InputLight.BUSY);
+                }
             }
         }
     }
@@ -141,14 +225,26 @@ public final class AuthRequests {
      * het, en je diagram gaat aan het werk met {@code when request("Gate"):} en {@code request.accepted}.
      */
     private static void finish(ServerLevel level, SecurityCoreBlockEntity core, Request request, boolean accepted, @Nullable String by) {
-        if (level.isLoaded(request.console())) {
-            InputDeviceBlock.flash(level, request.console(), accepted ? InputLight.OK : InputLight.DENIED);
-            com.senne.imttech.lan.CableTraffic.signal(level, request.console(), false);
-            level.playSound(null, request.console(), accepted ? ModSounds.IMT_CONFIRM.get() : ModSounds.IMT_DENIED.get(),
+        // Hoofdstuk 158: de console staat misschien in een andere wereld dan deze kern (een geforwarde console).
+        ServerLevel at = level.getServer().getLevel(request.consoleDim());
+        if (at != null && at.isLoaded(request.console())) {
+            InputDeviceBlock.flash(at, request.console(), accepted ? InputLight.OK : InputLight.DENIED);
+            com.senne.imttech.lan.CableTraffic.signal(at, request.console(), false);
+            at.playSound(null, request.console(), accepted ? ModSounds.IMT_CONFIRM.get() : ModSounds.IMT_DENIED.get(),
                     SoundSource.BLOCKS, 0.8f, 1.0f);
         }
         String verdict = by == null ? "Nobody answered " + request.playerName()
                 : by + (accepted ? " accepted " : " denied ") + request.playerName();
+        if (!stillHere(level, core, request)) {
+            // De forward van deze console naar deze kern stopte intussen: deze kern hoort er niets meer van (nalezing). De vrager
+            // hoort dat er geen antwoord kwam.
+            ServerPlayer asker = level.getServer().getPlayerList().getPlayer(request.player());
+            if (asker != null) {
+                asker.displayClientMessage(Component.translatable("auth.imttech.console.no_answer", request.consoleName())
+                        .withStyle(ChatFormatting.RED), true);
+            }
+            return;
+        }
         core.logEvent(EventLog.Type.ENTRY, verdict + " at " + request.consoleName());
         ServerPlayer asker = level.getServer().getPlayerList().getPlayer(request.player());
         if (asker != null) {
@@ -159,8 +255,23 @@ public final class AuthRequests {
         boolean trusted = asker != null && SecurityCores.isFriend(level, core, asker);
         boolean owner = asker != null && LogicEvents.isOwner(level, core, asker);
         LogicRunner.Context context = new LogicRunner.Context(Op.REQUEST, request.consoleName(), request.console(), request.player(),
-                request.playerName(), trusted, owner, null, false, "").withRequest(accepted);
+                request.playerName(), trusted, owner, null, false, "").withRequest(accepted)
+                .withSourceDim(request.consoleDim() == level.dimension() ? null : request.consoleDim());
         LogicRunner.fire(level, core, Op.REQUEST, request.consoleName(), context);
+        // Hoofdstuk 158: ook de kern waar de console naartoe geforward wordt (in zijn eigen wereld, met de naam die hij daar heeft).
+        if (request.also() != null && stillForwarded(level, request)) {
+            ServerLevel there = level.getServer().getLevel(request.also().dimension());
+            if (there != null && there.isLoaded(request.also().pos())
+                    && there.getBlockEntity(request.also().pos()) instanceof SecurityCoreBlockEntity receiver && receiver != core) {
+                String alias = request.alias().isEmpty() ? request.consoleName() : request.alias();
+                receiver.logEvent(EventLog.Type.ENTRY, verdict + " at " + alias);
+                boolean friend = asker != null && SecurityCores.isFriend(there, receiver, asker);
+                boolean boss = asker != null && LogicEvents.isOwner(there, receiver, asker);
+                LogicRunner.fire(there, receiver, Op.REQUEST, alias, new LogicRunner.Context(Op.REQUEST, alias, request.console(),
+                        request.player(), request.playerName(), friend, boss, null, false, "").withRequest(accepted)
+                        .withSourceDim(request.consoleDim() == there.dimension() ? null : request.consoleDim()));
+            }
+        }
     }
 
     // ================================================================ Voor de desktop
@@ -169,11 +280,15 @@ public final class AuthRequests {
     public static ListTag snapshot(ServerLevel level, SecurityCoreBlockEntity core) {
         ListTag list = new ListTag();
         long now = level.getGameTime();
-        for (Request request : pending(level, core.getBlockPos())) {
+        // Hoofdstuk 158 (nalezing): ook de verzoeken van een console die een andere kern hierheen forwardt (met de naam die hij
+        // hier heeft); anders zag deze kern ze nooit in Requests, terwijl de eigenaar hoorde dat hij er kon antwoorden.
+        net.minecraft.core.GlobalPos here = net.minecraft.core.GlobalPos.of(level.dimension(), core.getBlockPos());
+        for (Request request : pendingAt(level, core)) {
+            boolean foreign = here.equals(request.also()) && !pending(level, core.getBlockPos()).contains(request);
             CompoundTag entry = new CompoundTag();
             entry.putInt("id", request.id());
             entry.putString("p", request.playerName());
-            entry.putString("d", request.consoleName());
+            entry.putString("d", foreign && !request.alias().isEmpty() ? request.alias() : request.consoleName());
             entry.putInt("s", (int) Math.max(0, (timeoutTicks() - (now - request.since()) + 19) / 20));
             list.add(entry);
         }

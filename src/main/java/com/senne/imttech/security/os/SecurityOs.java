@@ -13,6 +13,7 @@ import com.senne.imttech.security.SecurityCoreBlockEntity;
 import com.senne.imttech.security.SecurityCores;
 import com.senne.imttech.security.SecurityDroneEntity;
 import com.senne.imttech.security.net.CoreNetworkData;
+import com.senne.imttech.security.net.IpAddresses;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -94,6 +95,11 @@ public final class SecurityOs {
         private @Nullable String sentSdKey;
         /** Hoofdstuk 130: de code van een open programma op de SD-kaart, om te bekijken (één keer), of null. */
         private @Nullable CompoundTag sdCodeToSend;
+        /**
+         * Hoofdstuk 158: de vingerafdruk van wat de app Groups het laatst kreeg (de apparaten en groepen van dit netwerk);
+         * alleen als die verandert, gaat het opnieuw mee (anders elke halve seconde de hele lijst).
+         */
+        private int sentGroups = Integer.MIN_VALUE;
 
         /** Wie deze desktop open heeft (de app Zone toont waar hij staat). */
         private final UUID viewer;
@@ -399,6 +405,16 @@ public final class SecurityOs {
      * niet.
      */
     public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password, java.util.function.Consumer<String> reply) {
+        return connect(player, ip, password, reply, false);
+    }
+
+    /**
+     * Hetzelfde, maar met {@code anyDimension} mag de kern ook in een andere dimensie staan (hoofdstuk 158: een forward naar
+     * het End, en een bril die vanuit een andere dimensie verbindt met een kern die een Interdimensional Transmitter heeft).
+     * Dan laden we zijn stuk wereld in zijn eigen dimensie.
+     */
+    public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password,
+                                                           java.util.function.Consumer<String> reply, boolean anyDimension) {
         ServerLevel here = player.serverLevel();
         String address = ip.strip();
         long now = here.getGameTime();
@@ -412,13 +428,18 @@ public final class SecurityOs {
             reply.accept("ssh: no system answers at " + address + ".");
             return null;
         }
-        if (!where.dimension().equals(here.dimension())) {
+        if (!anyDimension && !where.dimension().equals(here.dimension())) {
             reply.accept("ssh: no route to " + address + ". That system is in another dimension.");
             return null;
         }
+        ServerLevel there = here.getServer().getLevel(where.dimension());
+        if (there == null) {
+            reply.accept("ssh: no system answers at " + address + ".");
+            return null;
+        }
         BlockPos pos = where.pos();
-        here.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        if (!(here.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core)) {
+        there.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (!(there.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core)) {
             reply.accept("ssh: no system answers at " + address + ".");
             return null;
         }
@@ -534,6 +555,7 @@ public final class SecurityOs {
                 close(player);
             }
             case "passwd" -> passwd(player, core, session, args.getString("pw"));
+            case "ip_set" -> setIp(player, core, session, args.getString("ip"), args.getBoolean("random"));
             case "app_hide" -> hideApp(player, core, session, args.getString("app"), args.getBoolean("on"));
             case "auth_set" -> setAuth(player, core, session, args.getInt("len"), args.getInt("min"), args.getBoolean("old"));
             case "req_answer" -> answerRequest(player, core, session, args.getInt("id"), args.getBoolean("ok"));
@@ -631,6 +653,20 @@ public final class SecurityOs {
                 // De app Computers (hoofdstuk 40), zie computer/Computers.
                 com.senne.imttech.computer.Computers.Result result = com.senne.imttech.computer.Computers.desktop(
                         player, core, payload.op(), args);
+                notify(player, core, session, result.text(), result.error());
+            }
+            case "fwd_set", "fwd_stop", "fwd_refuse", "fwd_toggle" -> {
+                // Hoofdstuk 158: de app Forward (en een geforward apparaat aan of uit in Devices), zie Forwards.
+                com.senne.imttech.security.net.Forwards.Result result =
+                        com.senne.imttech.security.net.Forwards.handle(player, core, payload.op(), args);
+                session.sentGroups = Integer.MIN_VALUE;
+                notify(player, core, session, result.text(), result.error());
+            }
+            case "grp_new", "grp_parent", "grp_rename", "grp_delete", "grp_dev" -> {
+                // Hoofdstuk 158: de app Groups verandert het netwerkboek van deze kern (zie GroupsDesktop).
+                com.senne.imttech.security.net.GroupsDesktop.Result result =
+                        com.senne.imttech.security.net.GroupsDesktop.handle(player, core, payload.op(), args);
+                session.sentGroups = Integer.MIN_VALUE; // meteen de nieuwe lijst mee
                 notify(player, core, session, result.text(), result.error());
             }
             case "backup_target", "backup_auto", "backup_now", "backup_restore", "backup_delete" -> {
@@ -883,8 +919,9 @@ public final class SecurityOs {
             return;
         }
         net.minecraft.world.item.ItemStack written = inventory.getItem(slot).split(1);
-        com.senne.imttech.logic.KeycardItem.write(written, new com.senne.imttech.logic.KeycardData(
-                core.ip(), core.hostname(), card.number(), card.colour(), card.label()));
+        // Hoofdstuk 158: met het vaste nummer van de kern, niet zijn IP (dat kan veranderen).
+        com.senne.imttech.logic.KeycardItem.write(written, com.senne.imttech.logic.KeycardData.forCore(
+                core, card.number(), card.colour(), card.label()));
         if (!inventory.add(written)) {
             player.drop(written, false);
         }
@@ -1298,6 +1335,71 @@ public final class SecurityOs {
         // Een nieuw wachtwoord verbreekt elke andere sessie op deze kern.
         kickOthers(player, core.getBlockPos());
         notify(player, core, session, "Password updated. Other sessions were logged out.", false);
+    }
+
+    /**
+     * Hoofdstuk 158 (jouw melding van 21 november: "ip kun je nog niet veranderen kun je dat fixen"; en hoofdstuk 147: wie
+     * op de kern komt, mag het IP veranderen): een ander IP voor deze kern, zelf getypt, of willekeurig met de knop Random.
+     * Net als een nieuw wachtwoord is dit iets voor na een hack ("als je iets hackt is het slim om IP en wachtwoord te
+     * veranderen"): wie het oude IP kent, vindt de kern daar niet meer. Laptops en telefoons die over het oude IP binnenkwamen,
+     * gaan eruit; brillen, telefoons en forwards van andere kernen die het oude IP gebruiken, moeten opnieuw verbinden.
+     * Keycards, RC Cars en backups werken door: die kennen het vaste nummer van de kern, niet het IP.
+     */
+    private static void setIp(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String typed, boolean random) {
+        ServerLevel level = player.serverLevel();
+        CoreNetworkData network = CoreNetworkData.get(level);
+        String ip = random ? network.randomFree(level.random) : typed.strip();
+        String problem = random ? null : IpAddresses.problem(ip);
+        if (problem != null) {
+            notify(player, core, session, "IP not changed: " + problem, true);
+            return;
+        }
+        if (ip.equals(core.ip())) {
+            notify(player, core, session, "This system already has " + ip, true);
+            return;
+        }
+        if (network.taken(ip)) {
+            notify(player, core, session, "IP not changed: another system already uses " + ip, true);
+            return;
+        }
+        String old = core.ip();
+        core.changeIp(level, ip);
+        String name = player.getGameProfile().getName();
+        core.logEvent(EventLog.Type.SYSTEM, name + " changed the IP from " + old + " to " + ip);
+        if (!isOwner(player, core)) {
+            // Net als bij een login op afstand: dat moet de eigenaar weten.
+            core.addMessage(name + " changed the IP to " + ip, true);
+            ServerPlayer owner = core.ownerId() == null ? null : level.getServer().getPlayerList().getPlayer(core.ownerId());
+            if (owner != null && owner != player) {
+                ImtServer.send(owner, Component.translatable("os.imttech.msg.ip_changed_alert", name, core.hostname(), ip),
+                        ImtMessagePayload.Level.ALERT);
+            }
+        }
+        kickRemote(player, core.getBlockPos());
+        notify(player, core, session, "IP changed to " + ip + ". Anyone who used " + old
+                + " (a laptop, a phone, glasses, a forward) must connect again.", false);
+    }
+
+    /**
+     * Hoofdstuk 158: sluit de andere sessies op deze kern die van op afstand binnenkwamen (een laptop of een telefoon, over
+     * het IP). De kern zelf en de Computers op zijn netwerk blijven open: die hangen niet aan het IP.
+     */
+    private static void kickRemote(ServerPlayer keep, BlockPos corePos) {
+        if (keep.getServer() == null) {
+            return;
+        }
+        SESSIONS.entrySet().removeIf(entry -> {
+            Session other = entry.getValue();
+            if (!other.core().equals(corePos) || entry.getKey().equals(keep.getUUID()) || !other.remote()
+                    || other.computer() != null) {
+                return false;
+            }
+            ServerPlayer player = keep.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (player != null) {
+                ModNetwork.sendTo(player, OsOpenPayload.close(corePos));
+            }
+            return true;
+        });
     }
 
     /** De autorisatiecodes instellen (hoofdstuk 49, Settings): alleen de eigenaar. */
@@ -1715,6 +1817,27 @@ public final class SecurityOs {
         // De backups van deze server en van de eigenaar (de app Backup).
         if (rights.shows("BACKUP")) {
             data.put("backup", com.senne.imttech.logic.Backups.snapshot(level, core));
+        }
+        // Hoofdstuk 158: de app Forward (wat dit netwerk forwardt en wat er binnenkomt); ook Devices toont wat er binnenkomt.
+        if (rights.shows("FORWARD") || rights.shows("DEVICES")) {
+            CompoundTag forward = com.senne.imttech.security.net.Forwards.snapshot(level, core);
+            if (!rights.shows("FORWARD")) {
+                // Alleen wat Devices nodig heeft (wat er binnenkomt): op een Computer of telefoon niet waar dit netwerk naartoe
+                // forwardt, met de IP's van je andere kernen (gevonden door de nalezing).
+                forward.remove("out");
+                for (net.minecraft.nbt.Tag row : forward.getList("in", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                    ((CompoundTag) row).remove("src");
+                }
+            }
+            data.put("forward", forward);
+        }
+        // Hoofdstuk 158: de app Groups (de apparaten en groepen van het netwerk van deze kern), alleen als het veranderde.
+        if (rights.shows("GROUPS")) {
+            CompoundTag groups = com.senne.imttech.security.net.GroupsDesktop.snapshot(level, core);
+            if (groups.getInt("rev") != session.sentGroups || !groups.contains("rev")) {
+                session.sentGroups = groups.getInt("rev");
+                data.put("groups", groups);
+            }
         }
         // De computers op het netwerk van deze kern (de app Computers, hoofdstuk 40): nooit op een Computer zelf.
         if (rights.full()) {

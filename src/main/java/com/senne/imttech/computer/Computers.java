@@ -129,7 +129,7 @@ public final class Computers {
         net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             com.senne.imttech.logic.KeycardData card = com.senne.imttech.logic.KeycardItem.data(inventory.getItem(i));
-            if (core.logic().isValid(core.ip(), card) && core.logic().inGroup(card.number(), group)) {
+            if (core.logic().isValid(core, card) && core.logic().inGroup(card.number(), group)) {
                 return true;
             }
         }

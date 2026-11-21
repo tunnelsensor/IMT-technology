@@ -63,6 +63,11 @@ public class SecurityOsScreen extends Screen {
         FILES("Files", "F", 300, 190),
         NOTES("Notes", "N", 320, 196),
         LOGS("Logs", "L", 330, 200),
+        /**
+         * Hoofdstuk 158: per apparaat van dit netwerk een IP en wachtwoord van een andere kern om het daarheen te forwarden, en
+         * wat andere kernen hierheen forwarden. Vlak voor Settings, zodat alle andere icoontjes op hun plek blijven.
+         */
+        FORWARD("Forward", ">>", 400, 210),
         /** Hoofdstuk 54: rechts de apps op het bureaublad (aan/uit, in twee kolommen), dus breder. */
         SETTINGS("Settings", "S", 400, 200);
 
@@ -128,6 +133,9 @@ public class SecurityOsScreen extends Screen {
     /** De tekst die je in het wachtwoordvak typt (alleen Settings gebruikt dit nu). */
     private boolean editingPassword;
     private String passwordText = "";
+    /** Hoofdstuk 158: staat het vak voor een nieuw IP open (Settings, Change IP), en wat staat erin? */
+    private boolean editingIp;
+    private String ipText = "";
 
     /**
      * De apps met een eigen bestand. Ze bestaan altijd (ook als hun venster dicht is), zodat ze de
@@ -148,6 +156,7 @@ public class SecurityOsScreen extends Screen {
     private final LogicApp logic = new LogicApp(this, net.minecraft.client.Minecraft.getInstance().font);
     private final MonitorApp monitor = new MonitorApp(this);
     private final BackupApp backup = new BackupApp(this);
+    private final ForwardApp forward = new ForwardApp(this);
     private final ZoneApp zone = new ZoneApp(this);
     /** Kwam de eerste momentopname al binnen? (Dan weten we of er al een wachtwoord is.) */
     private boolean gotFirstSnapshot;
@@ -728,6 +737,9 @@ public class SecurityOsScreen extends Screen {
         if (win.app != App.COMPUTERS) {
             computers.blur();
         }
+        if (win.app != App.FORWARD) {
+            forward.blur(); // hoofdstuk 158: geen half getypt wachtwoord laten staan
+        }
     }
 
     private @Nullable Win focused() {
@@ -754,6 +766,7 @@ public class SecurityOsScreen extends Screen {
         windows.remove(win);
         if (win.app == App.SETTINGS) {
             editingPassword = false;
+            editingIp = false;
         }
         if (win.app == App.CAMERAS) {
             cameras.blur(); // een half getypte naam niet bewaren
@@ -772,6 +785,9 @@ public class SecurityOsScreen extends Screen {
         }
         if (win.app == App.COMPUTERS) {
             computers.blur(); // een half getypte naam of code niet bewaren
+        }
+        if (win.app == App.FORWARD) {
+            forward.blur(); // en geen half getypt wachtwoord
         }
         if (win.app == App.NOTES) {
             notes.save(); // wat je typte, gaat niet verloren
@@ -830,6 +846,7 @@ public class SecurityOsScreen extends Screen {
         }
         // Op de lege desktop: stop met typen.
         editingPassword = false;
+        editingIp = false;
         notes.blur();
         return true;
     }
@@ -876,6 +893,7 @@ public class SecurityOsScreen extends Screen {
             case KEYCARDS -> keycards.mouseClicked(font, contentArea(win), mx, my);
             case LOGIC -> logic.mouseClicked(font, contentArea(win), mx, my, button);
             case BACKUP -> backup.mouseClicked(font, contentArea(win), mx, my);
+            case FORWARD -> forward.mouseClicked(font, contentArea(win), mx, my);
             case MONITOR -> monitor.mouseClicked(font, contentArea(win), mx, my);
             case ZONE -> zone.mouseClicked(font, contentArea(win), mx, my);
             case COMPUTERS -> computers.mouseClicked(font, contentArea(win), mx, my);
@@ -898,6 +916,10 @@ public class SecurityOsScreen extends Screen {
             }
             case SETTINGS -> {
                 int cx = win.x + 6;
+                // Hoofdstuk 158: de knoppen van het IP (Change IP, of OK / Random / Cancel als het vak open staat).
+                if (clickIp(cx, win.y + TITLE_H + 3, mx, my)) {
+                    return;
+                }
                 int fieldY = win.y + TITLE_H + 60;
                 if (mx >= cx && mx < cx + 140 && my >= fieldY && my < fieldY + 14) {
                     editingPassword = true;
@@ -988,6 +1010,7 @@ public class SecurityOsScreen extends Screen {
             case LOGIC -> logic.mouseScrolled(contentArea(win), (int) mouseX, (int) mouseY, scrollY);
             case MONITOR -> monitor.mouseScrolled(scrollY);
             case BACKUP -> backup.mouseScrolled(scrollY);
+            case FORWARD -> forward.mouseScrolled(scrollY);
             case COMPUTERS -> computers.mouseScrolled(scrollY);
             // Logs staat onderaan vast (de nieuwste regel onderaan): het wiel omhoog toont oudere regels, en verder dan de
             // oudste gaat het niet (de nalezing van hoofdstuk 138; dat was al zo voor dit hoofdstuk).
@@ -1013,12 +1036,18 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.KEYCARDS && keycards.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.LOGIC && logic.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.ZONE && zone.charTyped(codePoint, modifiers)
-                || top != null && top.app == App.COMPUTERS && computers.charTyped(codePoint, modifiers)) {
+                || top != null && top.app == App.COMPUTERS && computers.charTyped(codePoint, modifiers)
+                || top != null && top.app == App.FORWARD && forward.charTyped(codePoint, modifiers)) {
             return true;
         }
         if (editingPassword && passwordText.length() < 8
                 && (codePoint >= 'a' && codePoint <= 'z' || codePoint >= '0' && codePoint <= '9')) {
             passwordText += codePoint;
+            return true;
+        }
+        if (editingIp && ipText.length() < com.senne.imttech.security.net.IpAddresses.MAX_LENGTH
+                && (codePoint >= '0' && codePoint <= '9' || codePoint == '.')) {
+            ipText += codePoint;
             return true;
         }
         return super.charTyped(codePoint, modifiers);
@@ -1039,8 +1068,23 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.KEYCARDS && keycards.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.LOGIC && logic.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.ZONE && zone.keyPressed(keyCode, scanCode, modifiers)
-                || top != null && top.app == App.COMPUTERS && computers.keyPressed(keyCode, scanCode, modifiers)) {
+                || top != null && top.app == App.COMPUTERS && computers.keyPressed(keyCode, scanCode, modifiers)
+                || top != null && top.app == App.FORWARD && forward.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
+        }
+        if (editingIp) {
+            if (keyCode == 259 && !ipText.isEmpty()) { // backspace
+                ipText = ipText.substring(0, ipText.length() - 1);
+                return true;
+            }
+            if (keyCode == 257 || keyCode == 335) { // enter
+                submitIp(false);
+                return true;
+            }
+            if (keyCode == 256) { // Esc: alleen het vak dicht, niet de hele desktop
+                editingIp = false;
+                return true;
+            }
         }
         if (editingPassword) {
             if (keyCode == 259 && !passwordText.isEmpty()) { // backspace
@@ -1053,6 +1097,91 @@ public class SecurityOsScreen extends Screen {
             }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    // ================================================================ Hoofdstuk 158: het IP veranderen
+
+    /** Waar de IP-regel van Settings staat (vanaf de bovenkant van de inhoud), en waar het invulvak begint en hoe breed het is. */
+    private static final int IP_ROW = 14;
+    private static final int IP_FIELD_X = 24;
+    private static final int IP_FIELD_W = 86;
+
+    /**
+     * De regel "IP: 10.42.0.7 [Change IP]" in Settings (jouw melding van 21 november: "ip kun je nog niet veranderen kun je dat
+     * fixen"). Met Change IP gaat er een vak open waar je een nieuw IP typt; OK bewaart het, Random kiest er een, Cancel
+     * sluit het vak. De server kijkt na of het een goed IP is en of het vrij is.
+     */
+    private void renderIp(GuiGraphics g, int cx, int cy) {
+        int y = cy + IP_ROW;
+        if (!editingIp) {
+            line(g, cx, y + 2, "IP:   " + data.getString("ip"), HudStyle.WHITE);
+            OsDraw.button(g, font, ipChangeX(cx), y, "Change IP", true, HudStyle.CYAN);
+            return;
+        }
+        line(g, cx, y + 2, "IP:", HudStyle.WHITE);
+        int fx = cx + IP_FIELD_X;
+        g.fill(fx, y, fx + IP_FIELD_W, y + OsDraw.BUTTON_H, HudStyle.argb(255, 0x0A141B));
+        HudStyle.brackets(g, fx, y, fx + IP_FIELD_W, y + OsDraw.BUTTON_H, 3, HudStyle.argb(255, HudStyle.CYAN));
+        String shown = ipText + ((System.currentTimeMillis() / 400) % 2 == 0 ? "_" : "");
+        g.drawString(font, shown, fx + 3, y + 2, HudStyle.argb(255, HudStyle.WHITE), false);
+        int[] b = ipButtons(cx);
+        OsDraw.button(g, font, b[0], y, "OK", !ipText.isEmpty(), HudStyle.GREEN);
+        OsDraw.button(g, font, b[1], y, "Random", true, HudStyle.CYAN);
+        OsDraw.button(g, font, b[2], y, "Cancel", true, OsDraw.GREY);
+    }
+
+    /** Waar de knop Change IP staat: net rechts van het langste IP dat kan ("IP:   255.255.255.255"). */
+    private int ipChangeX(int cx) {
+        return cx + font.width("IP:   255.255.255.255") + 8;
+    }
+
+    /** De x van OK, Random en Cancel achter het invulvak. */
+    private int[] ipButtons(int cx) {
+        int ok = cx + IP_FIELD_X + IP_FIELD_W + 4;
+        int random = ok + OsDraw.buttonWidth(font, "OK") + 3;
+        int cancel = random + OsDraw.buttonWidth(font, "Random") + 3;
+        return new int[]{ok, random, cancel};
+    }
+
+    /** Een klik op de IP-regel van Settings. Geeft true als het een van zijn knoppen of zijn vak was. */
+    private boolean clickIp(int cx, int cy, int mx, int my) {
+        int y = cy + IP_ROW;
+        if (!editingIp) {
+            if (OsDraw.inside(mx, my, ipChangeX(cx), y, OsDraw.buttonWidth(font, "Change IP"), OsDraw.BUTTON_H)) {
+                editingIp = true;
+                editingPassword = false;
+                ipText = data.getString("ip");
+                return true;
+            }
+            return false;
+        }
+        int[] b = ipButtons(cx);
+        if (OsDraw.inside(mx, my, b[0], y, OsDraw.buttonWidth(font, "OK"), OsDraw.BUTTON_H)) {
+            submitIp(false);
+            return true;
+        }
+        if (OsDraw.inside(mx, my, b[1], y, OsDraw.buttonWidth(font, "Random"), OsDraw.BUTTON_H)) {
+            submitIp(true);
+            return true;
+        }
+        if (OsDraw.inside(mx, my, b[2], y, OsDraw.buttonWidth(font, "Cancel"), OsDraw.BUTTON_H)) {
+            editingIp = false;
+            return true;
+        }
+        // Een klik in het vak zelf houdt het open.
+        return OsDraw.inside(mx, my, cx + IP_FIELD_X, y, IP_FIELD_W, OsDraw.BUTTON_H);
+    }
+
+    /** Stuurt het nieuwe IP (of "kies er een", met Random) naar de server, en sluit het vak. */
+    private void submitIp(boolean random) {
+        if (!random && ipText.isEmpty()) {
+            return;
+        }
+        CompoundTag args = new CompoundTag();
+        args.putString("ip", random ? "" : ipText.strip());
+        args.putBoolean("random", random);
+        send("ip_set", args);
+        editingIp = false;
     }
 
     private void submitPassword() {
@@ -1238,6 +1367,7 @@ public class SecurityOsScreen extends Screen {
             case LOGIC -> logic.render(g, font, area, mouseX, mouseY, partialTick);
             case MONITOR -> monitor.render(g, font, area, mouseX, mouseY, partialTick);
             case BACKUP -> backup.render(g, font, area, mouseX, mouseY, partialTick);
+            case FORWARD -> forward.render(g, font, area, mouseX, mouseY, partialTick);
             case ZONE -> zone.render(g, font, area, mouseX, mouseY, partialTick);
             case COMPUTERS -> computers.render(g, font, area, mouseX, mouseY, partialTick);
             case FILES -> files.render(g, font, area, mouseX, mouseY, partialTick);
@@ -1384,7 +1514,7 @@ public class SecurityOsScreen extends Screen {
 
     private void renderSettings(GuiGraphics g, int cx, int cy) {
         line(g, cx, cy, "System settings", HudStyle.CYAN);
-        line(g, cx, cy + 16, "IP:   " + data.getString("ip"), HudStyle.WHITE);
+        renderIp(g, cx, cy);
         line(g, cx, cy + 26, "Host: " + data.getString("host"), HudStyle.WHITE);
         line(g, cx, cy + 36, "SSH port: " + data.getInt("port"), HudStyle.WHITE);
         line(g, cx, cy + 47, data.getBoolean("hasPassword") ? "Change password:" : "Set a password:", HudStyle.WHITE);
@@ -1444,11 +1574,14 @@ public class SecurityOsScreen extends Screen {
         }
     }
 
-    /** Waar de lijst met apps in Settings staat (vanaf de linkerkant en de bovenkant van de inhoud): twee kolommen van negen. */
+    /**
+     * Waar de lijst met apps in Settings staat (vanaf de linkerkant en de bovenkant van de inhoud): twee kolommen van tien
+     * (hoofdstuk 158: met Forward erbij zijn er 19 apps naast Settings; met negen per kolom viel de laatste buiten het venster).
+     */
     private static final int APPS_X = 236;
     private static final int APPS_Y = 12;
     private static final int APPS_ROW = 11;
-    private static final int APPS_PER_COLUMN = 9;
+    private static final int APPS_PER_COLUMN = 10;
     private static final int APPS_COLUMN = 78;
 
     /** Een klik op een app in de lijst van Settings (hoofdstuk 54): weghalen of terugzetten. Geeft true als het er een was. */

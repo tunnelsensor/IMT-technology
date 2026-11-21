@@ -323,7 +323,7 @@ public final class FeedServer {
             }
             BlockState state = level.getBlockState(pos);
             SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, pos);
-            if (core == null || !mayWatch(player, level, core, pos, null)) {
+            if ((core == null || !mayWatch(player, level, core, pos, null)) && !forwardedToSession(player, level, pos)) {
                 result.status = FeedEntities.NO_ACCESS;
                 return result;
             }
@@ -364,6 +364,20 @@ public final class FeedServer {
                 aimRobot(checked, robot);
             }
         }
+    }
+
+    /**
+     * Hoofdstuk 158: wordt deze camera (met een forward die werkt) geforward naar de kern waarvan deze speler de desktop open
+     * heeft met de app Cameras? Dan mag hij hem ook zien.
+     */
+    private static boolean forwardedToSession(ServerPlayer player, ServerLevel level, BlockPos camera) {
+        SecurityOs.Session session = SecurityOs.session(player);
+        if (session == null || !session.rights(level).shows("CAMERAS")) {
+            return false;
+        }
+        net.minecraft.core.GlobalPos to = com.senne.imttech.security.net.Networks.forwardTarget(level.getServer(),
+                new com.senne.imttech.security.net.DeviceKey(level.dimension(), camera, -1));
+        return to != null && to.equals(net.minecraft.core.GlobalPos.of(session.dimension(), session.core()));
     }
 
     /**

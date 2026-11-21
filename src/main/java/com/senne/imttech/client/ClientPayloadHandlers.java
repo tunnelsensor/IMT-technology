@@ -55,7 +55,7 @@ public final class ClientPayloadHandlers {
     public static void onRelayEdit(RelayEditPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null) {
-            mc.setScreen(new RelayEditScreen(payload.index(), payload.network()));
+            mc.setScreen(new RelayEditScreen(payload));
         }
     }
 

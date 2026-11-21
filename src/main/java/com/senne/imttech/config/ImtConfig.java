@@ -360,6 +360,14 @@ public final class ImtConfig {
         /** Hetzelfde voor een Auth Console (hoofdstuk 49). */
         @Tunable(value = "Grid energy an Auth Console uses every two seconds (without it, its button does nothing)", energy = true)
         public static float AUTH_CONSOLE_UPKEEP = 10.0f;
+        /**
+         * Hoofdstuk 158 (jouw wens: "een nieuwe block die power gebruikt (veel)"): stroom die een Interdimensional Transmitter
+         * elke twee seconden haalt. Een kern gebruikt er 200, een zonnepaneel maakt er midden op de dag 960. Zonder stroom geen
+         * verbinding met de andere dimensies.
+         */
+        @Tunable(value = "Grid energy an Interdimensional Transmitter uses every two seconds (without it, its core has no link "
+                + "to other dimensions: no forwards between dimensions, and glasses in another dimension do not reach it)", energy = true)
+        public static float TRANSMITTER_UPKEEP = 2000.0f;
         /** Stroom die een Network Switch elke twee seconden haalt (zonder: geen netwerk door de switch). */
         @Tunable(value = "Grid energy a network switch uses every two seconds (without it, no network passes through it)", energy = true)
         public static float NETWORK_SWITCH_UPKEEP = 30.0f;
@@ -924,15 +932,24 @@ public final class ImtConfig {
     public static final class Relays {
         private Relays() {}
 
-        /** Hoeveel relais en schakelbare apparaten één speler kan aanmelden. */
-        // Hoofdstuk 134: hooguit 256, zoveel passen in de lijst die naar je spel gaat (ImtRelays.STREAM_CODEC).
-        @Tunable(value = "How many relays and switchable devices one player can register", min = 1, max = 256)
-        public static float MAX_RELAYS = 64.0f;
+        // Hoofdstuk 158: maxRelays (hoeveel apparaten één speler kon aanmelden) is weg: de apparaten staan nu op de kern
+        // (maxNetworkDevices hieronder).
         /** Hoe lang de naam van een relais (en van een groep) mag zijn. */
         @Tunable(value = "Longest name of a relay or relay group (letters)", min = 1, max = 64)
         public static float MAX_NAME = 24.0f;
-        /** Hoeveel groepen één speler mag hebben (14 oktober: groepen in plaats van tags). */
-        @Tunable(value = "Most relay groups one player can have", min = 1, max = 256)
+        /**
+         * Hoofdstuk 158: hoeveel apparaten (relais, laserpoorten, torentjes, camera's, speakers, kanten van een stroomkast...)
+         * het netwerk van één kern kan hebben, met hun naam en groep. Hooguit 1024: zoveel passen in de lijst die naar je
+         * bril gaat (zie NetworkView).
+         */
+        @Tunable(value = "How many named devices (relays, laser gates, turrets, cameras, speakers, cabinet sides...) the network "
+                + "of one security core can have", min = 1, max = 1024)
+        public static float MAX_NETWORK_DEVICES = 256.0f;
+        /**
+         * Hoeveel groepen één netwerk mag hebben (14 oktober: groepen in plaats van tags). Tot hoofdstuk 158 was dit per
+         * speler; nu staan de groepen op de kern (jouw antwoord van 21 november).
+         */
+        @Tunable(value = "Most device groups the network of one security core can have", min = 1, max = 256)
         public static float MAX_GROUPS = 32.0f;
         /** Wat één schakeling kost. */
         @Tunable(value = "Energy cost of switching a relay remotely", energy = true)

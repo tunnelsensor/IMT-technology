@@ -122,7 +122,8 @@ public final class Backups {
         }
         CompoundTag data = new CompoundTag();
         data.put("Logic", core.logic().save());
-        datacenters.add(target, here, core.ip(), core.hostname(), core.ownerId(), level.getGameTime(), size, auto, data, Math.round(ImtConfig.Logic.BACKUPS_KEPT));
+        // Hoofdstuk 158: de backup onthoudt het vaste nummer van deze kern (niet zijn IP, dat kan veranderen).
+        datacenters.add(target, here, core.systemKey(), core.hostname(), core.ownerId(), level.getGameTime(), size, auto, data, Math.round(ImtConfig.Logic.BACKUPS_KEPT));
         core.datacenter().backedUp(level.getGameTime());
         core.setChanged();
         core.logEvent(EventLog.Type.SYSTEM, (auto ? "Automatic backup" : "Backup by " + who) + " to " + summary.host()
@@ -183,7 +184,7 @@ public final class Backups {
             return Result.fail((at == null ? "Its datacenter" : at.host()) + " is offline: the backup can't be read");
         }
         LogicStore saved = LogicStore.load(backup.data().getCompound("Logic"));
-        boolean sameNetwork = backup.sourceIp().equals(core.ip());
+        boolean sameNetwork = core.isSystem(backup.sourceIp());
         core.logic().restoreFrom(saved, sameNetwork);
         LogicRunner.stop(level, core.getBlockPos());
         core.setChanged();
@@ -191,7 +192,7 @@ public final class Backups {
         String what = programs + " diagram" + (programs == 1 ? "" : "s")
                 + (sameNetwork ? " and " + saved.cards().size() + " keycard" + (saved.cards().size() == 1 ? "" : "s") : "");
         core.logEvent(EventLog.Type.SYSTEM, who + " restored a backup from " + at.host() + ": " + what);
-        return Result.ok("Restored " + what + (sameNetwork ? "" : " (keycards belong to " + backup.sourceIp() + ")"));
+        return Result.ok("Restored " + what + (sameNetwork ? "" : " (keycards belong to " + backup.sourceHost() + ")"));
     }
 
     private static Result delete(ServerLevel level, SecurityCoreBlockEntity core, int id, String who) {
@@ -248,7 +249,7 @@ public final class Backups {
             item.putString("from", backup.sourceHost());
             item.putString("at", at == null ? "?" : at.host());
             item.putBoolean("online", at != null && at.online());
-            item.putBoolean("same", backup.sourceIp().equals(core.ip()));
+            item.putBoolean("same", core.isSystem(backup.sourceIp()));
             item.putInt("size", backup.size());
             item.putInt("ago", (int) Math.max(0, (now - backup.time()) / 20));
             item.putBoolean("auto", backup.auto());

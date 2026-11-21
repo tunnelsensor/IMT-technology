@@ -203,6 +203,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.POWER_CABINET.get());
                 output.accept(ModItems.NETWORK_SWITCH.get());
                 output.accept(ModItems.ROUTER.get());
+                output.accept(ModItems.INTERDIMENSIONAL_TRANSMITTER.get());
             });
 
     /** De machines en werkbanken voor in je basis, en het licht en de relais. */

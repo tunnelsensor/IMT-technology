@@ -44,6 +44,9 @@ bunkers to raid.
   hang on routers); relays you place now need the network too, but still no power.
 - Wire your security with network cables, PoE cables and a network switch; network buttons and
   levers start your diagrams, and you can watch signals and power run along the cables.
+- One network per Security Core: device names and groups live on the core, and your glasses see the network of
+  the core they connect to. Forward a device to another core with its IP and password (change your IP after a
+  hack), even to another dimension with an Interdimensional Transmitter on both cores.
 - Rayshields (laser gates in six colours), shield domes, rocket and laser turrets, security
   cameras, remote frags you set off from afar (defuse them with shears), cracks that stay until you repair them.
 - Speakers for your base: upload your own sounds (mp4, m4a, mp3, wav or ogg; a video works too) into your Security

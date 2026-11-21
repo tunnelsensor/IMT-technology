@@ -63,7 +63,24 @@ public final class ModAttachments {
                 .build();
     }
 
-    /** De redstone-relais die deze speler heeft aangemeld (fase 9). */
+    /**
+     * Hoofdstuk 158: wat de bril van deze speler van zijn netwerk ziet (de apparaten van de kern waarmee hij verbonden is, en
+     * wat andere kernen ernaartoe forwarden). De server zet het (zie Networks.tickPlayer); het wordt niet bewaard.
+     */
+    public static final Supplier<AttachmentType<com.senne.imttech.security.net.NetworkView>> NETWORK_VIEW = ATTACHMENTS.register(
+            "network_view",
+            () -> AttachmentType.builder(() -> com.senne.imttech.security.net.NetworkView.EMPTY)
+                    .sync((holder, player) -> holder == player && player.connection != null
+                            && player.connection.hasChannel(SyncAttachmentsPayload.TYPE),
+                            com.senne.imttech.security.net.NetworkView.STREAM_CODEC)
+                    .build());
+
+    /**
+     * De redstone-relais die deze speler heeft aangemeld (fase 9). Sinds hoofdstuk 158 staan de namen en groepen op de kern
+     * (zie security/net/NetworkBooks): dit is alleen nog de lijst van vroeger, die bij het inloggen naar de netwerkboeken van
+     * de kernen verhuist (zie NetworkMigration). Wat erin blijft (een apparaat dat nog aan geen kern hangt), probeert hij later
+     * opnieuw.
+     */
     public static final Supplier<AttachmentType<ImtRelays>> RELAYS = ATTACHMENTS.register("relays",
             () -> AttachmentType.builder(() -> ImtRelays.EMPTY)
                     .serialize(ImtRelays.CODEC.codec())

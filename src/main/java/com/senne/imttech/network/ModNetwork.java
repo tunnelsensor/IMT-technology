@@ -41,8 +41,14 @@ public final class ModNetwork {
      * 55 (hoofdstuk 159): een item kan nu een Reinforcement Plate dragen (ModDataComponents.REINFORCED, een verstevigd blok
      * dat je weghakte). Een oudere versie kent dat stukje niet en zou van de server gegooid worden zodra zo'n item in
      * beeld komt; nu krijgt die speler bij het inloggen de melding dat zijn versie niet past.
+     *
+     * 56 (hoofdstuk 158): de namen en groepen staan op de kern (één netwerk per kern). Wat je bril van zijn netwerk ziet
+     * (ModAttachments.NETWORK_VIEW), de knoppen van een relais (RelayActionPayload: een apparaat met zijn wereld, plek en
+     * kanaal in plaats van een nummer in je lijst) en zijn scherm (RelayEditPayload) zijn anders, en een relais kan van een
+     * andere kern komen (Relay.via). Een oudere versie zou die berichten verkeerd lezen; nu krijgt die speler bij het
+     * inloggen de melding dat zijn versie niet past.
      */
-    private static final String PROTOCOL_VERSION = "55";
+    private static final String PROTOCOL_VERSION = "56";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

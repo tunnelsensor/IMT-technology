@@ -248,13 +248,13 @@ public final class AlarmSpeakers {
             ticks = Math.max(1, Math.round(node.soundSamples() * 20f / AlarmAudio.RATE));
             AlarmSounds.touch(level.getServer(), id);
         }
-        List<AlarmSpeakerBlockEntity> speakers = targets(level, core, target);
+        List<Target> speakers = targets(level, core, target);
         if (speakers.isEmpty()) {
             return Result.NO_SPEAKER;
         }
         boolean any = false;
-        for (AlarmSpeakerBlockEntity speaker : speakers) {
-            if (speaker.play(level, kind, id, ticks) != AlarmSpeakerBlockEntity.Played.OFFLINE) {
+        for (Target speaker : speakers) {
+            if (speaker.speaker().play(speaker.level(), kind, id, ticks) != AlarmSpeakerBlockEntity.Played.OFFLINE) {
                 any = true;
             }
         }
@@ -271,14 +271,14 @@ public final class AlarmSpeakers {
         if (clean.isEmpty()) {
             return Result.OK;
         }
-        List<AlarmSpeakerBlockEntity> speakers = targets(level, core, target);
+        List<Target> speakers = targets(level, core, target);
         if (speakers.isEmpty()) {
             return Result.NO_SPEAKER;
         }
         int ticks = speechTicks(clean);
         boolean any = false;
-        for (AlarmSpeakerBlockEntity speaker : speakers) {
-            if (speaker.speak(level, clean, ticks) != AlarmSpeakerBlockEntity.Played.OFFLINE) {
+        for (Target speaker : speakers) {
+            if (speaker.speaker().speak(speaker.level(), clean, ticks) != AlarmSpeakerBlockEntity.Played.OFFLINE) {
                 any = true;
             }
         }
@@ -298,10 +298,13 @@ public final class AlarmSpeakers {
      * speakers die de eigenaar van de kern mag instellen (van hem, van wie hij vertrouwt, of in zijn basis): de speaker van
      * een vreemde die op jouw kabel hangt, speelt jouw geluiden niet.
      */
-    static List<AlarmSpeakerBlockEntity> targets(ServerLevel level, SecurityCoreBlockEntity core, String target) {
+    /** Een speaker en de wereld waar hij staat (hoofdstuk 158: een geforwarde speaker kan in een andere dimensie staan). */
+    record Target(ServerLevel level, AlarmSpeakerBlockEntity speaker) {}
+
+    static List<Target> targets(ServerLevel level, SecurityCoreBlockEntity core, String target) {
         String wanted = target == null ? "" : target.strip();
         boolean all = wanted.isEmpty() || wanted.equalsIgnoreCase(ALL);
-        List<AlarmSpeakerBlockEntity> found = new ArrayList<>();
+        List<Target> found = new ArrayList<>();
         for (BlockPos pos : SecurityDevices.scan(level, core).alarms()) {
             if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof AlarmSpeakerBlockEntity speaker)) {
                 continue;
@@ -314,7 +317,28 @@ public final class AlarmSpeakers {
                 continue;
             }
             if (all || speaker.name().equalsIgnoreCase(wanted)) {
-                found.add(speaker);
+                found.add(new Target(level, speaker));
+            }
+        }
+        // Hoofdstuk 158: speakers die een andere kern hierheen forwardt (met een forward die werkt), onder hun naam hier.
+        if (core.systemId() != null) {
+            var server = level.getServer();
+            var books = com.senne.imttech.security.net.NetworkBooks.get(server);
+            var book = books.book(core.systemId());
+            for (var incoming : books.incoming(core.ip())) {
+                var key = incoming.key();
+                ServerLevel there = server.getLevel(key.dimension());
+                if (there == null || incoming.source().equals(core.systemId()) || !there.isLoaded(key.pos())
+                        || !(there.getBlockEntity(key.pos()) instanceof AlarmSpeakerBlockEntity speaker)
+                        || com.senne.imttech.security.net.Networks.forwardState(server, incoming.source(), key, incoming.forward())
+                                != com.senne.imttech.security.net.Networks.ForwardState.LIVE) {
+                    continue;
+                }
+                String alias = book == null ? "" : book.foreignName(key);
+                String name = alias.isEmpty() ? speaker.name() : alias;
+                if (all || name.equalsIgnoreCase(wanted)) {
+                    found.add(new Target(there, speaker));
+                }
             }
         }
         return found;

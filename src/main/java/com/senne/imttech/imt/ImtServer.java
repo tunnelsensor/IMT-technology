@@ -148,6 +148,14 @@ public final class ImtServer {
         }
         state.wasWearing = wearing;
         state.wornOwner = owner;
+        // Hoofdstuk 158: om de seconde wat je bril van zijn netwerk ziet (ook zonder bril: dan leeg); en om de minuut wat er
+        // nog in je oude lijst van relais staat naar de netwerkboeken (zie NetworkMigration).
+        if (player.tickCount % 20 == 0) {
+            com.senne.imttech.security.net.Networks.tickPlayer(player);
+        }
+        if (player.tickCount % com.senne.imttech.security.net.NetworkMigration.RETRY_TICKS == 0) {
+            com.senne.imttech.security.net.NetworkMigration.migrate(player);
+        }
 
         // Verkenningsdrone kwijt (neergeschoten, bril af...)? Dan terug naar je lichaam. Hoofdstuk 96: ook als de batterij
         // leeg is, want dan is de bril uit (je keek anders zonder HUD door de drone, en kon niet meer terug).
@@ -177,10 +185,6 @@ public final class ImtServer {
         // Eén keer per seconde energie verbruiken en effecten verversen.
         if (player.tickCount % 20 == 0) {
             secondTick(player, glasses, state);
-        }
-        // Af en toe: relais die er niet meer staan uit je redstone-lijst gooien.
-        if (player.tickCount % 100 == 0) {
-            ImtRedstone.pruneGhosts(player);
         }
         // Twee keer per seconde de HUD bijwerken.
         if (player.tickCount % 10 == 0) {

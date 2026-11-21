@@ -477,6 +477,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Tech
         add("Redstone relay (')", "Het relaisscherm, dan zet I.M.T de lamp op afstand aan en uit "
                 + "(ook met je stem: 'turn on the lamp').", new Vec3(3.5, -60, 2.5), 0, 20, s -> s
+                .onServer(0, DevNetworks::connectRelayCore)
                 .open(10, RelayListScreen::new)
                 .close(80)
                 .lookAt(5, Vec3.atCenterOf(LAMP))
@@ -485,16 +486,19 @@ final class ShowcaseFeatures {
                 .step(40, () -> relay(ImtRedstone.Op.TOGGLE))
                 .step(40, () -> relay(ImtRedstone.Op.PULSE))
                 .pause(60)
-                .step(0, () -> relay(ImtRedstone.Op.OFF)));
+                .step(0, () -> relay(ImtRedstone.Op.OFF))
+                .onServer(5, DevNetworks::disconnect));
 
         add("Relay: name and group", "Een relais een naam geven (rechtsklik op het relais, ook zonder bril, of "
                 + "'rename' in het relaisscherm). Onder 'Group' staat waar het in zit ('No group' als het nergens in "
                 + "zit); een groep kiezen doe je sinds 16 oktober in de app Groups op de desktop (dat zegt de regel "
                 + "eronder). Alles in dezelfde groep zet je met één commando tegelijk aan of uit.",
                 new Vec3(3.5, -60, 2.5), 0, 20, s -> s
-                .open(10, () -> new RelayEditScreen(0))
+                .onServer(0, DevNetworks::connectRelayCore)
+                .open(10, () -> RelayEditScreen.ofViewAt(net.minecraft.core.BlockPos.containing(Minecraft.getInstance().player.position()).offset(1, 0, 0)))
                 .pause(150)
-                .close(0));
+                .close(0)
+                .onServer(0, DevNetworks::disconnect));
 
         add("Relay groups, invert and emitter", "13 en 14 oktober. Drie relais met een redstonelamp erachter: "
                 + "'Door 1' en 'Door 2' in de groep 'security room' (in 'restricted', in 'base', jouw voorbeeld), en "
@@ -514,12 +518,10 @@ final class ShowcaseFeatures {
                 .pause(50)
                 .open(0, RelayListScreen::new)
                 .pause(100)
-                .open(0, () -> new RelayEditScreen(Minecraft.getInstance().player.getData(ModAttachments.RELAYS)
-                        .indexAt(Minecraft.getInstance().level.dimension(), RELAY_YARD.offset(1, 0, 0))))
+                .open(0, () -> RelayEditScreen.ofViewAt(RELAY_YARD.offset(1, 0, 0)))
                 .pause(90)
                 .close(0)
-                .open(0, () -> new RelayEditScreen(Minecraft.getInstance().player.getData(ModAttachments.RELAYS)
-                        .indexAt(Minecraft.getInstance().level.dimension(), RELAY_YARD.offset(5, 0, 0))))
+                .open(0, () -> RelayEditScreen.ofViewAt(RELAY_YARD.offset(5, 0, 0)))
                 .pause(90)
                 .close(0)
                 .onServer(0, player -> com.senne.imttech.redstone.RelayEmitters.open(player, RELAY_YARD.offset(6, 0, 2)))
@@ -531,7 +533,8 @@ final class ShowcaseFeatures {
                 .pause(140)
                 .close(0)
                 .stand(0, RELAY_YARD.getX() + 3.5, RELAY_YARD.getY(), RELAY_YARD.getZ() + 2.5, 180, 65)
-                .pause(60));
+                .pause(60)
+                .onServer(0, DevNetworks::disconnect));
 
         add("Rayshield: personal shield", "Een energieschild om je heen (van buitenaf bekeken): sinds hoofdstuk 54 zie je "
                 + "het als een blauwe bol om je lijf, die zacht klopt (jouw notitie). Dan komen er drie pijlen van opzij op je "
@@ -5078,6 +5081,10 @@ final class ShowcaseFeatures {
         BlockPos core = y.offset(0, 0, 3);
         level.setBlockAndUpdate(core, com.senne.imttech.registry.ModBlocks.SECURITY_CORE.get().defaultBlockState());
         claimTowerCore(player, core);
+        // Hoofdstuk 158: de relais en de groepen in het netwerk van deze kern, en je bril ermee verbonden.
+        if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity yardCore) {
+            DevNetworks.adopt(player, yardCore, true);
+        }
         BlockPos emitter = y.offset(6, 0, 2);
         level.setBlockAndUpdate(emitter, com.senne.imttech.registry.ModBlocks.RELAY_EMITTER.get().defaultBlockState());
         if (level.getBlockEntity(emitter) instanceof com.senne.imttech.redstone.RelayEmitterBlockEntity entity) {
@@ -5302,7 +5309,7 @@ final class ShowcaseFeatures {
         placeInput(level, lab.offset(5, 1, 7), com.senne.imttech.registry.ModBlocks.CODE_PANEL.get().defaultBlockState(), "Lights panel");
         // Het diagram, en de keycard-groepen van het lab (25 oktober): "lab" en "guest" zitten in "staff".
         if (level.getBlockEntity(lab) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
-            com.senne.imttech.logic.LogicDevices.refresh(level, core, player);
+            DevNetworks.adopt(player, core, false); // hoofdstuk 158: de twee relais in het netwerk van het lab
             core.logic().addGroup("staff", "");
             core.logic().addGroup("lab", "staff");
             core.logic().addGroup("guest", "staff");
@@ -6277,7 +6284,8 @@ final class ShowcaseFeatures {
     }
 
     private static void relay(ImtRedstone.Op op) {
-        PacketDistributor.sendToServer(RelayActionPayload.switchOne(0, op));
+        // Hoofdstuk 158: op naam, via het netwerk van je bril (de rondleiding verbindt die met zijn kern).
+        PacketDistributor.sendToServer(RelayActionPayload.switchNamed("Relay 1", op));
     }
 
     private static void holo(HoloActionPayload.Op op, int value) {

@@ -495,8 +495,10 @@ public final class ImtTechGameTests {
                 if (data == null) {
                     continue;
                 }
-                if (!data.ip().equals(core.ip())) {
-                    throw new GameTestAssertException("De kaart is voor een ander netwerk: " + data.ip() + " in plaats van " + core.ip());
+                // Hoofdstuk 158: de kaart kent het vaste nummer van de kern, niet zijn IP.
+                if (!core.wroteCard(data) || !data.system().equals(core.systemKey())) {
+                    throw new GameTestAssertException("De kaart is voor een ander netwerk: " + data.system() + " in plaats van "
+                            + core.systemKey());
                 }
                 if (!core.logic().inGroup(data.number(), com.senne.imttech.structures.TowerGuards.STAFF)) {
                     throw new GameTestAssertException("De kaart zit niet in de groep staff");
@@ -539,6 +541,9 @@ public final class ImtTechGameTests {
         var core = (com.senne.imttech.security.SecurityCoreBlockEntity) helper.getBlockEntity(pos);
         if (owner != null) {
             core.setOwner(owner);
+            // Zoals neerzetten in het spel (SecurityCoreBlock.setPlacedBy): meteen een IP en een vast nummer, zodat apparaten
+            // die de test daarna neerzet meteen in zijn netwerk komen (hoofdstuk 158).
+            core.ensureSystem(helper.getLevel());
         }
         return core;
     }
@@ -1491,15 +1496,20 @@ public final class ImtTechGameTests {
             }
             var data = com.senne.imttech.logic.KeycardItem.data(written);
             if (data == null || blanks != 1 || data.number() != 1001 || data.colour() != 3
-                    || !"Lab access".equals(data.label()) || !core.ip().equals(data.ip())
+                    || !"Lab access".equals(data.label()) || !core.systemKey().equals(data.system()) || !data.ip().isEmpty()
                     || !core.logic().card(1001).groups().equals(java.util.List.of("Lab"))) {
                 throw new GameTestAssertException("De kaart werd niet goed geschreven: " + data + " (nog " + blanks + " leeg)");
             }
-            if (!core.logic().isValid(core.ip(), data)) {
+            if (!core.logic().isValid(core, data)) {
                 throw new GameTestAssertException("Een net geschreven kaart is niet geldig");
             }
-            if (core.logic().isValid("10.0.0.1", data)
-                    || core.logic().isValid(core.ip(), new com.senne.imttech.logic.KeycardData(core.ip(), "x", 1002, 5, "x"))) {
+            // Hoofdstuk 158: een kaart van een ander netwerk (ander vast nummer), een kaart met alleen het IP van NU van deze
+            // kern (zo'n kaart van voor hoofdstuk 158 hoort bij de kern die toen dat IP had, niet bij een nieuwe), of een nummer
+            // dat niet op de lijst staat: allemaal ongeldig.
+            if (core.logic().isValid(core, new com.senne.imttech.logic.KeycardData("", "x", 1001, 3, "x",
+                            java.util.UUID.randomUUID().toString()))
+                    || core.logic().isValid(core, new com.senne.imttech.logic.KeycardData(core.ip(), "x", 1001, 3, "x"))
+                    || core.logic().isValid(core, com.senne.imttech.logic.KeycardData.forCore(core, 1002, 5, "x"))) {
                 throw new GameTestAssertException("Een kaart van een ander netwerk, of met een nummer dat niet op de lijst staat, is geldig");
             }
             net.minecraft.nbt.CompoundTag block = new net.minecraft.nbt.CompoundTag();
@@ -1507,7 +1517,7 @@ public final class ImtTechGameTests {
             block.putBoolean("on", true);
             com.senne.imttech.security.os.SecurityOs.handleAction(owner,
                     new com.senne.imttech.network.OsActionPayload(coreAbs, "card_block", block));
-            if (core.logic().isValid(core.ip(), data)) {
+            if (core.logic().isValid(core, data)) {
                 throw new GameTestAssertException("Een geblokkeerde kaart is nog geldig");
             }
             // Geen server: de lezer wordt rood.
@@ -4344,12 +4354,20 @@ public final class ImtTechGameTests {
         }
         ServerPlayer owner = makeImtOwner(helper, new BlockPos(1, 3, 1));
         ((com.senne.imttech.energy.PowerCabinetBlockEntity) helper.getBlockEntity(cabinet)).setOwner(owner.getUUID());
-        ImtRedstone.registerChannel(owner, helper.absolutePos(cabinet), Direction.EAST.get3DDataValue(),
-                "cabinet east", "Cabinet 1");
+        // Hoofdstuk 158: de zes kanten staan in het netwerk van de kern (de knop LINK in het scherm van de kast; de kant met
+        // nummer 5 is oost), en de bril van de eigenaar is met die kern verbonden.
+        var core = ForwardGameTests.poweredCore(helper, new BlockPos(8, 2, 8), owner);
+        ForwardGameTests.connectGlasses(owner, core);
+        List<String> sides = List.of("cabinet down", "cabinet up", "cabinet north", "cabinet south", "cabinet west", "cabinet east");
+        if (!sides.get(Direction.EAST.get3DDataValue()).equals("cabinet east")
+                || !com.senne.imttech.security.net.Networks.registerChannels(level, helper.absolutePos(cabinet), sides, "Cabinet 1")) {
+            throw new GameTestAssertException("De kanten van de stroomkast kwamen niet in het netwerk van de kern");
+        }
         ImtRedstone.handleAction(owner, com.senne.imttech.network.RelayActionPayload.switchNamed("cabinet east",
                 ImtRedstone.Op.ON));
         if (com.senne.imttech.energy.PowerGrid.available(level, east) <= 0) {
-            throw new GameTestAssertException("I.M.T zette de oostkant niet weer aan");
+            throw new GameTestAssertException("I.M.T zette de oostkant niet weer aan. I.M.T zei: '"
+                    + ImtRedstone.lastToldText() + "'" + ForwardGameTests.diagnose(level, helper.absolutePos(cabinet), core));
         }
         helper.succeed();
     }
@@ -5220,30 +5238,39 @@ public final class ImtTechGameTests {
         helper.succeed();
     }
 
+    /**
+     * Een gesloopt relais verdwijnt uit het netwerk van zijn kern (en dus uit het redstone-scherm van je bril). Sinds hoofdstuk
+     * 158 staat de lijst op de kern: een regel van een relais dat er niet meer staat (verdwenen terwijl die kern niet geladen
+     * was), ruimt de kern zelf op bij zijn volgende ronde (om de vijf seconden).
+     */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "voice")
     public static void relay_forgotten_when_broken(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
         ServerPlayer owner = makeImtOwner(helper, new BlockPos(1, 3, 1));
+        var core = ForwardGameTests.poweredCore(helper, new BlockPos(1, 2, 6), owner);
         BlockPos relayPos = new BlockPos(3, 2, 3);
         helper.setBlock(relayPos, ModBlocks.RELAY.get());
-        ImtRedstone.register(owner, helper.absolutePos(relayPos));
-        if (owner.getData(ModAttachments.RELAYS).relays().isEmpty()) {
-            throw new GameTestAssertException("Het relais kwam niet in de lijst van de bril");
+        BlockPos abs = helper.absolutePos(relayPos);
+        ImtRedstone.register(owner, abs);
+        var books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
+        if (com.senne.imttech.security.net.Networks.entryOf(level, List.of(abs)) == null) {
+            throw new GameTestAssertException("Het relais kwam niet in het netwerk van de kern");
         }
         // Slopen: dan hoort hij ook uit het redstone-scherm te verdwijnen.
         helper.setBlock(relayPos, Blocks.AIR);
-        if (!owner.getData(ModAttachments.RELAYS).relays().isEmpty()) {
-            throw new GameTestAssertException("Het gesloopte relais staat nog in de lijst");
+        if (com.senne.imttech.security.net.Networks.entryOf(level, List.of(abs)) != null) {
+            throw new GameTestAssertException("Het gesloopte relais staat nog in het netwerk van de kern");
         }
 
-        // En het opruimen achteraf, voor relais die verdwenen terwijl je uitgelogd was
-        // (of die al in je lijst stonden van voor deze opruiming).
-        ImtRedstone.register(owner, helper.absolutePos(new BlockPos(4, 2, 4))); // daar staat niets
-        if (owner.getData(ModAttachments.RELAYS).relays().isEmpty()) {
-            throw new GameTestAssertException("Het spook-relais kwam niet in de lijst");
+        // En het opruimen achteraf: een regel van een relais dat er niet meer staat (hier: er stond er nooit een).
+        BlockPos ghost = helper.absolutePos(new BlockPos(4, 2, 4));
+        books.add(core.systemId(), new com.senne.imttech.redstone.Relay("Ghost", "", level.dimension(), ghost), false);
+        if (com.senne.imttech.security.net.Networks.entryOf(level, List.of(ghost)) == null) {
+            throw new GameTestAssertException("Het spook-relais kwam niet in het netwerk");
         }
-        ImtRedstone.pruneGhosts(owner);
-        if (!owner.getData(ModAttachments.RELAYS).relays().isEmpty()) {
-            throw new GameTestAssertException("Een relais zonder kastje bleef in de lijst staan");
+        com.senne.imttech.security.net.Networks.reconcile(level, core);
+        if (com.senne.imttech.security.net.Networks.entryOf(level, List.of(ghost)) != null) {
+            throw new GameTestAssertException("Een relais zonder kastje bleef in het netwerk staan");
         }
         helper.succeed();
     }

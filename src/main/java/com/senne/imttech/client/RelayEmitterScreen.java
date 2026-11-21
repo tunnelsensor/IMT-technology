@@ -132,8 +132,9 @@ public class RelayEmitterScreen extends Screen {
                 HudStyle.argb(150, 0x9FC9D6), false);
         g.drawString(font, Component.translatable("screen.imttech.relay_emitter.target"), left + 10, top + 36,
                 HudStyle.argb(200, HudStyle.WHITE), false);
-        // Hoeveel apparaten die naam of groep nu zijn (in jouw eigen lijst; van een ander: wat de server zei).
-        int found = start.mine() ? data().named(targetBox.getValue()).size() : start.found();
+        // Hoeveel apparaten die naam of groep nu zijn: wat de server zei (hoofdstuk 158: in het netwerk van de plek van de
+        // emitter, niet in je eigen lijst; dat kent je spel niet altijd).
+        int found = start.found();
         if (!targetBox.getValue().isBlank()) {
             Component line = found == 0
                     ? Component.translatable("screen.imttech.relay_emitter.none")

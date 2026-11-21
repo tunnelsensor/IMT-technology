@@ -1465,7 +1465,9 @@ public final class RcCarGameTests {
             load(owner, car, "Strip miner");
             check(car.programName().equals("Strip miner") && car.functions().equals(List.of("dig")),
                     "Laden met de knop Program lukte niet: " + car.programName() + " " + car.functions());
-            check(car.programServer().equals(core.ip()), "De auto weet niet van welke server zijn programma kwam");
+            // Hoofdstuk 158: het vaste nummer van de server (niet zijn IP, dat kan veranderen).
+            check(car.programServer().equals(core.systemKey()) && core.isSystem(car.programServer()),
+                    "De auto weet niet van welke server zijn programma kwam");
             CompoundTag row = carRow(helper, core, car);
             check(row.getString("prog").equals("Strip miner") && !row.getBoolean("old") && !row.getBoolean("other")
                     && row.getBoolean("arm"), "De app Robots ziet de auto niet goed: " + row);
@@ -1511,11 +1513,11 @@ public final class RcCarGameTests {
             // Opgepakt en weer neergezet: zijn programma, de naam ervan en de server gaan mee.
             load(owner, car, "Strip miner");
             RcCarData data = car.toData();
-            check(data.program().equals("Strip miner") && data.source().contains("def deeper") && data.programServer().equals(core.ip()),
+            check(data.program().equals("Strip miner") && data.source().contains("def deeper") && data.programServer().equals(core.systemKey()),
                     "Het programma zat niet in zijn item");
             RcCarEntity copy = ModEntities.RC_CAR.get().create(helper.getLevel());
             copy.applyData(data);
-            check(copy.programName().equals("Strip miner") && copy.programServer().equals(core.ip())
+            check(copy.programName().equals("Strip miner") && copy.programServer().equals(core.systemKey())
                     && copy.functions().equals(List.of("dig", "deeper")), "Weer neergezet had hij zijn programma niet meer");
             RcCarData oldItem = RcCarData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
             check(oldItem.program().isEmpty() && oldItem.programServer().isEmpty(), "Een item van vóór deze update heeft een programmanaam");

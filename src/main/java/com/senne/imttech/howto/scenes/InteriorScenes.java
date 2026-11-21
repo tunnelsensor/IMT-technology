@@ -86,8 +86,8 @@ public final class InteriorScenes {
         s.idle(10);
         s.rightClick(HowToSceneBuilder.face(relayA, Direction.SOUTH), ItemStack.EMPTY);
         s.text(90, HowToSceneBuilder.top(relayA), Side.RIGHT,
-                "Put an *I.M.T Relay* next to a lamp, door, piston or hopper, and right-click it to give it a name (no glasses"
-                        + " needed).");
+                "Put an *I.M.T Relay* next to a lamp, door, piston or hopper, and right-click it to give it a name. The name lives"
+                        + " on the network of its core.");
         s.idle(95);
 
         s.chapter("Switch it from anywhere");
@@ -102,8 +102,8 @@ public final class InteriorScenes {
         s.change(relayA, relay(true));
         s.change(lampA, lamp(true));
         s.text(95, HowToSceneBuilder.top(lampA), Side.RIGHT,
-                "I.M.T switches it from anywhere in the world: with your glasses (['] list), your voice (turn on the lamp),"
-                        + " or a diagram: on(\"Lamp\").");
+                "I.M.T switches it from anywhere: with glasses connected to its core (['] list), your voice (turn on the lamp),"
+                        + " or a diagram on that core: on(\"Lamp\").");
         s.idle(100);
 
         s.chapter("Groups");

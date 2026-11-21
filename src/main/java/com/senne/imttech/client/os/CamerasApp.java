@@ -181,7 +181,9 @@ final class CamerasApp {
         }
         renderFeed(g, font, camera, a.x(), fy, fw, fh, true, false, partialTick);
         boolean use = screen.mayUse(SecurityOsScreen.App.CAMERAS);
+        boolean forwarded = camera.getBoolean("fwd");
         String hint = robot ? "You look through its eyes: its program decides where it looks"
+                : forwarded ? "Forwarded from another system: aim and rename it on its own core"
                 : !use ? "View only on this computer"
                 : renaming ? "Enter = save   Esc = cancel   empty = number"
                 : "Drag the image or use the arrow keys to aim";
@@ -189,8 +191,8 @@ final class CamerasApp {
         // Rechts: terug, en (alleen bij een camerablok) de pijltjes en een andere naam geven.
         int px = a.x() + fw + 8;
         OsDraw.button(g, font, px, fy, "Back", true, HudStyle.CYAN);
-        if (robot || !use) {
-            return; // een robot, of (hoofdstuk 40) een Computer waar Cameras op View staat: alleen Back
+        if (robot || !use || forwarded) {
+            return; // een robot, (hoofdstuk 40) een Computer waar Cameras op View staat, of een geforwarde camera: alleen Back
         }
         for (Arrow arrow : Arrow.values()) {
             OsDraw.button(g, font, px + arrow.dx, fy + arrow.dy, arrow.label, true, HudStyle.CYAN);
@@ -345,7 +347,8 @@ final class CamerasApp {
     /** Het camerablok in het grote beeld, of null (de muur, of een robot: die draai of hernoem je niet). */
     private @Nullable BlockPos bigBlock() {
         CompoundTag camera = big == null ? null : find(big);
-        return camera == null || isRobot(camera) ? null : posOf(camera);
+        // Hoofdstuk 158: een camera die een andere kern hierheen forwardt, draai en hernoem je op zijn eigen kern (nalezing).
+        return camera == null || isRobot(camera) || camera.getBoolean("fwd") ? null : posOf(camera);
     }
 
     void mouseClicked(Font font, SecurityOsScreen.Area a, int mx, int my) {

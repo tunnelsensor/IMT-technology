@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "imttech:block/interdimensional_transmitter_side_on",
+    "top": "imttech:block/interdimensional_transmitter_top_on",
+    "bottom": "imttech:block/interdimensional_transmitter_bottom"
+  }
+}

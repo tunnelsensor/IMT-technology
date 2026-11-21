@@ -239,6 +239,10 @@ public class ImtTech {
         // Hoofdstuk 94: camerabeelden van overal (de wereld rond de camera's die je bekijkt naar je spel sturen), en het net
         // van een kern geladen houden zolang iemand het gebruikt (een camera aan een lange kabel blijft eraan hangen).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.NetworkKeeper::onServerTick);
+        // Hoofdstuk 158: een Interdimensional Transmitter met stroom houdt zijn stuk wereld en dat van zijn kern draaiend.
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.Transmitters::onServerTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) ->
+                com.senne.imttech.lan.Transmitters.clear());
         // Hoofdstuk 120: een zone blijft geladen (behalve de buitenste rand), ook als er niemand in de buurt is. De tickets
         // horen bij een eigen "ticket controller" van NeoForge: zo bewaart Minecraft ze in de wereld.
         modEventBus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent event) ->
@@ -296,6 +300,11 @@ public class ImtTech {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, com.senne.imttech.guns.NeckCard::onDeath);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.guns.NeckCard::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.guns.NeckCard::onLoggedIn);
+        // Hoofdstuk 158: de oude lijst van relais van een speler verhuist bij het inloggen naar de netwerkboeken van de kernen;
+        // en bij het starten van de server gaan de boeken weg van kernen die nergens meer zijn.
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.security.net.NetworkMigration::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
+                com.senne.imttech.security.net.NetworkBooks.get(event.getServer()).forgetOrphans(event.getServer()));
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.guns.NeckCard::onServerStopped);
         // Hoofdstuk 52 (stap 3): iemand doodschieten geeft ervaring.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.guns.GunSkillsServer::onDeath);

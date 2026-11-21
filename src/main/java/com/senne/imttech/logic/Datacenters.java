@@ -57,7 +57,9 @@ public final class Datacenters extends SavedData {
 
     /**
      * Eén backup: wat er op stond (de diagrammen en keycards, als LogicStore), van welk netwerk,
-     * waar hij staat, en wanneer.
+     * waar hij staat, en wanneer. {@code sourceIp} is sinds hoofdstuk 158 het vaste nummer van de kern die hem maakte (zie
+     * SecurityCoreBlockEntity.systemKey); een backup van daarvoor heeft het IP van toen. Vergelijk met
+     * SecurityCoreBlockEntity.isSystem, niet met het IP van nu.
      */
     public record Backup(int id, GlobalPos target, GlobalPos source, String sourceIp, String sourceHost, @Nullable UUID owner,
                          long time, int size, boolean auto, CompoundTag data) {}

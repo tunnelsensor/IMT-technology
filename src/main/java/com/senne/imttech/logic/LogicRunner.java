@@ -70,7 +70,7 @@ public final class LogicRunner {
     /** Zo lang (ticks) jaagt de beveiliging op wie een alarm() veroorzaakte. */
     private static final int ALARM_HUNT = 600;
     /** Om de zoveel ticks neemt de kern de namen van de apparaten over van de eigenaar. */
-    private static final int REFRESH_DEVICES = 100;
+    public static final int REFRESH_DEVICES = 100;
 
     /**
      * Wat er gebeurde toen een run startte: welke trigger, welk apparaat (de lezer of het paneel),
@@ -84,15 +84,34 @@ public final class LogicRunner {
                           boolean trusted, boolean owner, @Nullable KeycardData card, boolean cardValid, String code,
                           com.senne.imttech.training.Training.@Nullable Info training, List<String> cardGroups,
                           boolean leverOn, boolean authValid, boolean authOld, String authCode, boolean requestAccepted,
-                          EventLog.@Nullable Entry logEntry) {
+                          EventLog.@Nullable Entry logEntry,
+                          @Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> sourceDim) {
         /**
          * {@code cardGroups} (25 oktober): de groepen waar de kaart zelf in zit, zoals de kern ze kent toen hij gelezen
          * werd (een nagemaakte kaart: de groep die de hacker koos). Leeg voor een ongeldige kaart. {@code leverOn}
          * (hoofdstuk 38): na een netwerkhendel, of hij nu aan staat ({@code lever.on}). {@code logEntry} (hoofdstuk 138):
-         * na {@code when logged:} de nieuwe regel van het logboek (die {@code flag(...)} markeert).
+         * na {@code when logged:} de nieuwe regel van het logboek (die {@code flag(...)} markeert). {@code sourceDim}
+         * (hoofdstuk 158): de wereld van {@code sourcePos} als die niet die van de kern is (een lezer of knop die een andere
+         * kern hierheen forwardt); null = de wereld van de kern.
          */
         public Context {
             cardGroups = List.copyOf(cardGroups);
+        }
+
+        /** Met een regel van het logboek, in de wereld van de kern (zie sourceDim). */
+        public Context(Op trigger, String source, @Nullable BlockPos sourcePos, @Nullable UUID player, String playerName,
+                       boolean trusted, boolean owner, @Nullable KeycardData card, boolean cardValid, String code,
+                       com.senne.imttech.training.Training.@Nullable Info training, List<String> cardGroups,
+                       boolean leverOn, boolean authValid, boolean authOld, String authCode, boolean requestAccepted,
+                       EventLog.@Nullable Entry logEntry) {
+            this(trigger, source, sourcePos, player, playerName, trusted, owner, card, cardValid, code, training, cardGroups,
+                    leverOn, authValid, authOld, authCode, requestAccepted, logEntry, null);
+        }
+
+        /** Hoofdstuk 158: hetzelfde, maar het apparaat staat in deze andere wereld (een geforwarde lezer, knop, ...). */
+        public Context withSourceDim(@Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+            return new Context(trigger, source, sourcePos, player, playerName, trusted, owner, card, cardValid, code, training,
+                    cardGroups, leverOn, authValid, authOld, authCode, requestAccepted, logEntry, dimension);
         }
 
         /** Zonder regel van het logboek (alles behalve when logged:). */
@@ -115,13 +134,13 @@ public final class LogicRunner {
         /** Hetzelfde, met wat het codepaneel van de autorisatiecode vond (hoofdstuk 49: auth.valid, auth.old, auth.code). */
         public Context withAuth(boolean valid, boolean old, String current) {
             return new Context(trigger, source, sourcePos, player, playerName, trusted, owner, card, cardValid, code, training,
-                    cardGroups, leverOn, valid, old, current, requestAccepted, logEntry);
+                    cardGroups, leverOn, valid, old, current, requestAccepted, logEntry, sourceDim);
         }
 
         /** Hetzelfde, met het antwoord op een toegangsverzoek (hoofdstuk 49: request.accepted). */
         public Context withRequest(boolean accepted) {
             return new Context(trigger, source, sourcePos, player, playerName, trusted, owner, card, cardValid, code, training,
-                    cardGroups, leverOn, authValid, authOld, authCode, accepted, logEntry);
+                    cardGroups, leverOn, authValid, authOld, authCode, accepted, logEntry, sourceDim);
         }
 
         /** Zonder hendel. */
@@ -472,14 +491,45 @@ public final class LogicRunner {
      * die het bestuurt (een torentje via zijn netwerkkabel, een relais via zijn gebied: zie SecurityCores.controllerOf).
      */
     public static void switched(ServerLevel level, BlockPos pos, int channel, boolean on) {
-        SecurityCoreBlockEntity core = SecurityCores.controllerOf(level, pos);
-        if (core == null || core.logic().programs().isEmpty()) {
-            return;
-        }
         Op trigger = on ? Op.TURNED_ON : Op.TURNED_OFF;
-        for (String name : core.logic().namesAt(pos, channel)) {
-            fire(level, core, trigger, name, Context.plain(trigger, name));
+        SecurityCoreBlockEntity core = SecurityCores.controllerOf(level, pos);
+        if (core != null && !core.logic().programs().isEmpty()) {
+            for (String name : core.logic().namesAt(pos, channel)) {
+                fire(level, core, trigger, name, Context.plain(trigger, name));
+            }
         }
+        // Hoofdstuk 158: ook op de kern waar dit apparaat naartoe geforward wordt, met de namen die het daar heeft en in de
+        // wereld van die kern. Wat de kern van het apparaat zelf doet (geen diagrammen, niet geladen) maakt niet uit
+        // (gevonden door de nalezing: een kern die alleen forwardt, heeft vaak zelf geen diagrammen).
+        com.senne.imttech.security.net.DeviceKey key = forwardKey(level, pos, channel);
+        GlobalPos to = key == null ? null : com.senne.imttech.security.net.Networks.forwardTarget(level.getServer(), key);
+        ServerLevel there = to == null ? null : level.getServer().getLevel(to.dimension());
+        if (there != null && there.isLoaded(to.pos()) && there.getBlockEntity(to.pos()) instanceof SecurityCoreBlockEntity receiver
+                && receiver != core && !receiver.logic().programs().isEmpty()) {
+            for (String name : receiver.logic().namesAt(key.dimension(), key.pos(), key.channel())) {
+                fire(there, receiver, trigger, name, Context.plain(trigger, name));
+            }
+        }
+    }
+
+    /**
+     * Hoofdstuk 158: onder welke sleutel dit apparaat geforward wordt, of null (niet geforward). Meestal zijn eigen plek; bij
+     * een laserpoort of -brug van meer zenders de zender waarmee hij in zijn netwerkboek staat.
+     */
+    private static com.senne.imttech.security.net.@Nullable DeviceKey forwardKey(ServerLevel level, BlockPos pos, int channel) {
+        com.senne.imttech.security.net.DeviceKey key = new com.senne.imttech.security.net.DeviceKey(level.dimension(), pos, channel);
+        com.senne.imttech.security.net.NetworkBooks books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
+        if (books.forwarderOf(key) != null) {
+            return key;
+        }
+        if (channel < 0) {
+            com.senne.imttech.redstone.Relay entry = com.senne.imttech.security.net.Networks.entryOf(level,
+                    com.senne.imttech.security.net.Networks.members(level, pos));
+            if (entry != null && books.forwarderOf(com.senne.imttech.security.net.DeviceKey.of(entry)) != null) {
+                return com.senne.imttech.security.net.DeviceKey.of(entry);
+            }
+        }
+        return null;
     }
 
     /** Niet te veel triggers per seconde (anders zou een diagram dat zichzelf aanzet de server platleggen). */
@@ -538,8 +588,9 @@ public final class LogicRunner {
     public static void tick(ServerLevel level, SecurityCoreBlockEntity core) {
         long now = level.getGameTime();
         if ((now + core.getBlockPos().hashCode()) % REFRESH_DEVICES == 0) {
-            LogicDevices.refreshIfOwnerOnline(level, core);
+            // Hoofdstuk 158: eerst de namen van Biebia's poort in het netwerkboek, dan het telefoonboek daaruit.
             com.senne.imttech.structures.TowerGuards.refreshBiebiaDevices(level, core); // een kern van niemand (hoofdstuk 54)
+            LogicDevices.refresh(level, core);
         }
         boolean hasPrograms = !core.logic().programs().isEmpty();
         Runtime runtime = RUNTIMES.get(GlobalPos.of(level.dimension(), core.getBlockPos()));
@@ -796,12 +847,14 @@ public final class LogicRunner {
                 }
             }
             case ACCEPT, DENY -> {
-                if (context.sourcePos() != null) {
+                // Hoofdstuk 158: een lezer die een andere kern hierheen forwardt, staat misschien in een andere wereld.
+                ServerLevel at = context.sourceDim() == null ? level : level.getServer().getLevel(context.sourceDim());
+                if (context.sourcePos() != null && at != null) {
                     boolean ok = node.op == Op.ACCEPT;
-                    InputDeviceBlock.flash(level, context.sourcePos(), ok ? InputLight.OK : InputLight.DENIED);
+                    InputDeviceBlock.flash(at, context.sourcePos(), ok ? InputLight.OK : InputLight.DENIED);
                     // Het antwoord loopt als een vakje van de kern terug naar de lezer (hoofdstuk 38).
-                    com.senne.imttech.lan.CableTraffic.signal(level, context.sourcePos(), false);
-                    level.playSound(null, context.sourcePos(), ok ? ModSounds.IMT_CONFIRM.get() : ModSounds.IMT_DENIED.get(),
+                    com.senne.imttech.lan.CableTraffic.signal(at, context.sourcePos(), false);
+                    at.playSound(null, context.sourcePos(), ok ? ModSounds.IMT_CONFIRM.get() : ModSounds.IMT_DENIED.get(),
                             SoundSource.BLOCKS, 0.7f, 1.0f);
                 }
             }

@@ -91,8 +91,9 @@ public final class PowerCabinets {
     }
 
     /**
-     * Meld de zes schakelaars aan bij I.M.T (in het redstone-tabblad, in een eigen groep).
-     * Alleen de eigenaar mag dat: op afstand schakelen is voor hem.
+     * Meld de zes schakelaars aan bij I.M.T (in het redstone-tabblad, in een eigen groep). Alleen de eigenaar mag dat: op
+     * afstand schakelen is voor hem. Sinds hoofdstuk 158 komen ze in het netwerk van de kern in wiens gebied de kast staat (de
+     * namen staan op de kern); zonder kern kan het niet (zonder netwerk schakel je niets van op afstand).
      */
     private static void link(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         if (!(level.getBlockEntity(pos) instanceof PowerCabinetBlockEntity cabinet)
@@ -104,10 +105,34 @@ public final class PowerCabinets {
             ImtServer.send(player, Component.translatable("imt.imttech.msg.relay_needs_imt"), ImtMessagePayload.Level.WARNING);
             return;
         }
-        String group = ImtRedstone.nextCabinetGroup(player);
+        com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.net.Networks.coreOf(level, pos);
+        if (core == null) {
+            ImtServer.send(player, Component.translatable("imt.imttech.msg.device_no_core", state.getBlock().getName()),
+                    ImtMessagePayload.Level.WARNING);
+            return;
+        }
+        // Hoofdstuk 158 (nalezing): alleen wie namen in dat netwerk mag schrijven, zet er een kast in.
+        if (!com.senne.imttech.security.net.Networks.mayName(player, core)) {
+            ImtServer.send(player, Component.translatable("imt.imttech.msg.device_not_your_network", state.getBlock().getName(),
+                    core.hostname()), ImtMessagePayload.Level.WARNING);
+            return;
+        }
+        // Staan zijn kanten er al in, dan zegt LINK dat (en maakt hij geen nieuwe groep).
+        String already = com.senne.imttech.security.net.Networks.cabinetGroup(level, pos);
+        if (!already.isEmpty()) {
+            ImtServer.send(player, Component.translatable("screen.imttech.cabinet.already_linked", already),
+                    ImtMessagePayload.Level.INFO);
+            return;
+        }
+        String group = com.senne.imttech.security.net.Networks.nextCabinetGroup(level, pos);
+        java.util.List<String> names = new java.util.ArrayList<>();
         for (Direction side : Direction.values()) {
-            String name = group + " " + Component.translatable(sideKey(state, side)).getString().toLowerCase(java.util.Locale.ROOT);
-            ImtRedstone.registerChannel(player, pos, side.get3DDataValue(), name, group);
+            names.add(group + " " + Component.translatable(sideKey(state, side)).getString().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (!com.senne.imttech.security.net.Networks.registerChannels(level, pos, names, group)) {
+            ImtServer.send(player, Component.translatable("imt.imttech.msg.network_full", core.hostname(),
+                    com.senne.imttech.security.net.NetworkBooks.maxDevices()), ImtMessagePayload.Level.WARNING);
+            return;
         }
         ImtServer.send(player, Component.translatable("screen.imttech.cabinet.linked", group), ImtMessagePayload.Level.INFO);
     }

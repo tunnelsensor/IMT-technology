@@ -152,7 +152,12 @@ public final class DatacenterGlasses {
          * Hoofdstuk 123: verbonden met een wachtwoord dat de kern niet meer heeft (de eigenaar zette een nieuw, of iemand nam
          * de kern over): opnieuw verbinden met het nieuwe wachtwoord.
          */
-        PASSWORD_CHANGED;
+        PASSWORD_CHANGED,
+        /**
+         * Hoofdstuk 158 (jouw antwoord: "Ook de bril heeft hem nodig"): de kern staat in een andere dimensie dan jij, en hij
+         * heeft geen Interdimensional Transmitter met stroom. Dan bereikt je bril hem niet.
+         */
+        NO_TRANSMITTER;
 
         /** Kan de bril nu nadenken en bewaren? */
         public boolean works() {
@@ -248,8 +253,18 @@ public final class DatacenterGlasses {
         return glasses.isEmpty() || !ImtData.isAuthorized(glasses, player) ? null : ImtData.getUplink(glasses);
     }
 
+    /**
+     * Waar de bril van deze speler aan hangt. Hoofdstuk 158: staat die kern in een andere dimensie dan de speler, dan moet hij
+     * een Interdimensional Transmitter met stroom hebben (zie CoreNetworkData.hasTransmitter); anders NO_TRANSMITTER.
+     */
     private static Resolved resolve(ServerPlayer player) {
-        return resolve(player.server, uplinkOf(player));
+        Resolved base = resolve(player.server, uplinkOf(player));
+        if (base.server() != null && !base.server().pos().dimension().equals(player.level().dimension())
+                && !com.senne.imttech.security.net.CoreNetworkData.get(player.server)
+                        .hasTransmitter(player.server, base.server().pos())) {
+            return new Resolved(Link.NO_TRANSMITTER, null, base.host());
+        }
+        return base;
     }
 
     /** Is de bril die deze speler op heeft met een kern verbonden (of het daar nu werkt of niet)? */
@@ -313,6 +328,7 @@ public final class DatacenterGlasses {
             case NOT_CONNECTED -> Component.translatable("imt.imttech.msg.datacenter_not_connected");
             case PASSWORD_CHANGED -> Component.translatable("imt.imttech.msg.datacenter_password_changed", host);
             case OFFLINE -> Component.translatable("imt.imttech.msg.datacenter_offline", host);
+            case NO_TRANSMITTER -> Component.translatable("imt.imttech.msg.network_no_transmitter", host);
             default -> Component.translatable("imt.imttech.msg.datacenter_none", host);
         };
         ImtServer.send(player, message, ImtMessagePayload.Level.WARNING);

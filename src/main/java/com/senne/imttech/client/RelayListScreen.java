@@ -18,7 +18,12 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Het redstone-scherm: al je I.M.T-relais, als een boom van groepen.
+ * Het redstone-scherm: de apparaten van het netwerk van je bril, als een boom van groepen.
+ *
+ * Sinds hoofdstuk 158 (jouw wens van 21 november: "ben je niet verbonden met dat netwerk dan heb je die dingen niet") zijn dat
+ * de apparaten van de kern waarmee je bril verbonden is (G-menu, Systems, Datacenter), met de namen en groepen van die kern,
+ * en de apparaten die andere kernen ernaartoe forwarden (die staan er met "from ..." bij). Niet verbonden: dan staat er hoe je
+ * verbindt. Een relais van een andere kern van jou zie je hier dus niet, tenzij die kern het naar dit netwerk forwardt.
  *
  * Per soort apparaat (relais, koepels, torentjes, stroomkasten) zie je je groepen, met de groepen die
  * erin zitten eronder (14 oktober: "base > restricted > security room"):
@@ -73,9 +78,15 @@ public class RelayListScreen extends Screen {
         return Minecraft.getInstance().player;
     }
 
-    private static ImtRelays data() {
+    /** Wat je bril van zijn netwerk ziet (de server stuurt het, zie Networks.tickPlayer). */
+    private static com.senne.imttech.security.net.NetworkView view() {
         LocalPlayer player = player();
-        return player == null ? ImtRelays.EMPTY : player.getData(ModAttachments.RELAYS);
+        return player == null ? com.senne.imttech.security.net.NetworkView.EMPTY
+                : player.getData(ModAttachments.NETWORK_VIEW);
+    }
+
+    private static ImtRelays data() {
+        return view().list();
     }
 
     // ---------------------------------------------------------------- Opbouw
@@ -157,17 +168,26 @@ public class RelayListScreen extends Screen {
         }
     }
 
-    /** De knoppen van één relais: aan, uit, puls en wijzigen. */
+    /**
+     * De knoppen van één apparaat: aan, uit, puls en wijzigen. Hoofdstuk 158: het bericht noemt het apparaat bij zijn plek (en
+     * van welke kern het komt), niet bij zijn nummer in de lijst: die kan intussen veranderen.
+     */
     private void addRelayButtons(int index, int y) {
+        Relay relay = shown.get(index);
+        if (relay == null) {
+            return;
+        }
+        com.senne.imttech.security.net.DeviceKey key = com.senne.imttech.security.net.DeviceKey.of(relay);
+        String via = relay.via();
         int x = left + PANEL_W - 190;
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.relays.on"),
-                button -> send(RelayActionPayload.switchOne(index, ImtRedstone.Op.ON))).bounds(x, y, 34, 18).build());
+                button -> send(RelayActionPayload.switchOne(key, via, ImtRedstone.Op.ON))).bounds(x, y, 34, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.relays.off"),
-                button -> send(RelayActionPayload.switchOne(index, ImtRedstone.Op.OFF))).bounds(x + 36, y, 34, 18).build());
+                button -> send(RelayActionPayload.switchOne(key, via, ImtRedstone.Op.OFF))).bounds(x + 36, y, 34, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.relays.pulse"),
-                button -> send(RelayActionPayload.switchOne(index, ImtRedstone.Op.PULSE))).bounds(x + 72, y, 40, 18).build());
+                button -> send(RelayActionPayload.switchOne(key, via, ImtRedstone.Op.PULSE))).bounds(x + 72, y, 40, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.relays.edit"),
-                button -> Minecraft.getInstance().setScreen(new RelayEditScreen(index))).bounds(x + 114, y, 66, 18).build());
+                button -> Minecraft.getInstance().setScreen(new RelayEditScreen(relay))).bounds(x + 114, y, 66, 18).build());
     }
 
     /** De knoppen van een hele groep (met alles wat erin zit, ook in groepen eronder). */
@@ -222,8 +242,15 @@ public class RelayListScreen extends Screen {
         super.render(g, mouseX, mouseY, a);
 
         g.drawString(font, title, left + 8, top + 8, HudStyle.argb(255, HudStyle.CYAN), true);
-        String count = shown.relays().size() + "/" + Math.round(ImtConfig.Relays.MAX_RELAYS);
-        g.drawString(font, count, left + PANEL_W - 8 - font.width(count), top + 8, HudStyle.argb(180, HudStyle.WHITE), true);
+        // Hoofdstuk 158: welk netwerk dit is (de kern waarmee je bril verbonden is).
+        com.senne.imttech.security.net.NetworkView view = view();
+        if (!view.host().isEmpty()) {
+            String network = Component.translatable("screen.imttech.relays.network", view.host()).getString();
+            int roomLeft = left + 16 + font.width(title);
+            g.drawString(font, font.plainSubstrByWidth(network, left + PANEL_W - 8 - roomLeft),
+                    left + PANEL_W - 8 - Math.min(font.width(network), left + PANEL_W - 8 - roomLeft), top + 8,
+                    HudStyle.argb(180, HudStyle.WHITE), true);
+        }
         // Waar je groepen instelt (16 oktober: alleen nog op de desktop), onderaan tussen de bladerknoppen en Done.
         int bottom = top + 28 + ROWS_PER_PAGE * ROW_H + 6;
         int hintLeft = left + 60;
@@ -232,9 +259,19 @@ public class RelayListScreen extends Screen {
 
         LocalPlayer player = player();
         if (rows.isEmpty()) {
-            g.drawCenteredString(font, Component.translatable("screen.imttech.relays.empty"), left + PANEL_W / 2,
+            // Hoofdstuk 158: geen netwerk? Dan zeggen we waarom (en hoe je verbindt).
+            String why = switch (view.state()) {
+                case com.senne.imttech.security.net.NetworkView.NOT_CONNECTED, com.senne.imttech.security.net.NetworkView.NO_GLASSES ->
+                        "screen.imttech.relays.not_connected";
+                case com.senne.imttech.security.net.NetworkView.PASSWORD_CHANGED -> "screen.imttech.relays.password_changed";
+                case com.senne.imttech.security.net.NetworkView.NO_SYSTEM -> "screen.imttech.relays.no_system";
+                case com.senne.imttech.security.net.NetworkView.NO_TRANSMITTER -> "screen.imttech.relays.no_transmitter";
+                default -> "screen.imttech.relays.empty";
+            };
+            g.drawCenteredString(font, Component.translatable(why, view.host()), left + PANEL_W / 2,
                     top + 40, HudStyle.argb(170, HudStyle.WHITE));
-            HudStyle.wrappedCentered(g, font, Component.translatable("screen.imttech.relays.hint"),
+            HudStyle.wrappedCentered(g, font, Component.translatable(view.connected() ? "screen.imttech.relays.hint"
+                            : "screen.imttech.relays.connect_hint"),
                     left + PANEL_W / 2, top + 54, PANEL_W - 24, HudStyle.argb(140, HudStyle.WHITE));
             return;
         }
@@ -266,7 +303,11 @@ public class RelayListScreen extends Screen {
                     g.fill(x + 2, row.y() + 5, x + 8, row.y() + 11, HudStyle.argb(255, on ? HudStyle.GREEN : 0x40525C));
                     g.drawString(font, font.plainSubstrByWidth(relay.name(), textRight - x - 14), x + 14, row.y() + 1,
                             HudStyle.argb(255, HudStyle.WHITE), true);
-                    String where = NavigationScreen.locationText(player, relay.dimension(), relay.pos()).getString();
+                    // Hoofdstuk 158: een apparaat dat een andere kern hierheen forwardt: van welke kern het komt.
+                    String where = relay.forwarded()
+                            ? Component.translatable("screen.imttech.relays.from", relay.via()).getString() + "  "
+                            + NavigationScreen.locationText(player, relay.dimension(), relay.pos()).getString()
+                            : NavigationScreen.locationText(player, relay.dimension(), relay.pos()).getString();
                     g.drawString(font, font.plainSubstrByWidth(where, textRight - x - 14), x + 14, row.y() + 10,
                             HudStyle.argb(165, 0x9FC9D6), false);
                 }

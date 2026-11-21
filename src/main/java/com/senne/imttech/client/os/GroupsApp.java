@@ -39,21 +39,53 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Rename</b>: een andere naam voor de gekozen groep of het gekozen relais.</li>
  *   <li><b>Delete</b>: de gekozen groep weg; wat erin zat, schuift een laag omhoog.</li>
  * </ul>
- * Het zijn altijd JOUW relais (een relais is van wie het neerzette), ook aan de desktop van een ander. De
- * lijst komt uit je eigen spel (de server stuurt hem al, zie ModAttachments); wat je verandert, gaat als
- * een gewoon relais-bericht naar de server, die zelf controleert of het mag (geen rondjes, niet te veel
- * groepen).
+ * Sinds hoofdstuk 158 (jouw antwoord van 21 november: de namen en groepen staan op de kern) zijn het de apparaten en groepen
+ * van het netwerk van DEZE kern, niet meer je eigen lijst: wat je hier verandert, ziet iedereen op dat netwerk (zijn bril, de
+ * diagrammen van de kern). Apparaten die een andere kern hierheen forwardt, staan er ook in ("from ..."): die zet je in een
+ * groep van dit netwerk, en Rename geeft ze hier een bijnaam. De lijst stuurt de server mee met de desktop (alleen als hij
+ * veranderde, zie GroupsDesktop); wat je verandert, gaat als opdracht naar de server, die zelf controleert of het mag (geen
+ * rondjes, niet te veel groepen).
  */
 final class GroupsApp {
     private enum Kind { TOP, GROUP, RELAY }
 
-    /** Een regel in de boom: de bovenste regel, een groep, of een relais (index in je lijst). */
-    private record Row(Kind kind, String group, int relay, int depth) {
-        /** Dezelfde groep of hetzelfde relais (waar hij in de boom staat, maakt niet uit). */
+    /**
+     * Een regel in de boom: de bovenste regel, een groep, of een apparaat (zijn nummer in de lijst van nu, en wie het is: zijn
+     * plek en van welke kern). Een gekozen apparaat zoeken we terug op wie het is, niet op zijn nummer (gevonden door de
+     * nalezing: de lijst is van iedereen op het netwerk, en kwam er intussen een apparaat bij, dan wees het nummer naar een
+     * ander apparaat, en hernoemde Rename dat).
+     */
+    private record Row(Kind kind, String group, int relay, int depth,
+                       com.senne.imttech.security.net.@Nullable DeviceKey key, String via) {
+        Row(Kind kind, String group, int relay, int depth) {
+            this(kind, group, relay, depth, null, "");
+        }
+
+        /** Een regel voor het apparaat met dit nummer in deze lijst. */
+        static Row device(ImtRelays data, String group, int index, int depth) {
+            Relay relay = data.relays().get(index);
+            return new Row(Kind.RELAY, group, index, depth, com.senne.imttech.security.net.DeviceKey.of(relay), relay.via());
+        }
+
+        /** Dezelfde groep of hetzelfde apparaat (waar het in de boom staat, maakt niet uit). */
         boolean same(@Nullable Row other) {
             return other != null && kind == other.kind
-                    && (kind == Kind.RELAY ? relay == other.relay : group.equalsIgnoreCase(other.group));
+                    && (kind == Kind.RELAY ? java.util.Objects.equals(key, other.key) && via.equals(other.via)
+                    : group.equalsIgnoreCase(other.group));
         }
+    }
+
+    /** Het apparaat van deze regel in de lijst van nu (gezocht op zijn plek en kern), of null als het er niet meer in staat. */
+    private static @Nullable Relay relayOf(ImtRelays data, @Nullable Row row) {
+        if (row == null || row.kind() != Kind.RELAY || row.key() == null) {
+            return null;
+        }
+        for (Relay relay : data.relays()) {
+            if (row.key().matches(relay) && relay.via().equals(row.via())) {
+                return relay;
+            }
+        }
+        return null;
     }
 
     /** Wat je aan het typen bent: niets, de naam van een nieuwe groep, of een nieuwe naam. */
@@ -76,13 +108,38 @@ final class GroupsApp {
     private Input input = Input.NONE;
     private @Nullable EditBox nameBox;
 
+    /** De laatste lijst van de server (die stuurt hem alleen als hij veranderde), en welke versie dat was. */
+    private ImtRelays cached = ImtRelays.EMPTY;
+    private int cachedRev = Integer.MIN_VALUE;
+
     GroupsApp(SecurityOsScreen screen) {
         this.screen = screen;
     }
 
-    private static ImtRelays data() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        return player == null ? ImtRelays.EMPTY : player.getData(ModAttachments.RELAYS);
+    /** De apparaten en groepen van het netwerk van deze kern (hoofdstuk 158, zie GroupsDesktop.snapshot). */
+    private ImtRelays data() {
+        net.minecraft.nbt.CompoundTag tag = screen.data().getCompound("groups");
+        if (tag.contains("rev") && tag.getInt("rev") != cachedRev) {
+            cachedRev = tag.getInt("rev");
+            cached = tag.contains("list") ? ImtRelays.CODEC.codec()
+                    .parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("list")).result().orElse(ImtRelays.EMPTY) : ImtRelays.EMPTY;
+        }
+        return cached;
+    }
+
+    /** De argumenten die een apparaat aanwijzen voor de server: zijn plek, kanaal, en van welke kern het komt. */
+    private static net.minecraft.nbt.CompoundTag deviceArgs(Relay relay) {
+        net.minecraft.nbt.CompoundTag args = com.senne.imttech.security.net.DeviceKey.of(relay).save();
+        args.putString("via", relay.via());
+        return args;
+    }
+
+    private void op(String op, String... keyValues) {
+        net.minecraft.nbt.CompoundTag args = new net.minecraft.nbt.CompoundTag();
+        for (int i = 0; i + 1 < keyValues.length; i += 2) {
+            args.putString(keyValues[i], keyValues[i + 1]);
+        }
+        screen.send(op, args);
     }
 
     // ================================================================ De boom
@@ -96,7 +153,7 @@ final class GroupsApp {
         // Relais zonder groep: onderaan, direct onder "top level".
         for (int i = 0; i < data.relays().size(); i++) {
             if (!data.relays().get(i).hasGroup()) {
-                rows.add(new Row(Kind.RELAY, "", i, 1));
+                rows.add(Row.device(data, "", i, 1));
             }
         }
         return rows;
@@ -112,7 +169,7 @@ final class GroupsApp {
         }
         for (int i = 0; i < data.relays().size(); i++) {
             if (data.relays().get(i).isIn(group)) {
-                rows.add(new Row(Kind.RELAY, group, i, depth + 1));
+                rows.add(Row.device(data, group, i, depth + 1));
             }
         }
     }
@@ -140,7 +197,7 @@ final class GroupsApp {
     }
 
     private @Nullable Relay selectedRelay(ImtRelays data) {
-        return selected != null && selected.kind() == Kind.RELAY ? data.get(selected.relay()) : null;
+        return relayOf(data, selected);
     }
 
     // ================================================================ Slepen
@@ -161,13 +218,14 @@ final class GroupsApp {
         if (from.kind() == Kind.GROUP) {
             return !data.wouldLoop(from.group(), into) && !data.parentOf(from.group()).equalsIgnoreCase(into);
         }
-        Relay relay = data.get(from.relay());
+        Relay relay = relayOf(data, from);
         return from.kind() == Kind.RELAY && relay != null && !relay.isIn(into);
     }
 
     // ================================================================ Tekenen
 
     void render(GuiGraphics g, Font font, SecurityOsScreen.Area a, int mx, int my, float partialTick) {
+        // Op een Computer of telefoon (alleen kijken) staan de knoppen er niet: dan zie je alleen de boom.
         ImtRelays data = data();
         String group = selectedGroup(data);
         Relay relay = selectedRelay(data);
@@ -203,8 +261,8 @@ final class GroupsApp {
             renderRow(g, font, a, data, row, ry);
         }
         if (data.relays().isEmpty() && data.groups().isEmpty()) {
-            g.drawString(font, "No relays yet. Place an I.M.T relay and", a.x() + 6, top + ROW + 2, HudStyle.argb(255, OsDraw.GREY), false);
-            g.drawString(font, "right-click it, or make a group with New group.", a.x() + 6, top + ROW + 12, HudStyle.argb(255, OsDraw.GREY), false);
+            g.drawString(font, "No devices on this network yet. Connect relays,", a.x() + 6, top + ROW + 2, HudStyle.argb(255, OsDraw.GREY), false);
+            g.drawString(font, "gates or turrets to this core, or make a group.", a.x() + 6, top + ROW + 12, HudStyle.argb(255, OsDraw.GREY), false);
         }
 
         // Onderaan: het naamvak, of een korte uitleg.
@@ -215,7 +273,7 @@ final class GroupsApp {
             String hint = dragging && pressed != null && into != null && !canDrop(data, pressed, into) && pressed.kind() == Kind.GROUP
                     && data.wouldLoop(pressed.group(), into)
                     ? "Can't: '" + into + "' is inside '" + pressed.group() + "' (that would make a loop)"
-                    : "Drag a relay or group onto a group. Top line = no group.";
+                    : "Drag a device or group onto a group. Top line = no group.";
             g.drawString(font, OsDraw.fitRight(font, hint, a.w()), a.x(), by + 2,
                     HudStyle.argb(255, hint.startsWith("Can't") ? HudStyle.RED : OsDraw.GREY), false);
         }
@@ -229,7 +287,7 @@ final class GroupsApp {
 
     private static String label(ImtRelays data, Row row) {
         return switch (row.kind()) {
-            case TOP -> "Your relays (top level)";
+            case TOP -> "This network (top level)";
             case GROUP -> row.group();
             case RELAY -> {
                 Relay relay = data.get(row.relay());
@@ -260,7 +318,9 @@ final class GroupsApp {
                 }
                 // Een lampje (groen = aan), de naam, en rechts waar het staat.
                 g.fill(x + 2, ry + 3, x + 7, ry + 8, HudStyle.argb(255, RelayLabels.isOn(relay) ? HudStyle.GREEN : 0x40525C));
-                String where = relay.pos().getX() + " " + relay.pos().getY() + " " + relay.pos().getZ();
+                // Hoofdstuk 158: een apparaat dat een andere kern hierheen forwardt: van welke kern.
+                String where = relay.forwarded() ? "from " + relay.via()
+                        : relay.pos().getX() + " " + relay.pos().getY() + " " + relay.pos().getZ();
                 int rx = a.x() + a.w() - 4 - font.width(where);
                 g.drawString(font, where, rx, ry + 2, HudStyle.argb(255, OsDraw.GREY), false);
                 g.drawString(font, OsDraw.fitRight(font, relay.name(), rx - x - 18), x + 13, ry + 2, HudStyle.argb(255, 0xCFE3EA), false);
@@ -320,9 +380,7 @@ final class GroupsApp {
             } else if (OsDraw.inside(mx, my, a.x() + newW + renameW + 6, a.y(), deleteW, OsDraw.BUTTON_H)) {
                 String group = selectedGroup(data);
                 if (group != null) {
-                    send(RelayActionPayload.group(RelayActionPayload.Op.GROUP_DELETE, group, ""));
-                    String parent = data.parentOf(group);
-                    screen.showNotice("Deleted '" + group + "'" + (parent.isEmpty() ? "" : ", its contents are now in '" + parent + "'"), false);
+                    op("grp_delete", "group", group);
                     selected = null;
                 }
             }
@@ -365,16 +423,15 @@ final class GroupsApp {
             }
             return;
         }
-        String where = into.isEmpty() ? "no group" : "'" + into + "'";
         if (from.kind() == Kind.GROUP) {
-            send(RelayActionPayload.group(RelayActionPayload.Op.GROUP_PARENT, from.group(), into));
-            screen.showNotice("'" + from.group() + "' is now in " + where, false);
+            op("grp_parent", "group", from.group(), "parent", into);
             selected = new Row(Kind.GROUP, from.group(), -1, 0);
         } else {
-            Relay relay = data.get(from.relay());
+            Relay relay = relayOf(data, from);
             if (relay != null) {
-                send(RelayActionPayload.rename(from.relay(), relay.name(), into));
-                screen.showNotice("'" + relay.name() + "' is now in " + where, false);
+                net.minecraft.nbt.CompoundTag args = deviceArgs(relay);
+                args.putString("group", into);
+                screen.send("grp_dev", args);
             }
             selected = null;
         }
@@ -424,8 +481,7 @@ final class GroupsApp {
                 screen.showNotice("There is already a group called '" + data.spelling(text) + "'", true);
                 return;
             }
-            send(RelayActionPayload.group(RelayActionPayload.Op.GROUP_CREATE, text, parent));
-            screen.showNotice("Group '" + text + "' created" + (parent.isEmpty() ? "" : " in '" + parent + "'"), false);
+            op("grp_new", "name", text, "parent", parent);
             selected = new Row(Kind.GROUP, text, -1, 0);
         } else if (kind == Input.RENAME) {
             String group = selectedGroup(data);
@@ -435,10 +491,12 @@ final class GroupsApp {
                     screen.showNotice("There is already a group called '" + data.spelling(text) + "'", true);
                     return;
                 }
-                send(RelayActionPayload.group(RelayActionPayload.Op.GROUP_RENAME, group, text));
+                op("grp_rename", "group", group, "name", text);
                 selected = new Row(Kind.GROUP, text, -1, 0);
             } else if (relay != null && selected != null) {
-                send(RelayActionPayload.rename(selected.relay(), text, relay.group()));
+                net.minecraft.nbt.CompoundTag args = deviceArgs(relay);
+                args.putString("name", text);
+                screen.send("grp_dev", args);
             }
         }
     }
@@ -470,9 +528,6 @@ final class GroupsApp {
         dragging = false;
     }
 
-    private static void send(RelayActionPayload payload) {
-        PacketDistributor.sendToServer(payload);
-    }
 
     // ================================================================ Rondleiding
 

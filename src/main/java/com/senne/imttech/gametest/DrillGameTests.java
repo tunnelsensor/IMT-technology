@@ -112,7 +112,7 @@ public final class DrillGameTests {
         helper.runAfterDelay(2, () -> {
             ImtTechGameTests.startServer(helper, rack, core);
             var old = core.logic().issue("Old card", 1, "test", "");
-            cards[0] = new KeycardData(core.ip(), core.hostname(), old.number(), 1, "Old card");
+            cards[0] = KeycardData.forCore(core, old.number(), 1, "Old card");
             ItemStack stack = new ItemStack(ModItems.KEYCARD.get());
             KeycardItem.write(stack, cards[0]);
             owner.getInventory().add(stack);
@@ -120,7 +120,7 @@ public final class DrillGameTests {
         });
         helper.runAfterDelay(2 + afterCountdown(), () -> {
             var found = core.logic().issue("Found card", 1, "test", "");
-            cards[1] = new KeycardData(core.ip(), core.hostname(), found.number(), 1, "Found card");
+            cards[1] = KeycardData.forCore(core, found.number(), 1, "Found card");
             check(Training.isCardFromBefore(level, core.getBlockPos(), owner.getUUID(), cards[0].number())
                     && !Training.isCardFromBefore(level, core.getBlockPos(), owner.getUUID(), cards[1].number()),
                     "De oefening onthield de kaarten van het begin niet goed");

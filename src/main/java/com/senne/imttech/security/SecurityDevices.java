@@ -412,7 +412,51 @@ public final class SecurityDevices {
             tag.putFloat("tilt", camera.tilt());
             list.add(tag);
         }
+        addForwardedCameras(level, core, list);
         return list;
+    }
+
+    /**
+     * Hoofdstuk 158: camera's die een andere kern hierheen forwardt (met een forward die werkt), in deze dimensie: die staan
+     * ook op de bewakingsmuur, met hun naam hier. (Het beeld van een camera in een andere dimensie kan je spel niet tekenen:
+     * die staat alleen in Devices.)
+     */
+    private static void addForwardedCameras(ServerLevel level, SecurityCoreBlockEntity core, ListTag list) {
+        if (core.systemId() == null) {
+            return;
+        }
+        var server = level.getServer();
+        var books = com.senne.imttech.security.net.NetworkBooks.get(server);
+        var book = books.book(core.systemId());
+        for (var incoming : books.incoming(core.ip())) {
+            var key = incoming.key();
+            if (key.dimension() != level.dimension() || incoming.source().equals(core.systemId()) || !level.isLoaded(key.pos())
+                    || !(level.getBlockEntity(key.pos()) instanceof CameraBlockEntity camera)
+                    || com.senne.imttech.security.net.Networks.forwardState(server, incoming.source(), key, incoming.forward())
+                            != com.senne.imttech.security.net.Networks.ForwardState.LIVE) {
+                continue;
+            }
+            BlockState state = level.getBlockState(key.pos());
+            String alias = book == null ? "" : book.foreignName(key);
+            CompoundTag tag = position("camera", key.pos());
+            // Zonder bijnaam en zonder eigen naam: de naam in het netwerk van zijn kern, of anders "Camera" (nalezing).
+            var source = books.book(incoming.source());
+            var entry = source == null ? null : source.entry(key);
+            String name = !alias.isEmpty() ? alias : !camera.name().isEmpty() ? camera.name()
+                    : entry != null ? entry.name() : "Camera";
+            tag.putString("name", name);
+            tag.putBoolean("on", state.getValue(CameraBlock.ONLINE));
+            net.minecraft.world.phys.Vec3 eye = CameraBlockEntity.eye(key.pos(), state);
+            tag.putDouble("ex", eye.x);
+            tag.putDouble("ey", eye.y);
+            tag.putDouble("ez", eye.z);
+            tag.putFloat("yaw", camera.yaw());
+            tag.putFloat("pitch", camera.pitch());
+            tag.putFloat("pan", camera.pan());
+            tag.putFloat("tilt", camera.tilt());
+            tag.putBoolean("fwd", true);
+            list.add(tag);
+        }
     }
 
     // ================================================================ Voor de desktop
@@ -634,14 +678,15 @@ public final class SecurityDevices {
     }
 
     /**
-     * De naam van een laserpoort of laserbrug (hoofdstuk 39): de naam die de eigenaar van de kern hem in zijn I.M.T-lijst
-     * gaf (zoals de server hem kent, zie LogicDevices), of anders {@code fallback}.
+     * De naam van een torentje, laserpoort of laserbrug (hoofdstuk 39): sinds hoofdstuk 158 zijn naam in het netwerkboek
+     * van de kern (de naam van het apparaat zelf, nooit die van een groep waar het in zit; gevonden door de nalezing), of
+     * anders {@code fallback}.
      */
     private static String nameOf(SecurityCoreBlockEntity core, List<BlockPos> members, String fallback) {
-        for (BlockPos member : members) {
-            List<String> names = core.logic().namesAt(member, -1);
-            if (!names.isEmpty()) {
-                return names.getFirst();
+        if (core.getLevel() instanceof ServerLevel level) {
+            String name = com.senne.imttech.security.net.Networks.nameOf(level, members);
+            if (!name.isEmpty()) {
+                return name;
             }
         }
         return fallback;
@@ -674,10 +719,10 @@ public final class SecurityDevices {
     }
 
     /**
-     * Een andere naam vanaf de desktop (Rename in Devices, hoofdstuk 39) voor een torentje, laserpoort, laserbrug of
-     * camera: de naam komt in de I.M.T-lijst van wie aan de desktop zit (dan schakelt hij het op die naam, met zijn stem
-     * of een diagram), en een camera heet zelf ook zo (bij zijn beeld). Alleen als het bij deze kern hoort. Geeft een
-     * foutmelding terug, of null als het lukte.
+     * Een andere naam vanaf de desktop (Rename in Devices, hoofdstuk 39) voor een torentje, laserpoort, laserbrug, camera of
+     * speaker. Sinds hoofdstuk 158 komt de naam in het netwerkboek van DEZE kern (gevonden door de nalezing: eerst kwam hij in
+     * de lijst van wie aan de desktop zat, en die kon het daarna van overal met zijn bril schakelen), en een camera of speaker
+     * heet zelf ook zo. Alleen als het bij deze kern hoort. Geeft een foutmelding terug, of null als het lukte.
      */
     public static @Nullable String renameDevice(ServerPlayer player, SecurityCoreBlockEntity core, BlockPos pos, String name) {
         ServerLevel level = player.serverLevel();
@@ -706,16 +751,11 @@ public final class SecurityDevices {
         if (!SecurityCores.linkedTo(level, core, pos)) {
             return "that device is not part of this network";
         }
-        if (!com.senne.imttech.redstone.DeviceNames.rename(player, members, pos, name, key)) {
-            return "that name did not work (empty, or your I.M.T list is full)";
+        if (!com.senne.imttech.redstone.DeviceNames.renameOnDesktop(level, core, members, pos, name)) {
+            return "that name did not work (empty, or the network of this core is full)";
         }
-        if (level.getBlockEntity(pos) instanceof CameraBlockEntity camera) {
-            camera.setName(com.senne.imttech.redstone.ImtRedstone.clean(name, com.senne.imttech.redstone.DeviceNames.MAX_NAME, ""));
-        } else if (level.getBlockEntity(pos) instanceof com.senne.imttech.alarm.AlarmSpeakerBlockEntity speaker) {
-            speaker.setName(com.senne.imttech.redstone.ImtRedstone.clean(name, com.senne.imttech.redstone.DeviceNames.MAX_NAME, ""));
-        }
-        // De server kent de naam meteen (voor je diagrammen), als jij de eigenaar van de kern bent.
-        com.senne.imttech.logic.LogicDevices.refresh(level, core, player);
+        // De diagrammen kennen de naam meteen.
+        com.senne.imttech.logic.LogicDevices.refresh(level, core);
         forget(level, core);
         return null;
     }

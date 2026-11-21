@@ -76,6 +76,8 @@ final class ShowcaseScene {
     static final BlockPos SOLAR_PANEL = new BlockPos(-5, -60, 6);
     static final BlockPos HEAT_GENERATOR = new BlockPos(-7, -60, 6);
     static final BlockPos RELAY = new BlockPos(3, -60, 6);
+    /** Hoofdstuk 158: de kern van het relais (zijn naam staat op het netwerk van een kern). */
+    static final BlockPos RELAY_CORE = new BlockPos(6, -60, 6);
     /** Het stuk kabel onder de basis dat de showcase doorknipt (tussen laadstation en holotafel). */
     static final BlockPos GRID_CUT = new BlockPos(-1, -61, 6);
     static final BlockPos LAMP = new BlockPos(4, -60, 6);
@@ -150,6 +152,13 @@ final class ShowcaseScene {
         }
         DevWorld.fillGenerator(level, HEAT_GENERATOR);
         level.setBlockAndUpdate(LAMP, Blocks.REDSTONE_LAMP.defaultBlockState());
+        // Hoofdstuk 158: het relais hoort bij het netwerk van een kern (daar staat zijn naam): een eigen kern met stroom.
+        level.setBlockAndUpdate(RELAY_CORE, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+        level.setBlockAndUpdate(RELAY_CORE.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+        DevWorld.fillGenerator(level, RELAY_CORE.below());
+        if (level.getBlockEntity(RELAY_CORE) instanceof com.senne.imttech.security.SecurityCoreBlockEntity relayCore) {
+            DevNetworks.adopt(player, relayCore, false);
+        }
         level.setBlockAndUpdate(RELAY, ModBlocks.RELAY.get().defaultBlockState());
         ImtRedstone.register(player, RELAY);
 
