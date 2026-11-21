@@ -190,6 +190,8 @@ public final class CarWork {
         // slopen in een Biebia's Industries Tower valt op: dat komt op rekening van wie de klus startte (als die nu op de
         // server is; in welke wereld hij zelf staat, maakt niet uit: we kijken in de wereld van de auto).
         com.senne.imttech.repair.CrackDrops.breaking(level, pos, state);
+        // Hoofdstuk 159: een verstevigd blok geeft ook in de kofferbak een verstevigd blok (of de plaat terug).
+        com.senne.imttech.breach.ReinforcedMoves.breaking(level, pos);
         net.minecraft.server.level.ServerPlayer actor = car.actorPlayer();
         if (actor != null) {
             com.senne.imttech.raid.ImtRaids.towerBlockBroken(actor, level, pos);

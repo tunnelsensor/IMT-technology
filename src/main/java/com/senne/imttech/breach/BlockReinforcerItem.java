@@ -39,7 +39,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * Het blok blijft er precies zo uitzien (jouw keuze). Met je bril op en dit gereedschap in je hand zie je een dun
  * randje om elk verstevigd blok (zie client/repair/ReinforcedRenderer). Komt er een ander blok te staan, dan is de
- * versteviging weg, net als barsten; barsten en plamuurbeurten blijven gewoon meetellen.
+ * versteviging weg, net als barsten; barsten en plamuurbeurten blijven gewoon meetellen. Sinds hoofdstuk 159 blijft de
+ * plaat bij zijn blok als een zuiger het verschuift of het valt, en hak je het weg, dan is het een verstevigd blok dat je
+ * weer neerzet (zie {@link ReinforcedMoves}).
  */
 public class BlockReinforcerItem extends Item {
     /** Zo ver om je heen stuurt de server de verstevigde blokken naar je bril, en hooguit zoveel. */
@@ -64,6 +66,12 @@ public class BlockReinforcerItem extends Item {
         Player player = context.getPlayer();
         if (player == null) {
             return InteractionResult.PASS;
+        }
+        // De kop van een uitgeschoven zuiger hoort bij zijn zuiger (hoofdstuk 159): die verstevigen we. De kop zelf
+        // verdwijnt als de zuiger inschuift, en zijn plaat zou dan mee weg zijn.
+        BlockPos base = Cracks.pistonBaseOf(level, pos);
+        if (base != null) {
+            pos = base;
         }
         BlockState state = level.getBlockState(pos);
         if (!canReinforce(level, pos, state)) {

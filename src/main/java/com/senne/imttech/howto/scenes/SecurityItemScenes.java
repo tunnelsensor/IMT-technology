@@ -350,8 +350,8 @@ public final class SecurityItemScenes {
         s.crack(strong, 3);
         s.idle(8);
         s.text(110, strongFace, Side.RIGHT,
-                "A frag blasts a normal block out; a reinforced block only gets cracks. Cracks and repairs count as usual,"
-                        + " and mining it (or replacing it) undoes the reinforcing.");
+                "A frag blasts a normal block out; a reinforced block only gets cracks. The plate stays on when a piston"
+                        + " moves the block, and a block you mine stays reinforced when you place it again.");
         s.idle(115);
         return List.of(s.build());
     }

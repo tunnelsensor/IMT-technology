@@ -108,8 +108,14 @@ public final class Blast {
         return new Breach(broken, inZone);
     }
 
-    /** Een blok breken zoals TNT dat doet (alles valt eruit); TNT zelf wordt aangestoken. */
+    /**
+     * Een blok breken zoals TNT dat doet (alles valt eruit); TNT zelf wordt aangestoken. Een Reinforcement Plate gaat
+     * mee kapot: die valt er niet uit, en het blok ook niet als verstevigd blok (hoofdstuk 159). Is het de kop van een
+     * zuiger, dan breekt Minecraft de zuiger mee, en dan is diens plaat ook kapot.
+     */
     private static void breakBlock(ServerLevel level, BlockPos pos, BlockState state) {
+        ReinforcedMoves.explosionBreaks(level, java.util.List.of(pos));
+        Cracks.forget(level, pos);
         if (state.getBlock() instanceof TntBlock) {
             level.removeBlock(pos, false);
             PrimedTnt tnt = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, null);

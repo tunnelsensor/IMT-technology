@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 672 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 678 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -11024,6 +11024,34 @@ Wat er misging: met de laptop op een kern klikken zet hem opengeklapt bovenop di
 - [ ] **Nog te doen in het spel**: zet de nieuwe jar op de server (de zone kijkt alleen op de server; wie nog de vorige jar heeft, kan gewoon verbinden) en hack de kern.
 
 Mijn invullingen (zeg het als je iets anders wil): iedereen mag een laptop van een kern in een zone halen, ook een andere vreemde (en een RC Car namens iemand), net als een Remote Frag; de eigenaar kon dat al. Geen nieuwe versie (het is een fix), protocol blijft 54.
+
+### 159. Reinforcement plates blijven bij hun blok (21 november)
+
+Jouw wens: "Zorg dat reinforcemnt plates blijven op blokken die verplaatsen, denk maar een piston, stickypiston, blokken die je voor een piston door gebruikt... als je een reinforce block hakt moet die ook reinforce blijven"
+
+Wat er misging: een versteviging (hoofdstuk 44) staat per plek in de wereld (`CrackData`), en was weg zodra er op die plek even iets anders stond. Een zuiger maakt van alles wat hij duwt of trekt twee ticks lang een "bewegend blok", en een zuiger die inschuift doet dat ook met zichzelf. Een piston door van verstevigde blokken, of een verstevigde zuiger, was zo na één keer open en dicht zijn platen kwijt. Weghakken gaf een gewoon blok, zonder plaat.
+
+- [x] **Zuigers** (`mixin/PistonBaseBlockMixin`, `breach/ReinforcedMoves`): vlak voor een zuiger begint te duwen of te trekken, haalt hij weg wat de blokken hadden (versteviging, barsten, plamuurbeurten), en zodra hij alles heeft weggeduwd, staat het op hun nieuwe plek. Dat werkt ook voor een hele rij, voor slijm- en honingblokken, en voor een zuiger die een andere zuiger duwt. Een zuiger die inschuift, houdt zijn eigen plaat: `Cracks.blockChanged` laat een bewegend blok met rust, en het blok dat daar daarna uit landt, hoort erbij. De barsten zie je na het landen op de nieuwe plek.
+- [x] **De kop van een zuiger**: klik je met de Block Reinforcer op de kop van een uitgeschoven zuiger, dan verstevig je de zuiger zelf (de kop verdwijnt als hij inschuift, en zijn plaat zou dan mee weg zijn). De kop van een verstevigde zuiger is even sterk als de zuiger, ook als de kop zelf al barsten heeft; anders blies een frag de zuiger via zijn zwakke kop weg. Breekt een explosie de kop toch, dan breekt Minecraft de zuiger mee, en dan is zijn plaat ook kapot.
+- [x] **Vallende blokken** (`mixin/FallingBlockEntityMixin`): zand, grind of een aambeeld neemt zijn plaat (en barsten) mee en zet hem neer waar het landt. Valt het op een fakkel, zodat het als item op de grond komt, dan is dat item een verstevigd blok. Valt het door een End-portaal (een bekende truc om blokken te verdubbelen), dan draagt alleen de kopie aan de overkant de plaat.
+- [x] **Weghakken** (`ReinforcedMoves.onDrops`): valt het blok zelf eruit, dan is één ervan een **verstevigd blok**. Het item onthoudt de plaat (`ModDataComponents.REINFORCED`), in de tooltip staat "Reinforced", en verstevigde blokken stapelen alleen met elkaar. Een dubbele plaat steen geeft één verstevigde en één gewone, want er zat maar één Reinforcement Plate op. Valt het blok zelf er niet uit (steen geeft keien, glas zonder zijdezacht niets, verkeerd gereedschap niets, een blok met barsten een gebarsten blok), dan krijg je de Reinforcement Plate terug. Wie het brak, maakt niet uit: een speler, een RC Car, of een raiddrone die een gat boort. In creative valt er niets uit, dus dan is de plaat weg.
+- [x] **Neerzetten** (`mixin/BlockItemMixin`): een verstevigd blok neerzetten maakt het verstevigd, maar pas als NeoForge zegt dat het neerzetten mag (het plaats-event). In de zone van een ander mag het niet (zoals elk blok): dan draait NeoForge alles terug, er blijft geen plaat hangen, er valt geen plaat uit, en je houdt je blok. Dat geldt ook voor een deur of bed (twee blokken) en voor een plaat steen op een plaat steen. Zet je een verstevigde plaat steen op een verstevigde plaat steen, dan krijg je de tweede plaat terug (er past er maar één op een blok).
+- [x] **Geen oude platen**: een gewoon blok dat je neerzet op een plek waar ooit een verstevigd blok van dezelfde soort stond, of dat een zuiger daar neerzet, krijgt die oude plaat niet (bijvoorbeeld na een crash van de server, als de wereld en de platen niet op hetzelfde moment bewaard waren).
+- [x] **How it works** (Block Reinforcer, het laatste stuk "Against a frag") en LEESMIJ.md zeggen niet meer dat weghakken de versteviging weghaalt.
+- [x] **Review**: vier reviewers keken elk vanuit een eigen hoek (zuigers, hakken en neerzetten, vallen en de mixins, wat er stuk kon gaan aan wat er al was), en elk gevonden punt werd apart gecontroleerd. Bevestigd en opgelost: de kop van een zuiger verloor zijn sterkte na één barst; een geweigerde deur in een zone gaf telkens een gratis plaat; een plaat steen op de plaat steen van een ander werd gratis verstevigd; een plaat op een plaat kostte een plaat. Ook opgelost: verkeerd gereedschap, de End-portaal-truc, oude platen, en een explosie door een zuigerkop.
+- [x] **Tests** (batch "cracks", geen nieuwe batchnaam): `reinforcement_moves_with_a_piston_door` (een kleefzuiger duwt verstevigd kwarts met barsten, verstevigd hout en een gewone kei, en trekt het kwarts terug; de zuiger zelf, verstevigd met een klik op zijn kop, houdt zijn plaat, en zijn kop blijft sterk met barsten; een oude plaat waar de kei landt, gaat niet naar de kei), `reinforced_sand_keeps_its_plate_when_it_falls` (ook het zand dat op een fakkel valt, en de End-portaal-truc), `mined_reinforced_blocks_stay_reinforced` (kwarts weghakken en weer neerzetten, `Level.destroyBlock`, glas, steen, een dubbele plaat, verkeerd gereedschap, een plaat op een plaat, een oude plaat, en een frag), `reinforced_block_in_a_zone_only_for_builders` (ook een plaat op een plaat en een deur) en `a_blast_through_a_piston_head_destroys_its_plate`. 678 tests. Na de fixes van de review twee volledige rondes: elk groen op bekende wiebeltests na die niets met dit werk te maken hebben (de raiddrone die te hoog begint, en één keer de bewaker die je zoekt; allebei groen in de andere ronde). Vóór de review was een ronde helemaal groen (677 tests).
+- [ ] **Nog te zien in het spel**: je spel stond open, dus geen screenshots (een tweede Minecraft-venster pakt je muis af). Zet de nieuwe jar op de server en bij jou (protocol 55), open en sluit een piston door van verstevigde blokken, en kijk met de bril en de Block Reinforcer in je hand of het staalblauwe randje meegaat. Hak een verstevigd blok weg en kijk naar de tooltip.
+
+Mijn invullingen (zeg het als je iets anders wil):
+- Valt het blok zelf er niet uit (steen geeft keien, glas zonder zijdezacht niets, verkeerd gereedschap niets, een blok met barsten een gebarsten blok), dan krijg je de Reinforcement Plate terug, en niet een verstevigd ander blok (dus gewone keien en een plaat).
+- Een explosie (een frag, TNT, een creeper) maakt de plaat mee kapot: er valt dan geen verstevigd blok en geen plaat uit. Ook niet bij een zuiger waarvan de kop wegvliegt.
+- Barsten en plamuurbeurten verhuizen mee met een zuiger en met vallen. Bij weghakken blijft het zoals het was: een blok met barsten geeft een gebarsten blok (en nu de plaat erbij).
+- Vallende blokken doen ook mee, al noemde je ze niet ("blokken die verplaatsen").
+- In creative valt er niets uit als je hakt, dus dan is de plaat weg.
+- Geen nieuwe versie (het is een verbetering van iets wat er al was). Protocol 55: een item kan nu een plaat dragen, dus iedereen op de server heeft deze versie nodig.
+
+Open vraag:
+- [ ] Een blok dat vanzelf (of met gereedschap) een ánder blok wordt, verliest zijn plaat nog, zoals altijd: koper dat oxideert of dat je in de was zet, een stam die je schilt met een bijl, een ketel die volloopt, betonpoeder dat beton wordt. Moet de plaat ook daar blijven?
 
 ## Nog nooit in het spel bekeken
 

@@ -335,4 +335,14 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("sd_card", builder -> builder
                     .persistent(com.senne.imttech.sdcard.SdCardData.CODEC)
                     .networkSynchronized(com.senne.imttech.sdcard.SdCardData.STREAM_CODEC));
+
+    /**
+     * Hoofdstuk 159 (jouw wens: "als je een reinforce block hakt moet die ook reinforce blijven"): dit blok-item draagt
+     * een Reinforcement Plate. Zet je het neer, dan is het blok meteen verstevigd (zie breach/ReinforcedMoves). Er staat
+     * niets in: het is er, of het is er niet. Daardoor stapelen verstevigde blokken alleen met elkaar.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> REINFORCED =
+            COMPONENTS.registerComponentType("reinforced", builder -> builder
+                    .persistent(net.minecraft.util.Unit.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)));
 }

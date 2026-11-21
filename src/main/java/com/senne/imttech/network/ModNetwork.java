@@ -37,8 +37,12 @@ public final class ModNetwork {
      * 54 (hoofdstuk 139, deel 2): een bericht van I.M.T kan van de nieuwe soort SETTING zijn (wel in beeld, niet
      * voorgelezen; zie ImtMessagePayload.Level). Een oudere versie kent die soort niet en zou hem als een opstartbericht
      * lezen.
+     *
+     * 55 (hoofdstuk 159): een item kan nu een Reinforcement Plate dragen (ModDataComponents.REINFORCED, een verstevigd blok
+     * dat je weghakte). Een oudere versie kent dat stukje niet en zou van de server gegooid worden zodra zo'n item in
+     * beeld komt; nu krijgt die speler bij het inloggen de melding dat zijn versie niet past.
      */
-    private static final String PROTOCOL_VERSION = "54";
+    private static final String PROTOCOL_VERSION = "55";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

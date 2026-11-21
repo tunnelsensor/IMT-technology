@@ -1834,8 +1834,18 @@ breekpunten, dus drie frags), zonder dat het er anders uitziet:
 - Met je **bril op** en de Block Reinforcer in je hand zie je een dun staalblauw randje om elk verstevigd
   blok (tot 24 blokken ver). Zonder bril, of met iets anders in je hand, zie je niets: zo weet een
   inbreker niet welke muur de sterke is.
-- Barsten en plamuurbeurten tellen gewoon mee (verstevigd en twee keer geplamuurd = 70% van 20). Hak
-  je het blok weg of komt er een ander blok te staan, dan is de versteviging weg.
+- Barsten en plamuurbeurten tellen gewoon mee (verstevigd en twee keer geplamuurd = 70% van 20). Komt
+  er een ander blok te staan, dan is de versteviging weg.
+- De plaat **blijft bij zijn blok** als het verplaatst: een zuiger of kleefzuiger die het duwt of trekt
+  (een piston door van verstevigde blokken blijft verstevigd), een zuiger die zelf geduwd wordt of
+  inschuift, en zand of grind dat valt. Barsten gaan mee. Klik je met de Block Reinforcer op de kop van
+  een uitgeschoven zuiger, dan verstevig je de zuiger zelf (en is zijn kop ook sterk).
+- **Weghakken**: valt het blok zelf eruit, dan is het een **verstevigd blok** (in de tooltip staat
+  "Reinforced"); zet je het weer neer, dan is het meteen verstevigd (in de zone van een ander mag dat
+  niet, en dan hou je je blok). Valt er iets anders uit (steen geeft keien, glas zonder zijdezacht niets,
+  verkeerd gereedschap niets, een blok met barsten een gebarsten blok), dan krijg je de Reinforcement
+  Plate terug, en zet je een verstevigde plaat steen op een verstevigde plaat steen, dan ook (er past er
+  maar één op een blok). Een frag of TNT die het blok opblaast, maakt de plaat mee kapot.
 
 De getallen staan in `config/imttech.toml` onder `[breach]` (`reinforced` en `reinforcerWall`).
 

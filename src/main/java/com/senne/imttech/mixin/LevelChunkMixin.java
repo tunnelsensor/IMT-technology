@@ -13,8 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Barsten horen bij één blok (hoofdstuk 11). Komt er op die plek een ander blok te staan, hoe dan ook
- * (gehakt, opgeblazen, weggeduwd door een zuiger, vervangen met /setblock...), dan heeft dat nieuwe
- * blok geen barsten en is het nooit geplamuurd.
+ * (gehakt, opgeblazen, vervangen met /setblock...), dan heeft dat nieuwe blok geen barsten en is het nooit
+ * geplamuurd. Een blok dat een zuiger verschuift, neemt zijn barsten en versteviging mee (hoofdstuk 159, zie
+ * Cracks.blockChanged en PistonBaseBlockMixin).
  *
  * Elk blok dat in een geladen stuk wereld verandert, komt langs {@code LevelChunk.setBlockState}. Die
  * geeft het oude blok terug (of null als er niets veranderde); wij kijken vlak daarna of het een ander
@@ -29,7 +30,7 @@ public abstract class LevelChunkMixin {
         BlockState old = info.getReturnValue();
         if (old != null && !old.is(state.getBlock())
                 && ((LevelChunk) (Object) this).getLevel() instanceof ServerLevel level) {
-            Cracks.blockChanged(level, pos);
+            Cracks.blockChanged(level, pos, old, state);
         }
     }
 

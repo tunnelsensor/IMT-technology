@@ -4,6 +4,7 @@ import com.senne.imttech.ImtTech;
 import com.senne.imttech.breach.Blast;
 import com.senne.imttech.breach.CrackData;
 import com.senne.imttech.breach.Cracks;
+import com.senne.imttech.breach.ReinforcedMoves;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.furnace.ElectricFurnaceBlock;
 import com.senne.imttech.furnace.ElectricFurnaceBlockEntity;
@@ -38,6 +39,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.PistonHeadBlock;
+import net.minecraft.world.level.block.state.properties.PistonType;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -203,6 +210,339 @@ public final class CrackGameTests {
         check(!Cracks.isReinforced(level, helper.absolutePos(BLOCK.south(1))), "Een nieuw blok zou niet verstevigd moeten zijn");
         check(strength(helper, BLOCK.south(1)) == 6, "Nieuwe steen zou gewoon 6 breekpunten moeten kunnen hebben");
         helper.succeed();
+    }
+
+    // ================================================================ Hoofdstuk 159: de plaat blijft bij zijn blok
+
+    private static boolean reinforcedAt(GameTestHelper helper, BlockPos pos) {
+        return Cracks.isReinforced(helper.getLevel(), helper.absolutePos(pos));
+    }
+
+    /** Laat de speler het item in zijn hand op een kant van {@code against} zetten (via NeoForge, met het plaats-event). */
+    private static boolean placeHeld(GameTestHelper helper, ServerPlayer player, BlockPos against, Direction face) {
+        BlockPos abs = helper.absolutePos(against);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs).relative(face, 0.5), face, abs, false);
+        return player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction();
+    }
+
+    /**
+     * Hoofdstuk 159 (jouw wens: "Zorg dat reinforcemnt plates blijven op blokken die verplaatsen, denk maar een piston,
+     * stickypiston, blokken die je voor een piston door gebruikt"): een kleefzuiger duwt een rij van drie blokken (verstevigd
+     * kwarts met barsten, verstevigd hout, een gewone kei) en trekt het kwarts weer terug, zoals een piston door. De platen
+     * en de barsten gaan mee, de kei blijft gewoon, waar het kwarts stond onthoudt de wereld niets meer, en de zuiger zelf
+     * (verstevigd met een klik op zijn kop, en die kop is dan ook sterk) houdt zijn plaat als hij inschuift.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "cracks")
+    public static void reinforcement_moves_with_a_piston_door(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(8, 3, 20), "piston-reinforcer");
+        BlockPos piston = new BlockPos(3, 3, 8);
+        helper.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        helper.setBlock(piston.east(1), Blocks.QUARTZ_BLOCK);
+        helper.setBlock(piston.east(2), Blocks.OAK_PLANKS);
+        helper.setBlock(piston.east(3), Blocks.COBBLESTONE);
+        Cracks.reinforce(level, helper.absolutePos(piston.east(1)));
+        Cracks.reinforce(level, helper.absolutePos(piston.east(2)));
+        dent(helper, piston.east(1));
+        float damage = Cracks.damage(level, helper.absolutePos(piston.east(1)));
+        check(damage > 0, "Het klapje gaf het verstevigde kwarts geen barsten");
+        // Een oude plaat op de lege plek waar de kei zo meteen landt (van een blok dat er niet meer is): die mag de gewone
+        // kei niet krijgen.
+        CrackData.get(level).put(level, helper.absolutePos(piston.east(4)), new CrackData.Crack(0, Blocks.COBBLESTONE, 0, true));
+        player.getInventory().setItem(9, new ItemStack(ModItems.REINFORCEMENT_PLATE.get(), 1));
+        helper.startSequence()
+                .thenExecute(() -> helper.setBlock(piston.west(), Blocks.REDSTONE_BLOCK))
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.PISTON_HEAD, piston.east(1));
+                    helper.assertBlockPresent(Blocks.QUARTZ_BLOCK, piston.east(2));
+                    helper.assertBlockPresent(Blocks.OAK_PLANKS, piston.east(3));
+                    helper.assertBlockPresent(Blocks.COBBLESTONE, piston.east(4));
+                })
+                .thenExecute(() -> {
+                    check(reinforcedAt(helper, piston.east(2)), "Het geduwde kwarts is zijn plaat kwijt");
+                    check(Cracks.damage(level, helper.absolutePos(piston.east(2))) == damage,
+                            "Het geduwde kwarts heeft andere barsten: " + Cracks.damage(level, helper.absolutePos(piston.east(2))));
+                    check(reinforcedAt(helper, piston.east(3)), "Het geduwde hout is zijn plaat kwijt");
+                    check(!reinforcedAt(helper, piston.east(4)), "De gewone kei is na het duwen verstevigd");
+                    check(!remembered(helper, piston.east(1)), "Waar het kwarts stond (nu de kop), onthoudt de wereld nog iets");
+                    // Een klik op de kop verstevigt de zuiger zelf; de kop is dan ook sterk.
+                    check(reinforce(helper, player, piston.east(1), false), "Klikken op de kop van de zuiger verstevigde niets");
+                    check(CrackData.get(level).at(level, helper.absolutePos(piston)) != null, "De zuiger zelf is niet verstevigd");
+                    check(!remembered(helper, piston.east(1)), "De kop kreeg de plaat, niet de zuiger");
+                    check(strength(helper, piston.east(1)) == 20,
+                            "De kop van een verstevigde zuiger zou 20 breekpunten moeten kunnen hebben, niet " + strength(helper, piston.east(1)));
+                    // Ook als de kop zelf barsten heeft (die staan op zijn eigen plek, zonder plaat).
+                    dent(helper, piston.east(1));
+                    check(Cracks.damage(level, helper.absolutePos(piston.east(1))) > 0, "Het klapje gaf de kop geen barsten");
+                    check(strength(helper, piston.east(1)) == 20,
+                            "Een kop met barsten van een verstevigde zuiger zou nog 20 breekpunten moeten kunnen hebben, niet "
+                                    + strength(helper, piston.east(1)));
+                    helper.setBlock(piston.west(), Blocks.AIR);
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.STICKY_PISTON, piston);
+                    helper.assertBlockPresent(Blocks.QUARTZ_BLOCK, piston.east(1));
+                })
+                .thenExecute(() -> {
+                    check(reinforcedAt(helper, piston.east(1)), "Het teruggetrokken kwarts is zijn plaat kwijt");
+                    check(Cracks.damage(level, helper.absolutePos(piston.east(1))) == damage, "Het teruggetrokken kwarts heeft andere barsten");
+                    check(!remembered(helper, piston.east(2)), "Waar het kwarts stond, onthoudt de wereld nog iets");
+                    check(reinforcedAt(helper, piston.east(3)), "Het hout (niet teruggetrokken) is zijn plaat kwijt");
+                    check(Cracks.isReinforced(level, helper.absolutePos(piston)), "De zuiger is na het inschuiven zijn plaat kwijt");
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Hoofdstuk 159: verstevigd zand dat valt, houdt zijn plaat waar het landt; verstevigd zand dat op een fakkel valt (en
+     * daarom als item op de grond komt), wordt een verstevigd zand-item.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "cracks")
+    public static void reinforced_sand_keeps_its_plate_when_it_falls(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos sand = new BlockPos(8, 6, 8);
+        BlockPos landing = new BlockPos(8, 2, 8);
+        BlockPos onTorch = new BlockPos(12, 6, 8);
+        BlockPos torch = new BlockPos(12, 2, 8);
+        helper.setBlock(sand.below(), Blocks.STONE);
+        helper.setBlock(onTorch.below(), Blocks.STONE);
+        helper.setBlock(torch, Blocks.TORCH);
+        helper.setBlock(sand, Blocks.SAND);
+        helper.setBlock(onTorch, Blocks.SAND);
+        Cracks.reinforce(level, helper.absolutePos(sand));
+        Cracks.reinforce(level, helper.absolutePos(onTorch));
+        helper.startSequence()
+                .thenExecute(() -> {
+                    helper.setBlock(sand.below(), Blocks.AIR);
+                    helper.setBlock(onTorch.below(), Blocks.AIR);
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertBlockPresent(Blocks.SAND, landing);
+                    check(!level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(torch)).inflate(1.5)).isEmpty(),
+                            "Het zand boven de fakkel ligt nog niet op de grond");
+                })
+                .thenExecute(() -> {
+                    check(reinforcedAt(helper, landing), "Het gevallen zand is zijn plaat kwijt");
+                    check(!remembered(helper, sand), "Waar het zand eerst lag, onthoudt de wereld nog iets");
+                    List<ItemStack> drops = pickUp(helper, torch);
+                    check(drops.size() == 1 && drops.get(0).is(Items.SAND) && ReinforcedMoves.isReinforced(drops.get(0)),
+                            "Het zand dat op de fakkel viel, zou een verstevigd zand-item moeten geven, niet " + drops);
+                    helper.assertBlockPresent(Blocks.TORCH, torch);
+                    // Valt een vallend blok door een End-portaal, dan tikt het origineel nog één keer verder en wordt het een
+                    // tweede blok (een bekende truc van Minecraft). Alleen de kopie aan de overkant draagt de plaat.
+                    BlockPos third = new BlockPos(4, 6, 12);
+                    helper.setBlock(third, Blocks.SAND);
+                    Cracks.reinforce(level, helper.absolutePos(third));
+                    FallingBlockEntity falling = FallingBlockEntity.fall(level, helper.absolutePos(third), Blocks.SAND.defaultBlockState());
+                    CrackData.Crack carried = ReinforcedMoves.carried(falling);
+                    check(carried != null && carried.reinforced(), "Een vallend verstevigd zandblok draagt zijn plaat niet mee");
+                    check(!remembered(helper, third), "Het zand valt, maar zijn oude plek onthoudt de plaat nog");
+                    falling.forceTickAfterTeleportToDuplicate = true;
+                    check(ReinforcedMoves.carried(falling) == null, "Het origineel van een zandblok dat door een End-portaal viel, draagt de plaat nog");
+                    falling.discard();
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Hoofdstuk 159: breekt een frag de kop van een verstevigde zuiger, dan breekt Minecraft de zuiger mee. Dan is zijn plaat
+     * ook kapot: er valt een gewone zuiger uit, geen verstevigde en geen plaat. Hetzelfde bij een explosie van Minecraft
+     * zelf (de zuigerkop staat in de lijst van wat er wegvliegt).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "cracks")
+    public static void a_blast_through_a_piston_head_destroys_its_plate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos piston = new BlockPos(6, 3, 8);
+        BlockPos head = piston.east();
+        BlockPos abs = helper.absolutePos(head);
+        for (int round = 0; round < 2; round++) {
+            helper.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST)
+                    .setValue(PistonBaseBlock.EXTENDED, true));
+            helper.setBlock(head, Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.FACING, Direction.EAST)
+                    .setValue(PistonHeadBlock.TYPE, PistonType.STICKY));
+            Cracks.reinforce(level, helper.absolutePos(piston));
+            check(strength(helper, head) == 20, "De kop van een verstevigde zuiger zou 20 breekpunten moeten kunnen hebben");
+            if (round == 0) {
+                Blast.breach(level, Vec3.atCenterOf(abs).add(0.95, 0, 0), 40.0f, 3.0f, here -> here.equals(abs), null);
+            } else {
+                ReinforcedMoves.explosionBreaks(level, List.of(abs)); // wat ExplosionEvent.Detonate doet
+                level.destroyBlock(abs, true); // en daarna de explosie zelf met de kop
+            }
+            String how = round == 0 ? "een frag" : "een explosie van Minecraft";
+            helper.assertBlockNotPresent(Blocks.PISTON_HEAD, head);
+            helper.assertBlockNotPresent(Blocks.STICKY_PISTON, piston);
+            List<ItemStack> drops = pickUp(helper, piston);
+            check(drops.stream().anyMatch(s -> s.is(Items.STICKY_PISTON)), "Na " + how + " viel de zuiger er niet uit: " + drops);
+            check(drops.stream().noneMatch(s -> ReinforcedMoves.isReinforced(s) || s.is(ModItems.REINFORCEMENT_PLATE.get())),
+                    "Na " + how + " door de kop gaf de zuiger zijn plaat terug: " + drops);
+            check(!remembered(helper, piston), "Na " + how + " onthoudt de wereld de plaat van de zuiger nog");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 159 (jouw wens: "als je een reinforce block hakt moet die ook reinforce blijven"): verstevigd kwarts weghakken
+     * geeft één verstevigd kwarts-item; zet je dat neer, dan is het meteen verstevigd (en het item gaat op), gewoon kwarts
+     * niet. Ook als het blok eerst valt en dan pas weg is (Level.destroyBlock, zoals een machine). Valt het blok niet zelf
+     * eruit (glas zonder zijdezacht, steen geeft keien), dan krijg je de plaat terug; een dubbele plaat geeft één verstevigde
+     * en één gewone. Een frag die het blok opblaast, neemt de plaat mee (mijn invulling).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "cracks")
+    public static void mined_reinforced_blocks_stay_reinforced(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = miner(helper);
+        helper.setBlock(BLOCK.below(), Blocks.STONE);
+
+        helper.setBlock(BLOCK, Blocks.QUARTZ_BLOCK);
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        check(ZoneGameTests.breakBlock(helper, player, BLOCK), "Hakken lukte niet");
+        List<ItemStack> drops = pickUp(helper, BLOCK);
+        check(drops.size() == 1 && drops.get(0).is(Items.QUARTZ_BLOCK) && drops.get(0).getCount() == 1
+                && ReinforcedMoves.isReinforced(drops.get(0)), "Verstevigd kwarts zou één verstevigd kwarts moeten geven, niet " + drops);
+        check(!remembered(helper, BLOCK), "Het kwarts is weg, maar de wereld onthoudt de plaat nog");
+
+        // Neerzetten: meteen verstevigd, en het item gaat op. Gewoon kwarts erbovenop: niet verstevigd.
+        player.setItemInHand(InteractionHand.MAIN_HAND, drops.get(0));
+        check(placeHeld(helper, player, BLOCK.below(), Direction.UP), "Het verstevigde kwarts neerzetten lukte niet");
+        helper.assertBlockPresent(Blocks.QUARTZ_BLOCK, BLOCK);
+        check(reinforcedAt(helper, BLOCK), "Het verstevigde kwarts is na het neerzetten niet verstevigd");
+        check(strength(helper, BLOCK) == 20, "Het neergezette kwarts zou 20 breekpunten moeten kunnen hebben, niet " + strength(helper, BLOCK));
+        check(player.getMainHandItem().isEmpty(), "Het verstevigde kwarts ging niet op: " + player.getMainHandItem());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.QUARTZ_BLOCK));
+        check(placeHeld(helper, player, BLOCK, Direction.UP), "Gewoon kwarts neerzetten lukte niet");
+        check(!reinforcedAt(helper, BLOCK.above()), "Gewoon kwarts is na het neerzetten verstevigd");
+        helper.setBlock(BLOCK.above(), Blocks.AIR);
+
+        // Eerst vallen, dan weg (Level.destroyBlock): ook dan gaat de plaat mee, en maar één keer.
+        level.destroyBlock(helper.absolutePos(BLOCK), true, player);
+        drops = pickUp(helper, BLOCK);
+        check(drops.size() == 1 && drops.get(0).is(Items.QUARTZ_BLOCK) && ReinforcedMoves.isReinforced(drops.get(0)),
+                "Kapot via destroyBlock gaf " + drops);
+        check(!remembered(helper, BLOCK), "Na destroyBlock onthoudt de wereld de plaat nog");
+
+        // Glas zonder zijdezacht: niets valt eruit, behalve de plaat.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+        helper.setBlock(BLOCK, Blocks.GLASS);
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        check(ZoneGameTests.breakBlock(helper, player, BLOCK), "Hakken lukte niet");
+        drops = pickUp(helper, BLOCK);
+        check(drops.size() == 1 && drops.get(0).is(ModItems.REINFORCEMENT_PLATE.get()) && drops.get(0).getCount() == 1,
+                "Verstevigd glas zou de plaat terug moeten geven, niet " + drops);
+
+        // Steen geeft keien: gewone keien, en de plaat terug.
+        helper.setBlock(BLOCK, Blocks.STONE);
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        check(ZoneGameTests.breakBlock(helper, player, BLOCK), "Hakken lukte niet");
+        drops = pickUp(helper, BLOCK);
+        check(drops.size() == 2 && drops.stream().anyMatch(s -> s.is(Items.COBBLESTONE) && !ReinforcedMoves.isReinforced(s))
+                && drops.stream().anyMatch(s -> s.is(ModItems.REINFORCEMENT_PLATE.get())),
+                "Verstevigde steen zou gewone keien en de plaat moeten geven, niet " + drops);
+
+        // Een dubbele plaat: twee platen steen, maar er zat maar één Reinforcement Plate op.
+        helper.setBlock(BLOCK, Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE));
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        check(ZoneGameTests.breakBlock(helper, player, BLOCK), "Hakken lukte niet");
+        drops = pickUp(helper, BLOCK);
+        int withPlate = 0;
+        int plain = 0;
+        for (ItemStack stack : drops) {
+            if (stack.is(Items.STONE_SLAB)) {
+                if (ReinforcedMoves.isReinforced(stack)) {
+                    withPlate += stack.getCount();
+                } else {
+                    plain += stack.getCount();
+                }
+            }
+        }
+        check(withPlate == 1 && plain == 1, "Een verstevigde dubbele plaat zou één verstevigde en één gewone moeten geven, niet " + drops);
+
+        // Verkeerd gereedschap (steen met de hand): er valt niets uit, behalve de plaat.
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.setBlock(BLOCK, Blocks.STONE);
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        check(ZoneGameTests.breakBlock(helper, player, BLOCK), "Hakken lukte niet");
+        drops = pickUp(helper, BLOCK);
+        check(drops.size() == 1 && drops.get(0).is(ModItems.REINFORCEMENT_PLATE.get()),
+                "Verstevigde steen met de hand weghakken zou de plaat terug moeten geven, niet " + drops);
+
+        // Een verstevigde plaat steen op een verstevigde plaat steen: er past maar één plaat op een blok, de andere komt terug.
+        helper.setBlock(BLOCK, Blocks.AIR);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ReinforcedMoves.withPlate(new ItemStack(Items.STONE_SLAB, 2)));
+        check(placeHeld(helper, player, BLOCK.below(), Direction.UP), "De eerste verstevigde plaat neerzetten lukte niet");
+        check(reinforcedAt(helper, BLOCK), "De eerste plaat steen is niet verstevigd");
+        check(placeHeld(helper, player, BLOCK, Direction.UP), "De tweede verstevigde plaat erop zetten lukte niet");
+        check(helper.getBlockState(BLOCK).getValue(SlabBlock.TYPE) == SlabType.DOUBLE, "De twee platen steen werden geen dubbele plaat");
+        check(reinforcedAt(helper, BLOCK), "De dubbele plaat is niet verstevigd");
+        drops = pickUp(helper, BLOCK);
+        check(drops.size() == 1 && drops.get(0).is(ModItems.REINFORCEMENT_PLATE.get()) && drops.get(0).getCount() == 1,
+                "De tweede plaat zou de Reinforcement Plate terug moeten geven, niet " + drops);
+
+        // Een oude plaat (van een blok dat er niet meer is) gaat niet naar een gewoon blok dat je daar neerzet.
+        helper.setBlock(BLOCK, Blocks.AIR);
+        CrackData.get(level).put(level, helper.absolutePos(BLOCK), new CrackData.Crack(0, Blocks.QUARTZ_BLOCK, 0, true));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.QUARTZ_BLOCK));
+        check(placeHeld(helper, player, BLOCK.below(), Direction.UP), "Gewoon kwarts neerzetten lukte niet");
+        check(!reinforcedAt(helper, BLOCK), "Gewoon kwarts kreeg de oude plaat van een blok dat er niet meer was");
+
+        // Opgeblazen: de plaat is mee kapot.
+        helper.setBlock(BLOCK, Blocks.QUARTZ_BLOCK);
+        Cracks.reinforce(level, helper.absolutePos(BLOCK));
+        BlockPos abs = helper.absolutePos(BLOCK);
+        Blast.breach(level, Vec3.atCenterOf(abs).add(0.95, 0, 0), 40.0f, 3.0f, here -> here.equals(abs), null);
+        helper.assertBlockNotPresent(Blocks.QUARTZ_BLOCK, BLOCK);
+        drops = pickUp(helper, BLOCK);
+        check(drops.stream().anyMatch(s -> s.is(Items.QUARTZ_BLOCK)), "Het opgeblazen kwarts viel er niet uit: " + drops);
+        check(drops.stream().noneMatch(s -> ReinforcedMoves.isReinforced(s) || s.is(ModItems.REINFORCEMENT_PLATE.get())),
+                "Een opgeblazen verstevigd blok gaf zijn plaat terug: " + drops);
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 159: een verstevigd blok neerzetten in de zone van een ander mag niet (zoals elk blok). Dan is er ook geen
+     * plaat blijven hangen op die plek, en de vreemde houdt zijn verstevigde blok. De eigenaar zet het wel neer, verstevigd.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "cracks")
+    public static void reinforced_block_in_a_zone_only_for_builders(GameTestHelper helper) {
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(3, 3, 20), "zone-owner");
+        ServerPlayer outsider = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(14, 3, 20), "zone-outsider");
+        owner.getAbilities().instabuild = false;
+        outsider.getAbilities().instabuild = false;
+        SecurityCoreBlockEntity core = ZoneGameTests.zoneCore(helper, owner);
+        helper.setBlock(BLOCK.below(), Blocks.STONE);
+
+        outsider.setItemInHand(InteractionHand.MAIN_HAND, ReinforcedMoves.withPlate(new ItemStack(Items.QUARTZ_BLOCK)));
+        check(!placeHeld(helper, outsider, BLOCK.below(), Direction.UP), "Een vreemde kon een verstevigd blok in de zone zetten");
+        helper.assertBlockNotPresent(Blocks.QUARTZ_BLOCK, BLOCK);
+        check(!remembered(helper, BLOCK), "Het neerzetten werd teruggedraaid, maar de wereld onthoudt de plaat nog");
+        check(outsider.getMainHandItem().getCount() == 1 && ReinforcedMoves.isReinforced(outsider.getMainHandItem()),
+                "De vreemde is zijn verstevigde blok kwijt: " + outsider.getMainHandItem());
+
+        // Een verstevigde plaat steen op een gewone plaat steen van de eigenaar: die wordt niet stiekem verstevigd.
+        BlockPos slab = new BlockPos(6, 2, 8);
+        helper.setBlock(slab, Blocks.STONE_SLAB);
+        outsider.setItemInHand(InteractionHand.MAIN_HAND, ReinforcedMoves.withPlate(new ItemStack(Items.STONE_SLAB)));
+        check(!placeHeld(helper, outsider, slab, Direction.UP), "Een vreemde kon een plaat steen op een plaat in de zone zetten");
+        check(helper.getBlockState(slab).getValue(SlabBlock.TYPE) == SlabType.BOTTOM, "De plaat steen van de eigenaar werd dubbel");
+        check(!reinforcedAt(helper, slab), "De plaat steen van de eigenaar werd verstevigd door een vreemde die er niets mocht");
+        check(outsider.getMainHandItem().getCount() == 1 && ReinforcedMoves.isReinforced(outsider.getMainHandItem()),
+                "De vreemde is zijn verstevigde plaat steen kwijt: " + outsider.getMainHandItem());
+
+        // Een verstevigde deur (twee blokken hoog): teruggedraaid, en er valt geen plaat uit.
+        BlockPos floor = new BlockPos(10, 2, 8);
+        helper.setBlock(floor, Blocks.STONE);
+        outsider.setItemInHand(InteractionHand.MAIN_HAND, ReinforcedMoves.withPlate(new ItemStack(Items.OAK_DOOR)));
+        check(!placeHeld(helper, outsider, floor, Direction.UP), "Een vreemde kon een deur in de zone zetten");
+        helper.assertBlockNotPresent(Blocks.OAK_DOOR, floor.above());
+        check(!remembered(helper, floor.above()), "De deur werd teruggedraaid, maar de wereld onthoudt de plaat nog");
+        List<ItemStack> loose = pickUp(helper, floor.above());
+        check(loose.isEmpty(), "Na een teruggedraaide deur lag er iets op de grond: " + loose);
+        check(outsider.getMainHandItem().getCount() == 1 && ReinforcedMoves.isReinforced(outsider.getMainHandItem()),
+                "De vreemde is zijn verstevigde deur kwijt: " + outsider.getMainHandItem());
+
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ReinforcedMoves.withPlate(new ItemStack(Items.QUARTZ_BLOCK)));
+        check(placeHeld(helper, owner, BLOCK.below(), Direction.UP), "De eigenaar kon in zijn zone geen verstevigd blok zetten");
+        check(reinforcedAt(helper, BLOCK), "Het verstevigde blok van de eigenaar is niet verstevigd");
+        ZoneGameTests.finish(helper, core);
     }
 
     /** Geen barsten: dan doet de pasta niets (en gaat er ook geen op). */

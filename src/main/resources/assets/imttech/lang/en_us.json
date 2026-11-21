@@ -1673,6 +1673,7 @@
   "tooltip.imttech.block_reinforcer.use": "Right-click a block: one Reinforcement Plate makes it as strong as obsidian against frags. Sneak: the whole wall of that block (up to %s).",
   "tooltip.imttech.block_reinforcer.see": "With your glasses on, you see an outline around reinforced blocks while you hold this.",
   "tooltip.imttech.reinforcement_plate": "Iron and obsidian. The Block Reinforcer uses one per block.",
+  "tooltip.imttech.reinforced": "Reinforced: as strong as obsidian when you place it",
   "item.imttech.block_reinforcer.one": "Reinforced: this block is now as strong as obsidian.",
   "item.imttech.block_reinforcer.many": "Reinforced %s blocks (%s plates left).",
   "item.imttech.block_reinforcer.many_creative": "Reinforced %s blocks.",

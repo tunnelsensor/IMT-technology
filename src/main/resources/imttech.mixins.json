@@ -8,7 +8,10 @@
     "LevelChunkMixin",
     "BlockLightEngineMixin",
     "LightEngineMixin",
-    "ServerMoveCheckMixin"
+    "ServerMoveCheckMixin",
+    "PistonBaseBlockMixin",
+    "FallingBlockEntityMixin",
+    "BlockItemMixin"
   ],
   "client": [
     "GuiOverlayAccessor"

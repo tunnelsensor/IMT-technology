@@ -30,7 +30,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * Per blok: hoeveel breekpunten het al kreeg, welk blok het was, en hoe vaak het geplamuurd is (elke
  * keer wat zwakker, zie {@link Cracks#factor}). Komt er een ander blok te staan, dan vergeten we het
- * meteen (zie mixin/LevelChunkMixin). Het rekenwerk staat in {@link Cracks}; dit is alleen het geheugen.
+ * meteen (zie mixin/LevelChunkMixin). Verschuift een zuiger het blok, of valt het (zand), dan gaat het mee
+ * (hoofdstuk 159, zie {@link ReinforcedMoves}). Het rekenwerk staat in {@link Cracks}; dit is alleen het geheugen.
  */
 public final class CrackData extends SavedData {
     private static final String NAME = "imttech_cracks";
@@ -71,6 +72,15 @@ public final class CrackData extends SavedData {
         Long2ObjectOpenHashMap<Crack> here = cracks.get(level.dimension());
         Crack crack = here == null ? null : here.get(pos.asLong());
         return crack == null || crack.block() != level.getBlockState(pos).getBlock() ? null : crack;
+    }
+
+    /**
+     * Wat er op deze plek bewaard staat, ook als er nu (nog) een ander blok staat: een blok dat door een zuiger verschoven
+     * wordt, is onderweg even een "bewegend blok" (hoofdstuk 159).
+     */
+    public @Nullable Crack stored(ServerLevel level, BlockPos pos) {
+        Long2ObjectOpenHashMap<Crack> here = cracks.get(level.dimension());
+        return here == null ? null : here.get(pos.asLong());
     }
 
     public void put(ServerLevel level, BlockPos pos, Crack crack) {

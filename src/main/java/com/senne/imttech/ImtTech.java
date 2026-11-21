@@ -392,6 +392,15 @@ public class ImtTech {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.senne.imttech.repair.CrackDrops::onBreak);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.repair.CrackDrops::onDrops);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.repair.CrackDrops::onServerTick);
+        // Hoofdstuk 159: een verstevigd blok weghakken geeft een verstevigd blok (of de plaat terug). Het breken als
+        // laatste (pas als niemand het tegenhield), wat eruit valt na de gebarsten blokken hierboven (zodat we zien wat er
+        // echt uitvalt), en een neergezet verstevigd blok krijgt zijn plaat pas als het plaats-event (als laatste, ook als
+        // het geweigerd werd) zegt dat het mag. Een explosie na de zones (dan weten we wat er echt kapotgaat).
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.senne.imttech.breach.ReinforcedMoves::onBreak);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, com.senne.imttech.breach.ReinforcedMoves::onDrops);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, com.senne.imttech.breach.ReinforcedMoves::onPlaced);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, com.senne.imttech.breach.ReinforcedMoves::onDetonate);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.breach.ReinforcedMoves::onServerTick);
         // Het alarm van een zone bij explosieven: het verslag als je weer inlogt, en de hint "alleen met een schaar"
         // bij een Remote Frag.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.breach.BlastAlarm::onPlayerLoggedIn);

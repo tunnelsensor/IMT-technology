@@ -197,6 +197,8 @@ public class ImtTechClient {
         // Hoofdstuk 63, How it works: W vasthouden op een item (met de regel in de tooltip), en het knopje in je inventaris.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.howto.HowToHover::onTooltip);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.howto.HowToHover::onRenderTooltip);
+        // Hoofdstuk 159: "Reinforced" onder de naam van een blok dat je verstevigd weghakte.
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.repair.ReinforcedTooltip::onTooltip);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.howto.HowToHover::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.howto.HowToButton::onRender);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.howto.HowToButton::onClick);
