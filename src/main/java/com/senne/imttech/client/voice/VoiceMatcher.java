@@ -33,8 +33,10 @@ public final class VoiceMatcher {
      * @param captured wat je zei op de plek van {..} in de zin (bv. de naam van een plek), of ""
      * @param score    hoe goed het past, van 0 tot 1
      * @param phrase   de zin uit het woordenboek die paste
+     * @param anchors  hoeveel vaste woorden die zin heeft (zonder vulwoorden en zonder de invulplek): bij een gelijke
+     *                 score wint de zin met de meeste (zie best)
      */
-    public record Match(VoiceDictionary.Command command, String captured, double score, String phrase) {}
+    public record Match(VoiceDictionary.Command command, String captured, double score, String phrase, int anchors) {}
 
     /** Onder deze score telt een zin niet als herkend. */
     private static final double MIN_SCORE = 0.6;
@@ -66,8 +68,28 @@ public final class VoiceMatcher {
     private int longestSynonym = 1;
     private final Set<String> ignore = new HashSet<>();
     private final List<Phrase> phrases = new ArrayList<>();
+    /**
+     * Onthouden hoe sterk twee woorden op elkaar lijken (of null: elke keer uitrekenen). Alleen voor de controle op dubbele
+     * zinnen (VoiceCheck): die vergelijkt elke zin met elke zin, dus dezelfde paren woorden honderdduizenden keren. Voor
+     * wat je zegt, onthouden we niets: daar komt elk woord maar één keer langs, en het geheugen zou blijven groeien.
+     */
+    private final Map<String, Map<String, Double>> remembered;
+    /**
+     * Ook alleen voor VoiceCheck: in welke zinnen (hun nummer in {@link #phrases}) elk vast woord staat, en per gehoord
+     * woord de zinnen met een woord dat erop lijkt. Een zin zonder één woord dat lijkt op iets wat je zei, kan nooit
+     * passen: die slaat de controle over, en dat scheelt het meeste werk (van elke zin tegen alle 560 naar een paar
+     * tientallen).
+     */
+    private final Map<String, List<Integer>> phrasesWith = new HashMap<>();
+    private final Map<String, int[]> phrasesLike = new HashMap<>();
 
     public VoiceMatcher(VoiceDictionary dictionary) {
+        this(dictionary, false);
+    }
+
+    /** @param remember onthoud hoe sterk woorden op elkaar lijken (alleen voor VoiceCheck, zie {@link #remembered}) */
+    public VoiceMatcher(VoiceDictionary dictionary, boolean remember) {
+        remembered = remember ? new HashMap<>() : null;
         for (VoiceDictionary.Synonym synonym : dictionary.synonyms) {
             List<String> main = normalize(synonym.word());
             if (main.isEmpty()) {
@@ -116,6 +138,15 @@ public final class VoiceMatcher {
                 // (bv. "zet {ding} aan": "zet" is een vulwoord, dus alleen "aan" blijft over)
                 // geven we later een kleine aftrek, zodat een zin die helemaal past altijd wint.
                 if (fixed.size() + after.size() >= 1) {
+                    if (remembered != null) {
+                        int number = phrases.size();
+                        for (String word : fixed) {
+                            phrasesWith.computeIfAbsent(word, key -> new ArrayList<>()).add(number);
+                        }
+                        for (String word : after) {
+                            phrasesWith.computeIfAbsent(word, key -> new ArrayList<>()).add(number);
+                        }
+                    }
                     phrases.add(new Phrase(command, text, fixed, slot, after));
                 }
             }
@@ -159,34 +190,92 @@ public final class VoiceMatcher {
         return whole == null ? List.of() : List.of(whole);
     }
 
-    /** Het ene commando dat het best past, of null. */
+    /**
+     * Het ene commando dat het best past, of null. De hoogste score wint; bij een gelijke score de zin met de meeste vaste
+     * woorden; is ook dat gelijk, dan de zin die het eerst in het bestand staat. Dat laatste is een dubbele zin: VoiceCheck
+     * zoekt ze op, zodat er geen in het woordenboek komen.
+     */
     public Match best(String heard) {
+        Match best = null;
+        for (Match match : all(heard)) {
+            boolean better = best == null
+                    || match.score() > best.score() + 1e-9
+                    || (Math.abs(match.score() - best.score()) < 1e-9 && match.anchors() > best.anchors());
+            if (better) {
+                best = match;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Elke zin uit het woordenboek die past bij wat je zei (goed genoeg om te tellen), in de volgorde van het bestand.
+     * Voor de controle op dubbele zinnen (VoiceCheck): die wil niet alleen de winnaar kennen, maar ook wie er nog meer past.
+     */
+    public List<Match> all(String heard) {
         List<Token> tokens = new ArrayList<>();
         for (Token token : canonical(normalize(heard))) {
             if (!ignore.contains(token.word())) {
                 tokens.add(token);
             }
         }
+        List<Match> matches = new ArrayList<>();
         if (tokens.isEmpty()) {
-            return null;
+            return matches;
         }
-        Match best = null;
-        int bestFixed = 0;
+        if (remembered != null) {
+            // De controle: alleen de zinnen met een woord dat lijkt op iets wat er gezegd is, in de volgorde van het bestand.
+            java.util.BitSet candidates = new java.util.BitSet(phrases.size());
+            for (Token token : tokens) {
+                for (int number : phrasesLike(token.word())) {
+                    candidates.set(number);
+                }
+            }
+            for (int number = candidates.nextSetBit(0); number >= 0; number = candidates.nextSetBit(number + 1)) {
+                Phrase phrase = phrases.get(number);
+                Match match = phrase.slot() != null ? scoreSlot(phrase, tokens, heard) : score(phrase, tokens);
+                if (match != null && match.score() >= MIN_SCORE) {
+                    matches.add(match);
+                }
+            }
+            return matches;
+        }
         for (Phrase phrase : phrases) {
             Match match = phrase.slot() != null ? scoreSlot(phrase, tokens, heard) : score(phrase, tokens);
-            if (match == null || match.score() < MIN_SCORE) {
-                continue;
-            }
-            int anchors = phrase.fixed().size() + phrase.after().size();
-            boolean better = best == null
-                    || match.score() > best.score() + 1e-9
-                    || (Math.abs(match.score() - best.score()) < 1e-9 && anchors > bestFixed);
-            if (better) {
-                best = match;
-                bestFixed = anchors;
+            if (match != null && match.score() >= MIN_SCORE) {
+                matches.add(match);
             }
         }
-        return best;
+        return matches;
+    }
+
+    /** De nummers van de zinnen met een vast woord dat op dit woord lijkt (onthouden; alleen voor de controle). */
+    private int[] phrasesLike(String heardWord) {
+        int[] known = phrasesLike.get(heardWord);
+        if (known == null) {
+            java.util.BitSet set = new java.util.BitSet(phrases.size());
+            for (Map.Entry<String, List<Integer>> entry : phrasesWith.entrySet()) {
+                if (similar(entry.getKey(), heardWord) > 0) {
+                    entry.getValue().forEach(set::set);
+                }
+            }
+            known = set.stream().toArray();
+            phrasesLike.put(heardWord, known);
+        }
+        return known;
+    }
+
+    /**
+     * Kent de matcher deze zin van dit commando? Nee als er geen enkel vast woord in overblijft: alleen vulwoorden
+     * ("please"), of alleen een invulplek ("{thing}"). Zo'n zin wordt nooit herkend.
+     */
+    public boolean knows(VoiceDictionary.Command command, String text) {
+        for (Phrase phrase : phrases) {
+            if (phrase.command() == command && phrase.text().equals(text)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Een gewone zin: hoeveel van zijn woorden komen terug in wat je zei (in welke volgorde ook)? */
@@ -201,7 +290,7 @@ public final class VoiceMatcher {
             return null;
         }
         double precision = matched / heard.size();
-        return new Match(phrase.command(), "", 0.75 * coverage + 0.25 * precision, phrase.text());
+        return new Match(phrase.command(), "", 0.75 * coverage + 0.25 * precision, phrase.text(), fixed.size());
     }
 
     /**
@@ -219,7 +308,7 @@ public final class VoiceMatcher {
             int found = -1;
             double similarity = 0;
             for (int i = position; i < heard.size(); i++) {
-                similarity = similarity(word, heard.get(i).word());
+                similarity = similar(word, heard.get(i).word());
                 if (similarity > 0) {
                     found = i;
                     break;
@@ -248,7 +337,7 @@ public final class VoiceMatcher {
                 int found = -1;
                 double similarity = 0;
                 for (int i = searchFrom; i < heard.size(); i++) {
-                    similarity = similarity(word, heard.get(i).word());
+                    similarity = similar(word, heard.get(i).word());
                     if (similarity > 0) {
                         found = i;
                         break;
@@ -280,7 +369,7 @@ public final class VoiceMatcher {
         long capturedWords = heard.stream()
                 .filter(token -> token.rawFirst() > captureStart && token.rawFirst() < captureLimit).count();
         double precision = Math.min(1.0, (matched + capturedWords) / heard.size());
-        return new Match(phrase.command(), captured, (0.75 * coverage + 0.25 * precision) * anchorPenalty, phrase.text());
+        return new Match(phrase.command(), captured, (0.75 * coverage + 0.25 * precision) * anchorPenalty, phrase.text(), words);
     }
 
     /** Hoe goed moeten de woorden van een zin terugkomen? Korte zinnen moeten helemaal passen. */
@@ -299,7 +388,7 @@ public final class VoiceMatcher {
             int bestIndex = -1;
             double bestSimilarity = 0;
             for (int j = 0; j < heard.size(); j++) {
-                double similarity = used[j] ? 0 : similarity(word, heard.get(j).word());
+                double similarity = used[j] ? 0 : similar(word, heard.get(j).word());
                 if (similarity > bestSimilarity) {
                     bestSimilarity = similarity;
                     bestIndex = j;
@@ -311,6 +400,14 @@ public final class VoiceMatcher {
             }
         }
         return total;
+    }
+
+    /** similarity(a, b), maar onthouden als deze matcher dat doet (zie {@link #remembered}). */
+    private double similar(String a, String b) {
+        if (remembered == null || a.equals(b)) {
+            return similarity(a, b);
+        }
+        return remembered.computeIfAbsent(a, key -> new HashMap<>()).computeIfAbsent(b, key -> similarity(a, b));
     }
 
     /** Hoeveel twee woorden op elkaar lijken: 1 = hetzelfde, 0 = anders. */
@@ -330,8 +427,14 @@ public final class VoiceMatcher {
         if (shortest >= 5 && (a.startsWith(b) || b.startsWith(a))) {
             return 0.8;
         }
+        double needed = longest >= 8 ? 0.7 : 0.75;
+        // Je moet minstens zoveel letters veranderen als de woorden in lengte verschillen: is dat al te veel, dan hoeven
+        // we het niet uit te rekenen (dezelfde uitkomst, 0, maar veel sneller).
+        if (1.0 - (double) (longest - shortest) / longest < needed) {
+            return 0;
+        }
         double ratio = 1.0 - (double) distance(a, b) / longest;
-        return ratio >= (longest >= 8 ? 0.7 : 0.75) ? ratio : 0;
+        return ratio >= needed ? ratio : 0;
     }
 
     /** Het aantal letters dat je moet veranderen om van a naar b te gaan (Levenshtein-afstand). */

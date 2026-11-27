@@ -25,7 +25,8 @@ final class VoiceLearning {
         String phrase = normalize(heard);
         int words = phrase.isEmpty() ? 0 : phrase.split(" ").length;
         if (calls.isEmpty() || words < 2 || words > MAX_WORDS
-                || calls.stream().anyMatch(call -> call.action().needsValue() || call.action().id().startsWith("say_"))) {
+                || calls.stream().anyMatch(call -> call.action().needsValue() || call.action().id().startsWith("say_")
+                        || !call.action().brain())) {
             return;
         }
         // Begrijpt het woordenboek deze zin al? Dan hoeft ze niets bij te leren.

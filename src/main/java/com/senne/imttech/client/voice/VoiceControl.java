@@ -1,12 +1,20 @@
 package com.senne.imttech.client.voice;
 
+import com.senne.imttech.client.ArsenalScreen;
+import com.senne.imttech.client.BrainScreen;
 import com.senne.imttech.client.CommsScreen;
 import com.senne.imttech.client.DroneCamera;
+import com.senne.imttech.client.ImtClientConfig;
 import com.senne.imttech.client.ImtClientEvents;
 import com.senne.imttech.client.ImtClientState;
 import com.senne.imttech.client.ImtKeys;
+import com.senne.imttech.client.LaserCannonControl;
+import com.senne.imttech.client.MusicScreen;
 import com.senne.imttech.client.music.ImtMusic;
 import com.senne.imttech.client.NavigationScreen;
+import com.senne.imttech.client.RelayListScreen;
+import com.senne.imttech.client.SatelliteScreen;
+import com.senne.imttech.client.os.OsLoginScreen;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.imt.ImtAction;
 import com.senne.imttech.imt.ImtData;
@@ -143,13 +151,25 @@ public final class VoiceControl {
         }
         // Een brein gekozen (lokaal model of Claude)? Dan denkt dat na; anders het woordenboek. Is
         // je datacenter nog niet sterk, dan duurt het woordenboek ook even (dictionaryLater).
-        if (ImtBrain.handle(heard)) {
+        // Hoofdstuk 140: een zin die je letterlijk zegt zoals hij in de lijst staat, van een commando dat het brein niet
+        // kent (een scherm openen, je bril vrijgeven), gaat altijd naar het woordenboek.
+        if (!dictionaryOnly(heard) && ImtBrain.handle(heard)) {
             return;
         }
         if (ImtBrain.dictionaryLater(heard)) {
             return;
         }
         runDictionary(heard);
+    }
+
+    /**
+     * Zei je letterlijk een zin van een commando met een actie die niet in de lijst van het brein staat (zie
+     * VoiceAction.brain)? Dan kan het brein hem niet uitvoeren, het woordenboek wel.
+     */
+    private static boolean dictionaryOnly(String heard) {
+        List<VoiceMatcher.Match> matches = VoiceCommandStore.match(heard);
+        return matches.size() == 1 && matches.getFirst().score() >= 0.99
+                && matches.getFirst().command().actions.stream().anyMatch(ref -> !ref.action().brain());
     }
 
     /** Ze kan niet denken: er is (nog) geen datacenter. */
@@ -198,88 +218,162 @@ public final class VoiceControl {
         return filled.startsWith("@") ? Component.translatable(filled.substring(1)) : Component.literal(filled);
     }
 
-    /** Eén actie uitvoeren. De server controleert zelf nog of het mag (energie, wachttijd...). */
+    /**
+     * Eén actie uitvoeren. De server controleert zelf nog of het mag (energie, wachttijd...).
+     *
+     * Dit is met opzet een switch die een waarde oplevert (wat er moet gebeuren) en geen default heeft: komt er een
+     * VoiceAction bij en staat hij hier niet, dan compileert de mod niet. Tot hoofdstuk 140 deed zo'n vergeten actie
+     * stilletjes niets.
+     */
     static void execute(VoiceAction action, String value, boolean quiet) {
         Minecraft mc = Minecraft.getInstance();
-        switch (action) {
-            case LAUNCH_DRONES -> ImtClientEvents.sendAction(ImtAction.LAUNCH_DRONES);
-            case SHIELD_ON -> setFeature(ImtFeature.SHIELD, true, quiet);
-            case SHIELD_OFF -> setFeature(ImtFeature.SHIELD, false, quiet);
-            case SHIELD_TOGGLE -> ImtClientEvents.sendAction(ImtAction.TOGGLE_SHIELD);
-            case ESCORT_ON -> setFeature(ImtFeature.GUARD_DRONES, true, quiet);
-            case ESCORT_OFF -> setFeature(ImtFeature.GUARD_DRONES, false, quiet);
-            case ESCORT_TOGGLE -> ImtClientEvents.sendAction(ImtAction.TOGGLE_GUARD_DRONES);
-            case SATELLITE_STRIKE -> ImtClientEvents.sendAction(ImtAction.SATELLITE_STRIKE);
+        Runnable run = switch (action) {
+            case LAUNCH_DRONES -> () -> ImtClientEvents.sendAction(ImtAction.LAUNCH_DRONES);
+            case SHIELD_ON -> () -> setFeature(ImtFeature.SHIELD, true, quiet);
+            case SHIELD_OFF -> () -> setFeature(ImtFeature.SHIELD, false, quiet);
+            case SHIELD_TOGGLE -> () -> ImtClientEvents.sendAction(ImtAction.TOGGLE_SHIELD);
+            case ESCORT_ON -> () -> setFeature(ImtFeature.GUARD_DRONES, true, quiet);
+            case ESCORT_OFF -> () -> setFeature(ImtFeature.GUARD_DRONES, false, quiet);
+            case ESCORT_TOGGLE -> () -> ImtClientEvents.sendAction(ImtAction.TOGGLE_GUARD_DRONES);
+            case SATELLITE_STRIKE -> () -> ImtClientEvents.sendAction(ImtAction.SATELLITE_STRIKE);
             // Geen standen meer: de aanval noemen = meteen vuren (net als K, P en C).
-            case SATELLITE_PRECISION -> ImtClientEvents.sendAction(ImtAction.STRIKE_PRECISION);
-            case SATELLITE_BOMBARDMENT -> ImtClientEvents.sendAction(ImtAction.STRIKE_BOMBARDMENT);
-            case SATELLITE_SWEEP -> ImtClientEvents.sendAction(ImtAction.STRIKE_SWEEP);
-            case DRONE_STRIKE -> ImtClientEvents.sendAction(ImtAction.DRONE_STRIKE);
-            case ROCKETS -> ImtClientEvents.sendAction(ImtAction.ROCKETS);
-            case STAND_DOWN -> ImtClientEvents.sendAction(ImtAction.STAND_DOWN);
-            case SPY_DRONE -> ImtClientEvents.sendAction(ImtAction.SPY_DRONE);
-            case SPY_VIEW -> ImtClientEvents.sendAction(ImtAction.SPY_VIEW);
-            case SPY_REPORT -> ImtClientEvents.sendAction(ImtAction.SPY_REPORT);
-            case TRANSPORT_RIDE -> ImtClientEvents.sendAction(ImtAction.TRANSPORT_RIDE);
-            case TRANSPORT_AUTOPILOT -> ImtClientEvents.sendAction(ImtAction.TRANSPORT_AUTOPILOT);
-            case CARGO_DRONE -> ImtClientEvents.sendAction(ImtAction.CARGO_DRONE);
-            case CARRY_ENTITY -> ImtClientEvents.sendAction(ImtAction.CARRY_ENTITY);
-            case MARK_TARGET -> ImtClientEvents.markLookTarget();
-            case CLEAR_MARKS -> ImtClientEvents.sendAction(ImtAction.CLEAR_MARKS);
-            case SCOUT_DRONE -> {
+            case SATELLITE_PRECISION -> () -> ImtClientEvents.sendAction(ImtAction.STRIKE_PRECISION);
+            case SATELLITE_BOMBARDMENT -> () -> ImtClientEvents.sendAction(ImtAction.STRIKE_BOMBARDMENT);
+            case SATELLITE_SWEEP -> () -> ImtClientEvents.sendAction(ImtAction.STRIKE_SWEEP);
+            case DRONE_STRIKE -> () -> ImtClientEvents.sendAction(ImtAction.DRONE_STRIKE);
+            case ROCKETS -> () -> ImtClientEvents.sendAction(ImtAction.ROCKETS);
+            case STAND_DOWN -> () -> ImtClientEvents.sendAction(ImtAction.STAND_DOWN);
+            case SPY_DRONE -> () -> ImtClientEvents.sendAction(ImtAction.SPY_DRONE);
+            case SPY_VIEW -> () -> ImtClientEvents.sendAction(ImtAction.SPY_VIEW);
+            case SPY_REPORT -> () -> ImtClientEvents.sendAction(ImtAction.SPY_REPORT);
+            case TRANSPORT_RIDE -> () -> ImtClientEvents.sendAction(ImtAction.TRANSPORT_RIDE);
+            case TRANSPORT_AUTOPILOT -> () -> ImtClientEvents.sendAction(ImtAction.TRANSPORT_AUTOPILOT);
+            case CARGO_DRONE -> () -> ImtClientEvents.sendAction(ImtAction.CARGO_DRONE);
+            case CARRY_ENTITY -> () -> ImtClientEvents.sendAction(ImtAction.CARRY_ENTITY);
+            case MARK_TARGET -> () -> ImtClientEvents.markLookTarget();
+            case CLEAR_MARKS -> () -> ImtClientEvents.sendAction(ImtAction.CLEAR_MARKS);
+            case SCOUT_DRONE -> () -> {
                 if (!DroneCamera.isActive()) {
                     ImtClientEvents.sendAction(ImtAction.DRONE_CAMERA);
                 }
-            }
-            case SCOUT_RETURN -> {
+            };
+            case SCOUT_RETURN -> () -> {
                 if (DroneCamera.isActive()) {
                     ImtClientEvents.sendAction(ImtAction.DRONE_CAMERA);
                 } else if (!quiet) {
                     tell("imt.imttech.voice.not_in_camera", ImtMessagePayload.Level.INFO);
                 }
-            }
-            case ORE_SCAN -> ImtClientEvents.sendAction(ImtAction.ORE_SCAN);
-            case THREAT_SCAN_ON -> setFeature(ImtFeature.THREAT_SCAN, true, quiet);
-            case THREAT_SCAN_OFF -> setFeature(ImtFeature.THREAT_SCAN, false, quiet);
-            case THREAT_SCAN_TOGGLE -> ImtClientEvents.sendAction(ImtAction.TOGGLE_THREAT_SCAN);
-            case NIGHT_VISION_ON -> setFeature(ImtFeature.NIGHT_VISION, true, quiet);
-            case NIGHT_VISION_OFF -> setFeature(ImtFeature.NIGHT_VISION, false, quiet);
-            case NIGHT_VISION_TOGGLE -> ImtClientEvents.sendAction(ImtAction.TOGGLE_NIGHT_VISION);
-            case TARGET_ANALYSIS_ON -> setFeature(ImtFeature.TARGET_ANALYSIS, true, quiet);
-            case TARGET_ANALYSIS_OFF -> setFeature(ImtFeature.TARGET_ANALYSIS, false, quiet);
-            case TARGET_ANALYSIS_TOGGLE -> ImtClientEvents.sendAction(ImtAction.TOGGLE_TARGET_ANALYSIS);
-            case PING -> ImtClientEvents.placePing();
+            };
+            case ORE_SCAN -> () -> ImtClientEvents.sendAction(ImtAction.ORE_SCAN);
+            case THREAT_SCAN_ON -> () -> setFeature(ImtFeature.THREAT_SCAN, true, quiet);
+            case THREAT_SCAN_OFF -> () -> setFeature(ImtFeature.THREAT_SCAN, false, quiet);
+            case THREAT_SCAN_TOGGLE -> () -> ImtClientEvents.sendAction(ImtAction.TOGGLE_THREAT_SCAN);
+            case NIGHT_VISION_ON -> () -> setFeature(ImtFeature.NIGHT_VISION, true, quiet);
+            case NIGHT_VISION_OFF -> () -> setFeature(ImtFeature.NIGHT_VISION, false, quiet);
+            case NIGHT_VISION_TOGGLE -> () -> ImtClientEvents.sendAction(ImtAction.TOGGLE_NIGHT_VISION);
+            case TARGET_ANALYSIS_ON -> () -> setFeature(ImtFeature.TARGET_ANALYSIS, true, quiet);
+            case TARGET_ANALYSIS_OFF -> () -> setFeature(ImtFeature.TARGET_ANALYSIS, false, quiet);
+            case TARGET_ANALYSIS_TOGGLE -> () -> ImtClientEvents.sendAction(ImtAction.TOGGLE_TARGET_ANALYSIS);
+            case PING -> () -> ImtClientEvents.placePing();
             // Fase 9: redstone. De waarde is de naam van een relais of van een hele groep.
             // Fase 13: muziek via Spotify (alles gebeurt in jouw eigen spel)
-            case MUSIC_PLAY -> ImtMusic.play(value);
-            case MUSIC_PAUSE -> ImtMusic.pause();
-            case MUSIC_RESUME -> ImtMusic.resume();
-            case MUSIC_NEXT -> ImtMusic.next();
-            case MUSIC_PREVIOUS -> ImtMusic.previous();
-            case MUSIC_WHAT -> ImtMusic.whatIsPlaying();
-            case HACK_PLAYER -> ImtClientEvents.sendAction(ImtAction.HACK_PLAYER);
-            case HACK_STOP -> ImtClientEvents.sendAction(ImtAction.HACK_STOP);
-            case REDSTONE_ON -> switchRelay(value, ImtRedstone.Op.ON);
-            case REDSTONE_OFF -> switchRelay(value, ImtRedstone.Op.OFF);
-            case REDSTONE_TOGGLE -> switchRelay(value, ImtRedstone.Op.TOGGLE);
-            case REDSTONE_PULSE -> switchRelay(value, ImtRedstone.Op.PULSE);
-            case NAVIGATE_TO -> navigateTo(mc.player, value);
-            case NAVIGATE_HOME -> navigateHome(mc.player);
-            case NAVIGATE_DEATH -> navigate(ImtWaypoints.DEATH);
-            case NEXT_DESTINATION -> nextDestination(mc.player);
-            case STOP_NAVIGATION -> navigate(ImtWaypoints.NONE);
-            case SAVE_PLACE -> savePlace(mc.player, value);
-            case SEND_MESSAGE -> sendMessage(value);
-            case OPEN_NAVIGATION -> ImtClientEvents.openIfAuthorized(mc, new NavigationScreen());
-            case OPEN_COMMS -> ImtClientEvents.openIfAuthorized(mc, new CommsScreen());
-            default -> {
-                // De say_...-acties: I.M.T beantwoordt een vraag.
+            case MUSIC_PLAY -> () -> ImtMusic.play(value);
+            case MUSIC_PAUSE -> () -> ImtMusic.pause();
+            case MUSIC_RESUME -> () -> ImtMusic.resume();
+            case MUSIC_NEXT -> () -> ImtMusic.next();
+            case MUSIC_PREVIOUS -> () -> ImtMusic.previous();
+            case MUSIC_WHAT -> () -> ImtMusic.whatIsPlaying();
+            case HACK_PLAYER -> () -> ImtClientEvents.sendAction(ImtAction.HACK_PLAYER);
+            case HACK_STOP -> () -> ImtClientEvents.sendAction(ImtAction.HACK_STOP);
+            case REDSTONE_ON -> () -> switchRelay(value, ImtRedstone.Op.ON);
+            case REDSTONE_OFF -> () -> switchRelay(value, ImtRedstone.Op.OFF);
+            case REDSTONE_TOGGLE -> () -> switchRelay(value, ImtRedstone.Op.TOGGLE);
+            case REDSTONE_PULSE -> () -> switchRelay(value, ImtRedstone.Op.PULSE);
+            case NAVIGATE_TO -> () -> navigateTo(mc.player, value);
+            case NAVIGATE_HOME -> () -> navigateHome(mc.player);
+            case NAVIGATE_DEATH -> () -> navigate(ImtWaypoints.DEATH);
+            case NEXT_DESTINATION -> () -> nextDestination(mc.player);
+            case STOP_NAVIGATION -> () -> navigate(ImtWaypoints.NONE);
+            case SAVE_PLACE -> () -> savePlace(mc.player, value);
+            case SEND_MESSAGE -> () -> sendMessage(value);
+            case OPEN_NAVIGATION -> () -> ImtClientEvents.openIfAuthorized(mc, new NavigationScreen());
+            case OPEN_COMMS -> () -> ImtClientEvents.openIfAuthorized(mc, new CommsScreen());
+            // Hoofdstuk 140: wat tot dan alleen in het G-menu of op een toets zat.
+            case ILLUSION_WALL -> () -> ImtClientEvents.sendAction(ImtAction.ILLUSION_WALL);
+            case ILLUSION_ARMY -> () -> ImtClientEvents.sendAction(ImtAction.ILLUSION_ARMY);
+            case ILLUSION_CLOAK -> () -> ImtClientEvents.sendAction(ImtAction.ILLUSION_CLOAK);
+            case ILLUSION_STOP -> () -> ImtClientEvents.sendAction(ImtAction.ILLUSION_STOP);
+            case LASER_CANNON_ON -> () -> setLaserCannon(true, quiet);
+            case LASER_CANNON_OFF -> () -> setLaserCannon(false, quiet);
+            case LASER_CANNON_TOGGLE -> LaserCannonControl::toggle;
+            case DRONE_FORMATION -> () -> ImtClientEvents.sendAction(ImtAction.DRONE_FORMATION);
+            // Instellingen van je eigen spel: ze melden zelf wat er veranderde.
+            case CABLE_XRAY -> ImtClientEvents::toggleCableXray;
+            case CABLE_SIGNALS -> ImtClientEvents::toggleCableSignals;
+            case POWER_FLOW -> ImtClientEvents::togglePowerFlow;
+            case ZONE_BORDER -> ImtClientEvents::toggleZoneBorder;
+            case COORDINATES_TOGGLE -> ImtClientEvents::toggleCoordinates;
+            case NUMBER_STYLE -> ImtClientEvents::nextNumberStyle;
+            case OPEN_SATELLITE -> () -> ImtClientEvents.openIfAuthorized(mc, new SatelliteScreen());
+            case OPEN_ARSENAL -> () -> ImtClientEvents.openIfAuthorized(mc, new ArsenalScreen());
+            case OPEN_REDSTONE -> () -> ImtClientEvents.openIfAuthorized(mc, new RelayListScreen());
+            case OPEN_MUSIC -> () -> ImtClientEvents.openIfAuthorized(mc, new MusicScreen());
+            case OPEN_DATACENTER -> () -> ImtClientEvents.openIfAuthorized(mc, new OsLoginScreen(OsLoginScreen.Mode.GLASSES,
+                    ImtClientState.uplinkIp));
+            case OPEN_BRAIN -> () -> ImtClientEvents.openIfAuthorized(mc, new BrainScreen());
+            case OPEN_COMMANDS -> () -> ImtClientEvents.openIfAuthorized(mc, new VoiceCommandsScreen(null));
+            case VOICE_TEXT -> VoiceControl::toggleVoiceText;
+            case SPEECH_ON -> () -> setSpeech(true, quiet);
+            case SPEECH_OFF -> () -> setSpeech(false, quiet);
+            case AUTHORIZE_TRANSFER -> () -> ImtClientEvents.sendAction(ImtAction.AUTHORIZE_TRANSFER);
+            // De say_...-acties: I.M.T beantwoordt een vraag.
+            case SAY_TIME, SAY_WEATHER, SAY_BATTERY, SAY_HEALTH, SAY_ENEMIES, SAY_POSITION, SAY_TARGET, SAY_DESTINATION,
+                    SAY_COOLDOWNS, SAY_STATUS -> () -> {
                 Component answer = VoiceInfo.answer(action);
                 if (!answer.getString().isEmpty()) {
                     tell(answer, ImtMessagePayload.Level.INFO);
                 }
-            }
+            };
+        };
+        run.run();
+    }
+
+    /** Het laserkanon scherp of veilig. Staat het al goed, dan doen we niets (en zegt I.M.T dat). */
+    private static void setLaserCannon(boolean wanted, boolean quiet) {
+        if (LaserCannonControl.isArmed() != wanted) {
+            LaserCannonControl.toggle();
+        } else if (!quiet) {
+            tell(Component.translatable(wanted ? "imt.imttech.voice.already_on" : "imt.imttech.voice.already_off",
+                    Component.translatable(ImtAction.LASER_CANNON.translationKey())), ImtMessagePayload.Level.INFO);
         }
+    }
+
+    /** De tekst van wat jij zegt en wat I.M.T antwoordt in de HUD, aan of uit (zoals G > Systems > Voice text), met een melding. */
+    private static void toggleVoiceText() {
+        ImtClientConfig.toggleVoiceTextInHud();
+        tell(Component.translatable(ImtClientConfig.voiceTextInHud() ? "imt.imttech.msg.feature_on" : "imt.imttech.msg.feature_off",
+                Component.translatable("screen.imttech.menu.voice_text")), ImtMessagePayload.Level.INFO);
+    }
+
+    /**
+     * Haar stem aan of uit. Alleen als de stem geïnstalleerd is: anders zou "voice on" een download van honderden MB
+     * starten (dat doe je zelf, in G > Systems > Voice).
+     */
+    private static void setSpeech(boolean wanted, boolean quiet) {
+        if (VoiceInstaller.state(VoiceFeature.SPEECH) != VoiceInstaller.State.INSTALLED) {
+            tell("imt.imttech.voice.speech_not_installed", ImtMessagePayload.Level.WARNING);
+            return;
+        }
+        if (VoiceFeature.SPEECH.isEnabled() == wanted) {
+            if (!quiet) {
+                tell(Component.translatable(wanted ? "imt.imttech.voice.already_on" : "imt.imttech.voice.already_off",
+                        VoiceFeature.SPEECH.menuLabel()), ImtMessagePayload.Level.INFO);
+            }
+            return;
+        }
+        VoiceFeature.SPEECH.setEnabled(wanted);
+        tell(Component.translatable(wanted ? "imt.imttech.msg.feature_on" : "imt.imttech.msg.feature_off",
+                VoiceFeature.SPEECH.menuLabel()), ImtMessagePayload.Level.INFO);
     }
 
     /** Zet een functie aan of uit. Staat hij al goed, dan doen we niets (en zegt I.M.T dat). */

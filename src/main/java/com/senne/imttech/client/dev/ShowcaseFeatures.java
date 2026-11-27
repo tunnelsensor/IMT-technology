@@ -2500,7 +2500,8 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- Schermen en overige
         add("Voice commands", "De editor voor spraakcommando's (het woordenboek). De stem zelf moet "
-                + "je eerst installeren via G > Systems; dat doet de showcase niet.", start, 180, 0, s -> s
+                + "je eerst installeren via G > Systems; dat doet de showcase niet. Sinds hoofdstuk 140: typ onderaan rechts "
+                + "een zin die al bestaat (radar) en je ziet dat hij geweigerd wordt.", start, 180, 0, s -> s
                 .open(10, () -> new VoiceCommandsScreen(null))
                 .pause(140)
                 .close(0));

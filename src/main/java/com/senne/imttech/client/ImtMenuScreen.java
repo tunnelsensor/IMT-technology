@@ -56,11 +56,15 @@ public class ImtMenuScreen extends Screen {
     /**
      * Eén optie in de cirkel.
      *
-     * @param label  de naam
-     * @param status wat eronder staat (AAN/UIT, kosten, wachttijd...)
-     * @param choose wat er gebeurt als je hem kiest (nadat het menu gesloten is)
+     * @param function welke functie van de bril dit is: een ImtAction, of een MenuOption voor wat alleen in je eigen spel
+     *                 gebeurt. Het menu doet er zelf niets mee; het dwingt je bij een nieuwe optie te zeggen wat ze is,
+     *                 en VoiceCoverage moet voor elke functie een stemcommando noemen (hoofdstuk 140: "elke brilfunctie
+     *                 heeft een stemcommando")
+     * @param label    de naam
+     * @param status   wat eronder staat (AAN/UIT, kosten, wachttijd...)
+     * @param choose   wat er gebeurt als je hem kiest (nadat het menu gesloten is)
      */
-    private record Option(Component label, Function<ItemStack, Status> status, Runnable choose) {}
+    private record Option(Enum<?> function, Component label, Function<ItemStack, Status> status, Runnable choose) {}
 
     private record Status(Component text, int color) {}
 
@@ -69,7 +73,7 @@ public class ImtMenuScreen extends Screen {
     /** Tabblad Combat: wat je zelf doet, met het harnas en het schild. */
     private static final List<Option> COMBAT = List.of(
             // Aan/uit: vuren doe je daarna met de aanvalsknop.
-            new Option(Component.translatable(ImtAction.LASER_CANNON.translationKey()),
+            new Option(MenuOption.LASER_CANNON, Component.translatable(ImtAction.LASER_CANNON.translationKey()),
                     glasses -> LaserCannonControl.isArmed()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.cost", Numbers.amount(ImtConfig.Suit.LASER_CANNON_COST)), GREY),
@@ -84,15 +88,15 @@ public class ImtMenuScreen extends Screen {
             action(ImtAction.STRIKE_BOMBARDMENT),
             action(ImtAction.STRIKE_SWEEP),
             // Het satellietscherm: upgraden en zien wat hij kan.
-            open("screen.imttech.menu.satellite", HudStyle.ORANGE, SatelliteScreen::new),
-            open("screen.imttech.menu.arsenal", HudStyle.CYAN, ArsenalScreen::new));
+            open(MenuOption.SATELLITE_SCREEN, "screen.imttech.menu.satellite", HudStyle.ORANGE, SatelliteScreen::new),
+            open(MenuOption.ARSENAL_SCREEN, "screen.imttech.menu.arsenal", HudStyle.CYAN, ArsenalScreen::new));
 
     /**
      * Tabblad Drones: aanvallen en beschermen. Sinds 2026-11-10 ook markeren (dat had alleen een toets, R, en die staat nu
      * standaard op geen toets): het wezen in je vizier, want het menu laat je gewoon blijven kijken waar je keek.
      */
     private static final List<Option> DRONES = List.of(
-            new Option(Component.translatable("screen.imttech.menu.mark"),
+            new Option(MenuOption.MARK_TARGET, Component.translatable("screen.imttech.menu.mark"),
                     glasses -> ImtClientState.lookTarget != null
                             ? new Status(ImtClientState.lookTarget.getName(), HudStyle.ORANGE)
                             : new Status(Component.translatable("screen.imttech.hack.look"), GREY),
@@ -123,8 +127,8 @@ public class ImtMenuScreen extends Screen {
      * tech"), zodat de optie Datacenter op Systems past.
      */
     private static final List<Option> TECH = List.of(
-            open("screen.imttech.menu.redstone", HudStyle.ORANGE, RelayListScreen::new),
-            open("screen.imttech.menu.music", HudStyle.GREEN, MusicScreen::new),
+            open(MenuOption.REDSTONE_SCREEN, "screen.imttech.menu.redstone", HudStyle.ORANGE, RelayListScreen::new),
+            open(MenuOption.MUSIC_SCREEN, "screen.imttech.menu.music", HudStyle.GREEN, MusicScreen::new),
             action(ImtAction.HACK_PLAYER),
             action(ImtAction.HACK_STOP),
             action(ImtAction.TOGGLE_NIGHT_VISION));
@@ -143,24 +147,24 @@ public class ImtMenuScreen extends Screen {
             action(ImtAction.TOGGLE_TARGET_ANALYSIS),
             // Verborgen kabels door muren heen zien. Dit is een instelling van jouw eigen spel
             // (net als "Voice text"), dus er gaat niets naar de server.
-            new Option(Component.translatable("screen.imttech.menu.cable_xray"),
+            new Option(MenuOption.CABLE_XRAY, Component.translatable("screen.imttech.menu.cable_xray"),
                     glasses -> ImtClientConfig.cableXray()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
                     ImtClientEvents::toggleCableXray),
             // Hoofdstuk 38: wat er over de kabels loopt (een signaal, stroom). Ook instellingen van je eigen spel.
-            new Option(Component.translatable("screen.imttech.menu.cable_signals"),
+            new Option(MenuOption.CABLE_SIGNALS, Component.translatable("screen.imttech.menu.cable_signals"),
                     glasses -> ImtClientConfig.cableSignals()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
                     ImtClientEvents::toggleCableSignals),
-            new Option(Component.translatable("screen.imttech.menu.power_flow"),
+            new Option(MenuOption.POWER_FLOW, Component.translatable("screen.imttech.menu.power_flow"),
                     glasses -> ImtClientConfig.powerFlow()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
                     ImtClientEvents::togglePowerFlow),
             // De rand van je zones (en die van wie jou vertrouwt). Ook een instelling van je eigen spel.
-            new Option(Component.translatable("screen.imttech.menu.zone_border"),
+            new Option(MenuOption.ZONE_BORDER, Component.translatable("screen.imttech.menu.zone_border"),
                     glasses -> ImtClientConfig.zoneBorder()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
@@ -168,18 +172,18 @@ public class ImtMenuScreen extends Screen {
             // Hoofdstuk 66: hoe grote getallen eruitzien (5000, 5 000, 5.000, 5,000, 5k). Een instelling van je eigen spel;
             // de server hoort het wel, voor zijn meldingen. Hier en niet op Systems: daar staat onder het midden de info
             // over de bril, en met een achtste optie lagen de vakjes linksonder en rechtsonder over de hint.
-            new Option(Component.translatable("screen.imttech.menu.numbers"),
+            new Option(MenuOption.NUMBERS, Component.translatable("screen.imttech.menu.numbers"),
                     glasses -> new Status(Component.literal(com.senne.imttech.config.NumberStyle.local().example()), HudStyle.CYAN),
                     ImtClientEvents::nextNumberStyle));
 
     private static final List<Option> NAVIGATION = List.of(
-            open("screen.imttech.menu.navigation", HudStyle.CYAN, NavigationScreen::new),
-            new Option(Component.translatable("screen.imttech.menu.ping"),
+            open(MenuOption.NAVIGATION_SCREEN, "screen.imttech.menu.navigation", HudStyle.CYAN, NavigationScreen::new),
+            new Option(MenuOption.PING, Component.translatable("screen.imttech.menu.ping"),
                     glasses -> new Status(Component.translatable("screen.imttech.menu.here"), HudStyle.GREEN), ImtClientEvents::placePing),
-            open("screen.imttech.menu.comms", HudStyle.GREEN, CommsScreen::new),
+            open(MenuOption.COMMS_SCREEN, "screen.imttech.menu.comms", HudStyle.GREEN, CommsScreen::new),
             // Hoofdstuk 82: je coördinaten rechtsboven in de bril. Een instelling van je eigen spel (er gaat niets naar
             // de server), net als de kabel-xray.
-            new Option(Component.translatable("screen.imttech.menu.coordinates"),
+            new Option(MenuOption.COORDINATES, Component.translatable("screen.imttech.menu.coordinates"),
                     glasses -> ImtClientConfig.coordinates()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
@@ -187,15 +191,15 @@ public class ImtMenuScreen extends Screen {
 
     private static final List<Option> SYSTEMS = List.of(
             action(ImtAction.AUTHORIZE_TRANSFER),
-            voice(VoiceFeature.SPEECH),
-            voice(VoiceFeature.COMMANDS),
-            new Option(Component.translatable("screen.imttech.menu.brain"), glasses -> brainStatus(),
+            voice(MenuOption.VOICE, VoiceFeature.SPEECH),
+            voice(MenuOption.VOICE_CONTROL, VoiceFeature.COMMANDS),
+            new Option(MenuOption.BRAIN_SCREEN, Component.translatable("screen.imttech.menu.brain"), glasses -> brainStatus(),
                     () -> Minecraft.getInstance().setScreen(new BrainScreen())),
-            new Option(Component.translatable("screen.imttech.menu.voice_edit"),
+            new Option(MenuOption.COMMANDS_SCREEN, Component.translatable("screen.imttech.menu.voice_edit"),
                     glasses -> new Status(Component.translatable("screen.imttech.menu.edit"), HudStyle.CYAN),
                     () -> Minecraft.getInstance().setScreen(new VoiceCommandsScreen(null))),
             // Staat de tekst van wat jij vraagt en wat I.M.T antwoordt in de HUD?
-            new Option(Component.translatable("screen.imttech.menu.voice_text"),
+            new Option(MenuOption.VOICE_TEXT, Component.translatable("screen.imttech.menu.voice_text"),
                     glasses -> ImtClientConfig.voiceTextInHud()
                             ? new Status(Component.translatable("screen.imttech.on"), HudStyle.GREEN)
                             : new Status(Component.translatable("screen.imttech.off"), GREY),
@@ -203,7 +207,7 @@ public class ImtMenuScreen extends Screen {
             // Hoofdstuk 122 en 123: met welke kern je bril verbonden is (het scherm vraagt het IP en het wachtwoord van die
             // kern). Jouw keuze: hier op Systems, en nachtzicht naar Tech (zo blijven het er zeven: met een achtste lagen de
             // vakjes over de hint, zie Information).
-            new Option(Component.translatable("screen.imttech.menu.datacenter"), glasses -> datacenterStatus(),
+            new Option(MenuOption.DATACENTER_SCREEN, Component.translatable("screen.imttech.menu.datacenter"), glasses -> datacenterStatus(),
                     () -> ImtClientEvents.openIfAuthorized(Minecraft.getInstance(), new com.senne.imttech.client.os.OsLoginScreen(
                             com.senne.imttech.client.os.OsLoginScreen.Mode.GLASSES, ImtClientState.uplinkIp))));
 
@@ -224,20 +228,20 @@ public class ImtMenuScreen extends Screen {
 
     /** Een optie die een I.M.T-actie naar de server stuurt. */
     private static Option action(ImtAction action) {
-        return new Option(Component.translatable(action.translationKey()), glasses -> statusOf(action, glasses),
+        return new Option(action, Component.translatable(action.translationKey()), glasses -> statusOf(action, glasses),
                 () -> ImtClientEvents.sendAction(action));
     }
 
     /** Een optie die een ander I.M.T-scherm opent (navigatie, comms). */
-    private static Option open(String key, int color, Supplier<Screen> screen) {
+    private static Option open(MenuOption function, String key, int color, Supplier<Screen> screen) {
         Status status = new Status(Component.translatable("screen.imttech.menu.open"), color);
-        return new Option(Component.translatable(key), glasses -> status,
+        return new Option(function, Component.translatable(key), glasses -> status,
                 () -> ImtClientEvents.openIfAuthorized(Minecraft.getInstance(), screen.get()));
     }
 
     /** Stem of spraakbesturing: eerst installeren (downloaden), daarna aan/uit zetten. */
-    private static Option voice(VoiceFeature feature) {
-        return new Option(feature.menuLabel(), glasses -> voiceStatus(feature), () -> VoiceControl.choose(feature));
+    private static Option voice(MenuOption function, VoiceFeature feature) {
+        return new Option(function, feature.menuLabel(), glasses -> voiceStatus(feature), () -> VoiceControl.choose(feature));
     }
 
     /**

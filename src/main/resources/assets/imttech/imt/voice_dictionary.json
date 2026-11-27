@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "commands": [
     {
       "name": "Launch drones",
@@ -53,7 +53,6 @@
       "phrases": [
         "just one drone",
         "send one drone",
-        "send a drone",
         "single drone",
         "one drone",
         "get him",
@@ -116,8 +115,7 @@
         "carpet bomb",
         "fire a bombardment",
         "missile barrage",
-        "make a crater",
-        "blow it all up"
+        "make a crater"
       ]
     },
     {
@@ -252,11 +250,11 @@
         }
       ],
       "phrases": [
-        "fly me there",
         "take me there",
         "autopilot",
         "fly me home",
-        "take me to my waypoint"
+        "take me to my waypoint",
+        "fly me to my destination"
       ]
     },
     {
@@ -305,7 +303,8 @@
         "turn on {thing}",
         "turn {thing} on",
         "switch on {thing}",
-        "activate {thing}"
+        "activate {thing}",
+        "device {thing} on"
       ]
     },
     {
@@ -321,7 +320,8 @@
         "turn {thing} off",
         "switch off {thing}",
         "close {thing}",
-        "deactivate {thing}"
+        "deactivate {thing}",
+        "device {thing} off"
       ]
     },
     {
@@ -333,7 +333,8 @@
       ],
       "phrases": [
         "toggle {thing}",
-        "flip {thing}"
+        "flip {thing}",
+        "toggle device {thing}"
       ]
     },
     {
@@ -346,7 +347,8 @@
       "phrases": [
         "pulse {thing}",
         "trigger {thing}",
-        "knock {thing}"
+        "knock {thing}",
+        "pulse device {thing}"
       ]
     },
     {
@@ -501,7 +503,8 @@
         "shield on",
         "raise the shield",
         "activate the shield",
-        "shields"
+        "shields",
+        "rayshield on"
       ]
     },
     {
@@ -515,7 +518,22 @@
         "shield off",
         "shields down",
         "lower the shield",
-        "deactivate the shield"
+        "deactivate the shield",
+        "rayshield off"
+      ]
+    },
+    {
+      "name": "Shield toggle",
+      "actions": [
+        {
+          "action": "shield_toggle"
+        }
+      ],
+      "phrases": [
+        "rayshield",
+        "toggle shield",
+        "toggle rayshield",
+        "personal shield"
       ]
     },
     {
@@ -527,11 +545,20 @@
       ],
       "phrases": [
         "escort off",
-        "recall the drones",
         "call back the drones",
         "drones come back",
-        "stand down",
         "turn off the escort"
+      ]
+    },
+    {
+      "name": "Escort toggle",
+      "actions": [
+        {
+          "action": "escort_toggle"
+        }
+      ],
+      "phrases": [
+        "toggle escort"
       ]
     },
     {
@@ -551,7 +578,6 @@
         "blow it up",
         "blow that up",
         "laser strike",
-        "light it up",
         "fire the orbital laser",
         "strike from orbit"
       ]
@@ -604,7 +630,6 @@
         "scout ahead",
         "scout drone",
         "look around",
-        "spy drone",
         "let me see from above",
         "eye in the sky",
         "explore ahead",
@@ -692,7 +717,8 @@
       ],
       "phrases": [
         "radar",
-        "threat scan"
+        "threat scan",
+        "toggle radar"
       ]
     },
     {
@@ -704,7 +730,6 @@
       ],
       "phrases": [
         "night vision on",
-        "lights on",
         "it's too dark",
         "i can't see",
         "i can't see anything",
@@ -722,7 +747,6 @@
       ],
       "phrases": [
         "night vision off",
-        "lights off",
         "it's bright enough",
         "too bright",
         "it's too bright"
@@ -736,7 +760,8 @@
         }
       ],
       "phrases": [
-        "night vision"
+        "night vision",
+        "toggle night vision"
       ]
     },
     {
@@ -773,7 +798,8 @@
         }
       ],
       "phrases": [
-        "target analysis"
+        "target analysis",
+        "toggle analysis"
       ]
     },
     {
@@ -1183,7 +1209,6 @@
       "phrases": [
         "status",
         "status report",
-        "report",
         "system check",
         "sitrep"
       ]
@@ -1198,8 +1223,7 @@
         "hi",
         "hey",
         "good morning",
-        "hello imt",
-        "imt"
+        "hello imt"
       ]
     },
     {
@@ -1255,6 +1279,327 @@
         "good night",
         "goodnight",
         "i'm going to sleep"
+      ]
+    },
+    {
+      "name": "Fake wall",
+      "actions": [
+        {
+          "action": "illusion_wall"
+        }
+      ],
+      "phrases": [
+        "fake wall",
+        "illusion wall",
+        "project a wall"
+      ]
+    },
+    {
+      "name": "Fake army",
+      "actions": [
+        {
+          "action": "illusion_army"
+        }
+      ],
+      "phrases": [
+        "fake army",
+        "illusion army",
+        "project an army"
+      ]
+    },
+    {
+      "name": "Cloak field",
+      "actions": [
+        {
+          "action": "illusion_cloak"
+        }
+      ],
+      "phrases": [
+        "cloak",
+        "cloak field",
+        "cloaking field"
+      ]
+    },
+    {
+      "name": "Stop illusions",
+      "actions": [
+        {
+          "action": "illusion_stop"
+        }
+      ],
+      "phrases": [
+        "stop illusions",
+        "drop the illusions",
+        "end the illusions"
+      ]
+    },
+    {
+      "name": "Laser cannon on",
+      "actions": [
+        {
+          "action": "laser_cannon_on"
+        }
+      ],
+      "phrases": [
+        "laser cannon on",
+        "arm the cannon",
+        "arm the laser cannon",
+        "fire the laser cannon"
+      ]
+    },
+    {
+      "name": "Laser cannon off",
+      "actions": [
+        {
+          "action": "laser_cannon_off"
+        }
+      ],
+      "phrases": [
+        "laser cannon off",
+        "disarm the cannon",
+        "disarm the laser cannon"
+      ]
+    },
+    {
+      "name": "Laser cannon toggle",
+      "actions": [
+        {
+          "action": "laser_cannon_toggle"
+        }
+      ],
+      "phrases": [
+        "laser cannon",
+        "cannon"
+      ]
+    },
+    {
+      "name": "Drone formation",
+      "actions": [
+        {
+          "action": "drone_formation"
+        }
+      ],
+      "phrases": [
+        "next formation",
+        "change formation",
+        "formation"
+      ]
+    },
+    {
+      "name": "Cable X-ray",
+      "actions": [
+        {
+          "action": "cable_xray"
+        }
+      ],
+      "phrases": [
+        "cable xray",
+        "cable x ray",
+        "xray"
+      ]
+    },
+    {
+      "name": "Cable signals",
+      "actions": [
+        {
+          "action": "cable_signals"
+        }
+      ],
+      "phrases": [
+        "cable signals",
+        "signals"
+      ]
+    },
+    {
+      "name": "Power flow",
+      "actions": [
+        {
+          "action": "power_flow"
+        }
+      ],
+      "phrases": [
+        "power flow"
+      ]
+    },
+    {
+      "name": "Zone border",
+      "actions": [
+        {
+          "action": "zone_border"
+        }
+      ],
+      "phrases": [
+        "zone border",
+        "zone borders",
+        "borders"
+      ]
+    },
+    {
+      "name": "Coordinates on screen",
+      "actions": [
+        {
+          "action": "coordinates_toggle"
+        }
+      ],
+      "phrases": [
+        "toggle coordinates",
+        "coordinates display"
+      ]
+    },
+    {
+      "name": "Number style",
+      "actions": [
+        {
+          "action": "number_style"
+        }
+      ],
+      "phrases": [
+        "number style",
+        "change number style"
+      ]
+    },
+    {
+      "name": "Satellite screen",
+      "actions": [
+        {
+          "action": "open_satellite"
+        }
+      ],
+      "phrases": [
+        "open satellite",
+        "satellite screen",
+        "satellite upgrades"
+      ]
+    },
+    {
+      "name": "Arsenal screen",
+      "actions": [
+        {
+          "action": "open_arsenal"
+        }
+      ],
+      "phrases": [
+        "open arsenal",
+        "arsenal",
+        "arsenal screen"
+      ]
+    },
+    {
+      "name": "Redstone screen",
+      "actions": [
+        {
+          "action": "open_redstone"
+        }
+      ],
+      "phrases": [
+        "open redstone",
+        "redstone screen",
+        "open relays",
+        "relay list",
+        "device list"
+      ]
+    },
+    {
+      "name": "Music screen",
+      "actions": [
+        {
+          "action": "open_music"
+        }
+      ],
+      "phrases": [
+        "open music",
+        "music screen",
+        "music player"
+      ]
+    },
+    {
+      "name": "Datacenter screen",
+      "actions": [
+        {
+          "action": "open_datacenter"
+        }
+      ],
+      "phrases": [
+        "datacenter",
+        "open datacenter",
+        "connect my glasses"
+      ]
+    },
+    {
+      "name": "AI Brain screen",
+      "actions": [
+        {
+          "action": "open_brain"
+        }
+      ],
+      "phrases": [
+        "open brain",
+        "brain settings",
+        "ai brain"
+      ]
+    },
+    {
+      "name": "Commands screen",
+      "actions": [
+        {
+          "action": "open_commands"
+        }
+      ],
+      "phrases": [
+        "open commands",
+        "voice commands",
+        "edit commands"
+      ]
+    },
+    {
+      "name": "Voice text",
+      "actions": [
+        {
+          "action": "voice_text"
+        }
+      ],
+      "phrases": [
+        "voice text",
+        "toggle voice text",
+        "subtitles"
+      ]
+    },
+    {
+      "name": "Voice on",
+      "actions": [
+        {
+          "action": "speech_on"
+        }
+      ],
+      "phrases": [
+        "voice on",
+        "speak again",
+        "unmute yourself"
+      ]
+    },
+    {
+      "name": "Voice off",
+      "actions": [
+        {
+          "action": "speech_off"
+        }
+      ],
+      "phrases": [
+        "voice off",
+        "stop talking",
+        "mute yourself"
+      ]
+    },
+    {
+      "name": "Transfer ownership",
+      "actions": [
+        {
+          "action": "authorize_transfer"
+        }
+      ],
+      "phrases": [
+        "transfer ownership",
+        "authorize ownership transfer"
       ]
     }
   ],
@@ -1348,20 +1693,14 @@
         "threatscan",
         "enemy scan",
         "enemy detection",
-        "sonar",
-        "xray",
-        "x ray"
+        "sonar"
       ]
     },
     {
       "word": "night vision",
       "synonyms": [
         "nightvision",
-        "infrared",
-        "lights",
-        "light",
-        "lamp",
-        "flashlight"
+        "infrared"
       ]
     },
     {
@@ -1462,7 +1801,6 @@
       "synonyms": [
         "scout drone",
         "scoutdrone",
-        "spy drone",
         "camera drone",
         "dronecamera",
         "drone camera"
@@ -1605,7 +1943,6 @@
     {
       "word": "status",
       "synonyms": [
-        "report",
         "sitrep",
         "systems check",
         "system check",

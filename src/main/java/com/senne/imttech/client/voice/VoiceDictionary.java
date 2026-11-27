@@ -34,9 +34,12 @@ public final class VoiceDictionary {
      * veranderen: opgeslagen woordenboeken van een oudere versie worden dan opzij gezet
      * (met een .old ernaast) en vervangen door het nieuwe. Versie 1 was nog deels Nederlands;
      * versie 2 had nog Nederlandse synoniemen (die halen we eruit, zie VoiceCommandStore);
-     * versie 3 luisterde nog naar de oude naam van de bril (zie renameAssistant).
+     * versie 3 luisterde nog naar de oude naam van de bril (zie renameAssistant);
+     * versie 4 had dubbele zinnen en geen commando voor 22 functies van de bril (hoofdstuk 140). Een bestand van versie
+     * 2, 3 of 4 wordt niet meer opzij gezet maar bijgewerkt, met behoud van je eigen zinnen (zie VoiceUpgrade); de
+     * standaardlijst van versie 4 zit daarvoor nog in de mod (voice_dictionary_v4.json).
      */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     /** Eén actie in een commando, met een eventuele vaste waarde. */
     public record ActionRef(VoiceAction action, String value) {}
@@ -217,9 +220,18 @@ public final class VoiceDictionary {
 
     /** Het standaard-woordenboek uit de mod. */
     public static VoiceDictionary loadDefault() throws IOException {
-        try (InputStream in = VoiceDictionary.class.getResourceAsStream("/assets/imttech/imt/voice_dictionary.json")) {
+        return loadDefault("voice_dictionary.json");
+    }
+
+    /** De standaardlijst van versie 4, zoals hij was: om te zien wat een speler zelf veranderde (VoiceUpgrade). */
+    public static VoiceDictionary loadVersion4() throws IOException {
+        return loadDefault("voice_dictionary_v4.json");
+    }
+
+    private static VoiceDictionary loadDefault(String name) throws IOException {
+        try (InputStream in = VoiceDictionary.class.getResourceAsStream("/assets/imttech/imt/" + name)) {
             if (in == null) {
-                throw new IOException("voice_dictionary.json is missing from the mod");
+                throw new IOException(name + " is missing from the mod");
             }
             return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }

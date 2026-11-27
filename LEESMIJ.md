@@ -474,8 +474,9 @@ Craft een **I.M.T-relais**, zet het naast een deur, lamp, zuiger of trechter en 
 rechts op (daar heb je je bril niet voor nodig) om het een **naam** te geven. Die naam staat (sinds 21
 november) op het **netwerk van de kern** waar het relais bij hoort. Daarna kan I.M.T het aan- of uitzetten,
 omschakelen of een korte puls geven — per relais of per hele **groep** — met een bril die met die kern
-verbonden is, met je stem, of met een diagram op die kern. Met je stem: *"zet de voordeur aan"*, *"doe de
-val uit"*, *"geef de poort een puls"*.
+verbonden is, met je stem, of met een diagram op die kern. Met je stem (in het Engels): *"turn on the front
+door"*, *"turn off the trap"*, *"pulse the gate"*. Heet je relais zoals een functie van je bril ("shield", "radar"),
+zeg dan *"device shield on"*: met "device" ervoor is het altijd het apparaat.
 
 - **Van jou**: een relais is van wie het neerzet. Alleen jij kunt zijn scherm openen (een naam, Invert,
   Pulse); een ander hoort van wie het is. Van op afstand schakelen en hernoemen kan sinds 21 november
@@ -4025,6 +4026,39 @@ Praat I.M.T terwijl jij begint te praten, dan zwijgt ze meteen. In **G > Systems
 Voice text** zet je aan of uit of je in de HUD ziet wat je zei en wat zij antwoordt.
 Alle zinnen kun je zelf aanpassen in **G > Systems > Commands** (of in
 `config/imttech-voice.json`).
+
+**Sinds 27 november: geen dubbele zinnen, en een zin voor elke functie.**
+- **Elke functie van je bril heeft een zin.** Wat alleen in het G-menu of op een toets zat, kan nu ook met je stem: de
+  illusies ("fake wall", "fake army", "cloak", "stop illusions"), het laserkanon ("arm the laser cannon", "laser
+  cannon off"), "next formation", "cable xray", "cable signals", "power flow", "zone border", "toggle coordinates",
+  "number style", de schermen ("open arsenal", "open satellite", "open redstone", "open music", "open datacenter",
+  "open brain", "open commands"), "voice text", "voice on" en "voice off", en "transfer ownership". Met opzet niet:
+  spraakbesturing zelf uitzetten (je krijgt haar dan niet meer aan met je stem) en inzoomen (een toets die je vasthoudt).
+- **Geen zin betekent twee dingen.** In de oude lijst stonden 28 zinnen dubbel, en dan won gewoon wat eerst in het
+  bestand stond. Wat nu anders is: "send a drone" stuurde de hele zwerm (zeg "send one drone" voor één drone); "blow it
+  up" is weer de precisieraket en niet het bombardement; "status" en "sitrep" geven het statusrapport, "report" het
+  rapport van je spionagedrone; "drone camera" en "scout drone" zijn de verkenningscamera, "spy drone" de
+  spionagedrone; "xray" is de kabel-xray en niet meer de radar.
+- **"Rayshield" is je eigen schild** ("rayshield on", "rayshield off", "rayshield" wisselt). Een rayshield-emitter
+  schakel je met zijn naam ("turn on gate 1"), en als die naam botst: "device ... on".
+- **"Lights on" is geen nachtzicht meer** ("light" en "lamp" waren synoniemen van nachtzicht). Daardoor zette "turn on
+  light switch 1" je nachtzicht aan in plaats van je lichtschakelaar. Nachtzicht: "night vision on", "it's too dark".
+- **Een zin die al bestaat, wordt geweigerd.** In G > Systems > Commands typ je een nieuwe zin in het vak onderaan
+  rechts. Terwijl je typt, staat eronder "Free" (groen) of "Already exists: <commando>" (oranje). Druk je toch op
+  Enter, dan komt hij er niet bij en zegt I.M.T dat erbij. "Bestaat al" kijkt zoals zij luistert: zonder vulwoorden en
+  met synoniemen ("Shields UP!" is hetzelfde als "shields up").
+- **Het scherm**: de zinnen van een commando staan onder elkaar, elk met een × om hem weg te halen. Een commando met
+  een dubbele zin heeft een uitroepteken in de lijst, en opslaan kan pas als die weg is. Het keuzescherm voor een
+  actie heeft een knop per groep, de uitleg achter elke actie, een zoekvak, en je kunt erin scrollen (de onderste
+  negen acties van Combat kon je vroeger niet kiezen: ze vielen van het scherm).
+- **Je eigen zinnen blijven.** Je bestand wordt bijgewerkt naar de nieuwe lijst: je eigen commando's, zinnen die je
+  bij een standaardcommando zette, wat je weghaalde en je eigen synoniemen blijven zoals ze waren, en de nieuwe
+  commando's komen erbij. Botst een eigen zin met een nieuwe standaardzin, dan blijft de jouwe. Het oude bestand blijft
+  ernaast staan als `imttech-voice-v4.json.old`.
+- Met het **AI-brein** aan (lokaal of Claude) gaat een zin naar het brein, niet naar deze lijst. Uitzondering: de
+  schermen ("open arsenal"...), "voice text", "voice on/off" en "transfer ownership" kent het brein niet (zo blijft zijn
+  lijst kort genoeg voor het lokale model, en je bril vrijgeven mag nooit een gok zijn). Zeg je zo'n zin zoals hij in de
+  lijst staat, dan gaat hij rechtstreeks naar het woordenboek.
 Let op: I.M.T kan alleen nadenken met een **datacenter** (server racks bij een
 beveiligingskern waarmee je je bril verbond, zie "Het datacenter" en "Je bril verbinden met een security core"); zonder
 luistert ze niet. In creative hoeft het niet.

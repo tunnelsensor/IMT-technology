@@ -31,7 +31,9 @@ public record BrainDecision(String reply, List<Call> actions, String remember, S
 
     /**
      * Leest het antwoord van het brein. Acties die niet bestaan laten we weg (een taalmodel
-     * verzint er soms een); is het geen geldig JSON-object, dan een IllegalArgumentException.
+     * verzint er soms een), en ook acties die niet in zijn lijst staan (VoiceAction.brain: je bril vrijgeven
+     * mag het brein nooit, ook niet als het die naam toch noemt); is het geen geldig JSON-object, dan een
+     * IllegalArgumentException.
      */
     public static BrainDecision parse(String json) {
         JsonElement root;
@@ -52,7 +54,7 @@ public record BrainDecision(String reply, List<Call> actions, String remember, S
                     continue;
                 }
                 VoiceAction action = VoiceAction.byId(text(element.getAsJsonObject(), "action"));
-                if (action != null) {
+                if (action != null && action.brain()) {
                     calls.add(new Call(action, action.needsValue() ? text(element.getAsJsonObject(), "value") : ""));
                 }
             }

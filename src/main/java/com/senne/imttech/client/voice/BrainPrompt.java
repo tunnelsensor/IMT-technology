@@ -57,6 +57,9 @@ public final class BrainPrompt {
             JsonObject lang = JsonParser.parseString(resource("/assets/imttech/lang/en_us.json")).getAsJsonObject();
             StringBuilder actions = new StringBuilder();
             for (VoiceAction action : VoiceAction.values()) {
+                if (!action.brain()) {
+                    continue; // niet iets voor het brein (je bril vrijgeven): staat niet in zijn lijst
+                }
                 String key = action.translationKey();
                 String name = lang.has(key) ? lang.get(key).getAsString() : action.id();
                 String description = lang.has(key + ".desc") ? lang.get(key + ".desc").getAsString() : "";
@@ -97,7 +100,9 @@ public final class BrainPrompt {
     public static Map<String, Object> schema() {
         List<String> ids = new ArrayList<>();
         for (VoiceAction action : VoiceAction.values()) {
-            ids.add(action.id());
+            if (action.brain()) {
+                ids.add(action.id());
+            }
         }
         Map<String, Object> call = new LinkedHashMap<>();
         call.put("type", "object");

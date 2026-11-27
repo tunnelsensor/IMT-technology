@@ -1,20 +1,32 @@
 package com.senne.imttech.client.voice;
 
+import com.senne.imttech.client.ImtClientEvents;
+import com.senne.imttech.client.ImtClientState;
 import com.senne.imttech.client.ScrollBar;
+import com.senne.imttech.network.ImtMessagePayload;
+import com.senne.imttech.registry.ModAttachments;
+import com.senne.imttech.registry.ModSounds;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Het scherm "Spraakcommando's" (G > Systemen > Commando's): hier bewerk je het woordenboek van
@@ -24,16 +36,25 @@ import net.minecraft.Util;
  * - de naam
  * - de acties (klik op een actie om een andere te kiezen, × om hem weg te halen)
  * - wat I.M.T zegt (mag leeg)
- * - de zinnen die het starten, één per regel. Een zin mag eindigen op {plek}, {naam} of {tekst}:
- *   wat je daar zegt, wordt de waarde van de actie.
+ * - de zinnen die het starten, één per regel, elk met een × om hem weg te halen
+ * - onderaan, altijd in beeld: het vak "nieuwe zin" met de knop Add. Een zin mag een invulplek hebben ({place}, {thing},
+ *   {text}): wat je daar zegt, wordt de waarde van de actie.
  *
- * Tabblad Synoniemen: één regel per woord, bv. "drones = drone, zwerm, swarm". Alle woorden op
+ * Geen dubbele zinnen (hoofdstuk 140, jouw wens: "zorg dat geen enkele voicecommande het zelfde kan zijn, add voicecommand
+ * GUI beter maken, een warning geven als je zelf de zelfde voicecommands in geeft"). Terwijl je typt, staat onder het vak of
+ * de zin vrij is (groen) of al bestaat (oranje, met het commando dat hem al heeft). Voeg je hem toch toe, dan weigert het
+ * scherm en zegt I.M.T het erbij. "Bestaat al" beslist VoiceCheck: dezelfde routine als de test op de standaardlijst, en
+ * die vraagt het aan de matcher zelf (synoniemen en vulwoorden tellen dus mee). Een zin die toch dubbel in je bestand
+ * staat (met de hand bewerkt, of door een nieuw synoniem), krijgt een oranje merkje, zijn commando een uitroepteken in de
+ * lijst, en opslaan kan pas als ze weg zijn.
+ *
+ * Tabblad Synoniemen: één regel per woord, bv. "drones = drone, swarm". Alle woorden op
  * een regel betekenen voor I.M.T hetzelfde. Daaronder de woorden die ze negeert.
  *
  * Onderaan kun je een zin testen: je ziet meteen welk commando I.M.T zou kiezen.
- * Je wijzigingen worden opgeslagen als je op Opslaan of Klaar klikt (ook met Esc).
+ * Je wijzigingen worden opgeslagen als je op Save of Done klikt (ook met Esc).
  *
- * Past het gekozen commando niet in beeld (veel acties, een klein scherm), dan krijgt de
+ * Past het gekozen commando niet in beeld (veel acties of zinnen, een klein scherm), dan krijgt de
  * rechterkant een scrollbalk: scrollen met het wieltje of de balk slepen. De lijst links heeft
  * er ook een als er meer commando's zijn dan er passen.
  */
@@ -41,8 +62,6 @@ public class VoiceCommandsScreen extends Screen {
     private enum Tab { COMMANDS, SYNONYMS }
 
     private static final int ROW_H = 14;
-    /** Het vak met de zinnen wordt nooit lager dan dit (anders zie je er niets in). */
-    private static final int MIN_PHRASES_H = 60;
     /** Eén tik aan het wieltje scrolt de rechterkant zoveel pixels (één regel met een actie). */
     private static final int EDITOR_STEP = 18;
     private static final int WHITE = 0xFFE8FBFF;
@@ -62,9 +81,24 @@ public class VoiceCommandsScreen extends Screen {
     private String ignoreText;
     private boolean dirty;
     private Component status = Component.empty();
+    private int statusColour = GREEN;
     private long statusUntil;
     private VoiceMatcher testMatcher;
     private Component testResult = Component.empty();
+
+    /** Wat er mis is in het woordenboek zoals het nu is (dubbele zinnen, zinnen die ze nooit herkent), en bij welke zin. */
+    private List<VoiceCheck.Problem> problems = List.of();
+    private final Map<VoiceDictionary.Command, List<VoiceCheck.Problem>> problemsOf = new IdentityHashMap<>();
+    /** Een apparaat of groep van jou dat heet zoals een vast commando ("shield"): de regel die dat zegt, of null. */
+    private @Nullable Component nameHint;
+
+    /** Het vak "nieuwe zin": wat erin staat, wat de controle ervan vindt, en of het vak de aandacht moet krijgen. */
+    private String addText = "";
+    private Component addStatus = Component.empty();
+    private int addStatusColour = GREY;
+    private @Nullable EditBox addBox;
+    private @Nullable Button addButton;
+    private boolean focusAdd;
 
     // Plekken van de teksten, uitgerekend in init()
     private int left;
@@ -73,12 +107,17 @@ public class VoiceCommandsScreen extends Screen {
     private int panelH;
     private int listW;
     private int rightX;
+    private int rightW;
     private int nameLabelY;
     private int actionsLabelY;
     private int hintY;
     private int replyLabelY;
     private int phrasesLabelY;
+    private int phraseRowsY;
+    private int addStatusY;
+    private int nameHintY;
     private int testY;
+    private int testW;
     private final List<Integer> visible = new ArrayList<>();
     /** De lijst links: hoeveel regels er passen, en zijn scrollbalk. */
     private int listRows;
@@ -94,6 +133,9 @@ public class VoiceCommandsScreen extends Screen {
         this.parent = parent;
         this.working = VoiceCommandStore.dictionary().copy();
         loadSynonymTexts();
+        recheck();
+        updateNameHint();
+        updateAddStatus();
     }
 
     // ---------------------------------------------------------------- Opbouw
@@ -106,6 +148,8 @@ public class VoiceCommandsScreen extends Screen {
         top = (height - panelH) / 2;
         listW = Math.min(150, panelW / 3);
         rightX = left + listW + 10;
+        addBox = null;
+        addButton = null;
 
         // Tabbladen
         addRenderableWidget(Button.builder(tabLabel(Tab.COMMANDS), b -> switchTab(Tab.COMMANDS)).bounds(left, top, 100, 16).build());
@@ -114,7 +158,8 @@ public class VoiceCommandsScreen extends Screen {
         // Onderaan: testen, standaard herstellen, opslaan, klaar
         int bottom = top + panelH - 20;
         testY = bottom - 24;
-        EditBox test = new EditBox(font, left + 70, testY, Math.max(80, panelW / 2 - 70), 18, Component.translatable("screen.imttech.voice_edit.test"));
+        testW = Math.max(80, panelW / 2 - 70);
+        EditBox test = new EditBox(font, left + 70, testY, testW, 18, Component.translatable("screen.imttech.voice_edit.test"));
         test.setMaxLength(200);
         test.setValue(testText);
         test.setHint(Component.translatable("screen.imttech.voice_edit.test_hint"));
@@ -135,6 +180,10 @@ public class VoiceCommandsScreen extends Screen {
         } else {
             initSynonyms(top + 22, testY - 6);
         }
+        if (focusAdd && addBox != null) {
+            setFocused(addBox);
+        }
+        focusAdd = false;
     }
 
     private void initCommands(int y0, int y1) {
@@ -163,11 +212,12 @@ public class VoiceCommandsScreen extends Screen {
             int index = visible.get(listScroll + row);
             VoiceDictionary.Command command = working.commands.get(index);
             String name = command.name.isBlank() ? "?" : command.name;
-            Component label = Component.literal((index == selected ? "» " : "") + name);
-            addRenderableWidget(Button.builder(label, b -> {
-                selected = index;
-                rebuildWidgets();
-            }).bounds(left, listTop + row * ROW_H, buttonW, ROW_H - 1).build());
+            // Een uitroepteken: in dit commando staat een zin die dubbel is of die ze nooit herkent.
+            Component label = Component.literal((index == selected ? "» " : "") + (problemsOf.containsKey(command) ? "! " : "") + name);
+            if (problemsOf.containsKey(command)) {
+                label = label.copy().withColor(ORANGE);
+            }
+            addRenderableWidget(Button.builder(label, b -> select(index)).bounds(left, listTop + row * ROW_H, buttonW, ROW_H - 1).build());
         }
         int half = (listW - 4) / 2;
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.voice_edit.new"), b -> addCommand())
@@ -175,26 +225,60 @@ public class VoiceCommandsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.imttech.voice_edit.delete"), b -> confirmDelete())
                 .bounds(left + half + 4, y1 - 18, half, 18).build());
 
-        // --- Rechts: het gekozen commando, in een kolom die scrolt als hij niet in beeld past
-        editorY0 = y0;
-        editorY1 = y1;
-        if (selected < 0 || selected >= working.commands.size()) {
+        // --- Rechts bovenaan: heet een apparaat van jou zoals een vast commando, dan staat dat hier (één regel).
+        nameHintY = y0;
+        if (nameHint != null) {
+            y0 += 11;
+        }
+        VoiceDictionary.Command command = selectedCommand();
+        if (command == null) {
+            editorY0 = y0;
+            editorY1 = y1;
             editorBar.set(0, 0, 0, 0, 0, 0);
             return;
         }
-        VoiceDictionary.Command command = working.commands.get(selected);
+
+        // --- Rechts onderaan, altijd in beeld: (de laatste zin die ze niet kende,) het vak "nieuwe zin" en wat de controle
+        // ervan vindt.
         String last = VoiceControl.lastUnknown();
-        // Eerst uitrekenen hoe hoog alles samen is. Past het, dan krijgen de zinnen de rest van
-        // de ruimte; past het niet, dan krijgen ze MIN_PHRASES_H en komt er een scrollbalk.
-        int view = y1 - y0;
-        int fixed = 20 + command.actions.size() * 18 + (command.actions.size() < 4 ? 18 : 0)
-                + (needsSlotHint(command) ? 12 : 0) + 2 + 22 + 11 + (last.isEmpty() ? 0 : 20);
-        int phrasesH = Math.max(MIN_PHRASES_H, view - fixed);
-        int content = fixed + phrasesH;
+        int fullW = left + panelW - rightX;
+        addStatusY = y1 - 9;
+        int addY = addStatusY - 19;
+        EditBox box = new EditBox(font, rightX, addY, fullW - 48, 16, Component.translatable("screen.imttech.voice_edit.add"));
+        box.setMaxLength(100);
+        box.setValue(addText);
+        box.setHint(Component.translatable("screen.imttech.voice_edit.add_hint"));
+        box.setResponder(value -> {
+            // Geen rebuildWidgets: het vak moet zijn cursor houden terwijl je typt.
+            addText = value;
+            updateAddStatus();
+        });
+        addBox = addRenderableWidget(box);
+        addButton = addRenderableWidget(Button.builder(Component.translatable("screen.imttech.voice_edit.add"), b -> addPhrase())
+                .bounds(rightX + fullW - 44, addY, 44, 16).build());
+        addButton.active = !addText.isBlank();
+        int pinnedTop = addY - 3;
+        if (!last.isEmpty()) {
+            pinnedTop = addY - 20;
+            String shown = last.length() > 40 ? last.substring(0, 40) + "…" : last;
+            addRenderableWidget(Button.builder(Component.translatable("screen.imttech.voice_edit.use_last", shown), b -> {
+                addText = last;
+                updateAddStatus();
+                focusAdd = true;
+                rebuildWidgets();
+            }).bounds(rightX, addY - 18, fullW, 16).build());
+        }
+
+        // --- Rechts: het gekozen commando, in een kolom die scrolt als hij niet in beeld past
+        editorY0 = y0;
+        editorY1 = pinnedTop;
+        int view = editorY1 - editorY0;
+        int content = 20 + command.actions.size() * 18 + (command.actions.size() < 4 ? 18 : 0)
+                + (needsSlotHint(command) ? 12 : 0) + 2 + 22 + 11 + command.phrases.size() * ROW_H;
         editorScroll = Math.max(0, Math.min(editorScroll, content - view));
-        editorBar.set(left + panelW - ScrollBar.WIDTH, y0, view, content, view, editorScroll);
-        int rightW = left + panelW - rightX - (editorBar.needed() ? ScrollBar.WIDTH + 3 : 0);
-        int y = y0 - editorScroll; // waar de kolom op het scherm begint (boven de rand als je gescrold hebt)
+        editorBar.set(left + panelW - ScrollBar.WIDTH, editorY0, view, content, view, editorScroll);
+        rightW = fullW - (editorBar.needed() ? ScrollBar.WIDTH + 3 : 0);
+        int y = editorY0 - editorScroll; // waar de kolom op het scherm begint (boven de rand als je gescrold hebt)
 
         nameLabelY = y + 4;
         if (inEditor(y, 16)) {
@@ -233,6 +317,7 @@ public class VoiceCommandsScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.literal("×"), b -> {
                     command.actions.remove(actionIndex);
                     changed();
+                    recheck();
                     rebuildWidgets();
                 }).bounds(rightX + rightW - 18, y, 18, 16).build());
             }
@@ -268,30 +353,20 @@ public class VoiceCommandsScreen extends Screen {
 
         phrasesLabelY = y;
         y += 11;
-        // Het zinnenvak scrolt zelf ook; we laten het stuk zien dat binnen de kolom valt.
-        int boxTop = Math.max(y, y0);
-        int boxBottom = Math.min(y + phrasesH, y1);
-        if (boxBottom - boxTop >= 24) {
-            MultiLineEditBox phrases = new MultiLineEditBox(font, rightX, boxTop, rightW, boxBottom - boxTop,
-                    Component.translatable("screen.imttech.voice_edit.phrases_hint"),
-                    Component.translatable("screen.imttech.voice_edit.phrases"));
-            phrases.setCharacterLimit(20000);
-            phrases.setValue(String.join("\n", command.phrases));
-            phrases.setValueListener(value -> {
-                command.phrases.clear();
-                Arrays.stream(value.split("\n")).map(String::strip).filter(line -> !line.isEmpty()).forEach(command.phrases::add);
-                changed();
-            });
-            addRenderableWidget(phrases);
-        }
-        y += phrasesH + 2;
-        if (!last.isEmpty() && inEditor(y, 18)) {
-            String shown = last.length() > 40 ? last.substring(0, 40) + "…" : last;
-            addRenderableWidget(Button.builder(Component.translatable("screen.imttech.voice_edit.add_last", shown), b -> {
-                command.phrases.add(last);
-                changed();
-                rebuildWidgets();
-            }).bounds(rightX, y, rightW, 18).build());
+        // De zinnen: de tekst tekent render(), hier alleen het kruisje van elke regel die in beeld is.
+        phraseRowsY = y;
+        for (int i = 0; i < command.phrases.size(); i++) {
+            int phraseIndex = i;
+            int rowY = y + i * ROW_H;
+            if (inEditor(rowY, ROW_H - 1)) {
+                addRenderableWidget(Button.builder(Component.literal("×"), b -> {
+                    command.phrases.remove(phraseIndex);
+                    changed();
+                    recheck();
+                    updateAddStatus();
+                    rebuildWidgets();
+                }).bounds(rightX + rightW - 14, rowY, 14, ROW_H - 1).build());
+            }
         }
     }
 
@@ -324,7 +399,7 @@ public class VoiceCommandsScreen extends Screen {
 
     private EditBox findSearchBox() {
         return children().stream().filter(child -> child instanceof EditBox).map(child -> (EditBox) child)
-                .filter(box -> box.getX() == left).findFirst().orElse(null);
+                .filter(box -> box.getX() == left && box.getY() == top + 22).findFirst().orElse(null);
     }
 
     private Component tabLabel(Tab which) {
@@ -333,15 +408,23 @@ public class VoiceCommandsScreen extends Screen {
         return which == tab ? Component.literal("» ").append(label) : label;
     }
 
+    private @Nullable VoiceDictionary.Command selectedCommand() {
+        return selected >= 0 && selected < working.commands.size() ? working.commands.get(selected) : null;
+    }
+
     // ---------------------------------------------------------------- Tekenen
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float a) {
         super.render(g, mouseX, mouseY, a);
-        g.drawString(font, title, left + 212, top + 4, CYAN, true);
+        g.drawString(font, cut(title.getString(), left + panelW - (left + 212)), left + 212, top + 4, CYAN, true);
         if (tab == Tab.COMMANDS) {
-            if (selected >= 0 && selected < working.commands.size()) {
-                VoiceDictionary.Command command = working.commands.get(selected);
+            int fullW = left + panelW - rightX;
+            if (nameHint != null) {
+                g.drawString(font, cut(nameHint.getString(), fullW), rightX, nameHintY, ORANGE, false);
+            }
+            VoiceDictionary.Command command = selectedCommand();
+            if (command != null) {
                 label(g, Component.translatable("screen.imttech.voice_edit.name"), nameLabelY, GREY);
                 label(g, Component.translatable("screen.imttech.voice_edit.actions"), actionsLabelY, GREY);
                 if (needsSlotHint(command)) {
@@ -349,24 +432,73 @@ public class VoiceCommandsScreen extends Screen {
                 }
                 label(g, Component.translatable("screen.imttech.voice_edit.reply"), replyLabelY, GREY);
                 label(g, Component.translatable("screen.imttech.voice_edit.phrases", command.phrases.size()), phrasesLabelY, GREY);
+                renderPhrases(g, command);
                 editorBar.render(g, mouseX, mouseY);
+                g.drawString(font, cut(addStatus.getString(), fullW), rightX, addStatusY, addStatusColour, false);
             }
             listBar.render(g, mouseX, mouseY);
         } else {
-            g.drawString(font, Component.translatable("screen.imttech.voice_edit.synonyms_label"), left, top + 22, GREY, false);
+            g.drawString(font, cut(Component.translatable("screen.imttech.voice_edit.synonyms_label").getString(), panelW), left, top + 22,
+                    GREY, false);
             g.drawString(font, Component.translatable("screen.imttech.voice_edit.ignore"), left, testY - 36, GREY, false);
         }
         g.drawString(font, Component.translatable("screen.imttech.voice_edit.test"), left, testY + 5, GREY, false);
-        g.drawString(font, testResult, left + 76 + Math.max(80, panelW / 2 - 70), testY + 5, WHITE, false);
+        // Rechts van het testvak: wat de test vond, of (even) een melding zoals "Saved!". Nooit over de knoppen eronder.
+        int resultX = left + 76 + testW;
+        int resultW = left + panelW - resultX;
         if (Util.getMillis() < statusUntil) {
-            g.drawCenteredString(font, status, left + panelW / 2, top + panelH - 14, GREEN);
+            g.drawString(font, cut(status.getString(), resultW), resultX, testY + 5, statusColour, false);
+        } else {
+            g.drawString(font, cut(testResult.getString(), resultW), resultX, testY + 5,
+                    testResult.getStyle().getColor() != null ? 0xFF000000 | testResult.getStyle().getColor().getValue() : WHITE, false);
         }
+    }
+
+    /**
+     * De zinnen van het gekozen commando, één per regel. Is er iets mis met een zin, dan staat hij in het oranje, met
+     * erachter waarom: "= Shield on" (dat commando heeft hem al), of "ignored" (ze herkent hem nooit).
+     */
+    private void renderPhrases(GuiGraphics g, VoiceDictionary.Command command) {
+        List<VoiceCheck.Problem> mine = problemsOf.getOrDefault(command, List.of());
+        int rowW = rightW - 18;
+        for (int i = 0; i < command.phrases.size(); i++) {
+            int y = phraseRowsY + i * ROW_H;
+            if (!inEditor(y, ROW_H - 1)) {
+                continue;
+            }
+            String phrase = command.phrases.get(i);
+            g.fill(rightX, y, rightX + rowW, y + ROW_H - 1, i % 2 == 0 ? 0x30000000 : 0x18000000);
+            VoiceCheck.Problem problem = null;
+            for (VoiceCheck.Problem candidate : mine) {
+                if (candidate.phrase().equals(phrase)) {
+                    problem = candidate;
+                    break;
+                }
+            }
+            int textW = rowW - 6;
+            if (problem != null) {
+                String why = cut(problem.other() != null ? "= " + problem.other().name
+                        : Component.translatable("screen.imttech.voice_edit.ignored").getString(), rowW / 2);
+                int whyW = font.width(why);
+                g.drawString(font, why, rightX + rowW - 3 - whyW, y + 3, ORANGE, false);
+                textW -= whyW + 6;
+            }
+            g.drawString(font, cut(phrase, textW), rightX + 3, y + 3, problem != null ? ORANGE : WHITE, false);
+        }
+    }
+
+    /** Een tekst die nooit breder wordt dan dit: te lang, dan afgekapt met "…". */
+    private String cut(String text, int maxWidth) {
+        if (font.width(text) <= maxWidth) {
+            return text;
+        }
+        return font.plainSubstrByWidth(text, Math.max(0, maxWidth - font.width("…"))) + "…";
     }
 
     /** Een opschrift in de kolom rechts, alleen als het (na scrollen) nog in beeld is. */
     private void label(GuiGraphics g, Component text, int y, int colour) {
         if (inEditor(y, 8)) {
-            g.drawString(font, text, rightX, y, colour, false);
+            g.drawString(font, cut(text.getString(), rightW), rightX, y, colour, false);
         }
     }
 
@@ -376,11 +508,155 @@ public class VoiceCommandsScreen extends Screen {
         return command.actions.stream().anyMatch(ref -> ref.action().needsValue() && ref.value().isBlank()) && !slot;
     }
 
+    // ---------------------------------------------------------------- De controle: geen dubbele zinnen
+
+    /**
+     * Kijkt het hele woordenboek na zoals het nu is. Dat kost enkele tientallen milliseconden (elke zin tegen elke zin), dus
+     * alleen als er echt iets verandert: een zin erbij of eraf, een andere actie, een commando weg, andere synoniemen.
+     */
+    private void recheck() {
+        setProblems(VoiceCheck.check(working));
+    }
+
+    private void setProblems(List<VoiceCheck.Problem> found) {
+        problems = found;
+        problemsOf.clear();
+        for (VoiceCheck.Problem problem : problems) {
+            problemsOf.computeIfAbsent(problem.command(), key -> new ArrayList<>()).add(problem);
+        }
+    }
+
+    /**
+     * Heet een apparaat of groep van het netwerk van je bril zoals een vast commando? Een relais dat "shield" heet, bereik
+     * je niet met "turn on the shield" (dat is je eigen schild): dan zegt een regel bovenaan hoe het wel moet. Er wordt
+     * geen naam geweigerd: je mag je apparaten noemen zoals je wil.
+     */
+    private void updateNameHint() {
+        nameHint = null;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        com.senne.imttech.redstone.ImtRelays relays = player.getData(ModAttachments.NETWORK_VIEW).list();
+        Set<String> names = new LinkedHashSet<>();
+        relays.relays().forEach(relay -> names.add(relay.name()));
+        names.addAll(relays.groups());
+        if (names.isEmpty()) {
+            return;
+        }
+        // Alleen de zinnen om iets AAN te zetten: daar botst een naam het eerst ("shield on", "radar on", "music on"), en zo
+        // blijft dit snel als je veel apparaten hebt.
+        VoiceMatcher matcher = new VoiceMatcher(working, true);
+        for (String name : names) {
+            VoiceDictionary.Command taken = VoiceCheck.nameTakenBy(working, matcher, VoiceAction.REDSTONE_ON, name);
+            if (taken != null) {
+                nameHint = Component.translatable("screen.imttech.voice_edit.name_taken", name, taken.name, name);
+                return;
+            }
+        }
+    }
+
+    /** Wat vindt de controle van de zin in het vak "nieuwe zin"? Bij elke toets; goedkoop (één zin tegen de rest). */
+    private void updateAddStatus() {
+        Component refusal = refusal(addText.strip());
+        if (addText.isBlank()) {
+            addStatus = Component.translatable("screen.imttech.voice_edit.status.empty");
+            addStatusColour = GREY;
+        } else if (refusal != null) {
+            addStatus = refusal;
+            addStatusColour = ORANGE;
+        } else {
+            addStatus = Component.translatable("screen.imttech.voice_edit.status.free");
+            addStatusColour = GREEN;
+        }
+        if (addButton != null) {
+            addButton.active = !addText.isBlank();
+        }
+    }
+
+    /** Waarom deze zin niet bij het gekozen commando mag, of null als hij mag (of leeg is). */
+    private @Nullable Component refusal(String phrase) {
+        VoiceDictionary.Command command = selectedCommand();
+        if (command == null || phrase.isEmpty()) {
+            return null;
+        }
+        if (command.phrases.stream().anyMatch(existing -> existing.equalsIgnoreCase(phrase))) {
+            return Component.translatable("screen.imttech.voice_edit.status.same");
+        }
+        VoiceCheck.Problem problem = VoiceCheck.checkPhrase(working, command, phrase);
+        if (problem == null) {
+            return null;
+        }
+        return switch (problem.kind()) {
+            case DUPLICATE -> Component.translatable("screen.imttech.voice_edit.status.duplicate",
+                    problem.other() == null ? "?" : problem.other().name, problem.otherPhrase() == null ? "" : problem.otherPhrase());
+            case NO_ANCHOR -> Component.translatable("screen.imttech.voice_edit.status.no_anchor");
+            case ONLY_SLOT -> Component.translatable("screen.imttech.voice_edit.status.only_slot");
+        };
+    }
+
+    /**
+     * Add (of Enter in het vak): de zin komt bij het gekozen commando, tenzij hij al bestaat. Dan komt hij er niet bij, en
+     * zegt I.M.T dat erbij (jouw wens: "een warning geven als je zelf de zelfde voicecommands in geeft"). De regel onder het
+     * vak zegt het ook: achter een scherm is de HUD wazig.
+     */
+    private void addPhrase() {
+        String phrase = addText.strip();
+        VoiceDictionary.Command command = selectedCommand();
+        if (command == null || phrase.isEmpty()) {
+            return;
+        }
+        Component refusal = refusal(phrase);
+        if (refusal == null) {
+            // Ook andersom: maakt deze zin een zin van een ander commando dood? Dat ziet alleen de volledige controle.
+            command.phrases.add(phrase);
+            List<VoiceCheck.Problem> after = VoiceCheck.check(working);
+            VoiceCheck.Problem fresh = null;
+            for (VoiceCheck.Problem problem : after) {
+                if (!problems.contains(problem)) {
+                    fresh = problem;
+                    break;
+                }
+            }
+            if (fresh != null) {
+                command.phrases.removeLast();
+                refusal = Component.translatable("screen.imttech.voice_edit.status.takes", fresh.phrase(), fresh.command().name);
+            } else {
+                setProblems(after);
+            }
+        }
+        if (refusal != null) {
+            addStatus = refusal;
+            addStatusColour = ORANGE;
+            ImtClientEvents.playUi(ModSounds.IMT_DENIED.get(), 1.0f);
+            ImtClientState.addNotification(Component.translatable("imt.imttech.voice.phrase_refused", phrase, refusal),
+                    ImtMessagePayload.Level.WARNING);
+            return;
+        }
+        addText = "";
+        changed();
+        updateAddStatus();
+        editorScroll = Integer.MAX_VALUE; // naar onderen: daar staat de nieuwe zin
+        focusAdd = true;
+        rebuildWidgets();
+    }
+
     // ---------------------------------------------------------------- Acties van de knoppen
+
+    private void select(int index) {
+        selected = index;
+        editorScroll = 0;
+        updateAddStatus();
+        rebuildWidgets();
+    }
 
     private void switchTab(Tab newTab) {
         if (tab == Tab.SYNONYMS) {
+            // Een nieuw synoniem kan twee zinnen hetzelfde maken: opnieuw nakijken.
             applySynonymTexts();
+            recheck();
+            updateNameHint();
+            updateAddStatus();
         }
         tab = newTab;
         rebuildWidgets();
@@ -388,44 +664,48 @@ public class VoiceCommandsScreen extends Screen {
 
     private void pickAction(VoiceDictionary.Command command, int index) {
         minecraft.setScreen(new ActionPickerScreen(this, action -> {
-            VoiceDictionary.ActionRef ref = new VoiceDictionary.ActionRef(action, "");
             if (index < 0) {
-                command.actions.add(ref);
+                command.actions.add(new VoiceDictionary.ActionRef(action, ""));
             } else {
-                command.actions.set(index, ref);
+                // De waarde blijft als de nieuwe actie er ook een nodig heeft ("front door" bij aan en bij uit).
+                String value = action.needsValue() ? command.actions.get(index).value() : "";
+                command.actions.set(index, new VoiceDictionary.ActionRef(action, value));
             }
             changed();
+            recheck();
+            updateAddStatus();
         }));
     }
 
     private void addCommand() {
         VoiceDictionary.Command command = new VoiceDictionary.Command(Component.translatable("screen.imttech.voice_edit.new_name").getString());
-        String last = VoiceControl.lastUnknown();
-        if (!last.isEmpty()) {
-            command.phrases.add(last);
-        }
         working.commands.add(command);
         selected = working.commands.size() - 1;
         editorScroll = 0;
         filter = "";
         listScroll = Integer.MAX_VALUE; // naar het einde van de lijst
         changed();
+        updateAddStatus();
+        focusAdd = true;
         rebuildWidgets();
     }
 
     private void confirmDelete() {
-        if (selected < 0 || selected >= working.commands.size()) {
+        VoiceDictionary.Command command = selectedCommand();
+        if (command == null) {
             return;
         }
-        String name = working.commands.get(selected).name;
         minecraft.setScreen(new ConfirmScreen(yes -> {
             if (yes) {
-                working.commands.remove(selected);
+                working.commands.remove(command);
                 selected = Math.min(selected, working.commands.size() - 1);
                 changed();
+                recheck();
+                updateAddStatus();
             }
             minecraft.setScreen(this);
-        }, Component.translatable("screen.imttech.voice_edit.delete_title"), Component.translatable("screen.imttech.voice_edit.delete_message", name)));
+        }, Component.translatable("screen.imttech.voice_edit.delete_title"),
+                Component.translatable("screen.imttech.voice_edit.delete_message", command.name)));
     }
 
     private void confirmReset() {
@@ -436,28 +716,65 @@ public class VoiceCommandsScreen extends Screen {
                     loadSynonymTexts();
                     selected = 0;
                     listScroll = 0;
+                    editorScroll = 0;
                     dirty = false;
                     testMatcher = null;
+                    recheck();
+                    updateNameHint();
+                    updateAddStatus();
                     updateTest();
-                    showStatus(Component.translatable("screen.imttech.voice_edit.reset_done"));
+                    showStatus(Component.translatable("screen.imttech.voice_edit.reset_done"), GREEN);
                 } catch (IOException e) {
-                    showStatus(Component.translatable("screen.imttech.voice_edit.save_failed", e.getMessage()));
+                    showStatus(Component.translatable("screen.imttech.voice_edit.save_failed", e.getMessage()), ORANGE);
                 }
             }
             minecraft.setScreen(this);
         }, Component.translatable("screen.imttech.voice_edit.reset_title"), Component.translatable("screen.imttech.voice_edit.reset_message")));
     }
 
-    private void save(boolean showStatus) {
+    /**
+     * Opslaan. Staat er nog een dubbele zin in (uit een bestand dat met de hand bewerkt is, of door een nieuw synoniem), dan
+     * slaan we niet op: het scherm springt naar het eerste commando met zo'n zin en zegt hoeveel het er zijn.
+     *
+     * @return of het woordenboek opgeslagen is
+     */
+    private boolean save(boolean showSaved) {
         applySynonymTexts();
+        recheck();
+        VoiceCheck.Problem first = null;
+        int doubles = 0;
+        for (VoiceCheck.Problem problem : problems) {
+            if (problem.kind() == VoiceCheck.Kind.DUPLICATE) {
+                doubles++;
+                first = first == null ? problem : first;
+            }
+        }
+        if (first != null) {
+            tab = Tab.COMMANDS;
+            filter = "";
+            selected = working.commands.indexOf(first.command());
+            listScroll = Math.max(0, selected - 2);
+            // De kolom rechts scrolt naar de zin zelf (hij staat onder de naam, de acties en het antwoord).
+            VoiceDictionary.Command command = first.command();
+            editorScroll = Math.max(0, command.actions.size() * 18 + (command.actions.size() < 4 ? 18 : 0)
+                    + (needsSlotHint(command) ? 12 : 0) + 24 + command.phrases.indexOf(first.phrase()) * ROW_H);
+            updateAddStatus();
+            showStatus(Component.translatable("screen.imttech.voice_edit.not_saved", doubles), ORANGE);
+            if (minecraft != null && minecraft.screen == this) {
+                rebuildWidgets();
+            }
+            return false;
+        }
         try {
             VoiceCommandStore.save(working.copy());
             dirty = false;
-            if (showStatus) {
-                showStatus(Component.translatable("screen.imttech.voice_edit.saved"));
+            if (showSaved) {
+                showStatus(Component.translatable("screen.imttech.voice_edit.saved"), GREEN);
             }
+            return true;
         } catch (IOException e) {
-            showStatus(Component.translatable("screen.imttech.voice_edit.save_failed", e.getMessage()));
+            showStatus(Component.translatable("screen.imttech.voice_edit.save_failed", e.getMessage()), ORANGE);
+            return false;
         }
     }
 
@@ -467,9 +784,10 @@ public class VoiceCommandsScreen extends Screen {
         updateTest();
     }
 
-    private void showStatus(Component message) {
+    private void showStatus(Component message, int colour) {
         status = message;
-        statusUntil = Util.getMillis() + 2500;
+        statusColour = colour;
+        statusUntil = Util.getMillis() + 3500;
     }
 
     /** Test de zin uit het testveld met het woordenboek zoals het nu (onopgeslagen) is. */
@@ -552,7 +870,17 @@ public class VoiceCommandsScreen extends Screen {
         return Arrays.stream(text.split(",")).map(String::strip).filter(word -> !word.isEmpty()).toList();
     }
 
-    // ---------------------------------------------------------------- Scrollen en sluiten
+    // ---------------------------------------------------------------- Toetsen, scrollen en sluiten
+
+    /** Enter in het vak "nieuwe zin" voegt de zin toe (of weigert hem). */
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if ((key == 257 || key == 335) && addBox != null && addBox.isFocused()) {
+            addPhrase();
+            return true;
+        }
+        return super.keyPressed(key, scanCode, modifiers);
+    }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
@@ -561,7 +889,6 @@ public class VoiceCommandsScreen extends Screen {
             rebuildWidgets();
             return true;
         }
-        // Eerst het zinnenvak (dat scrolt zelf), anders de hele kolom rechts.
         if (super.mouseScrolled(x, y, scrollX, scrollY)) {
             return true;
         }
@@ -625,11 +952,55 @@ public class VoiceCommandsScreen extends Screen {
         }
     }
 
+    /**
+     * Sluiten bewaart je wijzigingen. Kan dat niet (er staat nog een dubbele zin in), dan vraagt het scherm of je zonder
+     * opslaan wil sluiten; tot hoofdstuk 140 bewaarde het dan stilletjes een woordenboek met dubbele zinnen.
+     */
     @Override
     public void onClose() {
-        if (dirty) {
-            save(false);
+        if (dirty && !save(false)) {
+            minecraft.setScreen(new ConfirmScreen(yes -> minecraft.setScreen(yes ? parent : this),
+                    Component.translatable("screen.imttech.voice_edit.close_title"),
+                    Component.translatable("screen.imttech.voice_edit.close_message")));
+            return;
         }
         minecraft.setScreen(parent);
+    }
+
+    // ---------------------------------------------------------------- Voor de fotoronde (runVisualCheck)
+
+    /** Kiest het commando met deze naam. */
+    public void tourSelect(String name) {
+        for (int i = 0; i < working.commands.size(); i++) {
+            if (working.commands.get(i).name.equals(name)) {
+                filter = "";
+                listScroll = Math.max(0, i - 2);
+                select(i);
+                return;
+            }
+        }
+    }
+
+    /** De knop "+ New". */
+    public void tourNewCommand() {
+        addCommand();
+    }
+
+    /** Typt een zin in het vak "nieuwe zin" (zonder Enter). */
+    public void tourTypePhrase(String text) {
+        if (addBox != null) {
+            setFocused(addBox);
+            addBox.setValue(text);
+        }
+    }
+
+    /** Enter in het vak "nieuwe zin". */
+    public void tourAddPhrase() {
+        addPhrase();
+    }
+
+    /** De knop Save. */
+    public void tourSave() {
+        save(true);
     }
 }

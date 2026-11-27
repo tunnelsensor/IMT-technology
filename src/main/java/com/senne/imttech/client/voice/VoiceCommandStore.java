@@ -48,22 +48,34 @@ public final class VoiceCommandStore {
                     use(saved);
                     return;
                 }
-                if (saved.version == 2 || saved.version == 3) {
-                    if (saved.version == 2) {
+                if (saved.version >= 2 && saved.version <= 4) {
+                    int version = saved.version;
+                    if (version == 2) {
                         // Versie 2 had nog Nederlandse synoniemen en zinnen. I.M.T is nu alleen
                         // Engels: die halen we eruit, je eigen (Engelse) werk blijft staan.
                         int removed = EnglishOnly.strip(saved);
                         ImtTech.LOGGER.info("I.M.T: removed {} Dutch words and phrases from your voice dictionary", removed);
                     }
-                    // Versie 2 en 3 kenden de bril nog onder zijn oude naam (17 oktober): je eigen
-                    // zinnen blijven, alleen de naam erin verandert.
-                    int renamed = saved.renameAssistant(VoiceDictionary.loadDefault());
-                    saved.save(file);
-                    ImtTech.LOGGER.info("I.M.T: updated {} phrases and words in your voice dictionary to the new name", renamed);
-                    use(saved);
+                    if (version <= 3) {
+                        // Versie 2 en 3 kenden de bril nog onder zijn oude naam (17 oktober): je eigen
+                        // zinnen blijven, alleen de naam erin verandert.
+                        int renamed = saved.renameAssistant(VoiceDictionary.loadDefault());
+                        ImtTech.LOGGER.info("I.M.T: updated {} phrases and words in your voice dictionary to the new name", renamed);
+                    }
+                    // Hoofdstuk 140: naar de nieuwe standaardlijst (zonder dubbele zinnen, met een commando voor elke
+                    // functie van de bril), met behoud van je eigen commando's en zinnen. Je oude bestand blijft ernaast
+                    // staan.
+                    Path backup = file.resolveSibling("imttech-voice-v" + version + ".json.old");
+                    Files.copy(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    VoiceUpgrade.Result upgraded = VoiceUpgrade.merge(saved, VoiceDictionary.loadVersion4(), VoiceDictionary.loadDefault());
+                    upgraded.dictionary().save(file);
+                    ImtTech.LOGGER.info("I.M.T: voice dictionary version {} updated to version {} (your own commands and phrases are"
+                            + " kept); the old file is kept as {}", version, VoiceDictionary.VERSION, backup.getFileName());
+                    upgraded.notes().forEach(note -> ImtTech.LOGGER.info("I.M.T: voice dictionary: {}", note));
+                    use(upgraded.dictionary());
                     return;
                 }
-                // Een woordenboek van een oudere versie (versie 1 was nog deels Nederlands).
+                // Een woordenboek van versie 1 (nog deels Nederlands) of zonder versie.
                 // We zetten het opzij, zodat je eigen zinnen niet verloren gaan, en gaan verder
                 // met het nieuwe standaard-woordenboek.
                 Path backup = file.resolveSibling("imttech-voice-v" + saved.version + ".json.old");

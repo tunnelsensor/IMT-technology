@@ -10,8 +10,10 @@ import java.util.Locale;
  * Die waarde staat vast in het commando, of komt uit de zin zelf via een invulplek, bv.
  * "breng me naar {plek}".
  *
- * Een nieuwe actie toevoegen? Zet hem hier, geef hem een naam in de taalbestanden
- * ("voice.imttech.action.(naam)") en voer hem uit in VoiceControl.execute().
+ * Een nieuwe actie toevoegen? Zet hem hier, geef hem een naam en een uitleg in de taalbestanden
+ * ("voice.imttech.action.(naam)" en "(naam).desc"), voer hem uit in VoiceControl.execute() (zonder dat compileert de mod
+ * niet), en geef hem een commando met een zin in het standaard-woordenboek (zonder dat faalt de test
+ * voice_every_glasses_function_has_a_command).
  */
 public enum VoiceAction {
     // Gevecht
@@ -100,25 +102,82 @@ public enum VoiceAction {
     SAY_TARGET(Group.INFO, false),
     SAY_DESTINATION(Group.INFO, false),
     SAY_COOLDOWNS(Group.INFO, false),
-    SAY_STATUS(Group.INFO, false);
+    SAY_STATUS(Group.INFO, false),
+    // Hoofdstuk 140 (jouw antwoord van 20 november): elke functie van de bril heeft een stemcommando. Wat tot dan alleen
+    // in het G-menu of op een toets zat, staat hieronder.
+    /** De illusies van de cloakingdrones (G > Illusion). */
+    ILLUSION_WALL(Group.TECH, false),
+    ILLUSION_ARMY(Group.TECH, false),
+    ILLUSION_CLOAK(Group.TECH, false),
+    ILLUSION_STOP(Group.TECH, false),
+    /** Het laserkanon van het harnas scherp of veilig. Vuren doe je daarna zelf, met de aanvalsknop. */
+    LASER_CANNON_ON(Group.COMBAT, false),
+    LASER_CANNON_OFF(Group.COMBAT, false),
+    LASER_CANNON_TOGGLE(Group.COMBAT, false),
+    /** De volgende formatie van je escorte. */
+    DRONE_FORMATION(Group.COMBAT, false),
+    /** Wat de bril je laat zien (G > Information en Navigation): elk één zin die het omzet. */
+    CABLE_XRAY(Group.SCANNER, false),
+    CABLE_SIGNALS(Group.SCANNER, false),
+    POWER_FLOW(Group.SCANNER, false),
+    ZONE_BORDER(Group.SCANNER, false),
+    COORDINATES_TOGGLE(Group.SCANNER, false),
+    NUMBER_STYLE(Group.SCANNER, false),
+    /** De schermen van de bril. Niet in de lijst van het brein (zie brain()): zeg de zin zoals hij in de lijst staat. */
+    OPEN_SATELLITE(Group.SYSTEM, false, false),
+    OPEN_ARSENAL(Group.SYSTEM, false, false),
+    OPEN_REDSTONE(Group.SYSTEM, false, false),
+    OPEN_MUSIC(Group.SYSTEM, false, false),
+    OPEN_DATACENTER(Group.SYSTEM, false, false),
+    OPEN_BRAIN(Group.SYSTEM, false, false),
+    OPEN_COMMANDS(Group.SYSTEM, false, false),
+    /** De tekst van wat jij zegt en wat I.M.T antwoordt in de HUD, aan of uit. */
+    VOICE_TEXT(Group.SYSTEM, false, false),
+    /** Haar stem aan of uit (alleen als hij geïnstalleerd is: een download start nooit met je stem). */
+    SPEECH_ON(Group.SYSTEM, false, false),
+    SPEECH_OFF(Group.SYSTEM, false, false),
+    /** Je bril vrijgeven voor een nieuwe eigenaar. Nooit een keuze van het brein (zie brain()). */
+    AUTHORIZE_TRANSFER(Group.SYSTEM, false, false);
 
     /** Groepen, zodat het keuzescherm overzichtelijk blijft. */
     public enum Group {
         COMBAT, SCANNER, NAVIGATION, INFO,
-        /** Techniek in je wereld: redstone (en later schild en muziek). */
-        TECH
+        /** Techniek in je wereld: redstone, muziek, hacken, illusies. */
+        TECH,
+        /** De bril zelf: zijn schermen, haar stem, eigendom (hoofdstuk 140). */
+        SYSTEM
     }
 
     private final Group group;
     private final boolean needsValue;
+    private final boolean brain;
 
     VoiceAction(Group group, boolean needsValue) {
+        this(group, needsValue, true);
+    }
+
+    VoiceAction(Group group, boolean needsValue, boolean brain) {
         this.group = group;
         this.needsValue = needsValue;
+        this.brain = brain;
     }
 
     public Group group() {
         return group;
+    }
+
+    /**
+     * Staat deze actie in de lijst die het AI-brein krijgt? Nee voor twee soorten:
+     * iets wat je nooit door een verkeerd verstane zin wil laten gebeuren (je bril vrijgeven), en de schermen en
+     * instellingen van de bril zelf (de groep SYSTEM). Dat laatste houdt de lijst kort: het lokale model heeft maar
+     * 4096 tokens geheugen voor de lijst, je status, wat het onthield en het gesprek samen, en elke actie kost er een
+     * twintigtal. Voor zo'n actie leert het brein ook geen zin.
+     *
+     * Ze werken wel met je stem, ook met het brein aan: zeg de zin zoals hij in het woordenboek staat ("open arsenal"),
+     * dan gaat hij rechtstreeks naar het woordenboek (VoiceControl.onHeard).
+     */
+    public boolean brain() {
+        return brain;
     }
 
     /** Heeft deze actie een waarde nodig (plek, naam, bericht)? */

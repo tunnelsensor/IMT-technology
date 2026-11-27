@@ -2376,7 +2376,46 @@ public final class VisualCheck {
             t.shot(20, "80_commands_busy");
             t.step(0, () -> scrollScreen(-10));
             t.shot(10, "81_commands_scrolled");
-            t.close(0);
+            // Hoofdstuk 140: het vak "nieuwe zin". Een vrije zin (groen), toevoegen, dan een zin die al bestaat (oranje,
+            // met het commando dat hem heeft), en die toch toevoegen: geweigerd, er komt niets bij.
+            t.step(5, () -> commandsScreen(screen -> screen.tourTypePhrase("open the vault")));
+            t.shot(8, "82_commands_add_free");
+            t.step(0, () -> commandsScreen(VoiceCommandsScreen::tourAddPhrase));
+            t.step(5, () -> commandsScreen(screen -> screen.tourTypePhrase("Radar")));
+            t.shot(8, "83_commands_add_double");
+            t.step(0, () -> commandsScreen(VoiceCommandsScreen::tourAddPhrase));
+            t.shot(8, "84_commands_refused");
+            // Een dubbele zin die toch in het woordenboek staat (zoals in een bestand dat met de hand bewerkt is): het
+            // commando krijgt een uitroepteken, de zin staat in het oranje met het andere commando erachter, en opslaan kan
+            // niet. Niet met Esc sluiten: dat zou het woordenboek van de fotoronde naar schijf schrijven.
+            t.step(5, () -> Minecraft.getInstance().setScreen(null));
+            t.step(0, () -> VoiceCommandStore.dictionary().commands.getFirst().phrases.add("radar"));
+            t.open(5, () -> new VoiceCommandsScreen(null));
+            t.step(5, () -> scrollScreen(-10));
+            t.shot(10, "84b_commands_marked");
+            t.step(0, () -> scrollScreen(10));
+            t.step(0, () -> commandsScreen(VoiceCommandsScreen::tourSave));
+            t.shot(8, "84c_commands_not_saved");
+            // Een nieuw commando: leeg, met het vak "nieuwe zin" klaar.
+            t.step(0, () -> commandsScreen(VoiceCommandsScreen::tourNewCommand));
+            t.shot(8, "84d_commands_new");
+            // Het keuzescherm voor een actie: een groep per knop, de uitleg achter de naam, en een zoekvak.
+            t.open(5, () -> new com.senne.imttech.client.voice.ActionPickerScreen(Minecraft.getInstance().screen, action -> { }));
+            t.shot(10, "85_commands_picker");
+            t.step(0, () -> pickerScreen(screen -> screen.tourGroup(VoiceAction.Group.SYSTEM)));
+            t.shot(8, "85b_picker_glasses");
+            t.step(0, () -> pickerScreen(screen -> screen.tourSearch("shield")));
+            t.shot(8, "85c_picker_search");
+            // Een klein scherm (320 x 180, zie 27b): alles moet er nog op passen of scrollen.
+            t.step(0, () -> pickerScreen(screen -> screen.tourGroup(VoiceAction.Group.COMBAT)));
+            t.step(0, () -> Minecraft.getInstance().options.forceUnicodeFont().set(true));
+            t.shot(10, "87_picker_small");
+            t.close(5);
+            t.step(0, () -> commandsScreen(screen -> screen.tourSelect("Lock down the base")));
+            t.shot(10, "86_commands_small");
+            t.step(0, () -> Minecraft.getInstance().options.forceUnicodeFont().set(false));
+            t.step(5, () -> Minecraft.getInstance().setScreen(null));
+            t.step(0, () -> VoiceCommandStore.dictionary().commands.removeFirst());
         }
 
         // --- De laserpoort: een poort van oost naar west (twee hoog) en een van noord naar zuid.
@@ -7481,6 +7520,24 @@ public final class VisualCheck {
      * Zet (alleen in het geheugen, niet op schijf) een commando met vier acties bovenaan het
      * woordenboek. Het scherm kiest het eerste commando, dus dat zie je meteen.
      */
+    /** Doet iets met het scherm Spraakcommando's, als dat openstaat. */
+    private static void commandsScreen(java.util.function.Consumer<VoiceCommandsScreen> action) {
+        if (Minecraft.getInstance().screen instanceof VoiceCommandsScreen screen) {
+            action.accept(screen);
+        } else {
+            ImtTech.LOGGER.warn("[visual check] het scherm Spraakcommando's staat niet open");
+        }
+    }
+
+    /** Doet iets met het keuzescherm voor een actie, als dat openstaat. */
+    private static void pickerScreen(java.util.function.Consumer<com.senne.imttech.client.voice.ActionPickerScreen> action) {
+        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.voice.ActionPickerScreen screen) {
+            action.accept(screen);
+        } else {
+            ImtTech.LOGGER.warn("[visual check] het keuzescherm voor een actie staat niet open");
+        }
+    }
+
     private static void addBusyCommand() {
         VoiceDictionary.Command busy = new VoiceDictionary.Command("Lock down the base");
         busy.actions.add(new VoiceDictionary.ActionRef(VoiceAction.REDSTONE_ON, "front door"));
