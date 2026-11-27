@@ -420,6 +420,12 @@ public class SecurityOsScreen extends Screen {
         keycards.tourSelect(group);
     }
 
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 140): in de app Keycards de info van de kaart met dit nummer. */
+    public void tourKeycardInfo(int number) {
+        openApp(App.KEYCARDS);
+        keycards.tourInfo(number);
+    }
+
     /** Alleen voor de screenshot-rondleiding: in de app Keycards het naamvak van een nieuwe groep of een nieuwe naam. */
     public void tourKeycardInput(boolean rename, String text) {
         openApp(App.KEYCARDS);
@@ -642,6 +648,11 @@ public class SecurityOsScreen extends Screen {
     public void tourCameras(@Nullable BlockPos camera) {
         openApp(App.CAMERAS);
         cameras.tourBig(camera);
+    }
+
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 140): het grote camerabeeld zo wijd als dit (graden; -1 = zoals ingesteld). */
+    public void tourCameraZoom(float fov) {
+        cameras.tourBigFov(fov);
     }
 
     /** Alleen voor de screenshot-rondleiding: het grote beeld van de eerste robot met een camera (hoofdstuk 24). */

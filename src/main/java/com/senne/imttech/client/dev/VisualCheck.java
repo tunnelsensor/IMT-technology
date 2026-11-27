@@ -542,6 +542,25 @@ public final class VisualCheck {
                 }
             });
             t.shot(60, "c04_camera_courtyard_big");
+            // Hoofdstuk 140: een beeld kijkt nu standaard wijder (90 graden in plaats van 70), en het muiswiel zoomt in het
+            // grote beeld: helemaal uitgezoomd (110), en ingezoomd (30). Rechtsonder staat hoeveel.
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourCameraZoom(com.senne.imttech.client.os.camera.CameraFeeds.MAX_FOV);
+                }
+            });
+            t.shot(40, "c04b_camera_zoomed_out");
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourCameraZoom(com.senne.imttech.client.os.camera.CameraFeeds.MIN_FOV);
+                }
+            });
+            t.shot(40, "c04c_camera_zoomed_in");
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourCameraZoom(-1);
+                }
+            });
             t.onServer(0, player -> {
                 net.minecraft.nbt.CompoundTag off = new net.minecraft.nbt.CompoundTag();
                 off.putString("name", "cameras");
@@ -3531,6 +3550,15 @@ public final class VisualCheck {
             // Links "security" gekozen: Lotte zit erin, Night guard via "night shift" (+1 inside); elke kaart heeft Remove.
             t.step(0, () -> keycards(os -> os.tourKeycardGroup("security")));
             t.shot(5, "y061_keycards_security");
+            // Hoofdstuk 140: de info van een kaart (een klik op de kaart). Lotte zit zelf in security en lab (elk met Remove)
+            // en telt via security ook mee in de groep erboven; Night guard zit alleen via zijn groep in security.
+            t.step(0, () -> keycards(os -> os.tourKeycardInfo(1003)));
+            t.shot(5, "y064_keycards_card_info");
+            t.step(0, () -> keycards(os -> os.tourKeycardInfo(1004)));
+            t.shot(5, "y065_keycards_card_info_above");
+            t.step(0, () -> keycards(os -> os.tourKeycardInfo(1005)));
+            t.shot(5, "y066_keycards_card_info_none");
+            t.step(0, () -> keycards(os -> os.tourKeycardInfo(-1)));
             // New: het naamvak onderaan (de nieuwe groep komt in "security"), en Rename met de oranje waarschuwing.
             t.step(0, () -> keycards(os -> os.tourKeycardInput(false, "day shift")));
             t.shot(5, "y062_keycards_new_group");

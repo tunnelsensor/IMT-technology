@@ -64,6 +64,14 @@ final class CamerasApp {
     /** Het grote beeld: van welke camera (zie {@link #key}), of null = de muur met alle beeldjes. */
     private @Nullable String big;
     private int scroll;
+    /**
+     * Hoofdstuk 140 (jouw wens: "cams moeten verder uitgezoomd zijn"): hoe wijd het grote beeld kijkt, in graden; het
+     * muiswiel zoomt in en uit. -1 = zoals in je instellingen (cameraFeedFov, standaard 90). Alleen in je eigen spel, en het
+     * begint opnieuw bij elk beeld dat je opent.
+     */
+    private float bigFov = -1;
+    /** Zoveel graden zoomt één tik van het muiswiel. */
+    private static final float ZOOM_STEP = 5f;
     // Slepen in het grote beeld
     private boolean dragging;
     private int dragStartX;
@@ -129,6 +137,20 @@ final class CamerasApp {
         return Math.min(256, a.w() - 70);
     }
 
+    /** Hoe wijd het grote beeld nu kijkt (graden van boven naar onder). */
+    private float bigFov() {
+        return bigFov > 0 ? bigFov : CameraFeeds.fov();
+    }
+
+    /**
+     * Hoeveel keer het grote beeld ingezoomd is, vergeleken met een gewoon beeldje op de muur: 1.0x = hetzelfde, 2.0x = alles
+     * twee keer zo groot, 0.7x = uitgezoomd.
+     */
+    private String zoomLabel() {
+        double zoom = Math.tan(Math.toRadians(CameraFeeds.fov() / 2.0)) / Math.tan(Math.toRadians(bigFov() / 2.0));
+        return String.format(java.util.Locale.ROOT, "zoom %.1fx", zoom);
+    }
+
     // ================================================================ Tekenen
 
     void render(GuiGraphics g, Font font, SecurityOsScreen.Area a, int mx, int my, float partialTick) {
@@ -186,11 +208,13 @@ final class CamerasApp {
                 : forwarded ? "Forwarded from another system: aim and rename it on its own core"
                 : !use ? "View only on this computer"
                 : renaming ? "Enter = save   Esc = cancel   empty = number"
-                : "Drag the image or use the arrow keys to aim";
+                : "Drag or use the arrow keys to aim; the mouse wheel zooms";
         g.drawString(font, OsDraw.fitLeft(font, hint, a.w()), a.x(), fy + fh + 4, HudStyle.argb(255, OsDraw.GREY), false);
         // Rechts: terug, en (alleen bij een camerablok) de pijltjes en een andere naam geven.
         int px = a.x() + fw + 8;
         OsDraw.button(g, font, px, fy, "Back", true, HudStyle.CYAN);
+        // Hoofdstuk 140: hoe ver het beeld ingezoomd is (het muiswiel), onderaan rechts; bij elk groot beeld, ook van een robot.
+        g.drawString(font, zoomLabel(), px, fy + fh - 9, HudStyle.argb(255, bigFov > 0 ? HudStyle.ORANGE : OsDraw.GREY), false);
         if (robot || !use || forwarded) {
             return; // een robot, (hoofdstuk 40) een Computer waar Cameras op View staat, of een geforwarde camera: alleen Back
         }
@@ -253,9 +277,11 @@ final class CamerasApp {
         } else {
             // Hoofdstuk 94: een camera aan het netwerk heeft altijd beeld, hoe ver ook (de server stuurt de wereld eromheen).
             // Waar de lens zit, weet CameraFeeds (de camera zelf, of de server); de kern gaf het ons ook al (ex, ey, ez).
-            CameraFeeds.Picture picture = robot ? CameraFeeds.robot(camera.getInt("robot"), large, partialTick)
+            // Hoofdstuk 140: het grote beeld kijkt zo wijd als je met het wiel koos; een beeldje op de muur zoals ingesteld.
+            float fov = large ? bigFov() : CameraFeeds.fov();
+            CameraFeeds.Picture picture = robot ? CameraFeeds.robot(camera.getInt("robot"), large, partialTick, fov)
                     : CameraFeeds.camera(posOf(camera), new Vec3(camera.getDouble("ex"), camera.getDouble("ey"), camera.getDouble("ez")),
-                            camera.getFloat("yaw"), camera.getFloat("pitch"), large);
+                            camera.getFloat("yaw"), camera.getFloat("pitch"), large, fov);
             if (picture.live()) {
                 blit(g, picture.texture(), x, y, w, h);
                 live = true;
@@ -402,6 +428,7 @@ final class CamerasApp {
             int y = top + row * (TILE_H + GAP);
             if (row >= 0 && OsDraw.inside(mx, my, x, y, TILE_W, TILE_H)) {
                 big = key(cameras.get(i));
+                bigFov = -1; // elk beeld begint zoals ingesteld
                 return;
             }
         }
@@ -421,6 +448,12 @@ final class CamerasApp {
     }
 
     void mouseScrolled(double scrollY) {
+        if (big != null) {
+            // Hoofdstuk 140: in het grote beeld zoomt het wiel. Omhoog = dichterbij (een kleinere hoek), omlaag = wijder.
+            bigFov = net.minecraft.util.Mth.clamp(bigFov() - (float) Math.signum(scrollY) * ZOOM_STEP,
+                    CameraFeeds.MIN_FOV, CameraFeeds.MAX_FOV);
+            return;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(scrollY));
     }
 
@@ -471,6 +504,7 @@ final class CamerasApp {
     private void showWall() {
         big = null;
         renaming = false;
+        bigFov = -1;
     }
 
     /** De knop Rename: het naamvak met de huidige naam, helemaal geselecteerd (typen vervangt hem). */
@@ -520,6 +554,12 @@ final class CamerasApp {
     void tourBig(@Nullable BlockPos camera) {
         big = camera == null ? null : blockKey(camera);
         renaming = false;
+        bigFov = -1;
+    }
+
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 140): het grote beeld zo wijd als dit (graden), of -1 = zoals ingesteld. */
+    void tourBigFov(float fov) {
+        bigFov = fov;
     }
 
     /** Alleen voor de screenshot-rondleiding: het grote beeld van de robot met deze naam (null: de eerste). */

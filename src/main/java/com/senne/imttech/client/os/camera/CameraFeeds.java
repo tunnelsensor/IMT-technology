@@ -72,6 +72,23 @@ public final class CameraFeeds {
         boolean broken;
         /** Het wezen dat we niet tekenen (de robot zelf), of -1. */
         int skip = -1;
+        /** Hoofdstuk 140: hoe wijd dit beeld kijkt (graden van boven naar onder). */
+        float fov = DEFAULT_FOV;
+    }
+
+    /** Hoofdstuk 140: zo wijd kijkt een camerabeeld als de instelling nog niet geladen is. */
+    private static final float DEFAULT_FOV = 90.0f;
+    /** Zo ver kun je in het grote beeld van de app Cameras inzoomen (graden van boven naar onder)... */
+    public static final float MIN_FOV = 30.0f;
+    /** ...en zo ver uitzoomen. Wijder trekt het beeld aan de randen te veel uit elkaar (Minecraft zelf stopt ook bij 110). */
+    public static final float MAX_FOV = 110.0f;
+
+    /**
+     * Hoofdstuk 140 (jouw wens: "cams moeten verder uitgezoomd zijn"): hoe wijd een camerabeeld kijkt, in graden van boven
+     * naar onder. Uit config/imttech-client.toml (cameraFeedFov, standaard 90; tot hoofdstuk 140 was het altijd 70).
+     */
+    public static float fov() {
+        return ImtClientConfig.SPEC.isLoaded() ? ImtClientConfig.CAMERA_FOV.get() : DEFAULT_FOV;
     }
 
     /**
@@ -119,6 +136,12 @@ public final class CameraFeeds {
      * ({@code eyeHint}, {@code yawHint}, {@code pitchHint}; de app Cameras krijgt dat van de kern).
      */
     public static Picture camera(BlockPos camera, @Nullable Vec3 eyeHint, float yawHint, float pitchHint, boolean big) {
+        return camera(camera, eyeHint, yawHint, pitchHint, big, fov());
+    }
+
+    /** Hetzelfde, maar zo wijd als het scherm zegt (hoofdstuk 140: het wiel zoomt in het grote beeld van de app Cameras). */
+    public static Picture camera(BlockPos camera, @Nullable Vec3 eyeHint, float yawHint, float pitchHint, boolean big,
+                                 float fov) {
         Minecraft mc = Minecraft.getInstance();
         if (WANT_CAMERAS.put(camera.asLong(), Util.getMillis()) == null) {
             wantChanged = true;
@@ -148,7 +171,7 @@ public final class CameraFeeds {
         if (broken(camera.asLong())) {
             return new Picture(-1, "FEED ERROR");
         }
-        return new Picture(request(camera.asLong(), eye, yaw, pitch, big, -1), null);
+        return new Picture(request(camera.asLong(), eye, yaw, pitch, big, -1, fov), null);
     }
 
     /**
@@ -157,6 +180,11 @@ public final class CameraFeeds {
      * in de buurt), dan volgt het beeld zijn hoofd vloeiend; anders wat de server zei.
      */
     public static Picture robot(int entityId, boolean big, float partialTick) {
+        return robot(entityId, big, partialTick, fov());
+    }
+
+    /** Hetzelfde, maar zo wijd als het scherm zegt (hoofdstuk 140). */
+    public static Picture robot(int entityId, boolean big, float partialTick, float fov) {
         Minecraft mc = Minecraft.getInstance();
         if (WANT_ROBOTS.put(entityId, Util.getMillis()) == null) {
             wantChanged = true;
@@ -184,16 +212,21 @@ public final class CameraFeeds {
         if (broken(key)) {
             return new Picture(-1, "FEED ERROR");
         }
-        return new Picture(request(key, eye, yaw, pitch, big, entityId), null);
+        return new Picture(request(key, eye, yaw, pitch, big, entityId, fov), null);
     }
 
-    private static int request(long key, Vec3 eye, float yaw, float pitch, boolean big, int skip) {
+    /**
+     * Eén camera heeft één plaatje, ook als twee schermen hem tegelijk tonen (de app Cameras en een schermmuur): dan geldt
+     * wat het laatst gevraagd werd, voor de hoek net als voor de grootte.
+     */
+    private static int request(long key, Vec3 eye, float yaw, float pitch, boolean big, int skip, float fov) {
         Feed feed = FEEDS.computeIfAbsent(key, k -> new Feed());
         feed.eye = eye;
         feed.yaw = yaw;
         feed.pitch = pitch;
         feed.big = big;
         feed.skip = skip;
+        feed.fov = Mth.clamp(fov, MIN_FOV, MAX_FOV);
         PLANNER.want(key, Util.getMillis(), big);
         return feed.ready && !feed.broken && feed.target != null ? feed.target.getColorTextureId() : -1;
     }
@@ -323,7 +356,7 @@ public final class CameraFeeds {
             }
             drawing = true;
             try {
-                FeedRenderer.render(feed.target, feed.eye, feed.yaw, feed.pitch, partialTick, distance, feed.skip);
+                FeedRenderer.render(feed.target, feed.eye, feed.yaw, feed.pitch, partialTick, distance, feed.skip, feed.fov);
                 feed.ready = true;
             } catch (RuntimeException e) {
                 feed.broken = true;
@@ -340,7 +373,7 @@ public final class CameraFeeds {
                 break;
             }
             if (!feed.broken && FeedRenderer.ready(feed.eye)) {
-                FeedRenderer.prepare(feed.eye, feed.yaw, feed.pitch, distance, (float) WIDTH / HEIGHT);
+                FeedRenderer.prepare(feed.eye, feed.yaw, feed.pitch, distance, (float) WIDTH / HEIGHT, feed.fov);
             }
         }
     }

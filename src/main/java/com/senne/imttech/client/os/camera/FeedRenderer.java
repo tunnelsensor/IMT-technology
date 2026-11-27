@@ -82,15 +82,18 @@ final class FeedRenderer {
      * Bouwt alvast de modellen voor dit beeld (zoveel als er dit frame nog tijd is), ook als het nu niet getekend wordt: zo
      * vult een nieuw beeld zich sneller.
      */
-    static void prepare(Vec3 eye, float yaw, float pitch, int distance, float aspect) {
-        Frustum frustum = frustum(eye, yaw, pitch, distance, aspect);
+    static void prepare(Vec3 eye, float yaw, float pitch, int distance, float aspect, float fov) {
+        Frustum frustum = frustum(eye, yaw, pitch, distance, aspect, fov);
         FeedMesher.build(visibleSections(eye, frustum, distance), eye);
     }
 
-    /** Wat de camera ziet: een piramide vanaf de lens (70 graden hoog, zo breed als het beeld), tot net voorbij de mist. */
-    private static Frustum frustum(Vec3 eye, float yaw, float pitch, int distance, float aspect) {
+    /**
+     * Wat de camera ziet: een piramide vanaf de lens ({@code fov} graden hoog, zo breed als het beeld), tot net voorbij de
+     * mist. Hoofdstuk 140: de hoek was altijd 70 graden; nu komt hij van het beeld (zie CameraFeeds.fov).
+     */
+    private static Frustum frustum(Vec3 eye, float yaw, float pitch, int distance, float aspect, float fov) {
         CAMERA.place(eye, yaw, pitch);
-        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(70.0), aspect, 0.05f, distance + 16f);
+        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(fov), aspect, 0.05f, distance + 16f);
         Matrix4f view = new Matrix4f().rotation(CAMERA.rotation().conjugate(new Quaternionf()));
         Frustum frustum = new Frustum(view, projection);
         frustum.prepare(eye.x, eye.y, eye.z);
@@ -100,9 +103,11 @@ final class FeedRenderer {
     /**
      * Tekent één beeld. {@code eye} is de lens, {@code yaw}/{@code pitch} de richting (zoals bij een
      * speler), {@code distance} hoe ver de camera kijkt. {@code skip} is het nummer van een wezen dat we niet
-     * tekenen (de robot waar de camera op zit), of -1.
+     * tekenen (de robot waar de camera op zit), of -1. {@code fov} (hoofdstuk 140) is hoe wijd hij kijkt, in graden van
+     * boven naar onder; dezelfde hoek als bij {@link #prepare}, anders bouwen we modellen die we niet tekenen.
      */
-    static void render(TextureTarget target, Vec3 eye, float yaw, float pitch, float partialTick, int distance, int skip) {
+    static void render(TextureTarget target, Vec3 eye, float yaw, float pitch, float partialTick, int distance, int skip,
+                       float fov) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) {
@@ -110,7 +115,7 @@ final class FeedRenderer {
         }
         CAMERA.place(eye, yaw, pitch);
         float aspect = (float) target.width / target.height;
-        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(70.0), aspect, 0.05f, distance + 16f);
+        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(fov), aspect, 0.05f, distance + 16f);
         Matrix4f view = new Matrix4f().rotation(CAMERA.rotation().conjugate(new Quaternionf()));
         Frustum frustum = new Frustum(view, projection);
         frustum.prepare(eye.x, eye.y, eye.z);

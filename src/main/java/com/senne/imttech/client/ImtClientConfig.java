@@ -139,6 +139,16 @@ public final class ImtClientConfig {
             .comment("Security camera wall: how far a camera sees (blocks)")
             .defineInRange("cameraFeedDistance", 48, 16, 96);
 
+    /**
+     * Hoofdstuk 140 (jouw wens: "cams moeten verder uitgezoomd zijn"): hoe wijd een camerabeeld kijkt, in graden van boven
+     * naar onder. Tot dan was dat altijd 70: smal, zeker naast je eigen beeld. Nu standaard 90 (op een breed beeld is dat
+     * 121 graden van links naar rechts). Wijder ziet meer, maar kost meer rekenwerk per beeld.
+     */
+    public static final ModConfigSpec.IntValue CAMERA_FOV = BUILDER
+            .comment("Security cameras: how wide a camera image looks, in degrees from top to bottom"
+                    + " (90 = wide, 70 = as it was before; wider shows more but costs more per image)")
+            .defineInRange("cameraFeedFov", 90, 50, 110);
+
     // ---------------------------------------------------------------- Rayshields
     /** Hoe hard het (stille) zoemen van een laserwand of koepel is (1 = zoals bedoeld, 0 = uit). */
     public static final ModConfigSpec.DoubleValue RAYSHIELD_HUM_VOLUME = BUILDER

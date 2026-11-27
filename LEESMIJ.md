@@ -1016,6 +1016,11 @@ grote beeld, waar je hem draait en kantelt.
   Devices niet op "no power" als hij gewoon werkt.
 - **Hoe ver hij kijkt**: `cameraFeedDistance` in `imttech-client.toml` (standaard 48 blokken), tot hooguit
   `cameraFeedMax` onder `[network]` in `config/imttech.toml` (64, de grens van de server).
+- **Hoe wijd hij kijkt** (sinds 27 november): een camerabeeld is verder uitgezoomd dan vroeger: 90 graden van boven naar
+  onder in plaats van 70 (`cameraFeedFov` in `imttech-client.toml`, 50 tot 110; wijder ziet meer, maar kost meer rekenwerk
+  per beeld). In het **grote beeld** van de app Cameras zoom je met het **muiswiel**: omhoog is dichterbij (tot 3,7x),
+  omlaag is wijder (tot 110 graden). Rechtsonder staat hoeveel (`zoom 1.0x` is zoals de beeldjes op de muur). Dat zoomen is
+  alleen in je eigen spel, en elk beeld dat je opent, begint weer gewoon.
 - **Een naam** ("Lobby") geef je in een aambeeld, op de desktop (Rename bij het grote beeld), of met **sneak + rechtsklik met
   een lege hand** op de camera, net als bij een keycardlezer. Dat mag wie hem neerzette en wie vertrouwd is in je basis
   (Access); een camera van vóór 12 november wordt van wie hem als eerste zo hernoemt (behalve in iemands basis). De naam staat
@@ -1328,6 +1333,9 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    groep zitten, zoals `night shift` in `security` in `staff`), rechts de kaarten van de groep die je
    kiest. Een nieuwe kaart komt in de gekozen groep. **Sleep** een kaart op een groep om hem ook daarin
    te zetten (een kaart mag in meer dan één groep zitten), en met **Remove** haal je hem er weer uit.
+   **Klik op een kaart** voor zijn info (sinds 27 november): al de groepen waar hij zelf in zit, elk met een knop
+   **Remove** (één klik en hij is eruit; terugslepen maakt het ongedaan), en in het grijs de groepen waar hij ook voor
+   telt via een groep erboven (`staff`, `via security`). **Back**, Esc of een regel links brengt je terug naar de lijst.
    Sleep een groep op een groep om hem erin te steken, of op **All cards** om hem bovenaan te zetten.
    Onder de groepen staan **New**, **Rename** en **Delete**; gooi je een groep weg, dan schuift wat erin
    zat een laag omhoog. Hooguit 32 groepen per netwerk. De groepen staan in de kern, niet op de kaart:

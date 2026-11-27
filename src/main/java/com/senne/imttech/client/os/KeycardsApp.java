@@ -112,6 +112,21 @@ final class KeycardsApp {
     /** Een groep weggooien vraagt ook eerst "Sure?". */
     private @Nullable String pendingGroup;
     private long pendingGroupUntil;
+    /**
+     * Hoofdstuk 140 (jouw wens: "keycard info zodat je al de groepen kunt zien waar die inzit en makkelijk groepen kunt
+     * weghalen"): de kaart waarvan rechts de info openstaat (zijn nummer), of -1. Een klik op een kaart opent hem; Back,
+     * Esc of een regel links sluit hem.
+     */
+    private int infoCard = -1;
+    private int infoScroll;
+
+    /** Een regel van de info: een kopje, een groep waar de kaart zelf in zit (met Remove), een groep erboven, of een zin. */
+    private record InfoRow(int kind, String text, String via) {}
+
+    private static final int INFO_SECTION = 0;
+    private static final int INFO_DIRECT = 1;
+    private static final int INFO_ABOVE = 2;
+    private static final int INFO_NOTE = 3;
 
     KeycardsApp(SecurityOsScreen screen) {
         this.screen = screen;
@@ -501,8 +516,155 @@ final class KeycardsApp {
         }
     }
 
+    /** De kaart met dit nummer, of null (verwijderd). */
+    private static @Nullable CardRow cardNumbered(List<CardRow> all, int number) {
+        for (CardRow card : all) {
+            if (card.number() == number) {
+                return card;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * De regels van de info van een kaart (hoofdstuk 140). Eerst de groepen waar de kaart zelf in zit: daar haal je hem met
+     * één klik uit. Dan de groepen erboven: zit de kaart in "security" en zit "security" in "staff", dan telt hij ook als
+     * staff ({@code card.in_group("staff")} is waar), via security. Daar staat geen knop bij: wil je dat niet, haal hem dan
+     * uit security.
+     */
+    private static List<InfoRow> infoRows(Map<String, String> parents, CardRow card) {
+        List<InfoRow> rows = new ArrayList<>();
+        rows.add(new InfoRow(INFO_SECTION, "IN THESE GROUPS (" + card.groups().size() + ")", ""));
+        if (card.groups().isEmpty()) {
+            rows.add(new InfoRow(INFO_NOTE, "(this card is in no group yet)", ""));
+        }
+        for (String group : card.groups()) {
+            rows.add(new InfoRow(INFO_DIRECT, group, ""));
+        }
+        List<InfoRow> above = new ArrayList<>();
+        for (String group : card.groups()) {
+            String at = parents.getOrDefault(group, "");
+            for (int steps = 0; !at.isEmpty() && steps <= parents.size(); steps++) {
+                String outer = at;
+                if (!card.isIn(outer) && above.stream().noneMatch(row -> row.text().equalsIgnoreCase(outer))) {
+                    above.add(new InfoRow(INFO_ABOVE, outer, group));
+                }
+                at = parents.getOrDefault(at, "");
+            }
+        }
+        if (!above.isEmpty()) {
+            rows.add(new InfoRow(INFO_SECTION, "ALSO COUNTS AS (" + above.size() + ")", ""));
+            rows.addAll(above);
+        }
+        return rows;
+    }
+
+    /** Waar de eerste regel van de info begint (onder de regel met de naam van de kaart). */
+    private static int infoTop(SecurityOsScreen.Area a) {
+        return listTop(a) + 2 + CARD_ROW;
+    }
+
+    private static int infoVisible(SecurityOsScreen.Area a) {
+        return Math.max(1, (listBottom(a) - infoTop(a)) / CARD_ROW);
+    }
+
+    /** De info van één kaart, op de plek van de lijst met kaarten (hoofdstuk 140). */
+    private void renderInfo(GuiGraphics g, Font font, SecurityOsScreen.Area a, Map<String, String> parents, CardRow card,
+                            int mx, int my) {
+        int x0 = cardsX(a);
+        int w = cardsW(a);
+        int top = listTop(a);
+        int backW = OsDraw.buttonWidth(font, "Back");
+        OsDraw.button(g, font, x0 + w - backW, top - 14, "Back", true, HudStyle.CYAN);
+        g.drawString(font, OsDraw.fitRight(font, "CARD #" + card.number(), w - backW - 4), x0, top - 11,
+                HudStyle.argb(255, HudStyle.CYAN), false);
+        OsDraw.field(g, x0, top - 1, x0 + w, listBottom(a), false);
+        // De kaart zelf: zijn kleur en naam, en rechts wie hem schreef (of dat hij geblokkeerd is).
+        int y = top + 2;
+        String right = card.blocked() ? "BLOCKED" : "written by " + card.writer();
+        int rightW = Math.min(font.width(right), w / 2);
+        swatch(g, x0 + 4, y + 1, 6, card.blocked() ? 0 : card.colour(), EDGE);
+        g.drawString(font, OsDraw.fitRight(font, card.label(), w - 22 - rightW), x0 + 14, y + 1,
+                HudStyle.argb(255, HudStyle.WHITE), false);
+        g.drawString(font, OsDraw.fitRight(font, right, rightW), x0 + w - 4 - rightW, y + 1,
+                HudStyle.argb(255, card.blocked() ? HudStyle.RED : OsDraw.GREY), false);
+        OsDraw.rowLine(g, x0 + 2, x0 + w - 2, y + CARD_ROW - 2);
+        List<InfoRow> rows = infoRows(parents, card);
+        int visible = infoVisible(a);
+        infoScroll = Math.max(0, Math.min(infoScroll, rows.size() - visible));
+        int removeW = OsDraw.buttonWidth(font, "Remove");
+        y = infoTop(a);
+        for (int i = infoScroll; i < Math.min(rows.size(), infoScroll + visible); i++) {
+            InfoRow row = rows.get(i);
+            switch (row.kind()) {
+                case INFO_SECTION -> g.drawString(font, OsDraw.fitRight(font, row.text(), w - 8), x0 + 4, y + 2,
+                        HudStyle.argb(255, 0x6F8C99), false);
+                case INFO_DIRECT -> {
+                    if (OsDraw.inside(mx, my, x0 + 1, y, w - 2, CARD_ROW - 1)) {
+                        g.fill(x0 + 1, y - 1, x0 + w - 1, y + CARD_ROW - 2, HudStyle.argb(255, 0x14303D));
+                    }
+                    g.drawString(font, OsDraw.fitRight(font, row.text(), w - 22 - removeW), x0 + 12, y + 1,
+                            HudStyle.argb(255, HudStyle.WHITE), false);
+                    OsDraw.button(g, font, x0 + w - 3 - removeW, y - 1, "Remove", true, HudStyle.CYAN);
+                }
+                case INFO_ABOVE -> {
+                    String via = "via " + row.via();
+                    int viaW = Math.min(font.width(via), w / 2);
+                    g.drawString(font, OsDraw.fitRight(font, row.text(), w - 22 - viaW), x0 + 12, y + 1,
+                            HudStyle.argb(255, OsDraw.GREY), false);
+                    g.drawString(font, OsDraw.fitRight(font, via, viaW), x0 + w - 4 - viaW, y + 1,
+                            HudStyle.argb(255, 0x5A6B72), false);
+                }
+                default -> g.drawString(font, OsDraw.fitRight(font, row.text(), w - 10), x0 + 5, y + 1,
+                        HudStyle.argb(255, OsDraw.GREY), false);
+            }
+            y += CARD_ROW;
+        }
+        if (infoScroll > 0 || infoScroll + visible < rows.size()) {
+            String more = (infoScroll > 0 ? "\u25B2 " : "") + (infoScroll + visible < rows.size() ? "\u25BC" : "");
+            g.drawString(font, more, x0 + w - 4 - font.width(more), infoTop(a) + 2, HudStyle.argb(255, OsDraw.GREY), false);
+        }
+    }
+
+    /** Een klik in de info van een kaart: Back, of Remove bij een groep waar hij zelf in zit. */
+    private void clickInfo(Font font, SecurityOsScreen.Area a, Map<String, String> parents, CardRow card, int mx, int my) {
+        int x0 = cardsX(a);
+        int w = cardsW(a);
+        int backW = OsDraw.buttonWidth(font, "Back");
+        if (OsDraw.inside(mx, my, x0 + w - backW, listTop(a) - 14, backW, OsDraw.BUTTON_H)) {
+            infoCard = -1;
+            return;
+        }
+        List<InfoRow> rows = infoRows(parents, card);
+        int visible = infoVisible(a);
+        int from = Math.max(0, Math.min(infoScroll, rows.size() - visible));
+        int removeW = OsDraw.buttonWidth(font, "Remove");
+        int y = infoTop(a);
+        for (int i = from; i < Math.min(rows.size(), from + visible); i++) {
+            InfoRow row = rows.get(i);
+            if (row.kind() == INFO_DIRECT && OsDraw.inside(mx, my, x0 + w - 3 - removeW, y - 1, removeW, OsDraw.BUTTON_H)) {
+                // Eén klik, zonder "Sure?": de kaart terug in de groep slepen maakt het ongedaan.
+                CompoundTag args = new CompoundTag();
+                args.putInt("n", card.number());
+                args.putString("group", row.text());
+                screen.send("card_group_remove", args);
+                return;
+            }
+            y += CARD_ROW;
+        }
+    }
+
     private void renderCards(GuiGraphics g, Font font, SecurityOsScreen.Area a, Map<String, String> parents, List<CardRow> all,
                              Row row, int mx, int my) {
+        // Hoofdstuk 140: staat de info van een kaart open, dan die in plaats van de lijst (is de kaart weg: de lijst weer).
+        if (infoCard >= 0) {
+            CardRow info = cardNumbered(all, infoCard);
+            if (info != null) {
+                renderInfo(g, font, a, parents, info, mx, my);
+                return;
+            }
+            infoCard = -1;
+        }
         int x0 = cardsX(a);
         int w = cardsW(a);
         int top = listTop(a);
@@ -586,11 +748,17 @@ final class KeycardsApp {
             return pressedCard >= 0 ? "Drop it on a group: the card is then also in that group."
                     : "Drop it on a group to put it inside, or on All cards for the top.";
         }
+        if (infoCard >= 0) {
+            // Kort: de regel is zo breed als de lijst met kaarten (250 pixels).
+            CardRow info = cardNumbered(cards, infoCard);
+            return info != null && info.groups().isEmpty() ? "Go back and drag the card onto a group."
+                    : "Remove takes the card out of that group.";
+        }
         CardRow card = cardAt(a, cardsOf(row, cards), mx, my);
         if (card != null) {
-            return "#" + card.number() + ", written by " + card.writer() + ". Drag it onto a group.";
+            return "#" + card.number() + ": click for its groups, or drag it.";
         }
-        return "Drag a card onto a group to add it to that group.";
+        return "Click a card: its groups. Drag it onto a group.";
     }
 
     private void renderInput(GuiGraphics g, Font font, SecurityOsScreen.Area a, int mx, int my, float partialTick) {
@@ -682,6 +850,7 @@ final class KeycardsApp {
         Row clicked = rowAt(a, rows(parents), mx, my);
         if (clicked != null) {
             input = Input.OFF;
+            infoCard = -1; // hoofdstuk 140: een regel links kiezen toont weer de kaarten van die regel
             if (!clicked.same(row)) {
                 cardScroll = 0;
             }
@@ -692,6 +861,13 @@ final class KeycardsApp {
             pressX = mx;
             pressY = my;
             dragging = false;
+            return;
+        }
+        // Hoofdstuk 140: de info van een kaart staat open, op de plek van de lijst: Back, of Remove bij een groep.
+        CardRow info = infoCard < 0 ? null : cardNumbered(all, infoCard);
+        if (info != null && mx >= cardsX(a) && my >= listTop(a) - 14 && my < listBottom(a)) {
+            clickInfo(font, a, parents, info, mx, my);
+            pendingDelete = NOTHING;
             return;
         }
         List<CardRow> cards = cardsOf(row, all);
@@ -772,7 +948,18 @@ final class KeycardsApp {
         pressedCard = -1;
         pressedGroup = null;
         dragging = false;
-        if (!wasDragging || target == null) {
+        if (!wasDragging) {
+            // Hoofdstuk 140: een klik op een kaart (drukken en loslaten zonder te slepen) opent zijn info.
+            if (card >= 0) {
+                CardRow under = cardAt(a, cardsOf(selection(parents), allCards()), mx, my);
+                if (under != null && under.number() == card) {
+                    infoCard = card;
+                    infoScroll = 0;
+                }
+            }
+            return;
+        }
+        if (target == null) {
             return;
         }
         if (!ok) {
@@ -799,6 +986,8 @@ final class KeycardsApp {
         int step = (int) Math.signum(scrollY);
         if (mx < cardsX(a)) {
             groupScroll = Math.max(0, groupScroll - step);
+        } else if (infoCard >= 0) {
+            infoScroll = Math.max(0, infoScroll - step); // hoofdstuk 140: de groepen van de kaart
         } else {
             cardScroll = Math.max(0, cardScroll - step);
         }
@@ -873,6 +1062,11 @@ final class KeycardsApp {
         }
         EditBox box = labelBox();
         if (!box.isFocused()) {
+            // Hoofdstuk 140: Esc of Backspace sluit de info van een kaart (en niet de hele desktop).
+            if (infoCard >= 0 && (keyCode == 256 || keyCode == 259)) {
+                infoCard = -1;
+                return true;
+            }
             return false;
         }
         if (keyCode == 257 || keyCode == 335) { // enter
@@ -940,6 +1134,13 @@ final class KeycardsApp {
     void tourSelect(@Nullable String group) {
         selected = group == null ? ALL : new Row(Kind.GROUP, group, 1);
         cardScroll = 0;
+        infoCard = -1;
+    }
+
+    /** Hoofdstuk 140: de info van de kaart met dit nummer open (-1 = dicht). */
+    void tourInfo(int number) {
+        infoCard = number;
+        infoScroll = 0;
     }
 
     /** Onderaan het naamvak open, voor een nieuwe groep of (met {@code rename}) een nieuwe naam, met deze tekst. */
