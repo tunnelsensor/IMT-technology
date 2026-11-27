@@ -3269,7 +3269,8 @@ blokken.
 - **De schakelaar** (X) heeft twee standen: SEMI en SAFE.
 - **Richten**: zolang er geen kijker op zit (zie "Attachments" hieronder), kijk je over een ijzeren vizier: de keep
   achteraan op de rail en de korrel vooraan op de loop, vlak achter de mondingsrem. Je kijkt daarbij over de kap van de
-  grendel heen.
+  grendel heen. Sinds 27 november is de keep dunner (twee smalle paaltjes; samen 1,0 pixel breed in plaats van 1,6, en
+  lager): je oog zit bij de AWP dicht achter de keep, dus de oude bedekte je doel.
 - **Zijn zes onderdelen**: Receiver (de kolf met de stalen behuizing en de rail), **Bolt** (de grendel met zijn knop),
   Barrel (de zware loop met de mondingsrem), **Mainspring** (de slagveer), Firing Pin en Trigger Group, in staal of
   titanium. Met een stalen Receiver is de kolf **groen**, met een van titanium **zandkleurig**. Je maakt ze onder **AWP**
@@ -3405,7 +3406,9 @@ plaats van 15), het **MP5 Extended Magazine** (40 in plaats van 30), het **AK-47
 - **Je ziet het**: het magazijn steekt verder onder het wapen uit (bij de Glock ver onder de greep), in je eigen beeld,
   bij anderen, op je rug, op de Gunsmith Table, als item op de grond en op het plaatje in je inventaris. In je hand en
   in de magazijnpouch is het een derde langer dan een gewoon magazijn; op het Pegboard neemt het 2 x 5 gaatjes in (dat
-  van de AWP 2 x 3).
+  van de AWP 2 x 3). Bij de AWP is het lange magazijn op het plaatje in je inventaris (en in een item frame) even breed
+  als het gewone: het plaatje is daarvoor in de hoogte samengedrukt. Je herkent het aan zijn naam, aan de 10 in de
+  tooltip en aan de langere ribbels.
 - **Het wapen als item** (in je inventaris, op de grond, in een item frame, in andermans hand) is nu getekend uit zijn
   onderdelen, zoals op je rug en op het Pegboard: je ziet het materiaal van elk onderdeel, welk magazijn erin zit (of
   dat er geen in zit), de sling en de attachments.

@@ -5018,6 +5018,11 @@ public final class VisualCheck {
                 player.getInventory().clearContent();
                 player.getInventory().setItem(0, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AK_47, true, 40));
                 player.getInventory().setItem(1, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AWP, true, 0));
+                // Hoofdstuk 140: de vier magazijnen van de AWP naast elkaar (gewoon en lang, vol en leeg): even breed.
+                player.getInventory().setItem(3, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AWP, 5));
+                player.getInventory().setItem(4, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AWP, true, 10));
+                player.getInventory().setItem(5, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AWP, 0));
+                player.getInventory().setItem(6, com.senne.imttech.guns.MagazineItem.of(com.senne.imttech.guns.FirearmType.AWP, true, 0));
                 player.getInventory().selected = 8;
             });
             t.open(10, () -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player));
@@ -5028,6 +5033,7 @@ public final class VisualCheck {
             });
             t.shot(6, "lm13_tooltip_long_mag");
             t.step(0, () -> HowToTour.mouseTo(1, 1));
+            t.shot(6, "lm13b_awp_magazines_same_width");
             t.close(5);
             t.command(0, "gamemode creative @a");
             // Hoe anderen het zien: de AK-47 en de Glock met hun lange magazijn in je hand, en op je rug.

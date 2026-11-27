@@ -458,8 +458,16 @@ def long_gun(mod):
             continue
         # Het lange magazijn (hoofdstuk 103, stap 6b) heet als item "<wapen>_extended_magazine".
         item = f"{gun.id}_extended_magazine" if name == "magazine_extended" else f"{gun.id}_{name}"
-        disp = centred_display(glock.points_as_elements(gun.mags[name].points()), gui_rotation=(8, -68, 0), size=14.5,
-                               max_scale=2.2, hand_scale=0.5, ground_scale=0.42)
+        elements = glock.points_as_elements(gun.mags[name].points())
+        disp = centred_display(elements, gui_rotation=(8, -68, 0), size=14.5, max_scale=2.2, hand_scale=0.5,
+                               ground_scale=0.42)
+        # Hoofdstuk 140: wil dit wapen dat (MAGS_SAME_WIDTH, nu alleen de AWP), dan is elk magazijn in je inventaris en in
+        # een item frame even breed als het gewone. Een langer magazijn wordt daarvoor in de hoogte samengedrukt.
+        widest = md.fit(glock.points_as_elements(gun.mags["magazine"].points()), (8, -68, 0), size=14.5, max_scale=2.2)[0]
+        if getattr(mod, "MAGS_SAME_WIDTH", False) and disp["gui"]["scale"][0] < widest:
+            scale, shift = md.fit_wide(elements, (8, -68, 0), widest, size=14.5)
+            disp["gui"] = {"rotation": [8, -68, 0], "translation": shift, "scale": scale}
+            disp["fixed"] = dict(disp["gui"])
         write(f"models/item/{item}_empty.json", obj_model(f"{name}_empty", {"mag": tex + "magazine"}, display=disp,
                                                           folder=gun.id))
         write(f"models/item/{item}.json", obj_model(

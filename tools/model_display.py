@@ -91,6 +91,35 @@ def fit(elements, rotation, size=14.0, max_scale=4.5, scale=None):
     return round(scale, 3), shift
 
 
+def fit_wide(elements, rotation, scale_xz, size=14.0):
+    """
+    Zoals fit, maar met een vaste schaal {scale_xz} in x en z van het model en een eigen schaal in y, zo gekozen dat het
+    model precies {size} pixels hoog in zijn vakje staat (hoofdstuk 140: het lange magazijn van de AWP even breed als het
+    gewone). Minecraft schaalt een model langs zijn eigen assen, VOOR de draaiing: scherm = verschuiving + draaiing *
+    (schaal * (punt - 8)). Daarom kan fit dit niet: die meet bij schaal 1 en vermenigvuldigt, en dat klopt alleen met
+    dezelfde schaal op elke as. Geeft ([sx, sy, sz], [x, y, z]) terug, in de eenheden van een model-json.
+    """
+    m = display_matrix(rotation)
+    pts = [(p[0] - 8, p[1] - 8, p[2] - 8) for e in elements for p in corners(e)]
+
+    def box(sy):
+        out = [_apply(m, (p[0] * scale_xz, p[1] * sy, p[2] * scale_xz)) for p in pts]
+        return tuple(min(q[i] for q in out) for i in range(3)), tuple(max(q[i] for q in out) for i in range(3))
+
+    # De hoogte op het scherm groeit met sy: in tweeën delen tot hij precies past.
+    low, high = 0.05, scale_xz
+    for _ in range(40):
+        mid = (low + high) / 2
+        lo, hi = box(mid)
+        if hi[1] - lo[1] > size:
+            high = mid
+        else:
+            low = mid
+    sy = round(low, 3)
+    lo, hi = box(sy)
+    return [round(scale_xz, 3), sy, round(scale_xz, 3)], [round(-(lo[i] + hi[i]) / 2, 3) for i in range(3)]
+
+
 def gui(elements, rotation, **kwargs):
     """De "gui"-houding (je inventaris, de werkbalk, een scherm) die het model midden in zijn vakje zet."""
     scale, shift = fit(elements, rotation, **kwargs)

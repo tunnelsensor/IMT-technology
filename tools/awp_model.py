@@ -118,8 +118,12 @@ def frame():
     gm.box(m, (8 - 0.82, RAIL_Y0, Z(1095)), (8 + 0.82, RAIL_Y1, Z(1412)), "rail", bevel=0.05, density=16)
     # Het ijzeren vizier: achteraan op de rail een plaatje met een keep (twee paaltjes met een gleuf ertussen).
     notch_z0, notch_z1 = Z(1396), Z(1404)
-    for x0, x1 in ((7.2, 7.78), (8.22, 8.8)):
-        gm.box(m, (x0, RAIL_Y1 - 0.02, notch_z0), (x1, SIGHT_Y + 0.32, notch_z1), "sight", bevel=0.03, density=16)
+    # Hoofdstuk 140 (jouw melding: "de sniper zonder scope zen ironsite is net iets te dik waardoor je te weinig ziet"): je
+    # oog zit hier maar 10 pixels achter de keep (bij de AK-47 21), dus elk paaltje was op je scherm dubbel zo dik als bij
+    # de andere wapens, en bedekte je doel. Nu is een paaltje 0,28 breed (was 0,58) en steekt het 0,22 boven de vizierlijn
+    # uit (was 0,32): de hele keep is 1,0 breed in plaats van 1,6. De gleuf ertussen blijft 0,44.
+    for x0, x1 in ((7.5, 7.78), (8.22, 8.5)):
+        gm.box(m, (x0, RAIL_Y1 - 0.02, notch_z0), (x1, SIGHT_Y + 0.22, notch_z1), "sight", bevel=0.03, density=16)
     gm.box(m, (7.74, RAIL_Y1 - 0.02, notch_z0), (8.26, SIGHT_Y - 0.1, notch_z1), "sight", bevel=0.0, density=16)
     # De magazijnpal achter het magazijn, en de schroeven in de kolf.
     gm.box(m, (8 - 0.3, Y(310), Z(1343)), (8 + 0.3, Y(274), Z(1350)), "black", bevel=0.04, density=16)
@@ -358,6 +362,10 @@ SKINS = ("steel", "titanium")
 # Waar je rechterhand de greep vasthoudt (derde persoon), en hoe groot het wapen in je hand is.
 GRIP = (8, Y(322), Z(1505))
 HAND_SCALE = lg.GUN_SCALE  # hoofdstuk 105: dezelfde maat voor elk vuurwapen (zie longgun.GUN_SCALE)
+# Hoofdstuk 140 (jouw melding: "de awp mags zijn niet even breed in de inventory, de breedste ziet er het beste uit"): het
+# lange magazijn is in je inventaris even breed als het gewone (zie generate_gun_models.long_gun). Het is langer, dus zijn
+# plaatje wordt daarvoor in de hoogte samengedrukt; in je hand, op de grond en in het wapen houdt het zijn echte vorm.
+MAGS_SAME_WIDTH = True
 MAG_FOOT = (8, Y(316), Z(1276))
 MAG_LONG_FOOT = (8, MAG_FOOT[1] - MAG_LONG_DROP, MAG_FOOT[2])
 
