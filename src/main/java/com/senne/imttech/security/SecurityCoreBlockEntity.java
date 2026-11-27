@@ -574,7 +574,18 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     }
 
     public void logEvent(EventLog.Type type, String text) {
-        EventLog.Entry entry = log.append(new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text));
+        logEvent(type, text, "", java.util.List.of());
+    }
+
+    /**
+     * Een regel in het logboek, met het apparaat waar het gebeurde ("" = geen) en de groepen van de keycard (leeg = geen
+     * kaart). Hoofdstuk 140: daarop sorteert en zoekt de app Logs. De regel krijgt ook de echte tijd van nu mee.
+     * <p>
+     * Geef hier nooit een speler of de naam van een kaart mee: een lezer weet niet wie de kaart vasthoudt (hoofdstuk 115).
+     */
+    public void logEvent(EventLog.Type type, String text, String device, java.util.List<String> groups) {
+        EventLog.Entry entry = log.append(new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text, "",
+                System.currentTimeMillis(), device == null ? "" : device, groups));
         setChanged();
         // Hoofdstuk 138: een diagram met when logged: kijkt de nieuwe regel na (en kan hem markeren).
         if (level instanceof ServerLevel server && !isRemoved()) {

@@ -152,14 +152,14 @@ public final class StorageScenes {
                 s.arrow(0.46f, 0.769f, "Back home, *put()* lays it in the interface"));
         s.idle(180);
 
-        s.chapter("Storing, and a Charging Pad");
+        s.chapter("Storing, and an RC-Charger");
         BlockPos pad = new BlockPos(1, 1, 2);
         s.place(pad, StorageRegistry.CHARGING_PAD.get().defaultBlockState().setValue(ChargingPadBlock.CHARGING, true));
         s.actor("car", type, HowToSceneBuilder.UNTIL_END, 0, NORTH, car(0, 40), home.add(0, 0.125, 0));
         s.meter(150, home.add(0, 1.4, 0), "ENERGY CELL", 0.4f, 1.0f, HowToSceneBuilder.GREEN);
         // De tekst wijst naar de laadplaat (de voorste hoek): boven de auto hangt het balkje van zijn cel al.
         s.text(150, home.add(0.45, 0.1, 0.45), Side.RIGHT,
-                "On the tab *Store* you hand items in: the car takes them here and puts them away. A *Charging Pad* charges the"
+                "On the tab *Store* you hand items in: the car takes them here and puts them away. An *RC-Charger* charges the"
                         + " car that stands on it from the grid (%s energy per tick): park it there, and it never runs empty.",
                 HowToSceneBuilder.number(ImtConfig.RcCar.PAD_RATE));
         s.idle(160);

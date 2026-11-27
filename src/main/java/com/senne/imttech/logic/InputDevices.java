@@ -88,7 +88,7 @@ public final class InputDevices {
         SecurityCoreBlockEntity core = SecurityCores.deviceCore(player.serverLevel(), payload.pos());
         if (core != null && !old.equals(clean)) {
             core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " renamed \"" + old + "\" to \""
-                    + clean + "\"");
+                    + clean + "\"", clean, java.util.List.of());
         }
         player.displayClientMessage(Component.translatable("logic.imttech.input.renamed", clean)
                 .withStyle(ChatFormatting.GREEN), true);

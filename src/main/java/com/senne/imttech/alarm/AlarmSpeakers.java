@@ -381,7 +381,8 @@ public final class AlarmSpeakers {
             }
             core.setChanged();
             core.logEvent(EventLog.Type.DEVICE, "The sound of \"" + speaker.name() + "\" moved to " + path
-                    + ": play it with playsound(\"" + VirtualFs.nameOf(path) + "\", \"" + speaker.name() + "\")");
+                    + ": play it with playsound(\"" + VirtualFs.nameOf(path) + "\", \"" + speaker.name() + "\")",
+                    speaker.name(), java.util.List.of());
         }
         speaker.forgetLegacySound();
     }
@@ -537,7 +538,8 @@ public final class AlarmSpeakers {
             }
             if (core != null) {
                 core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " renamed the speaker "
-                        + (old.isEmpty() ? "at " + pos.toShortString() : "\"" + old + "\"") + " to \"" + clean + "\"");
+                        + (old.isEmpty() ? "at " + pos.toShortString() : "\"" + old + "\"") + " to \"" + clean + "\"", clean,
+                        java.util.List.of());
             }
         }
         speaker.setSettings(payload.volume(), payload.range());

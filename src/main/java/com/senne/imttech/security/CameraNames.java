@@ -87,7 +87,8 @@ public final class CameraNames {
         }
         if (core != null && !old.equals(clean)) {
             core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " renamed the camera "
-                    + (old.isEmpty() ? "at " + pos.toShortString() : "\"" + old + "\"") + " to \"" + clean + "\"");
+                    + (old.isEmpty() ? "at " + pos.toShortString() : "\"" + old + "\"") + " to \"" + clean + "\"", clean,
+                    java.util.List.of());
         }
         player.displayClientMessage(Component.translatable("security.imttech.camera.renamed", clean)
                 .withStyle(ChatFormatting.GREEN), true);

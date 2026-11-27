@@ -222,14 +222,14 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
     Polymerizer en plastic), de Electric Furnace, stroomkabels, netwerkkabels met PoE en de switch, de Router, en de
     stroomkast.
   - *Interior*: de holotafel, de harnas-werkbank met zijn upgrades, barsten herstellen (Repair Paste, de Crusher en
-    de Compactor), het laadstation, het landingsplatform, de Arc Lamp met de lichtschakelaar, en relais.
+    de Compactor), het laadstation, de HomeChargingPad, de Arc Lamp met de lichtschakelaar, en relais.
   - *Security*: de Security Core, computer en monitor, zones, de Block Reinforcer, handboeien, keycards en lezers,
     het codepaneel, autorisatiecodes en de Auth Console, de netwerkknop en -hendel, laserpoorten, de laserbrug, de
     schildkoepel, camera's en de schermmuur, de Speaker, torentjes, de Bypass Kit (lezers en panelen hacken, laserdraden
     knippen en zakkenrollen), de Hacking Laptop, de I.M.T Phone, forwarden en de Interdimensional Transmitter, en de
     SD-kaarten.
   - *Robots*: een guard robot bouwen en programmeren, modules solderen en wat ze doen, security drones, de RC Car, het
-    opslagsysteem (de Storage Interface, de Chest Sensor en de Charging Pad) en training.
+    opslagsysteem (de Storage Interface, de Chest Sensor en de RC-Charger) en training.
   - *Datacenter*: serverracks en warmte en fans.
   In de animaties lopen ook wezens rond: jij (met je eigen skin, je holster en pouches, of in het harnas met
   blauwe straalvlammen onder je laarzen), een vreemde in je basis, een husk, een raiddrone, je eigen robots en
@@ -561,7 +561,7 @@ configbestand en een oude robot rekenen zichzelf bij het laden om (het configbes
   alles ertegen dat het aanneemt (tot `fePushRate` per tick).
 - Elk **apparaat van ons** (een laserzender, een camera, een serverrack, de kern...) neemt FE aan
   van een vreemde kabel ertegen, in een klein buffertje (`feDeviceBuffer`), en gebruikt dat eerst,
-  voor het ons eigen net aanspreekt. Het landingsplatform vult zo zijn batterij.
+  voor het ons eigen net aanspreekt. De HomeChargingPad vult zo zijn batterij.
 - Een **energiekubus of accumulator** van een andere mod naast een apparaat of een getekende kabel
   van ons telt als generator op ons net.
 De getekende kabels zelf zijn geen blokken, dus een vreemde kabel sluit aan op onze blokken, niet
@@ -843,12 +843,14 @@ Raven-soldaten) binnen zicht, dan draait hij erheen en blijft hij erop schieten 
   shift haal je de raketten eruit.
 
 Er zijn twee soorten torentjes (6 november): de **Rocket Turret** hierboven, en de **Laser Turret** (wit met
-rood; heette eerst Security Turret). Een Laser Turret hoort via zijn **netwerkkabel** bij een
+rood; heette eerst Security Turret). Je maakt hem zoals de Rocket Turret, met **glowstone** in plaats van de dispenser
+(sinds hoofdstuk 140; eerst kon je hem niet maken). Een Laser Turret hoort via zijn **netwerkkabel** bij een
 **beveiligingskern** en schiet op wie die kern een indringer noemt: in de Biebia's Industries Tower en de
 Biebia's Industries-bunker is dat iedereen (de kern is van niemand; hack hem, dan bewaken ze de boel voor jou),
 bij jou wat je in de app Access instelt. De bunker heeft daarvoor een eigen kern bij de reactor. Het oude
 Raven-torentje van de bunker bestaat niet meer; staat er nog een in een oude wereld, dan gedraagt hij zich als
-een Laser Turret. Sloop je er een in de bunker, dan krijg je ijzer en soms een Raven-onderdeel.
+een Laser Turret. Een Laser Turret die je weghakt, krijg je terug (ook een van de toren of de bunker; eerst gaf hij
+wat ijzer en soms een chip); alleen dat oude Raven-torentje geeft nog ijzer en soms een Raven-onderdeel.
 
 ### De stroomkast
 Een **Power Cabinet** (ijzer, twee hendels, een computerchip en twee stroomkabel) is een punt waar
@@ -1161,8 +1163,13 @@ bekijken of te zien wie er waar binnenkwam.
 **Wie kwam er binnen?** In de app **Logs** staat bovenaan **Show: all**. Klik erop voor **Show:
 entries**: dan zie je alleen welke kaart er bij welke keycardlezer gebruikt werd (niet wie: een lezer weet
 dat niet, zie **Keycards** hieronder), wie welk codepaneel, welke knop of hendel gebruikte, en wie waar
-inlogde ("Lotte logged in at Reception"). Een lange regel breekt af binnen het venster, met de tijd in een eigen
-kolom (sinds 17 november). Markeert een diagram regels (zie `when logged:` bij **De server**), dan zijn die rood,
+inlogde ("Lotte logged in at Reception"). Logs is een **tabel** (sinds 27 november): links onder **TIME** de echte
+datum en tijd waarop het gebeurde (`19/11/26 - 22:18`: de klok van de server, getoond in de tijdzone van je eigen pc),
+rechts onder **EVENT** wat er gebeurde; een lange regel breekt af binnen het venster. Met de knop **Sort** kies je de
+volgorde: de oudste bovenaan (zoals het was), de nieuwste bovenaan, per **apparaat**, of per **groep van de keycard**
+(dan staat er een kopje boven elk stuk, zoals `Lab door (3)`). In het **zoekvak** rechts typ je (een stuk van) de naam
+van een apparaat, en je ziet alleen zijn regels; Esc of de x maakt het weer leeg. Een regel van voor deze versie heeft
+geen echte tijd: daar staan streepjes. Markeert een diagram regels (zie `when logged:` bij **De server**), dan zijn die rood,
 met de reden ervoor ("[Wrong password] ..."), en de knop **Flagged** ernaast (met hoeveel het er zijn) toont alleen
 die regels.
 
@@ -2328,7 +2335,7 @@ FE per blok, breken 30 FE per punt hardheid (steen 45, aarde 15), plaatsen 10: e
 Is de cel leeg midden in een klus, dan **wacht** hij en lees je dat in de chat (op zijn scherm staat WAITS FOR POWER); zijn
 lichtjes zijn dan uit. Wissel de cel (of haal hem eruit met **Cell out** en zet er een volle in) en hij gaat verder waar
 hij was: `forward(5)` waarvan hij er twee reed, rijdt nog drie, en het programma loopt door met al zijn namen en lussen
-(hoofdstuk 139; eerst begon je programma weer bij het begin). Ook op een Charging Pad gaat hij vanzelf verder. Met **Stop**
+(hoofdstuk 139; eerst begon je programma weer bij het begin). Ook op een RC-Charger gaat hij vanzelf verder. Met **Stop**
 gooi je de klus weg. Een stap met de pijltjes wacht niet, en laadt de wereld opnieuw, dan is de klus weg (zoals elke klus
 die liep).
 
@@ -2532,7 +2539,7 @@ De koppeling blijft als je de auto oppakt en ergens anders neerzet.
   moeten mijnen: de auto's rijden dan alleen nog). Sinds versie 2.15 ook `armCost`, `chestCost`, `padRate` (de Charging
   Pad) en `mayUseChests` (zet dat op `false` en geen auto opent nog een kist).
 
-### Het opslagsysteem: de Storage Interface, Chest Sensors en de Charging Pad (sinds 14 november)
+### Het opslagsysteem: de Storage Interface, Chest Sensors en de RC-Charger (sinds 14 november)
 Je bestelt een voorwerp op een scherm, en een **RC Car** haalt het uit je kistenkamer: met het programma dat **jij**
 schreef. Elke stap en elke kist staat in je code. Dat is moeilijker dan een kant-en-klaar systeem, maar wie goed
 programmeert, bouwt er iets echt slims mee. Het kan ook andersom: spullen inleveren, en de auto bergt ze op.
@@ -2544,7 +2551,7 @@ programmeert, bouwt er iets echt slims mee. Het kan ook andersom: spullen inleve
 - Een **RC Car** met een RC program van je server (zie hierboven) en een **RC Robot Arm** (zonder arm komt hij alleen
   bij de kist recht voor hem, op zijn eigen hoogte), die je aan de interface koppelt.
 - **Chest Sensors** als je wilt (vier per keer: redstone, een glazen ruit en redstone, met een netwerkkabel eronder).
-- Een **Charging Pad** als je wilt: ijzer, een zware drukplaat (de ijzeren) en ijzer, met eronder een Power Cable, een blok
+- Een **RC-Charger** (tot hoofdstuk 140 heette hij Charging Pad) als je wilt: ijzer, een zware drukplaat (de ijzeren) en ijzer, met eronder een Power Cable, een blok
   redstone en een Power Cable.
 
 Alles staat op het tabblad **Robots**.
@@ -2703,7 +2710,7 @@ def scan():
 
 Dit is maar één manier: met `order.x` rijd je recht naar de goede kist, en met twee auto's verdeel je de gang.
 
-**De Charging Pad.** Een platte plaat op de vloer die aan je **stroomnet** hangt (een Power Cable of een generator
+**De RC-Charger.** Een platte plaat op de vloer die aan je **stroomnet** hangt (een Power Cable of een generator
 ernaast). Staat er een RC Car op, dan laadt hij zijn Energy Cell met 50 FE per tick, en gloeien zijn gele strepen. Zet
 hem op de plek waar je auto thuis staat: dan is zijn cel nooit leeg.
 
@@ -3904,17 +3911,17 @@ bij de werkbank laat zien hoe ver hij is).
 - Een werkbank uit een oudere versie (met vakjes) legt het stuk uit zijn werkvak op het hologram
   en laat de rest van zijn spullen eruit vallen.
 
-### Landingsplatform
-Een **Landing Pad** zet je neer en is van jou (het platform op het dak van een Biebia's Industries Tower is van
-wie de toren gehackt heeft). Tijdens het vliegen wijst de HUD je dichtstbijzijnde platform aan;
+### De HomeChargingPad (vroeger: Landing Pad)
+Een **HomeChargingPad** zet je neer en is van jou (die op het dak van een Biebia's Industries Tower is van
+wie de toren gehackt heeft). Het groene ruitje met de afstand in je HUD is weg (hoofdstuk 140);
 land je erop met de stuwraketten aan, dan zegt I.M.T "Welcome home". Zolang je erop staat
 (5 x 5 blokken), laadt je bril op en wordt je harnas gerepareerd.
-- **Rechtsklik** opent zijn scherm: een eigen **batterij**. Die vult het platform langzaam (300 per
+- **Rechtsklik** opent zijn scherm: een eigen **batterij**. Die vult de pad langzaam (2 000 FE per
   seconde) met wat het net **over** heeft (net als het laadstation laat het de helft van de
-  generatoren voor de rest). Sta je erop, dan laadt hij je bril eerst uit die batterij (1600 per
-  seconde) en pas daarna rechtstreeks uit het net (400 per seconde).
-- In het vakje **Cells** passen tot 4 **Battery Upgrades**: elke maakt de batterij 15.000
-  groter (standaard 10.000). Breek je het platform af, dan vallen ze eruit.
+  generatoren voor de rest). Sta je erop, dan laadt hij je bril eerst uit die batterij (16 000 FE per
+  seconde) en pas daarna rechtstreeks uit het net (4 000 FE per seconde).
+- In het vakje **Cells** passen tot 4 **Battery Upgrades**: elke maakt de batterij 150 000 FE
+  groter (standaard 100 000 FE). Breek je de pad af, dan vallen ze eruit.
 
 ### Holotafel
 Craft een **holotafel** (getint glas, amethist, een computerchip en ijzer) en zet hem neer. Hij
@@ -4018,7 +4025,7 @@ Het knopje **ernaast** (in de generator en de Power Battery links van /tick, in 
 kiest hoe **grote getallen** eruitzien: **5000**, **5 000** (de standaard), **5.000** (dan staat er een
 komma in kommagetallen: 0,5), **5,000** of kort: **5k**, **1.73M**, **3G**. Op het knopje staat 5000 in
 de stijl die je nu hebt. Het kan ook via **G > Information > Numbers**. Het geldt voor alle stroomgetallen:
-de schermen (ook het landingsplatform en het laadstation), de tooltip van de bril, de kosten in het
+de schermen (ook de HomeChargingPad en het laadstation), de tooltip van de bril, de kosten in het
 G-menu, en ook de meldingen van I.M.T ("Not enough energy. Required: 1 500 FE."): je spel vertelt de
 server welke stijl je hebt, dus op een server ziet iedereen zijn eigen keuze. De stem leest de getallen
 gewoon als getal. Past een getal niet in een scherm, dan staat het er kort (bv. "45.7k"). Bewaard als

@@ -138,14 +138,15 @@ public final class AuthRequests {
         InputDeviceBlock.flash(level, console, InputLight.BUSY);
         com.senne.imttech.lan.CableTraffic.signal(level, console, true);
         level.playSound(null, console, ModSounds.IMT_NOTIFY.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
-        core.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + listeners.getFirst().name(device));
+        core.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + listeners.getFirst().name(device),
+                listeners.getFirst().name(device), java.util.List.of());
         player.displayClientMessage(Component.translatable("auth.imttech.console.sent", Math.round(ImtConfig.Security.AUTH_REQUEST_SECONDS))
                 .withStyle(ChatFormatting.AQUA), true);
         for (LogicEvents.Listener listener : listeners) {
             SecurityCoreBlockEntity each = listener.core();
             String consoleName = listener.name(device);
             if (each != core) {
-                each.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + consoleName);
+                each.logEvent(EventLog.Type.ENTRY, name + " asked for access at " + consoleName, consoleName, java.util.List.of());
             }
             each.addMessage(name + " asks for access at " + consoleName, false);
             // De eigenaar hoort het meteen (ook zonder desktop open): in de app Requests kan hij antwoorden.
@@ -245,7 +246,7 @@ public final class AuthRequests {
             }
             return;
         }
-        core.logEvent(EventLog.Type.ENTRY, verdict + " at " + request.consoleName());
+        core.logEvent(EventLog.Type.ENTRY, verdict + " at " + request.consoleName(), request.consoleName(), java.util.List.of());
         ServerPlayer asker = level.getServer().getPlayerList().getPlayer(request.player());
         if (asker != null) {
             asker.displayClientMessage(Component.translatable(by == null ? "auth.imttech.console.no_answer"
@@ -264,7 +265,7 @@ public final class AuthRequests {
             if (there != null && there.isLoaded(request.also().pos())
                     && there.getBlockEntity(request.also().pos()) instanceof SecurityCoreBlockEntity receiver && receiver != core) {
                 String alias = request.alias().isEmpty() ? request.consoleName() : request.alias();
-                receiver.logEvent(EventLog.Type.ENTRY, verdict + " at " + alias);
+                receiver.logEvent(EventLog.Type.ENTRY, verdict + " at " + alias, alias, java.util.List.of());
                 boolean friend = asker != null && SecurityCores.isFriend(there, receiver, asker);
                 boolean boss = asker != null && LogicEvents.isOwner(there, receiver, asker);
                 LogicRunner.fire(there, receiver, Op.REQUEST, alias, new LogicRunner.Context(Op.REQUEST, alias, request.console(),

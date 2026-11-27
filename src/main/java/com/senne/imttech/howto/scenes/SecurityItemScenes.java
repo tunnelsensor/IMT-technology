@@ -187,6 +187,11 @@ public final class SecurityItemScenes {
                         + " panel, button or lever, and who logged in where (\"Lotte logged in at Reception\"). Walk more than 8"
                         + " blocks away and it closes.");
         s.idle(115);
+        // Hoofdstuk 140: de tabel met de echte tijd, sorteren en zoeken.
+        s.text(100, HowToSceneBuilder.top(screen), Side.LEFT,
+                "Every line has its real date and time. *Sort* orders the log by date, by device or by keycard group, and the"
+                        + " search box shows the lines of one device.");
+        s.idle(105);
         return List.of(s.build());
     }
 

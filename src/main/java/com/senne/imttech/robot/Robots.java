@@ -414,7 +414,7 @@ public final class Robots {
         }
         network.remove(entry.id(), player.serverLevel());
         core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE,
-                player.getGameProfile().getName() + " deleted " + entry.name() + " from the list");
+                player.getGameProfile().getName() + " deleted " + entry.name() + " from the list", entry.name(), java.util.List.of());
         return new Desktop(entry.name() + " deleted", false);
     }
 

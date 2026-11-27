@@ -784,7 +784,8 @@ public final class SecurityOs {
             return;
         }
         core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " renamed the camera at "
-                + pos.toShortString() + (clean.isEmpty() ? " back to its number" : " to \"" + clean + "\""));
+                + pos.toShortString() + (clean.isEmpty() ? " back to its number" : " to \"" + clean + "\""), clean,
+                java.util.List.of());
         // Hoofdstuk 39: staat de camera in jouw I.M.T-lijst, dan krijgt hij daar dezelfde naam (één naam overal).
         if (!clean.isEmpty() && !com.senne.imttech.redstone.DeviceNames.nameOf(player, java.util.List.of(pos)).isEmpty()) {
             com.senne.imttech.redstone.DeviceNames.rename(player, java.util.List.of(pos), pos, clean,
@@ -806,7 +807,7 @@ public final class SecurityOs {
         }
         String clean = com.senne.imttech.redstone.ImtRedstone.clean(name, com.senne.imttech.redstone.DeviceNames.MAX_NAME, "");
         core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " named the device at " + pos.toShortString()
-                + " \"" + clean + "\"");
+                + " \"" + clean + "\"", clean, java.util.List.of());
         notify(player, core, session, "Renamed to " + clean + " (in your I.M.T list)", false);
     }
 
@@ -841,7 +842,7 @@ public final class SecurityOs {
         String name = player.serverLevel().getBlockEntity(pos) instanceof com.senne.imttech.lan.NetworkSwitchBlockEntity entity
                 ? entity.name() : "a switch";
         core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " switched port " + direction.getName()
-                + " of " + name + (on ? " on" : " off"));
+                + " of " + name + (on ? " on" : " off"), name, java.util.List.of());
         notify(player, core, session, name + ": port " + direction.getName() + (on ? " on" : " off"), false);
     }
 
@@ -1295,8 +1296,9 @@ public final class SecurityOs {
             return;
         }
         core.setChanged();
+        // Hoofdstuk 140: de groep gaat mee, zodat "Sort: group" in Logs deze regel bij die groep zet.
         core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + (in ? " put keycard #" : " took keycard #") + number
-                + (in ? " in '" : " out of '") + own + "'");
+                + (in ? " in '" : " out of '") + own + "'", "", java.util.List.of(own));
         notify(player, core, session, "Card #" + number + (in ? " is now also in '" : " is no longer in '") + own + "'", false);
     }
 
@@ -1643,7 +1645,8 @@ public final class SecurityOs {
         data.putBoolean("online", core.isOnline());
         data.putBoolean("remote", session.remote());
         data.putBoolean("phone", session.phone() != null);
-        // Het logboek, met per regel hoe lang geleden het was (in seconden).
+        // Het logboek. Per regel hoe lang geleden het was (in seconden; alleen nog voor een spel met een oudere versie van
+        // de mod) en sinds hoofdstuk 140 de echte tijd ("w"), het apparaat ("d") en de groepen van de keycard ("g").
         long now = level.getGameTime();
         if (rights.shows("LOGS")) {
             ListTag log = new ListTag();
@@ -1654,6 +1657,15 @@ public final class SecurityOs {
                 line.putString("x", entry.text());
                 if (!entry.flag().isEmpty()) {
                     line.putString("f", entry.flag()); // hoofdstuk 138: gemarkeerd door when logged:
+                }
+                if (entry.wall() > 0) {
+                    line.putLong("w", entry.wall());
+                }
+                if (!entry.device().isEmpty()) {
+                    line.putString("d", entry.device());
+                }
+                if (!entry.groups().isEmpty()) {
+                    line.putString("g", String.join(", ", entry.groups()));
                 }
                 log.add(line);
             }

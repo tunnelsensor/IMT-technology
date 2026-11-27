@@ -420,17 +420,19 @@ public final class InteriorItemScenes {
     // ================================================================ Het landingsplatform
 
     /**
-     * Het landingsplatform: van jou, je HUD wijst ernaar, landen met de stuwraketten ("Welcome home"), je bril laadt en je
-     * harnas wordt gerepareerd zolang je erop staat, en zijn eigen batterij (zijn scherm als plaatje).
+     * De HomeChargingPad (tot hoofdstuk 140 heette hij Landing Pad; het blok heet in de code nog landing_pad, zodat oude
+     * werelden blijven werken): van jou, landen met de stuwraketten ("Welcome home"), je bril laadt en je harnas wordt
+     * gerepareerd zolang je erop staat, en zijn eigen batterij (zijn scherm als plaatje). Het groene ruitje met de afstand
+     * in je HUD is weg (jouw wens: "die groene ouline en afstand is niet nodig").
      */
     public static List<HowToScene> landingPad() {
-        HowToSceneBuilder s = new HowToSceneBuilder("landing_pad", "Landing pad").plate(5, 5).height(4);
+        HowToSceneBuilder s = new HowToSceneBuilder("landing_pad", "HomeChargingPad").plate(5, 5).height(4);
         BlockPos pad = new BlockPos(2, 1, 2);
         BlockPos gen = new BlockPos(2, 1, 0);
         Map<EquipmentSlot, ItemStack> suit = SuitScenes.suit(false);
         Vec3 landed = new Vec3(2.5, 1.06, 2.5);
         s.idle(6);
-        s.chapter("Your landing pad");
+        s.chapter("Your HomeChargingPad");
         s.place(pad, ModBlocks.LANDING_PAD.get().defaultBlockState());
         s.idle(6);
         s.place(gen, PowerScenes.heat(Direction.SOUTH));
@@ -439,8 +441,8 @@ public final class InteriorItemScenes {
         s.idle(14);
         s.outline(110, new BlockPos(0, 1, 0), new BlockPos(4, 1, 4), HowToSceneBuilder.CYAN);
         s.text(105, HowToSceneBuilder.top(pad), Side.RIGHT,
-                "A *Landing Pad* is yours when you place it (the one on a Biebia's Industries Tower belongs to whoever hacked the"
-                        + " tower). While you fly, your HUD points to the nearest one.");
+                "A *HomeChargingPad* is yours when you place it (the one on a Biebia's Industries Tower belongs to whoever hacked"
+                        + " the tower). It hangs on your power grid, like any machine.");
         s.idle(110);
 
         s.chapter("Welcome home");

@@ -2403,13 +2403,13 @@ final class ShowcaseFeatures {
                     .close(10);
         });
 
-        add("Biebia's Industries Tower: hangar and landing pad", "De toren is van jou (gehackt). In de hangar staan zes Drone Docks "
+        add("Biebia's Industries Tower: hangar and HomeChargingPad", "De toren is van jou (gehackt). In de hangar staan zes Drone Docks "
                 + "langs de muur; op vier staan de security drones die Biebia programmeerde (hoofdstuk 25: Tower drone 1 tot 4, "
                 + "programma Tower patrol, met Scan, Face Recognition, Laser en Pathfinding). Na de hack zijn ze van jou: ze "
                 + "stijgen op en vliegen hun rondjes door de hangar, en op jou schieten ze niet. (Zonder eigen server in de "
-                + "toren hebben ze geen verbinding, en dan schieten ze op niemand.) Dan het dak: in het harnas stijg je op, en de "
-                + "HUD wijst je landingsplatform aan (groen ruitje, afstand, en dichtbij het landingsvak als "
-                + "gestippeld vierkant). Je daalt op het platform: I.M.T zegt 'Welcome home', en je bril "
+                + "toren hebben ze geen verbinding, en dan schieten ze op niemand.) Dan het dak: in het harnas stijg je op (het "
+                + "groene ruitje met de afstand staat sinds hoofdstuk 140 niet meer in je HUD) en je daalt op de "
+                + "HomeChargingPad (vroeger: Landing Pad): I.M.T zegt 'Welcome home', en je bril "
                 + "laadt op (kijk naar het percentage linksboven).", GameType.SURVIVAL,
                 towerPoint(20.5, 34, 17.5), 180, 8, s -> {
             BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
@@ -2421,7 +2421,7 @@ final class ShowcaseFeatures {
                 }
             })
                     .pause(240)
-                    // Het dak: harnas aan, opstijgen, en de HUD wijst het platform aan.
+                    // Het dak: harnas aan en opstijgen (het groene ruitje van vroeger is weg, hoofdstuk 140).
                     .onServer(0, player -> {
                         wearSuit(player);
                         ImtData.setEnergy(ImtData.getWornGlasses(player),
@@ -2733,7 +2733,7 @@ final class ShowcaseFeatures {
                 .close(20));
 
         add("Storage system", "Hoofdstuk 113: het opslagsysteem met de RC Car. Voor je staat een opslagkamer: links de Storage "
-                + "Interface (een stalen kast met een scherm) met de gele auto Porter ervoor op een Charging Pad, en rechts een "
+                + "Interface (een stalen kast met een scherm) met de gele auto Porter ervoor op een RC-Charger, en rechts een "
                 + "gang langs vier stapels tonnen van drie hoog. Boven op twee stapels zit een Chest Sensor (een zwart kastje met "
                 + "een blauw lensje): de ene hangt met een witte netwerkkabel aan de interface, de andere draadloos aan de "
                 + "Router rechts. Eerst het scherm van de interface (rechtsklik): bovenaan Main storage en de tabbladen Order, "

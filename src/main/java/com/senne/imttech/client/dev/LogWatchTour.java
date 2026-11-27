@@ -58,11 +58,30 @@ final class LogWatchTour {
         t.step(5, () -> HowToTour.mouseTo(1, 1));
         t.step(5, () -> os(SecurityOsScreen::tourCloseAll));
         t.step(0, () -> Minecraft.getInstance().getToasts().clear());
-        // lw01: Logs, met lange regels die afbreken en twee gemarkeerde regels.
+        // lw01: Logs, met lange regels die afbreken en twee gemarkeerde regels. Sinds hoofdstuk 140 een tabel met de echte
+        // datum en tijd links (de bovenste regel is er een van voor dat hoofdstuk: streepjes).
         t.step(0, () -> os(screen -> screen.tourLogsFlagged(false)));
         t.shot(10, "lw01_logs_wrapped_flagged");
+        // lw01b tot lw01e (hoofdstuk 140): de nieuwste bovenaan, per apparaat, per groep van de keycard, en zoeken op één
+        // apparaat.
+        t.step(0, () -> os(screen -> screen.tourLogsSort("newest")));
+        t.shot(5, "lw01b_logs_sort_newest");
+        t.step(0, () -> os(screen -> screen.tourLogsSort("device")));
+        t.shot(5, "lw01c_logs_sort_device");
+        t.step(0, () -> os(screen -> screen.tourLogsSort("group")));
+        t.shot(5, "lw01d_logs_sort_group");
+        t.step(0, () -> os(screen -> {
+            screen.tourLogsSort("oldest");
+            screen.tourLogsSearch("vault door");
+        }));
+        t.shot(5, "lw01e_logs_search_device");
+        t.step(0, () -> os(screen -> screen.tourLogsSearch("nothing like this")));
+        t.shot(5, "lw01f_logs_search_nothing");
         // lw02: alleen de gemarkeerde regels.
-        t.step(0, () -> os(screen -> screen.tourLogsFlagged(true)));
+        t.step(0, () -> os(screen -> {
+            screen.tourLogsSearch("");
+            screen.tourLogsFlagged(true);
+        }));
         t.shot(5, "lw02_logs_flagged_only");
         // lw03: de Help van een serverdiagram bij WATCH YOUR LOG.
         t.step(0, () -> os(screen -> {
@@ -113,12 +132,24 @@ final class LogWatchTour {
     /** Regels zoals ze in een echt logboek staan, met een paar lange (zoals de echte teksten van de mod). */
     private static void lines(ServerPlayer player) {
         if (player.serverLevel().getBlockEntity(CORE) instanceof SecurityCoreBlockEntity core) {
+            java.util.List<String> none = java.util.List.of();
+            // Een regel van voor hoofdstuk 140: geen echte tijd, geen apparaat (in Logs staan er streepjes voor).
+            core.log().add(player.serverLevel().getGameTime(), EventLog.Type.SYSTEM, "The server started");
             core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " logged in");
-            core.logEvent(EventLog.Type.ENTRY, "Someone used a keycard at Lab door");
+            // Zoals de lezers, knoppen en panelen ze echt schrijven (LogicEvents), met hun apparaat en de groepen van de kaart.
+            core.logEvent(EventLog.Type.ENTRY, "Someone used card #1001 (staff, lab) at Lab door", "Lab door",
+                    java.util.List.of("staff", "lab"));
+            core.logEvent(EventLog.Type.ENTRY, "Someone used card #1002 (security) at Vault door", "Vault door",
+                    java.util.List.of("security"));
             core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password from LongPlayerName42 (remote)");
             core.logEvent(EventLog.Type.LOGIC, "\"Lights\": there is no device called \"Hall light\" in this network");
+            core.logEvent(EventLog.Type.ENTRY, "LongPlayerName42 pressed Gate button", "Gate button", none);
             core.logEvent(EventLog.Type.TRAP, "LongPlayerName42 opened the trap file /home/dev/passwords.txt");
-            core.logEvent(EventLog.Type.DEVICE, "LongPlayerName42 renamed \"Reader 1\" to \"Lab door reader\"");
+            core.logEvent(EventLog.Type.DEVICE, "LongPlayerName42 renamed \"Reader 1\" to \"Lab door reader\"",
+                    "Lab door reader", none);
+            core.logEvent(EventLog.Type.ENTRY, "Someone used card #1001 (staff, lab) at Vault door", "Vault door",
+                    java.util.List.of("staff", "lab"));
+            core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at Lab door", "Lab door", none);
         }
     }
 

@@ -164,6 +164,19 @@ public final class LogicRunner {
             this(trigger, source, sourcePos, player, playerName, trusted, owner, card, cardValid, code, null);
         }
 
+        /**
+         * Hoofdstuk 140: het apparaat waar dit mee begon, voor het logboek (de app Logs sorteert en zoekt erop): de lezer, het
+         * paneel, de knop, de hendel, de console, het relais dat schakelde, of de robot die een bericht of een alarm stuurde.
+         * "" als de trigger geen apparaat is: een timer, een training, een squad, en when logged: (daar is {@code source} de
+         * tekst van een andere regel van het logboek).
+         */
+        public String device() {
+            return switch (trigger) {
+                case KEYCARD, CODEPANEL, BUTTON, LEVER, REQUEST, TURNED_ON, TURNED_OFF, MESSAGE, ALARM -> source;
+                default -> "";
+            };
+        }
+
         /** Een trigger zonder speler (een relais, een timer). */
         static Context plain(Op trigger, String source) {
             return new Context(trigger, source, null, null, "", false, false, null, false, "");
@@ -860,14 +873,15 @@ public final class LogicRunner {
             }
             case SAY -> {
                 String message = message(level, core, run, node);
-                core.logEvent(EventLog.Type.LOGIC, message);
+                core.logEvent(EventLog.Type.LOGIC, message, context.device(), context.cardGroups());
                 core.addMessage(message, false);
                 ServerPlayer owner = owner(level, core);
                 if (owner != null) {
                     ImtServer.send(owner, Component.literal(message), ImtMessagePayload.Level.INFO);
                 }
             }
-            case LOG -> core.logEvent(EventLog.Type.LOGIC, message(level, core, run, node));
+            // Hoofdstuk 140: je eigen regel hoort bij het apparaat waar dit when mee begon (en bij de groepen van de kaart).
+            case LOG -> core.logEvent(EventLog.Type.LOGIC, message(level, core, run, node), context.device(), context.cardGroups());
             case ALARM -> alarm(level, core, context, message(level, core, run, node));
             // Hoofdstuk 138: in when logged: deze regel markeren (rood in Logs, en I.M.T waarschuwt).
             case FLAG -> flag(level, core, context.logEntry(), message(level, core, run, node));
@@ -997,7 +1011,7 @@ public final class LogicRunner {
      */
     static void alarm(ServerLevel level, SecurityCoreBlockEntity core, Context context, String text) {
         String who = context.player() != null && !context.playerName().isEmpty() ? " (" + context.playerName() + ")" : "";
-        core.logEvent(EventLog.Type.ALARM, text + who);
+        core.logEvent(EventLog.Type.ALARM, text + who, context.device(), context.cardGroups());
         core.addMessage(text + who, true);
         level.playSound(null, core.getBlockPos(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 0.6f);
         ServerPlayer owner = owner(level, core);
@@ -1031,14 +1045,14 @@ public final class LogicRunner {
         String line = robot + ": " + (text.length() > MAX_MESSAGE ? text.substring(0, MAX_MESSAGE) : text);
         switch (op) {
             case SAY -> {
-                core.logEvent(EventLog.Type.LOGIC, line);
+                core.logEvent(EventLog.Type.LOGIC, line, robot, java.util.List.of());
                 core.addMessage(line, false);
                 ServerPlayer owner = owner(level, core);
                 if (owner != null) {
                     ImtServer.send(owner, Component.literal(line), ImtMessagePayload.Level.INFO);
                 }
             }
-            case LOG -> core.logEvent(EventLog.Type.LOGIC, line);
+            case LOG -> core.logEvent(EventLog.Type.LOGIC, line, robot, java.util.List.of());
             case ALARM -> alarm(level, core, Context.plain(Op.ALARM, robot), line);
             default -> { }
         }

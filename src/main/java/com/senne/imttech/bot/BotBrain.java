@@ -580,7 +580,7 @@ public final class BotBrain {
         }
         SecurityCoreBlockEntity core = SecurityCores.coreAt(level, bot.blockPosition());
         if (core != null) {
-            core.logEvent(EventLog.Type.LOGIC, bot.getName().getString() + ": " + message);
+            core.logEvent(EventLog.Type.LOGIC, bot.getName().getString() + ": " + message, bot.getName().getString(), java.util.List.of());
         }
     }
 

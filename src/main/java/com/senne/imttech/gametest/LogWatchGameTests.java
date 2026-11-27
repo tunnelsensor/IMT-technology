@@ -186,6 +186,13 @@ public final class LogWatchGameTests {
                     long watched = core.log().entries().stream()
                             .filter(entry -> entry.text().startsWith("burst ") && !entry.flag().isEmpty()).count();
                     check(watched == 10, watched + " van de 25 regels tegelijk werden nagekeken (hooguit 10)");
+                    // Hoofdstuk 140: een regel die when logged: zelf schrijft, hoort bij geen apparaat (daar is de bron de tekst
+                    // van een andere regel, geen lezer of knop); en een gemarkeerde regel houdt zijn echte tijd.
+                    check(core.log().entries().stream().filter(entry -> entry.text().startsWith("also burst "))
+                            .allMatch(entry -> entry.device().isEmpty() && entry.wall() > 0),
+                            "Een regel van when logged: kreeg een apparaat, of geen tijd");
+                    check(core.log().entries().stream().filter(entry -> !entry.flag().isEmpty()).allMatch(entry -> entry.wall() > 0),
+                            "Een gemarkeerde regel verloor zijn tijd");
                     check(core.log().entries().stream().anyMatch(entry -> entry.type() == EventLog.Type.LOGIC
                             && entry.text().contains("Too many new log lines")), "Geen melding dat when logged: regels oversloeg");
                 })

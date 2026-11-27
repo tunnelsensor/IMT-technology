@@ -72,7 +72,7 @@ bunkers to raid.
   with it it mines above and below itself and reaches six blocks high.
 - A storage system you program yourself: order an item at the Storage Interface and your RC Car drives
   through your chest room to fetch it (`if item("iron_ingot") in chest():`, `take(...)`, `put()`), or
-  puts away what you hand in. Chest Sensors show your chests live, and a Charging Pad keeps the car charged.
+  puts away what you hand in. Chest Sensors show your chests live, and an RC-Charger keeps the car charged.
 
 **Weapons and gear**
 - Real firearms you build from six parts that wear and jam: the Glock 19, the MP5, the AK-47, the AWP (bolt
@@ -94,7 +94,7 @@ bunkers to raid.
 
 **The tech suit**
 - Tech Chestplate, Leggings and Boots: flight, a laser cannon in your hand and mini rockets.
-  Upgrade them on the suit workbench and land on a landing pad.
+  Upgrade them on the suit workbench and recharge on a HomeChargingPad.
 
 **Optional extras (all off until you set them up)**
 - **Voice**: I.M.T speaks (Piper) and understands push-to-talk commands (hold Z). Windows

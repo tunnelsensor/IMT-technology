@@ -151,7 +151,7 @@ public final class HowToTopics {
             topic("repairing_cracks", "interior", "Repairing cracks", InteriorItemScenes::repairingCracks, ModItems.CRUSHER,
                     ModItems.COMPACTOR, ModItems.REPAIR_PASTE, ModItems.CRACKED_BLOCK, ModItems.BLOCK_POWDER),
             topic("charging_station", "interior", "Charging station", InteriorScenes::chargingStation, ModItems.CHARGING_STATION, ModItems.ENERGY_CELL),
-            topic("landing_pad", "interior", "Landing pad", InteriorItemScenes::landingPad, ModItems.LANDING_PAD),
+            topic("landing_pad", "interior", "HomeChargingPad", InteriorItemScenes::landingPad, ModItems.LANDING_PAD),
             topic("arc_lamp", "interior", "Arc Lamp and light switch", InteriorItemScenes::arcLamp, ModItems.ARC_LAMP,
                     ModItems.LIGHT_SWITCH),
             topic("relays", "interior", "Redstone relays", InteriorScenes::relays, ModItems.RELAY, ModItems.RELAY_EMITTER),

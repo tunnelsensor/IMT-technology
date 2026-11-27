@@ -286,27 +286,27 @@ public final class ImtConfig {
         @Tunable(value = "Energy per tick a charging station puts into its own storage from spare grid energy", energy = true)
         public static float STATION_STORE_RATE = 100.0f;
 
-        // ------------------------------------------------------------------------- Landingsplatform (voor het harnas)
+        // ------------------------------------------------- HomeChargingPad (was: Landing Pad; voor de bril en het harnas)
         /** Zoveel energie per seconde laadt een landingsplatform in je bril, uit het net. */
-        @Tunable(value = "Energy per second a landing pad puts into your glasses", energy = true)
+        @Tunable(value = "Energy per second a HomeChargingPad puts into your glasses", energy = true)
         public static float PAD_CHARGE_PER_SECOND = 4_000.0f;
         /** Hoeveel de eigen batterij van een platform opslaat zonder batterijcellen. */
-        @Tunable(value = "How much a landing pad's own battery holds without battery cells", energy = true)
+        @Tunable(value = "How much a HomeChargingPad's own battery holds without battery cells", energy = true)
         public static float PAD_BATTERY_BASE = 100_000.0f;
         /** Extra per Battery Upgrade in het batterijvak van het platform (hooguit 4). */
-        @Tunable(value = "Extra landing pad battery per Battery Upgrade in its battery slot (up to 4)", energy = true)
+        @Tunable(value = "Extra HomeChargingPad battery per Battery Upgrade in its battery slot (up to 4)", energy = true)
         public static float PAD_BATTERY_PER_CELL = 150_000.0f;
         /** Zo snel vult het platform zijn batterij met wat het net over heeft (per seconde). */
-        @Tunable(value = "How fast a landing pad fills its battery from the grid's spare energy (per second)", energy = true)
+        @Tunable(value = "How fast a HomeChargingPad fills its battery from the grid's spare energy (per second)", energy = true)
         public static float PAD_BATTERY_FILL = 2_000.0f;
         /** Zo snel laadt het platform je bril uit zijn eigen batterij (per seconde). */
-        @Tunable(value = "How fast a landing pad charges your glasses from its own battery (per second)", energy = true)
+        @Tunable(value = "How fast a HomeChargingPad charges your glasses from its own battery (per second)", energy = true)
         public static float PAD_BATTERY_CHARGE = 16_000.0f;
         /** Zoveel duurzaamheid per seconde repareert een platform aan elk stuk harnas... */
-        @Tunable("Durability per second a landing pad repairs on each suit piece")
+        @Tunable("Durability per second a HomeChargingPad repairs on each suit piece")
         public static float PAD_REPAIR_PER_SECOND = 2.0f;
         /** ...en dat kost zoveel stroom per punt. */
-        @Tunable(value = "Energy per point of durability a landing pad repairs", energy = true)
+        @Tunable(value = "Energy per point of durability a HomeChargingPad repairs", energy = true)
         public static float PAD_REPAIR_ENERGY = 100.0f;
 
 
@@ -2255,8 +2255,8 @@ public final class ImtConfig {
         /** Stroom om de arm één blok omhoog of omlaag te doen. */
         @Tunable(value = "Energy an RC Car uses to move its arm one block up or down", max = 100_000, energy = true)
         public static float ARM_COST = 5.0f;
-        /** Hoeveel stroom (FE per tick) een Charging Pad in de energiecel van de auto erop laadt. */
-        @Tunable(value = "Grid energy per tick a Charging Pad puts into the Energy Cell of the RC Car that stands on it",
+        /** Hoeveel stroom (FE per tick) een RC-Charger (het blok charging_pad) in de energiecel van de auto erop laadt. */
+        @Tunable(value = "Grid energy per tick an RC-Charger puts into the Energy Cell of the RC Car that stands on it",
                 max = 100_000, energy = true)
         public static float PAD_RATE = 50.0f;
     }

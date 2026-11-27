@@ -91,7 +91,7 @@ public final class ServerRacks {
         SecurityCoreBlockEntity core = SecurityCores.deviceCore(player.serverLevel(), payload.pos());
         if (core != null && !old.equals(clean)) {
             core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " named a server rack \"" + clean + "\""
-                    + (old.isEmpty() ? "" : " (was \"" + old + "\")"));
+                    + (old.isEmpty() ? "" : " (was \"" + old + "\")"), clean, java.util.List.of());
         }
         player.displayClientMessage(Component.translatable("block.imttech.server_rack.renamed", clean)
                 .withStyle(ChatFormatting.GREEN), true);

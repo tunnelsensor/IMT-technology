@@ -2541,6 +2541,11 @@ public final class LogicGameTests {
             helper.assertBlockProperty(reader, InputDeviceBlock.LIGHT, InputLight.OK);
             check(hasLog(setup.core(), EventLog.Type.ENTRY, "Someone used card #" + number[0] + " (staff) at Lab door"),
                     "De lezer schreef niet \"Someone used card ...\": " + lastLog(setup.core()));
+            // Hoofdstuk 140: de regel onthoudt zijn lezer, de groepen van de kaart en de echte tijd (voor de app Logs).
+            EventLog.Entry used = setup.core().log().entries().stream()
+                    .filter(entry -> entry.text().equals("Someone used card #" + number[0] + " (staff) at Lab door")).findFirst().orElseThrow();
+            check(used.device().equals("Lab door") && used.groups().equals(List.of("staff")) && used.wall() > 0,
+                    "De regel van de lezer kent zijn apparaat, groepen of tijd niet: " + used);
             check(hasLog(setup.core(), EventLog.Type.LOGIC, "Old: ") && !hasLog(setup.core(), EventLog.Type.LOGIC, "Old: a friend"),
                     "Het oude diagram kende de speler nog: " + lastLog(setup.core()));
             check(setup.core().log().entries().stream()
@@ -2579,7 +2584,16 @@ public final class LogicGameTests {
                         || entry.type() == EventLog.Type.LOGIC;
                 check(!fromCards || !entry.text().contains("keycard-thief") && !entry.text().contains(ownerName),
                         "Een naam in het logboek: " + entry.text());
+                // Hoofdstuk 140: ook niet in het apparaat of de groepen die de regel meekrijgt.
+                String extra = entry.device() + " " + String.join(" ", entry.groups());
+                check(!extra.contains("keycard-thief") && !extra.contains(ownerName), "Een naam bij een regel van het logboek: " + extra);
             }
+            // Hoofdstuk 140: het alarm van het diagram hoort bij de lezer waar het when mee begon (een ongeldige kaart heeft
+            // geen groepen).
+            EventLog.Entry wrongCard = setup.core().log().entries().stream()
+                    .filter(entry -> entry.type() == EventLog.Type.ALARM && entry.text().equals("Wrong card at the lab")).findFirst().orElseThrow();
+            check(wrongCard.device().equals("Lab door") && wrongCard.groups().isEmpty(),
+                    "Het alarm van het diagram kent zijn lezer niet: " + wrongCard);
             for (SecurityCoreBlockEntity.Message message : setup.core().messages()) {
                 check(!message.text().contains("keycard-thief") && !message.text().contains(ownerName),
                         "Een naam in de berichten: " + message.text());

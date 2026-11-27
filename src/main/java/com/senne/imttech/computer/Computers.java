@@ -213,7 +213,8 @@ public final class Computers {
         }
         if (!entity.checkCode(code)) {
             int wrong = WRONG.merge(player.getUUID(), 1, Integer::sum);
-            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong code on " + entity.name() + " from " + player.getGameProfile().getName());
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong code on " + entity.name() + " from " + player.getGameProfile().getName(),
+                    entity.name(), java.util.List.of());
             String text = "Wrong code, try again.";
             if (wrong >= Math.max(1, Math.round(ImtConfig.Security.PASSWORD_ATTEMPTS))) {
                 WRONG.remove(player.getUUID());
@@ -232,7 +233,8 @@ public final class Computers {
     /** De desktop van deze computer echt openen, en in het logboek: wie er waar inlogde (zie de app Logs, Show: entries). */
     private static void open(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer, BlockPos monitor) {
         if (SecurityOs.openComputer(player, core, computer.getBlockPos(), monitor)) {
-            core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " logged in at " + computer.name());
+            core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " logged in at " + computer.name(),
+                    computer.name(), java.util.List.of());
             player.serverLevel().playSound(null, monitor, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.3f, 2.0f);
         }
     }
@@ -305,7 +307,7 @@ public final class Computers {
                     return new Result("A computer needs a name", true);
                 }
                 computer.setName(clean);
-                core.logEvent(EventLog.Type.DEVICE, who + " renamed computer " + name + " to " + clean);
+                core.logEvent(EventLog.Type.DEVICE, who + " renamed computer " + name + " to " + clean, clean, java.util.List.of());
                 return new Result("Renamed to " + clean, false);
             }
             case "pc_who" -> {
@@ -331,7 +333,7 @@ public final class Computers {
                     case TRUSTED -> "trusted players";
                     case GROUP -> "keycard group " + group;
                 };
-                core.logEvent(EventLog.Type.DEVICE, who + " set who may use " + name + ": " + text);
+                core.logEvent(EventLog.Type.DEVICE, who + " set who may use " + name + ": " + text, name, java.util.List.of());
                 return new Result(name + ": " + text, false);
             }
             case "pc_code" -> {
@@ -343,7 +345,8 @@ public final class Computers {
                     }
                 }
                 computer.setCode(code, level.random);
-                core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name);
+                core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name,
+                        name, java.util.List.of());
                 return new Result(code.isEmpty() ? name + ": no code" : name + ": code set", false);
             }
             case "pc_app" -> {
@@ -356,7 +359,7 @@ public final class Computers {
                 computer.setRights(rights);
                 String label = app.charAt(0) + app.substring(1).toLowerCase(java.util.Locale.ROOT);
                 String access = rights.access(app).name().toLowerCase(java.util.Locale.ROOT);
-                core.logEvent(EventLog.Type.DEVICE, who + " set " + label + " on " + name + " to " + access);
+                core.logEvent(EventLog.Type.DEVICE, who + " set " + label + " on " + name + " to " + access, name, java.util.List.of());
                 return new Result(name + ": " + label + " " + access, false);
             }
             default -> {

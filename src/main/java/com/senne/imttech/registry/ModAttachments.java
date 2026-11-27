@@ -107,7 +107,7 @@ public final class ModAttachments {
                             && player.connection.hasChannel(SyncAttachmentsPayload.TYPE), ImtArsenal.STREAM_CODEC)
                     .build());
 
-    /** Waar jouw landingsplatforms liggen (zie LandingPads): de HUD wijst je de weg ernaartoe. */
+    /** Waar jouw landingsplatforms (HomeChargingPads) liggen, zie LandingPads. De HUD toont ze sinds hoofdstuk 140 niet meer. */
     public static final Supplier<AttachmentType<com.senne.imttech.suit.LandingPads>> LANDING_PADS = ATTACHMENTS.register("landing_pads",
             () -> AttachmentType.builder(() -> com.senne.imttech.suit.LandingPads.EMPTY)
                     .serialize(com.senne.imttech.suit.LandingPads.CODEC.codec())

@@ -18,12 +18,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Jouw landingsplatforms: waar ze liggen, zodat I.M.T je tijdens het vliegen de weg naar
- * huis kan wijzen, ook naar een platform dat ver weg ligt (en dus niet geladen is).
+ * Jouw landingsplatforms (in het spel: HomeChargingPads): waar ze liggen, ook een platform dat ver weg ligt (en dus
+ * niet geladen is).
  *
- * De lijst hangt aan de speler (net als je waypoints) en gaat mee naar je eigen spel, want de
- * HUD tekent het dichtstbijzijnde platform. Een platform zet zichzelf erop zodra hij van jou is
- * (neergezet, of de toren gehackt), en haalt zich eraf als hij wordt afgebroken.
+ * De lijst hangt aan de speler (net als je waypoints). Een platform zet zichzelf erop zodra hij van jou is (neergezet,
+ * of de toren gehackt), en haalt zich eraf als hij wordt afgebroken.
+ *
+ * Tot hoofdstuk 140 tekende de HUD hiermee een groen ruitje met de afstand op je dichtstbijzijnde platform. Dat is weg
+ * (jouw wens: "die groene ouline en afstand is niet nodig"), dus niets in je spel leest de lijst nog. Hij blijft
+ * bestaan omdat hij in elke opgeslagen speler zit: een soort gegevens dat de mod niet meer kent, geeft bij het laden een
+ * foutregel in het logboek van de server.
  */
 public record LandingPads(List<GlobalPos> pads) {
     public static final LandingPads EMPTY = new LandingPads(List.of());

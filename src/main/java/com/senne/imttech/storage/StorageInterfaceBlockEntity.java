@@ -831,7 +831,7 @@ public class StorageInterfaceBlockEntity extends BlockEntity implements BaseTrus
                     : away != null ? away + " is not at its home spot (where you linked it, nose that way, arm down): drive it"
                             + " back, or link it again"
                     : foreign != null ? "who ordered this may not control " + foreign + " (it belongs to someone else now)"
-                    : empty != null ? "the Energy Cell of " + empty + " is almost empty (a Charging Pad charges it)"
+                    : empty != null ? "the Energy Cell of " + empty + " is almost empty (an RC-Charger charges it)"
                     : "waiting for a free RC Car (it is busy)";
         }
         if (!note.equals(order.note)) {

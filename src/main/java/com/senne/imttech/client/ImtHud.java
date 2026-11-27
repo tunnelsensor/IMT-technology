@@ -69,7 +69,6 @@ public class ImtHud implements LayeredDraw.Layer {
             new ZoomWidget(),
             new LaserCannonWidget(),
             new FlightWidget(),
-            new com.senne.imttech.client.hud.LandingPadWidget(),
             new StatusPanelWidget(),
             NOTIFICATIONS);
 

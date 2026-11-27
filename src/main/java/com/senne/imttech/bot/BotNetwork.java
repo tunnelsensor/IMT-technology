@@ -228,7 +228,7 @@ public final class BotNetwork extends SavedData {
         ServerLevel level = server.getLevel(entry.core().dimension());
         if (level != null && level.isLoaded(entry.core().pos())
                 && level.getBlockEntity(entry.core().pos()) instanceof SecurityCoreBlockEntity core) {
-            core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, text);
+            core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, text, entry.name(), java.util.List.of());
         }
     }
 

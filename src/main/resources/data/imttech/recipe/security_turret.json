@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    },
+    "C": {
+      "item": "imttech:computer_chip"
+    },
+    "H": {
+      "item": "imttech:raven_circuit"
+    },
+    "O": {
+      "item": "minecraft:observer"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "CHC",
+    "IOI"
+  ],
+  "result": {
+    "id": "imttech:security_turret"
+  }
+}

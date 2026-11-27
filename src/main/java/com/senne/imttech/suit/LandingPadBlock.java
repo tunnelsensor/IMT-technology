@@ -23,7 +23,11 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Het midden van een landingsplatform: een verlichte ring in de vloer. Land je erop met het
  * harnas, dan ben je thuis: je bril laadt op en je harnas wordt gerepareerd (met stroom van het
- * net), en tijdens het vliegen wijst de HUD je de weg ernaartoe. Zie LandingPadBlockEntity.
+ * net). Zie LandingPadBlockEntity.
+ *
+ * In het spel heet dit blok sinds hoofdstuk 140 de HomeChargingPad (jouw keuze: "noem de rc chargingpad RC-Charger en de
+ * landingpad HomeChargingPad"). In de code en in opgeslagen werelden heet het nog landing_pad: een andere id zou elk
+ * platform in een bestaande wereld laten verdwijnen. Het groene ruitje met de afstand in je HUD is toen ook weggehaald.
  */
 public class LandingPadBlock extends BaseEntityBlock implements PowerConnectable {
     public static final MapCodec<LandingPadBlock> CODEC = simpleCodec(LandingPadBlock::new);

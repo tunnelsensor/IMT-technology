@@ -101,7 +101,8 @@ public final class LogicEvents {
         String name = listener.name(device);
         String what = card == null ? "a blank card"
                 : "card #" + card.number() + " (" + (!valid ? "not valid here" : groups.isEmpty() ? "no group" : String.join(", ", groups)) + ")";
-        core.logEvent(EventLog.Type.ENTRY, "Someone used " + what + " at " + name);
+        // Hoofdstuk 140: de lezer en de groepen van de kaart gaan mee (sorteren en zoeken in Logs); nooit wie het was.
+        core.logEvent(EventLog.Type.ENTRY, "Someone used " + what + " at " + name, name, groups);
         // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
         LogicRunner.fire(listener.level(), core, Op.KEYCARD, name, new LogicRunner.Context(Op.KEYCARD, name,
                 reader.immutable(), player.getUUID(), "", false, false, card, valid, "", null, groups)
@@ -230,7 +231,7 @@ public final class LogicEvents {
         for (Listener listener : listeners) {
             SecurityCoreBlockEntity core = listener.core();
             String name = listener.name(device);
-            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " pressed " + name);
+            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " pressed " + name, name, java.util.List.of());
             LogicRunner.fire(listener.level(), core, Op.BUTTON, name, new LogicRunner.Context(Op.BUTTON, name,
                     button.immutable(), player.getUUID(), player.getGameProfile().getName(),
                     SecurityCores.isFriend(listener.level(), core, player), isOwner(listener.level(), core, player), null, false, "")
@@ -257,7 +258,8 @@ public final class LogicEvents {
         for (Listener listener : listeners) {
             SecurityCoreBlockEntity core = listener.core();
             String name = listener.name(device);
-            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " switched " + name + (on ? " on" : " off"));
+            core.logEvent(EventLog.Type.ENTRY, player.getGameProfile().getName() + " switched " + name + (on ? " on" : " off"),
+                    name, java.util.List.of());
             LogicRunner.fire(listener.level(), core, Op.LEVER, name, new LogicRunner.Context(Op.LEVER, name,
                     lever.immutable(), player.getUUID(), player.getGameProfile().getName(),
                     SecurityCores.isFriend(listener.level(), core, player), isOwner(listener.level(), core, player), null, false,
@@ -278,12 +280,12 @@ public final class LogicEvents {
         SecurityCoreBlockEntity core = listener.core();
         ServerLevel level = listener.level();
         String name = listener.name(device);
-        core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at " + name);
+        core.logEvent(EventLog.Type.ENTRY, "Someone entered a code at " + name, name, java.util.List.of());
         // De autorisatiecode (hoofdstuk 49): de vorige code komt altijd in het logboek, ook als hij nog mag.
         SecurityCoreBlockEntity.AuthCheck auth = core.checkAuthCode(code);
         if (auth.old()) {
             core.logEvent(EventLog.Type.ENTRY, "Someone used the previous authorization code at " + name
-                    + (auth.valid() ? " (still allowed)" : " (not allowed anymore)"));
+                    + (auth.valid() ? " (still allowed)" : " (not allowed anymore)"), name, java.util.List.of());
         }
         // Geen naam (""), niet vertrouwd en geen eigenaar (false): de server weet het niet.
         LogicRunner.fire(level, core, Op.CODEPANEL, name, new LogicRunner.Context(Op.CODEPANEL, name,

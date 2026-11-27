@@ -62,7 +62,8 @@ public class SecurityOsScreen extends Screen {
         ZONE("Zone", "Z", 380, 206),
         FILES("Files", "F", 300, 190),
         NOTES("Notes", "N", 320, 196),
-        LOGS("Logs", "L", 330, 200),
+        /** Hoofdstuk 140: een tabel met de echte datum en tijd, sorteren en een zoekvak; daarom zo breed als Keycards. */
+        LOGS("Logs", "L", 396, 206),
         /**
          * Hoofdstuk 158: per apparaat van dit netwerk een IP en wachtwoord van een andere kern om het daarheen te forwarden, en
          * wat andere kernen hierheen forwarden. Vlak voor Settings, zodat alle andere icoontjes op hun plek blijven.
@@ -158,6 +159,7 @@ public class SecurityOsScreen extends Screen {
     private final BackupApp backup = new BackupApp(this);
     private final ForwardApp forward = new ForwardApp(this);
     private final ZoneApp zone = new ZoneApp(this);
+    private final LogsApp logs = new LogsApp(this);
     /** Kwam de eerste momentopname al binnen? (Dan weten we of er al een wachtwoord is.) */
     private boolean gotFirstSnapshot;
     /**
@@ -576,15 +578,25 @@ public class SecurityOsScreen extends Screen {
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 40): de app Logs, met alleen de entries. */
     public void tourLogsEntries() {
         openApp(App.LOGS);
-        entriesOnly = true;
-        flaggedOnly = false;
+        logs.tourShow(true, false);
     }
 
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 138): de app Logs, met alles of alleen de gemarkeerde regels. */
     public void tourLogsFlagged(boolean only) {
         openApp(App.LOGS);
-        entriesOnly = false;
-        flaggedOnly = only;
+        logs.tourShow(false, only);
+    }
+
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 140): de app Logs in deze volgorde ("oldest", "newest", "device", "group"). */
+    public void tourLogsSort(String sort) {
+        openApp(App.LOGS);
+        logs.tourSort(sort);
+    }
+
+    /** Alleen voor de screenshot-rondleiding (hoofdstuk 140): de app Logs met deze tekst in het zoekvak ("" = leeg). */
+    public void tourLogsSearch(String text) {
+        openApp(App.LOGS);
+        logs.tourSearch(text);
     }
 
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 38): de app Devices, naar beneden tot dit kopje ("BUTTONS"). */
@@ -740,6 +752,9 @@ public class SecurityOsScreen extends Screen {
         if (win.app != App.FORWARD) {
             forward.blur(); // hoofdstuk 158: geen half getypt wachtwoord laten staan
         }
+        if (win.app != App.LOGS) {
+            logs.blur(); // hoofdstuk 140: niet verder typen in het zoekvak van Logs
+        }
     }
 
     private @Nullable Win focused() {
@@ -788,6 +803,9 @@ public class SecurityOsScreen extends Screen {
         }
         if (win.app == App.FORWARD) {
             forward.blur(); // en geen half getypt wachtwoord
+        }
+        if (win.app == App.LOGS) {
+            logs.blur();
         }
         if (win.app == App.NOTES) {
             notes.save(); // wat je typte, gaat niet verloren
@@ -897,23 +915,7 @@ public class SecurityOsScreen extends Screen {
             case MONITOR -> monitor.mouseClicked(font, contentArea(win), mx, my);
             case ZONE -> zone.mouseClicked(font, contentArea(win), mx, my);
             case COMPUTERS -> computers.mouseClicked(font, contentArea(win), mx, my);
-            case LOGS -> {
-                Area area = contentArea(win);
-                String label = entriesOnly ? LOGS_ENTRIES : LOGS_ALL;
-                int fx = area.x() + OsDraw.buttonWidth(font, label) + 4;
-                if (OsDraw.inside(mx, my, area.x(), area.y(), OsDraw.buttonWidth(font, label), OsDraw.BUTTON_H)) {
-                    entriesOnly = !entriesOnly;
-                    flaggedOnly = false;
-                    win.scroll = 0;
-                } else if (OsDraw.inside(mx, my, fx, area.y(), OsDraw.buttonWidth(font, flaggedLabel()), OsDraw.BUTTON_H)) {
-                    // Hoofdstuk 138: alleen de gemarkeerde regels (van elke soort: dan niet ook "Show: entries").
-                    flaggedOnly = !flaggedOnly;
-                    if (flaggedOnly) {
-                        entriesOnly = false;
-                    }
-                    win.scroll = 0;
-                }
-            }
+            case LOGS -> logs.mouseClicked(font, contentArea(win), mx, my);
             case SETTINGS -> {
                 int cx = win.x + 6;
                 // Hoofdstuk 158: de knoppen van het IP (Change IP, of OK / Random / Cancel als het vak open staat).
@@ -1012,9 +1014,7 @@ public class SecurityOsScreen extends Screen {
             case BACKUP -> backup.mouseScrolled(scrollY);
             case FORWARD -> forward.mouseScrolled(scrollY);
             case COMPUTERS -> computers.mouseScrolled(scrollY);
-            // Logs staat onderaan vast (de nieuwste regel onderaan): het wiel omhoog toont oudere regels, en verder dan de
-            // oudste gaat het niet (de nalezing van hoofdstuk 138; dat was al zo voor dit hoofdstuk).
-            case LOGS -> win.scroll = Math.max(0, Math.min(logsMaxScroll, win.scroll + (int) Math.signum(scrollY) * 3));
+            case LOGS -> logs.mouseScrolled(scrollY);
             default -> win.scroll = Math.max(0, win.scroll - (int) Math.signum(scrollY) * 3);
         }
         return true;
@@ -1037,7 +1037,8 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.LOGIC && logic.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.ZONE && zone.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.COMPUTERS && computers.charTyped(codePoint, modifiers)
-                || top != null && top.app == App.FORWARD && forward.charTyped(codePoint, modifiers)) {
+                || top != null && top.app == App.FORWARD && forward.charTyped(codePoint, modifiers)
+                || top != null && top.app == App.LOGS && logs.charTyped(codePoint, modifiers)) {
             return true;
         }
         if (editingPassword && passwordText.length() < 8
@@ -1069,7 +1070,8 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.LOGIC && logic.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.ZONE && zone.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.COMPUTERS && computers.keyPressed(keyCode, scanCode, modifiers)
-                || top != null && top.app == App.FORWARD && forward.keyPressed(keyCode, scanCode, modifiers)) {
+                || top != null && top.app == App.FORWARD && forward.keyPressed(keyCode, scanCode, modifiers)
+                || top != null && top.app == App.LOGS && logs.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
         if (editingIp) {
@@ -1372,7 +1374,7 @@ public class SecurityOsScreen extends Screen {
             case COMPUTERS -> computers.render(g, font, area, mouseX, mouseY, partialTick);
             case FILES -> files.render(g, font, area, mouseX, mouseY, partialTick);
             case NOTES -> notes.render(g, font, area, mouseX, mouseY, partialTick);
-            case LOGS -> renderLogs(g, area.x(), area.y(), area.w(), area.h(), win.scroll);
+            case LOGS -> logs.render(g, font, area, mouseX, mouseY, partialTick);
             case SETTINGS -> renderSettings(g, area.x(), area.y());
         }
         g.disableScissor();
@@ -1405,111 +1407,6 @@ public class SecurityOsScreen extends Screen {
     /** Seconden als m:ss. */
     private static String clock(int seconds) {
         return seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
-    }
-
-    /**
-     * Hoofdstuk 40 (jouw voorbeeld: "kijken wie er waar binnengaat"): bovenaan de knop Show: all / Show: entries. Met
-     * entries alleen de regels van lezers, codepanelen, knoppen en hendels (wie wat gebruikte), en wie op een computer of
-     * de kern inlogde.
-     */
-    private boolean entriesOnly;
-    private static final String LOGS_ALL = "Show: all";
-    private static final String LOGS_ENTRIES = "Show: entries";
-
-    /** Hoofdstuk 138: alleen de regels die een diagram markeerde (when logged: met flag), met de knop "Flagged". */
-    private boolean flaggedOnly;
-
-    /** De regels van het logboek die je nu ziet: alles, alleen de entries, of (hoofdstuk 138) alleen de gemarkeerde. */
-    private List<Tag> shownLog() {
-        List<Tag> log = data.getList("log", Tag.TAG_COMPOUND);
-        if (!entriesOnly && !flaggedOnly) {
-            return log;
-        }
-        List<Tag> entries = new ArrayList<>();
-        for (Tag element : log) {
-            CompoundTag line = (CompoundTag) element;
-            String kind = line.getString("k");
-            boolean entry = kind.equals("ENTRY") || kind.equals("LOGIN");
-            if (flaggedOnly ? !line.getString("f").isEmpty() : entry) {
-                entries.add(element);
-            }
-        }
-        return entries;
-    }
-
-    /** Hoeveel regels er gemarkeerd zijn (de knop "Flagged 3"). */
-    private int flaggedCount() {
-        int count = 0;
-        for (Tag element : data.getList("log", Tag.TAG_COMPOUND)) {
-            if (!((CompoundTag) element).getString("f").isEmpty()) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private String flaggedLabel() {
-        return "Flagged " + flaggedCount();
-    }
-
-    /** Eén regel op het scherm: de tijd (alleen op de eerste regel van een melding), de tekst, en de kleur. */
-    private record LogRow(String time, String text, int colour) {}
-
-    /** Zover kan Logs omhoog schuiven (zoveel regels staan er boven het scherm), bij de laatste keer tekenen. */
-    private int logsMaxScroll;
-
-    /**
-     * De app Logs. Hoofdstuk 138: een lange regel breekt af binnen het venster (eerst liep hij er rechts uit), met de tijd in
-     * een eigen kolom links; een gemarkeerde regel is rood, met de reden ervoor ("[Wrong password] ..."). Het muiswiel
-     * schuift per regel op het scherm.
-     */
-    private void renderLogs(GuiGraphics g, int cx, int cy, int cw, int ch, int scroll) {
-        String show = entriesOnly ? LOGS_ENTRIES : LOGS_ALL;
-        OsDraw.button(g, font, cx, cy, show, true, entriesOnly ? HudStyle.ORANGE : HudStyle.CYAN);
-        int fx = cx + OsDraw.buttonWidth(font, show) + 4;
-        int flagged = flaggedCount();
-        int fw = OsDraw.button(g, font, fx, cy, flaggedLabel(), true, flaggedOnly || flagged > 0 ? HudStyle.RED : OsDraw.GREY);
-        if (flaggedOnly) {
-            g.fill(fx + 3, cy + OsDraw.BUTTON_H - 2, fx + fw - 3, cy + OsDraw.BUTTON_H - 1, HudStyle.argb(255, HudStyle.RED));
-        }
-        cy += OsDraw.BUTTON_H + 4;
-        ch -= OsDraw.BUTTON_H + 4;
-        List<Tag> log = shownLog();
-        int timeW = 0;
-        for (Tag element : log) {
-            timeW = Math.max(timeW, font.width(((CompoundTag) element).getInt("ago") + "s"));
-        }
-        timeW += font.width("  ");
-        int textW = Math.max(40, cw - timeW);
-        List<LogRow> rows = new ArrayList<>();
-        for (Tag element : log) {
-            CompoundTag entry = (CompoundTag) element;
-            String flag = entry.getString("f");
-            String body = (flag.isEmpty() ? "" : "[" + flag + "] ") + entry.getString("x");
-            int colour = flag.isEmpty() ? logColour(entry.getString("k")) : HudStyle.RED;
-            List<String> parts = OsDraw.wrap(font, body, textW, 4);
-            for (int i = 0; i < parts.size(); i++) {
-                rows.add(new LogRow(i == 0 ? entry.getInt("ago") + "s" : "", parts.get(i), colour));
-            }
-        }
-        int visible = Math.max(1, ch / LINE);
-        int total = rows.size();
-        logsMaxScroll = Math.max(0, total - visible);
-        int first = Math.max(0, total - visible - Math.min(scroll, logsMaxScroll));
-        int end = Math.min(total, first + visible);
-        int y = cy;
-        for (int i = first; i < end; i++) {
-            LogRow row = rows.get(i);
-            if (!row.time().isEmpty()) {
-                line(g, cx, y, row.time(), row.colour());
-            }
-            line(g, cx + timeW, y, row.text(), row.colour());
-            y += LINE;
-        }
-        if (log.isEmpty()) {
-            line(g, cx, cy, OsDraw.fitRight(font, flaggedOnly ? "(nothing flagged yet)"
-                    : entriesOnly ? "(nobody used a reader, panel or computer yet)" : "(no events yet)", cw), 0x5A6B72);
-        }
     }
 
     private void renderSettings(GuiGraphics g, int cx, int cy) {
@@ -1660,17 +1557,5 @@ public class SecurityOsScreen extends Screen {
 
     private void line(GuiGraphics g, int x, int y, String text, int rgb) {
         g.drawString(font, text, x, y, HudStyle.argb(255, rgb), false);
-    }
-
-    private static int logColour(String type) {
-        return switch (type) {
-            case "HACK", "TRAP", "LOGIN_FAIL", "ALARM" -> HudStyle.RED;
-            case "LOGIC" -> 0xB89CFF;
-            case "OWNER", "LOGIN" -> HudStyle.GREEN;
-            case "SHOT", "ENTRY", "HEAT" -> HudStyle.ORANGE;
-            case "DEVICE", "ZONE" -> HudStyle.CYAN;
-            case "TRAINING" -> 0x8FE3FF;
-            default -> HudStyle.WHITE;
-        };
     }
 }

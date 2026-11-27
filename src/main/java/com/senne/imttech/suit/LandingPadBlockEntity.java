@@ -41,8 +41,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * - Van wie? Van wie hem neerzet. Het platform op het dak van een Biebia's Industries Tower (neergezet door
  *   de toren zelf) is van wie de toren gehackt heeft.
- * - Hij zet zichzelf op de lijst van zijn eigenaar (zie LandingPads): zo wijst de HUD je
- *   tijdens het vliegen de weg ernaartoe.
+ * - Hij zet zichzelf op de lijst van zijn eigenaar (zie LandingPads). Tot hoofdstuk 140 wees de HUD je daarmee
+ *   tijdens het vliegen de weg ernaartoe; dat ruitje is weg.
  * - Sta je erop (in een vierkant van 5 x 5 eromheen), dan laadt hij je bril op en repareert hij
  *   je harnas. Land je er met het harnas, dan zegt I.M.T "welkom thuis".
  * - Hij heeft een eigen BATTERIJ (rechtsklik = zijn scherm). Die vult hij langzaam met wat het

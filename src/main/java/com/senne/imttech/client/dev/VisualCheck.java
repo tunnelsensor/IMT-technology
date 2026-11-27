@@ -834,7 +834,9 @@ public final class VisualCheck {
             t.close(0);
         }
 
-        // --- Het landingsplatform op de Biebia's Industries Tower: van buiten, van onderen, en de HUD tijdens het vliegen.
+        // --- De HomeChargingPad (was: Landing Pad) op de Biebia's Industries Tower: van buiten, van onderen, en tijdens het
+        //     vliegen. Sinds hoofdstuk 140 staat er geen groen ruitje met de afstand meer in je HUD: p03 en p04 laten zien
+        //     dat het weg is, ook met het platform op je lijst.
         if (want("pad")) {
             int x = BIEBIA_TOWER.getX();
             int y = BIEBIA_TOWER.getY();
@@ -865,10 +867,10 @@ public final class VisualCheck {
             t.key(2, () -> Minecraft.getInstance().options.keyJump, true);
             t.key(30, () -> Minecraft.getInstance().options.keyJump, false);
             t.lookAt(10, pad);
-            t.shot(10, "p03_pad_hud_near");
+            t.shot(10, "p03_pad_flying_no_marker");
             t.onServer(0, player -> player.teleportTo(player.serverLevel(), x + 110, y + 118, z + 70, 0, 0));
             t.lookAt(10, pad);
-            t.shot(20, "p04_pad_hud_far");
+            t.shot(20, "p04_pad_far_no_marker");
             t.command(0, "gamemode creative @a");
         }
 
