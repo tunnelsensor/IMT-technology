@@ -3997,6 +3997,12 @@ public final class VisualCheck {
             LogWatchTour.tour(t);
         }
 
+        // --- Hoofdstuk 140 (-Ponly=volume): de balk "I.M.T Technology" in Opties > Muziek & geluid (vol01 tot vol03), en in
+        // het logboek of de geluidsmotor echt met de stand van de balk vermenigvuldigt (zoek op "volumebalk").
+        if (want("volume")) {
+            VolumeTour.tour(t);
+        }
+
         // --- De Remote Frag (hoofdstuk 35, in plaats van C4): drie tegen een muur, op de vloer en onder een overstekje,
         // van dichtbij; de Frag Trigger in je hand met de bordjes boven je ladingen; het alarm "FRAG!" op je zone; dan de
         // klap: een gat in de muur met barsten eromheen, en barsten in obsidiaan (na drie frags nog geen gat).

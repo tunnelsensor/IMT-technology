@@ -1,6 +1,6 @@
 package com.senne.imttech.client.shield;
 
-import com.senne.imttech.client.ImtClientConfig;
+import com.senne.imttech.client.ImtVolume;
 import com.senne.imttech.registry.ModBlocks;
 import com.senne.imttech.registry.ModSounds;
 import com.senne.imttech.shield.DomeGeneratorBlock;
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Zolang een laserzender of een koepelgenerator in de buurt aan staat, zoemt hij: een brommende lus
  * (het geluid {@code rayshield_hum}, zie tools/generate_sounds.py), maar heel stil, net hoorbaar als
  * je erbij staat (jouw wens, 7 oktober: "het mag altijd geluid maken maar gewoon heel stil/subtiel").
- * Hoe hard, stel je in in config/imttech-client.toml (rayshieldHumVolume: 1 = zo, 0 = uit). Gaat
+ * Hoe hard, volgt de balk "I.M.T Technology" in Opties > Muziek & geluid (hoofdstuk 140, zie ImtVolume). Gaat
  * het schild uit, dan sterft het zoemen meteen weg.
  *
  * Dit gebeurt alleen in jouw spel: de server weet niets van dit geluid. Elke seconde kijken we in de
@@ -51,10 +51,12 @@ public final class RayshieldHum {
 
     /**
      * Hoe hard een laserwand zoemt, en een koepel (die is groter: dieper en iets harder). Heel stil:
-     * eerst was het 0,45 en 1,0, en dat was veel te hard.
+     * eerst was het 0,45 en 1,0, en dat was veel te hard. Jij koos 0,07 en 0,12. De balk "I.M.T Technology" staat
+     * standaard op de helft en de geluidsmotor vermenigvuldigt daarmee: daarom staat hier het dubbele, zodat het zoemen
+     * op de standaardstand precies blijft wat je koos.
      */
-    private static final float WALL_VOLUME = 0.07f;
-    private static final float DOME_VOLUME = 0.12f;
+    private static final float WALL_VOLUME = 0.07f / (float) ImtVolume.DEFAULT;
+    private static final float DOME_VOLUME = 0.12f / (float) ImtVolume.DEFAULT;
 
     private static final List<Hum> HUMS = new ArrayList<>();
 
@@ -66,8 +68,8 @@ public final class RayshieldHum {
         if (player == null || level == null || level.getGameTime() % SCAN_INTERVAL != 0) {
             return;
         }
-        if (ImtClientConfig.rayshieldHumVolume() <= 0) {
-            clear(); // het zoemen staat uit in de instellingen
+        if (ImtVolume.get() <= 0) {
+            clear(); // de balk "I.M.T Technology" staat op uit
             return;
         }
         BlockPos center = player.blockPosition();
@@ -180,10 +182,9 @@ public final class RayshieldHum {
                 }
                 return;
             }
-            // Zacht aanzwellen (de "vwoem" van het aangaan speelt al) tot het gewone, stille volume;
-            // verandert de instelling, dan schuift hij er ook rustig naartoe.
-            float target = baseVolume * (float) ImtClientConfig.rayshieldHumVolume();
-            volume += (target - volume) * 0.1f;
+            // Zacht aanzwellen (de "vwoem" van het aangaan speelt al) tot het gewone, stille volume. De stand van de
+            // balk "I.M.T Technology" rekent de geluidsmotor er zelf bij.
+            volume += (baseVolume - volume) * 0.1f;
         }
 
         @Override

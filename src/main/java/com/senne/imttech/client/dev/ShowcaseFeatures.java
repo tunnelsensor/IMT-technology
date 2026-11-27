@@ -165,7 +165,8 @@ final class ShowcaseFeatures {
 
         add("I.M.T sounds", "Alle eigen geluiden van I.M.T, één voor één, met hun naam in beeld: "
                 + "meldingen (info zoals 'aangekomen', waarschuwing, geweigerd), scan, menu, laadstation, "
-                + "drones, satelliet, comms, laser cannon en het opstarten. Zeg bij een nummer welke je anders wilt.",
+                + "drones, satelliet, comms, laser cannon en het opstarten. Zeg bij een nummer welke je anders wilt. "
+                + "Te luid? Opties > Muziek & geluid > I.M.T Technology (hoofdstuk 140; standaard op 50%).",
                 start, 180, 0, ShowcaseFeatures::soundTour);
 
         add("Owner lock", "Een bril van iemand anders (Seppe): 'Access denied'. Alleen de eigenaar "

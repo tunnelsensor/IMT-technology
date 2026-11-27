@@ -91,7 +91,13 @@ public final class FlashOverlay implements LayeredDraw.Layer {
     }
 
     /** Een geluid, maar zachter (de rest blijft hetzelfde). */
-    private record Muffled(SoundInstance inner, float factor) implements SoundInstance {
+    private record Muffled(SoundInstance inner, float factor) implements SoundInstance, com.senne.imttech.client.ImtVolume.Scaled {
+        /** Hoofdstuk 140: de balk "I.M.T Technology" kijkt naar het geluid in deze verpakking. */
+        @Override
+        public boolean imtScaled() {
+            return com.senne.imttech.client.ImtVolume.applies(inner);
+        }
+
         @Override
         public ResourceLocation getLocation() {
             return inner.getLocation();

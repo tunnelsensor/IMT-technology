@@ -152,6 +152,10 @@ public class ImtTechClient {
         // Wapens (hoofdstuk 35): de bol van licht van een EMP-granaat, en gedempt geluid na een flashbang.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.weapons.EmpEffects::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.weapons.FlashOverlay::onPlaySound);
+        // Hoofdstuk 140: de volumebalk "I.M.T Technology" in Opties > Muziek & geluid (het vangnet als de mixin niet
+        // toegepast is, en het bestand bewaren als het scherm dichtgaat).
+        NeoForge.EVENT_BUS.addListener(ImtVolume::onScreenInit);
+        NeoForge.EVENT_BUS.addListener(ImtVolume::onScreenClosing);
         // De lasergeweren: bediening, inzoomen, langzamer lopen, het geweer in je beeld, de bouten en de HUD.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.weapons.GunControl::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.weapons.GunControl::onInteraction);

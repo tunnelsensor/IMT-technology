@@ -419,4 +419,53 @@ public final class Small140GameTests {
         check(few.stream().allMatch(program -> program.preview() && !program.source().isEmpty()), "Met 16 RC programs ging niet van elk de code mee");
         helper.succeed();
     }
+
+    /**
+     * De volumebalk "I.M.T Technology" (jouw wens: "al de IMT technology sounds zijn vaak heel luid, kun je zorgen dat je
+     * dit in instelling kunt aanpassen met een eigen balk en dat standaard alles wat stiller is").
+     *
+     * De balk zelf leeft in het spel van een speler (client/ImtVolume en twee mixins), en een testserver heeft geen geluid:
+     * dat deel bekijkt de fotoronde ({@code -Ponly=volume}). Wat hier wel kan: je spel herkent een geluid van de mod aan
+     * zijn naam ({@code imttech:...}), dus elk geluid dat de mod registreert, moet in sounds.json staan (anders speelt het
+     * niet eens), en wat daar staat, moet naar een bestand wijzen dat er is. Zo valt een nieuw geluid nooit buiten de balk.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "voice")
+    public static void every_mod_sound_is_known_to_the_volume_slider(GameTestHelper helper) {
+        com.google.gson.JsonObject sounds;
+        String path = "/assets/" + ImtTech.MODID + "/sounds.json";
+        try (java.io.InputStream in = Small140GameTests.class.getResourceAsStream(path)) {
+            check(in != null, "Het bestand " + path + " is er niet");
+            sounds = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,
+                    java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new GameTestAssertException("Het bestand " + path + " kon niet gelezen worden: " + e.getMessage());
+        }
+        int registered = 0;
+        for (ResourceLocation id : net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet()) {
+            if (!id.getNamespace().equals(ImtTech.MODID)) {
+                continue;
+            }
+            registered++;
+            check(sounds.has(id.getPath()), "Het geluid " + id + " staat niet in sounds.json: het speelt dan niet, en de "
+                    + "volumebalk kent het niet");
+        }
+        check(registered > 50, "Er zijn maar " + registered + " geluiden van de mod geregistreerd");
+        for (var entry : sounds.entrySet()) {
+            var files = entry.getValue().getAsJsonObject().getAsJsonArray("sounds");
+            check(files != null && !files.isEmpty(), "Het geluid " + entry.getKey() + " in sounds.json heeft geen bestanden");
+            for (com.google.gson.JsonElement file : files) {
+                boolean other = file.isJsonObject() && file.getAsJsonObject().has("type")
+                        && "event".equals(file.getAsJsonObject().get("type").getAsString());
+                String name = file.isJsonObject() ? file.getAsJsonObject().get("name").getAsString() : file.getAsString();
+                ResourceLocation location = ResourceLocation.parse(name);
+                if (other || !location.getNamespace().equals(ImtTech.MODID)) {
+                    continue; // een verwijzing naar een ander geluid, of een bestand van Minecraft zelf
+                }
+                String ogg = "/assets/" + ImtTech.MODID + "/sounds/" + location.getPath() + ".ogg";
+                check(Small140GameTests.class.getResource(ogg) != null, "Het geluid " + entry.getKey()
+                        + " in sounds.json wijst naar " + ogg + ", en dat bestand is er niet");
+            }
+        }
+        helper.succeed();
+    }
 }

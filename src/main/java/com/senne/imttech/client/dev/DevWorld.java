@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.arsenal.ArsenalServer;
 import com.senne.imttech.arsenal.ImtArsenal;
-import com.senne.imttech.client.ImtClientConfig;
 import com.senne.imttech.imt.ImtData;
 import com.senne.imttech.imt.ImtOwner;
 import com.senne.imttech.registry.ModAttachments;
@@ -84,12 +83,12 @@ public final class DevWorld {
         if (mute) {
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
         } else {
-            // De showcase: alle geluid op 100%, ook als het bij een vorige keer lager stond,
-            // en de stem van I.M.T ook.
+            // De showcase: alle geluid op 100%, ook als het bij een vorige keer lager stond, en de balk van I.M.T op
+            // zijn standaardstand (zo hoort iedereen de mod de eerste keer).
             for (SoundSource source : SoundSource.values()) {
                 mc.options.getSoundSourceOptionInstance(source).set(1.0);
             }
-            ImtClientConfig.VOICE_VOLUME.set(1.0);
+            com.senne.imttech.client.ImtVolume.set(com.senne.imttech.client.ImtVolume.DEFAULT);
         }
         mc.options.save();
     }

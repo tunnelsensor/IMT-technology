@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.senne.imttech.ImtTech;
-import com.senne.imttech.client.ImtClientConfig;
+import com.senne.imttech.client.ImtVolume;
 import com.senne.imttech.network.ImtMessagePayload;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -41,7 +41,9 @@ import org.jetbrains.annotations.Nullable;
  * Piper de zin net zo, maar spelen we hem niet hier af: {@link #synthesize} geeft de monsters terug, en de speaker laat
  * ze horen uit zijn eigen plek (client/alarm/AlarmSpeakerSounds). Zo'n opdracht wacht in dezelfde rij, maar valt er nooit
  * uit door de grens van drie zinnen of doordat jij begint te praten.
- * Het volume volgt de schuif "Stem/Spraak" (Voice/Speech) in de geluidsinstellingen van Minecraft.
+ * Het volume volgt de schuif "Stem/Spraak" (Voice/Speech) in de geluidsinstellingen van Minecraft, maal de balk "I.M.T
+ * Technology" ernaast (hoofdstuk 140): haar stem speelt buiten de geluidsmotor van Minecraft om, dus dat rekenen we hier
+ * zelf uit, per zin op het moment dat hij in de rij komt.
  */
 public final class ImtSpeech {
     private ImtSpeech() {}
@@ -154,7 +156,7 @@ public final class ImtSpeech {
         lastText = text;
         lastMillis = now;
         Minecraft mc = Minecraft.getInstance();
-        float volume = mc.options.getSoundSourceVolume(SoundSource.VOICE) * ImtClientConfig.VOICE_VOLUME.get().floatValue();
+        float volume = mc.options.getSoundSourceVolume(SoundSource.VOICE) * ImtVolume.get();
         if (volume <= 0.001f) {
             return 0;
         }

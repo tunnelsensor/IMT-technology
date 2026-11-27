@@ -280,6 +280,8 @@
   "key.category.imttech.imt": "I.M.T",
   "key.imttech.menu": "I.M.T menu",
   "key.categories.imttech": "I.M.T",
+  "soundCategory.imttech": "I.M.T Technology",
+  "options.imttech.volume.tooltip": "How loud everything from I.M.T Technology is: guns, drones, shields, speakers, the glasses and I.M.T's voice. 100% is as loud as it used to be.",
   "key.imttech.zoom": "Zoom (hold)",
   "key.imttech.night_vision": "Toggle night vision",
   "key.imttech.ore_scan": "Ore scan",

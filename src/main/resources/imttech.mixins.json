@@ -14,7 +14,9 @@
     "BlockItemMixin"
   ],
   "client": [
-    "GuiOverlayAccessor"
+    "GuiOverlayAccessor",
+    "SoundEngineMixin",
+    "SoundOptionsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

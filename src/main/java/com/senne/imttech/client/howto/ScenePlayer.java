@@ -1,6 +1,6 @@
 package com.senne.imttech.client.howto;
 
-import com.senne.imttech.client.ImtClientConfig;
+import com.senne.imttech.client.ImtVolume;
 import com.senne.imttech.howto.HowToCue;
 import com.senne.imttech.howto.HowToScene;
 import java.util.ArrayList;
@@ -88,9 +88,21 @@ final class ScenePlayer {
     }
 
     private static void play(HowToCue.Sound sound) {
-        float volume = (float) (sound.volume() * ImtClientConfig.howToVolume());
-        if (volume > 0.001f) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.sound(), sound.pitch(), volume));
+        if (sound.volume() > 0.001f) {
+            Minecraft.getInstance().getSoundManager().play(new CueSound(sound));
+        }
+    }
+
+    /**
+     * Een geluidje uit een animatie. Het klinkt zoals een geluid van een scherm (overal even hard, niet op een plek in de
+     * wereld; hetzelfde als SimpleSoundInstance.forUI), en het volgt de balk "I.M.T Technology" (hoofdstuk 140), ook als
+     * het een blokgeluid van Minecraft zelf is: daarvoor is ImtVolume.Scaled.
+     */
+    private static final class CueSound extends SimpleSoundInstance implements ImtVolume.Scaled {
+        CueSound(HowToCue.Sound sound) {
+            super(sound.sound().getLocation(), net.minecraft.sounds.SoundSource.MASTER, sound.volume(), sound.pitch(),
+                    net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(), false, 0,
+                    net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
         }
     }
 

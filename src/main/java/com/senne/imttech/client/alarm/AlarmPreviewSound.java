@@ -2,7 +2,6 @@ package com.senne.imttech.client.alarm;
 
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.alarm.audio.AlarmAudio;
-import com.senne.imttech.client.ImtClientConfig;
 import com.senne.imttech.registry.ModSounds;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
@@ -33,7 +32,7 @@ final class AlarmPreviewSound extends AbstractTickableSoundInstance {
         super(ModSounds.ALARM_SIREN.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.clip = clip;
         this.ticksLeft = maxTicks;
-        this.volume = Math.max(0f, Math.min(1f, speakerVolume * (float) ImtClientConfig.alarmSpeakerVolume()));
+        this.volume = Math.max(0f, Math.min(1f, speakerVolume)); // de balk "I.M.T Technology" komt er in de geluidsmotor bij
         this.looping = true;
         this.delay = 0;
         this.relative = true; // aan je oren vast, niet op een plek

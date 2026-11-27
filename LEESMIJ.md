@@ -121,6 +121,16 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
 - De laptop is ook je **laptop voor op afstand**: rechtsklik ermee in de lucht en log met het IP en
   het wachtwoord in op de desktop van een kern, waar je ook bent (zie "Je desktop van overal" in
   hoofdstuk 5).
+- **Te luid of te stil? De balk "I.M.T Technology"** (sinds 27 november). In **Opties > Muziek & geluid** staat naast
+  "Stem/Spraak" een eigen schuif voor alles wat de mod laat horen: wapens, drones, de satelliet, schilden, Speakers, de
+  piepjes van je bril, de geluidjes in How it works en de stem van I.M.T. Hij staat standaard op **50%**: alles is dus
+  zachter dan vroeger. Op 100% klinkt alles zoals vóór deze update, op 0 (OFF) hoor je niets meer van de mod. De
+  schuiven van Minecraft zelf (Hoofdvolume, Blokken, Spelers...) blijven daarbovenop werken. Goed om te weten:
+  - Het heel zachte zoemen van rayshields, ladende robots en drone-rotors is op 50% precies zo hard als het was.
+  - Wat de mod van Minecraft leent (de klik van een hendel, de bel van een alarm, het geluid van een harnas aantrekken)
+    volgt alleen de schuiven van Minecraft. Muziek speelt in je Spotify-app en volgt geen van beide.
+  - De losse knoppen van vroeger in `imttech-client.toml` (`rayshieldHumVolume`, `robotHumVolume`, `droneRotorVolume`,
+    `alarmSpeakerVolume`, `howToVolume` en `voiceVolume`) zijn vervallen; de stand van de balk staat daar als `imtVolume`.
 
 ---
 
@@ -239,7 +249,7 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   muren gaat, een flits, barsten in een muur, het hologram van de holotafel en van de harnas-werkbank. Wat
   naar de echte wereld kijkt (de kaart en de ertsen van de holotafel, het licht van de Arc Lamp 's nachts) is
   een plaatje uit het spel.
-- Het geluid (een blok dat neerkomt): `howToVolume` in `imttech-client.toml` (1 = normaal, 0 = uit).
+- Het geluid (een blok dat neerkomt) volgt de balk **I.M.T Technology** in Opties > Muziek & geluid (zie hoofdstuk 2).
 
 ### De bril draait op je datacenter, en is minder sterk (sinds 13 november)
 I.M.T was te sterk. Drie dingen zijn daarom veranderd.
@@ -1113,7 +1123,8 @@ redstone-lamp, een nootblok, 2 redstone en een netwerkkabel.
 - **Wat de anderen horen.** De geluiden staan op de server (in de map van de wereld, `imttech_alarm_sounds`), en het spel van
   wie in de buurt komt, haalt een geluid daar op als een speaker het speelt: iedereen hoort het uit de richting van de
   speaker, zachter als hij verder weg staat. Wil je de geüploade geluiden van anderen niet horen: `customAlarmSounds = false`
-  in `imttech-client.toml` (dan hoor je de ingebouwde sirene); `alarmSpeakerVolume` zet speakers zachter of uit.
+  in `imttech-client.toml` (dan hoor je de ingebouwde sirene); de balk **I.M.T Technology** in Opties > Muziek & geluid
+  zet speakers (en al het andere van de mod) zachter of uit.
 - **Een speaker van vóór 17 november** met een eigen geluid: dat geluid staat nu in `sounds` van zijn kern (onder de naam
   van het bestand); het logboek van de kern zegt hoe het heet.
 - **Afbreken** houdt zijn naam en zijn instellingen op het item.
@@ -2059,7 +2070,7 @@ gezicht naar jou, en jij bent zijn eigenaar. Hij krijgt een naam ("Guard 1", "Gu
 noem je hem straks zo, daarom heeft elke robot van jou een andere naam. Beter: zet hem op een **Robot
 Dock** (een laadplaat met een paal; recept: een kabel, ijzer en een redstoneblok). Dat dock is dan zijn
 thuis. Hangt het dock aan het stroomnet (een kabel of een generator ernaast), dan laadt hij daar zijn
-batterij; je hoort dan een heel zacht zoemen (`robotHumVolume` in `imttech-client.toml`). Een nieuwe
+batterij; je hoort dan een heel zacht zoemen (hoe hard: de balk I.M.T Technology in Opties > Muziek & geluid). Een nieuwe
 robot staat **uit**.
 
 **Aan en uit.** Sneak + rechtsklik met een lege hand op de robot opent zijn scherm (als jij hem
@@ -2288,7 +2299,7 @@ schade. **Rechtsklik met ijzer**: 4 leven per staaf (hij heeft er 16), zie "Repa
 
 **Zijn rotors.** Zolang zijn rotors draaien, hoor je ze: een heel zacht "brrr" dat opspint als hij opstijgt, iets
 hoger klinkt als hij vliegt of stijgt, en wegzakt als hij landt of valt. Op zijn dock laden doet hij met stilstaande
-rotors. Hoe hard: `droneRotorVolume` in `imttech-client.toml` (1 = normaal, 2 = dubbel zo hard, 0 = uit).
+rotors. Hoe hard: de balk **I.M.T Technology** in Opties > Muziek & geluid.
 
 **Zijn programma.** In de app Logic druk je op **+** en kies je **Drone program** (een lichtblauwe **D** in de
 lijst). Het kent alles van een robotprogramma (zie "Robots programmeren" en "Zien en schieten"), maar met
@@ -4025,7 +4036,7 @@ luistert ze niet. In creative hoeft het niet.
 | Bestand | Wat |
 |---------|-----|
 | `config/imttech.toml` | **Alle getallen van de mod** (ruim 390), in hoofdstukken: wat mag er (`[rules]`: hacken, zakkenrollen, raids aan/uit), de bril, **alle stroom** (`[power]`: wat elk blok opwekt, opslaat en gebruikt), drones, de satelliet **per upgrade-niveau**, harnas, torentjes, beveiliging, datacenter, wat de bril van je datacenter vraagt (`[uplink]`), granaten en lasers, de Glock 19 (`[guns]`), guard robots, Raven, de bewakers zoals in Hitman (`[guards]`: zien, horen, de radio, het team, lichamen, de sluipaanval), de rugzakken (`[backpacks]`: de rits, traag lopen met de rugzak open), raids... |
-| `config/imttech-client.toml` | Stem, volume, spraaktekst, Spotify Client ID, GPU voor de AI, hoe stroom en grote getallen eruitzien (`powerUnit`, `numberStyle`), het zachte zoemen van de rayshields (`rayshieldHumVolume`: 1 = normaal, 2 = dubbel zo hard, 0 = uit), het laadzoemen van de guard robots (`robotHumVolume`, net zo), de rotors van de security drones (`droneRotorVolume`, net zo), de Speakers (`alarmSpeakerVolume`: 1 = zoals ingesteld op de speaker, 0 = uit; `customAlarmSounds = false`: altijd de ingebouwde sirene), de geluidjes in de animaties van How it works (`howToVolume`, net zo), de rand van zones (`zoneBorder`) |
+| `config/imttech-client.toml` | Stem, spraaktekst, Spotify Client ID, GPU voor de AI, hoe stroom en grote getallen eruitzien (`powerUnit`, `numberStyle`), hoe hard alle geluiden van de mod zijn (`imtVolume`: de balk I.M.T Technology in Opties > Muziek & geluid; 0,5 = standaard, 1 = zo hard als vroeger, 0 = uit), de Speakers (`customAlarmSounds = false`: altijd de ingebouwde sirene), de rand van zones (`zoneBorder`) |
 | `config/imttech-voice.json` | Alle spraakcommando's (zelf uit te breiden) |
 | `config/imttech-spotify.json` | Je Spotify-token (niet delen) |
 | `src/main/java/.../config/ImtConfig.java` | De standaardwaarden van al die getallen, met uitleg in het Nederlands, plus een paar vaste getallen die niet in het `.toml`-bestand kunnen |

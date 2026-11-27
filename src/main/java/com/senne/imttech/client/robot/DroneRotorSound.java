@@ -1,6 +1,6 @@
 package com.senne.imttech.client.robot;
 
-import com.senne.imttech.client.ImtClientConfig;
+import com.senne.imttech.client.ImtVolume;
 import com.senne.imttech.registry.ModSounds;
 import com.senne.imttech.robot.GuardDroneEntity;
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * vloog hij zonder geluid). Net als het laadzoemen van een robot (jouw wens, 7 oktober: "het mag altijd geluid maken
  * maar gewoon heel stil/subtiel"): een lus, heel stil. Gaat hij aan, dan spinnen de rotors op (het geluid begint laag
  * en wordt hoger); vliegt of stijgt hij, dan klinkt hij iets hoger en voller dan als hij stilhangt; landt hij of valt
- * hij, dan zakken ze weg. Hoe hard, stel je in in config/imttech-client.toml (droneRotorVolume: 1 = zo, 0 = uit).
+ * hij, dan zakken ze weg. Hoe hard, volgt de balk "I.M.T Technology" in Opties > Muziek & geluid (hoofdstuk 140).
  *
  * Alleen in jouw spel. Wanneer de rotors draaien, zegt de drone zelf (GuardDroneEntity.rotorsSpinning): dezelfde
  * regel als het model, dus je hoort ze precies als je ze ziet draaien.
@@ -34,8 +34,11 @@ public final class DroneRotorSound {
     private static final double RANGE = 20;
     /** Hooguit zoveel drones zoemen tegelijk (de dichtste). */
     private static final int MAX_SOUNDS = 4;
-    /** Hoe hard: heel stil (ongeveer zo stil als het laadzoemen van een robot). */
-    private static final float VOLUME = 0.12f;
+    /**
+     * Hoe hard: heel stil (ongeveer zo stil als het laadzoemen van een robot): 0,12 op de standaardstand van de balk
+     * "I.M.T Technology" (de helft), daarom staat hier het dubbele.
+     */
+    private static final float VOLUME = 0.12f / (float) ImtVolume.DEFAULT;
     /** Zo laag begint het: de rotors moeten nog opspinnen. */
     private static final float SPIN_UP_PITCH = 0.6f;
     /** Zo snel (blokken per tick) vliegt een drone ongeveer: 3 blokken per seconde (droneSpeed). */
@@ -56,8 +59,8 @@ public final class DroneRotorSound {
         if (player == null || level == null || level.getGameTime() % SCAN_INTERVAL != 0) {
             return;
         }
-        if (ImtClientConfig.droneRotorVolume() <= 0) {
-            clear();
+        if (ImtVolume.get() <= 0) {
+            clear(); // de balk "I.M.T Technology" staat op uit
             return;
         }
         List<GuardDroneEntity> drones = level.getEntitiesOfClass(GuardDroneEntity.class,
@@ -132,7 +135,7 @@ public final class DroneRotorSound {
             }
             // Vliegt hij, dan draaien ze harder (hoger en iets voller); stijgen kost nog meer, dalen minder.
             float pace = Math.min(speed / FULL_SPEED, 1f);
-            float targetVolume = VOLUME * (float) ImtClientConfig.droneRotorVolume() * (1f + 0.25f * pace);
+            float targetVolume = VOLUME * (1f + 0.25f * pace);
             float targetPitch = 0.92f + 0.08f * pace + (climb > 0.01 ? 0.05f : climb < -0.01 ? -0.03f : 0f);
             volume += (targetVolume - volume) * 0.08f;
             pitch += (targetPitch - pitch) * 0.06f;

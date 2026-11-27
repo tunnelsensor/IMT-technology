@@ -4,6 +4,7 @@ import com.senne.imttech.alarm.AlarmSpeakerBlock;
 import com.senne.imttech.alarm.AlarmSpeakerBlockEntity;
 import com.senne.imttech.alarm.audio.AlarmAudio;
 import com.senne.imttech.client.ImtClientConfig;
+import com.senne.imttech.client.ImtVolume;
 import com.senne.imttech.client.voice.ImtSpeech;
 import com.senne.imttech.config.ImtConfig;
 import java.util.ArrayList;
@@ -122,7 +123,7 @@ final class AlarmSpeakerSounds {
         if (player == null || level == null || level.getGameTime() % SCAN_INTERVAL != 0) {
             return;
         }
-        boolean muted = ImtClientConfig.alarmSpeakerVolume() <= 0 || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0
+        boolean muted = ImtVolume.get() <= 0 || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0
                 || minecraft.options.getSoundSourceVolume(SoundSource.BLOCKS) <= 0;
         if (muted) {
             stopAll(); // stil gezet: niets starten (een geluid op volume 0 zou in de geluidsmotor blijven hangen)

@@ -2,7 +2,6 @@ package com.senne.imttech.client.alarm;
 
 import com.senne.imttech.alarm.AlarmSpeakerBlockEntity;
 import com.senne.imttech.alarm.audio.AlarmAudio;
-import com.senne.imttech.client.ImtClientConfig;
 import com.senne.imttech.registry.ModSounds;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
@@ -36,7 +35,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * Elke tick kijkt hij of de speaker nog speelt wat hij speelt (hetzelfde volgnummer) en of je nog in de buurt bent; zo niet,
  * dan sterft hij in een paar ticks weg. Zegt de speaker een zin, dan is zijn geluid zolang stil (jouw keuze: "Sirene even
- * stil"). Hoe hard: het volume van de speaker maal je eigen knop (alarmSpeakerVolume in config/imttech-client.toml).
+ * stil"). Hoe hard: het volume van de speaker; de stand van de balk "I.M.T Technology" (hoofdstuk 140, client/ImtVolume)
+ * rekent de geluidsmotor er zelf bij.
  */
 final class AlarmSoundInstance extends AbstractTickableSoundInstance {
     /** Wat hij speelt. */
@@ -81,7 +81,7 @@ final class AlarmSoundInstance extends AbstractTickableSoundInstance {
     }
 
     private float targetVolume() {
-        return Math.max(0f, Math.min(1f, speakerVolume * (float) ImtClientConfig.alarmSpeakerVolume()));
+        return Math.max(0f, Math.min(1f, speakerVolume));
     }
 
     /**

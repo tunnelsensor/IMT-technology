@@ -26,10 +26,17 @@ public final class ImtClientConfig {
             .comment("Voice commands with the push-to-talk key (if voice control is installed via G > Systems)")
             .define("voiceCommands", true);
 
-    /** Extra volumeknop voor de stem, bovenop de schuif "Stem/Spraak" van Minecraft. */
-    public static final ModConfigSpec.DoubleValue VOICE_VOLUME = BUILDER
-            .comment("Volume of I.M.T's voice (0.0 - 1.0), on top of Minecraft's Voice/Speech slider")
-            .defineInRange("voiceVolume", 1.0, 0.0, 1.0);
+    /**
+     * Hoofdstuk 140: hoe hard alle geluiden van de mod zijn (0 = uit, 1 = zo hard als vroeger). Dit is de schuif "I.M.T
+     * Technology" in Opties > Muziek & geluid (zie ImtVolume); standaard de helft, jouw wens: "standaard alles wat
+     * stiller". De losse knoppen van vroeger (voiceVolume, rayshieldHumVolume, robotHumVolume, droneRotorVolume,
+     * alarmSpeakerVolume en howToVolume) zijn hierin opgegaan: staan ze nog in een oud bestand, dan haalt NeoForge ze er
+     * bij het laden uit.
+     */
+    public static final ModConfigSpec.DoubleValue IMT_VOLUME = BUILDER
+            .comment("Volume of all I.M.T Technology sounds (0.0 = off, 1.0 = as loud as before this slider existed)."
+                    + " This is the I.M.T Technology slider in Options > Music & Sounds.")
+            .defineInRange("imtVolume", ImtVolume.DEFAULT, 0.0, 1.0);
 
     /** Laat de AI (oor en brein) op de videokaart rekenen: veel sneller. */
     public static final ModConfigSpec.BooleanValue AI_GPU = BUILDER
@@ -149,37 +156,11 @@ public final class ImtClientConfig {
                     + " (90 = wide, 70 = as it was before; wider shows more but costs more per image)")
             .defineInRange("cameraFeedFov", 90, 50, 110);
 
-    // ---------------------------------------------------------------- Rayshields
-    /** Hoe hard het (stille) zoemen van een laserwand of koepel is (1 = zoals bedoeld, 0 = uit). */
-    public static final ModConfigSpec.DoubleValue RAYSHIELD_HUM_VOLUME = BUILDER
-            .comment("How loud the quiet hum of laser walls and domes is (1 = normal, 2 = twice as loud, 0 = off)")
-            .defineInRange("rayshieldHumVolume", 1.0, 0.0, 3.0);
-
-    // ---------------------------------------------------------------- Guard robots
-    /** Hoe hard het (stille) zoemen van een robot die op zijn dock laadt is (1 = zoals bedoeld, 0 = uit). */
-    public static final ModConfigSpec.DoubleValue ROBOT_HUM_VOLUME = BUILDER
-            .comment("How loud the quiet hum of a guard robot charging on its dock is (1 = normal, 2 = twice as loud, 0 = off)")
-            .defineInRange("robotHumVolume", 1.0, 0.0, 3.0);
-    /** Hoe hard het (zachte) "brrr" van de rotors van een security drone die vliegt is (1 = zoals bedoeld, 0 = uit). */
-    public static final ModConfigSpec.DoubleValue DRONE_ROTOR_VOLUME = BUILDER
-            .comment("How loud the soft whir of a flying security drone's rotors is (1 = normal, 2 = twice as loud, 0 = off)")
-            .defineInRange("droneRotorVolume", 1.0, 0.0, 3.0);
-
-    // ---------------------------------------------------------------- Alarm Speaker (hoofdstuk 126)
-    /** Hoe hard Alarm Speakers in jouw spel klinken (1 = zoals ingesteld op de speaker, 0 = uit). */
-    public static final ModConfigSpec.DoubleValue ALARM_SPEAKER_VOLUME = BUILDER
-            .comment("How loud Speakers are for you (1 = as set on the speaker, 0 = off)")
-            .defineInRange("alarmSpeakerVolume", 1.0, 0.0, 1.0);
+    // ---------------------------------------------------------------- Speaker (hoofdstuk 126)
     /** Uit: je hoort nooit de geuploade geluiden van anderen, alleen de ingebouwde sirene (en je spel haalt ze niet op). */
     public static final ModConfigSpec.BooleanValue CUSTOM_ALARM_SOUNDS = BUILDER
             .comment("Play the sounds players uploaded to their cores on Speakers (false = always the built-in siren)")
             .define("customAlarmSounds", true);
-
-    // ---------------------------------------------------------------- How it works (hoofdstuk 63)
-    /** Hoe hard de geluidjes in de animaties van How it works zijn (een blok dat neerkomt, een klik). */
-    public static final ModConfigSpec.DoubleValue HOWTO_VOLUME = BUILDER
-            .comment("How loud the little sounds in the How it works animations are (1 = normal, 0 = off)")
-            .defineInRange("howToVolume", 1.0, 0.0, 3.0);
 
     // ---------------------------------------------------------------- Stroom laten zien
     /** In welke tijd de schermen stroom laten zien (de knop /tick, /sec, /min, /hour in de stroomschermen). */
@@ -243,32 +224,8 @@ public final class ImtClientConfig {
         }
     }
 
-    /** Hoe hard het zoemen van de rayshields is (zolang de instellingen nog niet geladen zijn: gewoon). */
-    public static double rayshieldHumVolume() {
-        return SPEC.isLoaded() ? RAYSHIELD_HUM_VOLUME.get() : 1.0;
-    }
-
-    /** Hoe hard het laadzoemen van de guard robots is (zolang de instellingen nog niet geladen zijn: gewoon). */
-    public static double robotHumVolume() {
-        return SPEC.isLoaded() ? ROBOT_HUM_VOLUME.get() : 1.0;
-    }
-
-    /** Hoe hard de rotors van de security drones zijn (zolang de instellingen nog niet geladen zijn: gewoon). */
-    public static double droneRotorVolume() {
-        return SPEC.isLoaded() ? DRONE_ROTOR_VOLUME.get() : 1.0;
-    }
-
-    public static double alarmSpeakerVolume() {
-        return SPEC.isLoaded() ? ALARM_SPEAKER_VOLUME.get() : 1.0;
-    }
-
     public static boolean customAlarmSounds() {
         return !SPEC.isLoaded() || CUSTOM_ALARM_SOUNDS.get();
-    }
-
-    /** Hoe hard de geluidjes van How it works zijn (zolang de instellingen nog niet geladen zijn: gewoon). */
-    public static double howToVolume() {
-        return SPEC.isLoaded() ? HOWTO_VOLUME.get() : 1.0;
     }
 
 
