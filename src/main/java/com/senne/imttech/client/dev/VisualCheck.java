@@ -1332,6 +1332,29 @@ public final class VisualCheck {
             t.shot(60, "52_drones_damaged");
             t.view(0, 24.5, -59.5, -33.2, 0, 8);
             t.shot(20, "53_drones_damaged_close");
+
+            // --- Hoofdstuk 140: een spionagedrone is te zien (tot dan was dit een lege foto: hij werd niet getekend). Hij
+            // hangt hier stil, 6 blokken hoog en 10 blokken verder: zo ver hangt hij ook achter zijn doelwit.
+            t.onServer(0, player -> {
+                ServerLevel level = player.serverLevel();
+                com.senne.imttech.drone.DroneEntity spy = com.senne.imttech.registry.ModEntities.DRONE.get().create(level);
+                if (spy != null) {
+                    spy.setup(player, com.senne.imttech.drone.DroneEntity.Mode.SPY, 0, -1);
+                    spy.setNoAi(true);
+                    spy.setPersistenceRequired();
+                    spy.moveTo(40.5, -54.0, -30.5, 180.0f, 0.0f);
+                    spy.setYHeadRot(180.0f);
+                    spy.yBodyRot = 180.0f;
+                    spy.addTag("imttech_tour_spy");
+                    level.addFreshEntity(spy);
+                }
+            });
+            t.view(0, 40.5, -60.0, -40.5, 0, -27);
+            t.waitUntil(200, () -> raidLeaveTicking(new BlockPos(40, -54, -31)));
+            t.shot(30, "54_spy_drone_visible");
+            t.view(0, 40.5, -57.0, -34.5, 0, -30);
+            t.shot(20, "54b_spy_drone_close");
+            t.command(0, "kill @e[tag=imttech_tour_spy]");
         }
 
         // --- De schildkoepel: aanzetten en de animatie in stapjes vastleggen (straal, openvouwen,

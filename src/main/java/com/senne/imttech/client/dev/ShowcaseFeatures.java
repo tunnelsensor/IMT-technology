@@ -380,7 +380,8 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.DRONE_CAMERA)
                 .pause(60));
 
-        add("Spy drone (.)", "Een spionagedrone volgt Seppe in het geheim. Links zie je waar hij is; "
+        add("Spy drone (.)", "Een spionagedrone volgt Seppe stiekem: sinds hoofdstuk 140 is hij te zien (een kleine drone, 10 "
+                + "blokken achter Seppe en 6 erboven) en kan Seppe hem neerhalen. Links zie je waar hij is; "
                 + "daarna kijk je even live mee en krijg je het rapport.", new Vec3(0.5, -60, -2.5), 180, 0, s -> s
                 .lookAt(10, eyes(FRIEND_SPOT))
                 .action(10, ImtAction.SPY_DRONE)
@@ -440,7 +441,7 @@ final class ShowcaseFeatures {
                 .close(0));
 
         // ---------------------------------------------------------------- Transport
-        add("Fly with drones", "Drones pikken je op en je stuurt zelf: je vliegt waar je kijkt. "
+        add("Fly with drones", "Een drone pikt je op (alleen die ene: de twee die meevlogen zijn sinds hoofdstuk 140 weg) en je stuurt zelf: je vliegt waar je kijkt. "
                 + "Daarna land je weer.", GameType.SURVIVAL, start, 180, 10, s -> s
                 .action(10, ImtAction.TRANSPORT_RIDE)
                 .pause(180)
@@ -450,7 +451,7 @@ final class ShowcaseFeatures {
                 .action(20, ImtAction.TRANSPORT_RIDE)
                 .pause(140));
 
-        add("Autopilot", "Navigeer naar 'Home' en laat de drones je er zelf heen brengen.",
+        add("Autopilot", "Navigeer naar 'Home' en laat de drone je er zelf heen brengen.",
                 GameType.SURVIVAL, start, -45, 0, s -> s
                 .step(5, () -> navigate(0))
                 .action(10, ImtAction.TRANSPORT_AUTOPILOT)

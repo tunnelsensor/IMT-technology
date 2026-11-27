@@ -726,12 +726,32 @@ public final class ImtConfig {
         /** Tot hoe ver je een doelwit kunt aanwijzen. */
         @Tunable("How far away you can send a spy drone (blocks)")
         public static double SPY_RANGE = 96.0;
-        /** Hoe ver achter het doelwit de drone blijft hangen... */
-        @Tunable("How far behind its target the spy drone stays (blocks)")
-        public static double SPY_FOLLOW_DISTANCE = 4.0;
+        /**
+         * Hoe ver achter het doelwit de drone blijft hangen... Hoofdstuk 140: de drone is nu te zien (jouw wens), dus hij
+         * hangt verder weg dan vroeger (4 achter, 5 boven). De sleutels heten daarom ook anders (spyTailDistance en
+         * spyTailHeight, eerst spyFollowDistance en spyFollowHeight): zo krijgt ook een configbestand van vroeger de nieuwe
+         * afstand (een getal dat al in het bestand staat, wint anders van de code).
+         */
+        @Tunable("How far behind its target the spy drone hangs (blocks)")
+        public static double SPY_TAIL_DISTANCE = 10.0;
         /** ...en hoe hoog erboven. */
-        @Tunable("How high above its target the spy drone stays (blocks)")
-        public static double SPY_FOLLOW_HEIGHT = 5.0;
+        @Tunable("How high above its target the spy drone hangs (blocks)")
+        public static double SPY_TAIL_HEIGHT = 6.0;
+        /**
+         * Hoofdstuk 140: de drone telt als "in beeld" als hij binnen zoveel graden hangt van waar zijn doelwit kijkt (en er
+         * niets tussen zit). Dan schuift hij naar achter zijn rug. 70 past bij een breed beeld (FOV 110): de server weet
+         * niet hoe wijd iemands beeld is.
+         */
+        @Tunable(value = "The spy drone counts as in view when it hangs within this many degrees of where its target looks;"
+                + " then it slides round behind the target's back", min = 0, max = 180)
+        public static double SPY_HIDE_ANGLE = 70.0;
+        /**
+         * Hoofdstuk 140: zo snel schuift de drone naar zijn plek zolang hij dichtbij is (ongeveer 7 blokken per seconde).
+         * Draait zijn doelwit zich om, dan is hij dus een paar tellen te zien: dat is je kans om hem te spotten.
+         */
+        @Tunable(value = "How fast the spy drone slides to its spot behind its target (1.8 = as fast as when it catches up)",
+                min = 0.1, max = 3.0)
+        public static double SPY_SNEAK_SPEED = 0.6;
         /** Extra energie per seconde zolang je door de spionagedrone meekijkt. */
         @Tunable(value = "Energy per second while you watch through the spy drone", energy = true)
         public static float SPY_VIEW_DRAIN = 40.0f;

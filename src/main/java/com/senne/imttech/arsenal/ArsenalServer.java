@@ -116,6 +116,21 @@ public final class ArsenalServer {
         return out;
     }
 
+    /**
+     * Hoofdstuk 140: je beste drone uitlenen (de minst beschadigde die klaar hangt), of null. Voor een spionagedrone; al
+     * het andere neemt met {@link #checkOutOne} de meest gehavende, zodat je beste drones heel blijven.
+     */
+    public static @Nullable ArsenalDrone checkOutHealthiest(ServerPlayer player) {
+        ImtArsenal arsenal = get(player);
+        ArsenalDrone picked = arsenal.pickHealthiest(orbitHere(player));
+        if (picked == null) {
+            return null;
+        }
+        ArsenalDrone deployed = picked.withState(ArsenalDrone.State.DEPLOYED);
+        set(player, arsenal.replace(deployed));
+        return deployed;
+    }
+
     /** Eén drone uitlenen, of null als er geen klaar hangt. */
     public static @Nullable ArsenalDrone checkOutOne(ServerPlayer player) {
         List<ArsenalDrone> one = checkOut(player, 1);

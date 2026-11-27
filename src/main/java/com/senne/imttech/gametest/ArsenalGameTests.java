@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -42,7 +41,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * - een drone die zich terugmeldde terwijl jij in een andere wereld was, vond je niet (andere wereld);
  * - een drone die niets meer deed, werd door niemand opgemerkt (stilstaan);
  * - een oude kopie van een drone (terug uit een opgeslagen stuk wereld) boekte zijn oude rit nog eens (oude kopie);
- * - de twee escortedrones van een rit bleven achter, want je vloog sneller dan zij (een rit);
+ * - de twee drones die bij een rit meevlogen, bleven achter, want je vloog sneller dan zij (een rit; sinds hoofdstuk 140
+ *   vliegen ze niet meer mee, en neemt een rit maar één drone);
  * - een drone die verder vloog dan het stuk wereld rond de spelers, viel daar stil in de lucht (ver weg).
  */
 @GameTestHolder(ImtTech.MODID)
@@ -221,56 +221,43 @@ public final class ArsenalGameTests {
     // ================================================================ Een rit
 
     /**
-     * Een rit met de transportdrone: de twee escortedrones vliegen mee, en een escortedrone die ver achterop raakt
-     * (64 blokken) springt meteen bij, zoals de andere drones. Na het landen hangen alle drie weer in je arsenaal.
+     * Een rit met de transportdrone neemt één drone uit je arsenaal: die je draagt. Hoofdstuk 140 (jouw wens: "haal de twee
+     * drones die bij 'fly with drone' mee vliegen weg want die doen niks"): er vliegt niemand meer mee, ook niet een
+     * seconde later (de twee kwamen vroeger pas na een duik aan). Na het landen hangt hij weer in je arsenaal.
      *
-     * Vroeger kon een escortedrone de autopiloot of een sprintende rit niet bijhouden. Hij bleef achter, viel ver weg
-     * stil (daar laat Minecraft niets bewegen), en stond na de rit nog op "On a job". Na een paar ritten stonden zo
-     * steeds meer drones op "On a job".
+     * Vroeger gingen die twee mee. Ze konden de autopiloot of een sprintende rit niet bijhouden, bleven achter, vielen ver
+     * weg stil (daar laat Minecraft niets bewegen), en stonden na de rit nog op "On a job" (hoofdstuk 88).
      */
     @GameTest(template = ARENA, timeoutTicks = 600, batch = "arsenal_ride")
     public static void a_ride_ends_with_every_drone_back_in_orbit(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(1, 3, 1));
         ServerLevel level = helper.getLevel();
         int ready = ArsenalServer.get(owner).availableCount();
-        // Waar de escortedrone "achtergebleven" is: 64 blokken verder (dat stuk wereld houden we zelf wakker).
-        BlockPos far = owner.blockPosition().above(4).east(64);
-        forceChunk(level, far, true);
+        check(ready >= 3, "De test heeft minstens 3 drones nodig om te zien dat er maar één meegaat, niet " + ready);
         AtomicBoolean started = new AtomicBoolean();
-        AtomicReference<DroneEntity> straggler = new AtomicReference<>();
-        AtomicLong movedAt = new AtomicLong();
+        AtomicLong startedAt = new AtomicLong();
         AtomicBoolean landing = new AtomicBoolean();
-        whenEntityTicking(helper, List.of(owner.blockPosition(), far), () -> {
+        whenEntityTicking(helper, List.of(owner.blockPosition()), () -> {
             if (started.getAndSet(true)) {
                 return;
             }
             ImtTransport.startRide(owner, ImtData.getWornGlasses(owner), false);
+            startedAt.set(level.getGameTime());
             check(ImtTransport.carrierOf(owner) != null, "Er kwam geen transportdrone onder je hangen");
             helper.succeedWhen(() -> {
-                List<DroneEntity> escorts = ImtDrones.find(owner, DroneEntity.Mode.TRANSPORT).stream()
-                        .filter(drone -> drone.transportRole() == DroneEntity.TransportRole.FOLLOWER).toList();
-                DroneEntity behind = straggler.get();
-                if (behind == null) {
-                    check(escorts.size() == 2, "Er vliegen " + escorts.size() + " escortedrones mee in plaats van 2");
-                    check(escorts.stream().noneMatch(DroneEntity::isDiving), "De escortedrones komen nog aanvliegen");
-                    behind = escorts.getFirst();
-                    behind.moveTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
-                    straggler.set(behind);
-                    movedAt.set(level.getGameTime());
-                    throw new GameTestAssertException("Een escortedrone staat nu 64 blokken achter");
-                }
                 if (!landing.get()) {
-                    check(behind.isAlive(), "De achtergebleven escortedrone is verdwenen");
-                    long ticks = level.getGameTime() - movedAt.get();
-                    check(behind.distanceTo(owner) < 12, "De escortedrone hangt na " + ticks + " ticks nog "
-                            + Math.round(behind.distanceTo(owner)) + " blokken van je");
-                    check(ticks <= 10, "De escortedrone kwam pas na " + ticks + " ticks terug (hij springt niet bij)");
-                    check(state(owner, behind.getArsenalId()) == ArsenalDrone.State.DEPLOYED,
-                            "De escortedrone is nog bezig, maar staat op " + state(owner, behind.getArsenalId()));
-                    // Klaar met vliegen: landen.
-                    landing.set(true);
                     DroneEntity carrier = ImtTransport.carrierOf(owner);
                     check(carrier != null, "Je hangt niet meer onder je transportdrone");
+                    List<DroneEntity> flying = ImtDrones.find(owner, DroneEntity.Mode.TRANSPORT);
+                    check(flying.size() == 1 && flying.getFirst() == carrier,
+                            "Er vliegen " + flying.size() + " drones mee met je rit in plaats van alleen de drone die je draagt");
+                    check(ArsenalServer.get(owner).deployedCount() == 1, "Een rit haalt "
+                            + ArsenalServer.get(owner).deployedCount() + " drones uit je arsenaal in plaats van 1");
+                    check(ArsenalServer.get(owner).availableCount() == ready - 1, "Tijdens de rit hangen er "
+                            + ArsenalServer.get(owner).availableCount() + " klaar in plaats van " + (ready - 1));
+                    // Even wachten: de twee van vroeger kwamen pas na hun duik aan. Dan landen.
+                    check(level.getGameTime() - startedAt.get() >= 60, "Nog even kijken of er niemand komt aanvliegen");
+                    landing.set(true);
                     carrier.landPassenger("imt.imttech.msg.transport_landing", ImtMessagePayload.Level.INFO);
                     throw new GameTestAssertException("Aan het landen");
                 }
@@ -279,7 +266,6 @@ public final class ArsenalGameTests {
                         "Na de rit staan er nog " + ArsenalServer.get(owner).deployedCount() + " drones op \"On a job\"");
                 check(ArsenalServer.get(owner).availableCount() == ready, "Na de rit hangen er "
                         + ArsenalServer.get(owner).availableCount() + " klaar in plaats van " + ready);
-                forceChunk(level, far, false);
             });
         });
     }

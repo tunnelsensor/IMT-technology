@@ -105,8 +105,8 @@ public final class ImtTransport {
             return;
         }
         owner.startRiding(carrier, true);
-        // Twee drones vliegen mee, puur omdat het er goed uitziet (en ze houden je in het oog).
-        ImtDrones.launchTransportEscort(owner, 2);
+        // Tot hoofdstuk 140 vlogen er twee drones mee, alleen voor het gezicht. Jouw wens: "haal de twee drones die bij 'fly
+        // with drone' mee vliegen weg want die doen niks". Een rit neemt nu één drone uit je arsenaal: die je draagt.
         ImtServer.send(owner, autopilot
                 ? Component.translatable("imt.imttech.msg.transport_autopilot")
                 : Component.translatable("imt.imttech.msg.transport_manual"), ImtMessagePayload.Level.INFO);
@@ -189,8 +189,7 @@ public final class ImtTransport {
     /**
      * De drone hangt met zijn passagier vlak boven de grond (zie DroneEntity.descend): nu pas
      * loslaten. Je komt te staan waar je hing (DroneEntity.getDismountLocationForPassenger), dus
-     * je valt hooguit een paar centimeter. Daarna vertrekt de drone, en je escortedrones zien
-     * zelf dat je niet meer vliegt en gaan mee.
+     * je valt hooguit een paar centimeter. Daarna vertrekt de drone.
      *
      * (Vroeger riep dit alle transportdrones van de eigenaar terug, ook een vrachtdrone die nog
      * onderweg was: die liet zijn spullen dan uit de lucht vallen.)

@@ -108,22 +108,27 @@ public final class ImtDrones {
     }
 
     /**
-     * Stuurt een spionagedrone naar een doelwit. Hij komt uit de lucht boven het doelwit en
-     * blijft daar achter hangen. Onzichtbaar, en hij valt niets aan.
+     * Stuurt een spionagedrone naar een doelwit. Hij komt uit de lucht en blijft achter zijn doelwit hangen; hij valt niets
+     * aan.
+     *
+     * Hoofdstuk 140: hij is nu te zien, dus hij komt achter de rug van zijn doelwit naar beneden (niet meer recht boven
+     * zijn hoofd), en het is je beste drone: een gehavende drone rookt en vonkt, en valt na één treffer.
      */
     public static @Nullable DroneEntity launchSpy(ServerPlayer owner, LivingEntity target) {
-        ArsenalDrone available = ArsenalServer.checkOutOne(owner);
+        ArsenalDrone available = ArsenalServer.checkOutHealthiest(owner);
         if (available == null) {
             return null;
         }
         ServerLevel level = target.level() instanceof ServerLevel targetLevel ? targetLevel : owner.serverLevel();
-        Vec3 above = target.position();
-        double y = freeHeightAbove(level, above.x, above.y, above.z);
+        // Zijn plek achter de rug van zijn doelwit (in vrije lucht: nooit in een muur of boven een dak), en daar recht boven
+        // komt hij vandaan.
+        Vec3 spot = DroneEntity.spySpot(level, target, Vec3.directionFromRotation(0.0f, target.getYHeadRot()).scale(-1));
+        double y = Math.max(spot.y, freeHeightAbove(level, spot.x, spot.y, spot.z));
         DroneEntity drone = spawn(owner, DroneEntity.Mode.SPY, 0, -1,
-                new Vec3(above.x, y, above.z), level, true, available);
+                new Vec3(spot.x, y, spot.z), level, true, available);
         if (drone != null) {
             // Een spion maakt geen show: hij zakt recht naar beneden, niet in een grote boog.
-            drone.startDive(new Vec3(above.x, above.y + ImtConfig.Recon.SPY_FOLLOW_HEIGHT, above.z));
+            drone.startDive(spot);
         }
         return drone;
     }
@@ -265,18 +270,6 @@ public final class ImtDrones {
             drone.setupTransport(DroneEntity.TransportRole.CARRIER, destination, List.of());
         }
         return drone;
-    }
-
-    /** Een paar drones die met je meevliegen, puur voor het gezicht. */
-    public static void launchTransportEscort(ServerPlayer owner, int count) {
-        List<ArsenalDrone> available = ArsenalServer.checkOut(owner, count);
-        for (int i = 0; i < available.size(); i++) {
-            DroneEntity drone = spawnFromSky(owner, DroneEntity.Mode.TRANSPORT, i + 1,
-                    Math.round(ImtConfig.Transport.MAX_TICKS), owner.position(), available.get(i));
-            if (drone != null) {
-                drone.setupTransport(DroneEntity.TransportRole.FOLLOWER, null, List.of());
-            }
-        }
     }
 
     /** Een vrachtdrone met spullen erin, op weg naar een plek. */

@@ -2563,6 +2563,16 @@ public final class ImtTechGameTests {
         spyDrone(helper);
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 2400, batch = "spy")
+    public static void spy_drone_can_be_seen_and_shot_down(GameTestHelper helper) {
+        spyDroneShotDown(helper);
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 2400, batch = "spy")
+    public static void spy_drone_stays_behind_its_target(GameTestHelper helper) {
+        spyDroneStaysBehind(helper);
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 2400, batch = "transport")
     public static void transport_ride(GameTestHelper helper) {
         transportRide(helper);
@@ -5513,10 +5523,132 @@ public final class ImtTechGameTests {
             if (spies.isEmpty()) {
                 throw new GameTestAssertException("Spionagedrone verdwenen");
             }
+            // Hoofdstuk 140: hij hangt verder weg dan vroeger (de afstand uit de config, schuin gemeten), met wat speling.
             float distance = spies.getFirst().distanceTo(target);
-            if (distance > 10) {
+            double usual = Math.hypot(ImtConfig.Recon.SPY_TAIL_DISTANCE, ImtConfig.Recon.SPY_TAIL_HEIGHT);
+            if (distance > usual + 4) {
                 throw new GameTestAssertException("Spion volgt zijn doelwit niet: " + distance);
             }
+        });
+    }
+
+    /**
+     * Hoofdstuk 140 (jouw wens: "je ziet helemaal niets, de drone is er wel maar visueel zie je hem niet, zorg dat die drone
+     * je sneaky volgt maar dat je hem wel kunt spotten en je die kunt vernietigen").
+     *
+     * De spionagedrone is niet meer onzichtbaar (een cloakingdrone nog wel). Zijn eigenaar kan hem niet raken; een ander
+     * haalt hem neer. Dan stopt de opdracht meteen, de laatste regel van het rapport zegt wie het deed, en de drone is uit
+     * het arsenaal. Een spionagedrone is je beste drone (een gehavende rookt en valt na één treffer); al het andere neemt
+     * de meest gehavende.
+     */
+    private static void spyDroneShotDown(GameTestHelper helper) {
+        ServerPlayer owner = makeImtOwner(helper, new BlockPos(1, 3, 1));
+        ServerPlayer hunter = makeSurvivalOwner(helper, new BlockPos(20, 3, 20), "spy-hunter");
+        Husk target = spawnDummyEnemy(helper, new BlockPos(12, 3, 12));
+        // Het arsenaal zelf: de gehavende drone gaat mee met een zwerm, de beste met een spionage-opdracht.
+        var arsenal = com.senne.imttech.arsenal.ArsenalServer.get(owner);
+        var weak = arsenal.pickReady(1, true).getFirst().withHealth(2.0f);
+        var changed = arsenal.replace(weak);
+        if (changed.pickReady(1, true).getFirst().health() != 2.0f || changed.pickHealthiest(true) == null
+                || changed.pickHealthiest(true).health() <= 2.0f) {
+            throw new GameTestAssertException("Een spionagedrone is niet je beste drone: " + changed.pickHealthiest(true));
+        }
+        // Een cloakingdrone blijft onzichtbaar (alleen de spion is nu te zien).
+        DroneEntity cloaked = ModEntities.DRONE.get().create(helper.getLevel());
+        cloaked.setup(owner, DroneEntity.Mode.ILLUSION, 0, -1);
+        if (!cloaked.isInvisible()) {
+            throw new GameTestAssertException("De cloakingdrone is niet meer onzichtbaar");
+        }
+        AtomicBoolean started = new AtomicBoolean();
+        whenEntityTicking(helper, List.of(owner.blockPosition(), target.blockPosition()), () -> {
+            if (started.getAndSet(true)) {
+                return;
+            }
+            if (!ImtSpy.start(owner, target)) {
+                throw new GameTestAssertException("De spionage-opdracht startte niet");
+            }
+            ImtSpy.Mission mission = ImtSpy.of(owner);
+            DroneEntity drone = ImtDrones.find(owner, DroneEntity.Mode.SPY).getFirst();
+            if (drone.isInvisible()) {
+                throw new GameTestAssertException("De spionagedrone is nog onzichtbaar");
+            }
+            java.util.UUID id = drone.getArsenalId();
+            if (drone.hurt(drone.damageSources().playerAttack(owner), 5.0f)) {
+                throw new GameTestAssertException("De eigenaar kon zijn eigen spionagedrone raken");
+            }
+            // Een ander haalt hem neer.
+            drone.hurt(drone.damageSources().playerAttack(hunter), 100.0f);
+            if (drone.isAlive()) {
+                throw new GameTestAssertException("De spionagedrone overleefde 100 schade");
+            }
+            if (ImtSpy.of(owner) != null) {
+                throw new GameTestAssertException("De opdracht loopt nog nadat de drone is neergehaald");
+            }
+            com.senne.imttech.spy.SpyLog.Entry last = com.senne.imttech.spy.SpyLog.split(mission.log().getLast());
+            if (!(last.text().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents end)
+                    || !end.getKey().equals("imt.imttech.spy.log.end_destroyed_by") || !"spy-hunter".equals(end.getArgs()[0])) {
+                throw new GameTestAssertException("De laatste regel van het rapport zegt niet wie de drone neerhaalde: " + last.text());
+            }
+            if (com.senne.imttech.arsenal.ArsenalServer.get(owner).find(id) != null) {
+                throw new GameTestAssertException("De neergehaalde spionagedrone staat nog in het arsenaal");
+            }
+            if (com.senne.imttech.arsenal.ArsenalServer.get(owner).deployedCount() != 0) {
+                throw new GameTestAssertException("Er staat nog een drone op \"On a job\" na het neerhalen");
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Hoofdstuk 140: de spionagedrone is te zien, dus hij blijft uit beeld door waar hij hangt: schuin achter zijn doelwit,
+     * op afstand. Draait zijn doelwit zich om (en ziet hij hem dus hangen), dan schuift de drone naar achter zijn rug.
+     *
+     * Het doelwit is een tweede speler die naar het oosten kijkt (een testspeler beweegt en draait nooit vanzelf): de drone
+     * komt ten westen van hem te hangen. Kijkt hij daarna naar het westen, dan eindigt de drone ten oosten van hem.
+     */
+    private static void spyDroneStaysBehind(GameTestHelper helper) {
+        ServerPlayer owner = makeImtOwner(helper, new BlockPos(1, 3, 1));
+        ServerPlayer target = makeSurvivalOwner(helper, new BlockPos(12, 3, 12), "spy-target");
+        target.setYRot(-90.0f); // naar het oosten (+X)
+        target.setYHeadRot(-90.0f);
+        target.setXRot(0.0f);
+        double reach = ImtConfig.Recon.SPY_TAIL_DISTANCE / 2.0;
+        AtomicBoolean started = new AtomicBoolean();
+        AtomicBoolean turned = new AtomicBoolean();
+        whenEntityTicking(helper, List.of(owner.blockPosition(), target.blockPosition(), target.blockPosition().west(10),
+                target.blockPosition().east(10)), () -> {
+            if (started.getAndSet(true)) {
+                return;
+            }
+            if (!ImtSpy.start(owner, target)) {
+                throw new GameTestAssertException("De spionage-opdracht startte niet");
+            }
+            helper.succeedWhen(() -> {
+                List<DroneEntity> spies = ImtDrones.find(owner, DroneEntity.Mode.SPY);
+                if (spies.isEmpty()) {
+                    throw new GameTestAssertException("Spionagedrone verdwenen");
+                }
+                DroneEntity drone = spies.getFirst();
+                double side = drone.getX() - target.getX();
+                double above = drone.getY() - target.getY();
+                if (!turned.get()) {
+                    if (drone.isDiving() || side > -reach) {
+                        throw new GameTestAssertException("De drone hangt niet achter (ten westen van) zijn doelwit: " + side);
+                    }
+                    if (Math.abs(above - ImtConfig.Recon.SPY_TAIL_HEIGHT) > 2.5) {
+                        throw new GameTestAssertException("De drone hangt " + above + " blokken boven zijn doelwit in plaats van "
+                                + ImtConfig.Recon.SPY_TAIL_HEIGHT);
+                    }
+                    // Het doelwit draait zich om: nu kijkt hij recht naar de drone.
+                    turned.set(true);
+                    target.setYRot(90.0f);
+                    target.setYHeadRot(90.0f);
+                    throw new GameTestAssertException("Het doelwit draaide zich om");
+                }
+                if (side < reach) {
+                    throw new GameTestAssertException("De drone ging niet naar achter de rug van zijn doelwit: " + side);
+                }
+            });
         });
     }
 

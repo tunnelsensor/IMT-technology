@@ -113,6 +113,20 @@ public record ImtArsenal(List<ArsenalDrone> drones) {
         return ready.size() <= wanted ? List.copyOf(ready) : List.copyOf(ready.subList(0, wanted));
     }
 
+    /**
+     * Hoofdstuk 140: de drone die er het best aan toe is van wat klaar hangt (uit je baan, of van bij jou), of null. Voor
+     * een spionagedrone: die moet onopvallend zijn, en een gehavende drone rookt en vonkt.
+     */
+    public @Nullable ArsenalDrone pickHealthiest(boolean orbit) {
+        ArsenalDrone best = null;
+        for (ArsenalDrone drone : drones) {
+            if (drone.isReady(orbit) && (best == null || drone.health() > best.health())) {
+                best = drone;
+            }
+        }
+        return best;
+    }
+
     public ImtArsenal with(ArsenalDrone drone) {
         List<ArsenalDrone> list = new ArrayList<>(drones);
         list.add(drone);

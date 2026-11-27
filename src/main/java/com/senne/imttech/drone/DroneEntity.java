@@ -68,7 +68,7 @@ import org.jetbrains.annotations.Nullable;
 public class DroneEntity extends PathfinderMob implements com.senne.imttech.weapons.EmpTarget {
     public enum Mode {
         ATTACK, GUARD, SCOUT,
-        /** Fase 6: volgt stiekem iemand en rapporteert (onzichtbaar, valt niet aan). */
+        /** Fase 6: volgt stiekem iemand en rapporteert (valt niet aan). Sinds hoofdstuk 140 te zien en neer te halen. */
         SPY,
         /** Fase 7: vervoert jou, een vracht of iemand anders. */
         TRANSPORT,
@@ -154,20 +154,31 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
         this.slot = slot;
         this.lifeTicks = lifeTicks;
         this.fireCooldown = 10 + slot * 3; // niet allemaal tegelijk schieten
+        this.stealth = mode == Mode.SPY;
     }
 
     /**
-     * Een spion en een cloakingdrone vallen niet op: ze worden niet getekend (maar ze zijn er wel
-     * echt, dus wie weet waar ze hangen, kan ze uit de lucht slaan).
+     * Hoofdstuk 140: een spionagedrone komt en gaat stil: geen streep vonken, geen wolkje, en zijn vertrekgeluid heel
+     * zacht. Een eigen vlag en niet zijn taak: terwijl hij wegvliegt, is zijn taak al "opstijgen". Alleen op de server.
+     */
+    private boolean stealth;
+
+    /**
+     * Een cloakingdrone valt niet op: hij wordt niet getekend (maar hij is er wel echt, dus wie weet waar hij hangt, kan
+     * hem uit de lucht slaan).
      *
-     * Dit hangt aan hun taak en niet aan setInvisible(): dat vlagje zet Minecraft bij de eerste
-     * tick weer uit, omdat er geen onzichtbaarheidsdrankje werkt. Daardoor waren ze vroeger
-     * gewoon te zien. De taak (DATA_MODE) kent ook jouw spel, dus daar klopt het ook.
+     * Dit hangt aan zijn taak en niet aan setInvisible(): dat vlagje zet Minecraft bij de eerste
+     * tick weer uit, omdat er geen onzichtbaarheidsdrankje werkt. De taak (DATA_MODE) kent ook jouw spel, dus daar klopt
+     * het ook.
+     *
+     * Tot hoofdstuk 140 was ook de spionagedrone zo onzichtbaar, voor iedereen. Jouw wens: "je ziet helemaal niets, de
+     * drone is er wel maar visueel zie je hem niet, zorg dat die drone je sneaky volgt maar dat je hem wel kunt spotten en
+     * je die kunt vernietigen". Nu wordt hij gewoon getekend (met zijn lampjes), en blijft hij uit beeld door waar hij
+     * hangt (zie flyAsSpy).
      */
     @Override
     public boolean isInvisible() {
-        Mode mode = getMode();
-        return mode == Mode.SPY || mode == Mode.ILLUSION || super.isInvisible();
+        return getMode() == Mode.ILLUSION || super.isInvisible();
     }
 
     /** Hoe lang hij nog blijft (ticks); -1 = tot iemand hem terugroept. */
@@ -272,7 +283,8 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
         currentTarget = null;
         lockedTargetId = null;
         setInvisible(false);
-        level.playSound(null, getX(), getY(), getZ(), ModSounds.DRONE_RECALL.get(), SoundSource.NEUTRAL, 0.7f, 1.3f);
+        // Een spionagedrone vertrekt bijna zonder geluid (hoofdstuk 140: hij hangt vlak bij zijn doelwit).
+        level.playSound(null, getX(), getY(), getZ(), ModSounds.DRONE_RECALL.get(), SoundSource.NEUTRAL, stealth ? 0.15f : 0.7f, 1.3f);
     }
 
     @Override
@@ -305,19 +317,21 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
         return getMode() == Mode.ILLUSION;
     }
 
-    /** Wat een transportdrone doet: jou dragen, vracht brengen, iemand oppakken of meevliegen. */
+    /**
+     * Wat een transportdrone doet: jou dragen, vracht brengen of iemand oppakken. (Tot hoofdstuk 140 was er ook een rol
+     * voor twee drones die bij een rit alleen meevlogen; die zijn weg, jouw wens.)
+     */
     public enum TransportRole {
         /** Draagt de speler (jij hangt eronder). */
         CARRIER,
-        /** Vliegt alleen mee, voor de show. */
-        FOLLOWER,
         /** Brengt spullen naar een plek. */
         CARGO,
         /** Pakt een speler/dier/monster op en zet het elders neer. */
         GRABBER
     }
 
-    private TransportRole transportRole = TransportRole.FOLLOWER;
+    /** Tot setupTransport het zegt: de drager. Zonder passagier roept die zichzelf meteen terug (zie flyAsTransport). */
+    private TransportRole transportRole = TransportRole.CARRIER;
     /** Waar een transportdrone naartoe moet (autopiloot, vracht, oppakken), of null. */
     private @Nullable BlockPos destination;
     /** De vracht van een vrachtdrone. */
@@ -721,9 +735,26 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
 
     // ---------------------------------------------------------------- Spionagedrone
 
+    /** Hoofdstuk 140: hangt de spionagedrone nu in beeld van zijn doelwit? (Om de paar ticks nagekeken, zie flyAsSpy.) */
+    private boolean spyInView;
+    /** De kant van zijn doelwit waar de spionagedrone hangt (een richting in het platte vlak), of null = nog niet gekozen. */
+    private @Nullable Vec3 spySide;
+
     /**
-     * De spionagedrone hangt achter en boven zijn doelwit: zo ziet hij alles, en het doelwit
-     * kijkt er net niet tegenaan. Hij vecht nooit.
+     * De spionagedrone hangt achter en boven zijn doelwit, op afstand: zo ziet hij alles, en het doelwit kijkt er niet
+     * tegenaan. Hij vecht nooit.
+     *
+     * Hoofdstuk 140: hij is nu te zien, dus hij moet uit beeld blijven door waar hij hangt.
+     * <ul>
+     *   <li>Loopt zijn doelwit gewoon door, dan blijft de drone aan de kant waar hij al hing (achter hem).</li>
+     *   <li>Kijkt zijn doelwit zijn kant op (en zit er niets tussen), dan schuift hij rustig naar achter zijn rug. Dat
+     *       duurt een paar tellen: wie zich omdraait, ziet hem dus even hangen. Dat is je kans om hem te spotten en neer te
+     *       halen.</li>
+     *   <li>Zit er een muur of een dak tussen zijn plek en zijn doelwit, dan komt hij dichterbij, tot waar de lucht vrij is
+     *       (zoals een camera achter je in de derde persoon). Eerst vloog hij dan een heuvel of plafond in.</li>
+     *   <li>Raakt hij ver achterop (een sprint, een elytra), dan geeft hij gas; meer dan 48 blokken (een teleport), dan
+     *       springt hij mee.</li>
+     * </ul>
      */
     private void flyAsSpy(ServerLevel level, ServerPlayer owner) {
         LivingEntity target = ImtSpy.targetOf(this, owner);
@@ -732,18 +763,61 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
             moveControl.setWantedPosition(getX(), getY(), getZ(), 0.2);
             return;
         }
-        Vec3 back = Vec3.directionFromRotation(0.0f, target.getYRot()).scale(-ImtConfig.Recon.SPY_FOLLOW_DISTANCE);
-        double wantedX = target.getX() + back.x;
-        double wantedY = target.getY() + ImtConfig.Recon.SPY_FOLLOW_HEIGHT;
-        double wantedZ = target.getZ() + back.z;
-        // Hij mag stevig doorvliegen, anders raakt hij een rennende speler kwijt.
-        moveControl.setWantedPosition(wantedX, wantedY, wantedZ, 1.8);
+        Vec3 spot = spySpot(level, target);
+        // Zolang zijn doelwit in de buurt is, schuift hij rustig naar zijn plek (ook als die plek ver is omdat zijn doelwit
+        // zich omdraaide: dan zie je hem een paar tellen). Loopt zijn doelwit van hem weg (rennen, een elytra), dan mag hij
+        // stevig doorvliegen, anders raakt hij het kwijt.
+        double usual = Math.hypot(ImtConfig.Recon.SPY_TAIL_DISTANCE, ImtConfig.Recon.SPY_TAIL_HEIGHT);
+        boolean behind = distanceTo(target) > usual + 6.0;
+        moveControl.setWantedPosition(spot.x, spot.y, spot.z, behind ? 1.8 : ImtConfig.Recon.SPY_SNEAK_SPEED);
         getLookControl().setLookAt(target, 30.0f, 30.0f);
         // Te veel achterstand (portaal, teleport, elytra)? Dan springt hij mee.
         if (distanceToSqr(target) > 48 * 48) {
-            moveTo(wantedX, wantedY, wantedZ);
+            moveTo(spot.x, spot.y, spot.z);
             setDeltaMovement(Vec3.ZERO);
         }
+    }
+
+    /** Waar de spionagedrone nu hoort te hangen (zie flyAsSpy). */
+    private Vec3 spySpot(ServerLevel level, LivingEntity target) {
+        Vec3 eye = target.getEyePosition();
+        Vec3 toMe = position().subtract(eye);
+        // In beeld? Binnen de hoek van waar hij kijkt, en niets ertussen. Dat laatste kost een straal door de wereld:
+        // om de vijf ticks is genoeg.
+        if (tickCount % 5 == 0 || spySide == null) {
+            spyInView = toMe.lengthSqr() > 1.0E-4
+                    && target.getViewVector(1.0f).dot(toMe.normalize()) > Math.cos(Math.toRadians(ImtConfig.Recon.SPY_HIDE_ANGLE))
+                    && target.hasLineOfSight(this);
+        }
+        Vec3 flat = new Vec3(toMe.x, 0, toMe.z);
+        if (spyInView || spySide == null || flat.lengthSqr() < 1.0) {
+            // In beeld, net aangekomen, of recht boven hem: naar achter zijn rug (waar zijn hoofd vandaan kijkt).
+            spySide = Vec3.directionFromRotation(0.0f, target.getYHeadRot()).scale(-1);
+        } else {
+            spySide = flat.normalize(); // uit beeld: hij blijft aan de kant waar hij al hing
+        }
+        return spySpot(level, target, spySide);
+    }
+
+    /**
+     * De plek van een spionagedrone aan deze kant van zijn doelwit ({@code side}: een richting in het platte vlak): zo ver
+     * weg en zo hoog als de config zegt, maar nooit door een muur of dak. Zit er iets tussen, dan de plek tot waar de lucht
+     * vrij is, gezien vanaf de ogen van zijn doelwit (zoals een camera achter je in de derde persoon). Ook bij het
+     * aankomen (ImtDrones.launchSpy): zo komt hij binnen in dezelfde kamer als zijn doelwit, en niet in de muur erachter.
+     */
+    public static Vec3 spySpot(ServerLevel level, LivingEntity target, Vec3 side) {
+        Vec3 eye = target.getEyePosition();
+        Vec3 ideal = new Vec3(target.getX() + side.x * ImtConfig.Recon.SPY_TAIL_DISTANCE,
+                target.getY() + ImtConfig.Recon.SPY_TAIL_HEIGHT, target.getZ() + side.z * ImtConfig.Recon.SPY_TAIL_DISTANCE);
+        net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(eye, ideal,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return ideal;
+        }
+        Vec3 free = hit.getLocation().subtract(eye);
+        double length = Math.max(0.0, free.length() - 0.8);
+        return length < 1.0E-3 ? eye : eye.add(free.normalize().scale(length));
     }
 
     // ---------------------------------------------------------------- Transportdrones (fase 7)
@@ -770,22 +844,6 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
                     return;
                 }
                 flyToDestination(level, owner);
-            }
-            case FOLLOWER -> {
-                // Escortedrones vliegen alleen mee zolang de speler echt vliegt.
-                if (ImtTransport.carrierOf(owner) == null) {
-                    recall(level);
-                    return;
-                }
-                // Toch ver achtergeraakt (je teleporteerde, of ging nog sneller)? Dan springt hij bij, net als de
-                // andere drones (zie customServerAiStep). Vroeger bleef hij achter: met de autopiloot of al sprintend
-                // vlieg je sneller dan hij vloog. Ver weg viel hij stil, en na de rit stond hij nog op "On a job".
-                if (distanceToSqr(owner) > 48 * 48) {
-                    Vec3 spot = circleSpot(owner);
-                    moveTo(spot.x, spot.y, spot.z);
-                    setDeltaMovement(Vec3.ZERO);
-                }
-                followOwner(owner);
             }
         }
     }
@@ -1055,13 +1113,7 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
             return;
         }
         Vec3 spot = circleSpot(owner);
-        double speed = 0.8;
-        if (isTransport()) {
-            // Een escortedrone bij een rit: raakt hij achterop (met zijn gewone snelheid haalt hij de autopiloot en
-            // sprinten niet), dan geeft hij gas, hoe verder hoe meer. Zo blijft hij bij je in plaats van achter te blijven.
-            speed = Math.min(3.0, 0.8 + Math.max(0.0, position().distanceTo(spot) - 3.0) * 0.25);
-        }
-        moveControl.setWantedPosition(spot.x, spot.y, spot.z, speed);
+        moveControl.setWantedPosition(spot.x, spot.y, spot.z, 0.8);
     }
 
     /** Waar een drone die met je meevliegt (zonder escorteformatie) nu hoort te hangen: in een kringetje om je heen. */
@@ -1105,14 +1157,16 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
         launchTicks++;
         setDeltaMovement(0, ImtConfig.Drones.LAUNCH_SPEED, 0);
         hasImpulse = true;
-        if (launchTicks % 2 == 0) {
+        if (launchTicks % 2 == 0 && !stealth) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() - 0.2, getZ(), 2, 0.08, 0.05, 0.08, 0.02);
         }
         boolean highEnough = getY() >= launchFrom + Math.round(ImtConfig.Drones.ORBIT_HEIGHT);
         boolean stuck = horizontalCollision || verticalCollision;
         if (highEnough || stuck || launchTicks >= Math.round(ImtConfig.Drones.LAUNCH_TICKS)
                 || getY() > level.getMaxBuildHeight() + 16) {
-            level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.02);
+            if (!stealth) {
+                level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.02);
+            }
             returnToArsenal(level);
             discard();
         }
@@ -1133,13 +1187,17 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
             setYRot(yaw);
             yBodyRot = yaw;
         }
-        // Een streep vonken achter hem aan, zodat je hem uit de lucht ziet komen.
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.4, getZ(), 2, 0.05, 0.1, 0.05, 0.01);
+        // Een streep vonken achter hem aan, zodat je hem uit de lucht ziet komen. (Niet bij een spionagedrone, hoofdstuk 140.)
+        if (!stealth) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.4, getZ(), 2, 0.05, 0.1, 0.05, 0.01);
+        }
         // Aangekomen, of ergens tegenaan gevlogen? Dan is de duik klaar.
         if (current.done() || horizontalCollision || verticalCollision) {
             dive = null;
             setDeltaMovement(0, 0, 0);
-            level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 6, 0.2, 0.1, 0.2, 0.02);
+            if (!stealth) {
+                level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 6, 0.2, 0.1, 0.2, 0.02);
+            }
         }
     }
 
@@ -1389,6 +1447,10 @@ public class DroneEntity extends PathfinderMob implements com.senne.imttech.weap
             // Neergehaald: uit het arsenaal, en een beetje schroot valt op de grond. (Ook als je in een andere wereld
             // bent. Een oude kopie, zie stale, kost je niets: die drone hangt in je arsenaal al weer in zijn baan.)
             ServerPlayer owner = ownerAnywhere(level);
+            // Hoofdstuk 140: een neergehaalde spionagedrone stopt zijn opdracht meteen, en het rapport zegt wie het deed.
+            if (isSpy() && !stale && owner != null) {
+                ImtSpy.onDroneDestroyed(owner, this, source);
+            }
             if (arsenalId != null && !settled && !stale && owner != null) {
                 ArsenalServer.destroyed(owner, arsenalId, level, position());
             }

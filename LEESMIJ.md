@@ -376,9 +376,9 @@ in de lucht — ze lossen niet ter plekke op. Pas als ze boven zijn, staan ze we
 arsenaal.
 
 Een drone die bezig is, houdt het stukje wereld rond zich wakker, zoals een speler: zo vliegt een **vrachtdrone** ook
-naar een kist die ver weg staat gewoon door (vroeger viel hij stil zodra hij te ver van je weg was). De twee drones die
-met je **meevliegen** als drones je dragen, houden je bij: raken ze achterop (de autopiloot en sprinten zijn snel), dan
-geven ze gas, en zijn ze te ver weg, dan springen ze bij. Ga je door een **portaal**, dan gaan je escorte en je zwerm
+naar een kist die ver weg staat gewoon door (vroeger viel hij stil zodra hij te ver van je weg was). Bij een rit
+(**Fly with drones**) gaat er sinds 27 november alleen nog de drone mee die je draagt: de twee die er vroeger naast
+vlogen en niets deden, zijn weg. Ga je door een **portaal**, dan gaan je escorte en je zwerm
 met je mee (sinds 13 november); de rest vliegt terug naar zijn baan.
 
 Hoe hoog precies staat in `config/imttech.toml` (`drones.orbitHeight`). Hoeveel drones er maximaal in een
@@ -404,13 +404,23 @@ hoeveel het er echt worden.
 - **Stand down** (,): alles stopt meteen.
 
 ### Spionagedrone (.)
-Volgt iemand 10 minuten stiekem (hij is onzichtbaar, maar wel raakbaar):
+Volgt iemand 10 minuten stiekem:
 live positie op je kompas, elke 30 seconden een rapport, een logboek van alles wat hij doet,
 en je kunt live meekijken (tot ongeveer 110 blokken; verder weg stuurt Minecraft de drone niet
 naar jouw spel).
 
+Sinds 27 november is hij **te zien** (eerst was hij voor iedereen onzichtbaar): een kleine drone met een wit lampje.
+Hij blijft uit beeld door waar hij hangt: 10 blokken achter zijn doelwit en 6 erboven, en hij komt en gaat zonder
+vonken of geluid. Loop je gewoon door, dan hangt hij achter je. Draai je je om, dan zie je hem een paar tellen hangen
+terwijl hij naar achter je rug schuift: dat is je kans. Je haalt hem neer met alles wat een drone raakt (een boog,
+een wapen, een zwaard als je erbij kunt; hij heeft 12 levens, zoals elke drone), en torentjes en security drones van
+een basis schieten op de spionagedrone van een indringer. Wie hem stuurde, hoort dan "Spy drone tailing ... was shot
+down", krijgt zijn rapport toch, en leest in de laatste regel wie het deed; de drone is hij kwijt (wat schroot valt
+op de grond). Voor een opdracht neemt I.M.T je beste drone: een gehavende drone rookt en valt meteen op. De afstand
+staat in de config (`[recon] spyTailDistance`, `spyTailHeight`, `spyHideAngle`, `spySneakSpeed`).
+
 ### Transport
-- **Zelf vliegen**: drones tillen je op. Je vliegt de kant op waar je **kijkt**, spatie geeft
+- **Zelf vliegen**: een drone tilt je op. Je vliegt de kant op waar je **kijkt**, spatie geeft
   extra lift, sprinten is sneller, **sluipen (shift) = landen**.
 - **Autopiloot**: naar je huidige waypoint. Kies je onderweg een ander waypoint (of je sterfplek), dan draait de
   drone bij en vliegt hij daarheen (hoofdstuk 139); I.M.T zegt "New destination. Changing course."

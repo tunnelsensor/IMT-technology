@@ -152,21 +152,46 @@ public final class ImtSpy {
      * @param reasonKey vertaalsleutel voor de reden (bv. "voorbij", "drone neergehaald")
      */
     public static void stop(ServerPlayer owner, String reasonKey) {
+        // Was de drone er niet meer (de vangnet-controle in tickMission)? Dan is hij neergehaald of verdwenen: dat is geen
+        // "complete", ook al weten we niet door wie.
+        boolean destroyed = reasonKey.equals("imt.imttech.spy.log.end_destroyed");
+        stop(owner, Component.translatable(reasonKey), destroyed ? "imt.imttech.msg.spy_destroyed" : "imt.imttech.msg.spy_finished",
+                destroyed ? ImtMessagePayload.Level.ALERT : ImtMessagePayload.Level.BOOT);
+    }
+
+    /**
+     * Hoofdstuk 140 (jouw wens: de spionagedrone "moet je kunnen spotten en vernietigen"): de drone van deze opdracht is
+     * neergehaald. De opdracht stopt meteen; de laatste regel van het rapport zegt door wie (als we dat weten), en de
+     * eigenaar hoort dat zijn drone neergehaald is in plaats van "Surveillance complete". Het rapport krijgt hij nog.
+     * Aangeroepen door de drone zelf, op het moment dat hij sterft.
+     */
+    public static void onDroneDestroyed(ServerPlayer owner, DroneEntity drone, net.minecraft.world.damagesource.DamageSource source) {
+        Mission mission = of(owner);
+        if (mission == null || !drone.getUUID().equals(mission.droneId)) {
+            return;
+        }
+        Entity killer = source.getEntity();
+        Component last = killer == null ? Component.translatable("imt.imttech.spy.log.end_destroyed")
+                : Component.translatable("imt.imttech.spy.log.end_destroyed_by", killer.getDisplayName().getString());
+        stop(owner, last, "imt.imttech.msg.spy_destroyed", ImtMessagePayload.Level.ALERT);
+    }
+
+    /** Het echte stoppen: {@code lastLine} komt als laatste regel in het rapport, {@code messageKey} hoort de eigenaar. */
+    private static void stop(ServerPlayer owner, Component lastLine, String messageKey, ImtMessagePayload.Level level) {
         Mission mission = MISSIONS.remove(owner.getUUID());
         if (mission == null) {
             return;
         }
-        ServerLevel level = owner.level().getServer().getLevel(mission.dimension);
-        DroneEntity drone = findDrone(level, mission);
+        ServerLevel missionLevel = owner.level().getServer().getLevel(mission.dimension);
+        DroneEntity drone = findDrone(missionLevel, mission);
         if (drone != null) {
-            drone.recall(drone.level() instanceof ServerLevel droneLevel ? droneLevel : level);
+            drone.recall(drone.level() instanceof ServerLevel droneLevel ? droneLevel : missionLevel);
         }
         if (mission.watching) {
             ImtServer.stopWatching(owner);
         }
-        add(mission, Component.translatable(reasonKey));
-        ImtServer.send(owner, Component.translatable("imt.imttech.msg.spy_finished", mission.targetName),
-                ImtMessagePayload.Level.BOOT);
+        add(mission, lastLine);
+        ImtServer.send(owner, Component.translatable(messageKey, mission.targetName), level);
         // Het eindrapport: de client bewaart het en opent het scherm.
         ModNetwork.sendTo(owner, new SpyReportPayload(mission.targetName, List.copyOf(mission.log), true));
         // En nog één statusbericht, zodat de HUD weet dat er geen opdracht meer is.
