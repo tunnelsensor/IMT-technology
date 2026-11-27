@@ -47,8 +47,13 @@ public final class ModNetwork {
      * kanaal in plaats van een nummer in je lijst) en zijn scherm (RelayEditPayload) zijn anders, en een relais kan van een
      * andere kern komen (Relay.via). Een oudere versie zou die berichten verkeerd lezen; nu krijgt die speler bij het
      * inloggen de melding dat zijn versie niet past.
+     *
+     * 57 (hoofdstuk 140): geen maximum van 16 programma's meer. De programma's gaan in stukken naar de app Logic (de
+     * momentopname van de desktop heeft "order", "full" en "more" bij zijn diagrammen; zie SecurityOs.logicSnapshot), en
+     * een RC program in de lijst van een RC Car heeft een veld erbij (RcCarProgramsPayload.Program.preview). Een oudere
+     * versie zou een stuk van de lijst voor de hele lijst aanzien.
      */
-    private static final String PROTOCOL_VERSION = "56";
+    private static final String PROTOCOL_VERSION = "57";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

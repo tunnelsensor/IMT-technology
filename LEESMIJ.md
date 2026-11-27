@@ -1451,7 +1451,7 @@ when keycard("Lab door"):
 
   Verander je bovenaan `room = "Vault"`, dan werkt alles voor de kluis. Een when moet al weten op welk
   apparaat hij wacht voor er iets draait, dus hij neemt de **beginwaarde** van die namen (zoals ze bovenaan
-  staan, en een `int` afgerond zoals altijd: `n: int = 7 / 2` geeft "Gate 3"): krijgt `room` tijdens het
+  staan, en een `int` afgerond zoals altijd: `int n = 7 / 2` geeft "Gate 3"): krijgt `room` tijdens het
   draaien een andere waarde, dan blijft hij op "Lab door" wachten. Een naam die pas in de when bestaat (`i`
   van een lus, `card.name`, `code`) kan in de when-regel zelf niet, en ook een gedeelde naam van een global
   script niet (die kan later veranderen); dat zegt Check. Bovenaan mag een gedeelde naam wel:
@@ -1492,11 +1492,18 @@ when keycard("Lab door"):
   vak voor het bereik (`3`, of `1, 4`); een **WHILE**-blokje een vak voor de voorwaarde. Een naam een
   waarde geven is een geel **SET**-blokje, een naam helemaal links een **AT START**-blokje (met een vak
   voor de naam en een vak voor de waarde).
-- **Soorten** (sinds 4 november, zoals in Python): zet een soort-woord achter een naam met een dubbele punt:
-  `count: int = 0`, `speed: float = 1.5`, `mode: string = "day"`, `lockdown: bool = false`. Zo'n naam houdt
+- **Soorten** (sinds 4 november; sinds 27 november met het soort-woord **voor** de naam, zoals in C# en zoals
+  bij een parameter): `int count = 0`, `float speed = 1.5`, `string mode = "day"`, `bool lockdown = false`. Zo'n naam houdt
   die soort: een `int` is een heel getal (krijgt hij 2,5, dan wordt het 2; `7 / 2` wordt 3, zoals in C++),
   een `float` een kommagetal, een `string` tekst en een `bool` waar of onwaar. Zonder soort-woord raadt de
-  taal de soort uit de waarde, zoals altijd. Na `naam:` toont Ctrl+Spatie de vier soorten.
+  taal de soort uit de waarde, zoals altijd. Aan het begin van een regel toont Ctrl+Spatie de vier soorten.
+  Tot 27 november schreef je het soort-woord achter de naam (`count: int = 0`): code die je al bewaard had,
+  zet de mod bij het laden vanzelf om (ook op een RC Car, een SD-kaart en in je templates), en typ je het nog
+  zo, dan zegt Check hoe het nu moet.
+- **Korter rekenen** (sinds 27 november): `count += 1` is hetzelfde als `count = count + 1`. Zo ook `count -= 1`
+  (aftrekken), `count *= 2` (keer) en `count /= 2` (delen); `name += "b"` plakt tekst erachter. Het werkt in een
+  when of def, op een naam die al een waarde heeft. In de blokjes staat de lange vorm (`count + 1`) in het
+  SET-blokje; je eigen korte regel blijft in je code staan zolang je in de blokjes niets verandert.
 - **Parameters** (sinds 4 november): een def kan waarden meekrijgen: `def open_door(string door, float secs):`
   en dan `open_door("Vault door", 3)`. Sinds 15 november schrijf je het **soort-woord vóór de naam, zonder dubbele
   punt**, zoals in C# (`bool temp`, niet meer `temp: bool`); het soort-woord mag ook weg (`def open_door(door):`, dan
@@ -1521,7 +1528,7 @@ when keycard("Lab door"):
   ```
 - **Global scripts** (sinds 4 november): een diagram waarvan de eerste regel `global` is, mag alleen defs en
   namen bevatten, en die kan **elk diagram** van dezelfde kern gebruiken. Een def erin
-  (`def activate_alarm():`) roep je overal aan; een naam erin (`lockdown: bool = false`) is een
+  (`def activate_alarm():`) roep je overal aan; een naam erin (`bool lockdown = false`) is een
   **gedeelde naam**: elk diagram leest en verandert dezelfde waarde (een hendel zet `lockdown = true`, een
   keycardlezer kijkt `if lockdown: deny()`), en de kern bewaart hem, ook na een herstart en na opnieuw
   bewaren (alleen een nieuwe naam of een andere soort begint opnieuw). Je mag zoveel global scripts hebben
@@ -1535,7 +1542,7 @@ when keycard("Lab door"):
   ```
   global
 
-  lockdown: bool = false
+  bool lockdown = false
 
   def activate_alarm():
       alarm("Base lockdown!")
@@ -2385,7 +2392,9 @@ alleen oppakken, de cel eruit halen en de arm eraf halen moet van dichtbij (8 bl
 Core: **+** en dan **RC program** (in de lijst met een groene **C**). Het is de editor die je kent: kleuren,
 **Ctrl+Spatie** toont wat je kunt typen, **Check** kijkt het na, **Save** bewaart het op de server, en met **Help** staat
 rechts alles wat de auto kent (klik op een regel en hij staat in je code). Een RC program neemt evenveel plaats in als
-een serverdiagram of een robot- of droneprogramma: dezelfde ruimte op de SSD, en samen hooguit 16 per server. Het is
+een serverdiagram of een robot- of droneprogramma: dezelfde ruimte op de SSD. Een maximum van 16 per server is er
+sinds 27 november niet meer: je maakt er zoveel als je opslag toelaat (alleen een veiligheidsgrens van 1000, `[logic]
+maxPrograms` in `imttech.toml`, en die haal je niet). Het is
 hooguit 8000 tekens lang (zoveel kan een auto bewaren). De server voert het zelf niet uit; het is voor je auto's.
 
 Op de auto laden kan op twee plekken:

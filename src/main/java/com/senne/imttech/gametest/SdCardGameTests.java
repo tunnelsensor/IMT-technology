@@ -278,10 +278,12 @@ public final class SdCardGameTests {
             ImtTechGameTests.osAction(buyer, absB, "logic_enable", "name", "Gate", "on", "true");
             check(coreB.logic().program("Gate").enabled() && coreB.logic().program("Gate").locked(),
                     "Aanzetten lukte niet, of het programma is niet meer op slot");
-            // Wat het scherm van de koper van zijn programma's krijgt (een ander programma erbij verandert de lijst, zodat de
-            // volgende momentopname hem opnieuw stuurt: het aanzetten stuurde hem al met zijn melding).
+            // Wat het scherm van de koper van zijn programma's krijgt, zoals een desktop die net opengaat. (Het aanzetten
+            // stuurde het programma al met zijn melding, en sinds hoofdstuk 140 gaat alleen nog mee wat veranderde: daarom
+            // doen we hier alsof het scherm nog niets had.)
             coreB.logic().put(null, new LogicProgram("Other", false,
                     GraphConverter.toGraph(ScriptParser.parse(LIGHTS_CODE), null), LIGHTS_CODE));
+            SecurityOs.forgetSentLogic(SecurityOs.session(buyer));
             CompoundTag buyerView = SecurityOs.snapshot(coreB, level, SecurityOs.session(buyer), true);
             check(buyerView.contains("logic"), "De koper kreeg de nieuwe lijst met programma's niet (de test bewijst dan niets)");
             String sent = buyerView.getCompound("logic").toString();

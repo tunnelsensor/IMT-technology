@@ -213,8 +213,10 @@ public final class SdDesktop {
         if (!stats.online()) {
             return Result.fail("Not installed: " + stats.problem());
         }
-        if (store.programs().size() >= LogicStore.MAX_PROGRAMS) {
-            return Result.fail("Not installed: a server holds at most " + LogicStore.MAX_PROGRAMS + " programs");
+        // Hoofdstuk 140: geen maximum van 16 meer; alleen de veiligheidsgrens uit de config (standaard 1000).
+        if (store.programs().size() >= LogicStore.maxPrograms()) {
+            return Result.fail("Not installed: this server holds at most " + LogicStore.maxPrograms()
+                    + " programs (imttech.toml, [logic] maxPrograms)");
         }
         int used = store.blocks() + graph.size();
         if (used > stats.capacity()) {

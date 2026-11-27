@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  *       {@code accept()} en {@code deny()} alleen vanuit een lezer of paneel, {@code player...} ook vanuit een
  *       netwerkknop of -hendel (hoofdstuk 38), en {@code lever.on} alleen vanuit {@code when lever(...)};</li>
  *   <li>hoofdstuk 43: een def aanroepen met te weinig of de verkeerde waarden, een naam met een soort-woord die iets
- *       anders krijgt ({@code count: int = 2.5}), een gedeelde naam die een diagram zelf nog eens maakt, en een global
+ *       anders krijgt ({@code int count = 2.5}), een gedeelde naam die een diagram zelf nog eens maakt, en een global
  *       script met een when erin.</li>
  * </ul>
  * Een fout hoort bij {@code ref}: een regel in de code, of een blokje in de blokjes.
@@ -165,7 +165,7 @@ public final class ScriptChecker {
         // Een global script (hoofdstuk 43): alleen defs en gedeelde namen.
         if (script.global()) {
             for (Script.Handler handler : script.handlers()) {
-                problems.add(new Problem(handler.ref(), "A global script holds only defs and shared names (like lockdown: bool = false):"
+                problems.add(new Problem(handler.ref(), "A global script holds only defs and shared names (like bool lockdown = false):"
                         + " put this when in another diagram"));
             }
             if (kind != ProgramKind.SERVER) {
@@ -336,7 +336,7 @@ public final class ScriptChecker {
     }
 
     /**
-     * Past deze waarde bij het soort-woord (hoofdstuk 43)? {@code count: int = 2.5} niet, {@code lockdown: bool = 0}
+     * Past deze waarde bij het soort-woord (hoofdstuk 43)? {@code int count = 2.5} niet, {@code bool lockdown = 0}
      * niet. {@code old} is de soort die de naam al had (of null): een soort-woord mag die niet veranderen. Geeft de
      * fout, of null.
      */
@@ -352,7 +352,7 @@ public final class ScriptChecker {
         if (!declared.accepts(Expr.typeOf(value), literal)) {
             return name + " is " + Checks.describeType(declared) + ": you cannot give it "
                     + (literal != null && declared == VarType.INT ? Expr.number(literal) : Expr.describe(Expr.typeOf(value)))
-                    + ", like " + name + ": " + typeWord + " = " + declared.emptyCode();
+                    + ", like " + typeWord + " " + name + " = " + declared.emptyCode();
         }
         return null;
     }

@@ -651,6 +651,11 @@ public sealed interface Expr {
                 throw new LogicException("Use == to compare (one = is not allowed here)");
             }
             Lexer.Token token = peek();
+            // Hoofdstuk 140: count += 1 is een regel op zichzelf, geen stuk van een voorwaarde of een waarde.
+            if (token.type() == Lexer.Type.SYMBOL && List.of("+=", "-=", "*=", "/=").contains(token.text())) {
+                throw new LogicException(token.text() + " only works on a line of its own, like count " + token.text()
+                        + " 1 (use == to compare)");
+            }
             if (token.type() == Lexer.Type.SYMBOL && List.of("==", "!=", "<", "<=", ">", ">=").contains(token.text())) {
                 next();
                 Expr right = sum();

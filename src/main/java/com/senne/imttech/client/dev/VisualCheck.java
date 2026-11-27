@@ -3737,6 +3737,32 @@ public final class VisualCheck {
                 }
             });
             t.shot(10, "l02_logic_help");
+            // Hoofdstuk 140: het soort-woord voor de naam en count += 1, met de Help bij NAMES (variables); de schrijfwijze van
+            // vroeger (count: int = 0) geeft een fout die zegt hoe het nu moet.
+            String names140 = """
+                    bool armed = false
+                    int count = 0
+
+                    when keycard("Lab door"):
+                        count += 1
+                        string note = f"Card {count}"
+                        log(note)
+                        if armed:
+                            deny()
+                    """;
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourLogic("Names", names140, true);
+                    os.tourLogicHelpAt("NAMES (variables)");
+                }
+            });
+            t.shot(10, "l02b_logic_names_type_first");
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourLogic("Names", names140.replace("int count = 0", "count: int = 0"), false);
+                }
+            });
+            t.shot(10, "l02c_logic_old_form_error");
             t.step(0, () -> {
                 if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
                     os.tourLogic("Lab", code.replace("pulse(\"Vault door\", 3)", "opn(\"Vault door\")"), false);
@@ -3876,6 +3902,26 @@ public final class VisualCheck {
                 }
             });
             t.shot(10, "l19_logic_robot_blocks");
+            // Hoofdstuk 140: geen maximum van 16 programma's meer. Dertig diagrammen erbij: de lijst schuift met het
+            // muiswiel, en een pijltje rechtsboven in de lijst zegt dat er nog meer staan.
+            t.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                    for (int i = 1; i <= 30; i++) {
+                        String gate = "when button(\"Gate " + i + "\"):\n    pulse(\"Vault door\", " + i + ")\n";
+                        be.logic().put(null, new com.senne.imttech.logic.program.LogicProgram(String.format("Gate %02d", i),
+                                i % 3 != 0, com.senne.imttech.logic.program.GraphConverter.toGraph(
+                                        com.senne.imttech.logic.program.ScriptParser.parseUnchecked(gate,
+                                                com.senne.imttech.logic.program.ProgramKind.SERVER), null), gate));
+                    }
+                    be.setChanged();
+                }
+            });
+            t.step(20, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+                    os.tourLogic("Lab", code, false);
+                }
+            });
+            t.shot(10, "l20_logic_many_programs");
             t.close(10);
         }
 

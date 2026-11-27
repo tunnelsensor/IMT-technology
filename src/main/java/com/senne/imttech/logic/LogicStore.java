@@ -29,8 +29,18 @@ import org.jetbrains.annotations.Nullable;
 public final class LogicStore {
     /** Zoveel kaarten kan één netwerk hooguit schrijven. */
     public static final int MAX_CARDS = 200;
-    /** Zoveel diagrammen kan één server hooguit hebben. */
-    public static final int MAX_PROGRAMS = 16;
+    /**
+     * Zoveel programma's (diagrammen, robot-, drone- en RC programs samen) kan één server hooguit hebben. Tot hoofdstuk
+     * 140 waren dat er 16 (jouw wens: "max 16 diagrams, haal dit maximum weg ... zoveel scripts als je wilt"). Nu is je
+     * opslag de grens (elk blokje kost ruimte op je SSD's), en dit is alleen nog een veiligheidsgrens uit de config
+     * ([logic] maxPrograms, standaard 1000; 0 = geen): zo kan iets dat programma's blijft maken je wereld niet opblazen.
+     * De grens geldt bij het maken van een programma (bewaren, installeren van een SD-kaart); wat al bewaard is, wordt
+     * altijd geladen.
+     */
+    public static int maxPrograms() {
+        int max = Math.round(com.senne.imttech.config.ImtConfig.Logic.MAX_PROGRAMS);
+        return max <= 0 ? Integer.MAX_VALUE : max;
+    }
     /** Het eerste kaartnummer. */
     private static final int FIRST_CARD = 1001;
     /** Zoveel keycard-groepen kan één netwerk hooguit hebben (25 oktober). */
@@ -93,7 +103,7 @@ public final class LogicStore {
     /** Telt elke verandering aan de diagrammen (zo weet de desktop wanneer hij ze opnieuw moet krijgen). */
     private int revision;
     /**
-     * De gedeelde namen (hoofdstuk 43): wat de global scripts helemaal links verklaren ({@code lockdown: bool = false}),
+     * De gedeelde namen (hoofdstuk 43): wat de global scripts helemaal links verklaren ({@code bool lockdown = false}),
      * met hun waarde van nu (een Double, String of Boolean). Elk diagram van deze kern leest en verandert dezelfde, en
      * ze blijven bewaard (ook na een herstart, en na opnieuw bewaren van het script: alleen een nieuwe naam of een
      * andere soort begint opnieuw bij zijn eerste waarde). Zie {@link #syncShared}.
@@ -514,11 +524,7 @@ public final class LogicStore {
      */
     public void restoreFrom(LogicStore saved, boolean withCards) {
         programs.clear();
-        for (LogicProgram program : saved.programs) {
-            if (programs.size() < MAX_PROGRAMS) {
-                programs.add(program);
-            }
-        }
+        programs.addAll(saved.programs); // hoofdstuk 140: geen maximum van 16 meer
         if (withCards) {
             cards.clear();
             cards.putAll(saved.cards);
@@ -711,10 +717,9 @@ public final class LogicStore {
             }
         }
         store.groupsFromLevels(levels);
+        // Hoofdstuk 140: alles wat bewaard is, komt terug (eerst hooguit 16).
         for (Tag element : tag.getList("Programs", Tag.TAG_COMPOUND)) {
-            if (store.programs.size() < MAX_PROGRAMS) {
-                store.programs.add(LogicProgram.load((CompoundTag) element));
-            }
+            store.programs.add(LogicProgram.load((CompoundTag) element));
         }
         // Hoofdstuk 158: het oude telefoonboek (zie legacy). Het nieuwe staat er tot de eerste LogicDevices.refresh ook in,
         // zodat een diagram dat meteen na het laden draait zijn apparaten vindt.

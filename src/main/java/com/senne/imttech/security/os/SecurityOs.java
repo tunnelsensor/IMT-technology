@@ -89,6 +89,13 @@ public final class SecurityOs {
         /** Welke diagrammen (en welke versie ervan) het scherm al kreeg. */
         private @Nullable com.senne.imttech.logic.LogicStore sentLogic;
         private int sentLogicRevision = -1;
+        /**
+         * Hoofdstuk 140: welke programma's het scherm al heeft, op hun naam (kleine letters). Een programma wordt bij elke
+         * wijziging een nieuw object (LogicStore.put), dus hetzelfde object = niet veranderd: dan hoeft het niet opnieuw mee.
+         */
+        private final java.util.Map<String, com.senne.imttech.logic.program.LogicProgram> sentPrograms = new java.util.HashMap<>();
+        /** Hoofdstuk 140: paste de vorige keer niet alles in het bericht? Dan gaat de rest de volgende keer mee. */
+        private boolean logicPending;
         /** Kreeg het scherm al welke vensters er de vorige keer open stonden (19 oktober)? Dat gaat er maar één keer in. */
         private boolean sentDesktop;
         /** Hoofdstuk 130: welke stand van de SD-kaart het scherm al kreeg (zie SdDesktop.key); null = nog niets. */
@@ -288,6 +295,17 @@ public final class SecurityOs {
                 }
             }
         }
+    }
+
+    /**
+     * Alleen voor de tests (hoofdstuk 140): doet alsof het scherm van deze sessie nog geen enkel programma kreeg, zoals een
+     * desktop die net opengaat. (Bij het openen gaat het eerste stuk al naar de speler; een test wil alle stukken zien.)
+     */
+    public static void forgetSentLogic(Session session) {
+        session.sentLogic = null;
+        session.sentLogicRevision = -1;
+        session.sentPrograms.clear();
+        session.logicPending = false;
     }
 
     /** Heeft deze speler nu een desktop open? (Voor de tests.) */
@@ -1010,9 +1028,11 @@ public final class SecurityOs {
             notify(player, core, session, "Not saved: there already is a diagram called " + clash.name(), true);
             return;
         }
-        if (old == null && store.programs().size() >= com.senne.imttech.logic.LogicStore.MAX_PROGRAMS) {
-            notify(player, core, session, "Not saved: a server holds at most "
-                    + com.senne.imttech.logic.LogicStore.MAX_PROGRAMS + " diagrams", true);
+        // Hoofdstuk 140 (jouw wens: "max 16 diagrams, haal dit maximum weg"): je opslag is de grens (zie hieronder). Dit is
+        // alleen de veiligheidsgrens uit de config (standaard 1000), die je in een gewoon spel nooit haalt.
+        if (old == null && store.programs().size() >= com.senne.imttech.logic.LogicStore.maxPrograms()) {
+            notify(player, core, session, "Not saved: this server holds at most "
+                    + com.senne.imttech.logic.LogicStore.maxPrograms() + " programs (imttech.toml, [logic] maxPrograms)", true);
             return;
         }
         int used = store.blocks() - (old == null ? 0 : old.graph().size()) + graph.size();
@@ -1931,20 +1951,69 @@ public final class SecurityOs {
         data.put("logicInfo", info);
         // De diagrammen zelf: alleen als het scherm een oudere versie heeft (anders zou wat je aan het
         // bewerken bent steeds overschreven worden).
-        com.senne.imttech.logic.LogicStore store = core.logic();
-        if (session.sentLogic != store || session.sentLogicRevision != store.revision()) {
-            CompoundTag logic = new CompoundTag();
-            logic.putInt("rev", store.revision());
-            ListTag programs = new ListTag();
-            for (var program : store.programs()) {
-                // Hoofdstuk 130: van een programma op slot alleen de naam en zo, nooit de blokjes of de code.
-                programs.add(program.saveForClient());
-            }
-            logic.put("programs", programs);
-            data.put("logic", logic);
-            session.sentLogic = store;
-            session.sentLogicRevision = store.revision();
+        logicSnapshot(data, core.logic(), session);
+    }
+
+    /**
+     * Zoveel bytes aan programma's gaan er hooguit in één momentopname mee (hoofdstuk 140). Minecraft weigert een bericht
+     * waarvan de inhoud bij het lezen boven de 2 MB uitkomt (de speler valt dan van de server, en bij elke nieuwe poging
+     * weer). Zestien volle programma's zaten daar al tegenaan; zonder maximum moet de lijst dus in stukken. Eén vol
+     * programma (200 blokjes en 8000 tekens code) is ongeveer een kwart hiervan, en de rest van de momentopname houdt
+     * ruim de plaats.
+     */
+    static final int LOGIC_SYNC_BUDGET = 512_000;
+
+    /**
+     * De programma's naar het scherm (hoofdstuk 140: in stukken, zodat het er zoveel kunnen zijn als je wilt). In
+     * {@code logic}: {@code order} = alle namen in de volgorde van de server, {@code programs} = alleen de programma's
+     * die nieuw of veranderd zijn (en nog in dit bericht passen), {@code full} = vergeet wat je had (een andere lijst,
+     * bijvoorbeeld na een backup), {@code more} = er komt nog een stuk (bij de volgende momentopname, een halve seconde
+     * later). Je spel houdt bij wat het al kreeg (LogicApp.update).
+     * <p>
+     * Public voor de test logic_many_programs.
+     */
+    public static void logicSnapshot(CompoundTag data, com.senne.imttech.logic.LogicStore store, Session session) {
+        boolean full = session.sentLogic != store;
+        if (!full && session.sentLogicRevision == store.revision() && !session.logicPending) {
+            return;
         }
+        if (full) {
+            session.sentPrograms.clear();
+        }
+        CompoundTag logic = new CompoundTag();
+        logic.putInt("rev", store.revision());
+        logic.putBoolean("full", full);
+        ListTag order = new ListTag();
+        ListTag programs = new ListTag();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        int used = 0;
+        boolean more = false;
+        for (var program : store.programs()) {
+            String key = program.name().toLowerCase(java.util.Locale.ROOT);
+            names.add(key);
+            order.add(net.minecraft.nbt.StringTag.valueOf(program.name()));
+            if (session.sentPrograms.get(key) == program) {
+                continue; // het scherm heeft precies dit programma al
+            }
+            // Hoofdstuk 130: van een programma op slot alleen de naam en zo, nooit de blokjes of de code.
+            CompoundTag body = program.saveForClient();
+            int size = body.sizeInBytes();
+            if (!programs.isEmpty() && used + size > LOGIC_SYNC_BUDGET) {
+                more = true; // past er niet meer bij: volgende keer (het eerste gaat altijd mee, hoe groot ook)
+                continue;
+            }
+            programs.add(body);
+            used += size;
+            session.sentPrograms.put(key, program);
+        }
+        session.sentPrograms.keySet().retainAll(names); // wat weg is (verwijderd of hernoemd), vergeten
+        logic.put("order", order);
+        logic.put("programs", programs);
+        logic.putBoolean("more", more);
+        data.put("logic", logic);
+        session.sentLogic = store;
+        session.sentLogicRevision = store.revision();
+        session.logicPending = more;
     }
 
     /** Alle mappen en bestanden als lijst: pad, map of niet, systeem, valstrik (alleen voor de eigenaar), grootte. */

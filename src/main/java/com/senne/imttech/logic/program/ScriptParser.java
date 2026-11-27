@@ -82,8 +82,13 @@ public final class ScriptParser {
                     continue;
                 }
                 lines.add(new Line(i + 1, indent, tokens));
-                if (indent == 0 && tokens.getFirst().type() == Lexer.Type.NAME && (tokens.get(1).is("=") || tokens.get(1).is(":"))) {
-                    topNames.add(tokens.getFirst().text()); // count = 0 of count: int = 0 helemaal links
+                // count = 0 helemaal links, of met het soort-woord ervoor (hoofdstuk 140): int count = 0.
+                if (indent == 0 && tokens.getFirst().type() == Lexer.Type.NAME) {
+                    if (tokens.get(1).is("=")) {
+                        topNames.add(tokens.getFirst().text());
+                    } else if (VarType.byWord(tokens.getFirst().text()) != null && tokens.get(1).type() == Lexer.Type.NAME) {
+                        topNames.add(tokens.get(1).text());
+                    }
                 }
                 if (indent == 0 && tokens.getFirst().is("def") && tokens.get(1).type() == Lexer.Type.NAME) {
                     functionNames.add(tokens.get(1).text());
@@ -159,8 +164,13 @@ public final class ScriptParser {
                         : "global stands alone on the first line: it makes this a global script with only defs and shared names");
             }
             if (isAssignment(line)) {
-                // count = 0 helemaal links: een naam voor het hele programma. Met een soort-woord (hoofdstuk 43):
-                // count: int = 0.
+                // count = 0 helemaal links: een naam voor het hele programma. Met een soort-woord ervoor (hoofdstuk 140;
+                // van hoofdstuk 43 tot dan stond het erachter): int count = 0.
+                if (isCompound(line.tokens().get(1))) {
+                    // count += 1 helemaal links: daar krijgt een naam zijn eerste waarde, rekenen kan pas in een when.
+                    throw new LogicException(line.number(), first.text() + " " + line.tokens().get(1).text() + " ... must be inside a"
+                            + " when: at the left edge a name gets its first value, like " + first.text() + " = 0");
+                }
                 String[] parts = assignment(line);
                 Script.Global declaration = new Script.Global(parts[0], parts[1], parts[2], line.number());
                 items.add(declaration);
@@ -176,16 +186,15 @@ public final class ScriptParser {
                     throw new LogicException(line.number(), first.text() + (keyword ? "" : "()")
                             + " must be inside a when: indent it with 4 spaces under a line like " + exampleWhen());
                 }
-                if (first.type() == Lexer.Type.NAME && line.tokens().get(1).is(":") && line.tokens().get(2).type() == Lexer.Type.NAME
-                        && VarType.byWord(line.tokens().get(2).text()) == null) {
-                    throw new LogicException(line.number(), "I don't know the type \"" + line.tokens().get(2).text() + "\": use "
-                            + VarType.words() + ", like " + first.text() + ": int = 0");
+                String declaration = declarationHint(line);
+                if (declaration != null) {
+                    throw new LogicException(line.number(), declaration);
                 }
                 throw new LogicException(line.number(), "Every " + kind.noun() + " starts with when (or def), like: " + exampleWhen()
                         + " (a name with a value, like count = 0, may also stand at the left edge)");
             }
             if (global) {
-                throw new LogicException(line.number(), "A global script holds only defs and shared names (like lockdown: bool = false):"
+                throw new LogicException(line.number(), "A global script holds only defs and shared names (like bool lockdown = false):"
                         + " put this when in another diagram");
             }
             // when started: (hoofdstuk 23) heeft geen haakjes: er hoort niets bij.
@@ -448,7 +457,7 @@ public final class ScriptParser {
         }
         if (first.is("global")) {
             throw new LogicException(line.number(), "global only works as the very first line of the diagram: it makes the whole"
-                    + " diagram a global script (shared names are written there, like lockdown: bool = false)");
+                    + " diagram a global script (shared names are written there, like bool lockdown = false)");
         }
         if (first.is("pass")) {
             if (line.tokens().get(1).type() != Lexer.Type.END) {
@@ -479,10 +488,9 @@ public final class ScriptParser {
             String[] parts = assignment(line);
             return new Script.Assign(parts[0], parts[1], parts[2], line.number());
         }
-        if (first.type() == Lexer.Type.NAME && line.tokens().get(1).is(":") && line.tokens().get(2).type() == Lexer.Type.NAME
-                && VarType.byWord(line.tokens().get(2).text()) == null && Op.byCode(first.text()) == null) {
-            throw new LogicException(line.number(), "I don't know the type \"" + line.tokens().get(2).text() + "\": use "
-                    + VarType.words() + ", like " + first.text() + ": int = 0");
+        String declaration = declarationHint(line);
+        if (declaration != null) {
+            throw new LogicException(line.number(), declaration);
         }
         Call call = call(line, 0);
         if (line.tokens().get(call.end()).type() != Lexer.Type.END) {
@@ -658,60 +666,121 @@ public final class ScriptParser {
 
     // ================================================================ naam = waarde
 
-    /**
-     * Is dit een regel als {@code count = count + 1}: een naam, dan één =? Of (hoofdstuk 43) met een soort-woord:
-     * {@code count: int = 0}.
-     */
-    private static boolean isAssignment(Line line) {
-        List<Lexer.Token> tokens = line.tokens();
-        if (line.first().type() != Lexer.Type.NAME) {
-            return false;
-        }
-        if (tokens.get(1).is("=")) {
-            return true;
-        }
-        return tokens.get(1).is(":") && tokens.get(2).type() == Lexer.Type.NAME && VarType.byWord(tokens.get(2).text()) != null
-                && (tokens.get(3).is("=") || tokens.get(3).type() == Lexer.Type.END);
+    /** Hoofdstuk 140: de vier tekens waarmee je bij een naam rekent zonder hem twee keer te schrijven ({@code count += 1}). */
+    private static final List<String> COMPOUND = List.of("+=", "-=", "*=", "/=");
+
+    private static boolean isCompound(Lexer.Token token) {
+        return token.type() == Lexer.Type.SYMBOL && COMPOUND.contains(token.text());
     }
 
     /**
-     * Leest {@code naam = waarde} (hoofdstuk 20) of {@code naam: soort = waarde} (hoofdstuk 43). Geeft {naam, soort-woord
-     * (of leeg), waarde als nette code}. Of de naam al een waarde had en of de soort klopt, controleert ScriptChecker
-     * (die kent het hele diagram).
+     * Is dit een regel die een naam een waarde geeft? {@code count = count + 1} (een naam, dan één =), {@code count += 1}
+     * (hoofdstuk 140), of met een soort-woord ervoor: {@code int count = 0} (hoofdstuk 140, jouw wens: "bool alarmArmed =
+     * false", zoals bij een parameter; van hoofdstuk 43 tot dan stond het soort-woord erachter: {@code count: int = 0}).
+     * Alles wat met een soort-woord begint, is zo'n regel: geen actie, def of naam kan int, float, string of bool heten.
+     */
+    private static boolean isAssignment(Line line) {
+        if (line.first().type() != Lexer.Type.NAME) {
+            return false;
+        }
+        Lexer.Token second = line.tokens().get(1);
+        return second.is("=") || isCompound(second) || VarType.byWord(line.first().text()) != null;
+    }
+
+    /**
+     * Leest {@code naam = waarde} (hoofdstuk 20), {@code soort naam = waarde} of {@code naam += waarde} (hoofdstuk 140).
+     * Geeft {naam, soort-woord (of leeg), waarde als nette code}. Of de naam al een waarde had en of de soort klopt,
+     * controleert ScriptChecker (die kent het hele diagram).
+     * <p>
+     * {@code count += 1} wordt hier meteen {@code count = count + 1}: de rest van de taal (de blokjes, de controle, het
+     * draaien) kent alleen die lange vorm, en hoeft dus niets nieuws te leren. Je eigen korte regel blijft in je code
+     * staan (die wordt als tekst bewaard); alleen als je daarna in de blokjes iets verandert, zie je de lange vorm.
      */
     private String[] assignment(Line line) {
-        String name = line.first().text();
+        List<Lexer.Token> tokens = line.tokens();
+        VarType declared = VarType.byWord(line.first().text());
+        String type = declared == null ? "" : declared.word();
+        int nameAt = declared == null ? 0 : 1;
+        if (declared != null && tokens.get(1).type() != Lexer.Type.NAME) {
+            throw new LogicException(line.number(), "After " + type + " comes a name, like " + type + " "
+                    + Checks.exampleName(declared) + " = " + declared.emptyCode());
+        }
+        String name = tokens.get(nameAt).text();
         String problem = Checks.variableProblem(name, functionNames, kind);
         if (problem != null) {
             throw new LogicException(line.number(), problem);
         }
-        String type = "";
-        int at = 2;
-        if (line.tokens().get(1).is(":")) {
-            type = line.tokens().get(2).text();
-            if (line.tokens().get(3).type() == Lexer.Type.END) {
-                throw new LogicException(line.number(), "Give " + name + " a value after the type, like " + name + ": " + type
-                        + " = " + VarType.byWord(type).emptyCode());
+        Lexer.Token operator = tokens.get(nameAt + 1);
+        if (declared != null) {
+            // int count = 0: na de naam komt een = en een waarde, en niets anders.
+            String example = type + " " + name + " = " + declared.emptyCode();
+            if (operator.type() == Lexer.Type.END) {
+                throw new LogicException(line.number(), "Give " + name + " a value after the type, like " + example);
             }
-            at = 4;
+            if (operator.is(",")) {
+                throw new LogicException(line.number(), "One name per line, like " + example);
+            }
+            if (isCompound(operator)) {
+                throw new LogicException(line.number(), "A new name gets its first value with =, like " + example);
+            }
+            if (!operator.is("=")) {
+                throw new LogicException(line.number(), "After the name comes =, like " + example);
+            }
         }
-        if (line.tokens().get(at).type() == Lexer.Type.END) {
-            throw new LogicException(line.number(), "Give " + name + " a value after the =, like " + name + " = 0");
+        boolean compound = isCompound(operator);
+        int at = nameAt + 2;
+        if (tokens.get(at).type() == Lexer.Type.END) {
+            throw new LogicException(line.number(), compound
+                    ? "Give " + name + " a value after the " + operator.text() + ", like " + name + " " + operator.text() + " 1"
+                    : "Give " + name + " a value after the =, like " + name + " = 0");
         }
         int[] end = new int[1];
         Expr value;
         try {
-            value = Expr.parseValue(line.tokens(), at, end);
+            value = Expr.parseValue(tokens, at, end);
         } catch (LogicException e) {
             throw e.atLine(line.number());
         }
-        Lexer.Token extra = line.tokens().get(end[0]);
+        Lexer.Token extra = tokens.get(end[0]);
         if (extra.type() != Lexer.Type.END) {
             throw new LogicException(line.number(), extra.is(":") ? "A name with a value does not end with a :"
                     : "I did not expect " + extra + " here");
         }
+        if (compound) {
+            // count -= a - b wordt count - (a - b): Expr.print zet de haakjes waar ze nodig zijn.
+            value = new Expr.Arith(new Expr.Ref(name, Expr.Type.ANY), operator.text().charAt(0), value);
+        }
         index++;
         return new String[] {name, type, Expr.print(value)};
+    }
+
+    /**
+     * Een regel die op een naam met een soort lijkt, maar verkeerd geschreven is: zegt hoe het moet, of null als dit iets
+     * anders is. Twee gevallen:
+     * <ul>
+     *   <li>{@code count: int = 0}: zo was het van hoofdstuk 43 tot hoofdstuk 140 (en zo is het in Python). Bewaarde code
+     *       draait CodeUpgrade bij het laden zelf om; wie het nog zo typt, leest hier hoe het nu moet.</li>
+     *   <li>{@code strng count = 0}: twee woorden en een =, maar het eerste is geen soort.</li>
+     * </ul>
+     */
+    private @Nullable String declarationHint(Line line) {
+        List<Lexer.Token> tokens = line.tokens();
+        Lexer.Token first = line.first();
+        if (first.type() != Lexer.Type.NAME || Op.byCode(first.text()) != null || isDef(first.text())) {
+            return null;
+        }
+        if (tokens.get(1).is(":") && tokens.get(2).type() == Lexer.Type.NAME) {
+            VarType old = VarType.byWord(tokens.get(2).text());
+            // Kort gehouden: de regel onder de editor is één regel breed (op 1280 x 720 past er zo'n 65 tekens).
+            return old != null
+                    ? "Write the type first, like in C#: " + old.word() + " " + first.text() + " = " + old.emptyCode()
+                    : "Write the type first, without a colon: int " + first.text() + " = 0 (" + VarType.words() + ")";
+        }
+        if (tokens.get(1).type() == Lexer.Type.NAME && tokens.get(2).is("=")) {
+            return "I don't know the type \"" + first.text() + "\": use " + VarType.words() + ", like int " + tokens.get(1).text()
+                    + " = 0";
+        }
+        return null;
     }
 
     // ================================================================ naam(...)

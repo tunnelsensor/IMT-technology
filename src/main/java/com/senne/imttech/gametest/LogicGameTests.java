@@ -168,8 +168,8 @@ public final class LogicGameTests {
     private static final String GLOBAL_SCRIPT = """
             global
 
-            lockdown: bool = false
-            total: int = 0
+            bool lockdown = false
+            int total = 0
 
             def activate_alarm():
                 alarm("Alarm!")
@@ -180,7 +180,7 @@ public final class LogicGameTests {
             """;
 
     /**
-     * Hoofdstuk 43: namen met een soort-woord ({@code count: int = 0}), defs met parameters, aanroepen met waarden, een
+     * Hoofdstuk 43: namen met een soort-woord (sinds hoofdstuk 140 ervoor: {@code int count = 0}), defs met parameters, aanroepen met waarden, een
      * apparaat als code, en global scripts. Lezen en terugschrijven geeft dezelfde code (ook via de blokjes); de
      * bibliotheek van een global script maakt zijn defs en gedeelde namen overal bruikbaar; en fouten krijgen uitleg.
      */
@@ -230,7 +230,7 @@ public final class LogicGameTests {
         expectError(uses, 4, "I don't know \"activate_alarm\""); // zonder de bibliotheek bestaat de def niet
         // Een eigen def met parameters, en het apparaat als code.
         String own = """
-                count: int = 0
+                int count = 0
 
                 def open(string door):
                     pulse(door, 2)
@@ -248,16 +248,16 @@ public final class LogicGameTests {
             throw new GameTestAssertException("Via de blokjes kwam de def met parameter anders terug");
         }
         // Fouten met uitleg.
-        expectError("count: int = 2.5\n\nwhen every(10):\n    pass", 1, "whole number");
-        expectError("lockdown: bool = 0\n\nwhen every(10):\n    pass", 1, "cannot give it");
+        expectError("int count = 2.5\n\nwhen every(10):\n    pass", 1, "whole number");
+        expectError("bool lockdown = 0\n\nwhen every(10):\n    pass", 1, "cannot give it");
         expectError("def open(strng door):\n    pass\n\nwhen every(10):\n    open(\"a\")", 1, "I don't know the type");
         expectError("def open(string door):\n    pass\n\nwhen every(10):\n    open()", 5, "needs 1 value");
         expectError("def open(string door):\n    pass\n\nwhen every(10):\n    open(3)", 5, "must be text");
         expectError("when every(10):\n    global", 2, "first line");
         expectError("global\n\nwhen every(10):\n    pass", 3, "global script holds only defs");
         expectError("when every(10):\n    on(Lamp)", 2, "If you meant a device");
-        expectError("when every(10):\n    count: int = 1\n    count = 2.5", 3, "whole number");
-        expectError("when every(10):\n    name: string = \"a\"\n    name = 3", 3, "cannot give it");
+        expectError("when every(10):\n    int count = 1\n    count = 2.5", 3, "whole number");
+        expectError("when every(10):\n    string name = \"a\"\n    name = 3", 3, "cannot give it");
         // Een gedeelde naam nog eens maken, of een def uit het global script nog eens maken, mag niet.
         expectErrorWith("lockdown = true\n\nwhen every(10):\n    pass", library, 1, "shared name from your global script Lib");
         expectErrorWith("def activate_alarm():\n    pass\n\nwhen every(10):\n    activate_alarm()", library, 1, "in your global script Lib");
@@ -332,17 +332,124 @@ public final class LogicGameTests {
     }
 
     /**
+     * Hoofdstuk 140 (jouw wens: "net zoals bij het aanmaken van variable in een function wil ik de datatype fix ook bij het
+     * begin, voorbeeld bool alarmArmed = false", en later: "dit wil ik veranderd hebben naar bool test = false zoals dat
+     * het bij een functie werkt"): een naam met een soort schrijf je met het soort-woord ervoor, zoals een parameter. De
+     * oude vorm ({@code count: int = 0}) geeft een fout die zegt hoe het nu moet. Code die nog zo bewaard is, draait bij het
+     * laden vanzelf om, en dat raakt geen commentaar, tekst of f-tekst.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
+    public static void logic_typed_names_type_first(GameTestHelper helper) {
+        String code = """
+                bool alarmArmed = false
+                int count = 0
+
+                when every(10):
+                    string door = "Lamp"
+                    float secs = 2.5
+                    count = count + 1
+                    alarmArmed = true
+                    pulse(door, secs)
+                """;
+        Script script = ScriptParser.parse(code);
+        check(ScriptPrinter.print(script).equals(code), "Terugschrijven gaf andere code:\n" + ScriptPrinter.print(script));
+        String viaBlocks = ScriptPrinter.print(GraphConverter.toScript(GraphConverter.toGraph(script, null)));
+        check(viaBlocks.equals(code), "Via de blokjes kwam de code anders terug:\n" + viaBlocks);
+        // De oude vorm, en wat er verder mis kan gaan: elke fout zegt hoe het moet.
+        expectError("count: int = 0\n\nwhen every(10):\n    pass", 1, "Write the type first, like in C#: int count = 0");
+        expectError("when every(10):\n    name: string = \"a\"", 2, "Write the type first, like in C#: string name = \"\"");
+        expectError("count: strng = 0\n\nwhen every(10):\n    pass", 1, "without a colon: int count = 0");
+        expectError("when every(10):\n    strng count = 0", 2, "I don't know the type \"strng\"");
+        expectError("strng count = 0\n\nwhen every(10):\n    pass", 1, "I don't know the type \"strng\"");
+        expectError("when every(10):\n    int count", 2, "Give count a value after the type, like int count = 0");
+        expectError("bool armed\n\nwhen every(10):\n    pass", 1, "Give armed a value after the type, like bool armed = false");
+        expectError("when every(10):\n    int int = 0", 2, "already a word of the language");
+        expectError("when every(10):\n    int = 0", 2, "After int comes a name");
+        expectError("when every(10):\n    int a, b = 0", 2, "One name per line");
+        expectError("when every(10):\n    int count 0", 2, "After the name comes =");
+        expectError("when every(10):\n    int count = 0\n    string count = \"a\"", 3, "already holds");
+        // De omzetter, regel per regel: commentaar, een tekst, een f-tekst en een if blijven staan.
+        String old = "# total: int = 0\ncount: int = 0\nname : string=\"a\"  # note: bool\n\nwhen every(10):\n"
+                + "    secs: float = 2.5\n    say(\"x: int = 1\")\n    say(f\"{count}: int\")\n    if count == 1:\n        pass\n";
+        String fresh = "# total: int = 0\nint count = 0\nstring name=\"a\"  # note: bool\n\nwhen every(10):\n"
+                + "    float secs = 2.5\n    say(\"x: int = 1\")\n    say(f\"{count}: int\")\n    if count == 1:\n        pass\n";
+        String upgraded = com.senne.imttech.logic.program.CodeUpgrade.source(old);
+        check(upgraded.equals(fresh), "De oude namen werden niet goed omgezet:\n" + upgraded);
+        check(com.senne.imttech.logic.program.CodeUpgrade.source(fresh).equals(fresh), "Code die al goed stond, veranderde toch");
+        ScriptParser.parse(fresh); // en de omgezette code klopt
+        String windows = com.senne.imttech.logic.program.CodeUpgrade.source("count: int = 0\r\n\r\nwhen every(10):\r\n    pass\r\n");
+        check(windows.equals("int count = 0\r\n\r\nwhen every(10):\r\n    pass\r\n"),
+                "Code met Windows-regels werd niet goed omgezet: " + windows.replace("\r", "\\r"));
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 140 (jouw wens: "zorgen dat x += 1, x -= 1, x *= 1, x /= 1 ook werkt ipv x = x + 1"). De korte vorm is
+     * hetzelfde als de lange: de blokjes en de controle kennen alleen {@code count = count + 1}. Je eigen korte regel
+     * blijft in je code staan zolang hij bij de blokjes past (dat is waar de app Logic naar kijkt, zie LogicApp.codeFor).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
+    public static void logic_short_assignment(GameTestHelper helper) {
+        String shortCode = """
+                count = 10
+                name = "a"
+
+                when every(10):
+                    count += 1
+                    count -= 2 - 1
+                    count *= 2 + 1
+                    count /= 2
+                    name += "b"
+                    name += count
+                """;
+        String longCode = """
+                count = 10
+                name = "a"
+
+                when every(10):
+                    count = count + 1
+                    count = count - (2 - 1)
+                    count = count * (2 + 1)
+                    count = count / 2
+                    name = name + "b"
+                    name = name + count
+                """;
+        Script script = ScriptParser.parse(shortCode);
+        check(ScriptPrinter.print(script).equals(longCode), "De korte vorm is niet hetzelfde als de lange:\n" + ScriptPrinter.print(script));
+        LogicGraph graph = GraphConverter.toGraph(script, null);
+        check(graph.problems().isEmpty(), "De blokjes van de korte vorm kloppen niet: " + graph.problems());
+        // Zo beslist de app Logic of je eigen code blijft staan: je code, gelezen en weer geschreven, is die van de blokjes.
+        check(ScriptPrinter.printWithNames(ScriptParser.parseUnchecked(shortCode, ProgramKind.SERVER))
+                        .equals(ScriptPrinter.printWithNames(GraphConverter.toScript(graph))),
+                "De korte vorm past niet bij zijn eigen blokjes (dan toonde Logic de lange vorm)");
+        // Een RC program (de auto krijgt zijn code letterlijk).
+        ScriptParser.parse("def go():\n    steps = 0\n    steps += 2\n    forward(steps)\n", ProgramKind.CAR);
+        // Fouten met uitleg.
+        expectError("when every(10):\n    count += 1", 2, "count has no value yet");
+        expectError("name = \"a\"\n\nwhen every(10):\n    name -= 1", 4, "You can only subtract numbers");
+        expectError("when every(10):\n    on += 1", 2, "already a word of the language");
+        expectError("armed = true\n\nwhen every(10):\n    armed += 1", 4, "You can only add numbers");
+        expectError("count = 0\n\nwhen every(10):\n    count += \"x\"", 4, "holds a number");
+        expectError("count = 0\ncount += 1\n\nwhen every(10):\n    pass", 2, "must be inside a when");
+        expectError("when every(10):\n    int count += 1", 2, "A new name gets its first value with =");
+        expectError("count = 0\n\nwhen every(10):\n    count +=", 4, "Give count a value after the +=, like count += 1");
+        expectError("count = 0\n\nwhen every(10):\n    if count += 1:\n        pass", 4, "+= only works on a line of its own");
+        expectError("when keycard(\"Door\"):\n    card.number += 1", 2, "built-in information");
+        helper.succeed();
+    }
+
+    /**
      * Hoofdstuk 114: code die nog met de oude parameters bewaard is ({@code def open(door: string):}), draait bij het laden
      * vanzelf om: in een diagram (de code en de blokjes, zodat je commentaar blijft staan), in een RC Car (in de wereld en
-     * als item) en in een Training End-blok. De rest van de code (commentaar, {@code count: int = 0}, Windows-regels)
-     * blijft staan.
+     * als item) en in een Training End-blok. Sinds hoofdstuk 140 draait ook een naam met een soort om ({@code count: int = 0}
+     * wordt {@code int count = 0}). De rest van de code (commentaar, Windows-regels) blijft staan.
      */
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
     public static void logic_old_params_upgraded_on_load(GameTestHelper helper) {
         // De omzetter zelf.
         String oldCode = "# opens a door\ncount: int = 0\n\ndef open(door: string, secs:float, x):  # with a pulse\n"
                 + "    pulse(door, secs)\n    count = count + 1\n\nwhen every(10):\n    open(\"Lamp\", 2, 1)\n";
-        String newCode = "# opens a door\ncount: int = 0\n\ndef open(string door, float secs, x):  # with a pulse\n"
+        String newCode = "# opens a door\nint count = 0\n\ndef open(string door, float secs, x):  # with a pulse\n"
                 + "    pulse(door, secs)\n    count = count + 1\n\nwhen every(10):\n    open(\"Lamp\", 2, 1)\n";
         String upgraded = com.senne.imttech.logic.program.CodeUpgrade.source(oldCode);
         if (!upgraded.equals(newCode)) {
@@ -382,8 +489,8 @@ public final class LogicGameTests {
             throw new GameTestAssertException("De omgezette code past niet meer bij de blokjes (dan viel je commentaar weg):\n" + fromBlocks);
         }
         // Een RC Car in de wereld, en een als item.
-        String oldCar = "def lane(length: int):\n    forward(length)\n\ndef home():\n    lane(3)\n";
-        String newCar = "def lane(int length):\n    forward(length)\n\ndef home():\n    lane(3)\n";
+        String oldCar = "def lane(length: int):\n    steps: int = length\n    forward(steps)\n\ndef home():\n    lane(3)\n";
+        String newCar = "def lane(int length):\n    int steps = length\n    forward(steps)\n\ndef home():\n    lane(3)\n";
         com.senne.imttech.car.RcCarEntity car = helper.spawn(com.senne.imttech.registry.ModEntities.RC_CAR.get(), new BlockPos(4, 2, 4));
         CompoundTag carTag = car.saveWithoutId(new CompoundTag());
         carTag.putString("Source", oldCar);
@@ -403,9 +510,9 @@ public final class LogicGameTests {
         var end = (com.senne.imttech.training.TrainingEndBlockEntity) helper.getBlockEntity(endPos);
         var registries = helper.getLevel().registryAccess();
         CompoundTag endTag = end.saveWithoutMetadata(registries);
-        endTag.putString("Code", "def score(points: int):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n");
+        endTag.putString("Code", "total: int = 0\n\ndef score(points: int):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n");
         end.loadWithComponents(endTag, registries);
-        String endCode = "def score(int points):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n";
+        String endCode = "int total = 0\n\ndef score(int points):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n";
         if (!end.source().equals(endCode)) {
             throw new GameTestAssertException("Het Training End-blok werd niet omgezet: " + end.source());
         }
@@ -425,7 +532,7 @@ public final class LogicGameTests {
         helper.runAfterDelay(2, () -> {
             ImtTechGameTests.startServer(helper, setup.rack(), setup.core());
             SecurityOs.open(setup.owner(), setup.coreAbs());
-            save(setup, "Lib", "global\n\nlockdown: bool = false\nbuilding = \"North\"\n");
+            save(setup, "Lib", "global\n\nbool lockdown = false\nbuilding = \"North\"\n");
             saveWith(setup, "Doors", """
                     door = f"{building} lab door"
 
@@ -470,7 +577,7 @@ public final class LogicGameTests {
 
     /**
      * Hoofdstuk 43 in een wereld: een def met parameters uit een global script ({@code open_door("Lamp", 2)}) pulst het
-     * apparaat dat je meegeeft; een gedeelde {@code total: int} rondt af naar een heel getal (2,5 wordt 2, dan 4).
+     * apparaat dat je meegeeft; een gedeelde {@code int total} rondt af naar een heel getal (2,5 wordt 2, dan 4).
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "logic_runner_shared")
     public static void logic_def_params_run(GameTestHelper helper) {
@@ -871,9 +978,9 @@ public final class LogicGameTests {
         expectError("when keycard(door):\n    accept()\n\ndoor = \"Vault\"\n", 1, "door only gets its value further down");
         expectError("when keycard(f\"Lab {is_night}\"):\n    accept()\n", 1, "is_night cannot be in a when line");
         expectError("nr = \"3\"\n\nwhen keycard(f\"Gate {nr - 1}\"):\n    accept()\n", 3, "You can only subtract numbers");
-        String typed = whenName("n: int = 7 / 2\n\nwhen keycard(f\"Gate {n}\"):\n    accept()\n",
+        String typed = whenName("int n = 7 / 2\n\nwhen keycard(f\"Gate {n}\"):\n    accept()\n",
                 com.senne.imttech.logic.program.Library.EMPTY);
-        check(typed.equals("Gate 3"), "n: int = 7 / 2 gaf in de when-regel \"" + typed + "\" in plaats van \"Gate 3\"");
+        check(typed.equals("Gate 3"), "int n = 7 / 2 gaf in de when-regel \"" + typed + "\" in plaats van \"Gate 3\"");
         String robot = whenName("cmd = \"attack\"\n\nwhen ordered(f\"{cmd}\"):\n    say(\"x\")\n",
                 com.senne.imttech.logic.program.Library.EMPTY, ProgramKind.ROBOT);
         check(robot.equals("attack"), "Een robot met when ordered(f\"{cmd}\") wacht op \"" + robot + "\"");
@@ -1203,7 +1310,7 @@ public final class LogicGameTests {
 
     /**
      * Namen tijdens het uitvoeren: een naam van links houdt zijn waarde tussen de runs. Een timer telt
-     * elke seconde één op, en pas bij 3 gaat de lamp aan.
+     * elke seconde één op (met {@code count += 1}, hoofdstuk 140), en pas bij 3 gaat de lamp aan.
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "logic_runner_names")
     public static void logic_variables_run(GameTestHelper helper) {
@@ -1213,11 +1320,12 @@ public final class LogicGameTests {
         helper.runAfterDelay(2, () -> {
             ImtTechGameTests.startServer(helper, setup.rack(), setup.core());
             SecurityOs.open(setup.owner(), setup.coreAbs());
+            // Hoofdstuk 140: het soort-woord voor de naam, en += in plaats van count = count + 1.
             save(setup, "Counter", """
-                    count = 0
+                    int count = 0
 
                     when every(1):
-                        count = count + 1
+                        count += 1
                         if count == 3:
                             on("Lamp")
                     """);
@@ -2291,6 +2399,16 @@ public final class LogicGameTests {
         expectSuggestions("when |", List.of("keycard(\"...\"):", "every(10):"), List.of("accept()"));
         expectSuggestions("def open_lab():\n    pass\nwhen every(5):\n    |",
                 List.of("on(\"...\")", "pulse(\"...\", 3)", "if ...:", "open_lab()"), List.of("when keycard(...):"));
+        // Hoofdstuk 140: het soort-woord staat voor de naam. Links en in een blok staat "type name = value" (en de vier
+        // soort-woorden zelf), in een blok ook "name += value"; de oude vorm staat er niet meer. Na een soort-woord verzin
+        // je zelf een naam (geen lijst), en een naam met een soort is daarna een van je eigen namen.
+        expectSuggestions("|", List.of("type name = value", "name = value", "int", "bool"), List.of("name: type = value", "name += value"));
+        expectSuggestions("when every(5):\n    |", List.of("type name = value", "name += value", "string", "float"),
+                List.of("name: type = value"));
+        check(suggest("when every(5):\n    int |").isEmpty(), "Na een soort-woord kwam er toch een lijst: " + suggest("when every(5):\n    int |"));
+        check(suggest("bool |").isEmpty(), "Na een soort-woord helemaal links kwam er toch een lijst: " + suggest("bool |"));
+        expectSuggestions("def open(|", List.of("int", "float", "string", "bool"), List.of("on(\"...\")"));
+        expectSuggestions("int count = 0\nbool armed = false\nwhen every(5):\n    if |", List.of("count", "armed"), List.of("int", "bool"));
         // Hoofdstuk 115: na een keycard bestaat player.* niet (de lezer weet niet wie de kaart vasthoudt).
         expectSuggestions("when keycard(\"Lab door\"):\n    if |", List.of("card.in_group(\"...\")", "card.valid"),
                 List.of("code", "player.trusted", "player.name", "player.owner"));

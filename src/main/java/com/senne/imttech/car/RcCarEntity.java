@@ -507,7 +507,9 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
             // Vindt de server hem niet (een item uit een andere wereld), dan heeft de auto geen programma.
             String locked = com.senne.imttech.logic.LockedPrograms.code(
                     level() instanceof net.minecraft.server.level.ServerLevel server ? server : null, data.programRef());
-            source = locked == null ? CarProgram.EMPTY : limited(locked);
+            // Code op slot van voor hoofdstuk 140 (count: int = 0) draait hier om: LockedPrograms zelf blijft zoals het is,
+            // want daar hangt de vingerafdruk van het item aan de tekst.
+            source = locked == null ? CarProgram.EMPTY : limited(com.senne.imttech.logic.program.CodeUpgrade.source(locked));
             programLocked = locked != null && !data.program().isEmpty();
             if (locked == null) {
                 entityData.set(PROGRAM_NAME, "");

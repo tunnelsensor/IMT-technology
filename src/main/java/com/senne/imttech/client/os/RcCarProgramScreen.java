@@ -61,6 +61,17 @@ public class RcCarProgramScreen extends Screen {
             # Its code stays secret: nobody can read or change it.
             """;
 
+    /**
+     * Wat je ziet bij een RC program waarvan de code niet meer in het bericht van de server paste (hoofdstuk 140: er is geen
+     * maximum van 16 programma's meer, en van heel veel programma's samen gaat niet alle code mee).
+     */
+    private static final String NO_PREVIEW_TEXT = """
+            # There are too many RC programs on this server to
+            # show the code of every one here.
+            # Load it onto your car as usual, or open it in the
+            # app Logic to read it.
+            """;
+
     private final int entityId;
     private final String owner;
     private final boolean remote;
@@ -118,7 +129,9 @@ public class RcCarProgramScreen extends Screen {
         }
         for (RcCarProgramsPayload.Program program : fresh.programs()) {
             // Hoofdstuk 130: een RC program op slot (van een SD-kaart) laad je wel, maar zijn code krijgt je spel nooit.
-            list.add(new Entry(program.name(), program.locked() ? LOCKED_TEXT : program.source(), false));
+            // Hoofdstuk 140: bij heel veel RC programs gaat niet van elk de code mee: laden kan, lezen doe je in Logic.
+            list.add(new Entry(program.name(), program.locked() ? LOCKED_TEXT : program.preview() ? program.source()
+                    : NO_PREVIEW_TEXT, false));
         }
         entries = list;
         if (!fresh.result().isEmpty()) {

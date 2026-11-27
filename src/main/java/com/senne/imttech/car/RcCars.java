@@ -426,13 +426,7 @@ public final class RcCars {
         List<RcCarProgramsPayload.Program> programs = new ArrayList<>();
         boolean old = false;
         if (problem == null && core != null) {
-            for (LogicProgram program : rcPrograms(core)) {
-                // Nooit meer tekst dan het bericht mag dragen (anders valt de speler van de server): dan zonder code.
-                // Hoofdstuk 130: een programma op slot (van een SD-kaart) gaat ook zonder code: je kunt het laden, niet lezen.
-                String code = program.locked() ? "" : code(program);
-                programs.add(new RcCarProgramsPayload.Program(program.name(),
-                        code.length() > RcCarProgramsPayload.MAX_CODE ? "" : code, program.locked()));
-            }
+            programs = programList(rcPrograms(core), car.programName());
             old = olderThanServer(car, core);
         }
         boolean other = core != null && !sameServer(car, core);
@@ -443,6 +437,43 @@ public final class RcCars {
         ModNetwork.sendTo(player, new RcCarProgramsPayload(car.getId(), car.ownerName(), remote, open,
                 core == null ? "" : core.ownerName(), problem == null ? "" : clip(problem), car.programName(), other, old,
                 own, clip(result), error, programs));
+    }
+
+    /**
+     * De RC programs voor de lijst op het scherm van een auto. Nooit meer tekst dan het bericht mag dragen (anders valt de
+     * speler van de server). Hoofdstuk 130: een programma op slot (van een SD-kaart) gaat zonder code: je kunt het laden,
+     * niet lezen. Hoofdstuk 140 (geen maximum van 16 programma's meer): de code gaat mee tot
+     * {@link RcCarProgramsPayload#CODE_BUDGET} tekens samen; het programma dat nu op de auto staat ({@code current}) gaat
+     * voor, daarna de volgorde van de server. De rest gaat zonder code (preview = false): laden kan, lezen doe je in Logic.
+     * Meer dan {@link RcCarProgramsPayload#MAX_PROGRAMS} draagt het bericht niet (zoveel heeft geen server).
+     * <p>
+     * Public voor de test rc_car_lists_many_programs.
+     */
+    public static List<RcCarProgramsPayload.Program> programList(List<LogicProgram> all, String current) {
+        List<LogicProgram> shown = all.size() > RcCarProgramsPayload.MAX_PROGRAMS
+                ? all.subList(0, RcCarProgramsPayload.MAX_PROGRAMS) : all;
+        // Eerst uitrekenen wie zijn code meekrijgt: het programma van de auto eerst.
+        java.util.Set<LogicProgram> withCode = new java.util.HashSet<>();
+        int budget = RcCarProgramsPayload.CODE_BUDGET;
+        List<LogicProgram> byPriority = new ArrayList<>(shown);
+        byPriority.sort(java.util.Comparator.comparing(program -> !program.name().equalsIgnoreCase(current)));
+        for (LogicProgram program : byPriority) {
+            if (program.locked()) {
+                continue;
+            }
+            int length = code(program).length();
+            if (length <= RcCarProgramsPayload.MAX_CODE && length <= budget) {
+                withCode.add(program);
+                budget -= length;
+            }
+        }
+        List<RcCarProgramsPayload.Program> programs = new ArrayList<>();
+        for (LogicProgram program : shown) {
+            boolean preview = withCode.contains(program);
+            programs.add(new RcCarProgramsPayload.Program(program.name(), preview ? code(program) : "", program.locked(),
+                    preview || program.locked()));
+        }
+        return programs;
     }
 
     /** Een melding voor het scherm, hooguit 500 tekens (zoveel draagt het bericht). */

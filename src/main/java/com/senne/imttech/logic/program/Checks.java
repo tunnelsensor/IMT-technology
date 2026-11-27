@@ -291,8 +291,8 @@ public final class Checks {
         return params;
     }
 
-    /** Een voorbeeldnaam voor een parameter van deze soort, voor de uitleg: {@code int times}, {@code string door}. */
-    private static String exampleName(VarType type) {
+    /** Een voorbeeldnaam voor een parameter of naam van deze soort, voor de uitleg: {@code int times}, {@code string door}. */
+    static String exampleName(VarType type) {
         return switch (type) {
             case INT -> "times";
             case FLOAT -> "secs";

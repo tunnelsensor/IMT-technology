@@ -28,7 +28,9 @@ import net.minecraft.resources.ResourceLocation;
  * @param own         de eigen code van een auto van vóór hoofdstuk 119 (alleen lezen, om over te typen), of leeg
  * @param result      wat het laden zei ("Loaded Mining onto Digger", of waarom niet), of leeg als er niet geladen werd
  * @param error       true = het laden mislukte
- * @param programs    de RC programs van die server (hooguit 16, zoveel diagrammen kan een server hebben)
+ * @param programs    de RC programs van die server. Sinds hoofdstuk 140 kunnen dat er veel zijn (geen maximum van 16
+ *                    meer): de eerste krijgen hun code mee, tot {@link #CODE_BUDGET} tekens samen; de rest gaat zonder
+ *                    code ({@code preview} = false: laden kan, hier lezen niet)
  */
 public record RcCarProgramsPayload(int entityId, String owner, boolean remote, boolean open, String server, String problem,
                                    String current, boolean otherServer, boolean old, String own, String result, boolean error,
@@ -38,16 +40,26 @@ public record RcCarProgramsPayload(int entityId, String owner, boolean remote, b
 
     /** Zoveel tekens code gaan hooguit mee (een RC program is hooguit {@link LogicProgram#MAX_SOURCE} tekens). */
     public static final int MAX_CODE = LogicProgram.MAX_SOURCE * 2;
+    /**
+     * Hoofdstuk 140: zoveel tekens code van alle RC programs samen gaan hooguit mee in één bericht (ongeveer wat 32 volle
+     * programma's waren, het maximum van vroeger). Zo blijft het bericht klein genoeg, hoeveel programma's er ook zijn.
+     */
+    public static final int CODE_BUDGET = 200_000;
+    /** Hoofdstuk 140: zoveel RC programs draagt de lijst hooguit (ruim boven de veiligheidsgrens van een server). */
+    public static final int MAX_PROGRAMS = 4096;
 
     /**
      * Eén RC program: zijn naam en zijn code (die toont het scherm, zodat je ziet wat je laadt). Hoofdstuk 130: is het op
-     * slot ({@code locked}, van een SD-kaart), dan is de code leeg: laden mag, lezen niet.
+     * slot ({@code locked}, van een SD-kaart), dan is de code leeg: laden mag, lezen niet. Hoofdstuk 140: {@code preview}
+     * = false als de code niet meer in het bericht paste (er zijn heel veel RC programs): laden kan gewoon (de server
+     * neemt de code uit zijn eigen lijst), lezen doe je dan in de app Logic.
      */
-    public record Program(String name, String source, boolean locked) {
+    public record Program(String name, String source, boolean locked, boolean preview) {
         public static final StreamCodec<ByteBuf, Program> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.stringUtf8(64), Program::name,
                 ByteBufCodecs.stringUtf8(MAX_CODE), Program::source,
                 ByteBufCodecs.BOOL, Program::locked,
+                ByteBufCodecs.BOOL, Program::preview,
                 Program::new);
     }
 
@@ -65,14 +77,14 @@ public record RcCarProgramsPayload(int entityId, String owner, boolean remote, b
                 ByteBufCodecs.stringUtf8(MAX_CODE).encode(buf, payload.own());
                 ByteBufCodecs.stringUtf8(512).encode(buf, payload.result());
                 ByteBufCodecs.BOOL.encode(buf, payload.error());
-                Program.STREAM_CODEC.apply(ByteBufCodecs.list(32)).encode(buf, payload.programs());
+                Program.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_PROGRAMS)).encode(buf, payload.programs());
             },
             buf -> new RcCarProgramsPayload(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.stringUtf8(64).decode(buf),
                     ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.stringUtf8(64).decode(buf),
                     ByteBufCodecs.stringUtf8(512).decode(buf), ByteBufCodecs.stringUtf8(64).decode(buf),
                     ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.stringUtf8(MAX_CODE).decode(buf),
                     ByteBufCodecs.stringUtf8(512).decode(buf), ByteBufCodecs.BOOL.decode(buf),
-                    new ArrayList<>(Program.STREAM_CODEC.apply(ByteBufCodecs.list(32)).decode(buf))));
+                    new ArrayList<>(Program.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_PROGRAMS)).decode(buf))));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

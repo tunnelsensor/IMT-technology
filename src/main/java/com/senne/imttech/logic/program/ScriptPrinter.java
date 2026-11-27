@@ -8,7 +8,7 @@ import java.util.List;
  * {@code elif}. Zo zie je in de code precies wat de blokjes doen.
  *
  * Hoofdstuk 43: een global script begint met de regel {@code global}; een naam met een soort-woord wordt
- * {@code count: int = 0}; een def met parameters {@code def open_door(string door):} (sinds hoofdstuk 114 zoals in C#); een aanroep met waarden
+ * {@code int count = 0}; een def met parameters {@code def open_door(string door):} (sinds hoofdstuk 114 zoals in C#); een aanroep met waarden
  * {@code open_door("Lab door")}; en een apparaat als code {@code pulse(door, 3)}.
  */
 public final class ScriptPrinter {
@@ -43,7 +43,7 @@ public final class ScriptPrinter {
                 out.append('\n');
             }
             if (item instanceof Script.Global global) {
-                out.append(global.name()).append(typeSuffix(global.type())).append(" = ").append(global.value()).append('\n');
+                out.append(typePrefix(global.type())).append(global.name()).append(" = ").append(global.value()).append('\n');
                 continue;
             }
             if (item instanceof Script.Function function) {
@@ -58,9 +58,9 @@ public final class ScriptPrinter {
         return out.toString();
     }
 
-    /** {@code : int} achter een naam, of niets als er geen soort-woord is. */
-    private static String typeSuffix(String type) {
-        return type.isEmpty() ? "" : ": " + type;
+    /** {@code int } voor een naam (hoofdstuk 140: het soort-woord staat ervoor), of niets als er geen soort-woord is. */
+    private static String typePrefix(String type) {
+        return type.isEmpty() ? "" : type + " ";
     }
 
     private static void block(StringBuilder out, List<Script.Stmt> statements, int depth) {
@@ -76,7 +76,7 @@ public final class ScriptPrinter {
                         .append(call(action.op(), action.text(), action.number(), action.expr(), action.textExpr()))
                         .append('\n');
             } else if (statement instanceof Script.Assign assign) {
-                out.append(INDENT.repeat(depth)).append(assign.name()).append(typeSuffix(assign.type())).append(" = ")
+                out.append(INDENT.repeat(depth)).append(typePrefix(assign.type())).append(assign.name()).append(" = ")
                         .append(assign.value()).append('\n');
             } else if (statement instanceof Script.Loop loop) {
                 out.append(INDENT.repeat(depth)).append(loopLine(loop.op(), loop.var(), loop.expr())).append('\n');

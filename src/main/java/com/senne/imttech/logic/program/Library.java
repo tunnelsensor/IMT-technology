@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * keycardlezer mag werken").
  *
  * Een global script begint met de regel {@code global} en bevat alleen defs en namen van links. Elke def erin
- * ({@code def activate_alarm():}) kan elk diagram van dezelfde kern aanroepen; elke naam erin ({@code lockdown: bool =
+ * ({@code def activate_alarm():}) kan elk diagram van dezelfde kern aanroepen; elke naam erin ({@code bool lockdown =
  * false}) is een <b>gedeelde naam</b>: elk diagram leest en verandert dezelfde waarde, en de kern bewaart hem.
  *
  * De bibliotheek is wat de controle (ScriptChecker) en Ctrl+Spatie daarvan moeten weten: welke defs er zijn (met hun

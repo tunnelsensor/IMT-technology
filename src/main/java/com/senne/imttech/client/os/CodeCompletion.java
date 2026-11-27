@@ -31,8 +31,9 @@ import org.jetbrains.annotations.Nullable;
  *   <li>na {@code if}, {@code and}, {@code or}, {@code not} of een vergelijking: de gegevens die bij
  *       de trigger van dat blok passen ({@code card.valid} alleen onder {@code when keycard}), je eigen namen en de
  *       gedeelde namen;</li>
- *   <li>na {@code naam:} (hoofdstuk 43) en (hoofdstuk 114) aan het begin van een parameter van een def
- *       ({@code def open(}): de soort-woorden int, float, string en bool;</li>
+ *   <li>aan het begin van een parameter van een def ({@code def open(}, hoofdstuk 114): de soort-woorden int, float,
+ *       string en bool. Aan het begin van een regel staan ze er ook bij (hoofdstuk 140: {@code int count = 0}); na zo'n
+ *       soort-woord verzin je zelf een naam, dus dan komt er niets;</li>
  *   <li>tussen aanhalingstekens: de namen van je lezers, panelen of apparaten, afhankelijk van wat er
  *       voor de haakjes staat ({@code keycard("}, {@code codepanel("}, {@code on("}...).</li>
  * </ul>
@@ -115,12 +116,13 @@ public final class CodeCompletion {
     private static final Pattern DEF = Pattern.compile("^def\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(([^)]*)\\)?");
     /** {@code when keycard(...)} of (hoofdstuk 23) {@code when started:} zonder haakjes. */
     private static final Pattern WHEN = Pattern.compile("^when\\s+([A-Za-z_]+)\\s*[(:]");
-    /** {@code count = ...} (één =, geen ==) of (hoofdstuk 43) {@code count: int = ...}: een naam die een waarde krijgt. */
-    private static final Pattern ASSIGN = Pattern.compile("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?::\\s*[A-Za-z]+\\s*)?=(?!=)");
+    /**
+     * {@code count = ...} (één =, geen ==) of met het soort-woord ervoor (hoofdstuk 140) {@code int count = ...}: een naam
+     * die een waarde krijgt. Een regel als {@code count += 1} hoort er niet bij: die maakt geen nieuwe naam.
+     */
+    private static final Pattern ASSIGN = Pattern.compile("^\\s*(?:(?:int|float|string|bool)\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=(?!=)");
     /** {@code for i in range(...)} (16 oktober): de naam die telt, is ook een van je eigen namen. */
     private static final Pattern FOR = Pattern.compile("^\\s*for\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+in\\b");
-    /** {@code naam:} vlak voor de cursor (hoofdstuk 43): daar komt een soort-woord. */
-    private static final Pattern TYPE_SLOT = Pattern.compile("(?:^|[(,\\s])([A-Za-z_][A-Za-z0-9_]*)\\s*:$");
     /**
      * Het begin van een parameter van een def ({@code def open(} of {@code def open(string door, }), hoofdstuk 114: daar
      * komt eerst het soort-woord, zoals in C#.
@@ -171,7 +173,7 @@ public final class CodeCompletion {
         String head = before.substring(0, start);
         String trimmed = head.strip();
         List<Item> items = new ArrayList<>();
-        if (isTypeSlot(trimmed) || PARAM_SLOT.matcher(head).matches()) {
+        if (PARAM_SLOT.matcher(head).matches()) {
             types(items);
         } else if (trimmed.isEmpty() && head.isEmpty()) {
             topLevel(items, lines, data);
@@ -179,8 +181,9 @@ public final class CodeCompletion {
             statements(items, lines, data);
         } else if (trimmed.equals("when")) {
             triggers(items, data);
-        } else if (trimmed.equals("def")) {
-            return new Result(start, List.of(), false); // een nieuwe naam: die verzin je zelf
+        } else if (trimmed.equals("def") || VarType.byWord(trimmed) != null) {
+            // def |, of (hoofdstuk 140) int |: een nieuwe naam, die verzin je zelf.
+            return new Result(start, List.of(), false);
         } else if (isConditionContext(trimmed)) {
             conditions(items, lines, triggerAbove(lines, line), data);
         } else {
@@ -230,9 +233,11 @@ public final class CodeCompletion {
         items.add(new Item("def name(type value):", "def my_block(string door):\n    ", 4, 8,
                 "Your own block with values it needs: use it with my_block(\"Lab door\")", CodeEditor.FUNCTION));
         items.add(new Item("name = value", "count = 0", 0, 5, Op.GLOBAL.help(), VARIABLE));
-        items.add(new Item("name: type = value", "lockdown: bool = false", 0, 8,
+        // Hoofdstuk 140: het soort-woord voor de naam, zoals bij een parameter. De naam is geselecteerd.
+        items.add(new Item("type name = value", "bool lockdown = false", 5, 8,
                 global ? "A shared name: every diagram of this core can read and change it"
-                        : "A name with a type (" + VarType.words() + "): it keeps that type", VARIABLE));
+                        : "A name with a type (" + VarType.words() + "), the type first: it keeps that type", VARIABLE));
+        types(items);
         if (!global && data.kind() == ProgramKind.SERVER && lines.stream().allMatch(String::isBlank)) {
             items.add(new Item("global", "global\n\n", -1,
                     "The first line of a global script: only defs and shared names, for all your diagrams", KEYWORD));
@@ -248,7 +253,7 @@ public final class CodeCompletion {
         }
     }
 
-    /** Na {@code naam:} (hoofdstuk 43): de soort-woorden. */
+    /** De soort-woorden: voor een parameter (hoofdstuk 114) en voor een naam (hoofdstuk 140: {@code int count = 0}). */
     private static void types(List<Item> items) {
         for (VarType type : VarType.values()) {
             items.add(new Item(type.word(), type.word() + " ", -1, type.help(), CodeEditor.TYPE));
@@ -276,8 +281,12 @@ public final class CodeCompletion {
             }
         }
         items.add(new Item("name = value", "count = count + 1", 0, 5, Op.SET.help(), VARIABLE));
-        items.add(new Item("name: type = value", "count: int = 0", 0, 5,
-                "Give a name a value and a type (" + VarType.words() + "): it keeps that type", VARIABLE));
+        // Hoofdstuk 140: count += 1 (ook -=, *= en /=), en het soort-woord voor de naam.
+        items.add(new Item("name += value", "count += 1", 0, 5,
+                "Add to a name: the same as count = count + 1. Also -= (subtract), *= (times) and /= (divide)", VARIABLE));
+        items.add(new Item("type name = value", "int count = 0", 4, 5,
+                "Give a name a value and a type (" + VarType.words() + "), the type first: it keeps that type", VARIABLE));
+        types(items);
         items.add(new Item("if ...:", "if :", 3, Op.IF.help(), KEYWORD));
         // De lussen (16 oktober: for en while). Zonder voorbeeldgetal (16 november): de cursor staat in range(|).
         items.add(new Item("for i in range(3):", "for i in range():", 15,
@@ -352,17 +361,6 @@ public final class CodeCompletion {
 
     // ================================================================ Hulpjes
 
-    /** Staat er {@code naam:} vlak voor de cursor (en geen if/while...)? Dan komt er een soort-woord (hoofdstuk 43). */
-    private static boolean isTypeSlot(String head) {
-        Matcher slot = TYPE_SLOT.matcher(head);
-        if (!slot.find()) {
-            return false;
-        }
-        String firstWord = head.split("[\\s(:]+", 2)[0].toLowerCase(Locale.ROOT);
-        // (Niet in een def: een parameter heeft zijn soort-woord sinds hoofdstuk 114 vóór de naam, zie PARAM_SLOT.)
-        return !List.of("if", "elif", "while", "for", "when", "else", "def").contains(firstWord);
-    }
-
     /** Begint de code met {@code global} (hoofdstuk 43)? */
     static boolean isGlobalScript(List<String> lines) {
         for (String text : lines) {
@@ -409,14 +407,14 @@ public final class CodeCompletion {
     }
 
     /**
-     * De namen die ergens in de code een waarde krijgen ({@code count = ...}, {@code count: int = ...}), de namen die
+     * De namen die ergens in de code een waarde krijgen ({@code count = ...}, {@code int count = ...}), de namen die
      * tellen in een for, en (hoofdstuk 43) de parameters van je defs, in de volgorde van de code.
      */
     static Set<String> ownNames(List<String> lines) {
         Set<String> names = new LinkedHashSet<>();
         for (String text : lines) {
             Matcher name = ASSIGN.matcher(text);
-            if (name.find() && Op.byCode(name.group(1)) == null) {
+            if (name.find() && Op.byCode(name.group(1)) == null && VarType.byWord(name.group(1)) == null) {
                 names.add(name.group(1));
             }
             Matcher counter = FOR.matcher(text);

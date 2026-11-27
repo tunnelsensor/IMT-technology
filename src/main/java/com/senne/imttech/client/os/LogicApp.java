@@ -216,17 +216,45 @@ final class LogicApp {
 
     // ================================================================ Van de server
 
+    /**
+     * Hoofdstuk 140: de programma's die de server al stuurde, op hun naam (kleine letters). De lijst komt in stukken
+     * (jouw wens: "max 16 diagrams, haal dit maximum weg"): de server stuurt alle namen, maar alleen de programma's die
+     * nieuw of veranderd zijn, en niet meer dan er in één bericht past (zie SecurityOs.logicSnapshot).
+     */
+    private final java.util.Map<String, Entry> known = new java.util.HashMap<>();
+    /** Hoofdstuk 140: zoveel programma's moeten er nog komen (de server stuurt de rest bij de volgende momentopname). */
+    private int stillLoading;
+
+    private static String key(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT);
+    }
+
     /** Nieuwe diagrammen van de server (alleen als er iets veranderde). */
     void update(CompoundTag logic) {
         revision = logic.getInt("rev");
-        entries.clear();
+        if (logic.getBoolean("full")) {
+            known.clear(); // een andere lijst (de eerste keer, of na een backup): opnieuw beginnen
+        }
         for (Tag element : logic.getList("programs", Tag.TAG_COMPOUND)) {
             LogicProgram program = LogicProgram.load((CompoundTag) element);
             // Hoofdstuk 130: van een programma op slot krijgt je spel geen blokjes of code, alleen hoeveel blokjes het heeft.
             int blocks = program.locked() ? ((CompoundTag) element).getInt("Blocks") : program.graph().size();
-            entries.add(new Entry(program.name(), program.enabled(), program.graph(), program.source(), program.kind(),
-                    program.locked(), program.author(), blocks));
+            known.put(key(program.name()), new Entry(program.name(), program.enabled(), program.graph(), program.source(),
+                    program.kind(), program.locked(), program.author(), blocks));
         }
+        // De lijst in de volgorde van de server; wat er niet meer in staat (verwijderd of hernoemd), vergeten.
+        java.util.Set<String> names = new java.util.HashSet<>();
+        entries.clear();
+        for (Tag element : logic.getList("order", Tag.TAG_STRING)) {
+            String name = key(element.getAsString());
+            names.add(name);
+            Entry entry = known.get(name);
+            if (entry != null) {
+                entries.add(entry);
+            }
+        }
+        known.keySet().retainAll(names);
+        stillLoading = names.size() - entries.size();
         if (pendingSelect != null && find(pendingSelect) != null) {
             openEntry(find(pendingSelect), true);
             pendingSelect = null;
@@ -235,8 +263,9 @@ final class LogicApp {
         if (open && current != null) {
             Entry entry = find(current);
             if (entry == null) {
-                // Weg (verwijderd): open het eerste andere diagram, tenzij je hier nog aan werkt.
-                if (!dirty()) {
+                // Weg (verwijderd): open het eerste andere diagram, tenzij je hier nog aan werkt. Staat zijn naam nog in de
+                // lijst van de server, dan is hij alleen nog onderweg (de lijst komt in stukken): dan wachten we.
+                if (!dirty() && !names.contains(key(current))) {
                     open = false;
                     current = null;
                 }
@@ -1039,12 +1068,23 @@ final class LogicApp {
         int y = top + 3;
         List<SideRow> rows = sideRows();
         sideScroll = Math.max(0, Math.min(sideScroll, Math.max(0, rows.size() - 1)));
+        int shown = sideScroll;
         for (int i = sideScroll; i < rows.size() && y + ROW <= listBottom; i++) {
             renderSideRow(g, font, x, y, rows.get(i));
             y += ROW;
+            shown = i + 1;
+        }
+        // Hoofdstuk 140: er kunnen nu veel programma's zijn. Een pijltje rechtsboven in de lijst zegt dat er boven of onder
+        // nog staan (het muiswiel schuift), net als in de app Robots.
+        if (sideScroll > 0 || shown < rows.size()) {
+            String more = (sideScroll > 0 ? "\u25B2" : "") + (shown < rows.size() ? "\u25BC" : "");
+            int mw = font.width(more);
+            g.fill(x + SIDE - mw - 5, top + 2, x + SIDE - 1, top + 12, HudStyle.argb(230, 0x0B141B));
+            g.drawString(font, more, x + SIDE - mw - 3, top + 3, HudStyle.argb(255, OsDraw.GREY), false);
         }
         if (entries.isEmpty() && !open && !cardIn) {
-            g.drawString(font, "(none yet)", x + 5, top + 3, HudStyle.argb(255, OsDraw.GREY), false);
+            // Hoofdstuk 140: zolang de server nog programma's stuurt, is de lijst niet leeg maar onderweg.
+            g.drawString(font, stillLoading > 0 ? "(loading...)" : "(none yet)", x + 5, top + 3, HudStyle.argb(255, OsDraw.GREY), false);
         }
         // Onderaan: hoe vol de SSD's zijn, en wat er bezig is.
         CompoundTag info = info();
@@ -1549,11 +1589,14 @@ final class LogicApp {
         lines.add(header("NAMES (variables)"));
         lines.add(new HelpLine("count = 0", "count = 0\n",
                 "At the left edge: a name for the whole program. It keeps its value between runs.", 0xF1E87C, null));
-        lines.add(new HelpLine("count: int = 0", "count: int = 0\n",
-                "A name with a type: int (whole number), float (decimal), string (text) or bool (true/false). It keeps that type;"
-                        + " an int rounds down (7 / 2 = 3).", 0xF1E87C, null));
+        // Hoofdstuk 140: het soort-woord voor de naam (zoals bij een parameter), en count += 1.
+        lines.add(new HelpLine("int count = 0", "int count = 0\n",
+                "A name with a type, the type first: int (whole number), float (decimal), string (text) or bool (true/false)."
+                        + " It keeps that type; an int rounds down (7 / 2 = 3).", 0xF1E87C, null));
         lines.add(new HelpLine("count = count + 1", "count = count + 1",
                 "Inside a when or def: give a name a (new) value. A def has its own names.", 0xF1E87C, null));
+        lines.add(new HelpLine("count += 1", "count += 1",
+                "The short way: the same as count = count + 1. Also -= (subtract), *= (times) and /= (divide).", 0xF1E87C, null));
         lines.add(new HelpLine("if count >= 3:", "if count >= 3:\n    pass",
                 "Use your name like is_night or card.number. A number stays a number, text stays text.", HudStyle.WHITE, null));
         lines.add(new HelpLine("say(\"Count: \" + count)", "say(\"Count: \" + count)",
@@ -1603,7 +1646,7 @@ final class LogicApp {
         lines.add(header("GLOBAL SCRIPTS (shared)"));
         lines.add(new HelpLine("global", "global\n\n", "The first line of a global script: it holds only defs and shared names,"
                 + " and every diagram of this core can use them (+ > Global script)", 0xFF79C6, null));
-        lines.add(new HelpLine("lockdown: bool = false", "lockdown: bool = false\n",
+        lines.add(new HelpLine("bool lockdown = false", "bool lockdown = false\n",
                 "In a global script: a shared name. Every diagram reads and changes the same value, and the core keeps it.",
                 0xF1E87C, null));
         lines.add(new HelpLine("if lockdown:", "if lockdown:\n    deny()", "In any diagram: use a shared name like your own names",
@@ -2181,7 +2224,7 @@ final class LogicApp {
         }
         int grey = HudStyle.argb(255, OsDraw.GREY);
         String intro = ScriptTemplates.startsGlobal(editor.text())
-                ? "A global script: write defs and shared names (like lockdown: bool = false) for all your diagrams."
+                ? "A global script: write defs and shared names (like bool lockdown = false) for all your diagrams."
                 : kind == ProgramKind.CAR ? "Empty. Write def name(): for a button on the car. Help shows what a car can do."
                 : "Empty. Type your code here, or click Help to see what you can use.";
         g.enableScissor(ex + 1, ey + 1, ex + ew - 1, ey + eh - 1);

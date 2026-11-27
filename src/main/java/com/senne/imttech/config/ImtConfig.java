@@ -1629,6 +1629,15 @@ public final class ImtConfig {
         /** Hoofdstuk 138: zoveel nieuwe regels per seconde kijkt when logged: hooguit na (los van de andere triggers). */
         @Tunable(value = "How many new log lines per second when logged: looks at, at most", min = 1, max = 100)
         public static float LOGGED_PER_SECOND = 10.0f;
+        /**
+         * Hoofdstuk 140 (jouw wens: "max 16 diagrams, haal dit maximum weg ... zoveel scripts als je wilt"): een server
+         * houdt zoveel programma's als je opslag toelaat (elk blokje kost ruimte op je SSD's). Dit getal is alleen een
+         * veiligheidsgrens die je in een gewoon spel nooit haalt: zo kan iets dat programma's blijft maken je wereld niet
+         * opblazen. 0 = geen grens.
+         */
+        @Tunable(value = "Safety ceiling: how many programs (diagrams, robot, drone and RC programs together) one server may hold."
+                + " Your SSD storage is the real limit; 0 = no ceiling", min = 0, max = 100_000)
+        public static float MAX_PROGRAMS = 1000.0f;
 
         // ------------------------------------------------------------------------- Warmte
         /** Warmte (watt) van één CPU die niets doet... */

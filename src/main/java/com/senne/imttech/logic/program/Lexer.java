@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * Knipt één regel code in stukjes ("tokens"): woorden ({@code keycard}, {@code card.valid}),
  * getallen ({@code 3}, {@code 0.5}), tekst tussen aanhalingstekens ({@code "Lab door"}) en tekens
- * ({@code ==}, {@code (}, {@code :}, {@code +}). Een {@code #} begint commentaar: de rest van de
+ * ({@code ==}, {@code (}, {@code :}, {@code +}, en sinds hoofdstuk 140 {@code +=}, {@code -=}, {@code *=} en
+ * {@code /=}). Een {@code #} begint commentaar: de rest van de
  * regel telt niet. Sinds 19 oktober ook tekst met namen erin ({@code $"Round {i} of {count}"}, jouw
  * notitie: "zorg dat string interpolation ook werkt"): die blijft één stukje (TEMPLATE), en Expr leest
  * de code tussen de { en } erin.
@@ -202,7 +203,10 @@ public final class Lexer {
                 tokens.add(new Token(Type.STRING, text.toString(), 0, start));
             } else {
                 String two = i + 1 < n ? line.substring(i, i + 2) : "";
-                if (two.equals("==") || two.equals("!=") || two.equals("<=") || two.equals(">=")) {
+                // Hoofdstuk 140 (jouw wens: "x += 1, x -= 1, x *= 1, x /= 1"): ook die vier zijn één stukje. Geen van de
+                // vier kwam al in geldige code voor: count=-1 is = en dan -, en x<=-1 is <= en dan -.
+                if (two.equals("==") || two.equals("!=") || two.equals("<=") || two.equals(">=")
+                        || two.equals("+=") || two.equals("-=") || two.equals("*=") || two.equals("/=")) {
                     tokens.add(new Token(Type.SYMBOL, two, 0, i));
                     i += 2;
                 } else if ("()<>,:+-*/".indexOf(c) >= 0) {

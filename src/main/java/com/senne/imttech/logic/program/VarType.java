@@ -5,8 +5,10 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * De soorten die je bij een naam of een parameter kunt schrijven (hoofdstuk 43, jouw wens: "variabelen: string, int,
- * bool"). Bij een naam zoals in Python met een dubbele punt: {@code lockdown: bool = false}, {@code count: int = 0}. Bij
- * een parameter sinds hoofdstuk 114 zoals in C# (jouw wens): het soort-woord vóór de naam, {@code def open_door(string door):}.
+ * bool"). Het soort-woord staat vóór de naam, zoals in C# (jouw wens): bij een parameter sinds hoofdstuk 114
+ * ({@code def open_door(string door):}) en bij een naam sinds hoofdstuk 140 ({@code bool lockdown = false},
+ * {@code int count = 0}). Daarvoor stond het zoals in Python achter de naam, met een dubbele punt: bewaarde code van toen
+ * draait CodeUpgrade bij het laden om.
  * <ul>
  *   <li><b>int</b>: een heel getal. Krijgt hij een getal met een komma, dan wordt het naar beneden afgerond
  *       (7 / 2 wordt 3), zoals in C++.</li>

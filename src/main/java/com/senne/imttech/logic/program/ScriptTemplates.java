@@ -264,7 +264,8 @@ public final class ScriptTemplates {
         try {
             JsonObject object = element.getAsJsonObject();
             String name = cleanName(object.get("name").getAsString());
-            String code = cleanCode(object.get("code").getAsString());
+            // Een template van voor hoofdstuk 140 (count: int = 0) draait bij het lezen om, zoals bewaarde code.
+            String code = cleanCode(CodeUpgrade.source(object.get("code").getAsString()));
             // Een soort die deze versie niet kent (IllegalArgumentException), of iets anders dan tekst: overslaan.
             ProgramKind kind = ProgramKind.valueOf(object.get("kind").getAsString().strip().toUpperCase(Locale.ROOT));
             if (name.isEmpty() || blank(code) || code.length() - 1 > MAX_CODE) {

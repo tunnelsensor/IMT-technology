@@ -89,7 +89,7 @@ public record Script(List<Top> items, boolean global) {
 
     /**
      * {@code count = 0} helemaal links (hoofdstuk 20): een naam voor het hele programma. {@code value}
-     * is de waarde als nette code. {@code type} (hoofdstuk 43) is het soort-woord ({@code count: int = 0}), of leeg.
+     * is de waarde als nette code. {@code type} (hoofdstuk 43) is het soort-woord ({@code int count = 0}), of leeg.
      * In een global script is zo'n naam een <b>gedeelde naam</b>: elk diagram van de kern kan hem lezen en veranderen.
      * Er staan geen regels onder.
      */
@@ -112,7 +112,7 @@ public record Script(List<Top> items, boolean global) {
 
     /**
      * {@code count = count + 1} (hoofdstuk 20): een naam een waarde geven. {@code value} is nette code; {@code type}
-     * (hoofdstuk 43) het soort-woord ({@code count: int = 0}), of leeg.
+     * (hoofdstuk 43) het soort-woord ({@code int count = 0}), of leeg.
      */
     public record Assign(String name, String type, String value, int ref) implements Stmt {
         /** Zonder soort-woord. */

@@ -398,6 +398,15 @@ final class RobotsApp {
         }
     }
 
+    /** Hoofdstuk 140: zover is de lijst in de programmakeuze geschoven (er is geen maximum van 16 programma's meer). */
+    private int chooserScroll;
+
+    /** Zoveel programma's passen er in de keuze, tussen de titel en de knop Cancel. */
+    private int chooserRows(int[] box, List<String> options) {
+        int space = box[3] - 16 - OsDraw.BUTTON_H - 6 - (noPrograms(options) ? OPTION_H : 0);
+        return Math.max(1, space / OPTION_H);
+    }
+
     /** Waar de lijst met programma's staat: midden in de app, zo hoog als nodig. */
     private int[] chooserBox(SecurityOsScreen.Area a) {
         int w = Math.min(a.w() - 20, 200);
@@ -427,7 +436,14 @@ final class RobotsApp {
             oy += OPTION_H;
         }
         String current = robot == null ? "" : robot.getString("prog");
-        for (String option : options) {
+        // Hoofdstuk 140: alleen wat in het vak past; het muiswiel schuift, en een pijltje zegt dat er nog meer staan.
+        int rows = chooserRows(box, options);
+        chooserScroll = Math.max(0, Math.min(chooserScroll, options.size() - rows));
+        if (chooserScroll > 0 || chooserScroll + rows < options.size()) {
+            String more = (chooserScroll > 0 ? "\u25B2 " : "") + (chooserScroll + rows < options.size() ? "\u25BC" : "");
+            g.drawString(font, more, x + box[2] - 4 - font.width(more), y + 4, HudStyle.argb(255, OsDraw.GREY), false);
+        }
+        for (String option : options.subList(chooserScroll, Math.min(options.size(), chooserScroll + rows))) {
             boolean hover = OsDraw.inside(mx, my, x + 2, oy - 1, box[2] - 4, OPTION_H);
             if (hover) {
                 g.fill(x + 2, oy - 2, x + box[2] - 2, oy + OPTION_H - 2, HudStyle.argb(255, 0x16303F));
@@ -510,6 +526,7 @@ final class RobotsApp {
             }
             case "program" -> {
                 choosing = id;
+                chooserScroll = 0;
                 renaming = null;
             }
             case "delete" -> {
@@ -532,8 +549,11 @@ final class RobotsApp {
     /** Een klik in de lijst met programma's: dat programma naar de robot, of Cancel (of ernaast: ook dicht). */
     private void clickChooser(Font font, SecurityOsScreen.Area a, int mx, int my) {
         int[] box = chooserBox(a);
-        int oy = box[1] + 16 + (noPrograms(programOptions()) ? OPTION_H : 0);
-        for (String option : programOptions()) {
+        List<String> options = programOptions();
+        int oy = box[1] + 16 + (noPrograms(options) ? OPTION_H : 0);
+        int rows = chooserRows(box, options);
+        int from = Math.max(0, Math.min(chooserScroll, options.size() - rows));
+        for (String option : options.subList(from, Math.min(options.size(), from + rows))) {
             if (OsDraw.inside(mx, my, box[0] + 2, oy - 1, box[2] - 4, OPTION_H)) {
                 CompoundTag args = new CompoundTag();
                 args.putString("id", choosing);
@@ -549,6 +569,11 @@ final class RobotsApp {
     }
 
     void mouseScrolled(double scrollY) {
+        if (choosing != null) {
+            // Hoofdstuk 140: in de programmakeuze schuift het wiel de programma's (het tekenen houdt het binnen de lijst).
+            chooserScroll = Math.max(0, chooserScroll - (int) Math.signum(scrollY));
+            return;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(scrollY));
     }
 
@@ -559,6 +584,7 @@ final class RobotsApp {
         deleting = null;
         selected = robots.isEmpty() ? null : robots.getFirst().getString("id");
         choosing = selected;
+        chooserScroll = 0;
     }
 
     /** Alleen voor de screenshot-rondleiding (hoofdstuk 119): de eerste RC Car gekozen en in beeld, eventueel met zijn keuzelijst. */
@@ -570,6 +596,7 @@ final class RobotsApp {
                 scroll = Math.max(0, i - 2);
                 selected = robots.get(i).getString("id");
                 choosing = chooser ? selected : null;
+                chooserScroll = 0;
                 return;
             }
         }
