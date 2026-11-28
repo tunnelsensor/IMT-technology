@@ -677,6 +677,22 @@ public final class SecurityOs {
             case "cam_watch" -> com.senne.imttech.robot.Robots.watched(player.serverLevel(), core, args.getInt("robot"));
             // De app Training (hoofdstuk 26): de training stoppen.
             case "training_stop" -> notify(player, core, session, com.senne.imttech.training.Trainings.stop(player, core), false);
+            // Hoofdstuk 154 (en de open bug van 139): een training starten vanaf de desktop, dus ook op afstand met je laptop.
+            case "training_set" -> {
+                String problem = com.senne.imttech.training.Trainings.set(player, core, args);
+                if (problem != null) {
+                    notify(player, core, session, problem, true);
+                } else {
+                    sendSnapshot(player, core, session);
+                }
+            }
+            case "training_start" -> {
+                com.senne.imttech.training.Trainings.Reply reply = com.senne.imttech.training.Trainings.start(player, core);
+                // Een oefening sluit de desktop van de trainee zodra hij begint; zit er geen aftelling in, dan is hij al dicht.
+                if (SESSIONS.get(player.getUUID()) == session) {
+                    notify(player, core, session, reply.text(), reply.refused());
+                }
+            }
             case "robot_car_program" -> {
                 // Hoofdstuk 119: een RC program van deze server op een RC Car laden (de app Robots), zie car/RcCars.
                 com.senne.imttech.robot.Robots.Desktop result = com.senne.imttech.car.RcCars.desktop(player, core, payload.op(), args);

@@ -134,7 +134,7 @@ public final class DesktopRights {
             case "msg_send" -> mayUse("MESSAGES");
             case "logic_save", "logic_delete", "logic_enable", "input_rename" -> mayUse("LOGIC");
             case "arrived" -> shows("LOGIC");
-            case "training_stop" -> mayUse("TRAINING");
+            case "training_stop", "training_set", "training_start" -> mayUse("TRAINING");
             default -> {
                 if (op.startsWith("card_") || op.startsWith("cgroup_")) {
                     yield mayUse("KEYCARDS");

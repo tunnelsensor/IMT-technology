@@ -558,6 +558,25 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         return java.util.Collections.unmodifiableList(trainingReports);
     }
 
+    /**
+     * Hoofdstuk 139 en 154: de instellingen waarmee je een training start vanaf de desktop (de app Training), dus ook via
+     * je laptop van buiten je basis. Het zijn de instellingen van de laatste training die hier begon (ook een die met een
+     * Training Start-blok begon), tot je ze in de app verandert.
+     */
+    private com.senne.imttech.training.Training.Settings trainingSettings = com.senne.imttech.training.Training.Settings.DEFAULT;
+
+    public com.senne.imttech.training.Training.Settings trainingSettings() {
+        return trainingSettings;
+    }
+
+    public void setTrainingSettings(com.senne.imttech.training.Training.Settings settings) {
+        com.senne.imttech.training.Training.Settings clean = settings.clean();
+        if (!clean.equals(trainingSettings)) {
+            trainingSettings = clean;
+            setChanged();
+        }
+    }
+
     /** Een training is voorbij: zijn rapport erbij (hooguit {@code maxReports}; de oudste gaat eruit). */
     public void addTrainingReport(com.senne.imttech.training.TrainingReport report) {
         trainingReports.add(report);
@@ -1171,6 +1190,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             reports.add(report.save());
         }
         tag.put("TrainingReports", reports);
+        tag.put("TrainingSettings", trainingSettings.save());
         tag.put("Desktop", desktop.copy());
         tag.put("Logic", logic.save());
         tag.put("Datacenter", datacenter.save());
@@ -1357,6 +1377,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         for (net.minecraft.nbt.Tag element : tag.getList("TrainingReports", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             trainingReports.add(com.senne.imttech.training.TrainingReport.load((CompoundTag) element));
         }
+        // Een kern van vóór hoofdstuk 154 heeft dit niet: dan de standaard (Settings.load geeft die zelf).
+        trainingSettings = com.senne.imttech.training.Training.Settings.load(tag.getCompound("TrainingSettings"));
         desktop = tag.getList("Desktop", Tag.TAG_COMPOUND);
     }
 }

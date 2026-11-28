@@ -177,6 +177,57 @@ public final class TrainingGameTests {
     }
 
     /**
+     * De open bug van hoofdstuk 139 ("het inbreekblok start alleen in je eigen basis: je kunt niet buiten starten") en het
+     * stuk "remote starten" van hoofdstuk 154. Jouw antwoord: "Vanaf buiten, remote via de laptop".
+     *
+     * In de app Training op de desktop (die je ook op afstand opent met je laptop) kies je de instellingen en klik je
+     * Start: jij bent de trainee, waar je ook staat. Alleen de eigenaar, zijn team en vertrouwde spelers mogen dat, zoals
+     * bij het Training Start-blok: wie met een gestolen wachtwoord op afstand inlogt, kan zichzelf geen trainee maken (dan
+     * schoot de basis met trainingsschoten op hem). De kern onthoudt de instellingen.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "training_start")
+    public static void training_starts_from_the_desktop(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 2, 8), "remote-owner");
+        ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(8, 2, 6), "remote-stranger");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos abs = core.getBlockPos();
+        helper.runAfterDelay(5, () -> {
+            check(core.trainingSettings().equals(Training.Settings.DEFAULT), "Een nieuwe kern begint niet met de standaardtraining");
+            // De eigenaar, op afstand (zoals met de laptop): andere instellingen en Start.
+            check(com.senne.imttech.security.os.SecurityOs.openFor(owner, core, true), "De desktop ging niet open op afstand");
+            Training.Settings drill = new Training.Settings("Vault", Training.Mode.TRAINING_SHOTS, 3, 120, Training.Kind.BREAK_IN);
+            com.senne.imttech.security.os.SecurityOs.handleAction(owner,
+                    new com.senne.imttech.network.OsActionPayload(abs, "training_set", drill.save()));
+            check(core.trainingSettings().equals(drill), "De instellingen kwamen niet aan: " + core.trainingSettings());
+            ImtTechGameTests.osAction(owner, abs, "training_start");
+            Training.Session session = Training.at(level, abs);
+            check(session != null && session.trainee().equals(owner.getUUID()) && session.settings().equals(drill),
+                    "De eigenaar begon geen inbraakoefening vanaf de desktop");
+            // Terwijl hij loopt, veranderen de instellingen niet.
+            com.senne.imttech.security.os.SecurityOs.handleAction(owner,
+                    new com.senne.imttech.network.OsActionPayload(abs, "training_set", Training.Settings.DEFAULT.save()));
+            check(core.trainingSettings().equals(drill), "De instellingen veranderden tijdens een training");
+            Training.end(level, session, Training.Result.STOPPED);
+            // Een vreemde met een sessie op afstand (hij kent het wachtwoord): niet instellen, niet starten.
+            check(com.senne.imttech.security.os.SecurityOs.openFor(stranger, core, true), "De vreemde kreeg geen sessie (de test klopt niet meer)");
+            com.senne.imttech.security.os.SecurityOs.handleAction(stranger,
+                    new com.senne.imttech.network.OsActionPayload(abs, "training_set", Training.Settings.DEFAULT.save()));
+            check(core.trainingSettings().equals(drill), "Een vreemde veranderde de instellingen van de training");
+            ImtTechGameTests.osAction(stranger, abs, "training_start");
+            check(Training.at(level, abs) == null, "Een vreemde begon een training vanaf de desktop");
+            // De kern onthoudt de instellingen, ook na opslaan en laden.
+            var loaded = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(abs, level.getBlockState(abs),
+                    core.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            check(loaded instanceof SecurityCoreBlockEntity again && again.trainingSettings().equals(drill),
+                    "Na het laden is de kern de instellingen van de training kwijt");
+            com.senne.imttech.security.os.SecurityOs.close(owner);
+            com.senne.imttech.security.os.SecurityOs.close(stranger);
+            helper.succeed();
+        });
+    }
+
+    /**
      * Het Training Goal-blok: stapt de trainee erop, dan is hij geslaagd. Staat er een doel in de basis, dan is de tijd
      * om wel mislukt (hij moest het doel halen).
      */

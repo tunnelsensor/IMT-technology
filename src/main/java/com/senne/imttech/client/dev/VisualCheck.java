@@ -2219,6 +2219,9 @@ public final class VisualCheck {
                             com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 3, 300, com.senne.imttech.training.Training.Kind.BREAK_IN));
                 }
                 if (level.getBlockEntity(trainingCore) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                    // Hoofdstuk 154: de startregel van de app Training (tr09) met een inbraakoefening erin.
+                    be.setTrainingSettings(new com.senne.imttech.training.Training.Settings("Vault",
+                            com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 3, 300, com.senne.imttech.training.Training.Kind.BREAK_IN));
                     be.addTrainingReport(new com.senne.imttech.training.TrainingReport("Vault", player.getGameProfile().getName(),
                             com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, com.senne.imttech.training.Training.Result.HACKED,
                             5040, 1, 2, "Guard 1 x1", 0, level.getGameTime(), com.senne.imttech.training.Training.Kind.BREAK_IN, 0));

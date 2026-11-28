@@ -2861,8 +2861,19 @@ of STOPPED, hoe lang, en wie er raakte).
 De getallen staan in `config/imttech.toml` onder `[training]` (`countdownSeconds`, `hitCooldown`, `slowTicks`,
 `maxReports`, `endPulse`).
 
+**Een training starten vanaf je laptop (sinds 28 november).** Een inbraakoefening moest je starten bij het Training
+Start-blok, en dat staat in je basis: je kon dus niet buiten beginnen. Nu staat in de app **Training** op de desktop van
+je kern, als er geen training loopt, een startregel: vier knoppen (de soort: Training, Break-in drill of Break-out drill;
+trainingsschoten of Lethal; de levens; de tijdslimiet; een klik kiest de volgende) en rechts **Start**. Wie op Start
+klikt, is de trainee. De desktop open je ook op afstand met je **Hacking Laptop** (rechtsklik in de lucht, het IP en het
+wachtwoord van je kern): ga buiten je basis staan, log in, klik Start, en na het aftellen begint de oefening daar. De
+app begint met de instellingen van de laatste training (ook een die met een blok begon) en onthoudt wat je kiest. Alleen
+de eigenaar van de basis, zijn team en vertrouwde spelers mogen starten, net als bij het blok. De Training Start-blokken
+werken nog zoals ze deden.
+
 **Inbraak- en uitbraakoefening.** Hoe moeilijk is het om tot bij je kern te geraken en hem te hacken, of om uit je
-gevangenis te ontsnappen? In de instellingen van het Training Start-blok kies je bij **Kind** niet *Training* maar
+gevangenis te ontsnappen? In de instellingen van het Training Start-blok (of in de startregel van de app Training) kies
+je bij **Kind** niet *Training* maar
 **Break-in drill** of **Break-out drill**. Dat kan alleen in survival. Na het aftellen behandelt je hele basis jou
 als **indringer**, ook als het je eigen basis is:
 - je torentjes, laserwanden, oude patrouilledrones, robots en security drones schieten op je (met trainingsschoten

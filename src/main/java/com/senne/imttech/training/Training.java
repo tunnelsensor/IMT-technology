@@ -431,6 +431,8 @@ public final class Training {
             session.cardsAtStart.addAll(keycards(trainee));
         }
         SESSIONS.put(key, session);
+        // Hoofdstuk 154: de app Training onthoudt de laatste instellingen, om er vanaf de desktop weer een te starten.
+        core.setTrainingSettings(clean);
         core.logEvent(EventLog.Type.TRAINING, clean.kind().title() + " " + clean.name() + " for " + session.traineeName + " ("
                 + (clean.mode().usesLives() ? clean.mode().title().toLowerCase(Locale.ROOT) + ", " + clean.lives()
                         + (clean.lives() == 1 ? " life)" : " lives)") : "lethal, until death)"));
