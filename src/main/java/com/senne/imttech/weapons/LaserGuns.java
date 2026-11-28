@@ -86,6 +86,12 @@ public final class LaserGuns {
     public static final int EJECT = -1;
     /** Het "vakje" dat zegt: de cel komt uit een Ammo Box (hoofdstuk 67, een lasergeweer op een doos cellen). */
     public static final int FROM_BOX = -2;
+    /**
+     * Het "vakje" dat zegt: dit is de unload (U). De cel gaat eruit en komt in je inventaris, nooit in je pouch (hoofdstuk
+     * 162, jouw melding: "een mag die je unload uit je gun moet niet naar je mag pouch gaan"). Met {@link #EJECT} (R zonder
+     * vollere cel in je pouch) gaat hij zoals altijd in je pouch als daar plek is.
+     */
+    public static final int UNLOAD = -3;
 
     /**
      * Iemand die aan het herladen is: in welk vakje zijn geweer zit, uit welk vakje van zijn magazijnpouch de cel komt
@@ -378,7 +384,7 @@ public final class LaserGuns {
      */
     public static boolean startReload(ServerPlayer player, int pouch) {
         if (pouch < 0) {
-            return eject(player);
+            return eject(player, pouch == UNLOAD);
         }
         ItemStack gun = player.getMainHandItem();
         GunType type = LaserGunItem.typeOf(gun);
@@ -402,6 +408,11 @@ public final class LaserGuns {
      * komt hij in je magazijnpouch als daar plek is, anders in je inventaris. Zonder cel in het geweer: een melding.
      */
     public static boolean eject(ServerPlayer player) {
+        return eject(player, false);
+    }
+
+    /** Zoals hierboven; met {@code unload} (U, hoofdstuk 162) komt de cel altijd in je inventaris. */
+    public static boolean eject(ServerPlayer player, boolean unload) {
         ItemStack gun = player.getMainHandItem();
         GunType type = LaserGunItem.typeOf(gun);
         if (type == null || isReloading(player) || Firearms.isBusy(player)) {
@@ -412,7 +423,8 @@ public final class LaserGuns {
             ModNetwork.sendTo(player, new GunReloadPayload(false, -1));
             return false;
         }
-        begin(player, type, EJECT, Math.max(1, Math.round(reloadTicks(player, gun) * ImtConfig.Weapons.GUN_EJECT_PART)));
+        begin(player, type, unload ? UNLOAD : EJECT,
+                Math.max(1, Math.round(reloadTicks(player, gun) * ImtConfig.Weapons.GUN_EJECT_PART)));
         return true;
     }
 
@@ -530,7 +542,8 @@ public final class LaserGuns {
             if (old >= 0) {
                 LaserGunItem.setCell(gun, -1);
                 ItemStack cell = EnergyCellItem.withCharge(old);
-                if (!Gear.storeMagazine(player, cell)) {
+                // Hoofdstuk 162: de unload (U) legt de cel in je inventaris; met R gaat hij in je pouch als daar plek is.
+                if (pouch == UNLOAD || !Gear.storeMagazine(player, cell)) {
                     Firearms.give(player, cell);
                 }
             }

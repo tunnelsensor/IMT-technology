@@ -303,10 +303,10 @@ public final class GunControl {
             player.displayClientMessage(Component.translatable("weapon.imttech.gun.no_cell_hint").withStyle(ChatFormatting.RED), true);
             return;
         }
-        beginEject(player, type);
+        beginEject(player, type, false);
     }
 
-    /** U (hoofdstuk 57): de cel eruit, in je pouch als daar plek is, anders in je inventaris. Zonder cel: een melding. */
+    /** U (hoofdstuk 57): de cel eruit, in je inventaris (sinds hoofdstuk 162 nooit meer in je pouch). Zonder cel: een melding. */
     private static void unload(LocalPlayer player, ItemStack gun, GunType type) {
         if (reloading() || draw(0) < 1) {
             return;
@@ -315,18 +315,21 @@ public final class GunControl {
             player.displayClientMessage(Component.translatable("weapon.imttech.gun.nothing_to_unload").withStyle(ChatFormatting.RED), true);
             return;
         }
-        beginEject(player, type);
+        beginEject(player, type, true);
     }
 
-    /** Alleen de cel eruit: de korte animatie (de server zegt precies hoe lang), en de vraag aan de server. */
-    private static void beginEject(LocalPlayer player, GunType type) {
+    /**
+     * Alleen de cel eruit: de korte animatie (de server zegt precies hoe lang), en de vraag aan de server. Met
+     * {@code unload} (U) komt de cel in je inventaris; anders (R) in je pouch als daar plek is.
+     */
+    private static void beginEject(LocalPlayer player, GunType type, boolean unload) {
         reloadAt = player.level().getGameTime();
         reloadTicks = Math.max(1, Math.round(type.reloadTicks() * com.senne.imttech.config.ImtConfig.Weapons.GUN_EJECT_PART));
         ejectOnly = true;
         cellInPlayed = true;
         inspectAt = -1;
         aim = 0;
-        send(new GunReloadPayload(true, com.senne.imttech.weapons.LaserGuns.EJECT));
+        send(new GunReloadPayload(true, unload ? com.senne.imttech.weapons.LaserGuns.UNLOAD : com.senne.imttech.weapons.LaserGuns.EJECT));
         play(player, ModSounds.LASER_GUN_CELL_OUT.get(), 0.8f);
     }
 

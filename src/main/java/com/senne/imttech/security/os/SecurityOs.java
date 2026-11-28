@@ -207,6 +207,13 @@ public final class SecurityOs {
             core.fs().mkdirs(VirtualFs.SOUNDS);
             core.setChanged();
         }
+        // Hoofdstuk 162 (jouw melding: "zonder stroom mag de seccore niet opengaan of iets kunnen doen"): een kern zonder
+        // stroom staat uit. Geen desktop, voor niemand (ook niet voor de eigenaar); de melding zegt waarom. Op afstand
+        // (laptop, telefoon) en op een Computer was dat al zo.
+        if (!core.isOnline()) {
+            noPower(player);
+            return;
+        }
         if (core.ownerId() == null) {
             player.displayClientMessage(Component.translatable("os.imttech.msg.no_owner")
                     .withStyle(ChatFormatting.YELLOW), true);
@@ -264,6 +271,11 @@ public final class SecurityOs {
                     .withStyle(ChatFormatting.RED), true);
             return false;
         }
+        // Hoofdstuk 162: zonder stroom geen desktop, langs welke weg ook (de kern zelf, een Computer, de laptop, de telefoon).
+        if (!core.isOnline()) {
+            noPower(player);
+            return false;
+        }
         Session session = new Session(core.getBlockPos().immutable(), remote, player.getUUID(), player.serverLevel().dimension(),
                 computer == null ? null : computer.immutable(), anchor.immutable(), phone);
         SESSIONS.put(player.getUUID(), session);
@@ -273,6 +285,11 @@ public final class SecurityOs {
         ModNetwork.sendTo(player, new OsOpenPayload(core.getBlockPos(), true, remote));
         sendSnapshot(player, core, session);
         return true;
+    }
+
+    /** De melding "deze kern heeft geen stroom" (boven je werkbalk). Ook voor de hack met de laptop (TowerHack). */
+    public static void noPower(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("os.imttech.msg.no_power").withStyle(ChatFormatting.YELLOW), true);
     }
 
     /** Sluit de desktop van deze speler (het scherm aan zijn kant gaat ook dicht). */
@@ -526,6 +543,10 @@ public final class SecurityOs {
         ServerLevel level = player.serverLevel();
         if (!(level.getBlockEntity(session.core()) instanceof SecurityCoreBlockEntity core)) {
             close(player);
+            return;
+        }
+        // Hoofdstuk 162: viel de stroom net weg, dan doet de kern niets meer (het scherm gaat bij de volgende tick dicht).
+        if (!core.isOnline()) {
             return;
         }
         CompoundTag args = payload.args();
@@ -2071,16 +2092,24 @@ public final class SecurityOs {
                 return;
             }
         }
-        // Op afstand (hoofdstuk 40): de kern geladen houden, en de verbinding valt weg zonder laptop of zonder stroom.
+        // Hoofdstuk 162: valt de stroom van de kern weg, dan gaat de desktop dicht, ook als je er vlak voor staat (tot dan
+        // alleen op afstand en op een Computer).
+        if (!core.isOnline()) {
+            close(player);
+            player.displayClientMessage(Component.translatable("os.imttech.msg.lost_power", core.hostname())
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        // Op afstand (hoofdstuk 40): de kern geladen houden, en de verbinding valt weg zonder laptop of telefoon.
         if (session.remote() && level.getGameTime() % 20 == 0) {
             // Met de telefoon (hoofdstuk 50): die moet nog in je rugzak zitten en niet geblokkeerd zijn.
             boolean lostDevice = session.phone() != null
                     ? !Phones.hasPhone(player, session.phone()) || core.phoneBlocked(session.phone())
                     : !hasLaptop(player);
-            if (lostDevice || !core.isOnline()) {
+            if (lostDevice) {
                 close(player);
-                player.displayClientMessage(Component.translatable(!core.isOnline() ? "os.imttech.msg.lost_power"
-                        : session.phone() != null ? "os.imttech.msg.lost_phone" : "os.imttech.msg.lost_laptop", core.hostname())
+                player.displayClientMessage(Component.translatable(
+                        session.phone() != null ? "os.imttech.msg.lost_phone" : "os.imttech.msg.lost_laptop", core.hostname())
                         .withStyle(ChatFormatting.YELLOW), true);
                 return;
             }

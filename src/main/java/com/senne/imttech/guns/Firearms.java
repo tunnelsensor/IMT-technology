@@ -118,6 +118,12 @@ public final class Firearms {
     public static final int FROM_BOX = 1;
     /** Het extra getal bij RELOAD_POUCH (hoofdstuk 67): het magazijn komt uit een Ammo Box, niet uit een vakje van je pouch. */
     public static final int BOX_SLOT = -2;
+    /**
+     * Het extra getal bij EJECT_MAG (hoofdstuk 162, jouw melding: "een mag die je unload uit je gun moet niet naar je mag
+     * pouch gaan, een reload via de magpouch wel want dan wissel je die mags"): dit is de unload (U). Het magazijn gaat dan
+     * in je inventaris (op de grond als die vol is), nooit in je pouch. Zonder dit getal (R) gaat het zoals altijd.
+     */
+    public static final int TO_INVENTORY = 1;
 
     /** Een handeling die bezig is: wat, in welk vakje het item zit waarmee je bezig bent, iets extra, en wanneer klaar. */
     private record Action(ActionKind kind, int slot, int arg, long done) {}
@@ -343,7 +349,7 @@ public final class Firearms {
      */
     public static boolean request(ServerPlayer player, ActionKind kind, int arg) {
         boolean started = switch (kind) {
-            case EJECT_MAG -> ejectMagazine(player);
+            case EJECT_MAG -> ejectMagazine(player, arg == TO_INVENTORY);
             case TAP_RACK -> tapRack(player);
             case CHAMBER_ROUND -> chamberRound(player);
             case LOAD_ROUND -> loadRound(player);
@@ -385,8 +391,8 @@ public final class Firearms {
         return FirearmItem.typeOf(gun) == null ? null : gun;
     }
 
-    /** R zonder pouch: het magazijn eruit. */
-    private static boolean ejectMagazine(ServerPlayer player) {
+    /** R zonder pouch, of U (dan {@code toInventory}, zie {@link #TO_INVENTORY}): het magazijn eruit. */
+    private static boolean ejectMagazine(ServerPlayer player, boolean toInventory) {
         ItemStack gun = heldGun(player);
         if (gun == null || isBusy(player)) {
             return false;
@@ -400,7 +406,7 @@ public final class Firearms {
             return false;
         }
         sound(player, type.magOutSound(), 0.8f);
-        return start(player, ActionKind.EJECT_MAG, player.getInventory().selected, 0, gun);
+        return start(player, ActionKind.EJECT_MAG, player.getInventory().selected, toInventory ? TO_INVENTORY : 0, gun);
     }
 
     /** Rechtsklik met een magazijn in je hand: in het wapen in je werkbalk dat er geen heeft. */
@@ -702,7 +708,8 @@ public final class Firearms {
             case EJECT_MAG -> {
                 ItemStack magazine = FirearmItem.magazine(held);
                 FirearmItem.setMagazine(held, ItemStack.EMPTY);
-                if (!magazine.isEmpty() && !GunGearHooks.storeMagazine(player, magazine)) {
+                // Hoofdstuk 162: de unload (U) legt het magazijn in je inventaris. Met R gaat het in je pouch als daar plek is.
+                if (!magazine.isEmpty() && (action.arg() == TO_INVENTORY || !GunGearHooks.storeMagazine(player, magazine))) {
                     give(player, magazine);
                 }
             }

@@ -1513,6 +1513,7 @@
   "imt.imttech.msg.forward_alert": "Security alert: %s forwarded %s to %s.",
   "os.imttech.msg.lost_laptop": "Connection to %s closed: you no longer carry a Hacking Laptop.",
   "os.imttech.msg.lost_power": "Connection to %s lost: the system has no power.",
+  "os.imttech.msg.no_power": "This security core has no power: it is off. Give it power (a generator or a power cable next to it).",
   "entity.imttech.security_drone": "Security Drone",
   "turret.imttech.status.security": "Laser Turret: %s | %s",
   "turret.imttech.status.unclaimed": "tower security: nobody's (you are an intruder)",

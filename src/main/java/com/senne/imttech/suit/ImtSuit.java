@@ -96,6 +96,7 @@ public final class ImtSuit {
                 player.onUpdateAbilities();
             }
             if (ENGAGED.contains(player.getUUID())) {
+                keepRealVelocity(player);
                 thrusters(player);
             }
             return;
@@ -143,6 +144,27 @@ public final class ImtSuit {
     }
 
     /**
+     * Hoofdstuk 162 (jouw melding: "door damage tijdens vliegen val je naar beneden, de recoil is ook zo dat je hard naar
+     * beneden vliegt").
+     *
+     * Het vliegen rekent je eigen spel uit (client/SuitFlight). De server weet daar niets van: in zijn eigen boekhouding
+     * hang je in de lucht zonder iets wat je draagt, dus daar "val" je, en loopt je valsnelheid op tot bijna vier blokken
+     * per tick. Zolang niemand ernaar vraagt, merk je daar niets van: waar je bent, zegt je eigen spel. Maar bij elke klap
+     * (de terugslag van schade), bij de terugslag van het laserkanon en bij de duw van een koepel stuurt de server "jouw
+     * snelheid" naar je spel, en dat was die valsnelheid. Gemeten in het spel: na vier seconden hangen hield de server
+     * -3,7 bij, en één punt schade liet je 5,6 blokken zakken in een halve seconde.
+     *
+     * Daarom houdt de server, zolang je stuwraketten aan staan en je in de lucht bent, je echte snelheid bij: wat je spel
+     * de laatste tick bewoog. Een klap duwt je dan opzij zoals het hoort, en je blijft hangen. Staat er net een duw klaar
+     * om verstuurd te worden (hurtMarked), dan blijven we eraf: anders ging de duw zelf verloren.
+     */
+    private static void keepRealVelocity(ServerPlayer player) {
+        if (!player.onGround() && !player.hurtMarked) {
+            player.setDeltaMovement(player.getKnownMovement());
+        }
+    }
+
+    /**
      * Zolang de stuwraketten aan staan: geen valschade (je remt zelf af), energie betalen en
      * straalvlammen onder je laarzen die iedereen ziet.
      */
@@ -154,8 +176,8 @@ public final class ImtSuit {
             return; // op de grond kosten ze niets; je spel zet ze zo meteen zelf uit
         }
         ServerLevel level = player.serverLevel();
-        // Hoe snel je gaat weet de server uit wat jouw spel doorstuurt, niet uit zijn eigen
-        // "deltaMovement": die houdt hij voor spelers niet bij.
+        // Hoe snel je gaat weet de server uit wat jouw spel doorstuurt (getKnownMovement), niet uit zijn eigen
+        // "deltaMovement": daarin rekent hij voor een speler alleen zijn eigen zwaartekracht (zie keepRealVelocity).
         double speed = player.getKnownMovement().length();
         if (player.tickCount % 2 == 0) {
             jets(level, player, speed);

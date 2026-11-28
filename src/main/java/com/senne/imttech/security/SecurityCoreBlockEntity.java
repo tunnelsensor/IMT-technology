@@ -142,9 +142,18 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private final java.util.LinkedHashMap<UUID, Phone> phones = new java.util.LinkedHashMap<>();
     private final java.util.ArrayDeque<Message> messages = new java.util.ArrayDeque<>();
 
-    /** Heeft de kern stroom (en werken zijn drones dus)? */
+    /** Heeft de kern stroom (en werken zijn drones dus)? Zonder stroom gaat ook zijn desktop niet open (hoofdstuk 162). */
     public boolean isOnline() {
         return online;
+    }
+
+    /**
+     * Hoofdstuk 162: meteen nakijken of de kern stroom heeft, zonder iets te betalen of te melden. Voor een kern die net is
+     * neergezet: anders telde hij tot de eerste powerTick (tot twee seconden) als "aan", en ging zijn desktop zonder stroom
+     * toch even open.
+     */
+    public void refreshOnline(ServerLevel level) {
+        online = com.senne.imttech.energy.PowerGrid.available(level, worldPosition) >= ImtConfig.Power.SECURITY_CORE_UPKEEP;
     }
 
     public SecurityCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -807,7 +816,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      */
     public void powerTick(ServerLevel level) {
         int available = com.senne.imttech.energy.PowerGrid.available(level, worldPosition);
+        boolean was = online;
         online = available >= ImtConfig.Power.SECURITY_CORE_UPKEEP;
+        if (was != online) {
+            setChanged(); // hoofdstuk 162: de kern bewaart of hij stroom had (zie saveAdditional)
+        }
         int zoneCost = zoneUpkeep();
         boolean zonePowered = online && available >= ImtConfig.Power.SECURITY_CORE_UPKEEP + zoneCost;
         updateZonePower(level, zonePowered, zoneCost);
@@ -1071,6 +1084,12 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         tag.putBoolean("TowerDrones", towerDrones);
         tag.putBoolean("TowerRobots", towerRobots);
         tag.putLongArray("NetworkChunks", networkChunks);
+        // Hoofdstuk 162: een kern zonder stroom blijft uit als de wereld opnieuw geladen wordt. Zonder dit begon hij na het
+        // laden als "aan" en ging zijn desktop tot de eerste powerTick toch open. Bewust niet in saveConfig: een weggehakte
+        // kern neemt dit niet mee naar zijn nieuwe plek.
+        if (!online) {
+            tag.putBoolean("NoPower", true);
+        }
         if (!sdCard.isEmpty()) {
             tag.put("SdCard", sdCard.save(registries));
             if (sdCardBy != null) {
@@ -1210,6 +1229,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         towerDrones = tag.getBoolean("TowerDrones");
         towerRobots = tag.getBoolean("TowerRobots");
         networkChunks = tag.getLongArray("NetworkChunks");
+        online = !tag.getBoolean("NoPower");
         sdCard = tag.contains("SdCard")
                 ? net.minecraft.world.item.ItemStack.parseOptional(registries, tag.getCompound("SdCard"))
                 : net.minecraft.world.item.ItemStack.EMPTY;

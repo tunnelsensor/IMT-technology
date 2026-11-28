@@ -59,6 +59,13 @@ public final class TowerHack {
             return false;
         }
         BlockPos top = corePos.above();
+        // Hoofdstuk 162 (jouw melding: "zonder stroom mag de seccore niet opengaan of iets kunnen doen"): een kern zonder
+        // stroom staat uit, dus er valt niets te hacken. Wie de stroom doorknipt, kan de kern weghakken (de zone werkt dan
+        // ook niet), maar niet overnemen.
+        if (!core.isOnline()) {
+            com.senne.imttech.security.os.SecurityOs.noPower(player);
+            return false;
+        }
         if (level.getBlockState(top).is(ModBlocks.HACKING_LAPTOP.get())) {
             open(player, top);
             return true;
@@ -126,6 +133,12 @@ public final class TowerHack {
         ServerLevel level = player.serverLevel();
         if (!pos.equals(VIEWING.get(player.getUUID())) || !level.isLoaded(pos) || !closeEnough(player, pos)
                 || !(level.getBlockEntity(pos) instanceof HackingLaptopBlockEntity laptop) || !laptop.isOwner(player)) {
+            return;
+        }
+        // Hoofdstuk 162: viel de stroom van de kern weg terwijl je bezig was, dan ligt de hack stil: wat je typt, telt niet
+        // (en gaat dus ook niet verloren). Met stroom ga je verder waar je was.
+        if (level.getBlockEntity(pos.below()) instanceof SecurityCoreBlockEntity core && !core.isOnline()) {
+            com.senne.imttech.security.os.SecurityOs.noPower(player);
             return;
         }
         String command = payload.command().strip();

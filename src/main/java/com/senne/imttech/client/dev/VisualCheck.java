@@ -4042,6 +4042,12 @@ public final class VisualCheck {
             VolumeTour.tour(t);
         }
 
+        // --- Hoofdstuk 162 (-Ponly=bugs162): een klap terwijl je met het harnas vliegt, nagemeten in het echte spel (zoek in
+        // het logboek op "bugs162"; screenshot fl01).
+        if (want("bugs162")) {
+            Bugs162Tour.tour(t);
+        }
+
         // --- De Remote Frag (hoofdstuk 35, in plaats van C4): drie tegen een muur, op de vloer en onder een overstekje,
         // van dichtbij; de Frag Trigger in je hand met de bordjes boven je ladingen; het alarm "FRAG!" op je zone; dan de
         // klap: een gat in de muur met barsten eromheen, en barsten in obsidiaan (na drie frags nog geen gat).

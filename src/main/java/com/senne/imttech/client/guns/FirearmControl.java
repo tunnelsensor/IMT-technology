@@ -33,8 +33,9 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>R</b>: bij een storing een tap-rack; anders herladen (met een magazijnpouch kies je een magazijn, zonder gooit
  *       het pistool zijn magazijn eruit); <b>sneak + R</b>: met de hand een patroon in de kamer;</li>
  *   <li><b>R met een magazijn in je hand</b>: een patroon erin (inhouden = doorgaan);</li>
- *   <li><b>U</b> (hoofdstuk 54, jouw wens: unload): met een pistool het magazijn eruit (in je pouch als er plek is), zonder
- *       magazijn de patroon uit de kamer; met een magazijn in je hand één patroon eruit (inhouden = doorgaan);</li>
+ *   <li><b>U</b> (hoofdstuk 54, jouw wens: unload): met een pistool het magazijn eruit (in je inventaris, sinds hoofdstuk
+ *       162 nooit meer in je pouch), zonder magazijn de patroon uit de kamer; met een magazijn in je hand één patroon eruit
+ *       (inhouden = doorgaan);</li>
  *   <li><b>H</b> bekijkt het pistool; sprinten laat het zakken.</li>
  * </ul>
  * Hoofdstuk 103 (de grote update), voor de nieuwe wapens:
@@ -381,7 +382,8 @@ public final class FirearmControl {
                 return;
             }
         } else if (FirearmItem.hasMagazine(gun)) {
-            request(Firearms.ActionKind.EJECT_MAG, 0);
+            // Hoofdstuk 162: de unload legt het magazijn in je inventaris, niet in je pouch (daar wissel je met R).
+            request(Firearms.ActionKind.EJECT_MAG, Firearms.TO_INVENTORY);
             return;
         }
         if (FirearmItem.chambered(gun) || FirearmItem.spent(gun)) {

@@ -84,6 +84,10 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   lopen van de torentjes omlaag. De
   kabels lopen verborgen in de vloeren: met de bril zie je ze door de vloer heen, en met een
   **schaar** knip je ze door (eerst de vloer openhakken).
+- **Zonder stroom staat een security core uit** (sinds 28 november): zijn desktop gaat niet open, ook niet voor de
+  eigenaar, en je kunt hem niet hacken ("This security core has no power"). Wie de stroom uitschakelt (de stroomkast, de
+  reactor opblazen, een kabel doorknippen), legt dus de torentjes, de lasers en de zone plat, maar moet de kern weer stroom
+  geven voor hij hem kan overnemen: zet er een generator naast. Weghakken en meenemen kan wel.
 - **Hacken** doe je met een **Hacking Laptop** (drie zwarte glasruiten, redstone met een
   computerchip ertussen, drie ijzer; een bril heb je er niet voor nodig). Klik ermee op de kern:
   je zet de laptop **opengeklapt bovenop de kern** (er moet daar dus plek zijn), het alarm gaat
@@ -1137,7 +1141,9 @@ redstone-lamp, een nootblok, 2 redstone en een netwerkkabel.
 
 ### Je desktop van overal (de laptop) en computers voor je basis
 De **desktop** van je beveiliging (Security OS) opent met een rechtsklik met een lege hand op je
-**Security Core**. Daar hoef je niet altijd bij te staan:
+**Security Core**. De kern moet **stroom** hebben: zonder stroom gaat de desktop niet open, langs geen enkele weg (de kern
+zelf, een Computer, de laptop, de telefoon), en valt de stroom weg terwijl hij openstaat, dan gaat hij dicht. Daar hoef je
+niet altijd bij te staan:
 
 **De Hacking Laptop, van overal.** Rechtsklik met de laptop **in de lucht** (gewoon uit je
 inventaris, je zet niets neer). Het scherm **SSH login** vraagt het **IP** van de kern (dat staat in
@@ -3075,8 +3081,9 @@ dan kies je in welke stand je daarna terugkomt.
 eigen lading (het streepje onder het item). Een nieuw geweer is leeg: **rechtsklik met een cel in je hand** en hij gaat
 in het lasergeweer in je werkbalk dat er geen heeft (sinds hoofdstuk 57 werkt een cel als een magazijn van de Glock; R
 pakte vroeger de volste cel uit je inventaris, dat is weg). Met het geweer in je hand kiest **R** een vollere cel uit je
-magazijnpouch (de oude komt op zijn plek), of haalt hij zonder zo een cel de cel eruit; **U** haalt hem er altijd uit (in
-je pouch als daar plek is, anders in je inventaris). Lege cellen laad je op in het **Charging Station**, in
+magazijnpouch (de oude komt op zijn plek), of haalt hij zonder zo een cel de cel eruit (in je pouch als daar plek is);
+**U** haalt hem er altijd uit, en legt hem in je inventaris (sinds 28 november nooit meer in je pouch: in je pouch wissel
+je, met R). Lege cellen laad je op in het **Charging Station**, in
 het vak van de bril. Rechtsonder op je scherm zie je hoeveel schoten er nog in zitten en hoeveel cellen je bij je hebt.
 Recepten: een cel = 4 goudklompjes, 2 glazen ruiten, 2 koper en een redstoneblok; de geweren maak je van ijzer, goud,
 glas, redstone en Computer Chips (de sniper ook met een diamant en een verrekijker).
@@ -3147,8 +3154,9 @@ het pistool steekt met de hand één patroon in de kamer, ook zonder magazijn.
 1-6, of nog eens R voor het volste) en het gaat erin; het oude magazijn komt op zijn plek in de pouch. Zonder pouch:
 **R** gooit het magazijn uit het pistool (het komt in je inventaris), je scrolt naar een ander magazijn, **rechtsklik**
 duwt het in het pistool, en als je het pistool weer pakt, laat je de slede los (de eerste patroon gaat in de kamer).
-Dat duurt langer, en zo hoort het: een pouch is echt beter. **U** met het pistool is de **unload**: het magazijn eruit
-(ook met een pouch om: het gaat erin als er plek is, anders in je inventaris), en zonder magazijn trekt U de patroon uit
+Dat duurt langer, en zo hoort het: een pouch is echt beter. **U** met het pistool is de **unload**: het magazijn eruit,
+in je **inventaris** (sinds 28 november ook met een pouch om: in je pouch wissel je magazijnen met R, een unload haalt
+het magazijn uit het spel; is je inventaris vol, dan valt het op de grond), en zonder magazijn trekt U de patroon uit
 de kamer (die komt in je inventaris). Zit er nog een magazijn met patronen in, dan eerst dat eruit.
 
 **De holster, de pouches en het wiel.** Een **Holster** (leer en een ijzerklompje) houdt één pistool, een **Grenade
@@ -3881,7 +3889,9 @@ Met de bril op en energie erin:
   bouwt langzaam op en loopt uit als je loslaat, het beeld helt over in de bochten en vlak
   boven de grond remt het harnas zelf af. Links van je vizier staan je snelheid en hoogte.
   Stilhangen kost 12 energie per seconde, vooruit vliegen 26, de naverbrander 45. Raakt je
-  batterij leeg, dan val je gewoon uit de lucht — hou hem dus in de gaten. Onder je laarzen
+  batterij leeg, dan val je gewoon uit de lucht — hou hem dus in de gaten. Een klap terwijl je vliegt duwt je
+  opzij, maar je blijft vliegen (tot 28 november schoot je bij elke klap, en bij de terugslag van je eigen laser cannon,
+  keihard omlaag: de server stuurde je dan de valsnelheid die hij zelf voor je bijhield). Onder je laarzen
   branden blauwe straalvlammen (langer en feller als je harder gaat); iedereen ziet ze. Van
   buitenaf zie je geen loopbeweging: wie vooruit vliegt, helt voorover tot bijna liggend, met
   de benen recht, en de vlammen wijzen dan langs je lichaam naar achteren.

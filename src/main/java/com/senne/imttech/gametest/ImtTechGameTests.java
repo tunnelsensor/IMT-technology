@@ -3507,6 +3507,65 @@ public final class ImtTechGameTests {
     }
 
     /**
+     * Hoofdstuk 162, jouw melding: "door damage tijdens vliegen val je naar beneden, de recoil is ook zo dat je hard naar
+     * beneden vliegt".
+     *
+     * De server rekent het vliegen niet mee: in zijn eigen boekhouding viel je, en bij een klap stuurde hij die
+     * valsnelheid (tot bijna -4) naar je spel. Nu houdt hij je echte snelheid bij zolang je stuwraketten aan staan en je in
+     * de lucht bent. De terugslag van een klap vertrekt dan van je echte snelheid; een duw die klaarstaat om verstuurd te
+     * worden, blijft staan; en met de stuwraketten uit blijft de server van je snelheid af. (Nagemeten in het echte spel
+     * met gradlew runVisualCheck -Ponly=bugs162: 5,6 blokken zakken werd 0.)
+     */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "suit")
+    public static void suit_flight_survives_a_hit(GameTestHelper helper) {
+        ServerPlayer owner = makeSuitOwner(helper, new BlockPos(1, 3, 1));
+        wearSuit(owner);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        ImtSuit.setEngaged(owner, true);
+        if (!ImtSuit.isEngaged(owner)) {
+            throw new GameTestAssertException("De stuwraketten gingen niet aan met een compleet harnas");
+        }
+        owner.setOnGround(false);
+        owner.tickCount = 41; // geen tick waarop de energie afgerekend wordt
+        // De boekhouding van de server na vier seconden hangen, en wat je spel de laatste tick echt bewoog.
+        owner.setDeltaMovement(0, -3.7, 0);
+        Vec3 real = new Vec3(0.3, 0.05, -0.1);
+        owner.setKnownMovement(real);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getDeltaMovement().distanceTo(real) > 1.0e-6) {
+            throw new GameTestAssertException("De server houdt bij het vliegen niet je echte snelheid bij: " + owner.getDeltaMovement());
+        }
+        // Een klap: de terugslag duwt je opzij en laat je snelheid in de hoogte met rust.
+        owner.knockback(0.4, 1.0, 0.0);
+        Vec3 pushed = owner.getDeltaMovement();
+        if (Math.abs(pushed.y - real.y) > 1.0e-6 || pushed.x > real.x) {
+            throw new GameTestAssertException("De terugslag van een klap duwt je omlaag of niet opzij: " + pushed);
+        }
+        // Die duw staat klaar om naar je spel te gaan: de server blijft er dan af.
+        owner.hurtMarked = true;
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (!owner.getDeltaMovement().equals(pushed)) {
+            throw new GameTestAssertException("De duw van een klap ging verloren voor hij verstuurd was: " + owner.getDeltaMovement());
+        }
+        // Op de grond en met de stuwraketten uit doet dit niets.
+        owner.hurtMarked = false;
+        owner.setOnGround(true);
+        owner.setDeltaMovement(0, -0.0784, 0);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getDeltaMovement().y != -0.0784) {
+            throw new GameTestAssertException("Op de grond veranderde de server je snelheid: " + owner.getDeltaMovement());
+        }
+        owner.setOnGround(false);
+        ImtSuit.setEngaged(owner, false);
+        owner.setDeltaMovement(0, -1.0, 0);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getDeltaMovement().y != -1.0) {
+            throw new GameTestAssertException("Zonder stuwraketten veranderde de server je snelheid: " + owner.getDeltaMovement());
+        }
+        helper.succeed();
+    }
+
+    /**
      * Het spel van een testspeler bevestigt de plek waar de server hem bij het inloggen neerzette (anders negeert de
      * server alles wat hij over zijn plek stuurt), en dan zetten we hem terug op {@code at}.
      */

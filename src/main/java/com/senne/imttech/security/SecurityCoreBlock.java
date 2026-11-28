@@ -108,6 +108,8 @@ public class SecurityCoreBlock extends BaseEntityBlock implements com.senne.imtt
         if (!(level instanceof ServerLevel serverLevel) || !(level.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core)) {
             return;
         }
+        // Hoofdstuk 162: een nieuwe kern weet meteen of hij stroom heeft (zonder stroom gaat zijn desktop niet open).
+        core.refreshOnline(serverLevel);
         PackedCore packed = stack.get(ModDataComponents.PACKED_CORE.get());
         if (packed != null) {
             // Het etiket gaat eraf: de instellingen staan nu in de kern (in creative houd je dus een gewone kern over).

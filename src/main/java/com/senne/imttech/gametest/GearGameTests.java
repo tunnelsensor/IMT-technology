@@ -372,8 +372,62 @@ public final class GearGameTests {
     }
 
     /**
-     * Hoofdstuk 57: U (of R zonder vollere cel in je pouch) haalt de cel uit een lasergeweer: in je magazijnpouch als daar
-     * plek is, anders in je inventaris. Zoals het magazijn van de Glock.
+     * Hoofdstuk 162, jouw melding: "een mag die je unload uit je gun moet niet naar je mag pouch gaan, een reload via de
+     * magpouch wel want dan wissel je die mags".
+     *
+     * De unload (U) legt het magazijn in je inventaris, ook als je pouch een leeg vakje heeft; is je inventaris vol, dan
+     * valt het op de grond. R zonder kiezen (uitwerpen) gaat nog altijd in de pouch (dat bewaakt de test hierboven), en
+     * wisselen via de pouch ook. Hetzelfde voor de cel van een lasergeweer.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "guns")
+    public static void unload_goes_to_the_inventory_not_the_pouch(GameTestHelper helper) {
+        check(!Gear.curios(), "Deze test is voor zonder Curios");
+        ImtConfig.Guns.JAM_CHANCE = 0;
+        ImtConfig.Guns.MISFIRE_CHANCE = 0;
+        ServerPlayer player = player(helper, "gear-unloader");
+        ItemStack gun = FirearmItem.loaded(FirearmType.GLOCK_19, GunMaterial.STEEL);
+        FirearmItem.setMagazine(gun, MagazineItem.of(FirearmType.GLOCK_19, 9));
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        // Een pouch met een leeg vakje in het midden: daar ging het magazijn tot nu toe heen.
+        check(Gear.set(player, GearItem.Kind.MAG_POUCH, gear(GearItem.Kind.MAG_POUCH,
+                MagazineItem.of(FirearmType.GLOCK_19, 15), ItemStack.EMPTY, MagazineItem.of(FirearmType.GLOCK_19, 7))), "De pouch ging niet om");
+        check(Firearms.request(player, Firearms.ActionKind.EJECT_MAG, Firearms.TO_INVENTORY), "De unload begon niet");
+        Firearms.finishNow(player);
+        check(!FirearmItem.hasMagazine(player.getMainHandItem()), "Het magazijn zit er nog in");
+        List<ItemStack> pouch = Gear.contents(player, GearItem.Kind.MAG_POUCH);
+        check(pouch.get(1).isEmpty(), "De unload zette het magazijn in de pouch");
+        check(MagazineItem.rounds(pouch.get(0)) == 15 && MagazineItem.rounds(pouch.get(2)) == 7, "De pouch veranderde door de unload");
+        boolean found = false;
+        for (ItemStack stack : player.getInventory().items) {
+            if (MagazineItem.typeOf(stack) == FirearmType.GLOCK_19 && MagazineItem.rounds(stack) == 9) {
+                found = true;
+            }
+        }
+        check(found, "Het magazijn (9) kwam niet in je inventaris");
+        // Een lasergeweer: de cel ook.
+        ItemStack laser = LaserGunItem.complete(GunType.RIFLE, GunMaterial.TITANIUM);
+        LaserGunItem.setCell(laser, 33);
+        player.setItemInHand(InteractionHand.MAIN_HAND, laser);
+        check(LaserGuns.startReload(player, LaserGuns.UNLOAD), "De unload van de cel begon niet");
+        LaserGuns.finishReloadNow(player);
+        check(LaserGunItem.cell(player.getMainHandItem()) < 0, "De cel bleef in het geweer");
+        check(Gear.contents(player, GearItem.Kind.MAG_POUCH).get(1).isEmpty(), "De unload zette de cel in de pouch");
+        boolean cell = false;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.ENERGY_CELL.get()) && Math.abs(EnergyCellItem.charge(stack) - 33) < 1e-3) {
+                cell = true;
+            }
+        }
+        check(cell, "De cel (33) kwam niet in je inventaris");
+        ImtConfig.Guns.JAM_CHANCE = 0.4f;
+        ImtConfig.Guns.MISFIRE_CHANCE = 0.15f;
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 57: R zonder vollere cel in je pouch haalt de cel uit een lasergeweer: in je magazijnpouch als daar
+     * plek is, anders in je inventaris. Zoals het magazijn van de Glock. (De unload met U gaat sinds hoofdstuk 162 altijd
+     * naar je inventaris: zie de test hierboven.)
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "guns")
     public static void laser_gun_unloads_its_cell_into_the_pouch(GameTestHelper helper) {
