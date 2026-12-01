@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "T": {
+      "item": "imttech:titanium_ingot"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "O": {
+      "tag": "c:obsidians"
+    },
+    "D": {
+      "tag": "c:storage_blocks/diamond"
+    },
+    "C": {
+      "item": "imttech:raven_circuit"
+    }
+  },
+  "pattern": [
+    "TET",
+    "ODO",
+    "TCT"
+  ],
+  "result": {
+    "id": "imttech:crystal_cradle"
+  }
+}

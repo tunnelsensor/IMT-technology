@@ -113,7 +113,7 @@ public final class ImtRedstone {
             relay.setOwner(player);
             return null;
         }
-        return relay.owner().equals(player.getUUID()) ? null : relay.ownerName();
+        return com.senne.imttech.crystal.SoulLink.is(player, relay.owner()) ? null : relay.ownerName();
     }
 
     /** Van wie is het relais op deze plek? Null als het geen relais is, of nog van niemand. */

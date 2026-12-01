@@ -75,6 +75,7 @@ public final class Backpacks {
                         }
                     }
                     case BackpackActionPayload.TAKE_BODY_PACK -> com.senne.imttech.body.PlayerBodies.takePackFromScreen(player);
+                    case BackpackActionPayload.TAKE_BODY_BLOOD -> com.senne.imttech.body.PlayerBodies.takeBloodFromScreen(player);
                     default -> { }
                 }
             }

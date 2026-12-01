@@ -36,8 +36,49 @@ public final class CompassWidget implements HudWidget {
         return c.powered && !c.menuOpen;
     }
 
+    /**
+     * Hoofdstuk 164: zoveel pixels schuiven de balken van Minecraft bovenaan (een bossbalk: de draak, de wither, de Soul
+     * Link) naar onder zolang je het kompas ziet: net onder de graden (TOP + 17, één regel hoog). Anders viel de naam van de
+     * balk over het kompas en de balk over je coördinaten.
+     */
+    private static final int BOSS_BARS_DOWN = 32;
+    /** Staat het kompas deze frame op je scherm? (De HUD van de bril wordt vóór de bossbalken getekend.) */
+    private static boolean drawnThisFrame;
+    /** Hebben we de bossbalken nu verschoven? Dan zetten we dat erna weer terug. */
+    private static boolean bossShifted;
+
+    /** Elke frame vóór de HUD van de bril (ImtHud): nog niets getekend (zoals CoordinatesWidget.newFrame). */
+    public static void newFrame() {
+        drawnThisFrame = false;
+        bossShifted = false;
+    }
+
+    /** Net voor Minecraft de bossbalken tekent: staat het kompas er, dan alles een stukje naar onder. */
+    public static void onBossPre(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+        if (!event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY) || !drawnThisFrame
+                || bossShifted) {
+            return;
+        }
+        event.getGuiGraphics().pose().pushPose();
+        event.getGuiGraphics().pose().translate(0, BOSS_BARS_DOWN, 0);
+        bossShifted = true;
+    }
+
+    /** Na de bossbalken: de verschuiving weer weg. */
+    public static void onBossPost(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post event) {
+        if (!event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY)) {
+            return;
+        }
+        if (bossShifted) {
+            event.getGuiGraphics().pose().popPose();
+            bossShifted = false;
+        }
+        drawnThisFrame = false;
+    }
+
     @Override
     public void render(HudContext c) {
+        drawnThisFrame = true;
         GuiGraphics g = c.g;
         Font font = c.font;
         Player player = c.player;

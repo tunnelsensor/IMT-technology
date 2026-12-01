@@ -67,7 +67,7 @@ public final class Trainings {
      */
     private static boolean trusted(ServerPlayer player, SecurityCoreBlockEntity core) {
         // De wereld van de KERN: met een Interdimensional Transmitter kan de speler in een andere dimensie zitten.
-        return player.getUUID().equals(core.ownerId()) || core.getLevel() instanceof ServerLevel level
+        return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || core.getLevel() instanceof ServerLevel level
                 && com.senne.imttech.security.BaseTrust.trustedHere(level, core.getBlockPos(), player);
     }
 

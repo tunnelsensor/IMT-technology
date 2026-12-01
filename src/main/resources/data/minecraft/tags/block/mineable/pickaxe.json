@@ -53,6 +53,8 @@
     "imttech:battery_port",
     "imttech:storage_interface",
     "imttech:chest_sensor",
-    "imttech:charging_pad"
+    "imttech:charging_pad",
+    "imttech:crystal_cradle",
+    "imttech:focus_laser"
   ]
 }

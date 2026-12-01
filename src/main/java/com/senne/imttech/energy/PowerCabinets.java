@@ -53,7 +53,7 @@ public final class PowerCabinets {
             return;
         }
         UUID owner = cabinet.ownerId(player.serverLevel());
-        ModNetwork.sendTo(player, new CabinetOpenPayload(pos, player.getUUID().equals(owner)));
+        ModNetwork.sendTo(player, new CabinetOpenPayload(pos, com.senne.imttech.crystal.SoulLink.is(player, owner)));
         player.serverLevel().playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6f, 1.2f);
     }
 
@@ -97,7 +97,7 @@ public final class PowerCabinets {
      */
     private static void link(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         if (!(level.getBlockEntity(pos) instanceof PowerCabinetBlockEntity cabinet)
-                || !player.getUUID().equals(cabinet.ownerId(level))) {
+                || !com.senne.imttech.crystal.SoulLink.is(player, cabinet.ownerId(level))) {
             ImtServer.send(player, Component.translatable("screen.imttech.cabinet.not_owner"), ImtMessagePayload.Level.WARNING);
             return;
         }

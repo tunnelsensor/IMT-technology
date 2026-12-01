@@ -552,7 +552,7 @@ public final class Networks {
      * aan jouw kabel een naam in jouw boek zetten waar jouw diagrammen op reageren.
      */
     public static boolean mayName(ServerPlayer player, SecurityCoreBlockEntity core) {
-        if (player.getUUID().equals(core.ownerId()) || SecurityCores.isFriend(player.serverLevel(), core, player)) {
+        if (com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || SecurityCores.isFriend(player.serverLevel(), core, player)) {
             return true;
         }
         GlassesNet net = glassesNetwork(player);

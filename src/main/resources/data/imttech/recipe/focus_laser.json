@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "T": {
+      "item": "imttech:titanium_ingot"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "L": {
+      "item": "imttech:laser_emitter"
+    },
+    "C": {
+      "item": "imttech:computer_chip"
+    },
+    "O": {
+      "tag": "c:obsidians"
+    }
+  },
+  "pattern": [
+    "TGT",
+    "DLC",
+    "TOT"
+  ],
+  "result": {
+    "id": "imttech:focus_laser"
+  }
+}

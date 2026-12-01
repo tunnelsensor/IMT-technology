@@ -413,6 +413,13 @@ public final class ImtConfig {
         /** Hoofdstuk 87: stroom per tick van de Electric Furnace zolang hij smelt (net zoveel als de Crusher). */
         @Tunable(value = "Grid energy per tick the Electric Furnace uses while it smelts", energy = true)
         public static float ELECTRIC_FURNACE = 40.0f;
+        /**
+         * Hoofdstuk 164: stroom per tick van ÉÉN Focus Laser zolang de machine aan staat (er staan er vier rond een Crystal
+         * Cradle). Vier keer 100 is wat één warmtegenerator in een ring van lava opwekt (8 x 50): zo'n generator houdt de
+         * machine draaiende. Een hele poging (laden, opbouwen, tien seconden overname) kost zo'n 160 000.
+         */
+        @Tunable(value = "Grid energy per tick ONE Focus Laser uses while the crystal machine is on (there are four)", energy = true)
+        public static float FOCUS_LASER = 100.0f;
         /** Stroom die één serverkast elke twee seconden haalt (zonder tellen zijn onderdelen niet mee). */
         @Tunable(value = "Grid energy one server rack uses every two seconds (without it, its parts do not count)", energy = true)
         public static float SERVER_RACK_UPKEEP = 100.0f;
@@ -3070,5 +3077,78 @@ public final class ImtConfig {
         /** Jouw keuze (extra's): zoveel kans (0 tot 1) heeft een Raven-soldaat op een vest met twee plates. */
         @Tunable(value = "Chance (0 to 1) that a Raven soldier wears a Plate Carrier with two plates", min = 0, max = 1)
         public static float RAVEN_VEST_CHANCE = 0.3f;
+    }
+
+    // =============================================================================================== Crystal
+
+    /**
+     * Hoofdstuk 164: de e-chest hack. Het Soul Crystal uit het End Lab van Biebia's, de machine (een Crystal Cradle met vier
+     * Focus Lasers), de Blood Drop uit het lichaam van een speler, en de Soul Link: tien seconden lang ben je die speler.
+     * Wat de lasers aan stroom kosten staat bij [power] (focusLaser).
+     */
+    @Section("The e-chest hack (chapter 164): the Soul Crystal, the Crystal Cradle with its four Focus Lasers, the Blood Drop "
+            + "and the Soul Link (being another player for a few seconds). The power use of the lasers is under [power]")
+    public static final class Crystal {
+        private Crystal() {}
+
+        /**
+         * Jouw antwoord van 1 december: na een overname "is zijn kracht weg, je moet het rechargen met 1MFE". Zoveel stroom zit
+         * er in een vol Soul Crystal; een leeg kristal laadt de machine weer op, met de stroom van de vier lasers (elk
+         * {@code [power] focusLaser} per tick: met 100 duurt een lege tot vol ruim twee minuten). Een kristal uit het End Lab is vol.
+         */
+        @Tunable(value = "FE a full Soul Crystal holds; after a Soul Link it is empty and the four lasers recharge it", min = 1,
+                max = 100_000_000, energy = true)
+        public static float CRYSTAL_POWER = 1_000_000.0f;
+        /** Zo lang (seconden) schijnen de vier lasers op een VOL kristal voor het bloed aanneemt (de lasers richten zich). */
+        @Tunable(value = "Seconds the four lasers focus on a full crystal before it takes a Blood Drop", min = 0.5, max = 600)
+        public static float CHARGE_SECONDS = 6.0f;
+        /** Zo lang (seconden) duurt het tussen het bloed erin en de overname. In die tijd kan het kristal onstabiel worden. */
+        @Tunable(value = "Seconds between the Blood Drop going in and the Soul Link starting", min = 1, max = 60)
+        public static float BUILD_SECONDS = 4.0f;
+        /** Jouw antwoord van 27 november: "het kristal ontploft met 70% kans". 0 = nooit, 1 = altijd. */
+        @Tunable(value = "Chance (0 to 1) that the crystal turns unstable after the Blood Drop and explodes unless you switch "
+                + "the machine off in time", min = 0, max = 1)
+        public static float EXPLODE_CHANCE = 0.7f;
+        /** Zo lang (seconden) waarschuwt een onstabiel kristal (rood, gepiep) voor het ontploft: de tijd om de machine uit te zetten. */
+        @Tunable(value = "Seconds an unstable crystal warns you before it explodes (the time you have to switch the machine off)",
+                min = 0.5, max = 60)
+        public static float UNSTABLE_SECONDS = 3.0f;
+        /** Hoe hard het kristal ontploft (TNT is 4, een geladen creeper 6). */
+        @Tunable(value = "How strong the explosion of the crystal is (TNT is 4, a charged creeper 6)", min = 0, max = 20)
+        public static float EXPLOSION_POWER = 5.0f;
+        /** Maakt de ontploffing blokken kapot? (De cradle en de lasers zelf zijn zo sterk als obsidiaan.) */
+        @Tunable("Does the explosion of the crystal break blocks (the cradle and the lasers themselves are as strong as obsidian)")
+        public static boolean EXPLOSION_BREAKS_BLOCKS = true;
+        /** Jouw woorden: "access naar die speler voor 10 sec". Zo lang duurt een overname hooguit. */
+        @Tunable(value = "Seconds a Soul Link lasts at most", min = 1, max = 600)
+        public static float LINK_SECONDS = 10.0f;
+        /**
+         * "Jij kan dood gaan bij de overname van de speler": zoveel schade (2 = één hart) krijg je elke seconde dat de overname
+         * duurt, dwars door je harnas. Met 2 heb je na de volle tien seconden nog één hart over als je met volle levens begon;
+         * wie gewond begint, moet eerder stoppen (de machine uitzetten).
+         */
+        @Tunable(value = "Damage (2 = one heart) you take every second of a Soul Link, straight through armor (0 = none)",
+                min = 0, max = 1000)
+        public static float LINK_DAMAGE = 2.0f;
+        /** Zo ver (blokken lucht ertussen, hooguit) mag elke Focus Laser van de cradle af staan. */
+        @Tunable(value = "How many blocks of air there may be at most between the cradle and each Focus Laser", min = 1, max = 16)
+        public static float LASER_RANGE = 4.0f;
+        /** Zo ver (blokken) mag je tijdens de overname van de cradle af; 0 = overal (ook in een andere dimensie). */
+        @Tunable(value = "How far (blocks) you may go from the cradle during a Soul Link; 0 = anywhere, also another dimension",
+                min = 0, max = 100_000)
+        public static float LINK_RANGE = 0.0f;
+        /** Zo lang (seconden) duurt het om bloed uit een lichaam te halen (stilstaan). */
+        @Tunable(value = "Seconds it takes to draw the Blood Drop from a body (you must stand still)", min = 0, max = 60)
+        public static float BLOOD_SECONDS = 3.0f;
+        /**
+         * Het lichaam van een speler die door een andere speler gedood is, blijft liggen zolang het bloed er nog in zit, ook
+         * als het verder leeg is: tot zoveel minuten na zijn dood. 0 = het verdwijnt zodra het leeg is, zoals elk lichaam.
+         */
+        @Tunable(value = "Minutes the body of a player killed by a player stays while its blood is still in it, even when it "
+                + "is otherwise empty (0 = it disappears as soon as it is empty)", min = 0, max = 100_000)
+        public static float BLOOD_BODY_MINUTES = 10.0f;
+        /** Kun je ook de ender chest openen van een speler die niet online is (uit zijn spelersbestand op de server)? */
+        @Tunable("Can a Soul Link also open the ender chest of a player who is offline (read from their player file)")
+        public static boolean OFFLINE_CHESTS = true;
     }
 }

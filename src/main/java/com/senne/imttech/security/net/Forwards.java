@@ -295,7 +295,7 @@ public final class Forwards {
                 origin.logEvent(EventLog.Type.SYSTEM, core.hostname() + " accepted the forward of " + forward.label());
                 origin.addMessage(core.hostname() + " accepted the forward of " + forward.label(), false);
             }
-            if (!player.getUUID().equals(core.ownerId())) {
+            if (!com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
                 // Iemand anders dan de eigenaar zette iets in dit netwerk: dat moet de eigenaar weten.
                 core.addMessage(name + " accepted the forward of " + forward.label() + " from " + host, true);
                 ServerPlayer owner = server.getPlayerList().getPlayer(core.ownerId());

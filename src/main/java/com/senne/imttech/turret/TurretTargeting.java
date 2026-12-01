@@ -58,7 +58,7 @@ public final class TurretTargeting {
         }
         if (entity instanceof Player player) {
             return canHurt(player) && level.getServer().isPvpAllowed()
-                    && !player.getUUID().equals(ownerId) && !sameTeam(level, ownerName, player);
+                    && !com.senne.imttech.crystal.SoulLink.is(player, ownerId) && !sameTeam(level, ownerName, player);
         }
         return entity instanceof Enemy;
     }

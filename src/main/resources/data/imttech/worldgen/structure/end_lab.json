@@ -1,0 +1,7 @@
+{
+  "type": "imttech:end_lab",
+  "biomes": "#imttech:has_structure/end_lab",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_box"
+}

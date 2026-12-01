@@ -209,7 +209,9 @@ public final class SecurityCores {
     /** De gebouwen van deze mod waar een kern in hoort: de Biebia's Industries Tower en de bunker van Biebia's. */
     private static final java.util.Set<net.minecraft.resources.ResourceLocation> CORE_BUILDINGS = java.util.Set.of(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_tower"),
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_bunker"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_bunker"),
+            // Hoofdstuk 164: het End Lab van Biebia's.
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "end_lab"));
 
     /** Per kern: de stukken van het gebouw waar hij in staat (leeg als hij nergens in staat). Eén keer opgezocht. Niet bewaard. */
     private static final Map<GlobalPos, java.util.Optional<List<ZoneBox>>> BUILDINGS = new HashMap<>();
@@ -529,7 +531,8 @@ public final class SecurityCores {
                 || com.senne.imttech.training.Training.isDrillTrainee(level, core.getBlockPos(), player.getUUID())) {
             return false;
         }
-        if (core.ownerId().equals(player.getUUID()) || core.isTrusted(player.getUUID())) {
+        // Hoofdstuk 164: ook wie de eigenaar of een vertrouwde speler nu overneemt (een Soul Link).
+        if (com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || com.senne.imttech.crystal.SoulLink.in(player, core::isTrusted)) {
             return true;
         }
         // Het scoreboard-team alleen als de config het zegt (hoofdstuk 110, zie TeamFriends).

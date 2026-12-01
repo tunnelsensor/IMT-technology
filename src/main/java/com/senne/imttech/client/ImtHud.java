@@ -81,6 +81,7 @@ public class ImtHud implements LayeredDraw.Layer {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         com.senne.imttech.client.hud.CoordinatesWidget.newFrame();
+        com.senne.imttech.client.hud.CompassWidget.newFrame();
         if (player == null || mc.options.hideGui || !ImtClientState.wearing) {
             return;
         }

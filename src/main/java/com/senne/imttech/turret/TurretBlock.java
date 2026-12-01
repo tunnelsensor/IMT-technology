@@ -182,7 +182,7 @@ public class TurretBlock extends BaseEntityBlock implements ImtSwitchable, Power
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TurretBlockEntity turret) {
-            boolean mayTake = turret.ownerId() == null || turret.ownerId().equals(player.getUUID());
+            boolean mayTake = turret.ownerId() == null || com.senne.imttech.crystal.SoulLink.is(player, turret.ownerId());
             if (player.isShiftKeyDown() && mayTake && turret.ammoCount() > 0) {
                 player.getInventory().placeItemBackInInventory(turret.ammo().extractItem(0, Math.round(ImtConfig.Turrets.MAX_AMMO), false));
             }

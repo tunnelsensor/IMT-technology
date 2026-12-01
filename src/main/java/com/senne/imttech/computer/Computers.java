@@ -119,7 +119,7 @@ public final class Computers {
      * heeft (ergens in zijn inventaris). Geeft de reden als het niet mag, of null.
      */
     public static @Nullable Component mayEnter(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer) {
-        if (player.getUUID().equals(core.ownerId()) || computer.hasCode()) {
+        if (com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || computer.hasCode()) {
             return null;
         }
         return switch (computer.who()) {
@@ -185,7 +185,7 @@ public final class Computers {
                     .copy().withStyle(ChatFormatting.RED), true);
             return;
         }
-        if (entity.hasCode() && !player.getUUID().equals(core.ownerId())) {
+        if (entity.hasCode() && !com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
             ModNetwork.sendTo(player, new ComputerCodePromptPayload(monitor.immutable(), entity.name(), "", true));
             return;
         }

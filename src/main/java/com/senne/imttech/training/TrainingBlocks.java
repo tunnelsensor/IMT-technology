@@ -49,7 +49,7 @@ public final class TrainingBlocks {
             player.displayClientMessage(Component.literal("Put the Training Start block in the zone of a security core"), true);
             return;
         }
-        boolean trusted = BaseTrust.trustedHere(level, pos, player) || player.getUUID().equals(start.owner());
+        boolean trusted = BaseTrust.trustedHere(level, pos, player) || com.senne.imttech.crystal.SoulLink.is(player, start.owner());
         Training.Session running = Training.at(level, core.getBlockPos());
         if (running != null) {
             if (trusted || running.trainee().equals(player.getUUID())) {

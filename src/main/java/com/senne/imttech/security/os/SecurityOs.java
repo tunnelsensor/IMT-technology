@@ -385,7 +385,27 @@ public final class SecurityOs {
 
     /** Is deze speler de eigenaar van de kern? (Alleen die ziet en zet valstrikken.) */
     private static boolean isOwner(ServerPlayer player, SecurityCoreBlockEntity core) {
-        return player.getUUID().equals(core.ownerId());
+        // Hoofdstuk 164: ook wie de eigenaar nu overneemt met een Soul Link (jouw antwoord: "alles dat aan die speler hangt").
+        // Jouw antwoord van 1 december: je mag dan echt alles wat hij mag, maar alleen op ZIJN kern: dit kijkt naar de eigenaar
+        // van de kern die je opent, dus een willekeurige andere kern blijft dicht.
+        return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId());
+    }
+
+    /**
+     * Hoofdstuk 164: de Soul Link van deze speler is voorbij. Had hij een desktop open van een kern die niet van hemzelf is,
+     * dan gaat die dicht: hij kwam erin als de eigenaar die hij overnam.
+     */
+    public static void closeAfterLink(ServerPlayer player) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session == null) {
+            return;
+        }
+        ServerLevel level = player.server.getLevel(session.dimension());
+        if (level == null || !level.isLoaded(session.core())
+                || !(level.getBlockEntity(session.core()) instanceof SecurityCoreBlockEntity core)
+                || !player.getUUID().equals(core.ownerId())) {
+            close(player);
+        }
     }
 
     /** Hoeveel seconden deze speler nog buitengesloten is op deze kern (0 = niet). */

@@ -258,7 +258,7 @@ public final class ImtDomes {
         if (dome.ownerId() == null) {
             dome.setOwner(player);
         }
-        if (!player.getUUID().equals(dome.ownerId())) {
+        if (!com.senne.imttech.crystal.SoulLink.is(player, dome.ownerId())) {
             ImtServer.send(player, Component.translatable("screen.imttech.dome.not_yours", dome.ownerName()),
                     ImtMessagePayload.Level.WARNING);
             return null;

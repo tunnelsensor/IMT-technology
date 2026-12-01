@@ -70,13 +70,51 @@ public final class PlayerBodies {
             return;
         }
         ServerLevel level = player.serverLevel();
-        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+        // Hoofdstuk 164: door een andere speler gedood? Dan zit er een bloeddruppel in zijn lichaam, en ligt er altijd een
+        // lichaam: ook met keepInventory, en ook als hij niets bij zich had (dan zit alleen het bloed erin).
+        boolean killed = killedByPlayer(player, event.getSource());
+        boolean keepsAll = level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        if (keepsAll && !killed) {
             return;
         }
         PlayerBodyEntity body = BackpackRegistry.PLAYER_BODY.get().create(level);
         if (body == null) {
             return;
         }
+        if (!keepsAll) {
+            fill(player, body);
+        }
+        Vec3 at = player.position();
+        if (at.y < level.getMinBuildHeight()) {
+            at = LAST_GROUND.getOrDefault(player.getUUID(), Vec3.atBottomCenterOf(level.getSharedSpawnPos()));
+        }
+        body.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
+        body.setYBodyRot(player.getYRot());
+        body.setYHeadRot(player.getYRot());
+        body.setOwner(player.getUUID(), player.getGameProfile().getName());
+        body.setBlood(killed);
+        if (body.isEmpty() && !killed) {
+            return; // niets bij je: geen lichaam (dat zou meteen weer verdwijnen)
+        }
+        level.addFreshEntity(body);
+        if (!keepsAll) {
+            PENDING.put(player.getUUID(), body);
+        }
+    }
+
+    /**
+     * Hoofdstuk 164: is deze speler door een ANDERE speler gedood? De dader van de laatste klap, of (viel hij daarna in lava of
+     * van een rots) de speler die hem kort daarvoor raakte, zoals Minecraft zelf rekent voor "was slain by".
+     */
+    private static boolean killedByPlayer(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+        if (source.getEntity() instanceof net.minecraft.world.entity.player.Player killer && killer != player) {
+            return true;
+        }
+        return player.getKillCredit() instanceof net.minecraft.world.entity.player.Player credit && credit != player;
+    }
+
+    /** Alles wat de speler had, gaat in het lichaam: elk ding op zijn eigen vakje, de rugzak apart op zijn rug. */
+    private static void fill(ServerPlayer player, PlayerBodyEntity body) {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.items.size() && i < 36; i++) {
             body.loot().setItem(i, keep(inventory.items.get(i)));
@@ -109,19 +147,6 @@ public final class PlayerBodies {
         // Hoofdstuk 160: je gasmasker (je ziet het op het gezicht van het lichaam).
         body.loot().setItem(PlayerBodyEntity.MASK, keep(Gear.mask(player)));
         Gear.setMask(player, ItemStack.EMPTY);
-        Vec3 at = player.position();
-        if (at.y < level.getMinBuildHeight()) {
-            at = LAST_GROUND.getOrDefault(player.getUUID(), Vec3.atBottomCenterOf(level.getSharedSpawnPos()));
-        }
-        body.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
-        body.setYBodyRot(player.getYRot());
-        body.setYHeadRot(player.getYRot());
-        body.setOwner(player.getUUID(), player.getGameProfile().getName());
-        if (body.isEmpty()) {
-            return; // niets bij je: geen lichaam (dat zou meteen weer verdwijnen)
-        }
-        level.addFreshEntity(body);
-        PENDING.put(player.getUUID(), body);
     }
 
     /** Wat je bewaart: alles behalve spullen met de vloek van verdwijnen (die verdwijnen, zoals altijd). */
@@ -188,6 +213,51 @@ public final class PlayerBodies {
         PlayerBodyEntity body = menu.body();
         player.closeContainer();
         return takePack(player, body);
+    }
+
+    // ================================================================ Het bloed (hoofdstuk 164)
+
+    /**
+     * De bloeddruppel uit een lichaam halen (jouw woorden: "een bloed druppel, dit krijg je door een speler te killen en het
+     * uit de body te halen"): BLOOD_SECONDS stilstaan, dan heb je één Blood Drop van die speler en is het bloed eruit. Iedereen
+     * mag het, ook de eigenaar zelf (zo haalt hij het weg voor een ander het vindt). Geeft false als er geen bloed in zit.
+     */
+    public static boolean takeBlood(ServerPlayer player, PlayerBodyEntity body) {
+        if (!body.hasBlood()) {
+            player.displayClientMessage(Component.translatable("body.imttech.no_blood").withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        int ticks = Math.round(ImtConfig.Crystal.BLOOD_SECONDS * 20);
+        return BackpackZip.startTimed(player, ticks, "body.imttech.taking_blood",
+                () -> body.isAlive() && body.hasBlood() && player.distanceTo(body) <= 4,
+                () -> {
+                    java.util.UUID owner = body.owner();
+                    if (owner == null) {
+                        return;
+                    }
+                    body.setBlood(false);
+                    ItemStack drop = com.senne.imttech.crystal.Blood.drop(owner, body.ownerName());
+                    if (!player.getInventory().add(drop)) {
+                        player.drop(drop, false);
+                    }
+                    player.serverLevel().playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.BOTTLE_FILL,
+                            SoundSource.PLAYERS, 0.8f, 0.7f);
+                    player.displayClientMessage(Component.translatable("body.imttech.took_blood", body.ownerName())
+                            .withStyle(ChatFormatting.RED), true);
+                });
+    }
+
+    /** Het bloedvakje in het scherm van een lichaam: het scherm gaat dicht en je staat BLOOD_SECONDS stil. */
+    public static boolean takeBloodFromScreen(ServerPlayer player) {
+        if (!(player.containerMenu instanceof BodyMenu menu) || menu.body() == null) {
+            return false;
+        }
+        PlayerBodyEntity body = menu.body();
+        if (!body.hasBlood()) {
+            return false;
+        }
+        player.closeContainer();
+        return takeBlood(player, body);
     }
 
     // ================================================================ Alles terug

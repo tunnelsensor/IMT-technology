@@ -32,7 +32,7 @@ public final class RelayEmitters {
         if (emitter.owner() == null) {
             emitter.setOwner(player);
         }
-        boolean mine = player.getUUID().equals(emitter.owner());
+        boolean mine = com.senne.imttech.crystal.SoulLink.is(player, emitter.owner());
         if (mine) {
             emitter.refresh(player);
         }
@@ -46,7 +46,7 @@ public final class RelayEmitters {
         if (emitter == null) {
             return;
         }
-        if (!player.getUUID().equals(emitter.owner())) {
+        if (!com.senne.imttech.crystal.SoulLink.is(player, emitter.owner())) {
             player.displayClientMessage(Component.translatable("imt.imttech.msg.emitter_not_yours", emitter.ownerName()), true);
             return;
         }

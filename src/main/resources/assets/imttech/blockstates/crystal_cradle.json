@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "imttech:block/crystal_cradle"
+    },
+    "lit=true": {
+      "model": "imttech:block/crystal_cradle_on"
+    }
+  }
+}

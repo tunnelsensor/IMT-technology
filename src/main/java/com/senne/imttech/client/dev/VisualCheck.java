@@ -5623,6 +5623,10 @@ public final class VisualCheck {
         if (want("gas")) {
             GasTour.tour(t);
         }
+        // --- Hoofdstuk 164: het End Lab, de machine met het Soul Crystal, de overname en het bloed (CrystalTour).
+        if (want("crystal")) {
+            CrystalTour.tour(t);
+        }
         // Hoofdstuk 111: de twee plaatjes van de Armor Workbench voor How it works (dat verandert bestanden van de mod).
         if (ONLY.contains("howtopics:armor")) {
             VestTour.pictures(t);

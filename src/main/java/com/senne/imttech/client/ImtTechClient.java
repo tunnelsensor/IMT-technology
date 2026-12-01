@@ -74,6 +74,8 @@ public class ImtTechClient {
         com.senne.imttech.client.armor.ArmorClient.register(modEventBus);
         // Hoofdstuk 160: de Poison Grenade als bol en het gasmasker op je gezicht.
         com.senne.imttech.client.gas.GasClient.register(modEventBus);
+        // Hoofdstuk 164: het zwevende Soul Crystal en de stralen van de Focus Lasers.
+        com.senne.imttech.client.crystal.CrystalClient.register(modEventBus);
         // Hoofdstuk 113: het scherm van de Storage Interface.
         com.senne.imttech.client.storage.StorageClient.register(modEventBus);
         modEventBus.addListener(com.senne.imttech.client.shield.PersonalShieldLayer::addLayers);

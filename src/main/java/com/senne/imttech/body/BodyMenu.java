@@ -33,12 +33,17 @@ public class BodyMenu extends AbstractContainerMenu {
     /** Waar het rugzakvakje staat (rechtsboven, boven de laatste kolom). */
     public static final int PACK_X = 152;
     public static final int PACK_Y = 4;
+    /** Hoofdstuk 164: waar het bloedvakje staat (links van het rugzakvakje). */
+    public static final int BLOOD_X = 132;
+    public static final int BLOOD_Y = 4;
 
     private final Container container;
     private final PlayerBodyEntity body;
     private final boolean owner;
-    /** Het rugzakvakje: het laatste vakje van dit scherm (na je inventaris). */
+    /** Het rugzakvakje (na je inventaris). */
     private final Slot packSlot;
+    /** Hoofdstuk 164: het bloedvakje, het allerlaatste vakje van dit scherm. */
+    private final Slot bloodSlot;
 
     /** Op de client: of jij de eigenaar bent komt van de server mee. */
     public BodyMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf extra) {
@@ -87,11 +92,54 @@ public class BodyMenu extends AbstractContainerMenu {
         }
         // Hoofdstuk 98: de rugzak op de rug van het lichaam, als laatste vakje.
         packSlot = addSlot(new PackSlot(new PackContainer(body), PACK_X, PACK_Y));
+        // Hoofdstuk 164: de bloeddruppel, als allerlaatste vakje (zo houden alle andere vakjes hun nummer).
+        bloodSlot = addSlot(new PackSlot(new BloodContainer(body), BLOOD_X, BLOOD_Y));
     }
 
     /** Het rugzakvakje (om in BodyScreen te zien of je erop klikt). */
     public Slot packSlot() {
         return packSlot;
+    }
+
+    /** Hoofdstuk 164: het bloedvakje (leeg als er geen bloed in het lichaam zit). */
+    public Slot bloodSlot() {
+        return bloodSlot;
+    }
+
+    /**
+     * De bloeddruppel van het lichaam als een vakje (hoofdstuk 164), net als de rugzak: op de server is het het lichaam zelf
+     * (zit het bloed erin, dan ligt hier een Blood Drop van die speler), in jouw spel een gewoon vakje dat de server vult. Je
+     * pakt hem er niet zomaar uit: een klik vraagt de server hem eruit te halen (PlayerBodies.takeBlood, 3 s stilstaan).
+     */
+    private static final class BloodContainer extends SimpleContainer {
+        private final PlayerBodyEntity body;
+        private ItemStack shown = ItemStack.EMPTY;
+
+        BloodContainer(PlayerBodyEntity body) {
+            super(1);
+            this.body = body;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            if (body == null) {
+                return super.getItem(slot);
+            }
+            if (!body.hasBlood() || body.owner() == null) {
+                return ItemStack.EMPTY;
+            }
+            if (shown.isEmpty()) {
+                shown = com.senne.imttech.crystal.Blood.drop(body.owner(), body.ownerName());
+            }
+            return shown;
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            if (body == null) {
+                super.setItem(slot, stack);
+            }
+        }
     }
 
     /**

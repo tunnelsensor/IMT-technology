@@ -256,6 +256,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SD_CARD_8GB.get()); // hoofdstuk 130
                 output.accept(ModItems.SD_CARD_32GB.get());
                 output.accept(ModItems.SD_CARD_128GB.get());
+                // Hoofdstuk 164: de e-chest hack: het kristal, een (lege) bloeddruppel en de twee blokken van de machine.
+                output.accept(com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL.get());
+                output.accept(com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP.get());
+                output.accept(com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM.get());
+                output.accept(com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM.get());
             });
 
     /** Eerst alle robotonderdelen, dan alle chips, de training, en daarna de rest voor robots. */
