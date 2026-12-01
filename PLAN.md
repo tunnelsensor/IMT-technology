@@ -11163,6 +11163,82 @@ Wat er al was (nagekeken): de EMP zet het harnas al uit (niet vliegen) en laat e
 
 Mijn invullingen (zeg het als je iets anders wil): de Poison Grenade is een bol (geen sticky); het gas raakt iedereen, ook jou en je vrienden (zoals een flashbang), en ook met PvP uit (het gas zelf doet het, zoals lava); de Raven-soldaten dragen geen maskers en gooien geen gas; het masker en de filter maak je in de crafting table (niet aan de Armor Workbench, zodat JEI ze toont); een oude filter gooi je weg; geen eigen geluid (het sissen is dat van de smokebom, lager); geen nieuw protocolnummer (geen enkel bericht veranderde), maar wel nieuwe items en een nieuw wezen: iedereen heeft deze versie nodig (een oudere jar wordt geweigerd). Versie 2.26.
 
+### 161. Geen standaard-attachments op de lasergeweren, wel alle attachments erop (27 november)
+
+Jouw wens (showcase-notities, notitie "136. Attachments on laser guns"): "zorg dat de laser wapens nog geen attachments hebben dus bijvoorbeeld een scope". Het nummer 136 was al van de Speaker, daarom staat het hier als 161. Klein: een aanpassing, geen nieuw systeem.
+
+Jouw verduidelijking (27 november): een lasergeweer heeft bij het maken geen attachments, en de Laser Sniper mag nog geen scope hebben. Alle attachments die in het spel zitten, mogen er wel op.
+
+**Wat er nu is** (nagekeken in de code, nog niets veranderd):
+- De Laser Sniper heeft een ingebouwde kijker van 4x met het zwarte beeld: zijn zoom is 4 (`GunType.SNIPER`), en `GunControl.scoped` maakt het zwarte beeld zonder attachment. Dat is de "scope" die je zag.
+- De Sniper Scope kan er als attachment op (1x tot 10x met het scrollwiel), en de red dot en de grips ook, maar alleen op de plekken die `Attachment.fits(GunType)` toestaat: de red dot op alle vier, de Sniper Scope op de Laser Sniper, de grips op de Laser Rifle en de Laser Sniper.
+- De Laser Workbench heeft twee plekken voor een attachment: SIGHT en UNDERBARREL (`LaserSlot`). De demper, de verlengbuis en de tweepoot passen er niet op.
+
+- [ ] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
+- [ ] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
+- [ ] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
+- [ ] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
+- [ ] **Showcase, How it works en LEESMIJ**: de teksten over attachments op lasergeweren kloppen weer; de Sniper Scope is een attachment, geen ingebouwd onderdeel. De sectie "Attachments op de lasergeweren" in LEESMIJ.md wordt aangepast.
+- [ ] **Protocol**: de tafel krijgt nieuwe plekken, dus iedereen op de server heeft deze versie nodig. Of het protocol omhoog gaat (nu 56), beslist de codesessie met de peer, zoals bij hoofdstuk 140.
+
+Mijn invullingen (zeg het als je iets anders wil): de demper, de tweepoot en de verlengbuis mogen op alle vier (zoals jij zei); er gaat geen attachment mee bij het maken; geen versie-bump als het alleen een aanpassing is.
+
+Nog niet gebouwd: coderen doet een andere sessie (jouw keuze). Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
+
+### 162. Bugs uit jouw lijst van 27 november (eerst)
+
+Eerst de bugs, dan de kleine dingen (163) en de grote dingen (164 t/m 167). Oorzaken zijn in de code nagekeken, nog niets gebouwd. Wie het codet, is nog niet besloten (zie Open vragen).
+
+- [ ] **Schade tijdens het vliegen laat je vallen, en de terugslag duwt je hard omlaag**: Jouw woorden: "door damage tijdens vliegen val je naar beneden, de recoil is ook zo dat je hard naar beneden vliegt". Nagekeken: de vlucht (`client/SuitFlight`) stopt bij water, lava, een passagier of vallen, niet bij schade; de terugslag (`client/guns/FirearmControl`, `setXRot(... - kick)`) draait je kijkrichting, en de vlucht gaat die kant op. Mijn vermoeden: de klap van de schade of de terugslag zet je omlaag; in het spel nog niet bevestigd. Gewenst: vliegen blijft vliegen bij schade, en schieten duwt je niet hard omlaag.
+- [ ] **De security core gaat open zonder stroom**: Jouw woorden: "zonder stroom mag de seccore niet opengaan of iets kunnen doen". Nagekeken (bevestigd): `SecurityCoreBlock.useWithoutItem` opent de SecurityOs zonder te kijken naar `online` (`SecurityCoreBlockEntity.powerTick`). Gewenst: zonder stroom geen scherm en geen actie via de core (ook geen hack of app); de melding zegt dat hij uit staat.
+- [ ] **Een magazijn dat je uit je wapen haalt, gaat niet naar je magpouch**: Jouw woorden: "een mag die je unload uit je gun moet niet naar je mag pouch gaan, een reload via de magpouch wel want dan wissel je die mags". Nagekeken (bevestigd): U met een pistool zet het magazijn nu in je pouch als er plek is (`client/guns/FirearmControl`, hoofdstuk 54). Gewenst: het magazijn gaat in je inventaris (op de grond als die vol is). Reload via de magpouch blijft zoals het is: daar wissel je mags.
+
+Mijn invulling (zeg het als je iets anders wil): de vlucht-bug eerst in het spel nakijken, voordat er een oplossing gekozen wordt.
+
+### 163. Kleine dingen uit jouw lijst van 27 november
+
+Aanpassingen aan wat er al is, geen nieuwe systemen. De bugs staan bij 162; de grote dingen bij 164 t/m 167.
+
+- [ ] **IP forward: een eigen wachtwoord per forward**: Jouw woorden: "je ip forward moet een ander password zijn omdat als je een ip forward instelt heb je meteen ip en pasword van de core en kun je zo makkelijk inbreken, je wil met een forward mis toegang geven tot je voordeur maar niet je hele base". Gewenst: voor elke forward kies je een eigen wachtwoord (hoofdstuk 158). Zo geef je toegang tot de voordeur, niet tot de rest van de base; het wachtwoord van de core blijft geheim.
+- [ ] **Code invoeren door op het paneel te klikken, geen code-scherm**: Jouw woorden: "je moet ipv een code GUI openen de code ingeven door visueel er op de klikken". Gewenst: alleen klikken op de knoppen van het paneel in de wereld; er gaat geen scherm meer open.
+- [ ] **Inloggen op afstand met alleen het wachtwoord, op een security core en op een pc**: Jouw woorden: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen voor een pc" en "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn". Mijn lezing van "rem": remote (op afstand). Net als de Hacking Laptop (hoofdstuk 40), maar dan zonder dat je trusted moet zijn: het wachtwoord is genoeg.
+- [ ] **Remote bommen in je pouch**: Jouw woorden: "je moet remote bommen ook in je pouch kunnen steken". Gewenst: de Remote EMP en de Remote Frag (hoofdstuk 35) gaan in de granaatpouch, net als de gewone granaten.
+
+### 164. De e-chest hack: een kristal uit de End en een bloeddruppel (groot)
+
+Jouw wens: "e-chest hack, dit word magie gecombineerd met technologie, je moet naar de end om een crystal te halen, dit vind je in een kamer in een nieuwe structure die heel goed beveiligd is, in die kamer staat er een setup met langs elke kant een laser in de crystal gericht, als je dan een bloed druppel (dit krijgt je door een speler te killen en het uit de body te halen) in het crystal gooit krijgt je access naar die speler voor 10 sec, als je dan een e-chest opent is dat niet meer de jouwe maar die van die speler, dit is wel een gevaarlijk proces, het crystal kan ontploffen, jij kan dood gaan bij de overname van de speler, dit zijn wel dingen die je zelf in de hand hebt, als er iets fout gaat kun je annuleren door de machine uit te zetten en dan gebeurd er niets maar is het crystal wel kapot en heb je een nieuwe nodig".
+
+Antwoorden (27 nov): het kristal ontploft met 70% kans. De speler die je hackt, krijgt geen melding. De overname geldt voor alles dat aan die speler hangt (de e-chest, de security core, en de rest), maximaal 10 seconden.
+
+Mijn lezing:
+- Een nieuwe, goed beveiligde structuur in de End, met de kamer met het kristal en de lasers. Hoe die eruitziet, hangt af van de beveiliging van 165.
+- De bloeddruppel is een eigen item: je krijgt het na een kill, uit de body van die speler.
+- Zeventig procent kans op ontploffen, en de hacker kan doodgaan bij de overname. Annuleren kan altijd door de machine uit te zetten: dan gebeurt er niets, maar het kristal is kapot en je hebt een nieuwe nodig.
+
+### 165. Alle structuren opnieuw, veel beter beveiligd (groot)
+
+Jouw wens: "bij deze update wil ik ook een volledige rework van de structures, ze moeten veel beter beveiligd zijn kijk naar mijn bunker in de survival voor het beveiligings niveau en hoe alles er uit ziet en gebouwt is".
+
+Voorbeeld: de bunker die jij zelf in de MC-server hebt gebouwd (de survival-wereld). Wanneer de fabel-sessie hieraan begint, vraagt die eerst om de wereld en de coördinaten van die bunker, en gebruikt die als maatstaf voor het beveiligingsniveau en de bouw (zie showcase-notities.md).
+
+Mijn plan: eerst de bunker nakijken, daarna de structuren één voor één herontwerpen: de Biebia's Industries-toren, de bunker, de satelliet en de nieuwe End-structuur uit 164.
+
+### 166. Relay pistons: zuigers die je via code aanstuurt (groot)
+
+Jouw wens: "relay pistons, dit zijn pistons die je kunt puslen via code zoals je redstone pistons pulst met redstone".
+
+Antwoord (27 nov): de zuiger blijft uitgeschoven zolang het signaal aan staat, of zolang de puls-tijd duurt.
+
+Mijn lezing: een nieuw blok, een zuiger die je met een relais-groep of een script pulst, net als een redstone-zuiger met een korte puls. Hoort bij de relais en groepen (hoofdstuk 141 en het relais-systeem). De puls-tijd komt in de config, zoals de andere getallen.
+
+### 167. Multiblock sterke deuren, de vault doors (groot)
+
+Jouw wens: "multiblock strong (vault) doors, dit is zoals dat je een 1x1 1x2 2x2 3x3 4x4... piston door zou maken maar dan makkelijker omdat redstone soms moeilijk is". Daarbij: "een vault door multiblock wil ik ook kunnen gebruiken als security, als die geen power heeft gaat die dicht als die open is verbruikt die stroom".
+
+Antwoord (27 nov, deels): de vault door is een beveiligingsdeur. Zonder stroom gaat hij dicht als hij open staat, en een open vault door verbruikt stroom.
+
+Nog open: hoe je hem opent (keycard, relais of knop) en welke maten (zie Open vragen). Mijn lezing: een sterke deur die uit meerdere blokken bestaat, zonder het redstone-gedoe van een piston door. Hoort bij de verstevigde blokken (hoofdstuk 159).
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
@@ -11849,6 +11925,58 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 - [x] **Wel of niet binnen mag: op basis waarvan beslist het script?** (146)
       Jouw woorden: "Het script met een of else structuur, hier kun je wel werken met player of trusted"
       Antwoord (28 nov): met een if/else-structuur in het script, waarin je `player` of `trusted` gebruikt.
+
+**Uit de showcase-notities van 27 november** (hoofdstuk 161):
+
+- [x] **Alle attachments van de lasergeweren weg, of alleen de scope?** (161)
+      Jouw woorden: "zorg dat de laser wapens nog geen atttachments hebben dus bijvoorbeeld een scope" en "de lasersniper heeft al een scope, zorg dat dat niet is enkel als je de attachment er opzet"
+      Antwoord (27 nov): ik had het verkeerd. Een lasergeweer heeft bij het maken geen attachments, en de Laser Sniper mag nog geen scope hebben (de ingebouwde 4x-kijker gaat weg). Alle attachments uit het spel mogen er wel op. Staat in hoofdstuk 161.
+
+- [x] **Attachments die al op een lasergeweer zitten: wat moet er gebeuren?** (161)
+      Antwoord (27 nov): vervallen (jouw woorden: overbodig).
+
+- [x] **Komen de attachments later weer op de lasergeweren?** (161)
+      Antwoord (27 nov): vervallen (jouw woorden: overbodig).
+
+- [ ] **Waar zitten de demper, de tweepoot en de verlengbuis op een lasergeweer?** (161)
+      Jouw woorden: "al de attachments die in de game zitten mogen er wel opgezet worden"
+      Mijn voorstel: de demper op de loop, de tweepoot onder de loop (één plek met de grip, je kiest er één), de verlengbuis achter de loop, op elk lasergeweer. Klopt dat, of zit het ergens anders?
+
+**Uit jouw lijst van 27 november** (hoofdstuk 162 t/m 167):
+
+- [x] **Welke bunker is het voorbeeld voor de beveiliging?** (165)
+      Jouw woorden: "dit is de bunker die ik in de mc server heb gebouwt, zet dit mee in de notities als fabel hier aan begint dan moet die maar even vragen de de wereld en cords van de bunker om verder te doen"
+      Antwoord (27 nov): de bunker die jij zelf in de MC-server hebt gebouwd. Fabel vraagt eerst om de wereld en de coördinaten; dat staat in showcase-notities.md.
+
+- [x] **Kristal: hoe groot is het risico, en krijgt de speler een melding?** (164)
+      Antwoord (27 nov): 70% kans dat het kristal ontploft. De speler die je hackt, krijgt geen melding.
+
+- [x] **Overname: alleen de e-chest, of meer?** (164)
+      Antwoord (27 nov): alles dat aan die speler hangt (e-chest, security core, en de rest), maximaal 10 seconden.
+
+- [x] **Het paneel: blijft er een code-scherm, of alleen klikken?** (163)
+      Antwoord (27 nov): alleen klikken.
+
+- [x] **"rem" in "inloggen op een sec core rem als je het wachtwoord weet": remote?** (163)
+      Jouw woorden: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn"
+      Antwoord (27 nov): inloggen op afstand met alleen het wachtwoord, zonder trusted te zijn. Ook voor een pc.
+
+- [x] **IP forward: één wachtwoord per forward, of per apparaat?** (163)
+      Antwoord (27 nov): je kiest voor elke forward een eigen wachtwoord.
+
+- [x] **Relay piston: hoe lang blijft hij uit na een puls?** (166)
+      Antwoord (27 nov): hij blijft uitgeschoven zolang het signaal aan staat, of zolang de puls-tijd duurt.
+
+- [ ] **Vault door: hoe open je hem, en welke maten?** (167)
+      Antwoord (27 nov, deels): hij is een beveiligingsdeur; zonder stroom gaat hij dicht als hij open staat, en een open vault door verbruikt stroom. Nog open: met een keycard, een relais of een knop openen? En welke maten: alleen vierkant (1x1 t/m 4x4), of ook 2x3 en zo?
+
+- [ ] **Is het kristal na een geslaagde overname weg, of herbruikbaar?** (164)
+      Jouw woorden: "als er iets fout gaat kun je annuleren ... dan is het crystal wel kapot en heb je een nieuwe nodig"
+      Vraag: gaat het kristal ook kapot na een geslaagde overname, zodat je er elke keer een nieuw voor nodig hebt?
+
+- [ ] **Wie codet de bugs van 162?** (162)
+      Jouw woorden: "jij moet enkel plannen de ander fable sessies is voor te coden"
+      Vraag: de peer-sessie (die hoofdstuk 140 doet) wil de bugs nu pakken, of een andere fable-sessie?
 
 ---
 
