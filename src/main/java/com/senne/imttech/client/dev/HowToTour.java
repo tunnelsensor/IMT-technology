@@ -366,20 +366,7 @@ final class HowToTour {
         t.step(15, () -> captureScreen("logic_button"));
         t.close(5);
         t.close(5);
-        // Het codepaneel met vier cijfers ingetypt.
-        t.step(5, () -> {
-            Minecraft.getInstance().setScreen(new com.senne.imttech.client.CodePanelScreen(DEMO_CORE.east(), "Front door"));
-            if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.CodePanelScreen panel) {
-                panel.tourType("4321");
-            }
-        });
-        t.step(15, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen != null) {
-                capture("code_panel", (mc.screen.width - 94) / 2, (mc.screen.height - 150) / 2, 94, 150);
-            }
-        });
-        t.close(5);
+        // Het codepaneel heeft sinds hoofdstuk 163 geen scherm meer (je tikt op het blok zelf): er is geen plaatje van.
         // Het instelscherm van een laserzender.
         t.open(5, () -> new com.senne.imttech.client.shield.LaserEmitterScreen(DEMO_EMITTER, "Dev", "Gate 1"));
         t.step(15, () -> {

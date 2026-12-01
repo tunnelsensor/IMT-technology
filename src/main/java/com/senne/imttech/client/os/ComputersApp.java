@@ -223,11 +223,16 @@ final class ComputersApp {
             g.drawString(font, OsDraw.fitRight(font, computer.getString("n"), w - 60), x, y + 2, HudStyle.argb(255, HudStyle.WHITE), false);
             OsDraw.button(g, font, x + w - OsDraw.buttonWidth(font, "Rename") - 2, y, "Rename", true, HudStyle.CYAN);
         }
-        // Werkt hij?
+        // Werkt hij? En rechts zijn private IP (hoofdstuk 163: met de laptop het IP van de kern, dit IP en zijn code).
         String problem = computer.getString("p");
         String status = editing != Editing.NONE ? "Enter: save, Esc: cancel" : problem.isEmpty() ? "Working" : problem;
         int statusColour = editing != Editing.NONE ? OsDraw.GREY : problem.isEmpty() ? HudStyle.GREEN : HudStyle.ORANGE;
-        g.drawString(font, OsDraw.fitRight(font, status, w - 2), x, y + 16, HudStyle.argb(255, statusColour), false);
+        String ipText = computer.getString("ip").isEmpty() ? "" : "Private IP " + computer.getString("ip");
+        int ipW = ipText.isEmpty() ? 0 : font.width(ipText) + 8;
+        g.drawString(font, OsDraw.fitRight(font, status, w - 2 - ipW), x, y + 16, HudStyle.argb(255, statusColour), false);
+        if (!ipText.isEmpty()) {
+            g.drawString(font, ipText, x + w - 2 - font.width(ipText), y + 16, HudStyle.argb(255, HudStyle.CYAN), false);
+        }
         // Wie: Everyone, Trusted of Keycard group (met de groep en pijltjes).
         g.drawString(font, "Who", x, y + 32, HudStyle.argb(255, OsDraw.GREY), false);
         int[] who = whoButtons(font, a, computer);
@@ -255,7 +260,10 @@ final class ComputersApp {
             int bx = x + LABEL_W + 34;
             bx += OsDraw.button(g, font, bx, y + 46, hasCode ? "Change" : "Set code", true, HudStyle.CYAN) + 4;
             if (hasCode) {
-                OsDraw.button(g, font, bx, y + 46, "Clear", true, HudStyle.RED);
+                bx += OsDraw.button(g, font, bx, y + 46, "Clear", true, HudStyle.RED) + 6;
+                // Hoofdstuk 163: met een code beslist de code (ook wie niet bij "Who" hoort, komt erop als hij hem kent).
+                g.drawString(font, OsDraw.fitRight(font, "anyone with the code gets in, also from far", x + w - 2 - bx), bx, y + 48,
+                        HudStyle.argb(255, OsDraw.GREY), false);
             }
         }
         // De apps, in kolommen van zeven (zie appCell).

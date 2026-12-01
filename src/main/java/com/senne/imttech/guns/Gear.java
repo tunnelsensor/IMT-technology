@@ -382,17 +382,31 @@ public final class Gear {
         return true;
     }
 
-    /** Een granaat van deze soort uit je pouch in je hand (de hele stapel van dat vakje). */
-    public static boolean drawGrenade(ServerPlayer player, int kindOrdinal) {
-        GrenadeItem.Kind[] kinds = GrenadeItem.Kind.values();
-        if (kindOrdinal < 0 || kindOrdinal >= kinds.length) {
+    /**
+     * Het nummer van wat in een granaatpouch zit, voor het wiel en de sneltoets: eerst de soorten granaat (in de volgorde van
+     * GrenadeItem.Kind), daarna de remote ladingen (hoofdstuk 163: de Remote EMP en de Remote Frag). -1 = hoort niet in de
+     * pouch.
+     */
+    public static int grenadeNumber(ItemStack stack) {
+        if (stack.getItem() instanceof GrenadeItem grenade) {
+            return grenade.kind().ordinal();
+        }
+        if (stack.getItem() instanceof com.senne.imttech.weapons.RemoteChargeItem charge) {
+            return GrenadeItem.Kind.values().length + charge.kind().ordinal();
+        }
+        return -1;
+    }
+
+    /** Een granaat (of remote lading) met dit nummer uit je pouch in je hand (de hele stapel van dat vakje). */
+    public static boolean drawGrenade(ServerPlayer player, int number) {
+        if (number < 0) {
             return false;
         }
         // Hoofdstuk 72, stap 2: je granaatpouch en daarna je MOLLE-granaatpouches.
         List<ItemStack> pouch = com.senne.imttech.backpack.Molle.grenades(player);
         for (int i = 0; i < pouch.size(); i++) {
             ItemStack stack = pouch.get(i);
-            if (stack.getItem() instanceof GrenadeItem grenade && grenade.kind() == kinds[kindOrdinal]) {
+            if (!stack.isEmpty() && grenadeNumber(stack) == number) {
                 pouch.set(i, ItemStack.EMPTY);
                 com.senne.imttech.backpack.Molle.setGrenades(player, pouch);
                 intoHand(player, stack);
@@ -534,8 +548,11 @@ public final class Gear {
         return true;
     }
 
-    /** Je gooide je laatste granaat van een soort: de volgende uit de pouch komt in je hand. */
-    public static void refillGrenade(ServerPlayer player, GrenadeItem item, InteractionHand hand) {
+    /**
+     * Je gooide je laatste granaat van een soort: de volgende uit de pouch komt in je hand. Hoofdstuk 163: ook na het plakken
+     * van je laatste Remote EMP of Remote Frag (zie RemoteChargeItem.place).
+     */
+    public static void refillGrenade(ServerPlayer player, net.minecraft.world.item.Item item, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
             return;
         }

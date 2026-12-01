@@ -617,6 +617,21 @@ public class SecurityOsScreen extends Screen {
         zone.tourSelect(box);
     }
 
+    /**
+     * Alleen voor de screenshot-rondleiding (hoofdstuk 163): de app Forward, op het tabblad This network of Incoming, met de
+     * regel met deze naam gekozen (of niets).
+     */
+    public void tourForward(boolean incoming, @Nullable String name) {
+        openApp(App.FORWARD);
+        forward.tourSelect(incoming, name);
+    }
+
+    /** Hetzelfde, en dan de vakjes open met dit IP en dit wachtwoord (Forward... of, bij Incoming, Accept...). */
+    public void tourForwardType(boolean incoming, @Nullable String name, String ip, String password) {
+        tourForward(incoming, name);
+        forward.tourType(ip, password);
+    }
+
     /** Alleen voor de screenshot-rondleiding: de app Groups, met deze groep gekozen (of niets). */
     public void tourGroups(@Nullable String group) {
         openApp(App.GROUPS);
@@ -712,7 +727,9 @@ public class SecurityOsScreen extends Screen {
         int x = Math.max(0, Math.min(left + offset, width - app.w - 4));
         int y = Math.min(30 + offset, Math.max(24, height - app.h - TASKBAR_H - 4));
         int w = app.w;
-        int h = app.h;
+        // Hoofdstuk 163: nooit hoger dan wat er boven de taakbalk past. Op een klein scherm (720p met GUI-schaal 3 is
+        // 240 hoog) viel de onderste knoppenrij van Forward (210 hoog) anders achter de taakbalk.
+        int h = Math.min(app.h, Math.max(120, height - TASKBAR_H - 4 - y));
         if (app == App.LOGIC) {
             // Schermvullend (code heeft ruimte nodig); via de taakbalk kom je bij de andere apps.
             x = 4;
@@ -1262,7 +1279,9 @@ public class SecurityOsScreen extends Screen {
         g.drawString(font, power, width - font.width(power) - 6, 3, HudStyle.argb(255, online ? HudStyle.GREEN : HudStyle.RED), false);
         // In het midden: op afstand (de laptop) of op een Computer (hoofdstuk 40). Past het daar niet naast de naam en het
         // IP (een smal scherm), dan erachter, en eventueel ingekort.
-        String tag = data.getBoolean("phone") ? "I.M.T PHONE" : remote ? "REMOTE SESSION"
+        // Hoofdstuk 163: op afstand op een Computer (publiek IP + private IP + code) staat ook welke computer het is.
+        String tag = data.getBoolean("phone") ? "I.M.T PHONE"
+                : remote ? (computerName().isEmpty() ? "REMOTE SESSION" : "REMOTE SESSION: COMPUTER " + computerName())
                 : computerName().isEmpty() ? "" : "COMPUTER: " + computerName();
         if (!tag.isEmpty()) {
             int left = 6 + font.width(system) + 12;

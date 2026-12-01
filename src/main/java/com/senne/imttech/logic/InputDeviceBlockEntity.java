@@ -33,6 +33,17 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     private @Nullable UUID owner;
     private String ownerName = "";
 
+    // Hoofdstuk 163: de code die nu op een codepaneel ingetikt wordt (zie CodePanelBlock). Alleen in het geheugen, nooit
+    // bewaard, en de cijfers zelf alleen op de server.
+    /** Op de server: de cijfers tot nu toe. In het spel van een speler altijd leeg. */
+    private String typed = "";
+    /** Hoeveel cijfers er staan (op de server en, via een blokbericht, in het spel van wie in de buurt is). */
+    private int typedCount;
+    /** De toets die het laatst ingedrukt werd (alleen in het spel van een speler: hij licht even op), of -1. */
+    private int lastKey = -1;
+    /** Wanneer de laatste toets ingedrukt werd (speltijd van deze kant); -1 = nog nooit. */
+    private long lastKeyTime = -1;
+
     public InputDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INPUT_DEVICE.get(), pos, state);
     }
@@ -65,6 +76,51 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         setChanged();
     }
 
+    // ================================================================ Het codepaneel (hoofdstuk 163)
+
+    /** Op de server: de cijfers die nu op dit paneel staan ("" als er te lang niets bijkwam, zie CodePanelBlock.timeoutTicks). */
+    public String typedCode(long now) {
+        if (lastKeyTime < 0 || now - lastKeyTime > CodePanelBlock.timeoutTicks()) {
+            typed = "";
+            typedCount = 0;
+        }
+        return typed;
+    }
+
+    /** Op de server: dit staat er nu, en er werd net een toets ingedrukt. */
+    public void setTypedCode(String code, long now) {
+        typed = code;
+        typedCount = code.length();
+        lastKeyTime = now;
+    }
+
+    /** Hoeveel sterretjes het schermpje van het paneel nu toont (0 als er te lang niets bijkwam). */
+    public int shownDigits(long now) {
+        return lastKeyTime < 0 || now - lastKeyTime > CodePanelBlock.timeoutTicks() ? 0 : typedCount;
+    }
+
+    /** De toets die nu nog oplicht (in het spel van een speler: {@code ticks} lang na het indrukken), of -1. */
+    public int litKey(long now, int ticks) {
+        return lastKey >= 0 && lastKeyTime >= 0 && now - lastKeyTime < ticks ? lastKey : -1;
+    }
+
+    /**
+     * Het blokbericht van CodePanelBlock.press: welke toets, en hoeveel cijfers er nu staan. Op de server zeggen we alleen
+     * "ja, stuur het door"; in het spel van een speler onthouden we het voor de tekenaar (client/CodePanelRenderer).
+     */
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (id != CodePanelBlock.EVENT_KEY) {
+            return super.triggerEvent(id, param);
+        }
+        if (level != null && level.isClientSide) {
+            lastKey = param & 15;
+            typedCount = param >> 4;
+            lastKeyTime = level.getGameTime();
+        }
+        return true;
+    }
+
     /** Een naam zonder rare tekens of kleurcodes, zonder spaties eromheen, en niet te lang. */
     public static String cleanName(String name) {
         StringBuilder clean = new StringBuilder();
@@ -93,6 +149,13 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         name = tag.getString("Name");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+        // Alleen voor de animaties van How it works (die vullen een block entity met gegevens in plaats van blokberichten):
+        // zoveel cijfers staan er nu op het codepaneel, en deze toets werd net ingedrukt. Een echt paneel bewaart dit nooit.
+        if (tag.contains("ShownDigits")) {
+            typedCount = tag.getInt("ShownDigits");
+            lastKey = tag.contains("LitKey") ? tag.getInt("LitKey") : -1;
+            lastKeyTime = level == null ? 0 : level.getGameTime();
+        }
     }
 
     /** Breek je hem af, dan krijgt het item zijn naam mee (zie de loot table: copy_components). */

@@ -6,7 +6,6 @@ import com.senne.imttech.guns.MagazineItem;
 import com.senne.imttech.registry.ModDataComponents;
 import com.senne.imttech.registry.ModItems;
 import com.senne.imttech.weapons.EnergyCellItem;
-import com.senne.imttech.weapons.GrenadeItem;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -67,7 +66,7 @@ public class MolleItem extends Item {
             }
             return switch (this) {
                 case MAG -> MagazineItem.typeOf(stack) != null || stack.getItem() instanceof EnergyCellItem;
-                case GRENADE -> stack.getItem() instanceof GrenadeItem && !GrenadeItem.isLive(stack);
+                case GRENADE -> com.senne.imttech.guns.GearItem.fitsGrenadePouch(stack); // hoofdstuk 163: ook remote ladingen
                 case DUMP -> com.senne.imttech.guns.Caliber.ofCasing(stack) != null; // hoofdstuk 103: elk kaliber
                 case IFAK -> healing(stack);
                 case UTILITY -> !(stack.getItem() instanceof MolleItem) && BackpackItem.mayHold(stack);

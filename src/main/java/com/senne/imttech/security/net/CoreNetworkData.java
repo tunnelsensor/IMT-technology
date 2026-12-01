@@ -31,6 +31,11 @@ import org.jetbrains.annotations.Nullable;
  * (dat zet de kern zelf, om de twee seconden): een kern in een andere dimensie kan dat hier nakijken zonder dat het stuk
  * wereld van die kern geladen moet worden.
  *
+ * Hoofdstuk 163 (jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en
+ * private ip"): ook elke Computer heeft een eigen IP (192.168.x.y, zodat je ziet dat het een apparaat is en geen kern; zie
+ * hoofdstuk 147). Met de laptop log je daarop in met de code van die pc. Een IP is van één ding: een kern kan het IP van een
+ * pc niet nemen, en omgekeerd ({@link #taken}).
+ *
  * Dit is "SavedData": Minecraft bewaart het in de wereld (data/imttech_network.dat van de
  * overworld), en het geldt voor alle dimensies samen.
  */
@@ -61,6 +66,9 @@ public final class CoreNetworkData extends SavedData {
      * nalezing): met deze plek houdt hij ook dat stuk wereld draaiend.
      */
     private final Map<GlobalPos, BlockPos> transmitterCores = new HashMap<>();
+    /** Hoofdstuk 163: per IP de plek van zijn Computer, en omgekeerd. */
+    private final Map<String, GlobalPos> computerByIp = new HashMap<>();
+    private final Map<GlobalPos, String> computerIpAt = new HashMap<>();
 
     /** Het netwerk van deze server (altijd via de overworld, zodat er maar één is). */
     public static CoreNetworkData get(MinecraftServer server) {
@@ -84,7 +92,7 @@ public final class CoreNetworkData extends SavedData {
         }
         String ip = preferred;
         int hash = pos.pos().hashCode() * 31 + pos.dimension().location().hashCode();
-        while (ip == null || ip.isEmpty() || byIp.containsKey(ip)) {
+        while (ip == null || ip.isEmpty() || taken(ip)) {
             ip = "10." + ((hash >>> 16) & 0xFF) + "." + ((hash >>> 8) & 0xFF) + "." + (1 + Math.floorMod(hash, 254));
             hash = hash * 1103515245 + 12345; // bezet? Dan een ander getal proberen.
         }
@@ -104,9 +112,9 @@ public final class CoreNetworkData extends SavedData {
         return byPos.get(pos);
     }
 
-    /** Heeft een kern dit IP al? */
+    /** Heeft een kern (of, sinds hoofdstuk 163, een Computer) dit IP al? */
     public boolean taken(String ip) {
-        return byIp.containsKey(ip);
+        return byIp.containsKey(ip) || computerByIp.containsKey(ip);
     }
 
     /**
@@ -128,7 +136,7 @@ public final class CoreNetworkData extends SavedData {
         String ip;
         do {
             ip = "10." + random.nextInt(256) + "." + random.nextInt(256) + "." + (1 + random.nextInt(254));
-        } while (byIp.containsKey(ip));
+        } while (taken(ip));
         return ip;
     }
 
@@ -153,6 +161,49 @@ public final class CoreNetworkData extends SavedData {
     /** Hoofdstuk 158: de plekken van alle kernen met een IP (alle dimensies), zonder kopie. Niet veranderen tijdens het lopen. */
     public java.util.Collection<GlobalPos> cores() {
         return java.util.Collections.unmodifiableCollection(byPos.keySet());
+    }
+
+    // ================================================================ Hoofdstuk 163: het IP van een Computer
+
+    /**
+     * Het IP van de Computer op deze plek. Heeft hij er nog geen, dan krijgt hij er een dat nog niemand heeft (geen kern en
+     * geen andere pc): bij voorkeur {@code preferred} (wat de computer zelf al onthield), anders 192.168.x.y, van de plek
+     * afgeleid zodat het er "echt" uitziet.
+     */
+    public String allocateComputer(GlobalPos pos, @Nullable String preferred) {
+        String existing = computerIpAt.get(pos);
+        if (existing != null) {
+            return existing;
+        }
+        String ip = preferred;
+        int hash = pos.pos().hashCode() * 31 + pos.dimension().location().hashCode() + 7;
+        while (ip == null || ip.isEmpty() || taken(ip)) {
+            ip = "192.168." + ((hash >>> 8) & 0xFF) + "." + (1 + Math.floorMod(hash, 254));
+            hash = hash * 1103515245 + 12345; // bezet? Dan een ander getal proberen.
+        }
+        computerByIp.put(ip, pos);
+        computerIpAt.put(pos, ip);
+        setDirty();
+        return ip;
+    }
+
+    /** De Computer met dit IP, of null. */
+    public @Nullable GlobalPos findComputer(String ip) {
+        return computerByIp.get(ip);
+    }
+
+    /** Het IP van de Computer op deze plek, of null (nog geen). */
+    public @Nullable String computerIpOf(GlobalPos pos) {
+        return computerIpAt.get(pos);
+    }
+
+    /** De Computer op deze plek is weg (afgebroken): zijn IP is weer vrij. */
+    public void releaseComputer(GlobalPos pos) {
+        String ip = computerIpAt.remove(pos);
+        if (ip != null) {
+            computerByIp.remove(ip);
+            setDirty();
+        }
     }
 
     // ================================================================ Hoofdstuk 158: het vaste nummer
@@ -303,6 +354,14 @@ public final class CoreNetworkData extends SavedData {
             blocks.add(node);
         }
         tag.put("TransmitterBlocks", blocks);
+        ListTag computers = new ListTag();
+        for (Map.Entry<String, GlobalPos> entry : computerByIp.entrySet()) {
+            CompoundTag node = new CompoundTag();
+            node.putString("Ip", entry.getKey());
+            putPos(node, entry.getValue());
+            computers.add(node);
+        }
+        tag.put("Computers", computers);
         return tag;
     }
 
@@ -349,6 +408,14 @@ public final class CoreNetworkData extends SavedData {
                 if (node.contains("Core")) {
                     data.transmitterCores.put(pos, BlockPos.of(node.getLong("Core")));
                 }
+            }
+        }
+        for (Tag element : tag.getList("Computers", Tag.TAG_COMPOUND)) {
+            CompoundTag node = (CompoundTag) element;
+            GlobalPos pos = readPos(node);
+            if (pos != null && !node.getString("Ip").isEmpty()) {
+                data.computerByIp.put(node.getString("Ip"), pos);
+                data.computerIpAt.put(pos, node.getString("Ip"));
             }
         }
         return data;

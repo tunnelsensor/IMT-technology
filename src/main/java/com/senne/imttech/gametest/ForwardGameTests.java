@@ -241,12 +241,27 @@ public final class ForwardGameTests {
         return " (I.M.T zei: '" + com.senne.imttech.redstone.ImtRedstone.lastToldText() + "')";
     }
 
-    /** De argumenten van de app Forward: dit apparaat, naar dit IP, met dit wachtwoord. */
+    /** De argumenten van de app Forward: dit apparaat, naar dit IP, met dit wachtwoord (dat je voor de forward kiest). */
     private static CompoundTag forwardArgs(com.senne.imttech.security.net.DeviceKey key, String ip, String password) {
         CompoundTag args = key.save();
         args.putString("ip", ip);
         args.putString("pw", password);
         return args;
+    }
+
+    /** Hoofdstuk 163: het eigen wachtwoord van een forward in deze tests (niet het wachtwoord van een kern). */
+    static final String FORWARD_PASSWORD = "door42";
+
+    /** Hoofdstuk 163: op de kern die het apparaat krijgt het wachtwoord van een forward typen (Forward > Incoming > Accept...). */
+    private static com.senne.imttech.security.net.Forwards.Result accept(ServerPlayer player, SecurityCoreBlockEntity core, String password) {
+        CompoundTag args = new CompoundTag();
+        args.putString("pw", password);
+        return com.senne.imttech.security.net.Forwards.handle(player, core, "fwd_accept", args);
+    }
+
+    /** Hoeveel forwards op deze kern op hun wachtwoord wachten, volgens het scherm van de app Forward. */
+    private static int waiting(SecurityCoreBlockEntity core) {
+        return com.senne.imttech.security.net.Forwards.snapshot((ServerLevel) core.getLevel(), core).getInt("wait");
     }
 
     /** Staat dit apparaat (van welke kern ook) in de volledige lijst van het netwerk van deze kern? */
@@ -256,16 +271,22 @@ public final class ForwardGameTests {
     }
 
     /**
-     * IP forwarding (jouw wens: "per device een IP en PASSWORD ingeven om het te forwarden naar een andere core"):
+     * IP forwarding (jouw wens: "per device een IP en PASSWORD ingeven om het te forwarden naar een andere core"), met een
+     * eigen wachtwoord per forward (hoofdstuk 163, jouw melding: "als je een ip forward instelt heb je meteen ip en pasword van
+     * de core en kun je zo makkelijk inbreken"; jouw antwoord: "je kiest voor elke forward een eigen wachtwoord"):
      * <ul>
-     *   <li>Alice forwardt haar relais in de app Forward naar de kern van Bob: met een fout wachtwoord niet, met het goede wel
-     *       (in het logboek van Bob's kern);</li>
+     *   <li>Alice forwardt haar relais in de app Forward naar het IP van Bob's kern, met een wachtwoord dat zij kiest. Het
+     *       wachtwoord van Bob's kern heeft ze niet nodig (ze kent het niet), en dat van haar eigen kern mag ze niet nemen.
+     *       De forward wacht: Bob's netwerk heeft het relais nog niet, en zijn kern laat niet zien wat er wacht (alleen dat);</li>
+     *   <li>Bob typt het wachtwoord van de forward op zijn kern: met een fout wachtwoord niet (in het logboek), met het goede
+     *       werkt de forward (in het logboek van Bob's kern);</li>
      *   <li>Bob schakelt het met zijn bril (verbonden met zijn eigen kern), één apparaat en op naam, en de diagrammen van zijn
      *       kern ook; in Groups geeft hij het een bijnaam (op Alice's kern heet het nog zo), en in Devices zet hij het aan en uit;</li>
      *   <li>Alice heeft het zelf ook nog (het blijft van haar netwerk);</li>
-     *   <li>Bob verandert zijn wachtwoord: de forward stopt (jouw antwoord: "Het blijft werken zolang het IP en wachtwoord
-     *       juist blijven");</li>
-     *   <li>opnieuw ingesteld met het nieuwe wachtwoord kan Bob hem weigeren (Refuse), en dat ziet Alice in haar logboek.</li>
+     *   <li>Bob verandert het wachtwoord van zijn kern: de forward stopt (jouw antwoord: "Het blijft werken zolang het IP en
+     *       wachtwoord juist blijven") en wacht weer op zijn eigen wachtwoord;</li>
+     *   <li>Bob typt het wachtwoord van de forward opnieuw: hij werkt weer, met de bijnaam van toen. Daarna kan Bob hem
+     *       weigeren (Refuse), en dat ziet Alice in haar logboek.</li>
      * </ul>
      */
     @GameTest(template = ARENA, timeoutTicks = 40, batch = "relays")
@@ -283,21 +304,46 @@ public final class ForwardGameTests {
         var key = new com.senne.imttech.security.net.DeviceKey(level.dimension(), abs, -1);
         var books = com.senne.imttech.security.net.NetworkBooks.get(server);
 
-        // Alice aan de desktop van haar kern. Een fout wachtwoord: niets.
+        // Alice aan de desktop van haar kern. Een wachtwoord dat geen wachtwoord mag zijn, of dat van haar eigen kern: niets.
         SecurityOs.open(alice, home.getBlockPos());
         check(SecurityOs.hasDesktop(alice), "Alice kon de desktop van haar kern niet openen");
-        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), "wrong1"));
-        check(books.book(home.systemId()).forward(key) == null, "Met een fout wachtwoord werd het relais toch geforward");
-        // Het goede wachtwoord.
-        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), PASSWORD));
+        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), "ab"));
+        check(books.book(home.systemId()).forward(key) == null, "Met een te kort wachtwoord werd het relais toch geforward");
+        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), "alice1"));
+        check(books.book(home.systemId()).forward(key) == null,
+                "Alice mocht het wachtwoord van haar eigen kern aan een forward geven (dat geeft ze dan aan Bob)");
+        // Een eigen wachtwoord voor deze forward. Het wachtwoord van Bob's kern kent ze niet, en dat hoeft ook niet.
+        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), FORWARD_PASSWORD));
         var forward = books.book(home.systemId()).forward(key);
-        check(forward != null, "Met het goede wachtwoord werd het relais niet geforward");
+        check(forward != null, "Met een eigen wachtwoord werd het relais niet geforward");
+        check(com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward)
+                == com.senne.imttech.security.net.Networks.ForwardState.PASSWORD, "De forward werkt al voor Bob hem aannam: "
+                + com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward));
+        check(!inNetwork(away, key, ""), "Het relais staat al in Bob's netwerk voor hij de forward aannam");
+        check(com.senne.imttech.security.net.Forwards.snapshot(level, away).getList("in", net.minecraft.nbt.Tag.TAG_COMPOUND).isEmpty()
+                && waiting(away) == 1, "Bob's kern hoort alleen te zeggen dat er 1 forward wacht, niet welke");
+        check(!away.checkPassword(FORWARD_PASSWORD) && !home.checkPassword(FORWARD_PASSWORD),
+                "Het wachtwoord van de forward is dat van een kern");
+
+        // Bob, aan zijn eigen kern: het wachtwoord van een kern is het niet, een gok ook niet. Het goede wel.
+        check(accept(bob, away, PASSWORD).error() && accept(bob, away, "guess1").error(),
+                "Bob kon de forward aannemen met een fout wachtwoord");
+        check(hasLog(away, EventLog.Type.LOGIN_FAIL, "Wrong forward password from fwd-bob"),
+                "Het foute wachtwoord staat niet in het logboek van Bob's kern");
+        check(!inNetwork(away, key, ""), "Na een fout wachtwoord staat het relais toch in Bob's netwerk");
+        var accepted = accept(bob, away, FORWARD_PASSWORD);
+        check(!accepted.error(), "Bob kon de forward niet aannemen met het goede wachtwoord: " + accepted.text());
+        forward = books.book(home.systemId()).forward(key);
         check(com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward)
                 == com.senne.imttech.security.net.Networks.ForwardState.LIVE, "De forward werkt niet: "
                 + com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward));
         check(hasLog(away, EventLog.Type.SYSTEM, "Vault door of " + home.hostname() + " is forwarded here by fwd-alice"),
                 "Het logboek van Bob's kern zegt niet dat er iets hierheen geforward wordt");
+        check(hasLog(home, EventLog.Type.SYSTEM, away.hostname() + " accepted the forward of Vault door"),
+                "Alice ziet in haar logboek niet dat Bob de forward aannam");
         check(inNetwork(away, key, "Vault door"), "Het geforwarde relais staat niet in het netwerk van Bob's kern");
+        check(waiting(away) == 0, "Na het aannemen wacht er nog een forward op Bob's kern");
+        check(accept(bob, away, FORWARD_PASSWORD).error(), "Dezelfde forward kon twee keer aangenomen worden");
 
         // Bob, met zijn bril op zijn eigen kern: één apparaat, en op naam.
         connectGlasses(bob, away);
@@ -343,10 +389,11 @@ public final class ForwardGameTests {
         com.senne.imttech.redstone.ImtRedstone.handleAction(alice, com.senne.imttech.network.RelayActionPayload.switchOne(key, "",
                 com.senne.imttech.redstone.ImtRedstone.Op.OFF));
 
-        // Bob verandert het wachtwoord van zijn kern: de forward stopt.
+        // Bob verandert het wachtwoord van zijn kern: de forward stopt, en wacht weer op zijn eigen wachtwoord.
         away.setPassword("newpw9", level.random);
         check(com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward)
                 == com.senne.imttech.security.net.Networks.ForwardState.PASSWORD, "Na een nieuw wachtwoord werkt de forward nog");
+        check(waiting(away) == 1, "Na een nieuw wachtwoord op Bob's kern wacht de forward niet opnieuw op zijn wachtwoord");
         check(!inNetwork(away, key, ""), "Na een nieuw wachtwoord staat het relais nog in Bob's netwerk");
         com.senne.imttech.logic.LogicDevices.refresh(level, away);
         check(com.senne.imttech.logic.LogicDevices.switchByName(level, away, "Alice door",
@@ -355,10 +402,13 @@ public final class ForwardGameTests {
         check(!com.senne.imttech.logic.LogicDevices.mayReach(server, away.systemId(), key),
                 "Na een nieuw wachtwoord mag Bob's netwerk het relais nog bereiken");
 
-        // Opnieuw ingesteld met het nieuwe wachtwoord, en Bob weigert hem.
-        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), "newpw9"));
+        // Bob typt het wachtwoord van de forward opnieuw (Alice hoeft niets te doen): hij werkt weer, met zijn bijnaam. Dan
+        // weigert Bob hem.
+        check(accept(bob, away, "newpw9").error(), "Het nieuwe wachtwoord van Bob's kern nam de forward aan");
+        check(!accept(bob, away, FORWARD_PASSWORD).error(), "Bob kon de forward niet opnieuw aannemen");
         check(com.senne.imttech.security.net.Networks.forwardTarget(server, key) != null,
-                "Met het nieuwe wachtwoord werkt de forward niet");
+                "Opnieuw aangenomen werkt de forward niet");
+        check(inNetwork(away, key, "Alice door"), "Na het opnieuw aannemen is de bijnaam van Bob's kern weg");
         check(!com.senne.imttech.security.net.Forwards.handle(bob, away, "fwd_refuse", key.save()).error()
                 && books.book(home.systemId()).forward(key) == null, "Bob kon de forward niet weigeren");
         check(hasLog(home, EventLog.Type.SYSTEM, away.hostname() + " refused the forward of Vault door"),
@@ -393,8 +443,11 @@ public final class ForwardGameTests {
 
         SecurityOs.open(alice, home.getBlockPos());
         var key = new com.senne.imttech.security.net.DeviceKey(level.dimension(), bellAbs, -1);
-        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), PASSWORD));
+        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), FORWARD_PASSWORD));
         SecurityOs.close(alice);
+        check(com.senne.imttech.logic.LogicDevices.forwardedInputs(level, away).stream()
+                .noneMatch(input -> input.name().equals("Bell")), "Bob's kern kent de knop al voor hij de forward aannam");
+        check(!accept(bob, away, FORWARD_PASSWORD).error(), "Bob kon de forward van de knop niet aannemen");
         check(com.senne.imttech.logic.LogicDevices.forwardedInputs(level, away).stream()
                 .anyMatch(input -> input.name().equals("Bell")), "Bob's kern kent de geforwarde knop Bell niet");
         helper.runAfterDelay(2, () -> {
@@ -468,9 +521,10 @@ public final class ForwardGameTests {
                     try {
                         // Forwarden kan, maar zonder transmitters werkt het niet.
                         SecurityOs.open(alice, home.getBlockPos());
-                        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), PASSWORD));
+                        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), FORWARD_PASSWORD));
+                        check(books.book(home.systemId()).forward(key) != null, "Naar een kern in een andere dimensie kon je niet forwarden");
+                        check(!accept(bob, away, FORWARD_PASSWORD).error(), "Bob's kern in de Nether kon de forward niet aannemen");
                         var forward = books.book(home.systemId()).forward(key);
-                        check(forward != null, "Naar een kern in een andere dimensie kon je niet forwarden");
                         check(com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward)
                                 == com.senne.imttech.security.net.Networks.ForwardState.NO_TRANSMITTER, "Zonder transmitters werkt de forward toch");
                         check(!inNetwork(away, key, ""), "Zonder transmitters staat het relais toch in Bob's netwerk");
@@ -543,8 +597,9 @@ public final class ForwardGameTests {
         var key = new com.senne.imttech.security.net.DeviceKey(level.dimension(), abs, -1);
         var books = com.senne.imttech.security.net.NetworkBooks.get(server);
         SecurityOs.open(alice, home.getBlockPos());
-        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), PASSWORD));
+        action(alice, home, "fwd_set", forwardArgs(key, away.ip(), FORWARD_PASSWORD));
         SecurityOs.close(alice);
+        check(!accept(bob, away, FORWARD_PASSWORD).error(), "Bob kon de forward niet aannemen");
         var forward = books.book(home.systemId()).forward(key);
         check(forward != null && away.systemId().equals(forward.target()), "De forward onthoudt niet voor welke kern hij is");
         check(!com.senne.imttech.security.net.Forwards.snapshot(level, away).getList("in", net.minecraft.nbt.Tag.TAG_COMPOUND).isEmpty(),
@@ -569,6 +624,11 @@ public final class ForwardGameTests {
                         + com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward));
         check(com.senne.imttech.security.net.Forwards.snapshot(level, other).getList("in", net.minecraft.nbt.Tag.TAG_COMPOUND).isEmpty(),
                 "Carol ziet bij wat er binnenkomt de forward die voor Bob bedoeld was");
+        // Hoofdstuk 163: ook met het wachtwoord van de forward krijgt Carol hem niet (hij is voor Bob's kern), en bij haar
+        // wacht er niets.
+        check(waiting(other) == 0, "Bij Carol wacht een forward die voor Bob bedoeld was");
+        check(accept(carol, other, FORWARD_PASSWORD).error() && !inNetwork(other, key, ""),
+                "Carol nam met het wachtwoord van de forward een forward aan die voor Bob's kern bedoeld was");
         check(com.senne.imttech.security.net.Forwards.handle(carol, other, "fwd_refuse", key.save()).error()
                 && books.book(home.systemId()).forward(key) != null, "Carol kon de forward voor Bob weigeren");
         helper.succeed();

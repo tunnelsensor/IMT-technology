@@ -9,10 +9,8 @@ import com.senne.imttech.guns.GearItem;
 import com.senne.imttech.network.GearActionPayload;
 import com.senne.imttech.registry.ModItems;
 import com.senne.imttech.registry.ModSounds;
-import com.senne.imttech.weapons.GrenadeItem;
 import com.senne.imttech.weapons.LaserGunItem;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -304,23 +302,25 @@ public class GearWheelScreen extends Screen {
                 target != null, Gear.ACTION_HOLSTER, 0, 180));
 
         // Links: elke soort granaat uit je pouch, met hoeveel.
-        Map<GrenadeItem.Kind, Integer> counts = new EnumMap<>(GrenadeItem.Kind.class);
-        Map<GrenadeItem.Kind, ItemStack> icons = new EnumMap<>(GrenadeItem.Kind.class);
+        // Hoofdstuk 163: ook de Remote EMP en de Remote Frag (na de granaten), daarom per nummer (zie Gear.grenadeNumber).
+        Map<Integer, Integer> counts = new java.util.TreeMap<>();
+        Map<Integer, ItemStack> icons = new java.util.HashMap<>();
         // Hoofdstuk 72, stap 2: ook de granaten in je MOLLE-granaatpouches.
         for (ItemStack stack : com.senne.imttech.backpack.Molle.grenades(player)) {
-            if (stack.getItem() instanceof GrenadeItem grenade) {
-                counts.merge(grenade.kind(), stack.getCount(), Integer::sum);
-                icons.putIfAbsent(grenade.kind(), stack);
+            int number = Gear.grenadeNumber(stack);
+            if (number >= 0) {
+                counts.merge(number, stack.getCount(), Integer::sum);
+                icons.putIfAbsent(number, stack);
             }
         }
         List<Option> grenades = new ArrayList<>();
-        for (Map.Entry<GrenadeItem.Kind, Integer> entry : counts.entrySet()) {
+        for (Map.Entry<Integer, Integer> entry : counts.entrySet()) {
             ItemStack icon = icons.get(entry.getKey());
             grenades.add(new Option(icon, icon.getHoverName(),
                     lines(Component.translatable("screen.imttech.wheel.count", entry.getValue()),
                             heldNote(player, held, GearItem.Kind.GRENADE_POUCH, -1)),
                     String.valueOf(entry.getValue()), HudStyle.argb(255, HudStyle.WHITE), true, Gear.ACTION_DRAW_GRENADE,
-                    entry.getKey().ordinal(), 0));
+                    entry.getKey(), 0));
         }
         if (grenades.isEmpty()) {
             boolean hasPouch = !Gear.get(player, GearItem.Kind.GRENADE_POUCH).isEmpty();

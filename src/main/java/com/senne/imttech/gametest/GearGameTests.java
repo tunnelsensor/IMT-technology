@@ -466,4 +466,83 @@ public final class GearGameTests {
         check(Gear.contents(player, GearItem.Kind.MAG_POUCH).stream().noneMatch(ItemStack::isEmpty), "De pouch veranderde");
         helper.succeed();
     }
+
+    /**
+     * Hoofdstuk 163 (jouw wens: "je moet remote bommen ook in je pouch kunnen steken"): de Remote EMP en de Remote Frag passen
+     * in de granaatpouch en in de MOLLE-granaatpouch; een lading die nog scherp van een muur kwam niet (zoals een scherpe
+     * granaat). Het wiel trekt ze met hun eigen nummer (na de granaten), wegsteken zet ze terug in de pouch, en plak je de
+     * laatste uit je hand, dan komt de volgende van die soort uit de pouch.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "guns")
+    public static void remote_charges_go_in_the_grenade_pouch(GameTestHelper helper) {
+        check(!Gear.curios(), "Deze test is voor zonder Curios");
+        ServerPlayer player = player(helper, "charge-pouch");
+        ItemStack emp = new ItemStack(ModItems.REMOTE_EMP.get());
+        ItemStack frag = new ItemStack(ModItems.REMOTE_FRAG.get());
+        check(GearItem.Kind.GRENADE_POUCH.accepts(emp) && GearItem.Kind.GRENADE_POUCH.accepts(frag),
+                "Een Remote EMP of Remote Frag past niet in de granaatpouch");
+        check(com.senne.imttech.backpack.MolleItem.Kind.GRENADE.accepts(emp) && com.senne.imttech.backpack.MolleItem.Kind.GRENADE.accepts(frag),
+                "Een Remote EMP of Remote Frag past niet in de MOLLE-granaatpouch");
+        check(!GearItem.Kind.MAG_POUCH.accepts(frag) && !GearItem.Kind.HOLSTER.accepts(frag), "Een Remote Frag past in de holster of magazijnpouch");
+        ItemStack live = frag.copy();
+        live.set(com.senne.imttech.registry.ModDataComponents.LIVE_CHARGE.get(), new com.senne.imttech.weapons.LiveCharge(
+                java.util.UUID.randomUUID(), java.util.Optional.empty(), "someone", java.util.Optional.empty()));
+        check(!GearItem.Kind.GRENADE_POUCH.accepts(live), "Een lading die nog scherp is, past in de pouch");
+
+        // De nummers voor het wiel: na de granaten, en de twee soorten apart.
+        int empNumber = Gear.grenadeNumber(emp);
+        int fragNumber = Gear.grenadeNumber(frag);
+        check(empNumber >= GrenadeItem.Kind.values().length && fragNumber >= GrenadeItem.Kind.values().length && empNumber != fragNumber,
+                "De remote ladingen hebben geen eigen nummer na de granaten: " + empNumber + " en " + fragNumber);
+        check(Gear.grenadeNumber(new ItemStack(ModItems.FRAG_GRENADE.get())) == GrenadeItem.Kind.FRAG.ordinal(),
+                "Het nummer van een gewone granaat veranderde");
+        check(Gear.grenadeNumber(new ItemStack(Items.STONE)) < 0, "Een steen heeft een granaatnummer");
+
+        check(Gear.set(player, GearItem.Kind.GRENADE_POUCH, gear(GearItem.Kind.GRENADE_POUCH, frag.copy(),
+                new ItemStack(ModItems.FRAG_GRENADE.get()), frag.copy(), emp.copy())), "De pouch ging niet om");
+        check(Gear.drawGrenade(player, fragNumber), "De Remote Frag kwam niet uit de pouch");
+        check(player.getMainHandItem().is(ModItems.REMOTE_FRAG.get()) && player.getMainHandItem().getCount() == 1,
+                "Er hoort 1 Remote Frag in je hand te zitten");
+        check(GearItem.filled(Gear.get(player, GearItem.Kind.GRENADE_POUCH)) == 3, "De pouch hoort nu 3 vakjes vol te hebben");
+        // Wegsteken: terug in de pouch (bij de andere Remote Frag, of in het lege vakje).
+        check(Gear.holsterHand(player), "Wegsteken lukte niet");
+        check(player.getMainHandItem().isEmpty(), "De Remote Frag bleef in je hand");
+        int fragsInPouch = 0;
+        for (ItemStack stack : Gear.contents(player, GearItem.Kind.GRENADE_POUCH)) {
+            if (stack.is(ModItems.REMOTE_FRAG.get())) {
+                fragsInPouch += stack.getCount();
+            }
+        }
+        check(fragsInPouch == 2, "Na het wegsteken zitten er " + fragsInPouch + " Remote Frags in de pouch (2 verwacht)");
+
+        // Trekken en plakken: de volgende Remote Frag komt uit de pouch (een tel later, zie RemoteChargeItem.place). Daarvoor
+        // zitten ze weer in twee vakjes (bij het wegsteken kwamen ze op één stapel).
+        Gear.setContents(player, GearItem.Kind.GRENADE_POUCH, List.of(frag.copy(), new ItemStack(ModItems.FRAG_GRENADE.get()),
+                frag.copy(), emp.copy()));
+        check(Gear.drawGrenade(player, fragNumber), "De Remote Frag kwam de tweede keer niet uit de pouch");
+        check(player.getMainHandItem().getCount() == 1, "Er hoort 1 Remote Frag in je hand te zitten voor het plakken");
+        BlockPos wall = new BlockPos(6, 2, 6);
+        helper.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+        BlockPos abs = helper.absolutePos(wall);
+        // Rechtstreeks via het item, zoals het spel in survival doet. (Via player.gameMode niet: de testserver zet een
+        // testspeler daar op creative, en dan zet Minecraft de stapel na het plakken terug.)
+        player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs).add(0, 0.5, 0),
+                        net.minecraft.core.Direction.UP, abs, false)));
+        check(player.getMainHandItem().isEmpty(), "Na het plakken van de laatste Remote Frag heb je er nog een vast");
+        check(helper.getLevel().getBlockState(abs.above()).is(com.senne.imttech.registry.ModBlocks.REMOTE_FRAG.get()),
+                "De Remote Frag kwam niet op de steen");
+        helper.runAfterDelay(6, () -> {
+            check(player.getMainHandItem().is(ModItems.REMOTE_FRAG.get()) && player.getMainHandItem().getCount() == 1,
+                    "De volgende Remote Frag kwam niet uit de pouch in je hand: " + player.getMainHandItem());
+            check(Gear.contents(player, GearItem.Kind.GRENADE_POUCH).stream().noneMatch(stack -> stack.is(ModItems.REMOTE_FRAG.get())),
+                    "De Remote Frag die in je hand kwam, zit ook nog in de pouch");
+            // De granaat en de Remote EMP zitten er nog.
+            check(Gear.drawGrenade(player, empNumber) && player.getMainHandItem().is(ModItems.REMOTE_EMP.get()),
+                    "De Remote EMP kwam niet uit de pouch");
+            check(Gear.drawGrenade(player, GrenadeItem.Kind.FRAG.ordinal()) && player.getMainHandItem().is(ModItems.FRAG_GRENADE.get()),
+                    "De gewone granaat kwam niet meer uit de pouch");
+            helper.succeed();
+        });
+    }
 }

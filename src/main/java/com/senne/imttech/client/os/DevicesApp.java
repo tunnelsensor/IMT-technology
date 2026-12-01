@@ -124,7 +124,7 @@ final class DevicesApp {
     private static String forwardStatus(String state) {
         return switch (state) {
             case "LIVE" -> "online";
-            case "PASSWORD" -> "password changed";
+            case "PASSWORD" -> "waiting for password";
             case "NO_TRANSMITTER" -> "needs transmitters";
             case "NO_SYSTEM" -> "no system at that IP";
             case "LEFT_NETWORK" -> "left its network";

@@ -4,7 +4,6 @@ import com.senne.imttech.client.ImtKeys;
 import com.senne.imttech.guns.Gear;
 import com.senne.imttech.guns.GearItem;
 import com.senne.imttech.network.GearActionPayload;
-import com.senne.imttech.weapons.GrenadeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -100,8 +99,9 @@ public final class GearControl {
     private static int firstGrenadeKind(LocalPlayer player) {
         // Hoofdstuk 72, stap 2: ook de granaten in je MOLLE-granaatpouches.
         for (ItemStack stack : com.senne.imttech.backpack.Molle.grenades(player)) {
-            if (stack.getItem() instanceof GrenadeItem grenade) {
-                return grenade.kind().ordinal();
+            int number = Gear.grenadeNumber(stack); // hoofdstuk 163: ook een remote lading
+            if (number >= 0) {
+                return number;
             }
         }
         return -1;

@@ -19,11 +19,13 @@ import org.jetbrains.annotations.Nullable;
  * rechtsklik in de lucht, waar je ook bent:
  * <pre>
  *   Hacking Laptop: SSH login
- *   IP address
+ *   Public IP of the core
  *   [10.12.34.56                                ]
- *   Password
+ *   Private IP of a computer                       (hoofdstuk 163; leeg = de kern zelf)
+ *   [192.168.4.7                                ]
+ *   Password (or the computer's code)
  *   [********                                   ]
- *   The IP is in the Status app of a security core.
+ *   IPs: Status app (core), Computers app (PC).
  *   Permission denied, please try again.
  *                              [Cancel] [Connect]
  * </pre>
@@ -61,6 +63,11 @@ public class OsLoginScreen extends Screen {
      * (er staat links onderaan ook een knop Disconnect). Gevonden door de nalezing: de derde regel liep over de knoppen.
      */
     private static final int GLASSES_EXTRA_H = 10;
+    /**
+     * Hoofdstuk 163: het scherm van de laptop heeft een vak erbij (het private IP van een Computer), dus 32 pixels hoger. Zo
+     * past het nog op het kleinste scherm (240 hoog: 720p met GUI-schaal 3).
+     */
+    private static final int LAPTOP_EXTRA_H = 32;
     private static final int MARGIN = 10;
     private static final int BUTTON_W = 70;
     /** Een IP is hooguit 15 tekens (255.255.255.255). */
@@ -68,9 +75,13 @@ public class OsLoginScreen extends Screen {
 
     private final Mode mode;
     private final String startIp;
-    /** De monitor van een Computer met een code, of null. */
+    /** De monitor van een Computer met een code (of, hoofdstuk 163, de kern die om zijn wachtwoord vraagt), of null. */
     private final @Nullable BlockPos monitor;
+    /** Hoofdstuk 163: vraagt dit scherm het wachtwoord van een kern die niet van jou is (in plaats van de code van een Computer)? */
+    private final boolean corePassword;
     private @Nullable EditBox ipBox;
+    /** Hoofdstuk 163: het private IP van een Computer (alleen op de laptop; leeg = de kern zelf). */
+    private @Nullable EditBox privateBox;
     private @Nullable EditBox passwordBox;
     private @Nullable Button connectButton;
     /** Hoofdstuk 122: loskoppelen (alleen in het scherm van de bril, en alleen als hij verbonden is). */
@@ -87,10 +98,19 @@ public class OsLoginScreen extends Screen {
 
     /** Het codescherm van een Computer (de monitor waarop je klikte, en de naam van de computer). */
     public OsLoginScreen(BlockPos monitor, String computerName) {
-        super(Component.literal(computerName + ": enter the code"));
+        this(monitor, computerName, false);
+    }
+
+    /**
+     * Hetzelfde scherm met één vak, voor de code van een Computer of (hoofdstuk 163, {@code corePassword}) het wachtwoord
+     * van een kern die niet van jou is: {@code monitor} is dan de plek van die kern, {@code computerName} zijn naam.
+     */
+    public OsLoginScreen(BlockPos monitor, String computerName, boolean corePassword) {
+        super(Component.literal(computerName + (corePassword ? ": log in" : ": enter the code")));
         this.mode = Mode.COMPUTER;
         this.startIp = "";
         this.monitor = monitor;
+        this.corePassword = corePassword;
     }
 
     /** Een scherm van de laptop of de telefoon (hoofdstuk 50); {@code label} is het IP of de naam van het systeem. */
@@ -106,6 +126,7 @@ public class OsLoginScreen extends Screen {
         this.mode = mode;
         this.startIp = mode == Mode.LAPTOP || mode == Mode.PHONE_LOGIN || mode == Mode.GLASSES ? label : "";
         this.monitor = null;
+        this.corePassword = false;
     }
 
     public Mode mode() {
@@ -114,7 +135,12 @@ public class OsLoginScreen extends Screen {
 
     /** Hoe hoog het paneel is (het scherm van de bril is iets hoger, zie GLASSES_EXTRA_H). */
     private int panelH() {
-        return PANEL_H + (mode == Mode.GLASSES ? GLASSES_EXTRA_H : 0);
+        return PANEL_H + (mode == Mode.GLASSES ? GLASSES_EXTRA_H : mode == Mode.LAPTOP ? LAPTOP_EXTRA_H : 0);
+    }
+
+    /** Hoofdstuk 163: hoeveel lager het wachtwoord (en alles eronder) staat: op de laptop staat het private IP ertussen. */
+    private int shift() {
+        return mode == Mode.LAPTOP ? LAPTOP_EXTRA_H : 0;
     }
 
     /** Vraagt dit scherm een IP en een wachtwoord (de laptop, de telefoon de eerste keer, of de bril)? */
@@ -139,6 +165,7 @@ public class OsLoginScreen extends Screen {
 
         // De vakjes houden wat je al typte als het scherm opnieuw opbouwt (een andere venstergrootte).
         String ip = ipBox == null ? startIp : ipBox.getValue();
+        String inside = privateBox == null ? "" : privateBox.getValue();
         String password = passwordBox == null ? "" : passwordBox.getValue();
         ipBox = new EditBox(font, left + MARGIN, top + 34, PANEL_W - 2 * MARGIN, 16, Component.literal("IP address"));
         ipBox.setMaxLength(MAX_IP);
@@ -149,7 +176,17 @@ public class OsLoginScreen extends Screen {
             addRenderableWidget(ipBox); // een Computer of een PIN heeft geen IP-vak
         }
 
-        passwordBox = new EditBox(font, left + MARGIN, top + 66, PANEL_W - 2 * MARGIN, 16,
+        // Hoofdstuk 163: op de laptop het private IP van een Computer op het netwerk van die kern (leeg = de kern zelf).
+        privateBox = new EditBox(font, left + MARGIN, top + 66, PANEL_W - 2 * MARGIN, 16, Component.literal("Private IP"));
+        privateBox.setMaxLength(MAX_IP);
+        privateBox.setFilter(text -> text.chars().allMatch(c -> c >= '0' && c <= '9' || c == '.'));
+        privateBox.setValue(inside);
+        privateBox.setHint(Component.literal("empty = the core itself").withColor(OsDraw.GREY));
+        if (mode == Mode.LAPTOP) {
+            addRenderableWidget(privateBox);
+        }
+
+        passwordBox = new EditBox(font, left + MARGIN, top + 66 + shift(), PANEL_W - 2 * MARGIN, 16,
                 Component.literal(asksPin() ? "PIN" : "Password"));
         if (asksPin()) {
             passwordBox.setMaxLength(4);
@@ -198,6 +235,11 @@ public class OsLoginScreen extends Screen {
         return passwordBox == null ? "" : passwordBox.getValue();
     }
 
+    /** Hoofdstuk 163: het private IP (alleen op de laptop), of "". */
+    private String privateIp() {
+        return mode != Mode.LAPTOP || privateBox == null ? "" : privateBox.getValue().strip();
+    }
+
     /** Verbinden kan pas met een IP en een wachtwoord (of een PIN van vier cijfers), en niet terwijl we op de server wachten. */
     private void refreshConnect() {
         if (connectButton != null) {
@@ -228,12 +270,12 @@ public class OsLoginScreen extends Screen {
         waiting = true;
         switch (mode) {
             case COMPUTER -> {
-                message = "Checking the code...";
+                message = corePassword ? "Checking the password..." : "Checking the code...";
                 PacketDistributor.sendToServer(new com.senne.imttech.network.ComputerCodePayload(monitor, password()));
             }
             case LAPTOP -> {
-                message = "Connecting to " + ip() + "...";
-                PacketDistributor.sendToServer(new OsLoginPayload(ip(), password()));
+                message = "Connecting to " + ip() + (privateIp().isEmpty() ? "" : " > " + privateIp()) + "...";
+                PacketDistributor.sendToServer(new OsLoginPayload(ip(), privateIp(), password()));
             }
             case PHONE_LOGIN -> {
                 message = "Connecting to " + ip() + "...";
@@ -266,7 +308,9 @@ public class OsLoginScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 257 || keyCode == 335) { // enter
-            if (getFocused() == ipBox && passwordBox != null && password().isEmpty()) {
+            if (getFocused() == ipBox && mode == Mode.LAPTOP && privateBox != null) {
+                setFocused(privateBox); // hoofdstuk 163: eerst het private IP (mag leeg blijven)
+            } else if ((getFocused() == ipBox || getFocused() == privateBox) && passwordBox != null && password().isEmpty()) {
                 setFocused(passwordBox);
             } else {
                 connect();
@@ -298,8 +342,9 @@ public class OsLoginScreen extends Screen {
         g.drawString(font, title, left + MARGIN, top + 8, HudStyle.argb(255, HudStyle.CYAN), true);
         switch (mode) {
             case COMPUTER -> {
-                g.drawString(font, "Code", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
-                hint(g, "This computer asks for a code.", top + 30);
+                g.drawString(font, corePassword ? "Password" : "Code", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
+                hint(g, corePassword ? "Not your system. Know its password? Then you can log in."
+                        : "This computer asks for a code.", top + 30);
             }
             case PHONE_PIN -> {
                 g.drawString(font, "PIN", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
@@ -315,19 +360,29 @@ public class OsLoginScreen extends Screen {
                 // Hoofdstuk 122: waar je bril nu aan hangt (of dat hij nergens aan hangt), op één regel.
                 glassesState(g, top + 88);
             }
+            case LAPTOP -> {
+                // Hoofdstuk 163: het publieke IP van de kern, het private IP van een Computer (of leeg), en het wachtwoord van
+                // de kern of de code van die computer.
+                g.drawString(font, "Public IP of the core", left + MARGIN, top + 24, HudStyle.argb(200, HudStyle.WHITE), false);
+                g.drawString(font, "Private IP of a computer", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
+                g.drawString(font, "Password (or the computer's code)", left + MARGIN, top + 88,
+                        HudStyle.argb(200, HudStyle.WHITE), false);
+                g.drawString(font, "IPs: Status app (core), Computers app (PC).", left + MARGIN, top + 120,
+                        HudStyle.argb(150, HudStyle.WHITE), false);
+            }
             default -> {
                 g.drawString(font, "IP address", left + MARGIN, top + 24, HudStyle.argb(200, HudStyle.WHITE), false);
                 g.drawString(font, "Password", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
                 // Eén regel (eronder komt de melding): kort genoeg voor het paneel.
-                g.drawString(font, mode == Mode.PHONE_LOGIN ? "Your core's IP (Status) and password."
-                        : "The IP is in the Status app of a security core.", left + MARGIN, top + 88, HudStyle.argb(150, HudStyle.WHITE), false);
+                g.drawString(font, "Your core's IP (Status) and password.", left + MARGIN, top + 88,
+                        HudStyle.argb(150, HudStyle.WHITE), false);
             }
         }
         if (!message.isEmpty()) {
             int colour = waiting ? HudStyle.CYAN : HudStyle.RED;
-            int y = top + 101;
-            // In het scherm van de bril nooit over de knoppen (daar passen drie regels); de andere schermen zoals altijd.
-            int lastY = mode == Mode.GLASSES ? top + panelH() - 28 - 9 : Integer.MAX_VALUE;
+            int y = top + 101 + shift();
+            // In het scherm van de bril en (hoofdstuk 163) de laptop nooit over de knoppen; de andere schermen zoals altijd.
+            int lastY = mode == Mode.GLASSES || mode == Mode.LAPTOP ? top + panelH() - 28 - 9 : Integer.MAX_VALUE;
             for (FormattedCharSequence line : font.split(Component.literal(message), PANEL_W - 2 * MARGIN)) {
                 if (y > lastY) {
                     break;
@@ -411,9 +466,17 @@ public class OsLoginScreen extends Screen {
 
     /** Alleen voor de screenshot-rondleiding en de showcase: dit IP en wachtwoord (of deze PIN) getypt. */
     public void tourType(String ip, String password) {
+        tourType(ip, "", password);
+    }
+
+    /** Alleen voor de rondleiding (hoofdstuk 163): ook het private IP van een Computer ingetypt. */
+    public void tourType(String ip, String privateIp, String password) {
         if (ipBox != null && passwordBox != null) {
             ipBox.setValue(ip);
             passwordBox.setValue(password);
+        }
+        if (privateBox != null) {
+            privateBox.setValue(privateIp);
         }
         refreshConnect();
     }

@@ -415,4 +415,154 @@ public final class ComputerGameTests {
         check(!SecurityOs.hasDesktop(visitor) && !SecurityOs.hasDesktop(owner), "Na het afbreken bleef de desktop van de pc open");
         helper.succeed();
     }
+
+    /**
+     * Hoofdstuk 163: inloggen met alleen het wachtwoord (jouw wensen van 27 november: "je moet kunnen inloggen op een pc met
+     * enkel wachtwoord zonder trusted te moeten zijn" en "je moet kunnen inloggen op een sec core rem als je het wachtwoord
+     * weet en dit moet ook kunnen voor een pc"):
+     * <ul>
+     *   <li>een Computer met een code: een vreemde die de code kent, komt erop, ook als de computer op "Trusted" staat; een
+     *       foute code niet. Haalt de eigenaar de code weg, dan beslist "Trusted" weer;</li>
+     *   <li>elke computer heeft een eigen private IP (jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP"):
+     *       192.168.x.y, niet dat van de kern, en geen kern kan het nemen. Op afstand met de laptop (jouw wens: "dat je het
+     *       public ip van de core moet gebruiken + private + password van die desktop"): het publieke IP van de kern, het
+     *       private IP van de computer en zijn code openen de desktop van DIE computer (alleen zijn apps). Het private IP
+     *       alleen werkt niet (en telt niet als fout), een foute code staat in het logboek, een andere kern heeft deze pc niet,
+     *       en het IP van de kern met de code van de computer (zonder private IP) is een fout wachtwoord. Het wachtwoord van de
+     *       kern opent nog steeds de hele desktop. Hak je de computer weg, dan is zijn IP weer vrij;</li>
+     *   <li>bij de kern zelf: een vreemde krijgt het wachtwoordscherm in plaats van "access denied". Een fout wachtwoord
+     *       staat in het logboek, het goede opent de desktop (niet op afstand: hij moet erbij blijven), van te ver niet, en
+     *       een kern zonder wachtwoord laat zo niemand binnen.</li>
+     * </ul>
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "computers")
+    public static void a_password_alone_logs_you_in(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(7, 3, 4), "pw-boss");
+        SecurityCoreBlockEntity core = poweredCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos corePos = core.getBlockPos();
+        BlockPos pc = workingComputer(helper, new BlockPos(6, 3, 2));
+        BlockPos monitor = pc.east();
+        SecurityDevices.forget(level, core); // de kern keek al vóór de computer er stond
+        ComputerBlockEntity computer = (ComputerBlockEntity) level.getBlockEntity(pc);
+        computer.setRights(computer.rights().with("CAMERAS", com.senne.imttech.security.os.DesktopRights.Access.VIEW)
+                .with("DEVICES", com.senne.imttech.security.os.DesktopRights.Access.USE));
+        ServerPlayer guest = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(8, 3, 4), "pw-guest");
+        check(computer.who() == ComputerBlockEntity.Who.TRUSTED, "Een nieuwe computer staat niet op Trusted");
+
+        // De Computer, ter plaatse. Zonder code beslist Trusted: de vreemde mag er niet op.
+        Computers.use(guest, monitor);
+        check(!SecurityOs.hasDesktop(guest) && Computers.mayEnter(guest, core, computer) != null,
+                "Een vreemde kwam op een computer voor vertrouwde spelers zonder code");
+        // Met een code beslist de code: een foute niet, de goede wel, ook al is hij niet vertrouwd.
+        computer.setCode("desk42", level.random);
+        check(Computers.mayEnter(guest, core, computer) == null, "Met een code mag een vreemde de code niet eens proberen");
+        Computers.use(guest, monitor);
+        check(!SecurityOs.hasDesktop(guest), "Een computer met een code ging zonder code open");
+        Computers.enterCode(guest, monitor, "nope99");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong code on Computer 1 from pw-guest"),
+                "Een foute code opende de pc, of staat niet in het logboek");
+        Computers.enterCode(guest, monitor, "desk42");
+        var session = SecurityOs.session(guest);
+        check(session != null && pc.equals(session.computer()) && !session.remote(),
+                "Met alleen de code kwam een vreemde niet op de computer (hij staat op Trusted)");
+        check(Computers.stillAllowed(guest, core, pc) == null, "De vreemde wordt bij de volgende controle van de computer gegooid");
+        // De eigenaar haalt de code weg: dan beslist Trusted weer.
+        computer.setCode("", level.random);
+        check(Computers.stillAllowed(guest, core, pc) != null, "Zonder code mag de vreemde nog op een computer voor vertrouwde spelers");
+        SecurityOs.close(guest);
+        computer.setCode("desk42", level.random);
+
+        // Het eigen IP van de computer.
+        var network = com.senne.imttech.security.net.CoreNetworkData.get(level);
+        String pcIp = computer.ensureIp(level);
+        check(pcIp.startsWith("192.168.") && !pcIp.equals(core.ip()), "De computer heeft geen eigen IP (192.168.x.y): " + pcIp);
+        check(pc.equals(network.findComputer(pcIp) == null ? null : network.findComputer(pcIp).pos()) && network.taken(pcIp)
+                && network.find(pcIp) == null, "Het register kent het IP van de computer niet (of een kern heeft het)");
+        check(computer.ensureIp(level).equals(pcIp), "De computer kreeg een tweede keer een ander IP");
+
+        // Op afstand met de laptop: het publieke IP van de kern, het private IP van de computer en zijn code.
+        core.setPassword("abcd12", level.random);
+        guest.getInventory().add(new ItemStack(ModItems.HACKING_LAPTOP.get()));
+        // Het private IP alleen (bovenaan, zonder kern): niets, en het telt niet als een fout wachtwoord.
+        SecurityOs.login(guest, pcIp, "desk42");
+        check(!SecurityOs.hasDesktop(guest) && core.log().entries().stream().noneMatch(entry -> entry.text().contains("(remote)")),
+                "Het private IP alleen opende iets, of telde als een fout wachtwoord");
+        // Een foute code.
+        SecurityOs.login(guest, core.ip(), pcIp, "nope99");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong code on Computer 1 from pw-guest (remote)"),
+                "Een foute code voor de computer opende iets, of staat niet in het logboek");
+        // Een andere kern: die heeft deze computer niet op zijn netwerk.
+        SecurityCoreBlockEntity other = poweredCore(helper, new BlockPos(12, 3, 12), guest);
+        SecurityOs.login(guest, other.ip(), pcIp, "desk42");
+        check(!SecurityOs.hasDesktop(guest), "Het IP van een andere kern met het private IP van deze computer opende hem");
+        // Het publieke IP van de kern, het private IP en de code: de desktop van de computer.
+        SecurityOs.login(guest, core.ip(), pcIp, "desk42");
+        session = SecurityOs.session(guest);
+        check(session != null && session.remote() && pc.equals(session.computer()),
+                "Het IP van de kern, het private IP en de code openden de desktop van de computer niet op afstand");
+        String remembered = null;
+        for (int i = 0; i < guest.getInventory().getContainerSize(); i++) {
+            if (guest.getInventory().getItem(i).is(ModItems.HACKING_LAPTOP.get())) {
+                remembered = guest.getInventory().getItem(i).get(ModDataComponents.LAST_IP.get());
+            }
+        }
+        check(core.ip().equals(remembered), "De laptop onthield het publieke IP van de kern niet, maar " + remembered);
+        var rights = session.rights(level);
+        check(rights.shows("CAMERAS") && rights.mayUse("DEVICES") && !rights.shows("SETTINGS") && !rights.shows("FORWARD")
+                        && !rights.shows("ACCESS"), "Op afstand op de computer zie je andere apps dan de kern daar toestaat");
+        check(hasLog(core, EventLog.Type.LOGIN, "pw-guest logged in at Computer 1 (remote)"),
+                "Het inloggen op de computer op afstand staat niet in het logboek");
+        SecurityOs.close(guest);
+        // Het IP van de kern met de code van de computer, zonder private IP: dat is een fout wachtwoord.
+        SecurityOs.login(guest, core.ip(), "desk42");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong password from pw-guest (remote)"),
+                "Het IP van de kern met de code van de computer (zonder private IP) opende iets, of telt niet als fout");
+        // Het wachtwoord van de kern opent nog steeds de hele desktop; een gok telt als een fout wachtwoord.
+        SecurityOs.login(guest, core.ip(), "abcd12");
+        session = SecurityOs.session(guest);
+        check(session != null && session.remote() && session.computer() == null && session.rights(level).shows("SETTINGS"),
+                "Het wachtwoord van de kern opende op afstand niet de hele desktop");
+        SecurityOs.close(guest);
+        SecurityOs.login(guest, core.ip(), "guess1");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong password from pw-guest (remote)"),
+                "Een gok opende iets op afstand, of telt niet als een fout wachtwoord");
+        // De code van de computer mag niet het wachtwoord van de kern zijn (die code geef je weg).
+        SecurityOs.open(owner, corePos);
+        pcAction(owner, core, pc, "pc_code", args -> args.putString("code", "abcd12"));
+        check(computer.checkCode("desk42") && !computer.checkCode("abcd12"), "De code van een computer mocht het wachtwoord van de kern zijn");
+        SecurityOs.close(owner);
+
+        // Bij de kern zelf: de vreemde krijgt het wachtwoordscherm; fout staat in het logboek, goed opent de desktop.
+        SecurityOs.open(guest, corePos);
+        check(!SecurityOs.hasDesktop(guest), "Een vreemde kreeg de desktop van de kern zonder wachtwoord");
+        SecurityOs.enterPassword(guest, corePos, "wrong1");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong password from pw-guest (at the core)"),
+                "Een fout wachtwoord bij de kern opende de desktop, of staat niet in het logboek");
+        SecurityOs.enterPassword(guest, corePos, "abcd12");
+        session = SecurityOs.session(guest);
+        check(session != null && !session.remote() && session.computer() == null,
+                "Met het wachtwoord kwam een vreemde bij de kern niet op de desktop");
+        check(hasLog(core, EventLog.Type.LOGIN, "pw-guest logged in at the core with the password"),
+                "Het inloggen bij de kern staat niet in het logboek");
+        SecurityOs.close(guest);
+        // Van te ver: niet (ook niet met het goede wachtwoord).
+        guest.teleportTo(guest.getX() + 20, guest.getY(), guest.getZ());
+        SecurityOs.enterPassword(guest, corePos, "abcd12");
+        check(!SecurityOs.hasDesktop(guest), "Van 20 blokken ver opende het wachtwoord de desktop van de kern");
+        guest.teleportTo(guest.getX() - 20, guest.getY(), guest.getZ());
+        // Een kern zonder wachtwoord laat zo niemand binnen (dan blijft het bij hacken).
+        core.setPassword(null, level.random);
+        SecurityOs.open(guest, corePos);
+        SecurityOs.enterPassword(guest, corePos, "abcd12");
+        check(!SecurityOs.hasDesktop(guest), "Een kern zonder wachtwoord liet een vreemde binnen");
+        // De eigenaar komt er nog altijd meteen op.
+        SecurityOs.open(owner, corePos);
+        check(SecurityOs.hasDesktop(owner), "De eigenaar kreeg zijn desktop niet meer met een klik");
+        SecurityOs.close(owner);
+        // De computer weg: zijn IP is weer vrij.
+        helper.setBlock(new BlockPos(6, 3, 2), Blocks.AIR);
+        check(network.findComputer(pcIp) == null && !network.taken(pcIp), "Na het weghakken is het IP van de computer niet vrij");
+        helper.succeed();
+    }
 }

@@ -316,7 +316,18 @@ public final class SecurityScenes {
 
     // ================================================================ Het codepaneel
 
-    /** Het codepaneel: net als een lezer, maar met een code; het scherm met de toetsen en het diagram als plaatje. */
+    /** Hoofdstuk 163: wat een codepaneel in een animatie toont: zoveel cijfers getikt, en deze toets net ingedrukt. */
+    private static net.minecraft.nbt.CompoundTag typedOnPanel(int digits, int key) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("ShownDigits", digits);
+        tag.putInt("LitKey", key);
+        return tag;
+    }
+
+    /**
+     * Het codepaneel: net als een lezer, maar met een code. Sinds hoofdstuk 163 tik je die op de toetsen van het blok zelf
+     * (er gaat geen scherm meer open); het diagram staat erbij als plaatje.
+     */
     public static List<HowToScene> codePanel() {
         HowToSceneBuilder s = new HowToSceneBuilder("code_panel", "The code panel").plate(7, 6);
         s.idle(8);
@@ -333,13 +344,26 @@ public final class SecurityScenes {
 
         s.chapter("Type the code");
         Vec3 front = HowToSceneBuilder.face(DEVICE, Direction.SOUTH);
-        s.rightClick(front, ItemStack.EMPTY);
-        s.idle(24);
-        s.picture(110, "code_panel", 94, 150,
-                s.arrow(0.5f, 0.19f, "The code you typed (as stars)"),
-                s.arrow(0.5f, 0.55f, "Click the keys, or type on your keyboard"),
-                s.arrow(0.77f, 0.855f, "*OK* (or Enter) sends it"));
-        s.idle(115);
+        BlockState keys = panel(Direction.SOUTH, InputLight.OFF);
+        s.text(175, front, Side.RIGHT,
+                "No screen opens: *right-click the keys* on the panel itself. Every digit shows as a dot on its little display."
+                        + " The red *C* clears it, the green key sends the code. Anyone next to you can watch your keys.");
+        s.idle(30);
+        int typed = 0;
+        for (char digit : "4321".toCharArray()) {
+            int key = com.senne.imttech.logic.CodePanelBlock.keyOf(digit);
+            s.rightClick(com.senne.imttech.logic.CodePanelBlock.keyCentre(keys, DEVICE, key), ItemStack.EMPTY);
+            s.idle(8);
+            s.blockData(DEVICE, typedOnPanel(++typed, key));
+            s.sound(ModSounds.IMT_SELECT.get(), 0.3f, 1.5f);
+            s.idle(18);
+        }
+        s.rightClick(com.senne.imttech.logic.CodePanelBlock.keyCentre(keys, DEVICE, com.senne.imttech.logic.CodePanelBlock.KEY_OK),
+                ItemStack.EMPTY);
+        s.idle(8);
+        s.blockData(DEVICE, typedOnPanel(0, com.senne.imttech.logic.CodePanelBlock.KEY_OK));
+        s.sound(ModSounds.IMT_SELECT.get(), 0.3f, 1.9f);
+        s.idle(42);
 
         s.chapter("Your diagram checks it");
         s.picture(120, "logic", 426, 240,

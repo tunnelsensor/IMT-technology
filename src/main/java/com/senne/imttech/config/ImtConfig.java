@@ -1372,6 +1372,9 @@ public final class ImtConfig {
         /** ...en zo lang ben je daarna geblokkeerd (milliseconden: 4000 = 4 seconden). */
         @Tunable("How long you are locked out after too many wrong passwords (milliseconds)")
         public static float PASSWORD_LOCKOUT_MILLIS = 4_000.0f;
+        /** Hoofdstuk 163: zo lang onthoudt een codepaneel een half ingetikte code (seconden); daarna begint het opnieuw. */
+        @Tunable(value = "How long a code panel remembers a half-typed code (seconds)", min = 1)
+        public static float CODE_PANEL_TIMEOUT = 10.0f;
 
         /** VAST: levens van een beveiligingsdrone (8 = 4 hartjes). Het spel heeft dit nodig bij het opstarten. */
         public static final double DRONE_HEALTH = 8.0;

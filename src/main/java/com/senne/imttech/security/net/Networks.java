@@ -768,7 +768,11 @@ public final class Networks {
         NO_SYSTEM,
         /** Een forward naar zichzelf. */
         SELF,
-        /** De kern op dat IP heeft een ander wachtwoord (of geen eigenaar): opnieuw instellen. */
+        /**
+         * De kern op dat IP nam de forward (nog) niet aan. Hoofdstuk 163: daar moet het wachtwoord van de forward getypt
+         * worden (Forward > Incoming > Accept...); dat is zo bij een nieuwe forward, en opnieuw als die kern een ander
+         * wachtwoord of een andere eigenaar kreeg. Een forward van vóór hoofdstuk 163 moet dan opnieuw ingesteld worden.
+         */
         PASSWORD,
         /** Een andere dimensie, en een van beide kernen heeft geen Interdimensional Transmitter met stroom. */
         NO_TRANSMITTER,
@@ -778,8 +782,9 @@ public final class Networks {
 
     /**
      * Werkt de forward van dit apparaat (van de kern met nummer {@code source}) nu? En zo niet, waarom niet. Kijkt alles na:
-     * bestaat de kern van het apparaat nog, hoort het apparaat er nog bij (alleen een zeker nee telt), antwoordt de kern op
-     * het IP met hetzelfde wachtwoord als toen, en (tussen dimensies) hebben beide kernen een transmitter met stroom.
+     * bestaat de kern van het apparaat nog, hoort het apparaat er nog bij (alleen een zeker nee telt), nam de kern op het IP
+     * de forward aan en heeft hij nog het wachtwoord van toen, en (tussen dimensies) hebben beide kernen een transmitter met
+     * stroom.
      */
     public static ForwardState forwardState(MinecraftServer server, UUID source, DeviceKey key, NetworkBook.Forward forward) {
         CoreNetworkData network = CoreNetworkData.get(server);

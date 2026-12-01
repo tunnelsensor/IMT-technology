@@ -52,8 +52,14 @@ public final class ModNetwork {
      * momentopname van de desktop heeft "order", "full" en "more" bij zijn diagrammen; zie SecurityOs.logicSnapshot), en
      * een RC program in de lijst van een RC Car heeft een veld erbij (RcCarProgramsPayload.Program.preview). Een oudere
      * versie zou een stuk van de lijst voor de hele lijst aanzien.
+     *
+     * 58 (hoofdstuk 163): het bericht van het codepaneel (CodePanelPayload) bestaat niet meer: je tikt de code op de toetsen
+     * van het blok zelf, en een forward heeft een eigen wachtwoord (de app Forward stuurt fwd_accept). Het inloggen met de
+     * laptop (OsLoginPayload) heeft een veld erbij: het private IP van een Computer. Een oudere versie zou op een codescherm
+     * wachten dat de server nooit meer opent, bij een forward nog het wachtwoord van de andere kern vragen, en het inloggen
+     * verkeerd lezen.
      */
-    private static final String PROTOCOL_VERSION = "57";
+    private static final String PROTOCOL_VERSION = "58";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -185,7 +191,7 @@ public final class ModNetwork {
         // Hoofdstuk 40: inloggen met de Hacking Laptop (IP + wachtwoord, zoals SSH).
         registrar.playToServer(OsLoginPayload.TYPE, OsLoginPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.senne.imttech.security.os.SecurityOs.login(player, payload.ip(), payload.password());
+                com.senne.imttech.security.os.SecurityOs.login(player, payload.ip(), payload.privateIp(), payload.password());
             }
         });
         // Hoofdstuk 122: de I.M.T-bril verbinden met het datacenter van een kern (IP + wachtwoord), of loskoppelen.
@@ -434,16 +440,8 @@ public final class ModNetwork {
                                 com.senne.imttech.weapons.LaserGuns.startReload(player, payload.value());
                             }
                         }));
-        // Het codepaneel: de server opent de toetsen, jouw spel stuurt de ingetypte code terug.
-        registrar.playBidirectional(CodePanelPayload.TYPE, CodePanelPayload.STREAM_CODEC,
-                new DirectionalPayloadHandler<>(
-                        (payload, context) -> ClientPayloadHandlers.onCodePanel(payload, context),
-                        (payload, context) -> {
-                            if (context.player() instanceof ServerPlayer player) {
-                                com.senne.imttech.logic.LogicEvents.codePanel(player.serverLevel(), payload.pos(),
-                                        player, payload.text());
-                            }
-                        }));
+        // Het codepaneel heeft sinds hoofdstuk 163 geen eigen bericht meer: je klikt op de toetsen van het blok zelf (een
+        // gewone rechtsklik op een blok), en welke toets het is, rekent de server uit (zie logic/CodePanelBlock).
         // Hoofdstuk 12: een hack met de Bypass Kit. De server opent het scherm en zegt hoe het afliep;
         // jouw spel stuurt het gekozen niveau, de stand van de stukjes, of dat het mislukte.
         registrar.playBidirectional(BypassPayload.TYPE, BypassPayload.STREAM_CODEC,

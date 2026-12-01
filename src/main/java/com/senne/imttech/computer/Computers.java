@@ -94,7 +94,8 @@ public final class Computers {
             return;
         }
         SecurityCoreBlockEntity core = entity.core(level);
-        player.displayClientMessage(Component.translatable("computer.imttech.msg.status", entity.name(),
+        // Hoofdstuk 163: ook zijn private IP (met de laptop: het IP van de kern, dit private IP en zijn code).
+        player.displayClientMessage(Component.translatable("computer.imttech.msg.status", entity.name(), entity.ensureIp(level),
                 core == null ? "?" : core.hostname(), core == null ? "?" : core.ip()).withStyle(ChatFormatting.AQUA), true);
     }
 
@@ -106,13 +107,19 @@ public final class Computers {
     private static final Map<UUID, Long> WAIT_UNTIL = new HashMap<>();
 
     /**
-     * Mag deze speler op deze computer? De eigenaar van de kern altijd. Verder wat de kern koos (jouw wens: "wie hem mag
-     * gebruiken"): iedereen, de vertrouwde spelers (de eigenaar, zijn team en de lijst in Access), of wie een geldige
-     * keycard van dit netwerk uit de gekozen groep bij zich heeft (ergens in zijn inventaris). Geeft de reden als het
-     * niet mag, of null.
+     * Mag deze speler op deze computer? De eigenaar van de kern altijd.
+     *
+     * Hoofdstuk 163 (jouw wens: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn"):
+     * heeft de computer een code, dan beslist die code. Iedereen mag hem proberen, en wie hem kent, komt erop; "wie hem mag
+     * gebruiken" telt dan niet. Eerst moest je de code kennen EN vertrouwd zijn (of de kaart hebben), en een nieuwe computer
+     * staat op "trusted": een vriend met de code kwam er dus niet op.
+     *
+     * Zonder code beslist wat de kern koos (jouw wens: "wie hem mag gebruiken"): iedereen, de vertrouwde spelers (de
+     * eigenaar, zijn team en de lijst in Access), of wie een geldige keycard van dit netwerk uit de gekozen groep bij zich
+     * heeft (ergens in zijn inventaris). Geeft de reden als het niet mag, of null.
      */
     public static @Nullable Component mayEnter(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer) {
-        if (player.getUUID().equals(core.ownerId())) {
+        if (player.getUUID().equals(core.ownerId()) || computer.hasCode()) {
             return null;
         }
         return switch (computer.who()) {
@@ -191,6 +198,11 @@ public final class Computers {
      */
     public static void enterCode(ServerPlayer player, BlockPos monitor, String code) {
         ServerLevel level = player.serverLevel();
+        // Hoofdstuk 163: hetzelfde scherm vraagt ook het wachtwoord van een kern die niet van jou is (een rechtsklik erop).
+        if (level.isLoaded(monitor) && level.getBlockEntity(monitor) instanceof SecurityCoreBlockEntity) {
+            SecurityOs.enterPassword(player, monitor, code);
+            return;
+        }
         BlockPos computer = computerNextTo(level, monitor);
         if (computer == null || player.distanceToSqr(monitor.getCenter()) > SecurityOs.REACH * SecurityOs.REACH
                 || !(level.getBlockEntity(computer) instanceof ComputerBlockEntity entity)) {
@@ -270,6 +282,7 @@ public final class Computers {
             computer.putInt("y", pos.getY());
             computer.putInt("z", pos.getZ());
             computer.putString("n", entity.name());
+            computer.putString("ip", entity.ensureIp(level)); // hoofdstuk 163: zijn eigen IP
             Component problem = problem(level, pos);
             computer.putString("p", problem == null ? "" : problem.getString());
             computer.putString("w", entity.who().name());
@@ -344,10 +357,16 @@ public final class Computers {
                         return new Result("Code rejected: " + problem, true);
                     }
                 }
+                if (!code.isEmpty() && core.checkPassword(code)) {
+                    // Hoofdstuk 163: de code van een computer geef je aan anderen; het wachtwoord van de kern is dat nooit.
+                    return new Result("Code rejected: that is the password of this system", true);
+                }
                 computer.setCode(code, level.random);
                 core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name,
                         name, java.util.List.of());
-                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set", false);
+                // Hoofdstuk 163: met een code beslist de code (ook wie niet vertrouwd is, komt er dan op, ook van ver met zijn IP).
+                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (anyone with it can log in, also from far"
+                        + " away: the core's IP + private IP " + computer.ensureIp(level) + ")", false);
             }
             case "pc_app" -> {
                 String app = args.getString("app");
