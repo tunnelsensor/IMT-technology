@@ -96,6 +96,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     /** Hoofdstuk 60: idem voor Biebia's bewakersrobots (TowerRobots); zolang er geen dock geladen is, proberen we het nog even. */
     private boolean towerRobots;
     private int towerRobotTries;
+    /**
+     * Hoofdstuk 162 (vervolg): keek deze kern al of zijn bunker de stukken kabel mist die er vóór 1 december niet in kwamen? Dat
+     * doet hij maar één keer: wie daarna een kabel doorknipt, ziet hem niet terugkomen.
+     */
+    private boolean bunkerCablesChecked;
     /** De rapporten van de laatste trainingen (hoofdstuk 26), de oudste eerst. */
     private final java.util.List<com.senne.imttech.training.TrainingReport> trainingReports = new java.util.ArrayList<>();
     /**
@@ -879,6 +884,16 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             showSdCard(); // hoofdstuk 130: na laden klopt het kaartje vooraan weer met wat erin zit
             // Hoofdstuk 117: een toren of bunker van Biebia's die nu pas opduikt in de zone van een ander, maakt zich vrij.
             SecurityCores.freeBuilding(level, pos);
+            // Hoofdstuk 162: een bunker van vóór 1 december miste twee stukken kabel (daar had niets stroom); één keer bijleggen.
+            if (!bunkerCablesChecked) {
+                bunkerCablesChecked = true;
+                setChanged();
+                int added = com.senne.imttech.raven.BiebiaBunkerPiece.addMissingCables(level, pos);
+                if (added > 0) {
+                    com.senne.imttech.ImtTech.LOGGER.info("[bunker] {} missing cable pieces added to the reactor of the bunker at {}",
+                            added, pos.toShortString());
+                }
+            }
             registered = true;
         }
         // Hoofdstuk 158: om de vijf seconden het netwerkboek bijhouden (nieuwe apparaten op de kabels, wat weg is of verhuisde),
@@ -1102,6 +1117,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         saveConfig(tag);
         tag.putBoolean("TowerDrones", towerDrones);
         tag.putBoolean("TowerRobots", towerRobots);
+        tag.putBoolean("BunkerCables", bunkerCablesChecked); // hoofdstuk 162 (bewust niet in saveConfig: hoort bij deze plek)
         tag.putLongArray("NetworkChunks", networkChunks);
         // Hoofdstuk 162: een kern zonder stroom blijft uit als de wereld opnieuw geladen wordt. Zonder dit begon hij na het
         // laden als "aan" en ging zijn desktop tot de eerste powerTick toch open. Bewust niet in saveConfig: een weggehakte
@@ -1248,6 +1264,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         loadConfig(tag);
         towerDrones = tag.getBoolean("TowerDrones");
         towerRobots = tag.getBoolean("TowerRobots");
+        bunkerCablesChecked = tag.getBoolean("BunkerCables");
         networkChunks = tag.getLongArray("NetworkChunks");
         online = !tag.getBoolean("NoPower");
         sdCard = tag.contains("SdCard")

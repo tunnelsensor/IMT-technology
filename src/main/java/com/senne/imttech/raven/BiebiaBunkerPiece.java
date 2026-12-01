@@ -15,9 +15,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
@@ -52,6 +55,60 @@ public class BiebiaBunkerPiece extends TemplateStructurePiece {
     /** Het bestand van een zaal uit BunkerLayout. */
     public static ResourceLocation template(String hall) {
         return ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "bunker/" + hall);
+    }
+
+    // ================================================================ Bunkers van vóór 1 december (hoofdstuk 162)
+
+    /** De structuur van de bunker (zie data/imttech/worldgen/structure). */
+    private static final ResourceLocation STRUCTURE = ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "biebia_bunker");
+    /** Het reactorstuk (hoofdstuk 51): daar komt de stroom van de bunker vandaan, en daar staat de kern. */
+    public static final ResourceLocation REACTOR = template(com.senne.imttech.structures.BunkerLayout.REACTOR);
+    /**
+     * De stukken kabel die tot 1 december in het reactorstuk ontbraken, in de maat van het bestand (zie
+     * tools/generate_bunker_rooms.py, build_reactor_piece): het knooppunt boven de twee generatoren, en de kabel van de vloer
+     * de zuil op naar het torentje in de hal. Zonder die stukken had in een bunker uit zalen niets stroom.
+     */
+    private static final java.util.List<BlockPos> REACTOR_CABLES = java.util.List.of(
+            new BlockPos(30, 5, 6), new BlockPos(11, 1, 12), new BlockPos(11, 2, 12));
+
+    /**
+     * Hoofdstuk 162 (vervolg, 1 december): legt in het reactorstuk van de bunker waar deze kern in staat de stukken kabel die
+     * er vóór 1 december niet in kwamen (een bunker die al in je wereld stond). Stroom en netwerk, zoals de rest van de
+     * bunker; van niemand, zoals de andere kabels van een gebouw. Een stuk dat er al ligt, blijft zoals het is. Geeft hoeveel
+     * stukken er bij kwamen (0 voor een kern die niet in een bunker staat, of een bunker die al klopt).
+     */
+    public static int addMissingCables(ServerLevel level, BlockPos corePos) {
+        StructureStart start = level.structureManager().getStructureWithPieceAt(corePos,
+                holder -> holder.unwrapKey().map(id -> id.location().equals(STRUCTURE)).orElse(false));
+        if (!start.isValid()) {
+            return 0;
+        }
+        int added = 0;
+        for (StructurePiece piece : start.getPieces()) {
+            if (piece instanceof BiebiaBunkerPiece bunker && bunker.getBoundingBox().isInside(corePos)) {
+                added += bunker.addMissingCables(level);
+            }
+        }
+        return added;
+    }
+
+    /** Hetzelfde voor dit stuk (alleen als het het reactorstuk is). Ook voor de test, die geen echte bunker in de wereld heeft. */
+    public int addMissingCables(ServerLevel level) {
+        if (!REACTOR.toString().equals(templateName)) {
+            return 0;
+        }
+        int added = 0;
+        for (BlockPos local : REACTOR_CABLES) {
+            // Zoals de markers van het bestand hun plek in de wereld kregen (zie TemplateStructurePiece.postProcess).
+            BlockPos at = StructureTemplate.calculateRelativePosition(placeSettings, local).offset(templatePosition);
+            for (com.senne.imttech.energy.CableKind kind : new com.senne.imttech.energy.CableKind[] {
+                    com.senne.imttech.energy.CableKind.POWER, com.senne.imttech.energy.CableKind.NETWORK}) {
+                if (com.senne.imttech.energy.Cables.add(kind, level, at)) {
+                    added++;
+                }
+            }
+        }
+        return added;
     }
 
     private static StructurePlaceSettings settings(Rotation rotation) {

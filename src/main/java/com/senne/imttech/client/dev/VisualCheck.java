@@ -4073,6 +4073,11 @@ public final class VisualCheck {
             Bugs162Tour.tour(t);
         }
 
+        // --- Hoofdstuk 162 (-Ponly=nopower): de meldingen van een kern zonder stroom (np01, np02).
+        if (want("nopower")) {
+            Bugs162Tour.noPower(t);
+        }
+
         // --- De Remote Frag (hoofdstuk 35, in plaats van C4): drie tegen een muur, op de vloer en onder een overstekje,
         // van dichtbij; de Frag Trigger in je hand met de bordjes boven je ladingen; het alarm "FRAG!" op je zone; dan de
         // klap: een gat in de muur met barsten eromheen, en barsten in obsidiaan (na drie frags nog geen gat).

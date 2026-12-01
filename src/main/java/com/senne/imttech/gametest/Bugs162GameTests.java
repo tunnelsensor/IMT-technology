@@ -218,6 +218,42 @@ public final class Bugs162GameTests {
     }
 
     /**
+     * Hoofdstuk 162 (vervolg): een bunker die vóór 1 december in een wereld kwam, mist de stukken kabel die de fix in het
+     * reactorstuk legde. Deze test doet zo'n oude bunker na (het reactorstuk, met die stukken weer weggehaald): de kern heeft
+     * geen stroom. Dan legt het reactorstuk ze erbij (zoals de kern van een bunker bij zijn eerste tick), en heeft de kern weer
+     * stroom; een tweede keer verandert niets.
+     */
+    @GameTest(template = "bunker/reactor", timeoutTicks = 100, batch = "bunker")
+    public static void old_bunker_gets_its_missing_cables(GameTestHelper helper) {
+        helper.runAfterDelay(40, () -> {
+            ServerLevel level = helper.getLevel();
+            // Een test zet zijn structuur één blok boven zijn hoek neer: plek (x, y, z) in het bestand = (x, y + 1, z) hier.
+            BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
+            check(helper.getBlockState(new BlockPos(27, 2, 10)).is(ModBlocks.SECURITY_CORE.get()),
+                    "De kern staat niet waar het reactorstuk hem zet (de test klopt niet meer)");
+            // Een bunker van vóór 1 december: zonder het knooppunt boven de generatoren en de kabel de zuil op.
+            for (BlockPos local : List.of(new BlockPos(30, 5, 6), new BlockPos(11, 1, 12), new BlockPos(11, 2, 12))) {
+                com.senne.imttech.energy.Cables.remove(com.senne.imttech.energy.CableKind.POWER, level, origin.offset(local));
+                com.senne.imttech.energy.Cables.remove(com.senne.imttech.energy.CableKind.NETWORK, level, origin.offset(local));
+            }
+            SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(new BlockPos(27, 2, 10));
+            core.powerTick(level);
+            check(!core.isOnline(), "Zonder de twee stukken kabel heeft de kern toch stroom (de test doet geen oude bunker na)");
+            // Het reactorstuk zoals de wereld het neerzette (hier zonder draaien, op de plek van de test).
+            var piece = new com.senne.imttech.raven.BiebiaBunkerPiece(level.getStructureManager(),
+                    com.senne.imttech.raven.BiebiaBunkerPiece.REACTOR, origin, net.minecraft.world.level.block.Rotation.NONE);
+            int added = piece.addMissingCables(level);
+            check(added == 6, "Er kwamen " + added + " stukken kabel bij in plaats van 6 (drie plekken, stroom en netwerk)");
+            core.powerTick(level);
+            check(core.isOnline(), "Met de stukken kabel terug heeft de kern van een oude bunker nog geen stroom");
+            check(PowerGrid.available(level, origin.offset(11, 3, 12)) >= ImtConfig.Power.TURRET_LASER_SHOT,
+                    "Het torentje op de zuil heeft nog geen stroom");
+            check(piece.addMissingCables(level) == 0, "Een tweede keer kwamen er weer stukken kabel bij");
+            helper.succeed();
+        });
+    }
+
+    /**
      * Nalezing van hoofdstuk 162 (jouw melding: "zonder stroom mag de seccore niet opengaan of iets kunnen doen"). De desktop
      * ging al niet meer open, maar een kern zonder stroom deed nog dit, en dat doet hij niet meer:
      * de telefoon vroeg een PIN en de kern controleerde hem (een foute PIN gaf een regel in het logboek en een alarm); een

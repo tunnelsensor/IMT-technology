@@ -2,13 +2,17 @@ package com.senne.imttech.client.dev;
 
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.client.SuitFlight;
+import com.senne.imttech.registry.ModBlocks;
 import com.senne.imttech.registry.ModItems;
+import com.senne.imttech.security.SecurityCoreBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Hoofdstuk 162 in de rondleiding ({@code gradlew runVisualCheck -Ponly=bugs162}): de bug "door damage tijdens vliegen val
@@ -76,6 +80,52 @@ final class Bugs162Tour {
 
     private static LocalPlayer player() {
         return Minecraft.getInstance().player;
+    }
+
+    /** Twee kernen voor de meldingen zonder stroom: een eigen (links) en een van niemand (rechts, voor de hack). */
+    private static final BlockPos OWN_CORE = new BlockPos(350, -60, -330);
+    private static final BlockPos HACK_CORE = OWN_CORE.east(3);
+
+    /**
+     * Hoofdstuk 162 ({@code gradlew runVisualCheck -Ponly=nopower}): de meldingen van een kern zonder stroom. np01: je eigen
+     * kern zonder generator aanklikken (de desktop gaat niet open; de melding zegt waarom). np02: een hack op een kern van
+     * niemand, en dan valt zijn stroom weg (de terminal gaat dicht; de melding zegt dat de hack stilligt).
+     */
+    static void noPower(DevScript t) {
+        t.command(0, "time set noon");
+        t.stand(0, OWN_CORE.getX() + 2.0, OWN_CORE.getY(), OWN_CORE.getZ() + 3.5, 180, 20);
+        t.waitUntil(200, () -> VisualCheck.raidLeaveTicking(OWN_CORE));
+        t.onServer(0, player -> {
+            ServerLevel level = player.serverLevel();
+            for (BlockPos core : new BlockPos[] {OWN_CORE, HACK_CORE}) {
+                level.setBlockAndUpdate(core.above(), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(core.below(), Blocks.STONE.defaultBlockState()); // geen generator van een vorige ronde
+                level.setBlockAndUpdate(core, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+            }
+            if (level.getBlockEntity(OWN_CORE) instanceof SecurityCoreBlockEntity own) {
+                own.setOwner(player);
+                own.ensureSystem(level);
+                own.refreshOnline(level);
+            }
+            com.senne.imttech.security.os.SecurityOs.open(player, OWN_CORE);
+        });
+        t.shot(5, "np01_core_without_power");
+        // De kern van niemand krijgt een generator, de hack begint, en dan valt de stroom weg.
+        t.onServer(40, player -> {
+            DevWorld.powerCore(player.serverLevel(), HACK_CORE);
+            com.senne.imttech.security.TowerHack.placeLaptop(player, HACK_CORE, new ItemStack(ModItems.HACKING_LAPTOP.get()));
+        });
+        t.onServer(30, player -> {
+            ServerLevel level = player.serverLevel();
+            level.setBlockAndUpdate(HACK_CORE.below(), Blocks.STONE.defaultBlockState());
+            if (level.getBlockEntity(HACK_CORE) instanceof SecurityCoreBlockEntity core) {
+                core.powerTick(level);
+            }
+            com.senne.imttech.security.TowerHack.check(player);
+        });
+        t.shot(5, "np02_hack_paused");
+        // Opruimen: de laptop van de kern (anders staat hij er de volgende ronde nog).
+        t.onServer(20, player -> player.serverLevel().setBlockAndUpdate(HACK_CORE.above(), Blocks.AIR.defaultBlockState()));
     }
 
     /** Een volle bril en het hele harnas aan. */

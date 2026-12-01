@@ -2982,8 +2982,9 @@ cellen, de garage, de kantine en de radiokamer). Hoe langer de bunker, hoe meer 
 niet, dan probeert de mod het met een zaal minder. Door elke zaal lopen twee kabels (in het plafond van de
 hoofdgang voor de laserwanden, in de vloer voor de torentjes), zodat de reactor alles voedt. Tot 1 december deed
 hij dat niet: in de reactorkamer ontbrak één stukje kabel, dus de kern, de torentjes en de laserwanden van elke
-bunker uit zalen hadden geen stroom. Een bunker die al in je wereld staat, blijft zo (de kabels komen alleen in
-nieuwe stukken wereld): wil je die kern hacken, zet er dan een generator naast.
+bunker uit zalen hadden geen stroom. Een bunker die al in je wereld stond, krijgt die stukken kabel er één keer bij
+zodra zijn kern weer geladen wordt (daarna niet meer: knip je er een door, dan blijft hij door); dan gaan zijn
+torentjes en laserwanden ook aan.
 
 De klassieke toren en bunker in één stuk bestaan nog (`biebia_tower.nbt`, `biebia_bunker.nbt`): die zie
 je in de showcase. De kamers maak je met `python tools/generate_tower_rooms.py` en
