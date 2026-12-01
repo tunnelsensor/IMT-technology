@@ -151,7 +151,10 @@ def build_reactor_piece():
     # dit stuk: boven de lasers (de plafondkabel), onder de torentjes (de vloerkabel).
     cabinet = (33, 1, 11)
     gb.put(*cabinet, "imttech:power_cabinet", {"facing": "west"})
-    gb.cables.discard((30, 5, 6))
+    # Het knooppunt boven de twee generatoren (30, 5, 6) blijft liggen: daar komen hun twee stijgkabels samen, en van daar
+    # gaat de stroom naar de kast. (Tot 1 december stond hier discard((30, 5, 6)), overgenomen van de klassieke bunker die
+    # het stukje ERNAAST weghaalt: zonder knooppunt hing de reactor nergens aan en had geen enkele bunker uit zalen
+    # stroom. In dit stuk ligt er op x = 29 geen kabel, dus de stroom kan niet om de kast heen.)
     gb.route((31, 5, 6), (33, 5, 6), (33, 1, 6), (33, 1, 10))
     gb.route((33, 2, 11), (33, 5, 11), (28, 5, 11), (28, 5, 6), (MID + 9, 5, 6))
     gb.cable(MID + 8, 5, 6)
@@ -159,6 +162,9 @@ def build_reactor_piece():
     gb.route((MID + 7, 6, 6), (CEILING_SPINE_X, 6, 6))
     gb.route((33, 0, 11), (FLOOR_SPINE_X, 0, 11))
     gb.turret(30, 1, 11)
+    # Het torentje op de verhoging achterin de hal, aan de vloerkabel (via de zuil), zoals in het stuk "hall". Tot 1 december
+    # ontbrak deze kabel hier: dat torentje had nooit stroom.
+    gb.route((FLOOR_SPINE_X, 0, 12), (MID - 6, 0, 12), (MID - 6, 2, 12))
     # De beveiligingskern bij de deur (hoofdstuk 54), aan de vloerlijn: de torentjes van de hele bunker hangen eraan.
     gb.security_core(MID + 10, 1, 10)
     gb.route((MID + 10, 0, 10), (MID + 10, 0, 11))

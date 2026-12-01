@@ -1060,6 +1060,7 @@ final class HowToTour {
             net.minecraft.server.level.ServerLevel level = player.serverLevel();
             level.setBlockAndUpdate(HACK_CORE.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(HACK_CORE, com.senne.imttech.registry.ModBlocks.SECURITY_CORE.get().defaultBlockState());
+            DevWorld.powerCore(level, HACK_CORE); // hoofdstuk 162: zonder stroom geen hack
         });
         t.stand(20, HACK_CORE.getX() + 0.5, HACK_CORE.getY(), HACK_CORE.getZ() + 2.5, 180, 10);
         t.step(0, com.senne.imttech.client.HackScreen::startAutoPlay);

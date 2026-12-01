@@ -771,7 +771,9 @@ public final class Networks {
         /** De kern op dat IP heeft een ander wachtwoord (of geen eigenaar): opnieuw instellen. */
         PASSWORD,
         /** Een andere dimensie, en een van beide kernen heeft geen Interdimensional Transmitter met stroom. */
-        NO_TRANSMITTER
+        NO_TRANSMITTER,
+        /** Hoofdstuk 162: de kern van het apparaat heeft geen stroom: hij staat uit en forwardt niets. */
+        NO_POWER
     }
 
     /**
@@ -784,6 +786,14 @@ public final class Networks {
         GlobalPos from = network.findSystem(source);
         if (from == null) {
             return ForwardState.NO_SOURCE;
+        }
+        // Hoofdstuk 162 (jouw melding: "zonder stroom mag de seccore niet opengaan of iets kunnen doen"): een kern zonder stroom
+        // staat uit, ook voor de kernen waar hij apparaten naartoe forwardt: daar schakel je ze niet, hoor je zijn lezers niet
+        // en zie je zijn camera's niet. Een stuk wereld dat niet geladen is, laden we hiervoor niet (dan blijft het zoals het was).
+        ServerLevel origin = server.getLevel(from.dimension());
+        if (origin != null && origin.isLoaded(from.pos())
+                && origin.getBlockEntity(from.pos()) instanceof SecurityCoreBlockEntity sourceCore && !sourceCore.isOnline()) {
+            return ForwardState.NO_POWER;
         }
         NetworkBooks books = NetworkBooks.get(server);
         UUID owner = books.ownerOf(key);

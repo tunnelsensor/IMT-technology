@@ -59,16 +59,16 @@ public final class TowerHack {
             return false;
         }
         BlockPos top = corePos.above();
+        if (level.getBlockState(top).is(ModBlocks.HACKING_LAPTOP.get())) {
+            open(player, top); // zonder stroom gaat hij niet open: open() zegt dan dat de hack stilligt
+            return true;
+        }
         // Hoofdstuk 162 (jouw melding: "zonder stroom mag de seccore niet opengaan of iets kunnen doen"): een kern zonder
         // stroom staat uit, dus er valt niets te hacken. Wie de stroom doorknipt, kan de kern weghakken (de zone werkt dan
         // ook niet), maar niet overnemen.
         if (!core.isOnline()) {
             com.senne.imttech.security.os.SecurityOs.noPower(player);
             return false;
-        }
-        if (level.getBlockState(top).is(ModBlocks.HACKING_LAPTOP.get())) {
-            open(player, top);
-            return true;
         }
         if (SecurityCores.isFriend(level, core, player)) {
             player.displayClientMessage(Component.translatable("security.imttech.msg.already_yours")
@@ -122,6 +122,14 @@ public final class TowerHack {
                     laptop.ownerName()).withStyle(ChatFormatting.RED), true);
             return;
         }
+        // Hoofdstuk 162: zonder stroom staat de kern uit en ligt de hack stil, dus de terminal gaat niet open. Jouw spel
+        // speelt elk commando zelf mee: een scherm dat openblijft terwijl de server niets aanneemt, loopt uit de pas (het
+        // kon zelfs "ACCESS GRANTED" tonen terwijl er niets gebeurde).
+        if (coreWithoutPower(player.serverLevel(), laptopPos)) {
+            player.displayClientMessage(Component.translatable("security.imttech.msg.hack_no_power")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
         VIEWING.put(player.getUUID(), laptopPos.immutable());
         ModNetwork.sendTo(player, new HackScreenPayload(laptopPos, true, laptop.seed(),
                 List.copyOf(laptop.commands())));
@@ -135,10 +143,11 @@ public final class TowerHack {
                 || !(level.getBlockEntity(pos) instanceof HackingLaptopBlockEntity laptop) || !laptop.isOwner(player)) {
             return;
         }
-        // Hoofdstuk 162: viel de stroom van de kern weg terwijl je bezig was, dan ligt de hack stil: wat je typt, telt niet
-        // (en gaat dus ook niet verloren). Met stroom ga je verder waar je was.
-        if (level.getBlockEntity(pos.below()) instanceof SecurityCoreBlockEntity core && !core.isOnline()) {
-            com.senne.imttech.security.os.SecurityOs.noPower(player);
+        // Hoofdstuk 162: viel de stroom van de kern weg terwijl je bezig was, dan ligt de hack stil: dit commando telt niet,
+        // en de terminal gaat dicht (jouw spel speelde het al mee; zo loopt het scherm niet uit de pas). Wat je eerder
+        // typte, blijft op de laptop: met stroom ga je verder waar je was.
+        if (coreWithoutPower(level, pos)) {
+            pauseWithoutPower(player, pos);
             return;
         }
         String command = payload.command().strip();
@@ -236,7 +245,22 @@ public final class TowerHack {
             ModNetwork.sendTo(player, HackScreenPayload.close(laptop));
             player.displayClientMessage(Component.translatable("security.imttech.msg.hack_paused")
                     .withStyle(ChatFormatting.YELLOW), true);
+        } else if (coreWithoutPower(player.serverLevel(), laptop)) {
+            pauseWithoutPower(player, laptop); // hoofdstuk 162: de stroom van de kern viel weg
         }
+    }
+
+    /** Hoofdstuk 162: staat deze laptop op een kern zonder stroom? Dan ligt de hack stil. */
+    private static boolean coreWithoutPower(ServerLevel level, BlockPos laptopPos) {
+        return level.getBlockEntity(laptopPos.below()) instanceof SecurityCoreBlockEntity core && !core.isOnline();
+    }
+
+    /** Hoofdstuk 162: de terminal dicht omdat de kern geen stroom meer heeft; je voortgang blijft op de laptop. */
+    private static void pauseWithoutPower(ServerPlayer player, BlockPos laptopPos) {
+        VIEWING.remove(player.getUUID());
+        ModNetwork.sendTo(player, HackScreenPayload.close(laptopPos));
+        player.displayClientMessage(Component.translatable("security.imttech.msg.hack_no_power")
+                .withStyle(ChatFormatting.YELLOW), true);
     }
 
     /** De laptop is weg (afgebroken, of de kern is weg): wie hem open had, krijgt het scherm dicht. */

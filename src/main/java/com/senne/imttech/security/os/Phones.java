@@ -64,6 +64,12 @@ public final class Phones {
             tell(player, Component.translatable("phone.imttech.msg.no_system", link.host(), link.ip()), ChatFormatting.RED);
             return;
         }
+        // Hoofdstuk 162: een kern zonder stroom staat uit en antwoordt niet: geen PIN-scherm (anders kon een dief met een
+        // gestolen telefoon de PIN raden op een kern die uit staat, en hoorde hij bij de goede PIN "Connection refused").
+        if (!core.isOnline()) {
+            tell(player, Component.translatable("phone.imttech.msg.no_power", core.hostname()), ChatFormatting.YELLOW);
+            return;
+        }
         SecurityCoreBlockEntity.Phone phone = core.phone(link.id());
         if (phone == null) {
             tell(player, Component.translatable("phone.imttech.msg.forgotten", core.hostname()), ChatFormatting.RED);
@@ -128,6 +134,13 @@ public final class Phones {
         SecurityCoreBlockEntity.Phone phone = core == null ? null : core.phone(link.id());
         if (core == null || phone == null) {
             reply(player, "No system answers at " + link.ip() + " anymore.");
+            return;
+        }
+        // Hoofdstuk 162: viel de stroom weg terwijl het PIN-scherm openstond, dan controleert de kern niets meer (geen foute
+        // PIN in het logboek, geen alarm, geen nieuwe PIN).
+        if (!core.isOnline()) {
+            PENDING.remove(player.getUUID());
+            reply(player, core.hostname() + " does not answer: that system has no power.");
             return;
         }
         if (!pin.matches("[0-9]{4}")) {

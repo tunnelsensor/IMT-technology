@@ -2349,6 +2349,23 @@ public final class ImtTechGameTests {
             if (!dark.isEmpty()) {
                 throw new GameTestAssertException("Deze laserturrets hebben geen stroom: " + dark);
             }
+            // Hoofdstuk 162: zonder stroom gaat een kern niet open en kun je hem niet hacken. De kern van de bunker hangt aan
+            // de vloerkabel van de reactor en moet dus aan staan, anders kan niemand de bunker nog overnemen.
+            List<BlockPos> cores = new java.util.ArrayList<>();
+            countInBunker(helper, pos -> {
+                if (helper.getBlockState(pos).is(ModBlocks.SECURITY_CORE.get())) {
+                    cores.add(pos.immutable());
+                }
+                return false;
+            });
+            if (cores.size() != 1) {
+                throw new GameTestAssertException("Er staan " + cores.size() + " kernen in de bunker in plaats van 1");
+            }
+            var bunkerCore = (com.senne.imttech.security.SecurityCoreBlockEntity) helper.getBlockEntity(cores.get(0));
+            bunkerCore.powerTick(helper.getLevel());
+            if (!bunkerCore.isOnline()) {
+                throw new GameTestAssertException("De kern van de bunker staat uit: zo kan niemand hem hacken (hoofdstuk 162)");
+            }
             helper.succeed();
         });
     }
@@ -2421,12 +2438,23 @@ public final class ImtTechGameTests {
             if (!dark.isEmpty()) {
                 throw new GameTestAssertException("Deze beveiliging heeft geen stroom: " + dark);
             }
-            // De schakelaar van de beveiliging (de noordkant van de kast) uit: dan valt de kern uit.
-            com.senne.imttech.energy.PowerCabinets.setSwitch(level, helper.absolutePos(cabinet), Direction.NORTH, false);
             BlockPos core = security.stream().filter(p -> helper.getBlockState(p).is(ModBlocks.SECURITY_CORE.get()))
                     .findFirst().orElseThrow();
+            var coreEntity = (com.senne.imttech.security.SecurityCoreBlockEntity) helper.getBlockEntity(core);
+            // Hoofdstuk 162: zonder stroom gaat een kern niet open en kun je hem niet hacken. De kern van de toren moet dus
+            // zelf aan staan, anders kan niemand de toren nog overnemen.
+            coreEntity.powerTick(level);
+            if (!coreEntity.isOnline()) {
+                throw new GameTestAssertException("De kern van de toren staat uit: zo kan niemand hem hacken (hoofdstuk 162)");
+            }
+            // De schakelaar van de beveiliging (de noordkant van de kast) uit: dan valt de kern uit.
+            com.senne.imttech.energy.PowerCabinets.setSwitch(level, helper.absolutePos(cabinet), Direction.NORTH, false);
             if (com.senne.imttech.energy.PowerGrid.available(level, helper.absolutePos(core)) > 0) {
                 throw new GameTestAssertException("Met de schakelaar uit heeft de beveiligingskern nog stroom");
+            }
+            coreEntity.powerTick(level);
+            if (coreEntity.isOnline()) {
+                throw new GameTestAssertException("Met de schakelaar uit staat de kern van de toren nog aan");
             }
             helper.succeed();
         });
@@ -3546,6 +3574,22 @@ public final class ImtTechGameTests {
         ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
         if (!owner.getDeltaMovement().equals(pushed)) {
             throw new GameTestAssertException("De duw van een klap ging verloren voor hij verstuurd was: " + owner.getDeltaMovement());
+        }
+        // De terugslag van je eigen laser cannon ("de recoil is ook zo dat je hard naar beneden vliegt"): die stuurt je
+        // snelheid ook naar je spel. Hij vertrekt van je echte snelheid, duwt je alleen een beetje naar achteren en laat je
+        // hoogte met rust.
+        owner.hurtMarked = false;
+        owner.setDeltaMovement(0, -3.7, 0);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        owner.setYRot(0);
+        owner.setYHeadRot(0); // de laser cannon schiet waar je hoofd heen kijkt
+        owner.setXRot(0); // recht vooruit kijken, langs +z
+        ImtSuit.laserCannon(owner);
+        Vec3 kick = owner.getDeltaMovement().subtract(real);
+        if (!owner.hurtMarked || Math.abs(kick.y) > 1.0e-6
+                || Math.abs(kick.horizontalDistance() - ImtConfig.Suit.LASER_CANNON_RECOIL) > 1.0e-6 || kick.z >= 0) {
+            throw new GameTestAssertException("De terugslag van de laser cannon tijdens het vliegen klopt niet: " + owner.getDeltaMovement()
+                    + " (echte snelheid " + real + ", klaar om te versturen: " + owner.hurtMarked + ")");
         }
         // Op de grond en met de stuwraketten uit doet dit niets.
         owner.hurtMarked = false;

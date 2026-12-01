@@ -382,8 +382,8 @@ public final class GearGameTests {
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "guns")
     public static void unload_goes_to_the_inventory_not_the_pouch(GameTestHelper helper) {
         check(!Gear.curios(), "Deze test is voor zonder Curios");
-        ImtConfig.Guns.JAM_CHANCE = 0;
-        ImtConfig.Guns.MISFIRE_CHANCE = 0;
+        // Geen schot in deze test, dus de storingskansen blijven staan: andere tests van deze batch zetten ze op 0 en
+        // wachten dan; ze hier terugzetten zou hun schoten laten haperen.
         ServerPlayer player = player(helper, "gear-unloader");
         ItemStack gun = FirearmItem.loaded(FirearmType.GLOCK_19, GunMaterial.STEEL);
         FirearmItem.setMagazine(gun, MagazineItem.of(FirearmType.GLOCK_19, 9));
@@ -419,8 +419,6 @@ public final class GearGameTests {
             }
         }
         check(cell, "De cel (33) kwam niet in je inventaris");
-        ImtConfig.Guns.JAM_CHANCE = 0.4f;
-        ImtConfig.Guns.MISFIRE_CHANCE = 0.15f;
         helper.succeed();
     }
 

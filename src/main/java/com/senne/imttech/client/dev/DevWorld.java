@@ -110,6 +110,19 @@ public final class DevWorld {
         }
     }
 
+    /**
+     * Hoofdstuk 162: een kern zonder stroom gaat niet open en kun je niet hacken. Een volle warmtegenerator onder de kern (in de
+     * grond, je ziet hem niet), en de kern kijkt meteen na dat hij stroom heeft (een kern uit een vorige ronde kan nog "geen
+     * stroom" onthouden hebben).
+     */
+    static void powerCore(ServerLevel level, BlockPos core) {
+        level.setBlockAndUpdate(core.below(), com.senne.imttech.registry.ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+        fillGenerator(level, core.below());
+        if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity entity) {
+            entity.refreshOnline(level);
+        }
+    }
+
     /** Voert iets uit op de server (in hetzelfde spel), met de echte speler daar. */
     public static void onServer(Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();

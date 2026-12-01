@@ -5083,6 +5083,7 @@ final class ShowcaseFeatures {
         // Een eigen beveiligingskern (met wachtwoord, anders opent de desktop eerst Settings).
         BlockPos core = y.offset(0, 0, 3);
         level.setBlockAndUpdate(core, com.senne.imttech.registry.ModBlocks.SECURITY_CORE.get().defaultBlockState());
+        DevWorld.powerCore(level, core); // hoofdstuk 162: zonder stroom gaat de desktop (de app Groups) niet open
         claimTowerCore(player, core);
         // Hoofdstuk 158: de relais en de groepen in het netwerk van deze kern, en je bril ermee verbonden.
         if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity yardCore) {

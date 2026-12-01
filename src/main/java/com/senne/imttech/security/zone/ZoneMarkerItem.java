@@ -370,6 +370,10 @@ public class ZoneMarkerItem extends Item {
             tell(player, Component.translatable("zone.imttech.marker.not_in_box"), true);
             return;
         }
+        if (!core.isOnline()) {
+            tell(player, Component.translatable("zone.imttech.marker.no_power", core.hostname()), true); // hoofdstuk 162
+            return;
+        }
         List<ZoneBox> boxes = new ArrayList<>(core.zoneBoxes());
         int index = -1;
         for (int i = 0; i < boxes.size(); i++) {
@@ -419,6 +423,12 @@ public class ZoneMarkerItem extends Item {
                 if (com.senne.imttech.training.Training.isDrillTrainee(level, corePos, player.getUUID())) {
                     // Tijdens een oefening (hoofdstuk 27) is hij hier een indringer: zijn zone verandert hij niet.
                     tell(player, Component.literal("Not during a drill: you are the intruder here"), true);
+                    return null;
+                }
+                // Hoofdstuk 162: een kern zonder stroom staat uit; zijn zone verandert niet (ook niet met de Autoscan), net
+                // zoals de app Zone op zijn desktop dan niet opengaat.
+                if (!core.isOnline()) {
+                    tell(player, Component.translatable("zone.imttech.marker.no_power", core.hostname()), true);
                     return null;
                 }
                 return core;

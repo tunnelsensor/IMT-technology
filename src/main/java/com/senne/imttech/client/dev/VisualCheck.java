@@ -328,6 +328,7 @@ public final class VisualCheck {
                 player.serverLevel().setBlockAndUpdate(core.above(), net.minecraft.world.level.block.Blocks.AIR
                         .defaultBlockState());
                 player.serverLevel().setBlockAndUpdate(core, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+                DevWorld.powerCore(player.serverLevel(), core); // hoofdstuk 162: zonder stroom geen hack
             });
             t.view(20, -59.5, -59.5, 57.5, 0, 10);
             t.step(0, com.senne.imttech.client.HackScreen::startAutoPlay);
@@ -6444,6 +6445,7 @@ public final class VisualCheck {
         player.setData(com.senne.imttech.registry.ModAttachments.RELAYS, data);
         BlockPos core = y.offset(0, 0, 3);
         level.setBlockAndUpdate(core, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+        DevWorld.powerCore(level, core); // hoofdstuk 162: zonder stroom gaat de desktop (de app Groups) niet open
         if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
             be.setOwner(player);
             be.ensureSystem(level);

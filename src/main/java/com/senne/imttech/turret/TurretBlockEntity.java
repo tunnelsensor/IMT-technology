@@ -172,14 +172,27 @@ public class TurretBlockEntity extends BlockEntity implements com.senne.imttech.
         BlockState state = getBlockState();
         boolean online = !com.senne.imttech.weapons.Emp.isOut(level, worldPosition)
                 && PowerGrid.available(level, worldPosition) >= ImtConfig.Power.TURRET_LASER_SHOT
-                && (kind() != TurretKind.SECURITY || !com.senne.imttech.lan.LanGrid.required()
-                        || com.senne.imttech.security.SecurityCores.deviceCore(level, worldPosition) != null);
+                && (kind() != TurretKind.SECURITY || coreAllows(level));
         if (online != state.getValue(TurretBlock.ONLINE)) {
             state = state.setValue(TurretBlock.ONLINE, online);
             // Hoofdstuk 124: zonder vormupdates naar de buren (zie CameraBlockEntity.updateOnline).
             level.setBlock(worldPosition, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         return state;
+    }
+
+    /**
+     * Mag een beveiligingstorentje aan van zijn kern? Hij moet een kern hebben (hoofdstuk 38; zonder netwerk-eis mag het ook
+     * zonder), en sinds hoofdstuk 162 moet die kern stroom hebben: een kern zonder stroom staat uit en zegt niemand wie een
+     * vriend of een indringer is, dus ook een torentje met zijn eigen generator schiet dan niet (net als de drones en de
+     * schermmuur van die kern).
+     */
+    private boolean coreAllows(ServerLevel level) {
+        com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.SecurityCores.deviceCore(level, worldPosition);
+        if (core == null) {
+            return !com.senne.imttech.lan.LanGrid.required();
+        }
+        return core.isOnline();
     }
 
     /**

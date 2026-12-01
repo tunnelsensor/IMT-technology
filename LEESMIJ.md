@@ -85,9 +85,14 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   kabels lopen verborgen in de vloeren: met de bril zie je ze door de vloer heen, en met een
   **schaar** knip je ze door (eerst de vloer openhakken).
 - **Zonder stroom staat een security core uit** (sinds 28 november): zijn desktop gaat niet open, ook niet voor de
-  eigenaar, en je kunt hem niet hacken ("This security core has no power"). Wie de stroom uitschakelt (de stroomkast, de
+  eigenaar, en je kunt hem niet hacken ("No power: this security core is off"). Wie de stroom uitschakelt (de stroomkast, de
   reactor opblazen, een kabel doorknippen), legt dus de torentjes, de lasers en de zone plat, maar moet de kern weer stroom
-  geven voor hij hem kan overnemen: zet er een generator naast. Weghakken en meenemen kan wel.
+  geven voor hij hem kan overnemen: zet er een generator naast. Weghakken en meenemen kan wel. Valt de stroom weg terwijl je
+  hackt, dan gaat de terminal dicht; je voortgang blijft op de laptop. Sinds 1 december doet een kern zonder stroom ook verder
+  niets: een **beveiligingstorentje** met zijn eigen generator schiet niet (net als zijn drones en de schermmuur), de
+  telefoon vraagt geen PIN, de Zone Marker en de Autoscan veranderen zijn zone niet, een Training Start-blok begint niets,
+  een mislukte hack van een lezer laat geen alarm afgaan, een Relay Emitter en je bril schakelen niets op zijn netwerk, en
+  zijn **forwards** werken niet ("its core has no power" in Forward en Devices).
 - **Hacken** doe je met een **Hacking Laptop** (drie zwarte glasruiten, redstone met een
   computerchip ertussen, drie ijzer; een bril heb je er niet voor nodig). Klik ermee op de kern:
   je zet de laptop **opengeklapt bovenop de kern** (er moet daar dus plek zijn), het alarm gaat
@@ -2926,7 +2931,10 @@ De bunker net zo: de ingang vooraan en de kluis achteraan liggen vast; daartusse
 reactorkamer met de stroomkast altijd; verder de grote hal met de slaapzaal, de wapenkamer, het lab, de
 cellen, de garage, de kantine en de radiokamer). Hoe langer de bunker, hoe meer berg er nodig is: past hij
 niet, dan probeert de mod het met een zaal minder. Door elke zaal lopen twee kabels (in het plafond van de
-hoofdgang voor de laserwanden, in de vloer voor de torentjes), zodat de reactor alles voedt.
+hoofdgang voor de laserwanden, in de vloer voor de torentjes), zodat de reactor alles voedt. Tot 1 december deed
+hij dat niet: in de reactorkamer ontbrak één stukje kabel, dus de kern, de torentjes en de laserwanden van elke
+bunker uit zalen hadden geen stroom. Een bunker die al in je wereld staat, blijft zo (de kabels komen alleen in
+nieuwe stukken wereld): wil je die kern hacken, zet er dan een generator naast.
 
 De klassieke toren en bunker in één stuk bestaan nog (`biebia_tower.nbt`, `biebia_bunker.nbt`): die zie
 je in de showcase. De kamers maak je met `python tools/generate_tower_rooms.py` en

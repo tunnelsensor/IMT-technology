@@ -395,6 +395,12 @@ public final class FeedServer {
             if (monitor.distToCenterSqr(player.position()) > WALL_RANGE * WALL_RANGE) {
                 continue;
             }
+            // Hoofdstuk 162: alleen een scherm dat aan staat (het hangt aan een kern met stroom, zie CameraMonitorBlockEntity.updateOn);
+            // een zwart scherm geeft geen beeld, ook niet aan een aangepast spel dat er toch om vraagt.
+            if (!level.getBlockState(monitor).hasProperty(com.senne.imttech.security.wall.CameraMonitorBlock.ON)
+                    || !level.getBlockState(monitor).getValue(com.senne.imttech.security.wall.CameraMonitorBlock.ON)) {
+                continue;
+            }
             if (level.getBlockEntity(monitor) instanceof CameraMonitorBlockEntity entity && entity.tile() != null) {
                 CameraMonitorBlockEntity.Tile tile = entity.tile();
                 if (camera != null && camera.equals(tile.camera()) || robot != null && robot.equals(tile.robot())) {

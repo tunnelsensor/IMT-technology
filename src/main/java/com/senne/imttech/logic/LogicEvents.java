@@ -137,7 +137,8 @@ public final class LogicEvents {
         InputDeviceBlock.flash(level, device, InputLight.DENIED);
         level.playSound(null, device, ModSounds.IMT_DENIED.get(), SoundSource.BLOCKS, 0.8f, 0.8f);
         SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, device);
-        if (core == null) {
+        // Hoofdstuk 162: een kern zonder stroom hoort niets: het lampje wordt rood, maar geen alarm, geen bel, geen jacht.
+        if (core == null || !core.isOnline()) {
             return;
         }
         Op trigger = level.getBlockState(device).getBlock() instanceof InputDeviceBlock input ? input.trigger() : Op.KEYCARD;
@@ -155,8 +156,8 @@ public final class LogicEvents {
     public static void tamperedLaser(ServerLevel level, BlockPos emitter, ServerPlayer player) {
         level.playSound(null, emitter, ModSounds.IMT_DENIED.get(), SoundSource.BLOCKS, 0.8f, 0.8f);
         SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, emitter);
-        if (core == null) {
-            return;
+        if (core == null || !core.isOnline()) {
+            return; // hoofdstuk 162: een kern zonder stroom hoort niets
         }
         String name = "a laser gate at " + emitter.getX() + " " + emitter.getY() + " " + emitter.getZ();
         LogicRunner.alarm(level, core, new LogicRunner.Context(Op.TURNED_OFF, "Laser gate", emitter.immutable(), player.getUUID(),

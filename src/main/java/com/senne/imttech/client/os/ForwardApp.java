@@ -90,6 +90,7 @@ final class ForwardApp {
         return switch (state) {
             case "LIVE" -> "working";
             case "NO_SOURCE" -> "its core is gone";
+            case "NO_POWER" -> "its core has no power";
             case "LEFT_NETWORK" -> "left that network";
             case "NO_SYSTEM" -> "no system at that IP";
             case "SELF" -> "same system";

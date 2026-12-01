@@ -129,6 +129,7 @@ final class DevicesApp {
             case "NO_SYSTEM" -> "no system at that IP";
             case "LEFT_NETWORK" -> "left its network";
             case "NO_SOURCE" -> "its core is gone";
+            case "NO_POWER" -> "its core has no power";
             default -> state.toLowerCase(java.util.Locale.ROOT);
         };
     }

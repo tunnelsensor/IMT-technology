@@ -408,6 +408,11 @@ public final class Training {
      */
     public static @Nullable String start(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer trainee, Settings settings,
                                          @Nullable BlockPos startBlock) {
+        // Hoofdstuk 162: een kern zonder stroom staat uit: geen training (vanaf een Training Start-blok; de desktop gaat dan al
+        // niet open). Een inbraakoefening kon ook niet gewonnen worden: een kern zonder stroom kun je niet hacken.
+        if (!core.isOnline()) {
+            return "This base has no power: its security core is off";
+        }
         GlobalPos key = GlobalPos.of(level.dimension(), core.getBlockPos());
         Session running = SESSIONS.get(key);
         if (running != null) {

@@ -241,6 +241,22 @@ public final class ImtRedstone {
     }
 
     /**
+     * Hoofdstuk 162: heeft de kern van het netwerk van je bril geen stroom, dan staat dat netwerk uit: niets schakelen en niets
+     * hernoemen (I.M.T zegt waarom). In survival hield het datacenter dat al tegen; dit geldt ook in creative en zonder
+     * datacenter-eis. Een kern waarvan het stuk wereld niet geladen is, laden we hiervoor niet (dan gaat het zoals altijd).
+     */
+    private static boolean coreWithoutPower(ServerPlayer player, Networks.GlassesNet net) {
+        GlobalPos at = net.core();
+        ServerLevel level = at == null ? null : player.server.getLevel(at.dimension());
+        if (level == null || !level.isLoaded(at.pos())
+                || !(level.getBlockEntity(at.pos()) instanceof SecurityCoreBlockEntity core) || core.isOnline()) {
+            return false;
+        }
+        tell(player, Component.translatable("imt.imttech.msg.network_no_power", net.host()), ImtMessagePayload.Level.WARNING);
+        return true;
+    }
+
+    /**
      * Schakelen met je bril (het G-menu, je stem, het brein): één apparaat, een groep, of alles wat bij een naam past, van het
      * netwerk van je bril (zijn eigen apparaten, en wat andere kernen ernaartoe forwarden). Kost een beetje energie per
      * apparaat, en gaat via het datacenter (hoofdstuk 106).
@@ -252,7 +268,7 @@ public final class ImtRedstone {
             return;
         }
         Networks.GlassesNet net = network(player);
-        if (net == null || !DatacenterGlasses.requireLink(player)) {
+        if (net == null || coreWithoutPower(player, net) || !DatacenterGlasses.requireLink(player)) {
             return;
         }
         MinecraftServer server = player.server;
@@ -349,7 +365,7 @@ public final class ImtRedstone {
             return;
         }
         Networks.GlassesNet net = network(player);
-        if (net == null) {
+        if (net == null || coreWithoutPower(player, net)) {
             return;
         }
         NetworkBooks books = NetworkBooks.get(player.server);

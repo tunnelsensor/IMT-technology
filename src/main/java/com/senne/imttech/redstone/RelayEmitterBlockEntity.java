@@ -219,6 +219,14 @@ public class RelayEmitterBlockEntity extends BlockEntity {
         if (!fromBuilding && (network == null || !allowed)) {
             return; // geen netwerk, of zijn eigenaar mag dat netwerk niet schakelen (hoofdstuk 158)
         }
+        if (!fromBuilding) {
+            // Hoofdstuk 162: heeft de kern van zijn netwerk geen stroom, dan staat dat netwerk uit en schakelt hij niets. Een
+            // emitter uit een gebouw heeft zijn eigen doelen (de laserzenders om hem heen) en vraagt de kern niets.
+            com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.SecurityCores.coreAt(level, worldPosition);
+            if (core != null && !core.isOnline()) {
+                return;
+            }
+        }
         for (Target target : targets) {
             ServerLevel targetLevel = level.getServer().getLevel(target.dimension());
             if (targetLevel == null) {
