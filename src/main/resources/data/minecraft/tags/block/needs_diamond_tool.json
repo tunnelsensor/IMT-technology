@@ -1,6 +1,8 @@
 {
   "values": [
     "imttech:security_core",
-    "imttech:laser_emitter"
+    "imttech:laser_emitter",
+    "imttech:crystal_cradle",
+    "imttech:focus_laser"
   ]
 }

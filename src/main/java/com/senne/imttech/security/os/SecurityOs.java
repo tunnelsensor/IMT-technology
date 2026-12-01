@@ -187,6 +187,9 @@ public final class SecurityOs {
     private record Lockout(BlockPos core, long until) {}
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    /** Hoofdstuk 164: wat niet mag tijdens een Soul Link, omdat het je de basis voor altijd zou geven (zie handleAction). */
+    private static final java.util.Set<String> LINK_REFUSED = java.util.Set.of("passwd", "ip_set", "trust_add", "card_write",
+            "fwd_set", "pc_code");
     private static final Map<UUID, Lockout> LOCKOUTS = new HashMap<>();
 
     // ================================================================ Openen en sluiten
@@ -332,7 +335,25 @@ public final class SecurityOs {
 
     /** Is deze speler de eigenaar van de kern? (Alleen die ziet en zet valstrikken.) */
     private static boolean isOwner(ServerPlayer player, SecurityCoreBlockEntity core) {
-        return player.getUUID().equals(core.ownerId());
+        // Hoofdstuk 164: ook wie de eigenaar nu overneemt met een Soul Link (jouw antwoord: "alles dat aan die speler hangt").
+        return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId());
+    }
+
+    /**
+     * Hoofdstuk 164: de Soul Link van deze speler is voorbij. Had hij een desktop open van een kern die niet van hemzelf is,
+     * dan gaat die dicht: hij kwam erin als de eigenaar die hij overnam.
+     */
+    public static void closeAfterLink(ServerPlayer player) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session == null) {
+            return;
+        }
+        ServerLevel level = player.server.getLevel(session.dimension());
+        if (level == null || !level.isLoaded(session.core())
+                || !(level.getBlockEntity(session.core()) instanceof SecurityCoreBlockEntity core)
+                || !player.getUUID().equals(core.ownerId())) {
+            close(player);
+        }
     }
 
     /** Hoeveel seconden deze speler nog buitengesloten is op deze kern (0 = niet). */
@@ -556,6 +577,14 @@ public final class SecurityOs {
             String app = DesktopRights.appOf(payload.op(), args);
             notify(player, core, session, rights.shows(app) ? "View only on this computer"
                     : "This computer does not allow that", true);
+            return;
+        }
+        // Hoofdstuk 164: met een Soul Link ben je de eigenaar, maar hooguit tien seconden (jouw antwoord: "maximaal 10
+        // seconden"). Wat je toegang voor altijd zou geven, mag dan niet: het wachtwoord of het IP veranderen, jezelf in Access
+        // zetten, een keycard schrijven, apparaten naar een andere kern forwarden of de code van een Computer zetten.
+        if (LINK_REFUSED.contains(payload.op()) && !player.getUUID().equals(core.ownerId())
+                && com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
+            notify(player, core, session, "Not during a Soul Link: that would outlast it", true);
             return;
         }
         // Hoofdstuk 130: Files en Notes op een SD-kaart (een pad dat met sd: begint), en kopiëren tussen je systeem en de kaart.

@@ -393,7 +393,7 @@ public final class Routers {
             owner = turret.ownerId();
         }
         // Van jou, of van niemand en op vrije grond. (Een relais of torentje van niemand wordt hier niet van jou.)
-        return owner != null ? owner.equals(by.getUUID())
+        return owner != null ? com.senne.imttech.crystal.SoulLink.is(by, owner)
                 : BaseTrust.baseOwnerAt(level, device) == null && !BaseTrust.inBuilding(level, device);
     }
 

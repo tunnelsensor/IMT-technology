@@ -185,7 +185,12 @@ public final class ZoneData extends SavedData {
          * {@code [rules] teamsAreFriends} aan staat (hoofdstuk 110, zie security/TeamFriends).
          */
         public boolean isBuilder(ServerLevel level, Player player) {
-            return isBuilder(level, player.getUUID(), player.getScoreboardName());
+            if (isBuilder(level, player.getUUID(), player.getScoreboardName())) {
+                return true;
+            }
+            // Hoofdstuk 164: wie de eigenaar of een vertrouwde speler nu overneemt (een Soul Link), bouwt hier zoals hij.
+            com.senne.imttech.crystal.SoulLink.Link link = com.senne.imttech.crystal.SoulLink.of(player);
+            return link != null && isBuilder(level, link.target(), link.targetName());
         }
 
         /** Hetzelfde, op nummer en naam (ook voor wie nu offline is, zoals wie een Remote Frag plakte). */

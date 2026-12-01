@@ -84,7 +84,7 @@ public class LandingPadBlock extends BaseEntityBlock implements PowerConnectable
         if (!level.isClientSide && level instanceof ServerLevel serverLevel
                 && level.getBlockEntity(pos) instanceof LandingPadBlockEntity pad) {
             UUID owner = pad.ownerId(serverLevel);
-            if (owner != null && owner.equals(player.getUUID())) {
+            if (com.senne.imttech.crystal.SoulLink.is(player, owner)) {
                 player.openMenu(pad, pos);
             } else {
                 player.displayClientMessage(Component.translatable(owner == null

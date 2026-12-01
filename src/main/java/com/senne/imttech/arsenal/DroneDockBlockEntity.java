@@ -57,7 +57,7 @@ public class DroneDockBlockEntity extends BlockEntity {
      */
     public boolean mayUse(ServerPlayer player) {
         UUID id = ownerId(player.serverLevel());
-        return id == null || id.equals(player.getUUID()) || BaseTrust.trustedHere(player.serverLevel(), worldPosition, player);
+        return id == null || com.senne.imttech.crystal.SoulLink.is(player, id) || BaseTrust.trustedHere(player.serverLevel(), worldPosition, player);
     }
 
     /** De security drone die hier thuis is, of null. */

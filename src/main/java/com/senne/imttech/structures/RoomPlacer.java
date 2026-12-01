@@ -43,6 +43,11 @@ public final class RoomPlacer {
         return layout;
     }
 
+    /** Hoofdstuk 164: het End Lab, met de hoek van het bestand op {@code at} (de voorkant naar het noorden zonder draaiing). */
+    public static void placeEndLab(ServerLevel level, BlockPos at, Rotation rotation) {
+        place(level, EndLabPiece.TEMPLATE, at, rotation);
+    }
+
     /** Eén kamer van de toren neerzetten (voor de screenshots van hoofdstuk 54: de generatorkamer alleen). */
     public static void placeRoom(ServerLevel level, String room, BlockPos at, Rotation rotation) {
         place(level, TowerPiece.template(room), at, rotation);

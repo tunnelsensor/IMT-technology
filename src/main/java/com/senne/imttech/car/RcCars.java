@@ -125,7 +125,7 @@ public final class RcCars {
             return false;
         }
         UUID owner = car.owner();
-        return owner == null || owner.equals(player.getUUID()) || ownerBelongsHere(player.serverLevel(), car);
+        return owner == null || com.senne.imttech.crystal.SoulLink.is(player, owner) || ownerBelongsHere(player.serverLevel(), car);
     }
 
     /**
@@ -137,7 +137,7 @@ public final class RcCars {
             return false;
         }
         UUID owner = car.owner();
-        return owner == null || owner.equals(player.getUUID()) || ownerBelongsHere(player.serverLevel(), car);
+        return owner == null || com.senne.imttech.crystal.SoulLink.is(player, owner) || ownerBelongsHere(player.serverLevel(), car);
     }
 
     /**

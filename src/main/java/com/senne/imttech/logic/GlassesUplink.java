@@ -97,7 +97,7 @@ public final class GlassesUplink {
         // De wereld van de kern, niet die van de speler (sinds hoofdstuk 158 kan dat een andere dimensie zijn; nalezing).
         Datacenters.get(level).updateStamp(GlobalPos.of(core.getLevel().dimension(), core.getBlockPos()), stamp);
         core.logEvent(EventLog.Type.LOGIN, name + " connected I.M.T glasses");
-        if (!player.getUUID().equals(core.ownerId())) {
+        if (!com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
             // Iemand anders kent het wachtwoord: dat moet de eigenaar weten (zoals bij een login met de laptop).
             core.addMessage(name + " connected I.M.T glasses", true);
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(core.ownerId());

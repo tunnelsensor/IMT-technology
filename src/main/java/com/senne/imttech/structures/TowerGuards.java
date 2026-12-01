@@ -49,6 +49,33 @@ public final class TowerGuards {
     /** Zo ver van de lezer "Power door" staan de zenders van de poort (hooguit). */
     private static final double GATE_REACH = 6.5;
 
+    /** Hoofdstuk 164: de voordeur van het End Lab: een staff-kaart op de lezer "Lab door" zet de poort "Lab gate" uit. */
+    public static final String LAB_DOOR = "Lab door";
+    public static final String LAB_GATE = "Lab gate";
+    public static final String LAB_SOURCE = """
+            when keycard("Lab door"):
+                if card.in_group("staff"):
+                    accept()
+                    log("Staff card at the lab door")
+                    off("Lab gate")
+                    wait(8)
+                    on("Lab gate")
+                else:
+                    deny()
+                    alarm("Unknown card at the lab door")
+            """;
+
+    /**
+     * Een lezer en de poort die hij opent: de zenders binnen GATE_REACH van een lezer met deze naam komen in deze groep, en
+     * het diagram dat de poort opent (null = al geïnstalleerd door {@link #installBiebiaLogic}).
+     */
+    private record Gate(String door, String group, @org.jetbrains.annotations.Nullable String program,
+                        @org.jetbrains.annotations.Nullable String source) {}
+
+    private static final List<Gate> GATES = List.of(
+            new Gate(POWER_DOOR, POWER_GATE, null, null),
+            new Gate(LAB_DOOR, LAB_GATE, LAB_DOOR, LAB_SOURCE));
+
     /** Hoofdstuk 60: Biebia's tweede diagram: een robot of drone meldt "contact" of "man down", en iedereen komt. */
     public static final String SECURITY = "Security";
     public static final String SECURITY_SOURCE = """
@@ -140,22 +167,37 @@ public final class TowerGuards {
     /**
      * Het netwerk van een kern van niemand: de laserpoorten bij een lezer "Power door" zitten in de groep "Power gate" (zo
      * schakelt Biebia's diagram ze). Sinds hoofdstuk 158 staat dat in het netwerkboek van de kern (zie NetworkBooks), dus wie
-     * de kern hackt, houdt die groep.
+     * de kern hackt, houdt die groep. Hoofdstuk 164: net zo de lezer "Lab door" en de poort "Lab gate" van het End Lab; staat
+     * zo'n lezer bij de kern, dan krijgt de kern ook het diagram dat die poort opent (een toren heeft er geen, en krijgt het
+     * dus ook niet).
      */
     public static void refreshBiebiaDevices(ServerLevel level, SecurityCoreBlockEntity core) {
         if (core.ownerId() != null || core.systemId() == null) {
             return;
         }
         SecurityDevices.Found found = SecurityDevices.scan(level, core);
-        List<BlockPos> readers = new ArrayList<>();
-        for (BlockPos pos : found.inputs()) {
-            if (level.getBlockEntity(pos) instanceof InputDeviceBlockEntity device && POWER_DOOR.equalsIgnoreCase(device.name())) {
-                readers.add(pos);
+        for (Gate gate : GATES) {
+            List<BlockPos> readers = new ArrayList<>();
+            for (BlockPos pos : found.inputs()) {
+                if (level.getBlockEntity(pos) instanceof InputDeviceBlockEntity device && gate.door().equalsIgnoreCase(device.name())) {
+                    readers.add(pos);
+                }
             }
+            if (readers.isEmpty()) {
+                continue;
+            }
+            if (gate.program() != null && core.logic().program(gate.program()) == null) {
+                var graph = GraphConverter.toGraph(ScriptParser.parse(gate.source()), null);
+                core.logic().put(null, new LogicProgram(gate.program(), true, graph, gate.source(), ProgramKind.SERVER));
+                core.setChanged();
+            }
+            groupGate(level, core, found, readers, gate.group());
         }
-        if (readers.isEmpty()) {
-            return;
-        }
+    }
+
+    /** De zenders binnen GATE_REACH van deze lezers komen in de groep {@code group} van het netwerkboek van de kern. */
+    private static void groupGate(ServerLevel level, SecurityCoreBlockEntity core, SecurityDevices.Found found, List<BlockPos> readers,
+                                  String group) {
         var books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
         java.util.UUID system = core.systemId();
         for (BlockPos emitter : found.emitters()) {
@@ -176,10 +218,10 @@ public final class TowerGuards {
                 continue;
             }
             var tree = books.bookOf(system).devices();
-            if (!tree.hasGroup(POWER_GATE)) {
-                books.setTree(system, tree.withGroup(POWER_GATE, ""));
+            if (!tree.hasGroup(group)) {
+                books.setTree(system, tree.withGroup(group, ""));
             }
-            books.setGroup(system, com.senne.imttech.security.net.DeviceKey.of(entry), POWER_GATE);
+            books.setGroup(system, com.senne.imttech.security.net.DeviceKey.of(entry), group);
         }
     }
 }

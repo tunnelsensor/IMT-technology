@@ -92,6 +92,9 @@ public class ImtTech {
         // Hoofdstuk 160: de Poison Grenade, het gasmasker en de filter (eigen lijsten), het gifgas elke tick, en granaten uit
         // een dispenser (zie gas/PoisonGas).
         com.senne.imttech.gas.PoisonGas.register(modEventBus);
+        // Hoofdstuk 164: de e-chest hack: het Soul Crystal, de Blood Drop, de Crystal Cradle met zijn Focus Lasers, en de
+        // Soul Link (zie crystal/Crystals).
+        com.senne.imttech.crystal.Crystals.register(modEventBus);
         // Hoofdstuk 113: het opslagsysteem met de RC Car: de Storage Interface, de Chest Sensor en de Charging Pad (eigen
         // lijsten en berichten, zie storage/Storages).
         com.senne.imttech.storage.Storages.register(modEventBus);

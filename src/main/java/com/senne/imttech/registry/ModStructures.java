@@ -37,6 +37,14 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> TOWER_PIECE =
             PIECES.register("tower_piece", () -> (StructurePieceType.StructureTemplateType) com.senne.imttech.structures.TowerPiece::new);
 
+    /** Hoofdstuk 164: het End Lab van Biebia's op de buitenste eilanden van de End ("imttech:end_lab"). */
+    public static final DeferredHolder<StructureType<?>, StructureType<com.senne.imttech.structures.EndLabStructure>> END_LAB =
+            TYPES.register("end_lab", () -> () -> com.senne.imttech.structures.EndLabStructure.CODEC);
+
+    /** Het End Lab als stuk (één bestand), zodat de wereld het kan opslaan. */
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> END_LAB_PIECE =
+            PIECES.register("end_lab", () -> (StructurePieceType.StructureTemplateType) com.senne.imttech.structures.EndLabPiece::new);
+
     /** Een stuk van de bunker (vroeger het hele .nbt-bestand, nu een zaal), zodat de wereld het kan opslaan. */
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BIEBIA_BUNKER_PIECE =
             PIECES.register("biebia_bunker", () -> (StructurePieceType.StructureTemplateType) BiebiaBunkerPiece::new);

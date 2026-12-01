@@ -101,6 +101,12 @@ public class PlayerBodyEntity extends LivingEntity {
     /** Hoofdstuk 160: het gasmasker in zijn vakje, ook in jouw spel (om het op zijn gezicht te tekenen). */
     private static final EntityDataAccessor<ItemStack> SHOWN_MASK =
             SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.ITEM_STACK);
+    /**
+     * Hoofdstuk 164: zit er nog een bloeddruppel in? Alleen in het lichaam van een speler die door een andere speler gedood is
+     * (jouw woorden: "dit krijg je door een speler te killen en het uit de body te halen"), en maar één keer.
+     */
+    private static final EntityDataAccessor<Boolean> BLOOD =
+            SynchedEntityData.defineId(PlayerBodyEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Zo ver achter je sleept het lichaam mee. */
     private static final double DRAG_DISTANCE = 1.6;
@@ -129,6 +135,21 @@ public class PlayerBodyEntity extends LivingEntity {
         builder.define(PACK, ItemStack.EMPTY);
         builder.define(SHOWN_VEST, ItemStack.EMPTY);
         builder.define(SHOWN_MASK, ItemStack.EMPTY);
+        builder.define(BLOOD, false);
+    }
+
+    /** Hoofdstuk 164: zit er nog een bloeddruppel in dit lichaam? */
+    public boolean hasBlood() {
+        return entityData.get(BLOOD) && owner() != null;
+    }
+
+    public void setBlood(boolean blood) {
+        entityData.set(BLOOD, blood);
+    }
+
+    /** Zo lang (ticks na zijn dood) blijft een lichaam met bloed liggen, ook als het verder leeg is. */
+    private static int bloodTicks() {
+        return Math.round(ImtConfig.Crystal.BLOOD_BODY_MINUTES * 1200);
     }
 
     /** Hoofdstuk 160: het gasmasker dat hij draagt (om te tekenen), of leeg. */
@@ -285,8 +306,9 @@ public class PlayerBodyEntity extends LivingEntity {
             discard();
             return;
         }
-        // Leeg = weg (jouw keuze: "tot hij leeg is"), met een wolkje.
-        if (age > 20 && isEmpty()) {
+        // Leeg = weg (jouw keuze: "tot hij leeg is"), met een wolkje. Hoofdstuk 164: zit het bloed er nog in, dan blijft het
+        // liggen tot BLOOD_BODY_MINUTES na zijn dood, zodat wie hem doodde het bloed nog kan halen (of hijzelf het weghaalt).
+        if (age > 20 && isEmpty() && !(hasBlood() && age < bloodTicks())) {
             level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.3, getZ(), 12, 0.5, 0.15, 0.5, 0.02);
             discard();
             return;
@@ -422,6 +444,7 @@ public class PlayerBodyEntity extends LivingEntity {
             tag.putUUID("Owner", owner);
         }
         tag.putString("OwnerName", ownerName());
+        tag.putBoolean("Blood", entityData.get(BLOOD));
         NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         for (int i = 0; i < SIZE; i++) {
             items.set(i, loot.getItem(i));
@@ -439,6 +462,7 @@ public class PlayerBodyEntity extends LivingEntity {
         if (tag.hasUUID("Owner")) {
             setOwner(tag.getUUID("Owner"), tag.getString("OwnerName"));
         }
+        setBlood(tag.getBoolean("Blood"));
         NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registryAccess());
         for (int i = 0; i < SIZE; i++) {

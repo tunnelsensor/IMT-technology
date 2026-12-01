@@ -18,8 +18,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Een lichaam doorzoeken (hoofdstuk 72, stap 4, zie BodyMenu): 6 rijen met wat erin zit (bovenaan het harnas, de andere
  * hand, de holster, de pouches en de geweren, met een vaag plaatje in een lege plek), eronder je inventaris. Is het jouw
- * lichaam, dan staat rechtsboven de knop "Everything back". Helemaal rechtsboven (hoofdstuk 98) het vakje van de rugzak:
- * klik erop en je haalt hem eraf (3 s stilstaan, het scherm gaat dicht).
+ * lichaam, dan staat rechts op de rij van "Inventory" de knop "Everything back". Helemaal rechtsboven (hoofdstuk 98) het vakje
+ * van de rugzak: klik erop en je haalt hem eraf (3 s stilstaan, het scherm gaat dicht). Links daarvan (hoofdstuk 164) het
+ * vakje van de bloeddruppel: die zit alleen in het lichaam van een speler die door een andere speler gedood is; klik erop en
+ * je haalt hem eruit (3 s stilstaan).
  */
 public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
     private static final int PANEL = 0x10141A;
@@ -54,11 +56,22 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
         };
     }
 
-    /** De knop "Everything back": links van het rugzakvakje (hoofdstuk 98), op de hoogte van de titel. */
+    /**
+     * De knop "Everything back": rechts op de rij van "Inventory" (hoofdstuk 164; tot dan stond hij naast de titel, en liep
+     * een lange naam zoals "tunnelsensor's body" eronderdoor).
+     */
     private int[] button() {
         Component label = Component.translatable("body.imttech.everything_back");
         int w = (int) (font.width(label) * 0.75f) + 10;
-        return new int[]{leftPos + BodyMenu.PACK_X - 5 - w, topPos + 7, w};
+        return new int[]{leftPos + imageWidth - 7 - w, topPos + inventoryLabelY - 2, w};
+    }
+
+    /** Staat je muis op het bloedvakje (hoofdstuk 164)? */
+    private boolean overBlood(double mouseX, double mouseY) {
+        Slot blood = menu.bloodSlot();
+        int x = leftPos + blood.x;
+        int y = topPos + blood.y;
+        return mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17;
     }
 
     /** Staat je muis op het rugzakvakje? */
@@ -87,9 +100,10 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
             int sy = y + slot.y;
             g.fill(sx - 1, sy - 1, sx + 17, sy + 17, HudStyle.argb(255, SLOT));
             g.renderOutline(sx - 1, sy - 1, 18, 18, HudStyle.argb(255, FRAME));
-            boolean bodySlot = i < PlayerBodyEntity.SIZE || slot == menu.packSlot();
+            boolean bodySlot = i < PlayerBodyEntity.SIZE || slot == menu.packSlot() || slot == menu.bloodSlot();
             if (bodySlot && !slot.hasItem()) {
                 ItemStack ghost = slot == menu.packSlot() ? new ItemStack(com.senne.imttech.backpack.BackpackRegistry.ASSAULT_PACK.get())
+                        : slot == menu.bloodSlot() ? new ItemStack(com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP.get())
                         : ghost(slot.getContainerSlot());
                 if (!ghost.isEmpty()) {
                     g.renderFakeItem(ghost, sx, sy);
@@ -128,6 +142,8 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
                     Math.round(ImtConfig.Backpacks.BODY_RESTORE_SECONDS * 10) / 10.0f), mouseX, mouseY);
         } else if (overPack(mouseX, mouseY)) {
             packTooltip(g, mouseX, mouseY);
+        } else if (overBlood(mouseX, mouseY)) {
+            bloodTooltip(g, mouseX, mouseY);
         } else {
             renderTooltip(g, mouseX, mouseY);
         }
@@ -148,8 +164,31 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
         g.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 
+    /** Hoofdstuk 164: de tooltip van de bloeddruppel, met eronder hoe je hem eruit haalt (of waarom er geen is). */
+    private void bloodTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        ItemStack blood = menu.bloodSlot().getItem();
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        if (blood.isEmpty()) {
+            lines.add(Component.translatable("body.imttech.blood_slot_empty"));
+            lines.add(Component.translatable("body.imttech.blood_slot_why").withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else {
+            lines.add(blood.getHoverName());
+            lines.add(Component.translatable("body.imttech.blood_slot_hint",
+                    Math.round(ImtConfig.Crystal.BLOOD_SECONDS * 10) / 10.0f)
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
+        g.renderComponentTooltip(font, lines, mouseX, mouseY);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Hoofdstuk 164: op de bloeddruppel klikken = hem eruit halen; de server sluit het scherm en telt 3 s af.
+        if (overBlood(mouseX, mouseY)) {
+            if (menu.bloodSlot().hasItem()) {
+                PacketDistributor.sendToServer(new BackpackActionPayload(BackpackActionPayload.TAKE_BODY_BLOOD, 0));
+            }
+            return true;
+        }
         if (button == 0 && overButton(mouseX, mouseY)) {
             PacketDistributor.sendToServer(new BackpackActionPayload(BackpackActionPayload.RESTORE_BODY, 0));
             return true;

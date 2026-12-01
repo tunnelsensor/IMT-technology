@@ -187,7 +187,7 @@ public final class Forwards {
         com.senne.imttech.logic.Datacenters.get(server).updateStamp(targetPos, target.passwordStamp());
         core.logEvent(EventLog.Type.SYSTEM, name + " forwarded " + label + " to " + target.hostname() + " (" + target.ip() + ")");
         target.logEvent(EventLog.Type.SYSTEM, label + " of " + core.hostname() + " is forwarded here by " + name);
-        if (!player.getUUID().equals(target.ownerId())) {
+        if (!com.senne.imttech.crystal.SoulLink.is(player, target.ownerId())) {
             // Iemand anders kent het wachtwoord: dat moet de eigenaar van die kern weten.
             target.addMessage(name + " forwarded " + label + " of " + core.hostname() + " to this system", true);
             ServerPlayer owner = server.getPlayerList().getPlayer(target.ownerId());

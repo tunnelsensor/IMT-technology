@@ -221,7 +221,7 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   **wijs je een blok aan**, dan zie je hoe het heet. Heeft een item meer animaties, dan blader je met de
   pijltjes bovenaan. **Esc** brengt je terug naar je inventaris, met alles nog zoals het was. In je eigen
   wereld staat het spel stil terwijl je kijkt.
-- **Alles is er** (70 van de 70), per tabblad:
+- **Alles is er** (71 van de 71), per tabblad:
   - *Equipment*: de bril, het harnas (minder schade, vliegen, landen, de laser cannon), de mini-raketten, de
     drones van je arsenaal, de Illusion Jammer, de holster, de pouches en de slings, de militaire rugzakken, de
     MOLLE-pouches en de body armor.
@@ -240,8 +240,8 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   - *Security*: de Security Core, computer en monitor, zones, de Block Reinforcer, handboeien, keycards en lezers,
     het codepaneel, autorisatiecodes en de Auth Console, de netwerkknop en -hendel, laserpoorten, de laserbrug, de
     schildkoepel, camera's en de schermmuur, de Speaker, torentjes, de Bypass Kit (lezers en panelen hacken, laserdraden
-    knippen en zakkenrollen), de Hacking Laptop, de I.M.T Phone, forwarden en de Interdimensional Transmitter, en de
-    SD-kaarten.
+    knippen en zakkenrollen), de Hacking Laptop, de I.M.T Phone, forwarden en de Interdimensional Transmitter, de
+    SD-kaarten, en de e-chest hack (het Soul Crystal, de Blood Drop en de machine).
   - *Robots*: een guard robot bouwen en programmeren, modules solderen en wat ze doen, security drones, de RC Car, het
     opslagsysteem (de Storage Interface, de Chest Sensor en de RC-Charger) en training.
   - *Datacenter*: serverracks en warmte en fans.
@@ -2955,6 +2955,63 @@ Wat je binnen tegenkomt:
 
 Er staan acht soldaten en vijf torentjes; zonder harnas is dat pittig. Soldaten komen niet
 terug als je ze verslagen hebt, dus de onderdelen zijn niet eindeloos te halen.
+
+### De e-chest hack: het Soul Crystal, de Blood Drop en het End Lab (hoofdstuk 164)
+Magie en technologie samen: tien seconden lang ben je een andere speler, en een ender chest die je dan opent, is de
+zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de lasers onder `[power] focusLaser`).
+
+**Wat je nodig hebt**
+- Een **Soul Crystal**. Daar is geen recept voor: het ligt in de machine in de kluis van het **End Lab** van Biebia's
+  Industries, op een buitenste eiland van de End (zie hieronder). Elk lab heeft er één.
+- Een **Blood Drop** van de speler die je wil zijn. Die zit alleen in het **lichaam van een speler die door een andere
+  speler gedood is** (de laatste klap, of de speler die hem net daarvoor raakte, zoals "was slain by" in de chat). In het
+  scherm van het lichaam staat rechtsboven, naast de rugzak, een rood vakje: klik erop en sta **3 seconden** stil, dan
+  heb je de druppel ("Blood Drop (naam)"). Er zit er maar één in, en iedereen mag hem halen, ook de eigenaar zelf (zo
+  ruim je je eigen bloed op). Een lichaam met bloed blijft **10 minuten** liggen, ook als het verder leeg is; met
+  keepInventory laat een gedode speler een lichaam achter met alleen het bloed erin (zijn spullen houdt hij).
+- **De machine**: een **Crystal Cradle** met aan elke kant (noord, oost, zuid, west) een **Focus Laser**, op dezelfde
+  hoogte, hooguit 4 blokken lucht ertussen, met de lens naar de cradle (de lens wijst van je af als je hem neerzet), elk
+  op stroom: **100 FE per tick per laser** zolang de machine aan staat; één warmtegenerator in een ring van lava houdt
+  hem draaiende. De machine in het End Lab is compleet en heeft zijn eigen stroom. Wie een kristal heeft, kan er ook
+  thuis een bouwen (recepten met titanium, obsidiaan, een diamantblok en een Raven Circuit; de laser met een laserzender).
+  De cradle en de lasers zijn zo sterk als obsidiaan en overleven hun eigen ontploffing.
+
+**Hoe het gaat**
+1. Rechtsklik met het kristal op de cradle: het zweeft boven de schaal. **Rechtsklik** op de cradle: machine aan (ook
+   met iets anders in je hand dan een kristal of bloed). Boven je werkbalk lees je wat hij doet.
+2. De vier lasers schijnen op het kristal en laden het in **6 seconden** op (ontbreekt er een of is er geen stroom, dan
+   loopt de lading terug).
+3. Geladen: **gooi de Blood Drop in het kristal** (Q, vlak boven de schaal) of rechtsklik ermee.
+4. Het kristal neemt het bloed op (**4 seconden**). Dan valt het lot: met **70 %** kans wordt het **onstabiel**: het
+   wordt rood en piept steeds sneller. Je hebt dan **3 seconden** om de machine **uit te zetten** (een rechtsklik, wat je
+   ook vasthoudt, of de stroom eraf): dan gebeurt er niets, maar het kristal is kapot en je hebt een nieuw nodig. Doe je
+   niets, dan **ontploft** het (zo hard als een geladen creeper).
+5. Blijft het stabiel, dan begint de **Soul Link**: bovenaan je scherm staat een paarse balk met zijn naam en de
+   seconden. **10 seconden** lang ben je ook die speler:
+   - **een ender chest opent zijn kist**: wat je eruit haalt, is bij hem meteen weg. Is hij offline, dan lezen we zijn
+     kist uit zijn spelersbestand op de server (en schrijven elke verandering meteen terug; logt hij in terwijl jij kijkt,
+     dan gaat jouw scherm dicht);
+   - **alles wat aan hem hangt**: zijn beveiligingskern (de desktop gaat voor je open als voor de eigenaar), zijn zone,
+     zijn torentjes en robots schieten niet op je, zijn laserzenders, lezers, Computers, relais, kasten, RC Cars en
+     koepel mag je instellen. Je blijft ook jezelf. Wat je toegang voor altijd zou geven, mag niet: het wachtwoord of het
+     IP van zijn kern veranderen, jezelf in Access zetten, een keycard schrijven, forwarden of de code van een Computer
+     zetten ("Not during a Soul Link"). Wat je in die tien seconden pakt, blijft wel weg.
+   - hij **merkt er niets van**: geen melding, geen geluid.
+   - het **kost je 1 hart per seconde**, dwars door je harnas (met volle levens heb je na 10 seconden nog één hart). Je
+     hebt het zelf in de hand: zet de machine uit en het stopt.
+   Na afloop gaat alles wat je dankzij de overname open had dicht, en de machine uit. Het kristal is nog heel en verliest
+   zijn lading: een volgende poging begint weer met laden (en weer met 70 % kans op onstabiel).
+
+**Het End Lab** (alleen op de buitenste eilanden van de End, verder dan 1100 blokken van het midden, zeldzamer dan een
+End City; `/locate structure imttech:end_lab`). Muren, dak en vloer van obsidiaan. Voor de poort loopt een **bewaker met
+een staff-kaart** op zak; de poort is een rayshield met ernaast de lezer **"Lab door"**: een staff-kaart zet hem acht
+seconden uit (het diagram "Lab door" van de kern). Twee torentjes op het dak. Binnen de **hal** met labtafels, kisten,
+twee soldaten en twee bewakersrobots van Biebia; links de **controlekamer** met de beveiligingskern (hack hem met de
+Hacking Laptop zoals in de toren, en het hele lab is van jou), rechts de **generatorkamer** achter obsidiaan (één zwakke
+plek: het luik "VENT 7" van gebarsten tegels), in het midden de **lasergang** met vijf rijen rayshields, en achteraan de
+**kluis** achter de rayshield "Vault gate" (zonder lezer: hack de kern, knip de draden door met de Bypass Kit, of neem de
+stroom weg). In de kluis staat de machine met het kristal, twee ender chests, vier torentjes en een kist. Let op: wie de
+stroom stuk maakt, zet ook de machine uit (en de kern kun je dan niet hacken).
 
 ### Wapens: granaten, de Remote EMP, de Remote Frag en lasergeweren
 Robots zijn sterk; dit zijn de wapens om ze aan te pakken (hoofdstuk 35). Alle getallen staan in de config onder

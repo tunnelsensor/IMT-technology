@@ -157,6 +157,10 @@ public final class HowToTopics {
             topic("relays", "interior", "Redstone relays", InteriorScenes::relays, ModItems.RELAY, ModItems.RELAY_EMITTER),
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
+            // Hoofdstuk 164: de e-chest hack (het kristal, het bloed en de machine).
+            topic("echest_hack", "security", "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
+                    com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL, com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP,
+                    com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM, com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),
             topic("zones", "security", "Protected zones", DefenceScenes::zones, ModItems.ZONE_MARKER),
             topic("block_reinforcer", "security", "Block Reinforcer", SecurityItemScenes::reinforcer, ModItems.BLOCK_REINFORCER,

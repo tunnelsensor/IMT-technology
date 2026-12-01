@@ -51,7 +51,7 @@ public final class BaseTrust {
         if (com.senne.imttech.training.Training.isDrillTraineeAt(level, pos, player.getUUID())) {
             return false;
         }
-        if (player.getUUID().equals(device.owner()) || trustedHere(level, pos, player)) {
+        if (com.senne.imttech.crystal.SoulLink.is(player, device.owner()) || trustedHere(level, pos, player)) {
             return true;
         }
         if (device.owner() == null && baseOwnerAt(level, pos) == null && !inBuilding(level, pos)) {
@@ -74,7 +74,7 @@ public final class BaseTrust {
         if (com.senne.imttech.training.Training.isDrillTraineeAt(level, pos, player.getUUID())) {
             return false;
         }
-        if (player.getUUID().equals(device.owner()) || trustedHere(level, pos, player)) {
+        if (com.senne.imttech.crystal.SoulLink.is(player, device.owner()) || trustedHere(level, pos, player)) {
             return true;
         }
         return device.owner() == null && baseOwnerAt(level, pos) == null && !inBuilding(level, pos);
