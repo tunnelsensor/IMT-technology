@@ -187,9 +187,13 @@ public final class SecurityOs {
     private record Lockout(BlockPos core, long until) {}
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    /** Hoofdstuk 164: wat niet mag tijdens een Soul Link, omdat het je de basis voor altijd zou geven (zie handleAction). */
+    /**
+     * Hoofdstuk 164: wat niet mag tijdens een Soul Link, omdat het je de basis voor altijd zou geven (zie handleAction).
+     * "fwd_accept" bestaat pas met hoofdstuk 163 (een wachtende forward in het netwerk van deze kern opnemen): anders nam
+     * iemand met een Soul Link zijn eigen forwards op in het netwerk van zijn slachtoffer. Tip van de sessie van 163.
+     */
     private static final java.util.Set<String> LINK_REFUSED = java.util.Set.of("passwd", "ip_set", "trust_add", "card_write",
-            "fwd_set", "pc_code");
+            "fwd_set", "fwd_accept", "pc_code");
     private static final Map<UUID, Lockout> LOCKOUTS = new HashMap<>();
 
     // ================================================================ Openen en sluiten
