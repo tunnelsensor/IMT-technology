@@ -101,6 +101,7 @@ neoForge {
             client()
             gameDirectory = project.file('run-visual')
             systemProperty 'imttech.visualcheck', 'true'
+            jvmArgument '-Xmx3G'
             // Alleen een stuk van de rondleiding: gradlew runVisualCheck -Ponly=satellite
             systemProperty 'imttech.visualcheck.only', (project.findProperty('only') ?: '').toString()
             // Ook op een ander formaat: gradlew runVisualCheck -Psize=1600x900 (zoals de showcase)
