@@ -1294,7 +1294,9 @@ final class ShowcaseFeatures {
                 + "Eerst de kaart Lab access (in de groep lab; het diagram vraagt card.in_group(\"lab\")) tegen de "
                 + "lezer: oranje, dan groen, en de deur gaat 3 seconden open (het diagram doet pulse(\"Lab door lock\", "
                 + "3)). Dan een kaart die geblokkeerd is: rood, ook al zit hij in lab. Dan de "
-                + "code 4321 op het paneel: de lamp gaat aan. Dan sneak + rechtsklik op de lezer (13 oktober): zijn "
+                + "code 4321 op het paneel, getikt op de toetsen van het blok zelf (hoofdstuk 163: er gaat geen scherm "
+                + "meer open; elke toets flitst, en op het schermpje komt een blokje per cijfer), en OK: de lamp gaat aan. "
+                + "Dan sneak + rechtsklik op de lezer (13 oktober): zijn "
                 + "naamscherm, met 'Lab entrance' getypt (eronder de regel voor je diagram, en in oranje dat je die "
                 + "ook moet veranderen); Esc laat het zoals het was. Bij het codepaneel werkt dat net zo. Op de "
                 + "desktop eerst de app Keycards (25 oktober): links je groepen als een boom (lab en guest zitten in "
@@ -1314,22 +1316,20 @@ final class ShowcaseFeatures {
                     // Een geblokkeerde kaart: rood.
                     .onServer(0, player -> readCard(player, false))
                     .pause(60)
-                    // Het codepaneel: de toetsen, dan de code, en de lamp gaat aan.
-                    .step(0, () -> {
-                        Minecraft.getInstance().setScreen(new com.senne.imttech.client.CodePanelScreen(
-                                LOGIC_LAB.offset(5, 1, 7), "Lights panel"));
-                        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.CodePanelScreen panel) {
-                            panel.tourType("4321");
-                        }
-                    })
-                    .pause(50)
-                    .close(0)
-                    .onServer(0, player -> {
+                    // Het codepaneel (hoofdstuk 163): 4321 op de toetsen van het blok zelf (elke toets flitst, op het schermpje
+                    // komt een blokje per cijfer), dan OK, en de lamp gaat aan.
+                    .lookAt(10, Vec3.atCenterOf(LOGIC_LAB.offset(5, 1, 7)))
+                    .onServer(15, player -> pressLabPanel(player, '4'))
+                    .onServer(8, player -> pressLabPanel(player, '3'))
+                    .onServer(8, player -> pressLabPanel(player, '2'))
+                    .onServer(8, player -> pressLabPanel(player, '1'))
+                    .onServer(12, player -> {
                         com.senne.imttech.logic.LogicEvents.clear();
-                        com.senne.imttech.logic.LogicEvents.codePanel(player.serverLevel(), LOGIC_LAB.offset(5, 1, 7),
-                                player, "4321");
+                        com.senne.imttech.logic.CodePanelBlock.press(player.serverLevel(), LOGIC_LAB.offset(5, 1, 7), player,
+                                com.senne.imttech.logic.CodePanelBlock.KEY_OK);
                     })
                     .pause(60)
+                    .lookAt(10, Vec3.atCenterOf(LOGIC_LAB.offset(3, 1, 6)))
                     // 13 oktober: sneak + rechtsklik op de lezer = zijn naamscherm (jij bent de eigenaar van de kern).
                     // "Lab entrance" getypt; Esc laat het zoals het was, anders vindt het diagram hem niet meer.
                     .onServer(0, player -> com.senne.imttech.logic.InputDevices.open(player, LOGIC_LAB.offset(1, 1, 7)))
@@ -5734,6 +5734,12 @@ final class ShowcaseFeatures {
         if (level.getBlockEntity(pos) instanceof com.senne.imttech.logic.InputDeviceBlockEntity device) {
             device.setName(name);
         }
+    }
+
+    /** Hoofdstuk 163: een toets met dit cijfer op het codepaneel van het lab, zoals een klik op het blok. */
+    private static void pressLabPanel(net.minecraft.server.level.ServerPlayer player, char digit) {
+        com.senne.imttech.logic.CodePanelBlock.press(player.serverLevel(), LOGIC_LAB.offset(5, 1, 7), player,
+                com.senne.imttech.logic.CodePanelBlock.keyOf(digit));
     }
 
     /** Een kaart tegen de lezer van het lab: een goede van niveau 3, of een geblokkeerde. */

@@ -3792,32 +3792,70 @@ def keycard_reader_textures():
         save(im, f"block/keycard_reader_{name}.png")
 
 
+# De tekens op de toetsen van het codepaneel: 3 breed en 5 hoog (het vinkje van OK is 5 breed en 4 hoog).
+CODE_PANEL_GLYPHS = {
+    "0": ("###", "#.#", "#.#", "#.#", "###"),
+    "1": (".#.", "##.", ".#.", ".#.", "###"),
+    "2": ("###", "..#", "###", "#..", "###"),
+    "3": ("###", "..#", "###", "..#", "###"),
+    "4": ("#.#", "#.#", "###", "..#", "..#"),
+    "5": ("###", "#..", "###", "..#", "###"),
+    "6": ("###", "#..", "###", "#.#", "###"),
+    "7": ("###", "..#", "..#", "..#", "..#"),
+    "8": ("###", "#.#", "###", "#.#", "###"),
+    "9": ("###", "#.#", "###", "..#", "###"),
+    "C": ("###", "#..", "#..", "#..", "###"),
+    "OK": ("....#", "...#.", "#.#..", ".#..."),
+}
+
+
 def code_panel_textures():
     """
-    Het codepaneel: een donker kastje van 8 bij 12 pixels (x 4-11, y 2-13) met een schermpje, een
-    lampje en twaalf toetsjes (3 bij 4; rechtsonder de groene OK, linksonder de rode C).
+    Het codepaneel: een donker kastje van 8 bij 12 blokpixels (x 4-11, y 2-13) met een schermpje, een lampje en twaalf
+    toetsen (3 bij 4: 1 tot 9, linksonder de rode C, onderaan in het midden de 0, rechtsonder de groene OK met een vinkje).
+
+    Sinds hoofdstuk 163 klik je op die toetsen in de wereld (er gaat geen scherm meer open), dus ze moeten te lezen zijn: de
+    voorkant is 64 bij 64 (4 pixels per blokpixel) en op elke toets staat zijn cijfer. Waar de toetsen zitten, staat ook in
+    de mod (CodePanelBlock.KEYS_LEFT, KEYS_TOP, KEY_SIZE): een vakje is 2 bij 2 blokpixels, hier dus 8 bij 8, en de toets
+    zelf 7 bij 7. Het schermpje blijft leeg: de mod tekent er een groen blokje per getikt cijfer op (CodePanelRenderer).
     """
     body = (40, 43, 50, 255)
     edge = (22, 23, 27, 255)
-    key = (150, 156, 166, 255)
     side = img(16, 16, body)
     ImageDraw.Draw(side).rectangle([0, 0, 15, 15], outline=edge)
     save(side, "block/code_panel_side.png")
+    scale = 4
+    ink = (226, 232, 240, 255)
+    # Per soort toets: het vlak, de lichte rand (boven en links) en de donkere rand (onder en rechts).
+    grey = ((66, 71, 83, 255), (92, 98, 112, 255), (34, 37, 45, 255))
+    red = ((156, 50, 44, 255), (198, 86, 78, 255), (98, 28, 26, 255))
+    green = ((44, 142, 76, 255), (86, 190, 120, 255), (24, 88, 46, 255))
+    labels = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK")
     for name, led in INPUT_LEDS.items():
-        im = img(16, 16, body)
+        im = img(16 * scale, 16 * scale, body)
         d = ImageDraw.Draw(im)
-        d.rectangle([4, 2, 11, 13], fill=body, outline=edge)
-        d.rectangle([5, 3, 8, 4], fill=CYAN_DARK)
-        px(im, [(5, 3), (6, 3)], (80, 240, 120, 255))
-        d.rectangle([10, 3, 10, 4], fill=led)
-        for row, y in enumerate((6, 8, 10, 12)):
-            for col, x in enumerate((5, 7, 9)):
-                colour = key
-                if row == 3 and col == 0:
-                    colour = (220, 70, 60, 255)
-                elif row == 3 and col == 2:
-                    colour = (80, 220, 110, 255)
-                px(im, [(x, y)], colour)
+        # Het kastje, met een donkere rand van een halve blokpixel.
+        d.rectangle([4 * scale, 2 * scale, 12 * scale - 1, 14 * scale - 1], fill=edge)
+        d.rectangle([4 * scale + 2, 2 * scale + 2, 12 * scale - 3, 14 * scale - 3], fill=body)
+        # Het schermpje (blokpixels 5 tot 9,75 breed en 3 tot 4,75 hoog), en rechts ervan het lampje.
+        d.rectangle([20, 12, 38, 18], fill=(8, 18, 22, 255), outline=CYAN_DARK)
+        d.rectangle([41, 13, 43, 17], fill=led)
+        for index, label in enumerate(labels):
+            x0 = 20 + (index % 3) * 8
+            y0 = 20 + (index // 3) * 8
+            face, light, dark = red if label == "C" else green if label == "OK" else grey
+            d.rectangle([x0, y0, x0 + 6, y0 + 6], fill=face)
+            d.line([x0, y0, x0 + 6, y0], fill=light)
+            d.line([x0, y0, x0, y0 + 6], fill=light)
+            d.line([x0, y0 + 6, x0 + 6, y0 + 6], fill=dark)
+            d.line([x0 + 6, y0, x0 + 6, y0 + 6], fill=dark)
+            glyph = CODE_PANEL_GLYPHS[label]
+            gx = x0 + (7 - len(glyph[0])) // 2
+            gy = y0 + (7 - len(glyph)) // 2
+            for row, line in enumerate(glyph):
+                for col, mark in enumerate(line):
+                    if mark == "#":
+                        im.putpixel((gx + col, gy + row), ink)
         save(im, f"block/code_panel_{name}.png")
 
 

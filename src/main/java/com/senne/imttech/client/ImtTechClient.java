@@ -166,6 +166,9 @@ public class ImtTechClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH,
                 com.senne.imttech.client.armory.PegboardLock::onInteraction);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.armory.PegboardLock::onClientTick);
+        // Hoofdstuk 163: één klik = één toets op een codepaneel (een ingehouden klik herhaalt daar niet).
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.CodePanelKeys::onInteraction);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.CodePanelKeys::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.weapons.GunControl::onMovementInput);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 com.senne.imttech.client.weapons.GunControl::onComputeFov);
@@ -280,6 +283,9 @@ public class ImtTechClient {
         // De armory (hoofdstuk 67): wat aan een Pegboard hangt, en het etiket van een Ammo Box.
         event.registerBlockEntityRenderer(ModBlockEntities.PEGBOARD.get(), com.senne.imttech.client.armory.PegboardRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AMMO_BOX.get(), com.senne.imttech.client.armory.AmmoBoxRenderer::new);
+        // Hoofdstuk 163: het codepaneel (de toets waar je naar kijkt, de toets die net ingedrukt werd, de blokjes op zijn
+        // schermpje). Lezers, knoppen en hendels delen dit block entity; daar tekent hij niets.
+        event.registerBlockEntityRenderer(ModBlockEntities.INPUT_DEVICE.get(), com.senne.imttech.client.CodePanelRenderer::new);
     }
 
     private static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {

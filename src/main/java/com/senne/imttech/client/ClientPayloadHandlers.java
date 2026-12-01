@@ -69,14 +69,6 @@ public final class ClientPayloadHandlers {
         }
     }
 
-    /** De toetsen van een codepaneel openen (als er nog geen ander scherm openstaat). */
-    public static void onCodePanel(com.senne.imttech.network.CodePanelPayload payload, IPayloadContext context) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == null) {
-            mc.setScreen(new CodePanelScreen(payload.pos(), payload.text()));
-        }
-    }
-
     /**
      * Een hack met de Bypass Kit (hoofdstuk 12): het stroomcircuit van een lezer of de vingerafdrukken van
      * een paneel openen, een poging beantwoorden, de uitslag laten zien, of het scherm sluiten (je liep weg).
@@ -193,11 +185,16 @@ public final class ClientPayloadHandlers {
         }
     }
 
-    /** Hoofdstuk 40: het codescherm van een Computer openen, of het antwoord van de server laten zien. */
+    /**
+     * Hoofdstuk 40: het codescherm van een Computer openen, of het antwoord van de server laten zien. Hoofdstuk 163: staat op
+     * die plek geen monitor maar een beveiligingskern, dan vraagt hetzelfde scherm het wachtwoord van die kern.
+     */
     public static void onComputerCodePrompt(com.senne.imttech.network.ComputerCodePromptPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (payload.open()) {
-            mc.setScreen(new com.senne.imttech.client.os.OsLoginScreen(payload.monitor(), payload.name()));
+            boolean core = mc.level != null
+                    && mc.level.getBlockState(payload.monitor()).getBlock() instanceof com.senne.imttech.security.SecurityCoreBlock;
+            mc.setScreen(new com.senne.imttech.client.os.OsLoginScreen(payload.monitor(), payload.name(), core));
         } else if (mc.screen instanceof com.senne.imttech.client.os.OsLoginScreen login) {
             login.reply(payload.message());
         }

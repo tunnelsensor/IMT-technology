@@ -999,17 +999,31 @@ Jouw wens: "vanaf nu moet alles bij 1 netwerk horen, ben je niet verbonden met d
   het wachtwoord kent en zijn bril verbindt (een vriend), ziet en schakelt alles van dat netwerk.
 - **Wie mag er iets in zetten**: de eigenaar van de kern, wie hij vertrouwt, en wie zijn bril ermee verbond. Een apparaat van
   een vreemde in het gebied of aan de kabel van je kern komt niet in je netwerk (bij het neerzetten hoort hij dat).
-- **Forward** (een nieuwe app op de kern, ook met de laptop; niet op een Computer of telefoon): kies een apparaat, typ het
-  **IP en het wachtwoord** van een **andere** kern, en klik Forward. Ook de ingangen kunnen: keycardlezers, codepanelen,
-  netwerkknoppen en -hendels, Auth Consoles. Daarna hoort het er ook bij voor die kern: zijn diagrammen schakelen het
-  (`on("Vault door")`) en horen het (`when keycard`, `when button`...), en wie zijn bril met die kern verbond, ziet en
-  schakelt het. Je eigen kern houdt het ook. Een fout wachtwoord telt zoals bij de laptop.
-- **Op de kern die het krijgt**: in Forward staat onder **IN** wat er binnenkomt en werkt (met **Refuse** om het te weigeren); in
-  Groups geef je het een **bijnaam** en een groep van jouw netwerk; in Devices staat het onder **FORWARDED HERE**, met aan
-  en uit.
-- **Hoe lang**: zolang het **IP en het wachtwoord** van die andere kern hetzelfde blijven (jouw antwoord). Is je kern
-  gehackt, verander dan je wachtwoord en je IP: elke forward naar je kern stopt dan. In Forward staat waarom een forward niet
-  werkt ("password changed", "needs transmitters", ...).
+- **Forward** (een nieuwe app op de kern, ook met de laptop; niet op een Computer of telefoon): kies een apparaat, klik
+  **Forward...**, en typ het **IP** van een **andere** kern en een **wachtwoord dat je voor deze forward kiest** (sinds
+  1 december; 4 tot 8 tekens, a-z en 0-9; je ziet het terwijl je typt, want je moet het doorgeven). Ook de ingangen
+  kunnen: keycardlezers, codepanelen, netwerkknoppen en -hendels, Auth Consoles. De forward staat dan klaar ("waiting for
+  password") tot de andere kern hem aanneemt.
+- **Een eigen wachtwoord per forward** (sinds 1 december, jouw melding: "als je een ip forward instelt heb je meteen ip en
+  pasword van de core en kun je zo makkelijk inbreken"). Vroeger typte je hier het wachtwoord van de andere kern, en kon je
+  daarmee ook bij hem inloggen. Nu wisselt niemand het wachtwoord van een kern uit: jij kiest een wachtwoord voor deze ene
+  forward en geeft dat aan de ander. Je geeft zo toegang tot je voordeur, niet tot je hele basis. Het wachtwoord van je
+  eigen kern mag je er niet voor nemen.
+- **Op de kern die het krijgt**: in Forward, onder **Incoming**, klik **Accept...** en typ het wachtwoord van de forward. Dan
+  werkt hij: de diagrammen van die kern schakelen het apparaat (`on("Vault door")`) en horen het (`when keycard`, `when
+  button`...), en wie zijn bril met die kern verbond, ziet en schakelt het. De kern van het apparaat houdt het ook. Gaf
+  iemand al zijn deuren hetzelfde wachtwoord, dan neem je ze in één keer aan. Wat nog wacht, laat de kern niet zien (alleen
+  "2 forwards wait for a password"): een verkeerd getypt IP verklapt dus niet waar je deur staat. Een fout wachtwoord telt
+  zoals bij de laptop. De kern moet zelf een wachtwoord hebben. Verder staat onder Incoming wat er binnenkomt en werkt
+  (met **Refuse** om het te weigeren); in Groups geef je het een **bijnaam** en een groep van jouw netwerk; in Devices
+  staat het onder **FORWARDED HERE**, met aan en uit.
+- **Hoe lang**: zolang het **IP** van die andere kern klopt en hij het **wachtwoord houdt waarmee hij de forward aannam**
+  (jouw antwoord: "Het blijft werken zolang het IP en wachtwoord juist blijven"). Is je kern gehackt, verander dan je
+  wachtwoord en je IP: elke forward naar je kern stopt dan. Na een nieuw wachtwoord op je kern typ je bij Accept... het
+  wachtwoord van elke forward opnieuw (wie je kern overnam, kent dat niet). Een ander wachtwoord voor de forward zelf:
+  **Change...** op de kern van het apparaat. In Forward staat waarom een forward niet werkt ("waiting for password",
+  "needs transmitters", ...). Een forward van vóór 1 december werkt door tot die andere kern een nieuw wachtwoord krijgt;
+  daarna stel je hem opnieuw in.
 - **Een ander IP**: op de desktop, **Settings**, de rij **IP**: typ een IP (vier getallen tot 255, zoals 10.4.7.21) of
   klik **Random**. Laptops en telefoons die op afstand binnen waren, liggen eruit, en wie je IP kende (een bril, een
   forward, een laptop), heeft het nieuwe nodig. **Keycards werken gewoon verder**: een kaart kent het verborgen vaste nummer
@@ -1141,7 +1155,11 @@ redstone-lamp, een nootblok, 2 redstone en een netwerkkabel.
 
 ### Je desktop van overal (de laptop) en computers voor je basis
 De **desktop** van je beveiliging (Security OS) opent met een rechtsklik met een lege hand op je
-**Security Core**. De kern moet **stroom** hebben: zonder stroom gaat de desktop niet open, langs geen enkele weg (de kern
+**Security Core**. Is de kern **niet van jou**, dan vraagt hij sinds 1 december zijn **wachtwoord** (jouw wens: "je moet
+kunnen inloggen op een sec core ... als je het wachtwoord weet"): ken je het, dan kom je op de desktop, zolang je bij de
+kern blijft. Een fout wachtwoord staat in het logboek, de eigenaar krijgt een alarm (ook als je met het goede inlogt), en
+na 5 foute pogingen moet je even wachten. Wat alleen de eigenaar mag (valstrikken zien en zetten), mag je ook dan niet.
+Heeft de kern geen wachtwoord, dan blijft het "ACCESS DENIED": dan moet je hem hacken. De kern moet **stroom** hebben: zonder stroom gaat de desktop niet open, langs geen enkele weg (de kern
 zelf, een Computer, de laptop, de telefoon), en valt de stroom weg terwijl hij openstaat, dan gaat hij dicht. Daar hoef je
 niet altijd bij te staan:
 
@@ -1165,6 +1183,13 @@ op de kern zelf kunt.
   stroom meer heeft of iemand het wachtwoord verandert. In de app **Cameras** heb je beeld van al je
   camera's, ook als je zelf ver weg bent: de server stuurt de wereld eromheen.
 - Hacken werkt zoals altijd: klik met de laptop op een kern die niet van jou is.
+- **Ook op een Computer, op afstand** (sinds 1 december, jouw wens: "dit moet ook kunnen voor een pc"): typ in het
+  scherm SSH login het IP van de kern en, in plaats van het wachtwoord van de kern, de **code van een Computer** op zijn
+  netwerk. Je krijgt dan de desktop van die computer ("COMPUTER: Reception", REMOTE SESSION): alleen de apps die de kern
+  daar toestaat. Zo geef je iemand de code van de pc in je receptie, en niet je hele basis. De computer moet een code
+  hebben, werken (netwerk en stroom) en ingesteld zijn, en zijn stuk wereld moet geladen zijn (vlak bij de kern is dat
+  zo zodra je verbindt; een zone houdt zichzelf geladen). Een gok telt als een fout wachtwoord. De kern zelf hoeft
+  hiervoor geen wachtwoord te hebben.
 
 **Een Computer met een Monitor**, bijvoorbeeld in de receptie van je basis, om de camera's te
 bekijken of te zien wie er waar binnenkwam.
@@ -1181,8 +1206,13 @@ bekijken of te zien wie er waar binnenkwam.
    - **Who**: wie hem mag gebruiken: **Everyone** (iedereen die ervoor staat), **Trusted** (jij en
      je vertrouwde spelers uit Access; zo begint een nieuwe computer) of **Keycard group**
      (wie een geldige keycard van dit netwerk uit die groep bij zich heeft; kies de groep met < en >).
-     De eigenaar mag er altijd op.
-   - **Code**: een eigen code (4-8 tekens, a-z en 0-9), of geen. De eigenaar hoeft hem niet te typen.
+     De eigenaar mag er altijd op. Dit telt alleen voor een computer **zonder code**.
+   - **Code**: een eigen code (4-8 tekens, a-z en 0-9), of geen. De eigenaar hoeft hem niet te typen. **Met een code
+     beslist de code** (sinds 1 december, jouw wens: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder
+     trusted te moeten zijn"): iedereen mag hem proberen, en wie hem kent, komt erop, ook als hij niet bij "Who" hoort
+     (in de app staat er dan "anyone with the code gets in" achter). Eerst moest je de code kennen én vertrouwd zijn. De
+     code mag niet het wachtwoord van de kern zijn: je geeft hem aan anderen. Met de code log je ook op afstand in (zie
+     hierboven bij de laptop).
    - **APPS**: per app **Off** (staat er niet op), **View** (alleen kijken) of **Use** (ook
      bedienen). Status, Logs en Monitor hebben geen knoppen: die zijn Off of View. Een bestand lees je
      in Notes: met alleen Files zie je de mappen, met Notes erbij open je ook de bestanden. Settings
@@ -1349,8 +1379,8 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    Een **keycardlezer** of **codepaneel** hernoem je ook ter plekke: **sluipen + rechtsklik met een
    lege hand**. Dat mag alleen wie hem neerzette, of wie vertrouwd is in de basis waar hij hangt (de
    eigenaar van de kern en zijn vertrouwde spelers). Bij een lezer hoort een ander dan
-   "This keycard reader belongs to ..."; bij een paneel krijgt hij gewoon de toetsen (iedereen moet
-   een code kunnen typen). Onder het naamvak zie je meteen hoe je hem in een diagram noemt
+   "This keycard reader belongs to ..."; bij een paneel telt zijn klik gewoon als een toets (iedereen moet
+   een code kunnen tikken). Onder het naamvak zie je meteen hoe je hem in een diagram noemt
    (`when keycard("Lab door"):` of `when codepanel("Front door"):`), en typ je een andere naam, dan
    zegt het scherm in het oranje dat je die ook in je diagrammen moet veranderen. Enter of **Save**
    bewaart, Esc laat het zoals het was. Een lezer of paneel van vóór 13 oktober wordt van wie er als
@@ -1374,6 +1404,16 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    nooit meer terug. Kaarten van vóór 25 oktober (met een niveau) houden hun kleur en komen in de groepen
    `level 1` tot `level 5`. Die zitten in elkaar, dus `card.in_group("level 3")` doet wat
    `card.level >= 3` vroeger deed.
+   **De code tik je op het paneel zelf** (sinds 1 december, jouw wens: "je moet ipv een code GUI openen de code ingeven
+   door visueel er op de klikken"). Er gaat geen scherm meer open: op het **Code Panel** staan twaalf toetsen (1 tot 9,
+   de rode **C**, de 0 en de groene toets met het vinkje, **OK**), en je klikt ze met rechts aan in de wereld. De toets
+   waar je naar kijkt, licht zacht op. Elk cijfer is een groen blokje op het schermpje van het paneel (nooit het cijfer
+   zelf), hooguit acht; **C** wist alles; **OK** stuurt de code naar de kern, en dan beslist je diagram zoals altijd
+   (het lampje wordt oranje, dan groen of rood). Eén klik is één toets: houd je de knop in, dan herhaalt hij niet. Tik
+   je 10 seconden niets, dan vergeet het paneel wat er stond (`codePanelTimeout` onder `[security]`). De toets die je
+   indrukt, flitst even, ook voor wie naast je staat: **meekijken kan dus**, zoals bij een echt paneel (aan het geluid
+   hoor je niet welk cijfer het was). Het paneel heeft één rij cijfers, van wie er ook op drukt. Zonder stroom of na een
+   EMP doen de toetsen niets. Met de Bypass Kit in je hand is je klik voor de kit.
    **Een lezer weet niet wie de kaart vasthoudt** (15 november), **en een codepaneel niet wie de code
    intikt** (20 november, jouw wens: "als je een code ingeeft mag je niet kunnen cheken wie die ingeeft").
    In het logboek staat "Someone used card #1001 (staff) at Lab door" en "Someone
@@ -3190,7 +3230,10 @@ zien de holster met het pistool op je rechterheup, de granaatpouch links en de m
 de granaten steken uit hun vakjes, de magazijnen staan rechtop in de hunne. **Een pouch vullen of leeghalen**: open hem
 (uit het wiel, met een eigen toets uit Opties > Besturing, of rechtsklik met de pouch in je hand): een scherm met zijn
 vakjes boven je inventaris; sleep of shift-klik magazijnen of granaten erin en eruit. Ga je dood zonder keepInventory,
-dan vallen ze op de grond zoals de rest.
+dan vallen ze op de grond zoals de rest. **Ook de Remote EMP en de Remote Frag** gaan in de granaatpouch (sinds
+1 december, jouw wens: "je moet remote bommen ook in je pouch kunnen steken"): ze staan in het wiel naast je granaten,
+"Put away" steekt ze terug, en plak je de laatste uit je hand, dan komt de volgende uit de pouch. Een lading die nog
+scherp van een muur kwam ("Live Remote Frag"), past er niet in, net als een scherpe granaat.
 
 **Een keycard aan je nek** (sinds 12 november). Rechts naast het vakje van je rugzak zit het **nekvakje** (met Curios: het
 slot "Necklace"): klik erin met een keycard aan je muis (van een stapel één), of kies "Put away" in het wiel met een
@@ -3725,8 +3768,8 @@ Een losse pouch vul je met rechtsklik in je hand. Verven kan zoals de rugzak.
 - **MOLLE Mag Pouch** (3 magazijnen of cellen): R toont de magazijnen in je heup-pouch en daarna die in je MOLLE-pouches;
   een uitgeworpen magazijn gaat in je heup-pouch, en als die vol is (of je er geen draagt) in de MOLLE-pouch. Recept: 2
   touw, een ijzerklompje, 3 leer.
-- **MOLLE Grenade Pouch** (2 granaten): het wiel trekt eerst uit je granaatpouch en dan hieruit, en na het gooien komt de
-  volgende vanzelf. Recept: 2 ijzerklompjes, een touw, 3 leer.
+- **MOLLE Grenade Pouch** (2 granaten of remote ladingen): het wiel trekt eerst uit je granaatpouch en dan hieruit, en na
+  het gooien (of plakken) komt de volgende vanzelf. Recept: 2 ijzerklompjes, een touw, 3 leer.
 - **Dump Pouch** (2 stapels hulzen): raapt vanzelf de hulzen rond je voeten op (3 blokken, `dumpPouchRadius`), voor de
   Reloading Bench. Recept: 4 leer en een touw.
 - **IFAK** (3 genees-items: gouden appels en drankjes): in het wiel staat elk genees-item als knopje met hoeveel; aanwijzen

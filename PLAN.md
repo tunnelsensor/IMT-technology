@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 713 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 716 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -11199,10 +11199,24 @@ Mijn invulling (zeg het als je iets anders wil): de vlucht-bug eerst in het spel
 
 Aanpassingen aan wat er al is, geen nieuwe systemen. De bugs staan bij 162; de grote dingen bij 164 t/m 167.
 
-- [ ] **IP forward: een eigen wachtwoord per forward**: Jouw woorden: "je ip forward moet een ander password zijn omdat als je een ip forward instelt heb je meteen ip en pasword van de core en kun je zo makkelijk inbreken, je wil met een forward mis toegang geven tot je voordeur maar niet je hele base". Gewenst: voor elke forward kies je een eigen wachtwoord (hoofdstuk 158). Zo geef je toegang tot de voordeur, niet tot de rest van de base; het wachtwoord van de core blijft geheim.
-- [ ] **Code invoeren door op het paneel te klikken, geen code-scherm**: Jouw woorden: "je moet ipv een code GUI openen de code ingeven door visueel er op de klikken". Gewenst: alleen klikken op de knoppen van het paneel in de wereld; er gaat geen scherm meer open.
-- [ ] **Inloggen op afstand met alleen het wachtwoord, op een security core en op een pc**: Jouw woorden: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen voor een pc" en "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn". Mijn lezing van "rem": remote (op afstand). Net als de Hacking Laptop (hoofdstuk 40), maar dan zonder dat je trusted moet zijn: het wachtwoord is genoeg.
-- [ ] **Remote bommen in je pouch**: Jouw woorden: "je moet remote bommen ook in je pouch kunnen steken". Gewenst: de Remote EMP en de Remote Frag (hoofdstuk 35) gaan in de granaatpouch, net als de gewone granaten.
+Gebouwd op 1 december op de tak `plan163` in de aparte map `superheromod-wt163` (bovenop `plan140`, dus nog niet op master,
+net als 140 en 162). Geen nieuwe versie (aanpassingen aan wat er al was), wel **protocol 58**: het bericht van het oude
+codescherm bestaat niet meer, dus iedereen op de server heeft deze versie nodig.
+
+- [x] **IP forward: een eigen wachtwoord per forward**: Jouw woorden: "je ip forward moet een ander password zijn omdat als je een ip forward instelt heb je meteen ip en pasword van de core en kun je zo makkelijk inbreken, je wil met een forward mis toegang geven tot je voordeur maar niet je hele base". Gebouwd: in de app Forward klik je **Forward...**, typ je het IP van de andere kern en een **wachtwoord dat je zelf kiest** voor deze ene forward (4 tot 8 tekens, a-z en 0-9; niet het wachtwoord van je eigen kern). Het wachtwoord van de andere kern heb je niet meer nodig. De forward staat dan klaar ("waiting for password"). Op de andere kern klikt iemand in Forward, tabblad **Incoming**, op **Accept...** en typt dat wachtwoord: dan werkt hij. Zo wisselt niemand nog het wachtwoord van een kern uit. Hij blijft werken zolang die kern zijn IP en zijn eigen wachtwoord houdt; krijgt die een nieuw wachtwoord (of een nieuwe eigenaar), dan wacht de forward opnieuw tot zijn wachtwoord daar weer getypt wordt. Wat nog wacht, toont de kern niet (alleen hoeveel), en een fout wachtwoord telt zoals bij de laptop. Een forward van vóór vandaag werkt door tot die andere kern een nieuw wachtwoord krijgt.
+- [x] **Code invoeren door op het paneel te klikken, geen code-scherm**: Jouw woorden: "je moet ipv een code GUI openen de code ingeven door visueel er op de klikken". Gebouwd: er gaat geen scherm meer open. Het Code Panel heeft nu echte toetsen met cijfers op het blok (1 tot 9, de rode C, 0, en de groene OK met een vinkje; het plaatje is 4 keer zo fijn). Je klikt ze met rechts aan in de wereld: de toets waar je naar kijkt licht zacht op, een ingedrukte toets flitst, en op het schermpje van het paneel komt een groen blokje per cijfer (nooit het cijfer zelf). C wist, OK stuurt de code naar je kern, en je diagram beslist zoals altijd. Eén klik is één toets (ingehouden herhaalt hij niet), en na 10 seconden niets vergeet het paneel wat er stond (`[security] codePanelTimeout`). De Bypass Kit werkt zoals voorheen.
+- [x] **Inloggen op afstand met alleen het wachtwoord, op een security core en op een pc**: Jouw woorden: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen voor een pc" en "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn". Gebouwd, drie stukken: (1) een **Computer met een code**: de code beslist. Wie hem kent, komt erop, ook als de computer op "Trusted" staat (eerst moest je de code kennen én vertrouwd zijn, en een nieuwe computer staat op Trusted). Zonder code beslist "Who" zoals voorheen. (2) **Een pc op afstand**: in het SSH-scherm van de Hacking Laptop typ je het IP van de kern en de code van de computer; je krijgt de desktop van die computer, met alleen zijn apps. (3) **Bij de kern zelf**: wie geen eigenaar is, krijgt bij een rechtsklik op de kern het wachtwoordscherm in plaats van "ACCESS DENIED"; met het wachtwoord kom je op de desktop. Op afstand met het wachtwoord van de kern kon al (hoofdstuk 40). Elke foute poging staat in het logboek en telt mee voor de wachttijd, en de eigenaar krijgt een alarm.
+- [x] **Remote bommen in je pouch**: Jouw woorden: "je moet remote bommen ook in je pouch kunnen steken". Gebouwd: de Remote EMP en de Remote Frag gaan in de granaatpouch en de MOLLE-granaatpouch. Ze staan in het wiel naast je granaten (Alt), "Put away" steekt ze terug, en plak je de laatste uit je hand, dan komt de volgende uit de pouch. Een lading die nog scherp van een muur kwam, past er niet in (net als een scherpe granaat).
+- [x] **Tests**: drie nieuwe (op de toetsen van het paneel klikken in elke richting, met C, OK, hooguit acht cijfers en de wachttijd; inloggen met alleen een wachtwoord op een pc, een pc op afstand en bij de kern; de remote ladingen in de pouch, het wiel en aanvullen na het plakken) en de vier tests van de forwards aangepast aan het eigen wachtwoord. 716 tests: in een eerste ronde 2 rood (mijn eigen pouch-test, die op de testserver als creative plakte, aangepast; en de bekende wiebeltest `raid_starts_outside_a_base`), daarna alle 716 groen. Een laatste ronde na de aanpassingen aan de rondleidingen en het venster: 715 groen, rood alleen weer `raid_starts_outside_a_base` (raiddrones; niets van dit hoofdstuk).
+- [x] **How it works en LEESMIJ**: de animatie van het codepaneel toont nu de klikken op de toetsen (het plaatje van het oude scherm is weg); die van forwarding zegt dat je een eigen wachtwoord kiest. In LEESMIJ.md: Forward, de desktop en de Computer, het codepaneel en de granaatpouch.
+- [x] **Gezien** met `gradlew runVisualCheck -Ponly=keycards,forward,howtoall,howto:code_panel,howto:forwarding` (de rondleiding `forward` is nieuw): het paneel van dichtbij (y045: de 5 onder je kruis licht zacht op; y045b: drie cijfers getikt, drie groene blokjes op het schermpje, de 2 flitst blauw), de app Forward (fw01 tot fw05: "waiting for password", het wachtwoord dat je kiest staat leesbaar, op de andere kern "1 forward waits for a password", Accept... met sterretjes, daarna "working") en de twee animaties. Daarbij gevonden en opgelost: op een klein scherm (720p met GUI-schaal 3) viel de onderste knoppenrij van Forward achter de taakbalk (het venster was 10 pixels te hoog, al sinds hoofdstuk 158); een nieuw venster is nu nooit hoger dan wat boven de taakbalk past. Niet met screenshots bekeken (wel getest): de remote ladingen in de pouch op je heup, het wachtwoordscherm bij een kern die niet van jou is, en een pc op afstand.
+
+Mijn invullingen (zeg het als je iets anders wil):
+- Het codepaneel: de toets die iemand indrukt, flitst ook voor wie ernaast staat. Meekijken kan dus, zoals bij een echt paneel (aan het geluid hoor je niet welk cijfer). Er is één rij cijfers per paneel, van wie er ook op drukt.
+- De code van een pc en het wachtwoord van een forward mogen niet het wachtwoord van de kern zijn: die geef je aan anderen.
+- Ook een vertrouwde speler krijgt bij de kern het wachtwoordscherm (zonder wachtwoord kwam hij er al niet op; alleen de eigenaar komt er meteen op). Wat alleen de eigenaar mag (valstrikken zien en zetten), mag je met het wachtwoord nog altijd niet.
+- Een pc op afstand gaat met de laptop: het IP van de kern plus de code van de pc (een pc heeft geen eigen IP). De pc moet werken, ingesteld zijn en zijn stuk wereld moet geladen zijn (vlak bij de kern of in een zone is dat zo).
+- Een forward aannemen kan alleen op de kern zelf of met de laptop (niet op een Computer of telefoon), zoals de rest van Forward. Gaf iemand al zijn deuren hetzelfde wachtwoord, dan neem je ze in één keer aan.
 
 ### 164. De e-chest hack: een kristal uit de End en een bloeddruppel (groot)
 
@@ -11963,6 +11977,16 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 
 - [x] **IP forward: één wachtwoord per forward, of per apparaat?** (163)
       Antwoord (27 nov): je kiest voor elke forward een eigen wachtwoord.
+
+- [ ] **Codepaneel: mag wie naast je staat zien welke toets je indrukt?** (163)
+      Jouw woorden: "je moet ipv een code GUI openen de code ingeven door visueel er op de klikken"
+      Mijn invulling: ja, de ingedrukte toets flitst voor iedereen in de buurt (zoals een echt paneel; zo heeft afkijken zin).
+      Of moet alleen jij zien welke toets je raakt?
+
+- [ ] **Een pc op afstand: het IP van de kern plus de code van de pc, goed zo?** (163)
+      Jouw woorden: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen voor een pc"
+      Mijn invulling: in het SSH-scherm van de laptop typ je het IP van de kern en de code van de computer. Of wil je dat elke
+      pc een eigen IP krijgt?
 
 - [x] **Relay piston: hoe lang blijft hij uit na een puls?** (166)
       Antwoord (27 nov): hij blijft uitgeschoven zolang het signaal aan staat, of zolang de puls-tijd duurt.

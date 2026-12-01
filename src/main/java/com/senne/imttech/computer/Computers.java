@@ -106,13 +106,19 @@ public final class Computers {
     private static final Map<UUID, Long> WAIT_UNTIL = new HashMap<>();
 
     /**
-     * Mag deze speler op deze computer? De eigenaar van de kern altijd. Verder wat de kern koos (jouw wens: "wie hem mag
-     * gebruiken"): iedereen, de vertrouwde spelers (de eigenaar, zijn team en de lijst in Access), of wie een geldige
-     * keycard van dit netwerk uit de gekozen groep bij zich heeft (ergens in zijn inventaris). Geeft de reden als het
-     * niet mag, of null.
+     * Mag deze speler op deze computer? De eigenaar van de kern altijd.
+     *
+     * Hoofdstuk 163 (jouw wens: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder trusted te moeten zijn"):
+     * heeft de computer een code, dan beslist die code. Iedereen mag hem proberen, en wie hem kent, komt erop; "wie hem mag
+     * gebruiken" telt dan niet. Eerst moest je de code kennen EN vertrouwd zijn (of de kaart hebben), en een nieuwe computer
+     * staat op "trusted": een vriend met de code kwam er dus niet op.
+     *
+     * Zonder code beslist wat de kern koos (jouw wens: "wie hem mag gebruiken"): iedereen, de vertrouwde spelers (de
+     * eigenaar, zijn team en de lijst in Access), of wie een geldige keycard van dit netwerk uit de gekozen groep bij zich
+     * heeft (ergens in zijn inventaris). Geeft de reden als het niet mag, of null.
      */
     public static @Nullable Component mayEnter(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer) {
-        if (player.getUUID().equals(core.ownerId())) {
+        if (player.getUUID().equals(core.ownerId()) || computer.hasCode()) {
             return null;
         }
         return switch (computer.who()) {
@@ -191,6 +197,11 @@ public final class Computers {
      */
     public static void enterCode(ServerPlayer player, BlockPos monitor, String code) {
         ServerLevel level = player.serverLevel();
+        // Hoofdstuk 163: hetzelfde scherm vraagt ook het wachtwoord van een kern die niet van jou is (een rechtsklik erop).
+        if (level.isLoaded(monitor) && level.getBlockEntity(monitor) instanceof SecurityCoreBlockEntity) {
+            SecurityOs.enterPassword(player, monitor, code);
+            return;
+        }
         BlockPos computer = computerNextTo(level, monitor);
         if (computer == null || player.distanceToSqr(monitor.getCenter()) > SecurityOs.REACH * SecurityOs.REACH
                 || !(level.getBlockEntity(computer) instanceof ComputerBlockEntity entity)) {
@@ -228,6 +239,24 @@ public final class Computers {
         WRONG.remove(player.getUUID());
         WAIT_UNTIL.remove(player.getUUID());
         open(player, core, entity, monitor);
+    }
+
+    /**
+     * Hoofdstuk 163 (jouw wens: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen
+     * voor een pc"): de computer op het netwerk van deze kern die deze code heeft, om er op afstand op in te loggen (met de
+     * laptop: het IP van de kern en de code van de computer, zie SecurityOs.login). Alleen een computer die werkt en ingesteld
+     * is, en waarvan het stuk wereld geladen is; null als er geen is. Hebben er twee dezelfde code, dan de eerste op naam.
+     */
+    public static @Nullable ComputerBlockEntity byCode(ServerLevel level, SecurityCoreBlockEntity core, String code) {
+        ComputerBlockEntity found = null;
+        for (BlockPos pos : SecurityDevices.scan(level, core).computers()) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ComputerBlockEntity entity && entity.hasCode()
+                    && entity.checkCode(code) && !entity.rights().empty() && problem(level, pos) == null
+                    && (found == null || entity.name().compareToIgnoreCase(found.name()) < 0)) {
+                found = entity;
+            }
+        }
+        return found;
     }
 
     /** De desktop van deze computer echt openen, en in het logboek: wie er waar inlogde (zie de app Logs, Show: entries). */
@@ -344,10 +373,15 @@ public final class Computers {
                         return new Result("Code rejected: " + problem, true);
                     }
                 }
+                if (!code.isEmpty() && core.checkPassword(code)) {
+                    // Hoofdstuk 163: de code van een computer geef je aan anderen; het wachtwoord van de kern is dat nooit.
+                    return new Result("Code rejected: that is the password of this system", true);
+                }
                 computer.setCode(code, level.random);
                 core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name,
                         name, java.util.List.of());
-                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set", false);
+                // Hoofdstuk 163: met een code beslist de code (ook wie niet vertrouwd is, komt er dan op).
+                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (anyone who knows it can log in)", false);
             }
             case "pc_app" -> {
                 String app = args.getString("app");

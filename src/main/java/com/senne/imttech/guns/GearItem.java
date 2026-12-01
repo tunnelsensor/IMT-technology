@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * De dingen die je draagt om snel bij je wapens te kunnen (hoofdstuk 52, stap 2, jouw wens): de <b>Holster</b> (één
- * pistool), de <b>Grenade Pouch</b> (granaten, 4 vakjes) en de <b>Magazine Pouch</b> (magazijnen, 3 vakjes). Je draagt
+ * pistool), de <b>Grenade Pouch</b> (granaten en remote ladingen, 4 vakjes) en de <b>Magazine Pouch</b> (magazijnen, 3 vakjes). Je draagt
  * ze in een Curios-slot als die mod erbij zit, anders in de eigen vakjes naast je harnas (zie Gear). Wat erin zit,
  * staat in het data component GEAR_CONTENTS. Met het wiel (linker Alt) trek je het pistool of een granaat.
  */
@@ -49,8 +49,7 @@ public class GearItem extends Item {
                 // Hoofdstuk 103: een lang vuurwapen (de MP5, de AK-47...) past er niet in; dat hangt aan een sling.
                 case HOLSTER -> (FirearmItem.typeOf(stack) != null && !FirearmItem.typeOf(stack).longGun)
                         || com.senne.imttech.weapons.LaserGunItem.typeOf(stack) == com.senne.imttech.weapons.GunType.PISTOL;
-                // Hoofdstuk 69: geen scherpe granaat (in de pouch zou zijn lont stilstaan).
-                case GRENADE_POUCH -> stack.getItem() instanceof GrenadeItem && !GrenadeItem.isLive(stack);
+                case GRENADE_POUCH -> fitsGrenadePouch(stack);
                 // Sinds hoofdstuk 55 ook energiecellen (het magazijn van een lasergeweer).
                 case MAG_POUCH -> MagazineItem.typeOf(stack) != null || stack.getItem() instanceof com.senne.imttech.weapons.EnergyCellItem;
             };
@@ -79,6 +78,18 @@ public class GearItem extends Item {
             Gear.openHeld(serverPlayer, hand);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+    }
+
+    /**
+     * Past dit in een granaatpouch (die aan je heup en de MOLLE-pouch op je rugzak)? Elke granaat, en sinds hoofdstuk 163 ook
+     * de Remote EMP en de Remote Frag (jouw wens: "je moet remote bommen ook in je pouch kunnen steken"). Hoofdstuk 69: geen
+     * scherpe granaat (in de pouch zou zijn lont stilstaan), en net zo geen lading die nog scherp van een muur gehaald is
+     * (die hoort bij de trigger van iemand anders; ook het Pegboard neemt hem niet).
+     */
+    public static boolean fitsGrenadePouch(ItemStack stack) {
+        return stack.getItem() instanceof GrenadeItem && !GrenadeItem.isLive(stack)
+                || stack.getItem() instanceof com.senne.imttech.weapons.RemoteChargeItem
+                && !com.senne.imttech.weapons.RemoteChargeItem.isLive(stack);
     }
 
     /** Wat voor ding dit is, of null. */

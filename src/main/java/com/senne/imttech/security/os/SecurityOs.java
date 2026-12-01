@@ -192,8 +192,10 @@ public final class SecurityOs {
     // ================================================================ Openen en sluiten
 
     /**
-     * Rechtsklik met lege hand op de kern. Alleen de eigenaar komt op de desktop; een vertrouwde
-     * speler niet, en wie de beveiliging niet bezit moet eerst hacken (met de laptop).
+     * Rechtsklik met lege hand op de kern. De eigenaar komt meteen op de desktop. Wie de beveiliging niet bezit (ook een
+     * vertrouwde speler), krijgt sinds hoofdstuk 163 het wachtwoordscherm (jouw wens: "je moet kunnen inloggen op een sec
+     * core ... als je het wachtwoord weet"): met het wachtwoord van de kern kom je erop, zie {@link #enterPassword}. Heeft
+     * de kern geen wachtwoord, dan blijft het bij hacken (met de laptop).
      */
     public static void open(ServerPlayer player, BlockPos corePos) {
         ServerLevel level = player.serverLevel();
@@ -220,6 +222,12 @@ public final class SecurityOs {
             return;
         }
         if (!isOwner(player, core)) {
+            if (core.hasPassword()) {
+                // Hoofdstuk 163: niet jouw kern, maar ken je het wachtwoord? Het scherm dat ook een Computer gebruikt.
+                ModNetwork.sendTo(player, new com.senne.imttech.network.ComputerCodePromptPayload(corePos.immutable(),
+                        core.hostname(), "", true));
+                return;
+            }
             player.displayClientMessage(Component.translatable("os.imttech.msg.access_denied")
                     .withStyle(ChatFormatting.RED), true);
             return;
@@ -229,6 +237,51 @@ public final class SecurityOs {
         if (openFor(player, core, false)) {
             level.playSound(null, corePos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
         }
+    }
+
+    /**
+     * Hoofdstuk 163: het wachtwoord van het wachtwoordscherm bij de kern (zie {@link #open}). Alles wordt opnieuw nagekeken
+     * (je kon intussen weglopen, de stroom kon wegvallen). Een fout wachtwoord telt precies zoals op afstand: een regel in
+     * het logboek, de eigenaar krijgt een alarm, en na [security] passwordAttempts keer moet je even wachten. Het goede:
+     * de desktop gaat open zoals voor de eigenaar (je moet bij de kern blijven), de eigenaar hoort het, en het staat in het
+     * logboek. Wat alleen de eigenaar mag (valstrikken zien en zetten, eigendom), mag je ook met het wachtwoord niet.
+     */
+    public static void enterPassword(ServerPlayer player, BlockPos corePos, String password) {
+        ServerLevel level = player.serverLevel();
+        java.util.function.Consumer<String> reply = message ->
+                ModNetwork.sendTo(player, com.senne.imttech.network.ComputerCodePromptPayload.reply(corePos, message));
+        if (!(level.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity core)
+                || player.distanceToSqr(corePos.getCenter()) > REACH * REACH) {
+            reply.accept("You are too far from the security core.");
+            return;
+        }
+        if (!core.isOnline()) {
+            reply.accept("This system has no power.");
+            return;
+        }
+        if (!core.hasPassword()) {
+            reply.accept("This system has no password to log in with.");
+            return;
+        }
+        Long waitUntil = WAIT_UNTIL.get(player.getUUID());
+        if (waitUntil != null && level.getGameTime() < waitUntil) {
+            reply.accept("Too many wrong passwords: wait " + (int) Math.ceil((waitUntil - level.getGameTime()) / 20.0) + " s.");
+            return;
+        }
+        if (!passwordOk(player, core, password, reply, false)) {
+            return;
+        }
+        boolean owner = isOwner(player, core);
+        if (!openFor(player, core, false)) {
+            reply.accept("Access denied.");
+            return;
+        }
+        level.playSound(null, corePos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.4f, 1.8f);
+        core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " logged in at the core with the password");
+        if (!owner) {
+            alertOwner(level, core, player, "os.imttech.msg.login_alert_local");
+        }
+        com.senne.imttech.logic.LogicDevices.refresh(level, core, player);
     }
 
     /**
@@ -396,13 +449,19 @@ public final class SecurityOs {
      *   <li>een fout wachtwoord: een regel in het logboek, de eigenaar krijgt een alarm (hooguit één per minuut per
      *       speler), en na [security] passwordAttempts keer moet je even wachten;</li>
      *   <li>het goede wachtwoord: de desktop opent op afstand ("REMOTE SESSION"), de laptop onthoudt het IP, en ben je
-     *       niet de eigenaar, dan weet de eigenaar het meteen.</li>
+     *       niet de eigenaar, dan weet de eigenaar het meteen;</li>
+     *   <li>hoofdstuk 163 (jouw wens: "dit moet ook kunnen voor een pc"): is wat je typte niet het wachtwoord van de kern
+     *       maar de code van een Computer op zijn netwerk, dan opent de desktop van DIE computer op afstand, met alleen
+     *       de apps die de kern daar toestaat (zie {@link #remoteComputer}).</li>
      * </ul>
      */
     public static void login(ServerPlayer player, String ip, String password) {
         ServerLevel here = player.serverLevel();
         if (!hasLaptop(player)) {
             reply(player, "You need a Hacking Laptop to log in from a distance.");
+            return;
+        }
+        if (remoteComputer(player, ip, password)) {
             return;
         }
         SecurityCoreBlockEntity core = connect(player, ip, password, message -> reply(player, message));
@@ -419,6 +478,12 @@ public final class SecurityOs {
         if (!owner) {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
+        rememberIp(player, core);
+        com.senne.imttech.logic.LogicDevices.refresh(here, core, player);
+    }
+
+    /** De laptop van deze speler onthoudt het IP van deze kern (het staat de volgende keer al in het inlogscherm). */
+    private static void rememberIp(ServerPlayer player, SecurityCoreBlockEntity core) {
         ItemStack laptop = player.getMainHandItem().is(ModItems.HACKING_LAPTOP.get()) ? player.getMainHandItem()
                 : player.getOffhandItem().is(ModItems.HACKING_LAPTOP.get()) ? player.getOffhandItem() : ItemStack.EMPTY;
         for (int i = 0; laptop.isEmpty() && i < player.getInventory().getContainerSize(); i++) {
@@ -429,7 +494,52 @@ public final class SecurityOs {
         if (!laptop.isEmpty()) {
             laptop.set(com.senne.imttech.registry.ModDataComponents.LAST_IP.get(), core.ip());
         }
-        com.senne.imttech.logic.LogicDevices.refresh(here, core, player);
+    }
+
+    /**
+     * Hoofdstuk 163: op afstand inloggen op een Computer (jouw wens: "je moet kunnen inloggen op een sec core rem als je het
+     * wachtwoord weet en dit moet ook kunnen voor een pc"). In het inlogscherm van de laptop typ je het IP van de kern en,
+     * in plaats van het wachtwoord van de kern, de code van de computer. Je krijgt dan de desktop van die computer: alleen
+     * de apps die de kern daar toestaat. Zo geef je iemand de code van de pc bij je receptie, en niet je hele basis.
+     *
+     * Geeft true als dit zo'n login was (de desktop is open, of we zeiden waarom niet). False: het was geen code van een
+     * computer; dan gaat het gewone inloggen verder (dat telt een fout wachtwoord, zie {@link #connect}). We kijken hier dus
+     * alleen, zonder iets te tellen of te melden: wie nog moet wachten of buitengesloten is, krijgt dat van connect te horen.
+     */
+    private static boolean remoteComputer(ServerPlayer player, String ip, String password) {
+        ServerLevel here = player.serverLevel();
+        Long waitUntil = WAIT_UNTIL.get(player.getUUID());
+        if (waitUntil != null && here.getGameTime() < waitUntil) {
+            return false;
+        }
+        GlobalPos where = CoreNetworkData.get(here).find(ip.strip());
+        if (where == null || !where.dimension().equals(here.dimension())) {
+            return false;
+        }
+        BlockPos pos = where.pos();
+        here.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (!(here.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core) || !core.isOnline()
+                || core.checkPassword(password) || lockedSeconds(player, core) > 0) {
+            return false;
+        }
+        com.senne.imttech.computer.ComputerBlockEntity computer =
+                com.senne.imttech.computer.Computers.byCode(here, core, password);
+        if (computer == null) {
+            return false;
+        }
+        WRONG.remove(player.getUUID());
+        if (!openFor(player, core, true, computer.getBlockPos(), core.getBlockPos())) {
+            reply(player, "Connection refused.");
+            return true;
+        }
+        String name = player.getGameProfile().getName();
+        core.logEvent(EventLog.Type.LOGIN, name + " logged in at " + computer.name() + " (remote)", computer.name(),
+                java.util.List.of());
+        if (!isOwner(player, core)) {
+            alertOwner(here, core, player, "os.imttech.msg.login_alert");
+        }
+        rememberIp(player, core);
+        return true;
     }
 
     /**
@@ -488,19 +598,34 @@ public final class SecurityOs {
                     : "This system takes no logins: it has no password. Take it over on site with a Hacking Laptop.");
             return null;
         }
+        return passwordOk(player, core, password, reply, true) ? core : null;
+    }
+
+    /**
+     * Het wachtwoord van deze kern nakijken, voor inloggen op afstand ({@link #connect}) en, sinds hoofdstuk 163, bij de
+     * kern zelf ({@link #enterPassword}). Eerst of deze speler hier nog buitengesloten is (na een valstrik). Een fout
+     * wachtwoord: tellen, een regel in het logboek, de eigenaar waarschuwen (hooguit één keer per minuut per speler), en na
+     * [security] passwordAttempts keer even wachten. {@code reply} hoort waarom het niet lukte. {@code remote} is alleen voor
+     * de teksten: van ver, of bij de kern.
+     */
+    private static boolean passwordOk(ServerPlayer player, SecurityCoreBlockEntity core, String password,
+                                      java.util.function.Consumer<String> reply, boolean remote) {
+        ServerLevel here = player.serverLevel();
+        long now = here.getGameTime();
+        boolean owner = isOwner(player, core);
         int locked = lockedSeconds(player, core);
         if (locked > 0) {
             reply.accept("ACCESS DENIED: you are locked out of this system for " + locked + " s.");
-            return null;
+            return false;
         }
         String name = player.getGameProfile().getName();
         if (!core.checkPassword(password)) {
             int wrong = WRONG.merge(player.getUUID(), 1, Integer::sum);
-            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password from " + name + " (remote)");
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password from " + name + (remote ? " (remote)" : " (at the core)"));
             Long lastAlert = LAST_FAIL_ALERT.get(player.getUUID());
             if (!owner && (lastAlert == null || now - lastAlert > FAIL_ALERT_EVERY)) {
                 LAST_FAIL_ALERT.put(player.getUUID(), now);
-                alertOwner(here, core, player, "os.imttech.msg.login_fail_alert");
+                alertOwner(here, core, player, remote ? "os.imttech.msg.login_fail_alert" : "os.imttech.msg.login_fail_alert_local");
             }
             if (wrong >= Math.max(1, Math.round(ImtConfig.Security.PASSWORD_ATTEMPTS))) {
                 WRONG.remove(player.getUUID());
@@ -510,11 +635,11 @@ public final class SecurityOs {
             } else {
                 reply.accept("Permission denied, please try again.");
             }
-            return null;
+            return false;
         }
         WRONG.remove(player.getUUID());
         WAIT_UNTIL.remove(player.getUUID());
-        return core;
+        return true;
     }
 
     /** Een antwoord voor het inlogscherm (waarom het niet lukte). */
@@ -524,8 +649,12 @@ public final class SecurityOs {
 
     /** Een alarm van I.M.T voor de eigenaar (als hij online is, waar hij ook is). */
     private static void alertOwner(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer who, String key) {
-        core.addMessage(who.getGameProfile().getName() + (key.endsWith("login_alert") ? " logged in remotely"
-                : " typed a wrong password (remote)"), true);
+        core.addMessage(who.getGameProfile().getName() + switch (key) {
+            case "os.imttech.msg.login_alert" -> " logged in remotely";
+            case "os.imttech.msg.login_alert_local" -> " logged in at the core with the password"; // hoofdstuk 163
+            case "os.imttech.msg.login_fail_alert_local" -> " typed a wrong password (at the core)";
+            default -> " typed a wrong password (remote)";
+        }, true);
         ServerPlayer owner = core.ownerId() == null ? null : level.getServer().getPlayerList().getPlayer(core.ownerId());
         if (owner != null && owner != who) {
             ImtServer.send(owner, Component.translatable(key, who.getGameProfile().getName(), core.hostname()),
@@ -710,8 +839,9 @@ public final class SecurityOs {
                         player, core, payload.op(), args);
                 notify(player, core, session, result.text(), result.error());
             }
-            case "fwd_set", "fwd_stop", "fwd_refuse", "fwd_toggle" -> {
-                // Hoofdstuk 158: de app Forward (en een geforward apparaat aan of uit in Devices), zie Forwards.
+            case "fwd_set", "fwd_stop", "fwd_accept", "fwd_refuse", "fwd_toggle" -> {
+                // Hoofdstuk 158: de app Forward (en een geforward apparaat aan of uit in Devices), zie Forwards. Hoofdstuk 163:
+                // fwd_accept, het wachtwoord van een forward typen op de kern die het apparaat krijgt.
                 com.senne.imttech.security.net.Forwards.Result result =
                         com.senne.imttech.security.net.Forwards.handle(player, core, payload.op(), args);
                 session.sentGroups = Integer.MIN_VALUE;
@@ -2155,6 +2285,7 @@ public final class SecurityOs {
         WAIT_UNTIL.clear();
         LAST_FAIL_ALERT.clear();
         com.senne.imttech.computer.Computers.clear();
+        com.senne.imttech.security.net.Forwards.clear();
         com.senne.imttech.security.SecurityDevices.clear();
         com.senne.imttech.logic.LogicServer.clear();
         com.senne.imttech.logic.LogicEvents.clear();

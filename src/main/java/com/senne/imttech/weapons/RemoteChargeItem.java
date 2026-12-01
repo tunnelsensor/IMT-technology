@@ -57,6 +57,33 @@ public class RemoteChargeItem extends BlockItem {
         return isLive(stack) ? Component.translatable("item.imttech.live", name) : name;
     }
 
+    /**
+     * Hoofdstuk 163 (jouw wens: "je moet remote bommen ook in je pouch kunnen steken"): plakte je de laatste lading uit je
+     * hand, dan komt de volgende van die soort uit je granaatpouch, net als bij een granaat die je gooit.
+     *
+     * Dat gebeurt een tel later, niet hier. NeoForge vraagt na dit plakken nog aan de andere mods of het mag; zegt er een
+     * nee, dan haalt het de lading weer van de muur en zet het hem terug in de stapel die je vasthield. Lag daar dan al de
+     * volgende uit je pouch, dan was die eerste lading weg.
+     */
+    @Override
+    public net.minecraft.world.InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext context) {
+        Player player = context.getPlayer();
+        net.minecraft.world.InteractionHand hand = context.getHand();
+        net.minecraft.world.InteractionResult result = super.place(context);
+        if (result.consumesAction() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            int slot = serverPlayer.getInventory().selected;
+            net.minecraft.server.MinecraftServer server = serverPlayer.server;
+            server.tell(new net.minecraft.server.TickTask(server.getTickCount(), () -> {
+                // Nog dezelfde hand, en echt leeg (refillGrenade kijkt dat na)? Dan de volgende.
+                if (serverPlayer.isAlive() && !serverPlayer.hasDisconnected() && serverPlayer.getInventory().selected == slot) {
+                    com.senne.imttech.guns.Gear.refillGrenade(serverPlayer, this, hand);
+                }
+            }));
+        }
+        return result;
+    }
+
     /** Net geplakt: wie het deed, meteen koppelen aan de trigger die je bij je hebt, en (een frag) het alarm. */
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {

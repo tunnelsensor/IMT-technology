@@ -15,7 +15,6 @@ import com.senne.imttech.security.SecurityCoreBlockEntity;
 import com.senne.imttech.security.SecurityCores;
 import com.senne.imttech.security.SecurityDevices;
 import com.senne.imttech.security.os.EventLog;
-import com.senne.imttech.security.os.SecurityOs;
 import com.senne.imttech.shield.DomeGeneratorBlock;
 import com.senne.imttech.shield.LaserBridgeBlock;
 import com.senne.imttech.shield.LaserEmitterBlock;
@@ -40,19 +39,34 @@ import org.jetbrains.annotations.Nullable;
  * <h2>Wat het doet</h2>
  * Je zit aan de desktop van de kern waar het apparaat bij hoort. Per apparaat van dit netwerk (relais, lichtschakelaars,
  * koepels, laserpoorten en -bruggen, torentjes, camera's, speakers, kanten van een stroomkast, en de ingangen: keycardlezers,
- * codepanelen, knoppen, hendels, Auth Consoles) typ je het IP en het wachtwoord van een ANDERE kern. Klopt het, dan hoort het
- * apparaat voortaan ook bij het netwerk van die kern: wie zijn bril met die kern verbond, ziet en schakelt het, de diagrammen
- * van die kern schakelen het en horen het (when turned_on, when keycard...), en het staat in zijn Devices. Een kern in een
- * andere dimensie kan ook, als beide kernen een Interdimensional Transmitter met stroom hebben (jouw antwoord).
+ * codepanelen, knoppen, hendels, Auth Consoles) typ je het IP van een ANDERE kern en een wachtwoord. Daarna hoort het apparaat
+ * ook bij het netwerk van die kern: wie zijn bril met die kern verbond, ziet en schakelt het, de diagrammen van die kern
+ * schakelen het en horen het (when turned_on, when keycard...), en het staat in zijn Devices. Een kern in een andere dimensie
+ * kan ook, als beide kernen een Interdimensional Transmitter met stroom hebben (jouw antwoord).
+ *
+ * <h2>Het wachtwoord (hoofdstuk 163)</h2>
+ * Eerst typte je hier het wachtwoord van de andere kern. Jouw melding van 27 november: "je ip forward moet een ander password
+ * zijn omdat als je een ip forward instelt heb je meteen ip en pasword van de core en kun je zo makkelijk inbreken, je wil met
+ * een forward mis toegang geven tot je voordeur maar niet je hele base". Jouw antwoord: "je kiest voor elke forward een eigen
+ * wachtwoord". Nu:
+ * <ol>
+ *   <li>wie de forward instelt, KIEST een wachtwoord voor deze ene forward (4 tot 8 tekens, a-z en 0-9, en niet het
+ *       wachtwoord van zijn eigen kern). De forward staat dan klaar, maar werkt nog niet;</li>
+ *   <li>op de andere kern typt iemand dat wachtwoord in Forward > Incoming > Accept... Dan werkt hij.</li>
+ * </ol>
+ * Zo wisselt niemand het wachtwoord van een kern uit: je geeft toegang tot je voordeur, niet tot je hele basis. Wie de forward
+ * instelt, kan niets in het netwerk van de andere kern zetten zonder dat die het aanneemt; en wat nog wacht, laat de andere
+ * kern niet zien (alleen hoeveel er wachten), zodat een verkeerd getypt IP niet verklapt waar je deur staat.
  *
  * <h2>Hoe lang het werkt</h2>
- * Zolang het IP en het wachtwoord van de andere kern kloppen (jouw antwoord: "Het blijft werken zolang het IP en wachtwoord
- * juist blijven, dus als je iets hackt is het slim om IP en wachtwoord te veranderen"). Het wachtwoord zelf bewaren we niet,
- * alleen zijn stempel (zie SystemPassword.stamp): een nieuw wachtwoord of een ander IP op die kern, en de forward stopt. Op
- * de andere kern zie je in Forward wat er binnenkomt, en daar kun je een forward weigeren (Refuse).
+ * Zolang het IP klopt en de andere kern het wachtwoord houdt waarmee hij de forward aannam (jouw antwoord bij hoofdstuk 158:
+ * "Het blijft werken zolang het IP en wachtwoord juist blijven, dus als je iets hackt is het slim om IP en wachtwoord te
+ * veranderen"). Een nieuw wachtwoord of een nieuwe eigenaar op die kern: de forward wacht weer, en zijn eigen wachtwoord moet
+ * daar opnieuw getypt worden. Een ander IP: hij stopt. Op de andere kern zie je in Forward wat er binnenkomt, en daar kun je
+ * een forward weigeren (Refuse). Een nieuw wachtwoord voor de forward zelf: Change... op de kern van het apparaat.
  *
- * Een fout wachtwoord telt zoals bij de laptop (na te veel even wachten), komt in het logboek van die kern, en zijn eigenaar
- * hoort het. Alleen op de kern zelf en met de laptop (niet op een Computer of telefoon).
+ * Een fout wachtwoord bij het aannemen telt zoals bij de laptop (na te veel even wachten) en komt in het logboek van die
+ * kern. Alleen op de kern zelf en met de laptop (niet op een Computer of telefoon).
  */
 public final class Forwards {
     private Forwards() {}
@@ -76,10 +90,22 @@ public final class Forwards {
         return switch (op) {
             case "fwd_set" -> set(player, core, system, args);
             case "fwd_stop" -> stop(player, core, system, args);
+            case "fwd_accept" -> accept(player, core, system, args);
             case "fwd_refuse" -> refuse(player, core, args);
             case "fwd_toggle" -> toggle(player, core, args);
             default -> Result.fail("");
         };
+    }
+
+    /** Hoofdstuk 163: hoeveel foute forward-wachtwoorden na elkaar deze speler al typte (tot [security] passwordAttempts). */
+    private static final java.util.Map<UUID, Integer> WRONG = new java.util.HashMap<>();
+    /** Na te veel foute wachtwoorden: tot wanneer (speltijd) deze speler moet wachten. */
+    private static final java.util.Map<UUID, Long> WAIT_UNTIL = new java.util.HashMap<>();
+
+    /** Bij het afsluiten van de wereld: de foute wachtwoorden vergeten. */
+    public static void clear() {
+        WRONG.clear();
+        WAIT_UNTIL.clear();
     }
 
     // ================================================================ Wat hoort bij dit netwerk
@@ -148,7 +174,11 @@ public final class Forwards {
 
     // ================================================================ Instellen, stoppen, weigeren
 
-    /** {@code fwd_set}: dit apparaat naar de kern met dit IP, met haar wachtwoord. */
+    /**
+     * {@code fwd_set}: dit apparaat naar de kern met dit IP, met een wachtwoord dat je voor deze forward kiest (hoofdstuk 163).
+     * Het wachtwoord van de andere kern heb je niet nodig, en we kijken ook niet in die kern (zijn stuk wereld hoeft niet
+     * geladen te zijn): de forward staat klaar tot iemand hem daar aanneemt (zie {@link #accept}).
+     */
     private static Result set(ServerPlayer player, SecurityCoreBlockEntity core, UUID system, CompoundTag args) {
         ServerLevel level = player.serverLevel();
         DeviceKey key = DeviceKey.load(args);
@@ -167,40 +197,115 @@ public final class Forwards {
         if (ip.equals(core.ip())) {
             return Result.fail("That is the IP of this system itself");
         }
-        String[] said = {""};
-        SecurityCoreBlockEntity target = SecurityOs.connect(player, ip, password, message -> said[0] = message, true);
-        if (target == null) {
-            return Result.fail(said[0].isEmpty() ? "That did not work" : said[0]);
+        String problem = com.senne.imttech.security.os.SystemPassword.problem(password);
+        if (problem != null) {
+            return Result.fail("Pick a password for this forward: " + problem);
         }
-        if (target.ownerId() == null) {
-            return Result.fail("That system has no owner, so there is no network to forward to");
-        }
-        if (target.systemId() != null && target.systemId().equals(system)) {
-            return Result.fail("That is this system itself");
+        if (core.checkPassword(password)) {
+            // Dit wachtwoord geef je aan iemand anders: dan mag het niet dat van je eigen kern zijn (daar ging het om).
+            return Result.fail("Pick another password than the one of this system: you give this one to someone else");
         }
         MinecraftServer server = level.getServer();
-        String name = player.getGameProfile().getName();
-        NetworkBooks.get(server).setForward(system, key, new NetworkBook.Forward(target.ip(), target.hostname(),
-                target.passwordStamp(), name, level.getGameTime(), label, target.systemId()));
-        ServerLevel targetLevel = (ServerLevel) target.getLevel();
-        GlobalPos targetPos = GlobalPos.of(targetLevel.dimension(), target.getBlockPos());
-        com.senne.imttech.logic.Datacenters.get(server).updateStamp(targetPos, target.passwordStamp());
-        core.logEvent(EventLog.Type.SYSTEM, name + " forwarded " + label + " to " + target.hostname() + " (" + target.ip() + ")");
-        target.logEvent(EventLog.Type.SYSTEM, label + " of " + core.hostname() + " is forwarded here by " + name);
-        if (!player.getUUID().equals(target.ownerId())) {
-            // Iemand anders kent het wachtwoord: dat moet de eigenaar van die kern weten.
-            target.addMessage(name + " forwarded " + label + " of " + core.hostname() + " to this system", true);
-            ServerPlayer owner = server.getPlayerList().getPlayer(target.ownerId());
-            if (owner != null && owner != player) {
-                ImtServer.send(owner, Component.translatable("imt.imttech.msg.forward_alert", name, label, target.hostname()),
-                        ImtMessagePayload.Level.ALERT);
-            }
+        GlobalPos targetPos = CoreNetworkData.get(server).find(ip);
+        Networks.CoreInfo target = Networks.info(server, targetPos);
+        if (target == null) {
+            return Result.fail("No system answers at " + ip);
         }
-        boolean otherDimension = !targetLevel.dimension().equals(level.dimension());
+        if (target.system().equals(system)) {
+            return Result.fail("That is this system itself");
+        }
+        String name = player.getGameProfile().getName();
+        String host = target.host().isEmpty() ? ip : target.host();
+        NetworkBooks.get(server).setForward(system, key, new NetworkBook.Forward(target.ip(), host, "", name,
+                level.getGameTime(), label, target.system(),
+                com.senne.imttech.security.os.SystemPassword.create(password, level.random)));
+        core.logEvent(EventLog.Type.SYSTEM, name + " set up a forward of " + label + " to " + host + " (" + target.ip() + ")");
+        boolean otherDimension = !targetPos.dimension().equals(level.dimension());
         String needs = otherDimension && !(CoreNetworkData.get(server).hasTransmitter(server, GlobalPos.of(level.dimension(),
                 core.getBlockPos())) && CoreNetworkData.get(server).hasTransmitter(server, targetPos))
                 ? " It is in another dimension: both systems need a powered Interdimensional Transmitter." : "";
-        return Result.ok(label + " is forwarded to " + target.hostname() + "." + needs);
+        return Result.ok(label + " waits for " + host + ": there, type this password in Forward > Incoming > Accept." + needs);
+    }
+
+    /**
+     * {@code fwd_accept}, op de kern die het apparaat krijgt (hoofdstuk 163): het wachtwoord van een forward typen. Elke
+     * forward die voor deze kern klaarstaat en dat wachtwoord heeft, werkt vanaf nu (gaf iemand al zijn deuren hetzelfde
+     * wachtwoord, dan neem je ze in één keer aan). Welke forwards er wachten, zegt de kern niet: alleen het goede wachtwoord
+     * laat ze zien.
+     *
+     * De kern moet zelf een eigenaar en een wachtwoord hebben: de forward blijft zolang de kern dat wachtwoord houdt (zie
+     * NetworkBook.Forward). Een fout wachtwoord telt zoals bij de laptop: het komt in het logboek, en na [security]
+     * passwordAttempts keer moet je even wachten.
+     */
+    private static Result accept(ServerPlayer player, SecurityCoreBlockEntity core, UUID system, CompoundTag args) {
+        ServerLevel level = player.serverLevel();
+        MinecraftServer server = level.getServer();
+        String password = args.getString("pw");
+        long now = level.getGameTime();
+        Long waitUntil = WAIT_UNTIL.get(player.getUUID());
+        if (waitUntil != null && now < waitUntil) {
+            return Result.fail("Too many wrong passwords: wait " + (int) Math.ceil((waitUntil - now) / 20.0) + " s.");
+        }
+        if (core.ownerId() == null || !core.hasPassword()) {
+            return Result.fail("Set a password on this system first (Settings): a forward stays as long as this system keeps it");
+        }
+        if (!com.senne.imttech.security.os.SystemPassword.isValid(password)) {
+            return Result.fail("Type the password of the forward");
+        }
+        NetworkBooks books = NetworkBooks.get(server);
+        java.util.List<NetworkBooks.Incoming> hits = new java.util.ArrayList<>();
+        for (NetworkBooks.Incoming incoming : books.incoming(core.ip())) {
+            NetworkBook.Forward forward = incoming.forward();
+            if (!incoming.source().equals(system) && forward.waitsFor(core) && forward.key().matches(password)) {
+                hits.add(incoming);
+            }
+        }
+        String name = player.getGameProfile().getName();
+        if (hits.isEmpty()) {
+            int wrong = WRONG.merge(player.getUUID(), 1, Integer::sum);
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong forward password from " + name);
+            if (wrong >= Math.max(1, Math.round(com.senne.imttech.config.ImtConfig.Security.PASSWORD_ATTEMPTS))) {
+                WRONG.remove(player.getUUID());
+                long ticks = Math.max(20, Math.round(com.senne.imttech.config.ImtConfig.Security.PASSWORD_LOCKOUT_MILLIS / 50.0));
+                WAIT_UNTIL.put(player.getUUID(), now + ticks);
+                return Result.fail("No forward to this system has that password. Too many tries: wait "
+                        + (int) Math.ceil(ticks / 20.0) + " s.");
+            }
+            return Result.fail("No forward to this system has that password");
+        }
+        WRONG.remove(player.getUUID());
+        WAIT_UNTIL.remove(player.getUUID());
+        String stamp = core.passwordStamp();
+        // Ook als het stuk wereld van deze kern straks niet geladen is, moet de forward weten welk wachtwoord hij nu heeft.
+        com.senne.imttech.logic.Datacenters.get(server).updateStamp(GlobalPos.of(core.getLevel().dimension(), core.getBlockPos()),
+                stamp);
+        String first = "";
+        for (NetworkBooks.Incoming hit : hits) {
+            NetworkBook.Forward forward = hit.forward();
+            books.setForward(hit.source(), hit.key(), forward.acceptedWith(stamp));
+            String host = Networks.hostOf(server, hit.source());
+            if (first.isEmpty()) {
+                first = forward.label() + " from " + host;
+            }
+            core.logEvent(EventLog.Type.SYSTEM, forward.label() + " of " + host + " is forwarded here by " + forward.by()
+                    + " (accepted by " + name + ")");
+            GlobalPos from = CoreNetworkData.get(server).findSystem(hit.source());
+            ServerLevel there = from == null ? null : server.getLevel(from.dimension());
+            if (there != null && there.isLoaded(from.pos()) && there.getBlockEntity(from.pos()) instanceof SecurityCoreBlockEntity origin) {
+                origin.logEvent(EventLog.Type.SYSTEM, core.hostname() + " accepted the forward of " + forward.label());
+                origin.addMessage(core.hostname() + " accepted the forward of " + forward.label(), false);
+            }
+            if (!player.getUUID().equals(core.ownerId())) {
+                // Iemand anders dan de eigenaar zette iets in dit netwerk: dat moet de eigenaar weten.
+                core.addMessage(name + " accepted the forward of " + forward.label() + " from " + host, true);
+                ServerPlayer owner = server.getPlayerList().getPlayer(core.ownerId());
+                if (owner != null && owner != player) {
+                    ImtServer.send(owner, Component.translatable("imt.imttech.msg.forward_alert", name, forward.label(), core.hostname()),
+                            ImtMessagePayload.Level.ALERT);
+                }
+            }
+        }
+        return Result.ok(hits.size() == 1 ? "Accepted " + first : "Accepted " + hits.size() + " devices");
     }
 
     /** {@code fwd_stop}: dit apparaat wordt niet meer geforward. */
@@ -271,8 +376,10 @@ public final class Forwards {
 
     /**
      * Voor het scherm van de app Forward: "out" = de apparaten van dit netwerk (eigen apparaten uit het boek en de ingangen)
-     * met waar ze naartoe gaan en hoe dat ervoor staat; "in" = wat andere kernen hierheen forwarden; "tx" = heeft deze kern een
-     * Interdimensional Transmitter met stroom. Alleen wat in het geheugen staat (dit gebeurt elke halve seconde).
+     * met waar ze naartoe gaan en hoe dat ervoor staat; "in" = wat andere kernen hierheen forwarden en hier aangenomen is;
+     * "wait" = hoeveel forwards hier nog op hun wachtwoord wachten (hoofdstuk 163: alleen het aantal, niet welke); "tx" =
+     * heeft deze kern een Interdimensional Transmitter met stroom. Alleen wat in het geheugen staat (dit gebeurt elke halve
+     * seconde).
      */
     public static CompoundTag snapshot(ServerLevel level, SecurityCoreBlockEntity core) {
         CompoundTag tag = new CompoundTag();
@@ -298,7 +405,11 @@ public final class Forwards {
         }
         tag.put("out", out);
         ListTag in = new ListTag();
+        int waiting = 0;
         for (NetworkBooks.Incoming incoming : books.incoming(core.ip())) {
+            if (!incoming.source().equals(system) && incoming.forward().waitsFor(core)) {
+                waiting++; // hoofdstuk 163: hij wacht op zijn wachtwoord (Accept...); wat het is, laten we niet zien
+            }
             if (incoming.source().equals(system) || !incoming.forward().meantFor(core)) {
                 continue; // niet voor deze kern bedoeld (een andere kern had dit IP), zie Forward.meantFor
             }
@@ -316,6 +427,7 @@ public final class Forwards {
             in.add(item);
         }
         tag.put("in", in);
+        tag.putInt("wait", waiting);
         tag.putBoolean("tx", CoreNetworkData.get(server).hasTransmitter(server, GlobalPos.of(level.dimension(), core.getBlockPos())));
         return tag;
     }

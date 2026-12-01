@@ -68,8 +68,10 @@ public class OsLoginScreen extends Screen {
 
     private final Mode mode;
     private final String startIp;
-    /** De monitor van een Computer met een code, of null. */
+    /** De monitor van een Computer met een code (of, hoofdstuk 163, de kern die om zijn wachtwoord vraagt), of null. */
     private final @Nullable BlockPos monitor;
+    /** Hoofdstuk 163: vraagt dit scherm het wachtwoord van een kern die niet van jou is (in plaats van de code van een Computer)? */
+    private final boolean corePassword;
     private @Nullable EditBox ipBox;
     private @Nullable EditBox passwordBox;
     private @Nullable Button connectButton;
@@ -87,10 +89,19 @@ public class OsLoginScreen extends Screen {
 
     /** Het codescherm van een Computer (de monitor waarop je klikte, en de naam van de computer). */
     public OsLoginScreen(BlockPos monitor, String computerName) {
-        super(Component.literal(computerName + ": enter the code"));
+        this(monitor, computerName, false);
+    }
+
+    /**
+     * Hetzelfde scherm met één vak, voor de code van een Computer of (hoofdstuk 163, {@code corePassword}) het wachtwoord
+     * van een kern die niet van jou is: {@code monitor} is dan de plek van die kern, {@code computerName} zijn naam.
+     */
+    public OsLoginScreen(BlockPos monitor, String computerName, boolean corePassword) {
+        super(Component.literal(computerName + (corePassword ? ": log in" : ": enter the code")));
         this.mode = Mode.COMPUTER;
         this.startIp = "";
         this.monitor = monitor;
+        this.corePassword = corePassword;
     }
 
     /** Een scherm van de laptop of de telefoon (hoofdstuk 50); {@code label} is het IP of de naam van het systeem. */
@@ -106,6 +117,7 @@ public class OsLoginScreen extends Screen {
         this.mode = mode;
         this.startIp = mode == Mode.LAPTOP || mode == Mode.PHONE_LOGIN || mode == Mode.GLASSES ? label : "";
         this.monitor = null;
+        this.corePassword = false;
     }
 
     public Mode mode() {
@@ -228,7 +240,7 @@ public class OsLoginScreen extends Screen {
         waiting = true;
         switch (mode) {
             case COMPUTER -> {
-                message = "Checking the code...";
+                message = corePassword ? "Checking the password..." : "Checking the code...";
                 PacketDistributor.sendToServer(new com.senne.imttech.network.ComputerCodePayload(monitor, password()));
             }
             case LAPTOP -> {
@@ -298,8 +310,9 @@ public class OsLoginScreen extends Screen {
         g.drawString(font, title, left + MARGIN, top + 8, HudStyle.argb(255, HudStyle.CYAN), true);
         switch (mode) {
             case COMPUTER -> {
-                g.drawString(font, "Code", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
-                hint(g, "This computer asks for a code.", top + 30);
+                g.drawString(font, corePassword ? "Password" : "Code", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
+                hint(g, corePassword ? "Not your system. Know its password? Then you can log in."
+                        : "This computer asks for a code.", top + 30);
             }
             case PHONE_PIN -> {
                 g.drawString(font, "PIN", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
@@ -319,8 +332,10 @@ public class OsLoginScreen extends Screen {
                 g.drawString(font, "IP address", left + MARGIN, top + 24, HudStyle.argb(200, HudStyle.WHITE), false);
                 g.drawString(font, "Password", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
                 // Eén regel (eronder komt de melding): kort genoeg voor het paneel.
+                // Hoofdstuk 163: met de laptop kan het wachtwoord ook de code van een Computer op dat netwerk zijn.
                 g.drawString(font, mode == Mode.PHONE_LOGIN ? "Your core's IP (Status) and password."
-                        : "The IP is in the Status app of a security core.", left + MARGIN, top + 88, HudStyle.argb(150, HudStyle.WHITE), false);
+                        : "A core's IP (Status), and its password or a computer's code.", left + MARGIN, top + 88,
+                        HudStyle.argb(150, HudStyle.WHITE), false);
             }
         }
         if (!message.isEmpty()) {

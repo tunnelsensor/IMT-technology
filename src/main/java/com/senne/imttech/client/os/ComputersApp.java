@@ -255,7 +255,10 @@ final class ComputersApp {
             int bx = x + LABEL_W + 34;
             bx += OsDraw.button(g, font, bx, y + 46, hasCode ? "Change" : "Set code", true, HudStyle.CYAN) + 4;
             if (hasCode) {
-                OsDraw.button(g, font, bx, y + 46, "Clear", true, HudStyle.RED);
+                bx += OsDraw.button(g, font, bx, y + 46, "Clear", true, HudStyle.RED) + 6;
+                // Hoofdstuk 163: met een code beslist de code (ook wie niet bij "Who" hoort, komt erop als hij hem kent).
+                g.drawString(font, OsDraw.fitRight(font, "anyone with the code gets in", x + w - 2 - bx), bx, y + 48,
+                        HudStyle.argb(255, OsDraw.GREY), false);
             }
         }
         // De apps, in kolommen van zeven (zie appCell).

@@ -61,20 +61,46 @@ public final class NetworkBook {
     private int revision;
 
     /**
-     * Een forward (de app Forward): dit apparaat mag gebruikt worden door de kern met dit IP, zolang die het wachtwoord heeft
-     * dat hij had toen de forward ingesteld werd (jouw antwoord: "Het blijft werken zolang het IP en wachtwoord juist blijven").
-     * Het wachtwoord zelf bewaren we niet, alleen zijn "stempel" (zie SystemPassword.stamp): een nieuw wachtwoord geeft een
-     * nieuwe stempel.
+     * Een forward (de app Forward): dit apparaat mag gebruikt worden door de kern met dit IP.
+     *
+     * Hoofdstuk 163 (jouw melding: "je ip forward moet een ander password zijn omdat als je een ip forward instelt heb je
+     * meteen ip en pasword van de core en kun je zo makkelijk inbreken"; jouw antwoord: "je kiest voor elke forward een eigen
+     * wachtwoord"): een forward heeft een EIGEN wachtwoord ({@code key}), gekozen door wie hem instelt. Het wachtwoord van
+     * geen van beide kernen komt eraan te pas. De forward werkt pas als iemand op de andere kern dat wachtwoord typt (Forward
+     * > Incoming > Accept...): dan onthoudt hij in {@code stamp} met welk wachtwoord van die kern hij aangenomen is.
+     *
+     * Hij blijft werken zolang het IP klopt en die kern dat wachtwoord houdt (jouw antwoord bij hoofdstuk 158: "Het blijft
+     * werken zolang het IP en wachtwoord juist blijven, dus als je iets hackt is het slim om IP en wachtwoord te veranderen").
+     * Krijgt die kern een nieuw wachtwoord of een nieuwe eigenaar (een overname wist het wachtwoord), dan wacht de forward
+     * weer: het wachtwoord van de forward moet daar opnieuw getypt worden. Wachtwoorden zelf bewaren we nooit: van het eigen
+     * wachtwoord alleen de vingerafdruk (SystemPassword), van dat van de kern alleen de "stempel" (SystemPassword.stamp).
      *
      * @param ip    het IP van de kern die het apparaat krijgt
      * @param host  de naam van die kern (om te laten zien)
-     * @param stamp de stempel van zijn wachtwoord toen
+     * @param stamp de stempel van het wachtwoord van die kern toen hij de forward aannam; leeg = nog niet aangenomen
      * @param by    wie de forward instelde
      * @param since wanneer (speltijd)
      * @param label hoe het apparaat heette toen (voor een keycardlezer, paneel, knop of hendel: die staan in geen boek, en
      *              hun stuk wereld is misschien niet geladen als de andere kern hun naam wil weten)
+     * @param key   het eigen wachtwoord van deze forward (zijn vingerafdruk); null = een forward van vóór hoofdstuk 163, die
+     *              met het wachtwoord van de andere kern ingesteld werd (hij werkt door tot die kern een nieuw wachtwoord
+     *              krijgt; daarna moet hij opnieuw ingesteld worden)
      */
-    public record Forward(String ip, String host, String stamp, String by, long since, String label, @Nullable UUID target) {
+    public record Forward(String ip, String host, String stamp, String by, long since, String label, @Nullable UUID target,
+                          com.senne.imttech.security.os.@Nullable SystemPassword key) {
+        /** Dezelfde forward, nu aangenomen door de kern die dit wachtwoord (deze stempel) heeft. */
+        public Forward acceptedWith(String coreStamp) {
+            return new Forward(ip, host, coreStamp, by, since, label, target, key);
+        }
+
+        /**
+         * Wacht deze forward op deze kern: is hij voor deze kern ingesteld, heeft hij een eigen wachtwoord, en is hij hier
+         * (met het wachtwoord dat de kern nu heeft) nog niet aangenomen?
+         */
+        public boolean waitsFor(com.senne.imttech.security.SecurityCoreBlockEntity core) {
+            return key != null && target != null && target.equals(core.systemId()) && !meantFor(core);
+        }
+
         CompoundTag save(DeviceKey key) {
             CompoundTag tag = key.save();
             tag.putString("Ip", ip);
@@ -86,6 +112,9 @@ public final class NetworkBook {
             if (target != null) {
                 tag.putUUID("Target", target);
             }
+            if (this.key != null) {
+                tag.put("Key", this.key.save());
+            }
             return tag;
         }
 
@@ -93,14 +122,16 @@ public final class NetworkBook {
             String ip = tag.getString("Ip");
             return ip.isEmpty() ? null
                     : new Forward(ip, tag.getString("Host"), tag.getString("Stamp"), tag.getString("By"), tag.getLong("Since"),
-                    tag.getString("Label"), tag.hasUUID("Target") ? tag.getUUID("Target") : null);
+                    tag.getString("Label"), tag.hasUUID("Target") ? tag.getUUID("Target") : null,
+                    tag.contains("Key") ? com.senne.imttech.security.os.SystemPassword.load(tag.getCompound("Key")) : null);
         }
 
         /**
          * Is deze forward bedoeld voor deze kern? Hij onthoudt het vaste nummer van de kern waarvoor hij ingesteld werd: een
          * andere kern die later hetzelfde IP kreeg (de vorige werd weggehakt of kreeg een ander IP), ziet hem niet en kan hem
          * niet weigeren (gevonden door de nalezing). Een forward zonder nummer (van vóór die fix) herkent hem aan zijn
-         * wachtwoord.
+         * wachtwoord. En hij moet hier aangenomen zijn (hoofdstuk 163): een forward die nog op zijn wachtwoord wacht, ziet
+         * de kern niet (alleen dat er een wacht, zie {@link #waitsFor}).
          */
         public boolean meantFor(com.senne.imttech.security.SecurityCoreBlockEntity core) {
             // En met het wachtwoord van nu: een forward van vóór een nieuw wachtwoord (of een overname met de laptop, die het

@@ -3559,15 +3559,21 @@ public final class VisualCheck {
             t.onServer(0, player -> com.senne.imttech.logic.InputDeviceBlock.flash(player.serverLevel(), reader,
                     com.senne.imttech.logic.InputLight.DENIED));
             t.shot(4, "y04_reader_denied");
-            // Het codepaneel: de toetsen, met vier cijfers ingetypt (je ziet sterretjes).
-            t.step(0, () -> {
-                Minecraft.getInstance().setScreen(new com.senne.imttech.client.CodePanelScreen(reader.east(), "Front door"));
-                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.CodePanelScreen panel) {
-                    panel.tourType("4321");
-                }
-            });
+            // Het codepaneel (hoofdstuk 163): van dichtbij. Eerst alleen je kruis op de 5 (die licht zacht op); dan drie
+            // cijfers getikt op de toetsen van het blok zelf (drie blokjes op het schermpje), de laatste flitst nog.
+            BlockPos keypad = reader.east();
+            t.stand(5, keypad.getX() + 0.5, -60, keypad.getZ() + 1.0, 180, 35);
+            t.lookAt(5, com.senne.imttech.logic.CodePanelBlock.keyCentre(Direction.SOUTH, keypad, 4));
             t.shot(10, "y045_code_panel");
-            t.close(0);
+            t.onServer(0, player -> {
+                com.senne.imttech.logic.CodePanelBlock.press(player.serverLevel(), keypad, player,
+                        com.senne.imttech.logic.CodePanelBlock.keyOf('4'));
+                com.senne.imttech.logic.CodePanelBlock.press(player.serverLevel(), keypad, player,
+                        com.senne.imttech.logic.CodePanelBlock.keyOf('3'));
+            });
+            t.onServer(4, player -> com.senne.imttech.logic.CodePanelBlock.press(player.serverLevel(), keypad, player,
+                    com.senne.imttech.logic.CodePanelBlock.keyOf('2')));
+            t.shot(3, "y045b_code_panel_typed");
             // De app Keycards (25 oktober: met groepen links). Eerst de groepen: "security" en "lab" in "staff",
             // "night shift" in "security", en "guest" bovenaan. Dan een kaart schrijven in "lab".
             t.stand(30, 100.5, -60, -77.5, 180, 20);
@@ -4227,6 +4233,78 @@ public final class VisualCheck {
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
             // Hoofdstuk 158: de bril weer los van de kern van de relais (de rest van de rondleiding verwacht geen verbinding).
             t.onServer(0, DevNetworks::disconnect);
+        }
+
+        // --- Hoofdstuk 163: de app Forward met een eigen wachtwoord per forward. Naast de kern van de relais een tweede
+        // kern (ook van jou). "Door 1" wordt naar de tweede geforward met het wachtwoord door42: op de eerste kern staat hij op
+        // "waiting for password", en Forward... voor "Door 2" toont het IP en het wachtwoord dat je kiest (leesbaar). Op de
+        // tweede kern zegt Incoming dat er 1 forward wacht, Accept... vraagt het wachtwoord (sterretjes), en daarna staat
+        // "Door 1" onder Incoming. Alleen met -Ponly=forward; daarna is de tweede kern weer weg.
+        if (want("forward")) {
+            BlockPos y = RELAY_YARD;
+            BlockPos home = y.offset(0, 0, 3);
+            BlockPos away = y.offset(-4, 0, 3);
+            String[] awayIp = {""};
+            t.onServer(0, VisualCheck::buildRelayYard);
+            t.onServer(5, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setBlockAndUpdate(away, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+                if (level.getBlockEntity(away) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                    be.setOwner(player);
+                    be.ensureSystem(level);
+                    be.setPassword("bravo1", level.random);
+                    awayIp[0] = be.ip();
+                }
+                for (BlockPos core : new BlockPos[] {home, away}) {
+                    level.setBlockAndUpdate(core.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+                    if (level.getBlockEntity(core.below()) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+                        charger.fill(200_000);
+                    }
+                    if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                        be.powerTick(level);
+                    }
+                }
+                if (level.getBlockEntity(home) instanceof com.senne.imttech.security.SecurityCoreBlockEntity from) {
+                    net.minecraft.nbt.CompoundTag args = new com.senne.imttech.security.net.DeviceKey(level.dimension(),
+                            y.offset(1, 0, 0), -1).save();
+                    args.putString("ip", awayIp[0]);
+                    args.putString("pw", "door42");
+                    ImtTech.LOGGER.info("[visual check] forward: {}",
+                            com.senne.imttech.security.net.Forwards.handle(player, from, "fwd_set", args).text());
+                }
+            });
+            t.stand(5, y.getX() - 1.5, y.getY(), y.getZ() + 5.5, 180, 30);
+            t.onServer(5, player -> com.senne.imttech.security.os.SecurityOs.open(player, home));
+            t.step(15, () -> forwardApp(os -> os.tourForward(false, "Door 1")));
+            t.shot(10, "fw01_forward_waiting");
+            t.step(0, () -> forwardApp(os -> os.tourForwardType(false, "Door 2", awayIp[0], "door42")));
+            t.shot(10, "fw02_forward_typing");
+            t.close(0);
+            t.onServer(5, player -> com.senne.imttech.security.os.SecurityOs.open(player, away));
+            t.step(15, () -> forwardApp(os -> os.tourForward(true, null)));
+            t.shot(10, "fw03_incoming_waits");
+            t.step(0, () -> forwardApp(os -> os.tourForwardType(true, null, "", "door42")));
+            t.shot(10, "fw04_accept_typing");
+            t.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(away) instanceof com.senne.imttech.security.SecurityCoreBlockEntity to) {
+                    net.minecraft.nbt.CompoundTag args = new net.minecraft.nbt.CompoundTag();
+                    args.putString("pw", "door42");
+                    ImtTech.LOGGER.info("[visual check] accept: {}",
+                            com.senne.imttech.security.net.Forwards.handle(player, to, "fwd_accept", args).text());
+                }
+            });
+            t.step(15, () -> forwardApp(os -> os.tourForward(true, "Door 1")));
+            t.shot(10, "fw05_incoming_accepted");
+            t.close(0);
+            t.onServer(0, player -> {
+                ServerLevel level = player.serverLevel();
+                if (level.getBlockEntity(home) instanceof com.senne.imttech.security.SecurityCoreBlockEntity from) {
+                    com.senne.imttech.security.net.Forwards.handle(player, from, "fwd_stop",
+                            new com.senne.imttech.security.net.DeviceKey(level.dimension(), y.offset(1, 0, 0), -1).save());
+                }
+                level.setBlockAndUpdate(away, Blocks.AIR.defaultBlockState());
+                DevNetworks.disconnect(player);
+            });
         }
 
         // --- Barsten herstellen (hoofdstuk 11): de Crusher en de Compactor aan het werk, elk naast een
@@ -7971,6 +8049,13 @@ public final class VisualCheck {
     }
     /** Het IP van de kern van de receptie (de server zet het, het inlogscherm van de laptop typt het; ook de showcase). */
     static String computerDeskIp = "";
+
+    /** Hoofdstuk 163: iets doen met de desktop die openstaat (voor de rondleiding van de app Forward). */
+    private static void forwardApp(java.util.function.Consumer<com.senne.imttech.client.os.SecurityOsScreen> action) {
+        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.SecurityOsScreen os) {
+            action.accept(os);
+        }
+    }
 
     /**
      * Een kern (wachtwoord "recept1") met een netwerkkabel naar twee computers met elk een monitor: "Reception" (voor

@@ -25,19 +25,22 @@ import org.jetbrains.annotations.Nullable;
  *  Device          Kind        Forwarded to          Status
  *  Front door      relay       end-base (10.4.2.9)   working
  *  Vault gate      laser gate  -
- *  Lab door        reader      main (10.1.0.4)       password changed
+ *  Lab door        reader      main (10.1.0.4)       waiting for password
  *  ...
  *  [Forward...] [Stop]     Pick a device, then Forward... to send it to another system.
- *  IP [10.4.2.9   ]  Password [******]  [OK] [Cancel]          (na Forward...)
+ *  IP [10.4.2.9   ]  Password [door42]  [OK] [Cancel]          (na Forward...)
  * </pre>
  *
  * <ul>
- *   <li><b>This network</b>: de apparaten van deze kern. Forward... vraagt het IP en het wachtwoord van de andere kern;
- *       Stop haalt de forward weg.</li>
- *   <li><b>Incoming</b>: wat andere kernen naar deze kern forwarden. Refuse weigert het; On en Off zetten het aan of uit.</li>
+ *   <li><b>This network</b>: de apparaten van deze kern. Forward... vraagt het IP van de andere kern en een wachtwoord dat
+ *       je voor deze forward KIEST (hoofdstuk 163, jouw antwoord: "je kiest voor elke forward een eigen wachtwoord"); Stop
+ *       haalt de forward weg.</li>
+ *   <li><b>Incoming</b>: wat andere kernen naar deze kern forwarden. Accept... vraagt het wachtwoord van een forward die
+ *       klaarstaat (daarna werkt hij); Refuse weigert er een; On en Off zetten hem aan of uit.</li>
  * </ul>
- * Alles komt uit de momentopname van de desktop (het stuk "forward", zie Forwards.snapshot). Het wachtwoord gaat één keer naar
- * de server en wordt nergens bewaard of getoond (je typt sterretjes).
+ * Alles komt uit de momentopname van de desktop (het stuk "forward", zie Forwards.snapshot). Een wachtwoord gaat één keer naar
+ * de server en wordt nergens bewaard. Het wachtwoord dat je kiest, zie je terwijl je het typt (je moet het doorgeven); het
+ * wachtwoord dat je bij Accept... typt, staat er in sterretjes.
  */
 final class ForwardApp {
     private static final int ROW = 11;
@@ -52,7 +55,7 @@ final class ForwardApp {
     private int visibleRows = 1;
     /** De gekozen regel: zijn plek en kanaal (D/P/C), zodat hij gekozen blijft als de lijst ververst. */
     private @Nullable String selected;
-    /** Typ je nu een IP en wachtwoord (na Forward...)? */
+    /** Typ je nu (na Forward... of Change...: een IP en een wachtwoord; na Accept...: alleen een wachtwoord)? */
     private boolean typing;
     private @Nullable EditBox ipBox;
     private @Nullable EditBox passwordBox;
@@ -93,7 +96,7 @@ final class ForwardApp {
             case "LEFT_NETWORK" -> "left that network";
             case "NO_SYSTEM" -> "no system at that IP";
             case "SELF" -> "same system";
-            case "PASSWORD" -> "password changed";
+            case "PASSWORD" -> "waiting for password"; // hoofdstuk 163: de andere kern nam hem (nog) niet aan
             case "NO_TRANSMITTER" -> "needs transmitters";
             default -> "";
         };
@@ -102,7 +105,7 @@ final class ForwardApp {
     private static int stateColour(String state) {
         return switch (state) {
             case "LIVE" -> HudStyle.GREEN;
-            case "NO_TRANSMITTER" -> HudStyle.ORANGE;
+            case "NO_TRANSMITTER", "PASSWORD" -> HudStyle.ORANGE;
             case "" -> OsDraw.GREY;
             default -> HudStyle.RED;
         };
@@ -169,11 +172,11 @@ final class ForwardApp {
             g.drawString(font, hint, x + 6, listTop + 2, HudStyle.argb(255, OsDraw.GREY), false);
         }
 
-        // Onderaan: de knoppen voor de gekozen regel, of het IP en het wachtwoord.
+        // Onderaan: de knoppen voor de gekozen regel, of het IP en het wachtwoord (bij Incoming alleen een wachtwoord).
         int by = a.y() + a.h() - OsDraw.BUTTON_H;
         CompoundTag pick = selectedRow();
-        if (typing && pick != null) {
-            renderTyping(g, font, a, pick, mx, my, partialTick);
+        if (typing && (incoming || pick != null)) {
+            renderTyping(g, font, a, incoming ? null : pick, mx, my, partialTick);
             return;
         }
         typing = false;
@@ -183,16 +186,23 @@ final class ForwardApp {
             bx += button(g, font, bx, by, forwarded ? "Change..." : "Forward...", pick != null, HudStyle.CYAN, this::startTyping) + 3;
             bx += button(g, font, bx, by, "Stop", forwarded, HudStyle.RED, () -> send("fwd_stop", pick)) + 6;
             String hint = pick == null ? "Pick a device, then Forward... to send it to another system."
-                    : forwarded ? "Stop: it is not forwarded anymore." : "Forward...: type the IP and password of the other system.";
+                    : forwarded && "PASSWORD".equals(pick.getString("st")) ? "The other system types its password: Incoming > Accept..."
+                    : forwarded ? "Stop: it is not forwarded anymore."
+                    : "Forward...: the IP of the other system, and a password you pick for this forward.";
             g.drawString(font, OsDraw.fitRight(font, hint, x + a.w() - bx), bx, by + 2, HudStyle.argb(255, OsDraw.GREY), false);
         } else {
+            // Hoofdstuk 163: hoeveel forwards hier nog op hun wachtwoord wachten (welke, zegt de kern niet).
+            int waiting = data.getInt("wait");
             boolean switchable = pick != null && pick.getBoolean("sw") && "LIVE".equals(pick.getString("st"));
+            bx += button(g, font, bx, by, "Accept...", true, HudStyle.GREEN, this::startTyping) + 3;
             bx += button(g, font, bx, by, "Refuse", pick != null, HudStyle.RED, () -> send("fwd_refuse", pick)) + 3;
             bx += button(g, font, bx, by, "On", switchable, HudStyle.GREEN, () -> toggle(pick, true)) + 3;
             bx += button(g, font, bx, by, "Off", switchable, HudStyle.ORANGE, () -> toggle(pick, false)) + 6;
-            String hint = pick == null ? "Devices other systems forward to this one."
+            String hint = waiting > 0 ? waiting + (waiting == 1 ? " forward waits" : " forwards wait") + " for a password: Accept..."
+                    : pick == null ? "Accept...: type the password of a forward sent to this system."
                     : "Refuse: this system does not take it anymore.";
-            g.drawString(font, OsDraw.fitRight(font, hint, x + a.w() - bx), bx, by + 2, HudStyle.argb(255, OsDraw.GREY), false);
+            g.drawString(font, OsDraw.fitRight(font, hint, x + a.w() - bx), bx, by + 2,
+                    HudStyle.argb(255, waiting > 0 ? HudStyle.ORANGE : OsDraw.GREY), false);
         }
     }
 
@@ -205,26 +215,34 @@ final class ForwardApp {
         return w;
     }
 
-    /** De twee vakjes (IP en wachtwoord) met OK en Cancel, onder de lijst. */
-    private void renderTyping(GuiGraphics g, Font font, SecurityOsScreen.Area a, CompoundTag pick, int mx, int my, float partialTick) {
+    /**
+     * De vakjes met OK en Cancel, onder de lijst. Met een apparaat ({@code pick}): het IP van de andere kern en het wachtwoord
+     * dat je voor deze forward kiest. Zonder (Incoming, Accept...): alleen het wachtwoord van een forward die klaarstaat.
+     */
+    private void renderTyping(GuiGraphics g, Font font, SecurityOsScreen.Area a, @Nullable CompoundTag pick, int mx, int my,
+                              float partialTick) {
         int x = a.x();
         int line1 = a.y() + a.h() - 2 * OsDraw.BUTTON_H - 3;
         int line2 = a.y() + a.h() - OsDraw.BUTTON_H;
-        g.drawString(font, OsDraw.fitRight(font, "Forward " + pick.getString("name") + " to another system:", a.w()), x, line1 + 2,
-                HudStyle.argb(255, HudStyle.WHITE), false);
+        String title = pick == null ? "Accept a forward: type the password its owner picked for it."
+                : "Forward " + pick.getString("name") + ": the IP of the other system, and a password you pick.";
+        g.drawString(font, OsDraw.fitRight(font, title, a.w()), x, line1 + 2, HudStyle.argb(255, HudStyle.WHITE), false);
         EditBox ip = ipBox();
         EditBox password = passwordBox();
         int lx = x;
-        g.drawString(font, "IP", lx, line2 + 2, HudStyle.argb(255, OsDraw.GREY), false);
-        lx += font.width("IP") + 4;
-        int ipW = font.width("255.255.255.255") + 8;
-        OsDraw.field(g, lx, line2, lx + ipW, line2 + OsDraw.BUTTON_H, ip.isFocused());
-        ip.setX(lx + 3);
-        ip.setY(line2 + 2);
-        ip.setWidth(ipW - 6);
-        ip.render(g, mx, my, partialTick);
-        hits.add(new Hit(lx, line2, ipW, OsDraw.BUTTON_H, () -> focus(ip)));
-        lx += ipW + 6;
+        if (pick != null) {
+            g.drawString(font, "IP", lx, line2 + 2, HudStyle.argb(255, OsDraw.GREY), false);
+            lx += font.width("IP") + 4;
+            int ipW = font.width("255.255.255.255") + 8;
+            OsDraw.field(g, lx, line2, lx + ipW, line2 + OsDraw.BUTTON_H, ip.isFocused());
+            ip.setX(lx + 3);
+            ip.setY(line2 + 2);
+            ip.setWidth(ipW - 6);
+            ip.render(g, mx, my, partialTick);
+            int ipX = lx;
+            hits.add(new Hit(ipX, line2, ipW, OsDraw.BUTTON_H, () -> focus(ip)));
+            lx += ipW + 6;
+        }
         g.drawString(font, "Password", lx, line2 + 2, HudStyle.argb(255, OsDraw.GREY), false);
         lx += font.width("Password") + 4;
         int pwW = font.width("********") + 10;
@@ -235,7 +253,8 @@ final class ForwardApp {
         password.render(g, mx, my, partialTick);
         hits.add(new Hit(lx, line2, pwW, OsDraw.BUTTON_H, () -> focus(password)));
         lx += pwW + 6;
-        lx += button(g, font, lx, line2, "OK", !ip.getValue().isBlank(), HudStyle.GREEN, this::submit) + 3;
+        boolean ready = !password.getValue().isEmpty() && (pick == null || !ip.getValue().isBlank());
+        lx += button(g, font, lx, line2, "OK", ready, HudStyle.GREEN, this::submit) + 3;
         button(g, font, lx, line2, "Cancel", true, OsDraw.GREY, this::cancel);
     }
 
@@ -256,6 +275,13 @@ final class ForwardApp {
     }
 
     private void startTyping() {
+        if (incoming) {
+            // Accept...: alleen het wachtwoord van de forward.
+            typing = true;
+            passwordBox().setValue("");
+            focus(passwordBox());
+            return;
+        }
         CompoundTag pick = selectedRow();
         if (pick == null) {
             return;
@@ -275,6 +301,16 @@ final class ForwardApp {
     }
 
     private void submit() {
+        if (incoming) {
+            // Hoofdstuk 163: het wachtwoord van een forward die hier klaarstaat.
+            if (!passwordBox().getValue().isEmpty()) {
+                CompoundTag args = new CompoundTag();
+                args.putString("pw", passwordBox().getValue());
+                screen.send("fwd_accept", args);
+            }
+            cancel();
+            return;
+        }
         CompoundTag pick = selectedRow();
         if (pick == null) {
             return;
@@ -329,8 +365,10 @@ final class ForwardApp {
             passwordBox.setBordered(false);
             passwordBox.setMaxLength(SystemPassword.MAX_LENGTH);
             passwordBox.setFilter(value -> value.chars().allMatch(c -> c >= 'a' && c <= 'z' || c >= '0' && c <= '9'));
-            // Sterretjes in plaats van het wachtwoord (zoals het inlogscherm van de laptop).
-            passwordBox.setFormatter((text, start) -> FormattedCharSequence.forward("*".repeat(text.length()), Style.EMPTY));
+            // Bij Accept... sterretjes in plaats van het wachtwoord (zoals het inlogscherm van de laptop). Het wachtwoord dat
+            // je voor een forward kiest (This network), staat er gewoon: je moet het aan de ander doorgeven (hoofdstuk 163).
+            passwordBox.setFormatter((text, start) -> FormattedCharSequence.forward(
+                    incoming ? "*".repeat(text.length()) : text, Style.EMPTY));
             passwordBox.setTextColor(HudStyle.argb(255, HudStyle.WHITE));
         }
         return passwordBox;
@@ -372,7 +410,7 @@ final class ForwardApp {
         switch (keyCode) {
             case 257, 335 -> submit(); // enter
             case 256 -> cancel(); // esc: alleen het typen stoppen
-            case 258 -> focus(ipBox().isFocused() ? passwordBox() : ipBox()); // tab: naar het andere vakje
+            case 258 -> focus(incoming || ipBox().isFocused() ? passwordBox() : ipBox()); // tab: naar het andere vakje
             default -> {
                 if (ipBox().isFocused()) {
                     ipBox().keyPressed(keyCode, scanCode, modifiers);
@@ -416,7 +454,7 @@ final class ForwardApp {
         }
     }
 
-    /** Alleen voor de rondleiding: het IP-vakje openen met dit IP (en een wachtwoord met sterretjes). */
+    /** Alleen voor de rondleiding: de vakjes openen met dit IP en dit wachtwoord (bij Incoming alleen het wachtwoord). */
     void tourType(String ip, String password) {
         startTyping();
         ipBox().setValue(ip);

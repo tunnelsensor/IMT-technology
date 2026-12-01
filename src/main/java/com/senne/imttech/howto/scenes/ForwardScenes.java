@@ -61,18 +61,19 @@ public final class ForwardScenes {
         s.idle(4);
         s.place(otherGen, PowerScenes.heat(Direction.EAST));
         s.idle(10);
-        s.text(110, otherTop, Side.LEFT,
-                "In the app *Forward* on your core, give a device the *IP and password* of another core. The diagrams and glasses"
-                        + " of that core can use it too.");
+        s.text(165, otherTop, Side.LEFT,
+                "In the app *Forward* on your core, give a device the *IP* of another core and *a password you pick* for this"
+                        + " forward. On that core, *Incoming > Accept...* takes that password: now its diagrams and glasses can"
+                        + " use the device too. Nobody shares the password of a core.");
         s.idle(30);
         s.signal(14, HowToSceneBuilder.CYAN, otherTop, relayTop);
         s.idle(14);
         s.change(relay, InteriorScenes.relay(true));
         s.change(lamp, InteriorScenes.lamp(true));
-        s.idle(70);
+        s.idle(124); // de langere tekst (165 ticks) moet weg zijn voor de volgende ballon op dezelfde plek
         s.text(100, otherTop, Side.LEFT,
-                "It works as long as that IP and password stay the same. Hacked? Change them in Settings, and every forward to that"
-                        + " core stops.");
+                "It works as long as that core keeps its IP and its own password. Hacked? Change them in Settings: every forward"
+                        + " to that core stops until its password is typed there again.");
         s.idle(105);
 
         s.chapter("Another dimension");
