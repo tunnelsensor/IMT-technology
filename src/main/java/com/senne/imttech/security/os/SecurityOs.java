@@ -450,8 +450,8 @@ public final class SecurityOs {
      *       speler), en na [security] passwordAttempts keer moet je even wachten;</li>
      *   <li>het goede wachtwoord: de desktop opent op afstand ("REMOTE SESSION"), de laptop onthoudt het IP, en ben je
      *       niet de eigenaar, dan weet de eigenaar het meteen;</li>
-     *   <li>hoofdstuk 163 (jouw wens: "dit moet ook kunnen voor een pc"): is wat je typte niet het wachtwoord van de kern
-     *       maar de code van een Computer op zijn netwerk, dan opent de desktop van DIE computer op afstand, met alleen
+     *   <li>hoofdstuk 163 (jouw wens: "dit moet ook kunnen voor een pc"; jouw antwoord: "elke pc krijgt zijn eigen IP"): is
+     *       het IP dat van een Computer, dan typ je zijn code, en opent de desktop van DIE computer op afstand, met alleen
      *       de apps die de kern daar toestaat (zie {@link #remoteComputer}).</li>
      * </ul>
      */
@@ -478,12 +478,12 @@ public final class SecurityOs {
         if (!owner) {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
-        rememberIp(player, core);
+        rememberIp(player, core.ip());
         com.senne.imttech.logic.LogicDevices.refresh(here, core, player);
     }
 
-    /** De laptop van deze speler onthoudt het IP van deze kern (het staat de volgende keer al in het inlogscherm). */
-    private static void rememberIp(ServerPlayer player, SecurityCoreBlockEntity core) {
+    /** De laptop van deze speler onthoudt dit IP (van een kern of een computer): het staat de volgende keer al in het inlogscherm. */
+    private static void rememberIp(ServerPlayer player, String ip) {
         ItemStack laptop = player.getMainHandItem().is(ModItems.HACKING_LAPTOP.get()) ? player.getMainHandItem()
                 : player.getOffhandItem().is(ModItems.HACKING_LAPTOP.get()) ? player.getOffhandItem() : ItemStack.EMPTY;
         for (int i = 0; laptop.isEmpty() && i < player.getInventory().getContainerSize(); i++) {
@@ -492,53 +492,98 @@ public final class SecurityOs {
             }
         }
         if (!laptop.isEmpty()) {
-            laptop.set(com.senne.imttech.registry.ModDataComponents.LAST_IP.get(), core.ip());
+            laptop.set(com.senne.imttech.registry.ModDataComponents.LAST_IP.get(), ip);
         }
     }
 
     /**
      * Hoofdstuk 163: op afstand inloggen op een Computer (jouw wens: "je moet kunnen inloggen op een sec core rem als je het
-     * wachtwoord weet en dit moet ook kunnen voor een pc"). In het inlogscherm van de laptop typ je het IP van de kern en,
-     * in plaats van het wachtwoord van de kern, de code van de computer. Je krijgt dan de desktop van die computer: alleen
-     * de apps die de kern daar toestaat. Zo geef je iemand de code van de pc bij je receptie, en niet je hele basis.
+     * wachtwoord weet en dit moet ook kunnen voor een pc"; jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat
+     * past goed bij het hoofdstuk over public en private ip"). In het inlogscherm van de laptop typ je het IP van de computer
+     * (192.168.x.y, het staat in de app Computers en bij een klik op de kast) en zijn code. Je krijgt dan de desktop van die
+     * computer: alleen de apps die de kern daar toestaat. Zo geef je iemand het IP en de code van de pc in je receptie, en
+     * niet je hele basis.
      *
-     * Geeft true als dit zo'n login was (de desktop is open, of we zeiden waarom niet). False: het was geen code van een
-     * computer; dan gaat het gewone inloggen verder (dat telt een fout wachtwoord, zie {@link #connect}). We kijken hier dus
-     * alleen, zonder iets te tellen of te melden: wie nog moet wachten of buitengesloten is, krijgt dat van connect te horen.
+     * Geeft true als het IP van een computer is (dan antwoorden we hier, ook als het niet lukt), false als het geen IP van
+     * een computer is (dan zoekt het gewone inloggen een kern). Een foute code telt zoals een fout wachtwoord: een regel in
+     * het logboek van de kern, de eigenaar hoort het (hooguit één keer per minuut per speler), en na [security]
+     * passwordAttempts keer even wachten. Zonder code laat een computer niemand van ver binnen, ook de eigenaar niet.
      */
     private static boolean remoteComputer(ServerPlayer player, String ip, String password) {
         ServerLevel here = player.serverLevel();
-        Long waitUntil = WAIT_UNTIL.get(player.getUUID());
-        if (waitUntil != null && here.getGameTime() < waitUntil) {
+        String address = ip.strip();
+        GlobalPos where = CoreNetworkData.get(here).findComputer(address);
+        if (where == null) {
             return false;
         }
-        GlobalPos where = CoreNetworkData.get(here).find(ip.strip());
-        if (where == null || !where.dimension().equals(here.dimension())) {
-            return false;
+        long now = here.getGameTime();
+        Long waitUntil = WAIT_UNTIL.get(player.getUUID());
+        if (waitUntil != null && now < waitUntil) {
+            reply(player, "Too many wrong passwords: wait " + (int) Math.ceil((waitUntil - now) / 20.0) + " s.");
+            return true;
+        }
+        if (!where.dimension().equals(here.dimension())) {
+            reply(player, "ssh: no route to " + address + ". That computer is in another dimension.");
+            return true;
         }
         BlockPos pos = where.pos();
         here.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        if (!(here.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core) || !core.isOnline()
-                || core.checkPassword(password) || lockedSeconds(player, core) > 0) {
-            return false;
+        if (!(here.getBlockEntity(pos) instanceof com.senne.imttech.computer.ComputerBlockEntity computer)) {
+            reply(player, "ssh: no system answers at " + address + ".");
+            return true;
         }
-        com.senne.imttech.computer.ComputerBlockEntity computer =
-                com.senne.imttech.computer.Computers.byCode(here, core, password);
-        if (computer == null) {
-            return false;
+        SecurityCoreBlockEntity core = computer.core(here);
+        Component problem = com.senne.imttech.computer.Computers.problem(here, pos);
+        if (core == null || problem != null) {
+            reply(player, "ssh: " + address + " does not answer. " + (problem == null
+                    ? Component.translatable("computer.imttech.msg.no_network") : problem).getString());
+            return true;
         }
-        WRONG.remove(player.getUUID());
-        if (!openFor(player, core, true, computer.getBlockPos(), core.getBlockPos())) {
-            reply(player, "Connection refused.");
+        if (computer.rights().empty()) {
+            reply(player, "ssh: " + address + " is not set up yet: it has no apps.");
+            return true;
+        }
+        if (!computer.hasCode()) {
+            reply(player, "This computer takes no logins from far away: it has no code.");
+            return true;
+        }
+        int locked = lockedSeconds(player, core);
+        if (locked > 0) {
+            reply(player, "ACCESS DENIED: you are locked out of this system for " + locked + " s.");
             return true;
         }
         String name = player.getGameProfile().getName();
+        if (!computer.checkCode(password)) {
+            int wrong = WRONG.merge(player.getUUID(), 1, Integer::sum);
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong code on " + computer.name() + " from " + name + " (remote)",
+                    computer.name(), java.util.List.of());
+            Long lastAlert = LAST_FAIL_ALERT.get(player.getUUID());
+            if (!isOwner(player, core) && (lastAlert == null || now - lastAlert > FAIL_ALERT_EVERY)) {
+                LAST_FAIL_ALERT.put(player.getUUID(), now);
+                alertOwner(here, core, player, "os.imttech.msg.login_fail_alert");
+            }
+            if (wrong >= Math.max(1, Math.round(ImtConfig.Security.PASSWORD_ATTEMPTS))) {
+                WRONG.remove(player.getUUID());
+                long ticks = Math.max(20, Math.round(ImtConfig.Security.PASSWORD_LOCKOUT_MILLIS / 50.0));
+                WAIT_UNTIL.put(player.getUUID(), now + ticks);
+                reply(player, "Permission denied. Too many wrong codes: wait " + (int) Math.ceil(ticks / 20.0) + " s.");
+            } else {
+                reply(player, "Permission denied, please try again.");
+            }
+            return true;
+        }
+        WRONG.remove(player.getUUID());
+        WAIT_UNTIL.remove(player.getUUID());
+        if (!openFor(player, core, true, pos, core.getBlockPos())) {
+            reply(player, "Connection refused.");
+            return true;
+        }
         core.logEvent(EventLog.Type.LOGIN, name + " logged in at " + computer.name() + " (remote)", computer.name(),
                 java.util.List.of());
         if (!isOwner(player, core)) {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
-        rememberIp(player, core);
+        rememberIp(player, computer.ip());
         return true;
     }
 
@@ -2260,6 +2305,9 @@ public final class SecurityOs {
                 return;
             }
             keepLoaded(level, session.core());
+            if (session.computer() != null) {
+                keepLoaded(level, session.computer()); // hoofdstuk 163: een computer op afstand (zijn eigen IP)
+            }
         }
         if (level.getGameTime() % SNAPSHOT_INTERVAL == 0) {
             sendSnapshot(player, core, session);

@@ -332,9 +332,9 @@ public class OsLoginScreen extends Screen {
                 g.drawString(font, "IP address", left + MARGIN, top + 24, HudStyle.argb(200, HudStyle.WHITE), false);
                 g.drawString(font, "Password", left + MARGIN, top + 56, HudStyle.argb(200, HudStyle.WHITE), false);
                 // Eén regel (eronder komt de melding): kort genoeg voor het paneel.
-                // Hoofdstuk 163: met de laptop kan het wachtwoord ook de code van een Computer op dat netwerk zijn.
+                // Hoofdstuk 163: met de laptop ook op een Computer, met zijn eigen IP en zijn code.
                 g.drawString(font, mode == Mode.PHONE_LOGIN ? "Your core's IP (Status) and password."
-                        : "A core's IP (Status), and its password or a computer's code.", left + MARGIN, top + 88,
+                        : "A core's IP + password, or a PC's IP + code.", left + MARGIN, top + 88,
                         HudStyle.argb(150, HudStyle.WHITE), false);
             }
         }

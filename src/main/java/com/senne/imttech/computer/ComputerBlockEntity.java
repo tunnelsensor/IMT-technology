@@ -34,6 +34,9 @@ import org.jetbrains.annotations.Nullable;
  * Hier staat ook wat de eigenaar van de kern in de app Computers koos (hoofdstuk 40): welke apps erop staan en of je ze
  * alleen bekijkt of ook bedient ({@link #rights}), wie hem mag gebruiken ({@link #who}) en de code ({@link #code}). En
  * welke vensters er de vorige keer open stonden, los van de desktop van de kern.
+ *
+ * Hoofdstuk 163: elke computer heeft een eigen IP (192.168.x.y, zie CoreNetworkData.allocateComputer). Daarop log je met de
+ * laptop in, met de code van de computer.
  */
 public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed, NamedDevice,
         com.senne.imttech.sdcard.SdCardHolder {
@@ -61,6 +64,8 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
     /** Hoofdstuk 130: de SD-kaart die in de kast zit (of leeg), en wie hem erin stak. Hak je hem weg, dan valt hij eruit. */
     private net.minecraft.world.item.ItemStack sdCard = net.minecraft.world.item.ItemStack.EMPTY;
     private @Nullable UUID sdCardBy;
+    /** Hoofdstuk 163: het IP van deze computer ("" = nog geen; het register in CoreNetworkData beslist). */
+    private String ip = "";
 
     public ComputerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COMPUTER.get(), pos, state);
@@ -94,6 +99,27 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
         owner = player.getUUID();
         ownerName = player.getGameProfile().getName();
         setChanged();
+    }
+
+    // ================================================================ Het IP (hoofdstuk 163)
+
+    /** Het IP van deze computer zoals hij het onthoudt ("" als hij er nog geen kreeg). */
+    public String ip() {
+        return ip;
+    }
+
+    /**
+     * Het IP van deze computer, op de server: staat hij nog niet in het register (net neergezet, of van vóór hoofdstuk 163),
+     * dan krijgt hij er nu een (zijn eigen als dat nog vrij is).
+     */
+    public String ensureIp(ServerLevel level) {
+        String fresh = com.senne.imttech.security.net.CoreNetworkData.get(level)
+                .allocateComputer(net.minecraft.core.GlobalPos.of(level.dimension(), worldPosition), ip);
+        if (!fresh.equals(ip)) {
+            ip = fresh;
+            setChanged();
+        }
+        return ip;
     }
 
     // ================================================================ Wat de kern toestaat (de app Computers)
@@ -150,6 +176,7 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
 
     public void serverTick(ServerLevel level, BlockPos pos) {
         if ((level.getGameTime() + pos.hashCode()) % 40 == 0) {
+            ensureIp(level); // hoofdstuk 163: ook een computer van vóór vandaag krijgt zo zijn IP
             updateOn(level);
             showSdCard(); // hoofdstuk 130: het kaartje vooraan klopt altijd met wat erin zit (ook na laden)
         }
@@ -243,6 +270,7 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
             tag.put("Code", code.save());
         }
         tag.put("Desktop", desktop);
+        tag.putString("Ip", ip);
         if (!sdCard.isEmpty()) {
             tag.put("SdCard", sdCard.save(registries));
             if (sdCardBy != null) {
@@ -266,6 +294,7 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
         group = tag.getString("Group");
         code = tag.contains("Code") ? SystemPassword.load(tag.getCompound("Code")) : null;
         desktop = tag.getList("Desktop", Tag.TAG_COMPOUND);
+        ip = tag.getString("Ip");
         sdCard = tag.contains("SdCard")
                 ? net.minecraft.world.item.ItemStack.parseOptional(registries, tag.getCompound("SdCard"))
                 : net.minecraft.world.item.ItemStack.EMPTY;
@@ -288,5 +317,6 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
         // Hoofdstuk 130: een kopie van de kast (creative: middelklik met Ctrl) krijgt de SD-kaart nooit mee.
         tag.remove("SdCard");
         tag.remove("SdCardBy");
+        tag.remove("Ip"); // hoofdstuk 163: een kopie krijgt een eigen IP
     }
 }

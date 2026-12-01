@@ -137,6 +137,7 @@ public class ComputerBlock extends BaseEntityBlock implements PowerConnectable, 
         if (entity.name().isEmpty()) {
             entity.setName(Computers.freeName(serverLevel, pos));
         }
+        entity.ensureIp(serverLevel); // hoofdstuk 163: zijn eigen IP
         entity.updateOn(serverLevel);
     }
 
@@ -156,6 +157,9 @@ public class ComputerBlock extends BaseEntityBlock implements PowerConnectable, 
             PowerGrid.changed();
             if (level instanceof ServerLevel serverLevel) {
                 Computers.gone(serverLevel, pos);
+                // Hoofdstuk 163: zijn IP is weer vrij.
+                com.senne.imttech.security.net.CoreNetworkData.get(serverLevel)
+                        .releaseComputer(net.minecraft.core.GlobalPos.of(serverLevel.dimension(), pos));
                 // Hoofdstuk 130: de SD-kaart valt eruit.
                 if (level.getBlockEntity(pos) instanceof ComputerBlockEntity entity) {
                     com.senne.imttech.sdcard.SdCardSlots.dropOnBreak(level, pos, entity);

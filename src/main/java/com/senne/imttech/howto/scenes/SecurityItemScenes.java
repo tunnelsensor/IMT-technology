@@ -167,7 +167,7 @@ public final class SecurityItemScenes {
         s.picture(150, "computers_app", 426, 240,
                 s.arrow(0.17f, 0.255f, "Your computers"),
                 s.arrow(0.53f, 0.315f, "*Who* may use it: everyone, trusted, or a keycard group"),
-                s.arrow(0.6f, 0.383f, "An own *code*, if you like"),
+                s.arrow(0.6f, 0.383f, "An own *code*: whoever knows it gets in"),
                 s.arrow(0.527f, 0.57f, "Per app: *Off*, *View* or *Use*"),
                 s.arrow(0.92f, 0.19f, "*Rename*"));
         s.idle(155);
@@ -180,6 +180,11 @@ public final class SecurityItemScenes {
                 s.arrow(0.05f, 0.4f, "Only the apps you chose (a viewed app has no buttons)"),
                 s.arrow(0.7f, 0.15f, "It remembers its own windows"));
         s.idle(145);
+        // Hoofdstuk 163: elke pc heeft een eigen IP, en met de laptop log je daar van ver op in met zijn code.
+        s.text(110, HowToSceneBuilder.top(screen), Side.LEFT,
+                "Every computer has its own *IP* (192.168...), shown in the Computers app. With a *Hacking Laptop*, that IP and"
+                        + " the computer's *code* open this desktop from far away.");
+        s.idle(115);
 
         s.chapter("Who came in?");
         s.text(110, HowToSceneBuilder.top(screen), Side.LEFT,

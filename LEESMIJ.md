@@ -1183,13 +1183,16 @@ op de kern zelf kunt.
   stroom meer heeft of iemand het wachtwoord verandert. In de app **Cameras** heb je beeld van al je
   camera's, ook als je zelf ver weg bent: de server stuurt de wereld eromheen.
 - Hacken werkt zoals altijd: klik met de laptop op een kern die niet van jou is.
-- **Ook op een Computer, op afstand** (sinds 1 december, jouw wens: "dit moet ook kunnen voor een pc"): typ in het
-  scherm SSH login het IP van de kern en, in plaats van het wachtwoord van de kern, de **code van een Computer** op zijn
-  netwerk. Je krijgt dan de desktop van die computer ("COMPUTER: Reception", REMOTE SESSION): alleen de apps die de kern
-  daar toestaat. Zo geef je iemand de code van de pc in je receptie, en niet je hele basis. De computer moet een code
-  hebben, werken (netwerk en stroom) en ingesteld zijn, en zijn stuk wereld moet geladen zijn (vlak bij de kern is dat
-  zo zodra je verbindt; een zone houdt zichzelf geladen). Een gok telt als een fout wachtwoord. De kern zelf hoeft
-  hiervoor geen wachtwoord te hebben.
+- **Ook op een Computer, op afstand** (sinds 1 december, jouw wens: "dit moet ook kunnen voor een pc"). Elke computer
+  heeft een **eigen IP** (jouw antwoord: "elke pc krijgt zijn eigen IP"): het begint met **192.168**, zodat je ziet dat het
+  een apparaat is en geen kern (zie hoofdstuk 147 in PLAN: het publieke IP is van de kern). Je vindt het in de app
+  **Computers** (rechts naast "Working") en bij een rechtsklik op de kast. Typ in het scherm SSH login het IP van de
+  computer en zijn **code**: je krijgt de desktop van die computer ("COMPUTER: Reception", REMOTE SESSION), met alleen de
+  apps die de kern daar toestaat. Zo geef je iemand het IP en de code van de pc in je receptie, en niet je hele basis.
+  De computer moet een code hebben (zonder code laat hij niemand van ver binnen, ook jou niet), werken (netwerk en
+  stroom) en ingesteld zijn. Zolang je verbonden bent, blijft zijn stuk wereld geladen. Een foute code staat in het
+  logboek van de kern en telt als een fout wachtwoord. Geen kern kan het IP van een pc nemen; hak je de pc weg, dan is
+  zijn IP weer vrij.
 
 **Een Computer met een Monitor**, bijvoorbeeld in de receptie van je basis, om de camera's te
 bekijken of te zien wie er waar binnenkwam.
@@ -1211,8 +1214,8 @@ bekijken of te zien wie er waar binnenkwam.
      beslist de code** (sinds 1 december, jouw wens: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder
      trusted te moeten zijn"): iedereen mag hem proberen, en wie hem kent, komt erop, ook als hij niet bij "Who" hoort
      (in de app staat er dan "anyone with the code gets in" achter). Eerst moest je de code kennen én vertrouwd zijn. De
-     code mag niet het wachtwoord van de kern zijn: je geeft hem aan anderen. Met de code log je ook op afstand in (zie
-     hierboven bij de laptop).
+     code mag niet het wachtwoord van de kern zijn: je geeft hem aan anderen. Met de code en het eigen IP van de computer
+     log je ook op afstand in (zie hierboven bij de laptop).
    - **APPS**: per app **Off** (staat er niet op), **View** (alleen kijken) of **Use** (ook
      bedienen). Status, Logs en Monitor hebben geen knoppen: die zijn Off of View. Een bestand lees je
      in Notes: met alleen Files zie je de mappen, met Notes erbij open je ook de bestanden. Settings

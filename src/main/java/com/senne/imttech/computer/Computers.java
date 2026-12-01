@@ -94,7 +94,8 @@ public final class Computers {
             return;
         }
         SecurityCoreBlockEntity core = entity.core(level);
-        player.displayClientMessage(Component.translatable("computer.imttech.msg.status", entity.name(),
+        // Hoofdstuk 163: ook zijn eigen IP (daarop log je met de laptop in, met zijn code).
+        player.displayClientMessage(Component.translatable("computer.imttech.msg.status", entity.name(), entity.ensureIp(level),
                 core == null ? "?" : core.hostname(), core == null ? "?" : core.ip()).withStyle(ChatFormatting.AQUA), true);
     }
 
@@ -241,24 +242,6 @@ public final class Computers {
         open(player, core, entity, monitor);
     }
 
-    /**
-     * Hoofdstuk 163 (jouw wens: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen
-     * voor een pc"): de computer op het netwerk van deze kern die deze code heeft, om er op afstand op in te loggen (met de
-     * laptop: het IP van de kern en de code van de computer, zie SecurityOs.login). Alleen een computer die werkt en ingesteld
-     * is, en waarvan het stuk wereld geladen is; null als er geen is. Hebben er twee dezelfde code, dan de eerste op naam.
-     */
-    public static @Nullable ComputerBlockEntity byCode(ServerLevel level, SecurityCoreBlockEntity core, String code) {
-        ComputerBlockEntity found = null;
-        for (BlockPos pos : SecurityDevices.scan(level, core).computers()) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ComputerBlockEntity entity && entity.hasCode()
-                    && entity.checkCode(code) && !entity.rights().empty() && problem(level, pos) == null
-                    && (found == null || entity.name().compareToIgnoreCase(found.name()) < 0)) {
-                found = entity;
-            }
-        }
-        return found;
-    }
-
     /** De desktop van deze computer echt openen, en in het logboek: wie er waar inlogde (zie de app Logs, Show: entries). */
     private static void open(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer, BlockPos monitor) {
         if (SecurityOs.openComputer(player, core, computer.getBlockPos(), monitor)) {
@@ -299,6 +282,7 @@ public final class Computers {
             computer.putInt("y", pos.getY());
             computer.putInt("z", pos.getZ());
             computer.putString("n", entity.name());
+            computer.putString("ip", entity.ensureIp(level)); // hoofdstuk 163: zijn eigen IP
             Component problem = problem(level, pos);
             computer.putString("p", problem == null ? "" : problem.getString());
             computer.putString("w", entity.who().name());
@@ -380,8 +364,9 @@ public final class Computers {
                 computer.setCode(code, level.random);
                 core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name,
                         name, java.util.List.of());
-                // Hoofdstuk 163: met een code beslist de code (ook wie niet vertrouwd is, komt er dan op).
-                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (anyone who knows it can log in)", false);
+                // Hoofdstuk 163: met een code beslist de code (ook wie niet vertrouwd is, komt er dan op, ook van ver met zijn IP).
+                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (with it, anyone can log in, also from far"
+                        + " away at " + computer.ensureIp(level) + ")", false);
             }
             case "pc_app" -> {
                 String app = args.getString("app");
