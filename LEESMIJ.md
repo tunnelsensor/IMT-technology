@@ -2022,12 +2022,16 @@ logboek een nummer dat niet in zijn app Keycards staat (niet wie het was: dat ze
 voorzichtig is, laat zijn diagram
 ook op `card.number` letten.
 
-**Een codepaneel: vingerafdrukken.** Houd de muisknop ingedrukt en veeg poeder over de toetsen. Op
-de cijfers van de code verschijnen lichtgele afdrukken; een cijfer dat vaker in de code zit, heeft er
-meer ("Extra dirty"). Bovenaan staat hoe lang de code is. Dan raad je **de volgorde**: typ (of klik)
-een volgorde met alleen die cijfers en druk Enter. Je hoort één klik per cijfer op de goede plek, en
-rechts zie je je pogingen ("2 right") en hoeveel volgordes er nog kunnen. Je hebt de lengte van de code
-+ 2 pogingen. Goed geraden: de kit typt de code echt in ("CODE CRACKED: 4321"), en je weet hem voortaan.
+**Een codepaneel: vingerafdrukken, op het paneel zelf** (sinds hoofdstuk 170). Klik met de kit op het
+paneel: je camera zoomt in tot het paneel je beeld vult. Je kijkt naar het echte blok, en wie in de buurt
+staat, ziet hetzelfde op gewone grootte. Houd de muisknop ingedrukt en veeg poeder over de toetsen. Op de
+cijfers van de code verschijnen afdrukken; een cijfer dat vaker in de code zit, heeft er meer. Het stof en
+de afdrukken blijven vijf minuten op het paneel liggen, voor iedereen zichtbaar. Links staat hoe lang de
+code is. Zijn alle tien cijfers gestoft, dan raad je **de volgorde**: klik de cijfers op de toetsen (of
+typ ze; alleen cijfers met afdrukken tellen) en druk OK (of Enter; Backspace is C). Je hoort één klik per
+cijfer op de goede plek, en rechts zie je je pogingen ("2 right") en hoeveel volgordes er nog kunnen. Je
+hebt de lengte van de code + 2 pogingen. Goed geraden: de kit tikt de code echt in (de toetsen lichten na
+elkaar op), en je weet hem voortaan. Esc voor je begon te stoffen kost niets; daarna is het het alarm.
 De kit kraakt de code die in het diagram van het paneel staat (`if code == "..."`); staat er geen,
 dan valt er niets te kraken.
 

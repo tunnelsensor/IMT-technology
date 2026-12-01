@@ -1017,12 +1017,13 @@ final class HowToTour {
             sameEveryTime(player, 12L);
             com.senne.imttech.bypass.Bypass.start(player, panel, net.minecraft.world.InteractionHand.MAIN_HAND);
         });
-        t.step(10, () -> screenOf(com.senne.imttech.client.bypass.FingerprintScreen.class, screen -> screen.tourDust(12)));
-        t.step(30, () -> screenOf(com.senne.imttech.client.bypass.FingerprintScreen.class, screen -> {
+        t.onServer(10, player -> com.senne.imttech.bypass.Bypass.tourDust(player, 12));
+        t.step(0, () -> screenOf(com.senne.imttech.client.bypass.PanelZoomScreen.class, screen -> screen.tourDust(12)));
+        t.step(30, () -> screenOf(com.senne.imttech.client.bypass.PanelZoomScreen.class, screen -> {
             screen.tourType("1147");
             screen.tourTry();
         }));
-        t.step(10, () -> screenOf(com.senne.imttech.client.bypass.FingerprintScreen.class, screen -> screen.tourType("41")));
+        t.step(15, () -> screenOf(com.senne.imttech.client.bypass.PanelZoomScreen.class, screen -> screen.tourType("41")));
         t.step(5, () -> captureScreen("bypass_prints"));
         t.close(5);
         t.open(5, () -> new com.senne.imttech.client.pickpocket.PocketScreen(-1, "Lotte", 3, 7L));

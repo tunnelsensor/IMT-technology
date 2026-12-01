@@ -44,6 +44,22 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     /** Wanneer de laatste toets ingedrukt werd (speltijd van deze kant); -1 = nog nooit. */
     private long lastKeyTime = -1;
 
+    // Hoofdstuk 170: stof op de toetsen van een codepaneel (de Bypass Kit, op het paneel in de wereld). Iedereen in de buurt
+    // ziet het (jouw keuze: "iedereen ziet het"), tot het na DUST_TICKS weg is. Niet bewaard: na een herstart is het stof weg.
+    /** Zo lang (ticks) blijft het stof zichtbaar na de laatste veeg: vijf minuten (mijn invulling). */
+    public static final int DUST_TICKS = 6000;
+    /** De laatste zoveel ticks vervaagt het. */
+    private static final int DUST_FADE = 400;
+    /** Per toets hoeveel stof erop ligt, 0 tot 1 (op de server en, via syncDust, in het spel van wie in de buurt is). */
+    private final float[] dust = new float[CodePanelBlock.KEY_COUNT];
+    /**
+     * Per toets de afdrukken die het stof laat zien: hoe vaak dat cijfer in de code zit (0 = geen afdrukken; hoe vaker, hoe
+     * dikker). Alleen ingevuld voor een toets die helemaal gestoft is: daarvoor zie je ze nog niet.
+     */
+    private final byte[] prints = new byte[CodePanelBlock.KEY_COUNT];
+    /** Tot wanneer (speltijd van deze kant) het stof zichtbaar is; -1 = er ligt geen stof. */
+    private long dustUntil = -1;
+
     public InputDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INPUT_DEVICE.get(), pos, state);
     }
@@ -121,6 +137,122 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         return true;
     }
 
+    // ================================================================ Stof op het codepaneel (hoofdstuk 170)
+
+    /** Hoeveel stof er op deze toets ligt (0 tot 1), met het vervagen op het eind erbij. */
+    public float dust(int key, long now) {
+        if (key < 0 || key >= dust.length || dustUntil < 0 || now >= dustUntil) {
+            return 0.0f;
+        }
+        float fade = Math.min(1.0f, (dustUntil - now) / (float) DUST_FADE);
+        return dust[key] * fade;
+    }
+
+    /** De afdrukken die het stof op deze toets laat zien (hoe vaak het cijfer in de code zit), of 0 als hij nog niet gestoft is. */
+    public int prints(int key, long now) {
+        return key < 0 || key >= prints.length || dust(key, now) <= 0.0f ? 0 : prints[key];
+    }
+
+    /** Is deze toets helemaal gestoft (en ligt het stof er nog)? */
+    public boolean dusted(int key, long now) {
+        return key >= 0 && key < dust.length && dustUntil >= 0 && now < dustUntil && dust[key] >= 1.0f;
+    }
+
+    /**
+     * Op de server: wat stof op deze toets (een veeg van de Bypass Kit). Is hij nu helemaal gestoft, dan komen de afdrukken
+     * tevoorschijn ({@code printsWhenDone}). Het stof blijft vanaf nu weer {@link #DUST_TICKS} liggen. Geeft true als wat de
+     * spelers in de buurt zien, veranderde (een kwart erbij, of de afdrukken): dan moet {@link #syncDust} het doorsturen.
+     */
+    public boolean addDust(int key, float amount, int printsWhenDone, long now) {
+        if (key < 0 || key >= dust.length) {
+            return false;
+        }
+        if (dustUntil < 0 || now >= dustUntil) {
+            java.util.Arrays.fill(dust, 0.0f);
+            java.util.Arrays.fill(prints, (byte) 0);
+        }
+        int stepBefore = (int) (dust[key] * 4);
+        dust[key] = Math.min(1.0f, dust[key] + amount);
+        boolean changed = (int) (dust[key] * 4) != stepBefore;
+        if (dust[key] >= 1.0f && prints[key] != (byte) printsWhenDone) {
+            prints[key] = (byte) Math.max(0, Math.min(CodePanelBlock.MAX_CODE, printsWhenDone));
+            changed = true;
+        }
+        boolean wasClean = dustUntil < 0 || now >= dustUntil;
+        dustUntil = now + DUST_TICKS;
+        return changed || wasClean;
+    }
+
+    /** Op de server: stuur het stof naar de spelers in de buurt (een blokupdate met {@link #getUpdateTag}). */
+    public void syncDust() {
+        if (level != null && !level.isClientSide) {
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
+     * Wat de spelers in de buurt van dit apparaat moeten weten: alleen het stof (de naam en de eigenaar blijven op de
+     * server). Gaat mee als de chunk geladen wordt, en na {@link #syncDust}.
+     */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        writeDust(tag);
+        return tag;
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** In het spel van een speler: alleen het stof overnemen (niet de naam: die stuurt de server niet). */
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        readDust(tag);
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection connection,
+                             net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet,
+                             HolderLookup.Provider registries) {
+        readDust(packet.getTag());
+    }
+
+    /** Het stof als gegevens: per toets het stof in procenten, de afdrukken, en hoeveel ticks het nog blijft. */
+    private void writeDust(CompoundTag tag) {
+        long now = level == null ? 0 : level.getGameTime();
+        if (dustUntil < 0 || now >= dustUntil) {
+            return;
+        }
+        int[] percent = new int[dust.length];
+        for (int i = 0; i < dust.length; i++) {
+            percent[i] = Math.round(dust[i] * 100);
+        }
+        tag.putIntArray("Dust", percent);
+        tag.putByteArray("Prints", prints.clone());
+        tag.putLong("DustLeft", dustUntil - now);
+    }
+
+    /** Het stof uit gegevens (zie {@link #writeDust}); zonder "Dust" ligt er geen stof. */
+    private void readDust(CompoundTag tag) {
+        long now = level == null ? 0 : level.getGameTime();
+        if (!tag.contains("Dust")) {
+            dustUntil = -1;
+            java.util.Arrays.fill(dust, 0.0f);
+            java.util.Arrays.fill(prints, (byte) 0);
+            return;
+        }
+        int[] percent = tag.getIntArray("Dust");
+        byte[] shown = tag.getByteArray("Prints");
+        for (int i = 0; i < dust.length; i++) {
+            dust[i] = i < percent.length ? Math.max(0, Math.min(100, percent[i])) / 100.0f : 0.0f;
+            prints[i] = i < shown.length ? shown[i] : 0;
+        }
+        dustUntil = now + Math.max(1L, tag.getLong("DustLeft"));
+    }
+
     /** Een naam zonder rare tekens of kleurcodes, zonder spaties eromheen, en niet te lang. */
     public static String cleanName(String name) {
         StringBuilder clean = new StringBuilder();
@@ -155,6 +287,10 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
             typedCount = tag.getInt("ShownDigits");
             lastKey = tag.contains("LitKey") ? tag.getInt("LitKey") : -1;
             lastKeyTime = level == null ? 0 : level.getGameTime();
+        }
+        // Hoofdstuk 170, ook alleen voor How it works: het stof op de toetsen (zoals de server het naar de spelers stuurt).
+        if (tag.contains("Dust")) {
+            readDust(tag);
         }
     }
 

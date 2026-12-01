@@ -359,10 +359,12 @@ public final class BypassGameTests {
             check(!Bypass.isHacking(setup.hacker()), "Tijdens de wachttijd begon er toch een hack");
             check(setup.hacker().getMainHandItem().getDamageValue() == 1, "Een geweigerde hack kostte toch een gebruik");
 
-            // Het codepaneel "Front door" (een ander apparaat, dus geen wachttijd): openen en het scherm sluiten.
+            // Het codepaneel "Front door" (een ander apparaat, dus geen wachttijd): openen, stoffen, en het scherm sluiten.
+            // Sinds hoofdstuk 170 telt een paneel pas als je begon met stoffen (dan heb je afdrukken gezien).
             long alarms = setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count();
             Bypass.start(setup.hacker(), setup.panelAbs(), InteractionHand.MAIN_HAND);
             check(Bypass.isHacking(setup.hacker()), "De hack van het paneel begon niet");
+            check(Bypass.tourDust(setup.hacker(), 3), "Stoffen voor de test lukte niet");
             Bypass.handle(setup.hacker(), BypassPayload.of(setup.panelAbs(), "cancel"));
             check(!Bypass.isHacking(setup.hacker()), "Na het sluiten van het scherm liep de hack van het paneel nog");
             boolean panelAlarm = setup.core().log().entries().stream().anyMatch(entry -> entry.type() == EventLog.Type.ALARM
@@ -831,6 +833,96 @@ public final class BypassGameTests {
         });
     }
 
+
+    /** Het scherm van de hacker stuurt een veeg of een toets van het paneel in de wereld (hoofdstuk 170). */
+    private static void panelOp(Setup setup, String op, int key) {
+        CompoundTag args = new CompoundTag();
+        args.putInt("key", key);
+        Bypass.handle(setup.hacker(), new BypassPayload(setup.panelAbs(), op, args));
+    }
+
+    /** Tikt deze cijfers op de toetsen van het paneel, en dan OK. */
+    private static void panelKeys(Setup setup, String digits) {
+        for (char digit : digits.toCharArray()) {
+            panelOp(setup, "key", com.senne.imttech.logic.CodePanelBlock.keyOf(digit));
+        }
+        panelOp(setup, "key", com.senne.imttech.logic.CodePanelBlock.KEY_OK);
+    }
+
+    private static boolean tampering(SecurityCoreBlockEntity core) {
+        return core.log().entries().stream().anyMatch(entry -> entry.type() == EventLog.Type.ALARM
+                && entry.text().contains("Someone is tampering with Front door"));
+    }
+
+    /**
+     * Hoofdstuk 170: het codepaneel kraken op het paneel zelf. Esc voor je stofte, kost geen alarm. Toetsen tellen pas als
+     * alle cijfers gestoft zijn, en de server telt hooguit één veeg per tick. Het stof en de afdrukken staan in het blok, dus
+     * ook de spelers in de buurt krijgen ze (de update van het blok): op de 1 dikke afdrukken (twee keer in 4711), op de 4 en
+     * de 7 gewone, op de 2 niets, op C en OK altijd. Een cijfer zonder afdrukken telt niet mee. Een verkeerde volgorde kost
+     * een poging, de goede kraakt de code (de kluis gaat open), en het stof blijft liggen tot het na vijf minuten weg is.
+     * Esc nadat je begon met stoffen, is wel het alarm.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "bypass_panel")
+    public static void bypass_panel_dust_in_the_world(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Setup setup = setup(helper, true);
+        int[] start = new int[1];
+        helper.runAfterDelay(2, () -> {
+            startLab(helper, setup);
+            Bypass.start(setup.hacker(), setup.panelAbs(), InteractionHand.MAIN_HAND);
+            check(Bypass.isHacking(setup.hacker()), "De hack van het paneel begon niet");
+            Bypass.handle(setup.hacker(), BypassPayload.of(setup.panelAbs(), "cancel"));
+            check(!Bypass.isHacking(setup.hacker()), "Esc stopte de hack niet");
+            check(!tampering(setup.core()) && Bypass.lockedFor(setup.hacker(), setup.panelAbs()) == 0,
+                    "Esc voor je stofte, gaf het alarm of een slot");
+        });
+        helper.runAfterDelay(4, () -> {
+            Bypass.start(setup.hacker(), setup.panelAbs(), InteractionHand.MAIN_HAND);
+            start[0] = Bypass.triesLeftOf(setup.hacker());
+            panelKeys(setup, "4711");
+            check(Bypass.isHacking(setup.hacker()) && Bypass.triesLeftOf(setup.hacker()) == start[0],
+                    "Toetsen telden al voor het stoffen");
+            panelOp(setup, "dust", 0);
+            panelOp(setup, "dust", 0);
+            InputDeviceBlockEntity device = (InputDeviceBlockEntity) helper.getBlockEntity(setup.panel());
+            float one = device.dust(0, level.getGameTime());
+            check(one > 0.1f && one < 0.2f, "Twee vegen in een tick telden niet als een: stof " + one);
+            check(device.getUpdateTag(level.registryAccess()).contains("Dust"), "Het stof gaat niet mee naar de spelers in de buurt");
+        });
+        helper.runAfterDelay(5, () -> {
+            check(Bypass.tourDust(setup.hacker(), 12), "Stoffen voor de test lukte niet");
+            InputDeviceBlockEntity device = (InputDeviceBlockEntity) helper.getBlockEntity(setup.panel());
+            long now = level.getGameTime();
+            check(Bypass.allDigitsDusted(device, now), "Na het stoffen waren niet alle cijfers gestoft");
+            int[] expected = {2, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0, 2};
+            for (int key = 0; key < expected.length; key++) {
+                check(device.prints(key, now) == expected[key], "Afdrukken op toets " + key + ": " + device.prints(key, now)
+                        + " in plaats van " + expected[key]);
+            }
+            check(device.getUpdateTag(level.registryAccess()).getByteArray("Prints").length == 12,
+                    "De afdrukken gaan niet mee naar de spelers in de buurt");
+            panelKeys(setup, "1147");
+            check(Bypass.triesLeftOf(setup.hacker()) == start[0] - 1, "Een verkeerde volgorde kostte geen poging: "
+                    + Bypass.triesLeftOf(setup.hacker()));
+            // De 2 heeft geen afdrukken: telt niet. Telde hij wel, dan stond er 2471 en was het fout.
+            panelOp(setup, "key", com.senne.imttech.logic.CodePanelBlock.keyOf('2'));
+            panelKeys(setup, "4711");
+            check(!Bypass.isHacking(setup.hacker()), "De goede volgorde op de toetsen kraakte de code niet");
+            check(device.dust(0, level.getGameTime()) >= 1.0f, "Na het kraken was het stof meteen weg");
+            check(device.dust(0, level.getGameTime() + InputDeviceBlockEntity.DUST_TICKS + 1) == 0.0f,
+                    "Het stof gaat na vijf minuten niet weg");
+        });
+        helper.runAfterDelay(30, () -> {
+            check(level.getBlockState(setup.vault()).getValue(RelayBlock.POWERED), "De kluis ging niet open: "
+                    + lastEntry(setup.core()));
+            Bypass.start(setup.hacker(), setup.panelAbs(), InteractionHand.MAIN_HAND);
+            panelOp(setup, "dust", 4);
+            Bypass.handle(setup.hacker(), BypassPayload.of(setup.panelAbs(), "cancel"));
+            check(tampering(setup.core()) && Bypass.lockedFor(setup.hacker(), setup.panelAbs()) > 0,
+                    "Esc nadat je begon te stoffen, gaf geen alarm of slot");
+            helper.succeed();
+        });
+    }
 
     // ================================================================ Zakkenrollen
 

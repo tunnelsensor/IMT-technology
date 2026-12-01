@@ -5877,20 +5877,23 @@ public final class VisualCheck {
             BlockPos panel = lab.offset(5, 1, 3);
             t.onServer(5, player -> com.senne.imttech.bypass.Bypass.start(player, panel,
                     net.minecraft.world.InteractionHand.MAIN_HAND));
+            // Hoofdstuk 170: ingezoomd op het paneel zelf; het stof legt de server (die telt anders maar een veeg per tick).
             t.shot(10, "bp10_panel_dust");
+            t.onServer(0, player -> com.senne.imttech.bypass.Bypass.tourDust(player, 5));
             t.step(0, () -> fingerprints(screen -> screen.tourDust(5)));
-            t.shot(3, "bp11_panel_half_dusted");
+            t.shot(5, "bp11_panel_half_dusted");
+            t.onServer(0, player -> com.senne.imttech.bypass.Bypass.tourDust(player, 12));
             t.step(0, () -> fingerprints(screen -> screen.tourDust(12)));
-            t.shot(5, "bp12_panel_prints");
-            t.step(30, () -> fingerprints(screen -> {
+            t.shot(30, "bp12_panel_prints");
+            t.step(5, () -> fingerprints(screen -> {
                 screen.tourType("1147");
                 screen.tourTry();
             }));
-            t.step(10, () -> fingerprints(screen -> {
+            t.step(15, () -> fingerprints(screen -> {
                 screen.tourType("4117");
                 screen.tourTry();
             }));
-            t.step(10, () -> fingerprints(screen -> screen.tourType("41")));
+            t.step(15, () -> fingerprints(screen -> screen.tourType("41")));
             t.shot(5, "bp13_panel_order");
             t.step(0, () -> fingerprints(screen -> {
                 screen.tourType("4711");
@@ -6362,9 +6365,9 @@ public final class VisualCheck {
         }
     }
 
-    /** Doet iets met het vingerafdrukken-scherm dat nu open is (als het open is). */
-    private static void fingerprints(java.util.function.Consumer<com.senne.imttech.client.bypass.FingerprintScreen> action) {
-        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.bypass.FingerprintScreen screen) {
+    /** Doet iets met het ingezoomde codepaneel van de Bypass Kit dat nu open is (hoofdstuk 170; als het open is). */
+    private static void fingerprints(java.util.function.Consumer<com.senne.imttech.client.bypass.PanelZoomScreen> action) {
+        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.bypass.PanelZoomScreen screen) {
             action.accept(screen);
         }
     }

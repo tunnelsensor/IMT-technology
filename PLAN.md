@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 729 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 730 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -11373,19 +11373,19 @@ Klein: een aanpassing van de minigame van hoofdstuk 12, geen nieuw systeem. Hang
 
 **Wat er nu is** (nagekeken in de code, nog niets veranderd): `client/bypass/FingerprintScreen` is een eigen scherm met de toetsen. Met ingedrukte muisknop veeg je stof over de toetsen; op de cijfers van de code komen afdrukken (dikker = twee keer). Als alles gestoft is, typ je volgordes met die cijfers; de server zegt hoeveel cijfers op de goede plek staan (`BypassPayload` "guess"), en alleen hij kent de code. Pogingen: de lengte van de code + 2. Mislukt: het alarm en een minuut op slot voor jou. Gekraakt: de kit typt de code en je kent hem vanaf nu.
 
-- [ ] **Stoffen in de wereld**: je klikt met de Bypass Kit op het paneel, je camera zoomt in (zie hieronder), en je veegt met ingedrukte muisknop over de toetsen: de toets onder je muis krijgt stof. Op de cijfers van de code verschijnen afdrukken op het blok zelf (dikker = dat cijfer zit er twee keer in). Er gaat geen scherm open.
-- [ ] **De volgorde op de toetsen**: als alle cijfers gestoft zijn, probeer je een volgorde door op de toetsen te klikken, zoals een gewone code in 163. De kit hoort één klik per cijfer op de goede plek. In je beeld (niet in een scherm) staat hoeveel er goed staan, hoeveel volgordes nog kunnen en hoeveel pogingen je nog hebt.
-- [ ] **Gekraakt of mislukt, zoals nu**: gekraakt: de kit typt de code (de toetsen lichten na elkaar op), de deur gaat open, en je kent de code vanaf nu. Mislukt (geen pogingen meer): het alarm met jouw naam, de eigenaar wordt gewaarschuwd, en het paneel laat je een minuut niet opnieuw proberen.
-- [ ] **Ingezoomd, zoals de lezer** (jouw keuze, 1 december: "Ja, net zo"): terwijl je stoft en de volgorde probeert, zoomt je camera in op het paneel, net als bij de keycardlezer (171). Het is een soort scherm (je kunt niet lopen en je hebt een muispijl), maar wat je ziet, is het echte blok; de anderen in de buurt zien het stof en de toetsen live op het blok, op gewone grootte.
-- [ ] **Stoppen**: Esc stopt het (je camera zoomt uit); ben je al begonnen met stoffen, dan gaat het alarm af, zoals nu. Word je weggeduwd of ga je dood, dan stopt het ook.
-- [ ] **Het stof blijft even zichtbaar** (jouw keuze, 1 december: "iedereen ziet het"): iedereen ziet het stof en de afdrukken op het paneel, vijf minuten lang (de vijf minuten zijn mijn invulling). Zo ziet de eigenaar dat er iemand aan zijn paneel zat.
+- [x] **Stoffen in de wereld**: je klikt met de Bypass Kit op het paneel, je camera zoomt in (zie hieronder), en je veegt met ingedrukte muisknop over de toetsen: de toets onder je muis krijgt stof. Op de cijfers van de code verschijnen afdrukken op het blok zelf (dikker = dat cijfer zit er twee keer in). Er gaat geen scherm open.
+- [x] **De volgorde op de toetsen**: als alle cijfers gestoft zijn, probeer je een volgorde door op de toetsen te klikken, zoals een gewone code in 163. De kit hoort één klik per cijfer op de goede plek. In je beeld (niet in een scherm) staat hoeveel er goed staan, hoeveel volgordes nog kunnen en hoeveel pogingen je nog hebt.
+- [x] **Gekraakt of mislukt, zoals nu**: gekraakt: de kit typt de code (de toetsen lichten na elkaar op), de deur gaat open, en je kent de code vanaf nu. Mislukt (geen pogingen meer): het alarm met jouw naam, de eigenaar wordt gewaarschuwd, en het paneel laat je een minuut niet opnieuw proberen.
+- [x] **Ingezoomd, zoals de lezer** (jouw keuze, 1 december: "Ja, net zo"): terwijl je stoft en de volgorde probeert, zoomt je camera in op het paneel, net als bij de keycardlezer (171). Het is een soort scherm (je kunt niet lopen en je hebt een muispijl), maar wat je ziet, is het echte blok; de anderen in de buurt zien het stof en de toetsen live op het blok, op gewone grootte.
+- [x] **Stoppen**: Esc stopt het (je camera zoomt uit); ben je al begonnen met stoffen, dan gaat het alarm af, zoals nu. Word je weggeduwd of ga je dood, dan stopt het ook.
+- [x] **Het stof blijft even zichtbaar** (jouw keuze, 1 december: "iedereen ziet het"): iedereen ziet het stof en de afdrukken op het paneel, vijf minuten lang (de vijf minuten zijn mijn invulling). Zo ziet de eigenaar dat er iemand aan zijn paneel zat.
 - [ ] **How it works** (168): de animatie van het codepaneel toont dit in de wereld (het blok in de scène met stof en afdrukken), niet met een scherm.
-- [ ] **Tests**: stoffen geeft afdrukken op de juiste cijfers (dubbel bij een cijfer dat twee keer in de code zit); een volgorde via de toetsen geeft het juiste aantal klikken; te veel pogingen geeft het alarm en de slotminuut; Esc na het begin geeft het alarm; de code komt pas bij je als hij gekraakt is.
-- [ ] **LEESMIJ en showcase**: de sectie "Inbreken" en de showcase-functie "Hacking and pickpocketing".
+- [x] **Tests**: stoffen geeft afdrukken op de juiste cijfers (dubbel bij een cijfer dat twee keer in de code zit); een volgorde via de toetsen geeft het juiste aantal klikken; te veel pogingen geeft het alarm en de slotminuut; Esc na het begin geeft het alarm; de code komt pas bij je als hij gekraakt is.
+- [x] **LEESMIJ en showcase**: de sectie "Inbreken" en de showcase-functie "Hacking and pickpocketing".
 
 Mijn invullingen (zeg het als je iets anders wil): je stoft met ingedrukte muisknop over de toetsen (ingezoomd); de uitslag staat in je beeld; stoppen met Esc, met alarm als je al begon; het stof blijft vijf minuten zichtbaar (dat iedereen het ziet, koos jij). Geen nieuwe versie (een aanpassing van iets bestaands); het protocol gaat omhoog als de berichten van de kit veranderen.
 
-Nog niet gebouwd: coderen doet een andere sessie (jouw keuze). Dit hoofdstuk is het plan daarvoor.
+Gebouwd op 1 december (jouw opdracht: "alles wat hiervan nog niet is gecode mag jij doen"), zonder nieuwe versie, protocol 59: `client/zoom/BlockZoom` en `mixin/CameraMixin` zetten de camera recht voor het blok (een smal beeld, de HUD en je hand even weg), `client/zoom/BlockZoomScreen` is de basis van zo een ingezoomd scherm, en `client/bypass/PanelZoomScreen` vervangt het oude FingerprintScreen. Het stof en de afdrukken staan in `InputDeviceBlockEntity` en gaan met een blokupdate naar de spelers in de buurt (ook wie later aankomt); `client/CodePanelRenderer` tekent het poeder, de afdrukken en de toets onder je muis. De server telt hooguit een veeg per tick (bericht dust) en houdt de volgorde bij (bericht key), zodat iedereen de toetsen ziet oplichten; een gekraakte code tikt de kit zichtbaar in. Een nieuwe test (`bypass_panel_dust_in_the_world`), een aangepaste (Esc telt pas na het stoffen); 730 tests groen. Nog niet met screenshots bekeken (de rondleiding `-Ponly=bypass` is aangepast). De animatie in How it works volgt met 168.
 
 ### 171. De keycardlezer kraken in de wereld, met een trigger die blijft tot de eigenaar hem repareert (1 december)
 
@@ -12153,10 +12153,11 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 - [x] **IP forward: één wachtwoord per forward, of per apparaat?** (163)
       Antwoord (27 nov): je kiest voor elke forward een eigen wachtwoord.
 
-- [ ] **Codepaneel: mag wie naast je staat zien welke toets je indrukt?** (163)
+- [x] **Codepaneel: mag wie naast je staat zien welke toets je indrukt?** (163)
       Jouw woorden: "je moet ipv een code GUI openen de code ingeven door visueel er op de klikken"
       Mijn invulling: ja, de ingedrukte toets flitst voor iedereen in de buurt (zoals een echt paneel; zo heeft afkijken zin).
       Of moet alleen jij zien welke toets je raakt?
+      Antwoord (1 dec): ja, dat mag; niets aanpassen.
 
 - [x] **Een pc op afstand: het IP van de kern plus de code van de pc, goed zo?** (163)
       Jouw woorden: "je moet kunnen inloggen op een sec core rem als je het wachtwoord weet en dit moet ook kunnen voor een pc"

@@ -16,7 +16,8 @@
   "client": [
     "GuiOverlayAccessor",
     "SoundEngineMixin",
-    "SoundOptionsScreenMixin"
+    "SoundOptionsScreenMixin",
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

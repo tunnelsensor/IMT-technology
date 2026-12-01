@@ -16,6 +16,7 @@ import com.senne.imttech.security.SecurityCores;
 import com.senne.imttech.shield.LaserEmitterBlock;
 import com.senne.imttech.shield.LaserEmitterBlockEntity;
 import com.senne.imttech.shield.LaserEmitters;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -101,6 +103,14 @@ public final class Bypass {
         /** Een laserzender: hoeveel draden de kluwen heeft, en hoeveel ticks je krijgt. */
         int wires;
         int ticks;
+        /**
+         * Een codepaneel in de wereld (hoofdstuk 170): de cijfers die de hacker nu op de toetsen intikt (de server houdt ze
+         * bij, zodat iedereen in de buurt de toetsen ziet oplichten), of hij al begon met stoffen (pas dan telt de hack), en
+         * wanneer zijn laatste veeg telde (hooguit één per tick).
+         */
+        String typed = "";
+        boolean started;
+        long lastDust = -1;
 
         Session(Kind kind, ResourceKey<Level> dimension, BlockPos pos, long seed, long openedAt) {
             this.kind = kind;
@@ -116,7 +126,12 @@ public final class Bypass {
      * en de klok van de laser loopt dan al); een lezer pas als je een groep gekozen hebt (dan begint zijn klok).
      */
     private static boolean counts(Session session) {
-        return session.kind != Kind.READER || session.startedAt >= 0;
+        return switch (session.kind) {
+            case READER -> session.startedAt >= 0;
+            // Hoofdstuk 170: een paneel pas als je begon met stoffen (daarvoor heb je nog niets gezien).
+            case PANEL -> session.started;
+            case LASER -> true;
+        };
     }
 
     /**
@@ -217,8 +232,9 @@ public final class Bypass {
             session.code = codes.getFirst();
             session.triesLeft = session.code.length() + Math.round(ImtConfig.Bypass.ORDER_EXTRA_TRIES);
             level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.4f, 1.2f);
+            // Hoofdstuk 170: de afdrukken zie je pas als je de toetsen stoft (op het paneel in de wereld, voor iedereen in
+            // de buurt); vooraf krijgt je spel alleen hoe lang de code is en hoeveel pogingen je hebt.
             args.putInt("length", session.code.length());
-            args.putIntArray("prints", PanelOrders.prints(session.code));
             args.putInt("tries", session.triesLeft);
             ModNetwork.sendTo(player, new BypassPayload(pos, "panel", args));
         }
@@ -313,7 +329,18 @@ public final class Bypass {
             }
             case "guess" -> {
                 if (session.kind == Kind.PANEL) {
+                    session.started = true;
                     guess(player, session, payload.args().getString("code"));
+                }
+            }
+            case "dust" -> {
+                if (session.kind == Kind.PANEL) {
+                    dust(player, session, payload.args().getInt("key"));
+                }
+            }
+            case "key" -> {
+                if (session.kind == Kind.PANEL) {
+                    key(player, session, payload.args().getInt("key"));
                 }
             }
             case "cut" -> {
@@ -356,6 +383,8 @@ public final class Bypass {
             args.putString("code", session.code);
             ModNetwork.sendTo(player, new BypassPayload(session.pos, "result", args));
             LogicEvents.crackedCode(player.serverLevel(), session.pos, player, session.code);
+            // Hoofdstuk 170: iedereen in de buurt ziet de kit de code intikken (de toetsen lichten na elkaar op).
+            TYPING.add(new Typing(session.dimension, session.pos, session.code, player.serverLevel().getGameTime() + 4));
             return;
         }
         session.triesLeft--;
@@ -368,6 +397,128 @@ public final class Bypass {
         args.putInt("right", right);
         args.putInt("tries", session.triesLeft);
         ModNetwork.sendTo(player, new BypassPayload(session.pos, "guess", args));
+    }
+
+    // ================================================================ Het codepaneel in de wereld (hoofdstuk 170)
+
+    /** Zoveel stof per veeg (hooguit één per tick): ongeveer een derde seconde per toets, zoals het oude scherm. */
+    public static final float DUST_PER_TICK = 0.16f;
+    /** Zoveel ticks tussen twee toetsen als de kit een gekraakte code intikt. */
+    private static final int TYPING_STEP = 4;
+
+    /** Een kit die een gekraakte code intikt: de toetsen lichten na elkaar op, voor iedereen in de buurt. */
+    private record Typing(ResourceKey<Level> dimension, BlockPos pos, String code, long startAt) {}
+
+    private static final List<Typing> TYPING = new ArrayList<>();
+
+    /**
+     * Een veeg van de Bypass Kit over een toets van het paneel in de wereld (jouw keuze: "op het paneel in de wereld").
+     * Hooguit één veeg per tick telt. Is de toets helemaal gestoft, dan komen zijn afdrukken tevoorschijn, voor iedereen in
+     * de buurt: een cijfer uit de code gewone afdrukken (zit het er twee keer of vaker in: dikke), C en OK altijd (die druk
+     * je bij elke code in), een ander cijfer niets.
+     */
+    private static void dust(ServerPlayer player, Session session, int key) {
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        if (key < 0 || key >= CodePanelBlock.KEY_COUNT || now <= session.lastDust
+                || !(level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity device)) {
+            return;
+        }
+        session.lastDust = now;
+        session.started = true;
+        if (device.addDust(key, DUST_PER_TICK, printsOn(session.code, key), now)) {
+            device.syncDust();
+        }
+        if (now % 6 == 0) {
+            level.playSound(null, session.pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.25f, 1.4f);
+        }
+    }
+
+    /**
+     * De afdrukken op deze toets voor deze code: hoe vaak dat cijfer erin zit (0 = geen afdrukken; hoe vaker, hoe dikker), en
+     * C en OK altijd 2 (die druk je bij elke code in).
+     */
+    public static int printsOn(String code, int key) {
+        if (key == CodePanelBlock.KEY_CLEAR || key == CodePanelBlock.KEY_OK) {
+            return 2;
+        }
+        int digit = CodePanelBlock.keyText(key).charAt(0) - '0';
+        return PanelOrders.prints(code)[digit];
+    }
+
+    /** Zijn alle cijfertoetsen van dit paneel helemaal gestoft? Pas dan kun je volgordes proberen. */
+    public static boolean allDigitsDusted(InputDeviceBlockEntity device, long now) {
+        for (int key = 0; key < CodePanelBlock.KEY_COUNT; key++) {
+            if (key != CodePanelBlock.KEY_CLEAR && key != CodePanelBlock.KEY_OK && !device.dusted(key, now)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Een toets op het paneel in de wereld, als alle cijfers gestoft zijn: een cijfer met afdrukken komt bij de volgorde, C
+     * wist hem, OK laat de kit hem proberen (zie {@link #guess}). Iedereen in de buurt ziet de toets oplichten en hoeveel
+     * cijfers er staan, net als bij een gewone code (CodePanelBlock.press); de cijfers zelf blijven op de server.
+     */
+    private static void key(ServerPlayer player, Session session, int key) {
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        if (key < 0 || key >= CodePanelBlock.KEY_COUNT
+                || !(level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity device)
+                || !(level.getBlockState(session.pos).getBlock() instanceof CodePanelBlock block)
+                || !allDigitsDusted(device, now)) {
+            return;
+        }
+        session.started = true;
+        float pitch = 1.5f;
+        String attempt = null;
+        if (key == CodePanelBlock.KEY_CLEAR) {
+            session.typed = "";
+            pitch = 0.9f;
+        } else if (key == CodePanelBlock.KEY_OK) {
+            pitch = 1.9f;
+            if (session.typed.length() == session.code.length()) {
+                attempt = session.typed;
+            }
+            session.typed = "";
+        } else if (printsOn(session.code, key) > 0 && session.typed.length() < session.code.length()) {
+            session.typed += CodePanelBlock.keyText(key);
+        } else {
+            pitch = 0.7f; // een cijfer zonder afdrukken, of de rij is vol: telt niet
+        }
+        level.playSound(null, session.pos, ModSounds.IMT_SELECT.get(), SoundSource.BLOCKS, 0.35f, pitch);
+        level.blockEvent(session.pos, block, CodePanelBlock.EVENT_KEY, key | Math.min(15, session.typed.length()) << 4);
+        if (attempt != null) {
+            guess(player, session, attempt);
+        }
+    }
+
+    /** Elke tick: de kits die een gekraakte code intikken, een toets verder (zie {@link #TYPING}). */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (TYPING.isEmpty()) {
+            return;
+        }
+        TYPING.removeIf(typing -> {
+            ServerLevel level = event.getServer().getLevel(typing.dimension());
+            if (level == null || !(level.getBlockState(typing.pos()).getBlock() instanceof CodePanelBlock block)) {
+                return true;
+            }
+            long step = level.getGameTime() - typing.startAt();
+            if (step < 0 || step % TYPING_STEP != 0) {
+                return false;
+            }
+            int index = (int) (step / TYPING_STEP);
+            if (index < typing.code().length()) {
+                int key = CodePanelBlock.keyOf(typing.code().charAt(index));
+                level.blockEvent(typing.pos(), block, CodePanelBlock.EVENT_KEY, Math.max(0, key) | (index + 1) << 4);
+                level.playSound(null, typing.pos(), ModSounds.IMT_SELECT.get(), SoundSource.BLOCKS, 0.35f, 1.5f);
+                return false;
+            }
+            level.blockEvent(typing.pos(), block, CodePanelBlock.EVENT_KEY, CodePanelBlock.KEY_OK);
+            level.playSound(null, typing.pos(), ModSounds.IMT_SELECT.get(), SoundSource.BLOCKS, 0.35f, 1.9f);
+            return true;
+        });
     }
 
     /**
@@ -469,7 +620,7 @@ public final class Bypass {
         } else if (tooLong) {
             // Te lang gewacht. Een paneel telt al (je hebt de afdrukken gezien): dat is mislukt. Een lezer waar je nog geen
             // groep koos: het scherm gaat gewoon dicht.
-            if (session.kind == Kind.PANEL) {
+            if (session.kind == Kind.PANEL && session.started) {
                 fail(player, session, "time");
             } else {
                 stop(player, true);
@@ -542,6 +693,25 @@ public final class Bypass {
         return session == null || session.kind != Kind.LASER ? -1 : session.wires;
     }
 
+    /**
+     * Voor de tests en de rondleidingen: de eerste {@code keys} toetsen van het paneel dat deze speler kraakt, in een keer
+     * helemaal gestoft (met hun afdrukken), zoals na een paar seconden vegen. Geeft false als hij geen paneel kraakt.
+     */
+    public static boolean tourDust(ServerPlayer player, int keys) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session == null || session.kind != Kind.PANEL
+                || !(player.serverLevel().getBlockEntity(session.pos) instanceof InputDeviceBlockEntity device)) {
+            return false;
+        }
+        long now = player.serverLevel().getGameTime();
+        for (int key = 0; key < Math.min(keys, CodePanelBlock.KEY_COUNT); key++) {
+            device.addDust(key, 1.0f, printsOn(session.code, key), now);
+        }
+        session.started = true;
+        device.syncDust();
+        return true;
+    }
+
     /** Hoeveel pogingen deze speler nog heeft bij het paneel dat hij kraakt (voor de tests), of -1. */
     public static int triesLeftOf(ServerPlayer player) {
         Session session = SESSIONS.get(player.getUUID());
@@ -575,5 +745,6 @@ public final class Bypass {
     public static void clear() {
         SESSIONS.clear();
         LOCKOUTS.clear();
+        TYPING.clear();
     }
 }

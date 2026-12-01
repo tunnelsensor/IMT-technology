@@ -1851,10 +1851,10 @@ final class ShowcaseFeatures {
                     .stand(0, LOGIC_LAB.getX() + 5.5, LOGIC_LAB.getY(), LOGIC_LAB.getZ() + 9.5, 180, 15)
                     .lookAt(10, Vec3.atCenterOf(panel))
                     .pause(20)
-                    .step(0, () -> com.senne.imttech.client.bypass.FingerprintScreen.autoPlay = true)
+                    .step(0, () -> com.senne.imttech.client.bypass.PanelZoomScreen.autoPlay = true)
                     .onServer(0, player -> com.senne.imttech.bypass.Bypass.start(player, panel, InteractionHand.MAIN_HAND))
                     .pause(310)
-                    .step(0, () -> com.senne.imttech.client.bypass.FingerprintScreen.autoPlay = false)
+                    .step(0, () -> com.senne.imttech.client.bypass.PanelZoomScreen.autoPlay = false)
                     .close(0)
                     .pause(40)
                     // Zakkenrollen bij Seppe: sluipend achter hem, rommel opzij, een kaart eruit.

@@ -62,7 +62,8 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
         int hovered = hoveredKey(device, state);
         int lit = device.litKey(now, FLASH_TICKS);
         int digits = device.shownDigits(now);
-        if (hovered < 0 && lit < 0 && digits <= 0) {
+        boolean dusty = hasDust(device, now);
+        if (hovered < 0 && lit < 0 && digits <= 0 && !dusty) {
             return;
         }
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
@@ -73,6 +74,9 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
         pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
         Matrix4f matrix = pose.last().pose();
         VertexConsumer flat = buffers.getBuffer(RenderType.textBackground());
+        if (dusty) {
+            dust(flat, matrix, device, now);
+        }
         if (hovered >= 0 && hovered != lit) {
             key(flat, matrix, hovered, HudStyle.argb(70, HudStyle.WHITE));
         }
@@ -86,8 +90,15 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
         pose.popPose();
     }
 
-    /** De toets waar de speler nu naar kijkt (binnen bereik, zonder scherm open), of -1. Met de Bypass Kit in je hand geen. */
+    /**
+     * De toets waar de speler nu naar kijkt (binnen bereik, zonder scherm open), of -1. Met de Bypass Kit in je hand geen;
+     * kraak je dit paneel ingezoomd (hoofdstuk 170), dan de toets onder je muis.
+     */
     private static int hoveredKey(InputDeviceBlockEntity device, BlockState state) {
+        int zoomed = com.senne.imttech.client.bypass.PanelZoomScreen.hoveredKey(device.getBlockPos());
+        if (zoomed >= 0) {
+            return zoomed;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.screen != null || !(mc.hitResult instanceof BlockHitResult hit)
                 || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(device.getBlockPos())
@@ -95,6 +106,90 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
             return -1;
         }
         return CodePanelBlock.keyAt(state, device.getBlockPos(), hit);
+    }
+
+    // ================================================================ Stof en afdrukken (hoofdstuk 170)
+
+    /** Het poeder van de Bypass Kit: licht grijsbeige, met korreltjes. */
+    private static final int POWDER = 0xD8D2C4;
+    /** Vet van vingers, zichtbaar in het poeder. */
+    private static final int GREASE = 0x4A4438;
+
+    /** Ligt er stof op een toets (van de server, of wat je eigen spel al toont terwijl je stoft)? */
+    private static boolean hasDust(InputDeviceBlockEntity device, long now) {
+        for (int key = 0; key < CodePanelBlock.KEY_COUNT; key++) {
+            if (dustOn(device, key, now) > 0.0f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static float dustOn(InputDeviceBlockEntity device, int key, long now) {
+        return Math.max(device.dust(key, now),
+                com.senne.imttech.client.bypass.PanelZoomScreen.localDust(device.getBlockPos(), key));
+    }
+
+    /**
+     * Op elke toets met stof een laagje poeder met korreltjes, en op een helemaal gestofte toets de afdrukken die de server
+     * stuurde: ringetjes van vet, een tweede (verschoven) afdruk als het cijfer er twee keer in zit, en een derde als het er
+     * vaker in zit.
+     */
+    private static void dust(VertexConsumer flat, Matrix4f matrix, InputDeviceBlockEntity device, long now) {
+        for (int key = 0; key < CodePanelBlock.KEY_COUNT; key++) {
+            float amount = dustOn(device, key, now);
+            if (amount <= 0.0f) {
+                continue;
+            }
+            float left = CodePanelBlock.KEYS_LEFT + (key % CodePanelBlock.COLUMNS) * CodePanelBlock.KEY_SIZE;
+            float top = 16 - (CodePanelBlock.KEYS_TOP + (key / CodePanelBlock.COLUMNS) * CodePanelBlock.KEY_SIZE);
+            quadAt(flat, matrix, left, top - KEY_FACE, left + KEY_FACE, top, HudStyle.argb(Math.round(120 * amount), POWDER), 0.015f);
+            // Korreltjes: altijd op dezelfde plekjes per toets (anders schittert het), meer naarmate er meer stof ligt.
+            int grains = Math.round(14 * amount);
+            for (int i = 0; i < grains; i++) {
+                int seed = key * 31 + i * 17;
+                float gx = left + 0.1f + ((seed * 7) % 15) / 15.0f * (KEY_FACE - 0.3f);
+                float gy = top - 0.1f - ((seed * 11) % 15) / 15.0f * (KEY_FACE - 0.3f);
+                quadAt(flat, matrix, gx, gy - 0.12f, gx + 0.12f, gy, HudStyle.argb(Math.round(200 * amount), 0xF2EEE4), 0.02f);
+            }
+            int prints = device.prints(key, now);
+            if (prints > 0 && amount >= 0.9f) {
+                float cx = left + KEY_FACE / 2;
+                float cy = top - KEY_FACE / 2;
+                print(flat, matrix, cx - 0.1f, cy + 0.05f, amount);
+                if (prints >= 2) {
+                    print(flat, matrix, cx + 0.22f, cy - 0.2f, amount);
+                }
+                if (prints >= 3) {
+                    print(flat, matrix, cx - 0.3f, cy - 0.3f, amount);
+                }
+            }
+        }
+    }
+
+    /** Een vingerafdruk: drie ovale ringetjes van korte streepjes vet, rond (cx, cy). */
+    private static void print(VertexConsumer flat, Matrix4f matrix, float cx, float cy, float amount) {
+        int argb = HudStyle.argb(Math.round(170 * amount), GREASE);
+        for (int ring = 1; ring <= 3; ring++) {
+            float rx = 0.15f * ring;
+            float ry = 0.2f * ring;
+            int pieces = 6 + ring * 4;
+            for (int i = 0; i < pieces; i++) {
+                double angle = Math.PI * 2 * i / pieces;
+                float x = cx + (float) Math.cos(angle) * rx;
+                float y = cy + (float) Math.sin(angle) * ry;
+                quadAt(flat, matrix, x - 0.05f, y - 0.05f, x + 0.05f, y + 0.05f, argb, 0.03f);
+            }
+        }
+    }
+
+    /** Zoals quad, maar op een eigen hoogte boven de voorkant (stof onder de afdrukken, alles onder het oplichten). */
+    private static void quadAt(VertexConsumer flat, Matrix4f matrix, float x0, float y0, float x1, float y1, int argb, float lift) {
+        float z = FRONT + lift;
+        flat.addVertex(matrix, x0, y0, z).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
+        flat.addVertex(matrix, x1, y0, z).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
+        flat.addVertex(matrix, x1, y1, z).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
+        flat.addVertex(matrix, x0, y1, z).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
     }
 
     /** Een doorschijnend vlakje over deze toets. */

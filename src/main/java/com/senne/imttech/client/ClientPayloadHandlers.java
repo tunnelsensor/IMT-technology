@@ -87,13 +87,14 @@ public final class ClientPayloadHandlers {
                 mc.setScreen(new com.senne.imttech.client.bypass.CircuitScreen(payload.pos(), args.getString("name"),
                         args.getLong("seed"), groups));
             }
-            case "panel" -> mc.setScreen(new com.senne.imttech.client.bypass.FingerprintScreen(payload.pos(),
-                    args.getString("name"), args.getInt("length"), args.getIntArray("prints"), args.getInt("tries")));
+            // Hoofdstuk 170: een codepaneel kraak je op het paneel zelf, ingezoomd (geen eigen scherm met toetsen meer).
+            case "panel" -> mc.setScreen(new com.senne.imttech.client.bypass.PanelZoomScreen(payload.pos(),
+                    args.getString("name"), args.getInt("length"), args.getInt("tries")));
             // Een laserzender (hoofdstuk 33): de kluwen van draden.
             case "laser" -> mc.setScreen(new com.senne.imttech.client.bypass.WireScreen(payload.pos(), args.getString("name"),
                     args.getLong("seed"), args.getInt("wires"), args.getInt("ticks"), args.getInt("lock")));
             case "guess" -> {
-                if (mc.screen instanceof com.senne.imttech.client.bypass.FingerprintScreen panel
+                if (mc.screen instanceof com.senne.imttech.client.bypass.PanelZoomScreen panel
                         && panel.device().equals(payload.pos())) {
                     panel.onGuess(args.getString("code"), args.getInt("right"), args.getInt("tries"));
                 }

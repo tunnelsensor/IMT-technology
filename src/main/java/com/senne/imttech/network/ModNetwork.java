@@ -58,8 +58,12 @@ public final class ModNetwork {
      * laptop (OsLoginPayload) heeft een veld erbij: het private IP van een Computer. Een oudere versie zou op een codescherm
      * wachten dat de server nooit meer opent, bij een forward nog het wachtwoord van de andere kern vragen, en het inloggen
      * verkeerd lezen.
+     *
+     * 59 (hoofdstuk 170): een codepaneel kraak je op het paneel zelf (ingezoomd). Het scherm van de Bypass Kit stuurt nu
+     * vegen (dust) en toetsen (key) in plaats van een hele volgorde, en het openingsbericht heeft geen afdrukken meer (die
+     * komen met het stof in de blokupdate van het paneel). Een oudere versie zou het oude scherm openen zonder afdrukken.
      */
-    private static final String PROTOCOL_VERSION = "58";
+    private static final String PROTOCOL_VERSION = "59";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

@@ -116,6 +116,9 @@ public class ImtTechClient {
                 com.senne.imttech.client.zone.HiddenNames.clear());
         NeoForge.EVENT_BUS.addListener(ImtClientEvents::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ImtClientEvents::onComputeFov);
+        // Hoofdstuk 170/171: inzoomen op een codepaneel of een keycardlezer (als laatste, zodat niets het smalle beeld nog verandert).
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.senne.imttech.client.zoom.BlockZoom::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.zoom.BlockZoom::onRenderHand);
         NeoForge.EVENT_BUS.addListener(ImtClientEvents::onPlayerTurn);
         NeoForge.EVENT_BUS.addListener(ImtClientEvents::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(DroneCamera::onCameraAngles);

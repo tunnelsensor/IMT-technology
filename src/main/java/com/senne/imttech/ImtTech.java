@@ -331,6 +331,8 @@ public class ImtTech {
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.bypass.Bypass::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.bypass.Bypass::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.bypass.Bypass::onServerStopped);
+        // Hoofdstuk 170: een kit die een gekraakte code intikt (de toetsen lichten na elkaar op).
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.bypass.Bypass::onServerTick);
         // Hoofdstuk 12: zakkenrollen (sluipend rechtsklikken op een speler, en de zak bijhouden).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.pickpocket.Pickpocket::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.pickpocket.Pickpocket::onServerTick);

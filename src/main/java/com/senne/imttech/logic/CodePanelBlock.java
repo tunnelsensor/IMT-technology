@@ -147,6 +147,15 @@ public class CodePanelBlock extends InputDeviceBlock {
         double across = (at.x - (pos.getX() + 0.5)) * right.getStepX() + (at.z - (pos.getZ() + 0.5)) * right.getStepZ();
         double u = 8.0 + across * 16.0;
         double v = 16.0 - (at.y - pos.getY()) * 16.0;
+        return keyAtPixels(u, v);
+    }
+
+    /**
+     * Welke toets ligt er op deze plek van de voorkant ({@code u} van links naar rechts, {@code v} van boven naar beneden, in
+     * pixels van het blok, zoals je hem van voren ziet)? -1 = naast de toetsen. Ook voor het ingezoomde paneel van de Bypass
+     * Kit (hoofdstuk 170).
+     */
+    public static int keyAtPixels(double u, double v) {
         if (u < KEYS_LEFT || v < KEYS_TOP) {
             return -1;
         }
