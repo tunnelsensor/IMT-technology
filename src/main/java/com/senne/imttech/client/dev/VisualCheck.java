@@ -86,6 +86,8 @@ public final class VisualCheck {
     private static final Set<String> ONLY = Arrays.stream(System.getProperty("imttech.visualcheck.only", "").split(","))
             .map(String::trim).filter(part -> !part.isEmpty()).collect(Collectors.toSet());
     private static final String WORLD = "VisualCheck";
+    /** De promofoto's (alleen in de fotokopie): -Ponly=promo,... */
+    private static final boolean PROMO = ONLY.contains("promo");
 
     /** Waar alles staat in de platte wereld (de grond is daar y = -61, je staat op -60). */
     static final BlockPos TABLE = new BlockPos(0, -60, 0);
@@ -113,7 +115,12 @@ public final class VisualCheck {
         // Hoofdstuk 106: hetzelfde voor het datacenter van de bril: de rondleiding gebruikt de bril overal zonder
         // datacenter. Alleen het stuk over die regel (-Ponly=uplink) zet hem aan.
         com.senne.imttech.logic.DatacenterGlasses.overrideRequired(false);
-        buildTour();
+        if (PROMO) {
+            PromoStudio.hooks();
+            PromoTour.build(TOUR, ONLY);
+        } else {
+            buildTour();
+        }
         NeoForge.EVENT_BUS.addListener(VisualCheck::onClientTick);
     }
 
@@ -123,7 +130,12 @@ public final class VisualCheck {
             case START -> {
                 if (mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen) {
                     DevWorld.quietOptions(mc, true);
-                    DevWorld.createFlatWorld(mc, WORLD);
+                    if (PROMO) {
+                        PromoStudio.prettyOptions(mc, 24);
+                        PromoStudio.createWorld(mc, "Promo", PromoTour.seed());
+                    } else {
+                        DevWorld.createFlatWorld(mc, WORLD);
+                    }
                     stage = Stage.LOADING;
                 }
             }
