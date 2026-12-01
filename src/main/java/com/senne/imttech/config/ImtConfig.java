@@ -3088,8 +3088,16 @@ public final class ImtConfig {
     public static final class Crystal {
         private Crystal() {}
 
-        /** Zo lang (seconden) moeten de vier lasers op het kristal schijnen voor het geladen is en bloed aanneemt. */
-        @Tunable(value = "Seconds the four lasers need to charge the crystal before it takes a Blood Drop", min = 0.5, max = 600)
+        /**
+         * Jouw antwoord van 1 december: na een overname "is zijn kracht weg, je moet het rechargen met 1MFE". Zoveel stroom zit
+         * er in een vol Soul Crystal; een leeg kristal laadt de machine weer op, met de stroom van de vier lasers (elk
+         * {@code [power] focusLaser} per tick: met 100 duurt een lege tot vol ruim twee minuten). Een kristal uit het End Lab is vol.
+         */
+        @Tunable(value = "FE a full Soul Crystal holds; after a Soul Link it is empty and the four lasers recharge it", min = 1,
+                max = 100_000_000, energy = true)
+        public static float CRYSTAL_POWER = 1_000_000.0f;
+        /** Zo lang (seconden) schijnen de vier lasers op een VOL kristal voor het bloed aanneemt (de lasers richten zich). */
+        @Tunable(value = "Seconds the four lasers focus on a full crystal before it takes a Blood Drop", min = 0.5, max = 600)
         public static float CHARGE_SECONDS = 6.0f;
         /** Zo lang (seconden) duurt het tussen het bloed erin en de overname. In die tijd kan het kristal onstabiel worden. */
         @Tunable(value = "Seconds between the Blood Drop going in and the Soul Link starting", min = 1, max = 60)
@@ -3119,12 +3127,6 @@ public final class ImtConfig {
         @Tunable(value = "Damage (2 = one heart) you take every second of a Soul Link, straight through armor (0 = none)",
                 min = 0, max = 1000)
         public static float LINK_DAMAGE = 2.0f;
-        /**
-         * Is het kristal na een overname die goed afliep nog heel? Jouw woorden gaan alleen over mislukken ("als er iets fout
-         * gaat ... is het crystal wel kapot en heb je een nieuwe nodig"); dit is mijn invulling, en een open vraag in PLAN.
-         */
-        @Tunable("Is the crystal still whole after a Soul Link that went well (false = every attempt costs a crystal)")
-        public static boolean CRYSTAL_SURVIVES_LINK = true;
         /** Zo ver (blokken lucht ertussen, hooguit) mag elke Focus Laser van de cradle af staan. */
         @Tunable(value = "How many blocks of air there may be at most between the cradle and each Focus Laser", min = 1, max = 16)
         public static float LASER_RANGE = 4.0f;

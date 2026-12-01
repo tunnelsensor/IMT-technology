@@ -59,6 +59,15 @@ public final class CrystalRegistry {
                     .persistent(Blood.CODEC)
                     .networkSynchronized(Blood.STREAM_CODEC));
 
+    /**
+     * Hoeveel stroom er in een Soul Crystal zit (FE). Een kristal zonder dit component is vol (zo komt het uit het End Lab en
+     * het creative-menu). Na een overname is het 0: de machine laadt het weer op (jouw antwoord van 1 december).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CRYSTAL_ENERGY =
+            COMPONENTS.registerComponentType("crystal_energy", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(0, Integer.MAX_VALUE))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     // ================================================================ De machine
 
     /**

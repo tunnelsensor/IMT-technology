@@ -158,6 +158,21 @@ final class CrystalTour {
         t.shot(8, "ec11_her_ender_chest");
         t.close(0);
         t.onServer(0, player -> SoulLink.end(player.server, player.getUUID()));
+        // Na de overname is het kristal leeg (jouw antwoord van 1 december): weer aan, en het laadt op (de melding onderaan).
+        t.waitUntil(60, () -> phase(o) == CrystalCradleBlockEntity.Phase.IDLE);
+        t.onServer(0, player -> {
+            CrystalCradleBlockEntity cradle = machine(player, o);
+            if (cradle != null && !cradle.isOn()) {
+                cradle.toggle(player);
+            }
+        });
+        t.shot(30, "ec11b_empty_crystal_recharging");
+        t.onServer(0, player -> {
+            CrystalCradleBlockEntity cradle = machine(player, o);
+            if (cradle != null && cradle.isOn()) {
+                cradle.toggle(player);
+            }
+        });
 
         // Het bloedvakje in het scherm van een lichaam (Lotte, door een speler gedood), met de tooltip.
         t.onServer(0, player -> {

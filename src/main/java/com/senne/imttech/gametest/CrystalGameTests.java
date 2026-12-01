@@ -10,6 +10,7 @@ import com.senne.imttech.crystal.CrystalCradleBlockEntity;
 import com.senne.imttech.crystal.CrystalCradleBlockEntity.Phase;
 import com.senne.imttech.crystal.CrystalRegistry;
 import com.senne.imttech.crystal.FocusLaserBlock;
+import com.senne.imttech.crystal.SoulCrystalItem;
 import com.senne.imttech.crystal.SoulLink;
 import com.senne.imttech.crystal.StolenChest;
 import com.senne.imttech.registry.ModBlocks;
@@ -305,8 +306,9 @@ public final class CrystalGameTests {
                     // Eén laser weg: de lading loopt terug.
                     helper.setBlock(laserPos(1), Blocks.AIR);
                     helper.runAfterDelay(10, () -> {
-                        check(cradle.phase() == Phase.CHARGING && cradle.charge() < 1 && !cradle.beams(),
+                        check(cradle.phase() == Phase.CHARGING && cradle.progress() == 0 && !cradle.beams(),
                                 "Zonder de vierde laser bleef het kristal geladen");
+                        check(cradle.crystalFull(), "Een laser weg en het kristal verloor zijn stroom (die blijft erin)");
                         cradle.takeCrystal(player);
                         check(cradle.hasCrystal(), "Je kon het kristal eruit halen terwijl de machine aan stond");
                         cradle.toggle(player);
@@ -318,6 +320,52 @@ public final class CrystalGameTests {
                                 "Het kristal kwam niet terug in je inventaris");
                         helper.succeed();
                     });
+                });
+            });
+        });
+    }
+
+    /**
+     * Jouw antwoord van 1 december: na een overname "is zijn kracht weg, je moet het rechargen met 1MFE". Een kristal dat niet
+     * vol is, laadt op met de stroom die de vier lasers betalen; pas als het vol is, richten de lasers zich en is het geladen.
+     * De stroom zit in het kristal zelf: uit de cradle gehaald, blijft hij erin.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "security")
+    public static void empty_crystal_recharges_on_the_lasers(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "recharge-player", new BlockPos(10, 2, 10));
+        CrystalCradleBlockEntity cradle = machine(helper, 4);
+        int fill = CrystalCradleBlockEntity.fillPerTick();
+        int ticks = 30;
+        ItemStack crystal = new ItemStack(CrystalRegistry.SOUL_CRYSTAL.get());
+        check(SoulCrystalItem.isFull(crystal) && SoulCrystalItem.capacity() == Math.round(ImtConfig.Crystal.CRYSTAL_POWER),
+                "Een nieuw kristal is niet vol");
+        SoulCrystalItem.setEnergy(crystal, SoulCrystalItem.capacity() - fill * ticks);
+        cradle.insertCrystal(player, crystal);
+        cradle.toggle(player);
+        int before = generatorEnergy(helper, 0);
+        helper.runAfterDelay(ticks / 2, () -> {
+            check(cradle.phase() == Phase.CHARGING && !cradle.crystalFull() && cradle.progress() == 0,
+                    "Een kristal dat niet vol is, richtte de lasers al: " + cradle.phase() + " " + cradle.progress());
+            check(SoulCrystalItem.energy(cradle.crystal()) > SoulCrystalItem.capacity() - fill * ticks,
+                    "Het kristal laadde niet op");
+            check(generatorEnergy(helper, 0) < before, "Het opladen kostte de lasers geen stroom");
+            helper.runAfterDelay(ticks / 2 + 5, () -> {
+                check(cradle.crystalFull(), "Na " + ticks + " ticks is het kristal niet vol: " + SoulCrystalItem.energy(cradle.crystal()));
+                // Uit en eruit: de stroom blijft in het kristal.
+                cradle.toggle(player);
+                cradle.takeCrystal(player);
+                ItemStack out = ItemStack.EMPTY;
+                for (ItemStack stack : player.getInventory().items) {
+                    if (stack.is(CrystalRegistry.SOUL_CRYSTAL.get())) {
+                        out = stack;
+                    }
+                }
+                check(SoulCrystalItem.isFull(out), "Het kristal verloor zijn stroom toen het uit de cradle kwam");
+                cradle.insertCrystal(player, out);
+                cradle.toggle(player);
+                helper.runAfterDelay(CrystalCradleBlockEntity.chargeTicks() + 3, () -> {
+                    check(cradle.phase() == Phase.READY, "Een vol kristal is na het richten niet geladen: " + cradle.phase());
+                    helper.succeed();
                 });
             });
         });
@@ -382,15 +430,26 @@ public final class CrystalGameTests {
                             check(!(hacker.containerMenu instanceof ChestMenu) && !StolenChest.isViewing(hacker), "De kist van de ander bleef open na de overname");
                             check(!cradle.isOn() && cradle.phase() == Phase.IDLE, "De machine ging niet uit na de overname");
                             check(cradle.hasCrystal(), "Het kristal is kapot na een overname die goed afliep");
+                            check(SoulCrystalItem.energy(cradle.crystal()) == 0,
+                                    "Na de overname zit er nog stroom in het kristal (jouw antwoord: zijn kracht is weg)");
                             check(hacker.isAlive(), "Met volle levens overleef je de hele overname niet");
+                            cradle.toggle(hacker);
+                            check(cradle.isOn() && cradle.phase() == Phase.CHARGING && !cradle.crystalFull(),
+                                    "Een leeg kristal moet eerst opladen");
                             // Zonder overname is een ender chest weer gewoon je eigen kist.
                             hacker.gameMode.useItemOn(hacker, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
                                     new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
                             check(hacker.containerMenu instanceof ChestMenu own && own.getSlot(0).getItem().is(Items.DIRT),
                                     "Na de overname opent een ender chest niet je eigen kist");
                             hacker.closeContainer();
-                            helper.getLevel().getServer().getPlayerList().remove(target);
-                            helper.succeed();
+                            helper.runAfterDelay(CrystalCradleBlockEntity.chargeTicks() + 5, () -> {
+                                check(cradle.phase() == Phase.CHARGING && !cradle.crystalFull()
+                                                && SoulCrystalItem.energy(cradle.crystal()) > 0,
+                                        "Een leeg kristal was meteen weer geladen, of laadde niet op: " + cradle.phase() + " "
+                                                + SoulCrystalItem.energy(cradle.crystal()));
+                                helper.getLevel().getServer().getPlayerList().remove(target);
+                                helper.succeed();
+                            });
                         });
                     });
                 });
@@ -592,9 +651,25 @@ public final class CrystalGameTests {
         check(SecurityOs.hasDesktop(hacker), "Met een Soul Link ging de desktop niet open");
         ImtTechGameTests.osAction(hacker, abs, "fs_mkdir", "path", "/home/linked");
         check(core.fs().get("/home/linked") != null, "Met een Soul Link deed de desktop niet wat de eigenaar mag");
-        // Maar niets wat langer duurt dan de overname: jezelf in Access zetten mag niet.
+        // Jouw antwoord van 1 december: je mag echt alles wat hij mag, ook jezelf in Access zetten (en weer weghalen).
         ImtTechGameTests.osAction(hacker, abs, "trust_add", "name", "linked-hacker");
-        check(!core.isTrusted(hacker.getUUID()), "Met een Soul Link zette de hacker zichzelf voor altijd in Access");
+        check(core.isTrusted(hacker.getUUID()), "Met een Soul Link mocht de hacker niet alles wat de eigenaar mag");
+        ImtTechGameTests.osAction(hacker, abs, "trust_remove", "name", "linked-hacker");
+        check(!core.isTrusted(hacker.getUUID()), "De hacker kon zichzelf niet uit Access halen (de test klopt niet meer)");
+        // Maar alleen op ZIJN kern: de kern van een derde blijft dicht.
+        ServerPlayer third = player(helper, "linked-third", new BlockPos(8, 3, 5));
+        BlockPos otherPos = new BlockPos(8, 3, 2);
+        helper.setBlock(otherPos, ModBlocks.SECURITY_CORE.get());
+        SecurityCoreBlockEntity other = (SecurityCoreBlockEntity) helper.getBlockEntity(otherPos);
+        other.setOwner(third);
+        other.ensureSystem(level);
+        ImtTechGameTests.powerTurret(helper, otherPos.below());
+        other.powerTick(level);
+        SecurityOs.close(hacker);
+        SecurityOs.open(hacker, helper.absolutePos(otherPos));
+        check(!SecurityOs.hasDesktop(hacker), "Met een Soul Link ging de kern van een ander (niet die van de eigenaar) open");
+        SecurityOs.open(hacker, abs);
+        check(SecurityOs.hasDesktop(hacker), "De kern van de eigenaar ging niet meer open");
 
         check(SoulLink.end(level.getServer(), hacker.getUUID()), "De overname liep niet");
         check(!SecurityOs.hasDesktop(hacker), "De desktop bleef open na de overname");

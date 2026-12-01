@@ -38,8 +38,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * <b>Hoe het loopt</b> (jouw woorden staan erbij):
  * <ol>
- *   <li><b>Laden</b> (CHARGING): de lasers schijnen CHARGE_SECONDS op het kristal. Valt een laser of de stroom weg, dan loopt
- *       de lading weer terug.</li>
+ *   <li><b>Laden</b> (CHARGING): de lasers schijnen op het kristal. Is het niet vol (jouw antwoord van 1 december: na een
+ *       overname "is zijn kracht weg, je moet het rechargen met 1MFE"), dan gaat de stroom die de lasers betalen erin, tot het
+ *       vol is ({@code crystalPower}). Een vol kristal: de lasers richten zich nog CHARGE_SECONDS. Valt een laser of de stroom
+ *       weg, dan moeten ze zich opnieuw richten; wat er al in het kristal zit, blijft erin.</li>
  *   <li><b>Geladen</b> (READY): het kristal wacht op bloed. "Als je dan een bloed druppel in het crystal gooit": klik met de
  *       druppel, of gooi hem erin.</li>
  *   <li><b>Het bloed zit erin</b> (BUILDING, BUILD_SECONDS): hier valt het lot. Met EXPLODE_CHANCE (jouw antwoord: 70 %) wordt
@@ -50,8 +52,8 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>De overname</b> (LINKED): blijft het kristal stabiel, dan begint de Soul Link voor wie het bloed erin deed (zie
  *       SoulLink): LINK_SECONDS lang (jouw woorden: 10 seconden). Zet je de machine uit, dan stopt hij eerder.</li>
  * </ol>
- * Na een overname die goed afliep, gaat de machine uit en is het kristal nog heel ({@code crystalSurvivesLink}, mijn
- * invulling). Wie in de buurt staat, leest boven zijn werkbalk hoe ver de machine is; de cradle zelf laat het ook zien (zie
+ * Na een overname gaat de machine uit; het kristal is heel maar leeg, en moet weer opladen (jouw antwoord van 1 december).
+ * Wie in de buurt staat, leest boven zijn werkbalk hoe ver de machine is; de cradle zelf laat het ook zien (zie
  * client/crystal/CrystalCradleRenderer).
  */
 public class CrystalCradleBlockEntity extends BlockEntity {
@@ -139,13 +141,22 @@ public class CrystalCradleBlockEntity extends BlockEntity {
         return phase == Phase.BUILDING || phase == Phase.UNSTABLE || phase == Phase.LINKED;
     }
 
-    /** Hoe vol de lading is, van 0 tot 1 (voor het scherm en de gloed). */
+    /** Hoe vol het kristal is, van 0 tot 1 (voor de gloed en de comparator). Uit: 0. */
     public float charge() {
-        return switch (phase) {
-            case IDLE -> 0;
-            case CHARGING -> Mth.clamp(progress / (float) chargeTicks(), 0, 1);
-            default -> 1;
-        };
+        if (phase == Phase.IDLE || !hasCrystal()) {
+            return 0;
+        }
+        return SoulCrystalItem.fraction(crystal);
+    }
+
+    /** Is het kristal vol (dan richten de lasers zich nog even, en daarna neemt het bloed aan)? */
+    public boolean crystalFull() {
+        return hasCrystal() && SoulCrystalItem.isFull(crystal);
+    }
+
+    /** Zoveel stroom gaat er per tick in een kristal dat niet vol is: wat de vier lasers samen betalen. */
+    public static int fillPerTick() {
+        return Math.max(1, Math.round(4 * ImtConfig.Power.FOCUS_LASER));
     }
 
     public static int chargeTicks() {
@@ -160,11 +171,11 @@ public class CrystalCradleBlockEntity extends BlockEntity {
         return Math.max(1, Math.round(ImtConfig.Crystal.UNSTABLE_SECONDS * 20));
     }
 
-    /** Voor een comparator: 0 uit, 1-13 laden, 14 geladen, 15 het bloed zit erin. */
+    /** Voor een comparator: 0 uit, 1-12 het kristal laadt op, 13 de lasers richten zich, 14 geladen, 15 het bloed zit erin. */
     public int comparator() {
         return switch (phase) {
             case IDLE -> 0;
-            case CHARGING -> 1 + Math.round(12 * charge());
+            case CHARGING -> crystalFull() ? 13 : 1 + Math.round(11 * charge());
             case READY -> 14;
             default -> 15;
         };
@@ -321,13 +332,12 @@ public class CrystalCradleBlockEntity extends BlockEntity {
                 finishLink(server);
             }
             default -> {
-                // De lading loopt terug, twee keer zo snel als hij erin ging.
+                // De lasers moeten zich opnieuw richten; wat er al in het kristal zit, blijft erin.
                 if (phase == Phase.READY) {
                     setPhase(Phase.CHARGING);
-                    progress = chargeTicks();
-                }
-                if (progress > 0) {
-                    progress = Math.max(0, progress - 2);
+                    changed();
+                } else if (progress > 0) {
+                    progress = 0;
                     setChanged();
                 }
             }
@@ -340,13 +350,27 @@ public class CrystalCradleBlockEntity extends BlockEntity {
         switch (phase) {
             case IDLE -> setPhase(Phase.CHARGING);
             case CHARGING -> {
-                if (progress % 20 == 0) {
-                    sound(SoundEvents.BEACON_AMBIENT, 0.8f, 0.8f + 0.8f * charge());
-                }
-                if (progress >= chargeTicks()) {
-                    setPhase(Phase.READY);
-                    sound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.0f, 1.3f);
-                    changed();
+                if (!crystalFull()) {
+                    // Opladen: de stroom die de lasers betaalden, gaat het kristal in. Pas als het vol is, richten ze zich.
+                    SoulCrystalItem.setEnergy(crystal, SoulCrystalItem.energy(crystal) + fillPerTick());
+                    progress = 0;
+                    setChanged();
+                    if (server.getGameTime() % 20 == 0) {
+                        sound(SoundEvents.BEACON_AMBIENT, 0.8f, 0.8f + 0.8f * charge());
+                    }
+                    if (crystalFull()) {
+                        sound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.8f, 1.0f);
+                        changed();
+                    }
+                } else {
+                    if (progress % 20 == 0) {
+                        sound(SoundEvents.BEACON_AMBIENT, 0.8f, 1.6f);
+                    }
+                    if (progress >= chargeTicks()) {
+                        setPhase(Phase.READY);
+                        sound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.0f, 1.3f);
+                        changed();
+                    }
                 }
             }
             case READY -> {
@@ -424,13 +448,15 @@ public class CrystalCradleBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** De overname is voorbij (de tijd is om, de hacker is dood of weg, of de machine ging uit). */
+    /**
+     * De overname is voorbij (de tijd is om, de hacker is dood of weg, of de machine ging uit). Jouw antwoord van 1 december:
+     * het kristal gaat niet kapot, maar zijn kracht is weg: leeg, en de machine gaat uit.
+     */
     private void finishLink(ServerLevel server) {
-        if (ImtConfig.Crystal.CRYSTAL_SURVIVES_LINK) {
-            switchOff(server);
-        } else {
-            shatter(server);
+        if (hasCrystal()) {
+            SoulCrystalItem.setEnergy(crystal, 0);
         }
+        switchOff(server);
     }
 
     // ================================================================ Uit, kapot, ontploft
@@ -484,8 +510,10 @@ public class CrystalCradleBlockEntity extends BlockEntity {
         if (phase == Phase.LINKED && hacker != null) {
             SoulLink.end(server.getServer(), hacker);
         }
-        boolean lost = phase == Phase.BUILDING || phase == Phase.UNSTABLE
-                || phase == Phase.LINKED && !ImtConfig.Crystal.CRYSTAL_SURVIVES_LINK;
+        boolean lost = phase == Phase.BUILDING || phase == Phase.UNSTABLE;
+        if (phase == Phase.LINKED && hasCrystal()) {
+            SoulCrystalItem.setEnergy(crystal, 0); // de overname liep: zijn kracht is weg
+        }
         lightLasers(server, false);
         if (hasCrystal() && !lost) {
             Block.popResource(server, worldPosition, crystal);
@@ -574,8 +602,12 @@ public class CrystalCradleBlockEntity extends BlockEntity {
             line = Component.translatable(problem).withStyle(ChatFormatting.YELLOW);
         } else {
             line = switch (phase) {
-                case CHARGING -> Component.translatable("crystal.imttech.status.charging", Math.round(charge() * 100))
-                        .withStyle(ChatFormatting.AQUA);
+                case CHARGING -> crystalFull()
+                        ? Component.translatable("crystal.imttech.status.focusing",
+                                Math.round(100f * Math.min(progress, chargeTicks()) / chargeTicks())).withStyle(ChatFormatting.AQUA)
+                        : Component.translatable("crystal.imttech.status.charging", Math.round(charge() * 100),
+                                String.format(java.util.Locale.ROOT, "%,d", SoulCrystalItem.energy(crystal)),
+                                String.format(java.util.Locale.ROOT, "%,d", SoulCrystalItem.capacity())).withStyle(ChatFormatting.AQUA);
                 case READY -> Component.translatable("crystal.imttech.status.ready").withStyle(ChatFormatting.LIGHT_PURPLE);
                 case BUILDING -> Component.translatable("crystal.imttech.status.building", blood == null ? "?" : blood.name())
                         .withStyle(ChatFormatting.RED);

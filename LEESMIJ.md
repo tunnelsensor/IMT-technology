@@ -2979,8 +2979,9 @@ zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de l
 **Hoe het gaat**
 1. Rechtsklik met het kristal op de cradle: het zweeft boven de schaal. **Rechtsklik** op de cradle: machine aan (ook
    met iets anders in je hand dan een kristal of bloed). Boven je werkbalk lees je wat hij doet.
-2. De vier lasers schijnen op het kristal en laden het in **6 seconden** op (ontbreekt er een of is er geen stroom, dan
-   loopt de lading terug).
+2. De vier lasers schijnen op het kristal. Is het niet vol, dan gaat hun stroom erin tot het **1 000 000 FE** bevat (met
+   100 FE per laser per tick ruim twee minuten); een vol kristal (zo ligt het in het End Lab) is na **6 seconden** richten
+   geladen. Ontbreekt een laser of is er geen stroom, dan moeten ze zich opnieuw richten; wat er al in zit, blijft erin.
 3. Geladen: **gooi de Blood Drop in het kristal** (Q, vlak boven de schaal) of rechtsklik ermee.
 4. Het kristal neemt het bloed op (**4 seconden**). Dan valt het lot: met **70 %** kans wordt het **onstabiel**: het
    wordt rood en piept steeds sneller. Je hebt dan **3 seconden** om de machine **uit te zetten** (een rechtsklik, wat je
@@ -2993,14 +2994,15 @@ zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de l
      dan gaat jouw scherm dicht);
    - **alles wat aan hem hangt**: zijn beveiligingskern (de desktop gaat voor je open als voor de eigenaar), zijn zone,
      zijn torentjes en robots schieten niet op je, zijn laserzenders, lezers, Computers, relais, kasten, RC Cars en
-     koepel mag je instellen. Je blijft ook jezelf. Wat je toegang voor altijd zou geven, mag niet: het wachtwoord of het
-     IP van zijn kern veranderen, jezelf in Access zetten, een keycard schrijven, forwarden of de code van een Computer
-     zetten ("Not during a Soul Link"). Wat je in die tien seconden pakt, blijft wel weg.
+     koepel mag je instellen: echt alles wat hij zou kunnen, en wat je doet, blijft. Maar alleen op zijn eigen kern en
+     apparaten: een willekeurige andere kern blijft dicht. Je blijft ook jezelf.
    - hij **merkt er niets van**: geen melding, geen geluid.
    - het **kost je 1 hart per seconde**, dwars door je harnas (met volle levens heb je na 10 seconden nog één hart). Je
      hebt het zelf in de hand: zet de machine uit en het stopt.
-   Na afloop gaat alles wat je dankzij de overname open had dicht, en de machine uit. Het kristal is nog heel en verliest
-   zijn lading: een volgende poging begint weer met laden (en weer met 70 % kans op onstabiel).
+   Na afloop gaan zijn ender chest en de desktop van zijn kern dicht, en de machine uit. Het kristal is nog heel, maar
+   **zijn kracht is weg**: laat het in een draaiende machine weer opladen tot 1 000 000 FE (een balkje onder het kristal en
+   de tooltip tonen hoe vol het is; de lading blijft in het kristal als je het eruit haalt). Een volgende poging heeft weer
+   70 % kans op onstabiel.
 
 **Het End Lab** (alleen op de buitenste eilanden van de End, verder dan 1100 blokken van het midden, zeldzamer dan een
 End City; `/locate structure imttech:end_lab`). Muren, dak en vloer van obsidiaan. Voor de poort loopt een **bewaker met

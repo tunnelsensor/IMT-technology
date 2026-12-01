@@ -187,13 +187,6 @@ public final class SecurityOs {
     private record Lockout(BlockPos core, long until) {}
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    /**
-     * Hoofdstuk 164: wat niet mag tijdens een Soul Link, omdat het je de basis voor altijd zou geven (zie handleAction).
-     * "fwd_accept" bestaat pas met hoofdstuk 163 (een wachtende forward in het netwerk van deze kern opnemen): anders nam
-     * iemand met een Soul Link zijn eigen forwards op in het netwerk van zijn slachtoffer. Tip van de sessie van 163.
-     */
-    private static final java.util.Set<String> LINK_REFUSED = java.util.Set.of("passwd", "ip_set", "trust_add", "card_write",
-            "fwd_set", "fwd_accept", "pc_code");
     private static final Map<UUID, Lockout> LOCKOUTS = new HashMap<>();
 
     // ================================================================ Openen en sluiten
@@ -340,6 +333,8 @@ public final class SecurityOs {
     /** Is deze speler de eigenaar van de kern? (Alleen die ziet en zet valstrikken.) */
     private static boolean isOwner(ServerPlayer player, SecurityCoreBlockEntity core) {
         // Hoofdstuk 164: ook wie de eigenaar nu overneemt met een Soul Link (jouw antwoord: "alles dat aan die speler hangt").
+        // Jouw antwoord van 1 december: je mag dan echt alles wat hij mag, maar alleen op ZIJN kern: dit kijkt naar de eigenaar
+        // van de kern die je opent, dus een willekeurige andere kern blijft dicht.
         return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId());
     }
 
@@ -581,14 +576,6 @@ public final class SecurityOs {
             String app = DesktopRights.appOf(payload.op(), args);
             notify(player, core, session, rights.shows(app) ? "View only on this computer"
                     : "This computer does not allow that", true);
-            return;
-        }
-        // Hoofdstuk 164: met een Soul Link ben je de eigenaar, maar hooguit tien seconden (jouw antwoord: "maximaal 10
-        // seconden"). Wat je toegang voor altijd zou geven, mag dan niet: het wachtwoord of het IP veranderen, jezelf in Access
-        // zetten, een keycard schrijven, apparaten naar een andere kern forwarden of de code van een Computer zetten.
-        if (LINK_REFUSED.contains(payload.op()) && !player.getUUID().equals(core.ownerId())
-                && com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
-            notify(player, core, session, "Not during a Soul Link: that would outlast it", true);
             return;
         }
         // Hoofdstuk 130: Files en Notes op een SD-kaart (een pad dat met sd: begint), en kopiëren tussen je systeem en de kaart.

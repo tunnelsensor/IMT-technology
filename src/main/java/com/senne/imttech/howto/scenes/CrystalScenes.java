@@ -34,13 +34,23 @@ public final class CrystalScenes {
     /** Een fake nummer voor de bloeddruppel in de scène (van niemand echt). */
     private static final UUID LOTTE = UUID.nameUUIDFromBytes("howto-lotte".getBytes());
 
-    /** Wat de cradle tekent in deze fase (zoals CrystalCradleBlockEntity.getUpdateTag het naar jouw spel stuurt). */
+    /** Wat de cradle tekent in deze fase (zoals CrystalCradleBlockEntity.getUpdateTag het naar jouw spel stuurt); een vol kristal. */
     private static CompoundTag cradle(boolean crystal, CrystalCradleBlockEntity.Phase phase, int progress, boolean beams) {
+        return cradle(crystal, phase, progress, beams, 1.0f);
+    }
+
+    /** Hetzelfde, met een kristal dat zo vol is (0 tot 1). */
+    private static CompoundTag cradle(boolean crystal, CrystalCradleBlockEntity.Phase phase, int progress, boolean beams, float full) {
         CompoundTag tag = new CompoundTag();
         if (crystal) {
             CompoundTag item = new CompoundTag();
             item.putString("id", "imttech:soul_crystal");
             item.putInt("count", 1);
+            if (full < 1) {
+                CompoundTag components = new CompoundTag();
+                components.putInt("imttech:crystal_energy", Math.round(full * com.senne.imttech.crystal.SoulCrystalItem.capacity()));
+                item.put("components", components);
+            }
             tag.put("Crystal", item);
         }
         tag.putBoolean("On", phase != CrystalCradleBlockEntity.Phase.IDLE);
@@ -96,7 +106,7 @@ public final class CrystalScenes {
         s.blockData(center, cradle(true, CrystalCradleBlockEntity.Phase.CHARGING, charge / 3, true));
         s.sound(SoundEvents.BEACON_ACTIVATE, 0.6f, 1.3f);
         s.text(110, crystalAt.add(0, 0.6, 0), Side.RIGHT,
-                "Right-click the cradle: machine on. The lasers charge the crystal in %s seconds.",
+                "Right-click the cradle: machine on. The lasers focus on the crystal for %s seconds; then it is charged.",
                 HowToSceneBuilder.number(ImtConfig.Crystal.CHARGE_SECONDS));
         s.idle(60);
         s.blockData(center, cradle(true, CrystalCradleBlockEntity.Phase.CHARGING, charge * 2 / 3, true));
@@ -141,6 +151,16 @@ public final class CrystalScenes {
                         + " devices count you as them. They notice nothing. It costs you %s health a second.",
                 HowToSceneBuilder.number(ImtConfig.Crystal.LINK_SECONDS), HowToSceneBuilder.number(ImtConfig.Crystal.LINK_DAMAGE));
         s.idle(165);
+
+        s.chapter("Recharge");
+        s.blockData(center, cradle(true, CrystalCradleBlockEntity.Phase.CHARGING, 0, true, 0.15f));
+        s.text(120, crystalAt.add(0, 0.6, 0), Side.RIGHT,
+                "Afterwards the crystal is whole, but its power is gone. Leave it in the running machine: the lasers put their"
+                        + " power into it until it holds %s FE again.",
+                String.format(java.util.Locale.ROOT, "%,d", com.senne.imttech.crystal.SoulCrystalItem.capacity()));
+        s.idle(60);
+        s.blockData(center, cradle(true, CrystalCradleBlockEntity.Phase.CHARGING, 0, true, 0.6f));
+        s.idle(65);
         return List.of(s.build());
     }
 }
