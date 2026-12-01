@@ -94,7 +94,7 @@ public final class Computers {
             return;
         }
         SecurityCoreBlockEntity core = entity.core(level);
-        // Hoofdstuk 163: ook zijn eigen IP (daarop log je met de laptop in, met zijn code).
+        // Hoofdstuk 163: ook zijn private IP (met de laptop: het IP van de kern, dit private IP en zijn code).
         player.displayClientMessage(Component.translatable("computer.imttech.msg.status", entity.name(), entity.ensureIp(level),
                 core == null ? "?" : core.hostname(), core == null ? "?" : core.ip()).withStyle(ChatFormatting.AQUA), true);
     }
@@ -365,8 +365,8 @@ public final class Computers {
                 core.logEvent(EventLog.Type.DEVICE, who + (code.isEmpty() ? " removed the code of " : " set a code on ") + name,
                         name, java.util.List.of());
                 // Hoofdstuk 163: met een code beslist de code (ook wie niet vertrouwd is, komt er dan op, ook van ver met zijn IP).
-                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (with it, anyone can log in, also from far"
-                        + " away at " + computer.ensureIp(level) + ")", false);
+                return new Result(code.isEmpty() ? name + ": no code" : name + ": code set (anyone with it can log in, also from far"
+                        + " away: the core's IP + private IP " + computer.ensureIp(level) + ")", false);
             }
             case "pc_app" -> {
                 String app = args.getString("app");

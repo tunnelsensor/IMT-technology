@@ -1537,6 +1537,21 @@ public final class VisualCheck {
             });
             t.shot(30, "pc08_remote_session");
             t.close(10);
+            // Hoofdstuk 163: op afstand op de pc Office: het publieke IP van de kern, het private IP van de pc en zijn code.
+            t.open(10, () -> new com.senne.imttech.client.os.OsLoginScreen(""));
+            t.step(5, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.OsLoginScreen login) {
+                    login.tourType(computerDeskIp, computerOfficeIp, "desk42");
+                }
+            });
+            t.shot(10, "pc09_laptop_login_pc");
+            t.step(0, () -> {
+                if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.os.OsLoginScreen login) {
+                    login.tourConnect();
+                }
+            });
+            t.shot(30, "pc10_remote_pc_session");
+            t.close(10);
             t.step(0, () -> com.senne.imttech.lan.LanGrid.overrideRequired(false));
         }
 
@@ -8049,6 +8064,8 @@ public final class VisualCheck {
     }
     /** Het IP van de kern van de receptie (de server zet het, het inlogscherm van de laptop typt het; ook de showcase). */
     static String computerDeskIp = "";
+    /** Hoofdstuk 163: het private IP van de pc Office (voor het inloggen op afstand op een pc). */
+    static String computerOfficeIp = "";
 
     /** Hoofdstuk 163: iets doen met de desktop die openstaat (voor de rondleiding van de app Forward). */
     private static void forwardApp(java.util.function.Consumer<com.senne.imttech.client.os.SecurityOsScreen> action) {
@@ -8121,6 +8138,9 @@ public final class VisualCheck {
                 }
                 be.setRights(rights);
                 be.setCode((String) row[4], level.random);
+                if (pos.equals(office)) {
+                    computerOfficeIp = be.ensureIp(level);
+                }
             }
         }
         com.senne.imttech.security.SecurityDevices.forget(level, coreEntity);

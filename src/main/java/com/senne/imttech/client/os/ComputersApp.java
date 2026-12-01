@@ -223,11 +223,11 @@ final class ComputersApp {
             g.drawString(font, OsDraw.fitRight(font, computer.getString("n"), w - 60), x, y + 2, HudStyle.argb(255, HudStyle.WHITE), false);
             OsDraw.button(g, font, x + w - OsDraw.buttonWidth(font, "Rename") - 2, y, "Rename", true, HudStyle.CYAN);
         }
-        // Werkt hij? En rechts zijn eigen IP (hoofdstuk 163: daarop log je met de laptop in, met zijn code).
+        // Werkt hij? En rechts zijn private IP (hoofdstuk 163: met de laptop het IP van de kern, dit IP en zijn code).
         String problem = computer.getString("p");
         String status = editing != Editing.NONE ? "Enter: save, Esc: cancel" : problem.isEmpty() ? "Working" : problem;
         int statusColour = editing != Editing.NONE ? OsDraw.GREY : problem.isEmpty() ? HudStyle.GREEN : HudStyle.ORANGE;
-        String ipText = computer.getString("ip").isEmpty() ? "" : "IP " + computer.getString("ip");
+        String ipText = computer.getString("ip").isEmpty() ? "" : "Private IP " + computer.getString("ip");
         int ipW = ipText.isEmpty() ? 0 : font.width(ipText) + 8;
         g.drawString(font, OsDraw.fitRight(font, status, w - 2 - ipW), x, y + 16, HudStyle.argb(255, statusColour), false);
         if (!ipText.isEmpty()) {
@@ -262,7 +262,7 @@ final class ComputersApp {
             if (hasCode) {
                 bx += OsDraw.button(g, font, bx, y + 46, "Clear", true, HudStyle.RED) + 6;
                 // Hoofdstuk 163: met een code beslist de code (ook wie niet bij "Who" hoort, komt erop als hij hem kent).
-                g.drawString(font, OsDraw.fitRight(font, "anyone with the code gets in, also at its IP", x + w - 2 - bx), bx, y + 48,
+                g.drawString(font, OsDraw.fitRight(font, "anyone with the code gets in, also from far", x + w - 2 - bx), bx, y + 48,
                         HudStyle.argb(255, OsDraw.GREY), false);
             }
         }

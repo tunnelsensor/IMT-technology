@@ -54,9 +54,10 @@ public final class ModNetwork {
      * versie zou een stuk van de lijst voor de hele lijst aanzien.
      *
      * 58 (hoofdstuk 163): het bericht van het codepaneel (CodePanelPayload) bestaat niet meer: je tikt de code op de toetsen
-     * van het blok zelf, en een forward heeft een eigen wachtwoord (de app Forward stuurt fwd_accept). Een oudere versie zou
-     * op een codescherm wachten dat de server nooit meer opent, en bij een forward nog het wachtwoord van de andere kern
-     * vragen.
+     * van het blok zelf, en een forward heeft een eigen wachtwoord (de app Forward stuurt fwd_accept). Het inloggen met de
+     * laptop (OsLoginPayload) heeft een veld erbij: het private IP van een Computer. Een oudere versie zou op een codescherm
+     * wachten dat de server nooit meer opent, bij een forward nog het wachtwoord van de andere kern vragen, en het inloggen
+     * verkeerd lezen.
      */
     private static final String PROTOCOL_VERSION = "58";
 
@@ -190,7 +191,7 @@ public final class ModNetwork {
         // Hoofdstuk 40: inloggen met de Hacking Laptop (IP + wachtwoord, zoals SSH).
         registrar.playToServer(OsLoginPayload.TYPE, OsLoginPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.senne.imttech.security.os.SecurityOs.login(player, payload.ip(), payload.password());
+                com.senne.imttech.security.os.SecurityOs.login(player, payload.ip(), payload.privateIp(), payload.password());
             }
         });
         // Hoofdstuk 122: de I.M.T-bril verbinden met het datacenter van een kern (IP + wachtwoord), of loskoppelen.

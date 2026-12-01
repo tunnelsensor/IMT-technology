@@ -423,11 +423,13 @@ public final class ComputerGameTests {
      * <ul>
      *   <li>een Computer met een code: een vreemde die de code kent, komt erop, ook als de computer op "Trusted" staat; een
      *       foute code niet. Haalt de eigenaar de code weg, dan beslist "Trusted" weer;</li>
-     *   <li>elke computer heeft een eigen IP (jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP"): 192.168.x.y,
-     *       niet dat van de kern, en geen kern kan het nemen. Op afstand met de laptop: het IP van de computer en zijn code
-     *       opent de desktop van DIE computer (alleen zijn apps), en de laptop onthoudt dat IP; een foute code staat in het
-     *       logboek; het IP van de kern met de code van de computer werkt niet (dat is een fout wachtwoord); het wachtwoord
-     *       van de kern opent nog steeds de hele desktop. Hak je de computer weg, dan is zijn IP weer vrij;</li>
+     *   <li>elke computer heeft een eigen private IP (jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP"):
+     *       192.168.x.y, niet dat van de kern, en geen kern kan het nemen. Op afstand met de laptop (jouw wens: "dat je het
+     *       public ip van de core moet gebruiken + private + password van die desktop"): het publieke IP van de kern, het
+     *       private IP van de computer en zijn code openen de desktop van DIE computer (alleen zijn apps). Het private IP
+     *       alleen werkt niet (en telt niet als fout), een foute code staat in het logboek, een andere kern heeft deze pc niet,
+     *       en het IP van de kern met de code van de computer (zonder private IP) is een fout wachtwoord. Het wachtwoord van de
+     *       kern opent nog steeds de hele desktop. Hak je de computer weg, dan is zijn IP weer vrij;</li>
      *   <li>bij de kern zelf: een vreemde krijgt het wachtwoordscherm in plaats van "access denied". Een fout wachtwoord
      *       staat in het logboek, het goede opent de desktop (niet op afstand: hij moet erbij blijven), van te ver niet, en
      *       een kern zonder wachtwoord laat zo niemand binnen.</li>
@@ -479,33 +481,43 @@ public final class ComputerGameTests {
                 && network.find(pcIp) == null, "Het register kent het IP van de computer niet (of een kern heeft het)");
         check(computer.ensureIp(level).equals(pcIp), "De computer kreeg een tweede keer een ander IP");
 
-        // Op afstand met de laptop: het IP van de computer en zijn code. Eerst een foute code.
+        // Op afstand met de laptop: het publieke IP van de kern, het private IP van de computer en zijn code.
         core.setPassword("abcd12", level.random);
         guest.getInventory().add(new ItemStack(ModItems.HACKING_LAPTOP.get()));
-        SecurityOs.login(guest, pcIp, "nope99");
-        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong code on Computer 1 from pw-guest (remote)"),
-                "Een foute code op het IP van de computer opende iets, of staat niet in het logboek");
+        // Het private IP alleen (bovenaan, zonder kern): niets, en het telt niet als een fout wachtwoord.
         SecurityOs.login(guest, pcIp, "desk42");
+        check(!SecurityOs.hasDesktop(guest) && core.log().entries().stream().noneMatch(entry -> entry.text().contains("(remote)")),
+                "Het private IP alleen opende iets, of telde als een fout wachtwoord");
+        // Een foute code.
+        SecurityOs.login(guest, core.ip(), pcIp, "nope99");
+        check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong code on Computer 1 from pw-guest (remote)"),
+                "Een foute code voor de computer opende iets, of staat niet in het logboek");
+        // Een andere kern: die heeft deze computer niet op zijn netwerk.
+        SecurityCoreBlockEntity other = poweredCore(helper, new BlockPos(12, 3, 12), guest);
+        SecurityOs.login(guest, other.ip(), pcIp, "desk42");
+        check(!SecurityOs.hasDesktop(guest), "Het IP van een andere kern met het private IP van deze computer opende hem");
+        // Het publieke IP van de kern, het private IP en de code: de desktop van de computer.
+        SecurityOs.login(guest, core.ip(), pcIp, "desk42");
         session = SecurityOs.session(guest);
         check(session != null && session.remote() && pc.equals(session.computer()),
-                "Het IP van de computer met zijn code opende zijn desktop niet op afstand");
+                "Het IP van de kern, het private IP en de code openden de desktop van de computer niet op afstand");
         String remembered = null;
         for (int i = 0; i < guest.getInventory().getContainerSize(); i++) {
             if (guest.getInventory().getItem(i).is(ModItems.HACKING_LAPTOP.get())) {
                 remembered = guest.getInventory().getItem(i).get(ModDataComponents.LAST_IP.get());
             }
         }
-        check(pcIp.equals(remembered), "De laptop onthield het IP van de computer niet, maar " + remembered);
+        check(core.ip().equals(remembered), "De laptop onthield het publieke IP van de kern niet, maar " + remembered);
         var rights = session.rights(level);
         check(rights.shows("CAMERAS") && rights.mayUse("DEVICES") && !rights.shows("SETTINGS") && !rights.shows("FORWARD")
                         && !rights.shows("ACCESS"), "Op afstand op de computer zie je andere apps dan de kern daar toestaat");
         check(hasLog(core, EventLog.Type.LOGIN, "pw-guest logged in at Computer 1 (remote)"),
                 "Het inloggen op de computer op afstand staat niet in het logboek");
         SecurityOs.close(guest);
-        // Het IP van de kern met de code van de computer: niet meer (elke pc heeft zijn eigen IP), en het telt als fout.
+        // Het IP van de kern met de code van de computer, zonder private IP: dat is een fout wachtwoord.
         SecurityOs.login(guest, core.ip(), "desk42");
         check(!SecurityOs.hasDesktop(guest) && hasLog(core, EventLog.Type.LOGIN_FAIL, "Wrong password from pw-guest (remote)"),
-                "Het IP van de kern met de code van de computer opende nog iets, of telt niet als een fout wachtwoord");
+                "Het IP van de kern met de code van de computer (zonder private IP) opende iets, of telt niet als fout");
         // Het wachtwoord van de kern opent nog steeds de hele desktop; een gok telt als een fout wachtwoord.
         SecurityOs.login(guest, core.ip(), "abcd12");
         session = SecurityOs.session(guest);

@@ -1279,7 +1279,9 @@ public class SecurityOsScreen extends Screen {
         g.drawString(font, power, width - font.width(power) - 6, 3, HudStyle.argb(255, online ? HudStyle.GREEN : HudStyle.RED), false);
         // In het midden: op afstand (de laptop) of op een Computer (hoofdstuk 40). Past het daar niet naast de naam en het
         // IP (een smal scherm), dan erachter, en eventueel ingekort.
-        String tag = data.getBoolean("phone") ? "I.M.T PHONE" : remote ? "REMOTE SESSION"
+        // Hoofdstuk 163: op afstand op een Computer (publiek IP + private IP + code) staat ook welke computer het is.
+        String tag = data.getBoolean("phone") ? "I.M.T PHONE"
+                : remote ? (computerName().isEmpty() ? "REMOTE SESSION" : "REMOTE SESSION: COMPUTER " + computerName())
                 : computerName().isEmpty() ? "" : "COMPUTER: " + computerName();
         if (!tag.isEmpty()) {
             int left = 6 + font.width(system) + 12;

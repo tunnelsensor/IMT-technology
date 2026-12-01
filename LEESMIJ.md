@@ -1164,10 +1164,10 @@ zelf, een Computer, de laptop, de telefoon), en valt de stroom weg terwijl hij o
 niet altijd bij te staan:
 
 **De Hacking Laptop, van overal.** Rechtsklik met de laptop **in de lucht** (gewoon uit je
-inventaris, je zet niets neer). Het scherm **SSH login** vraagt het **IP** van de kern (dat staat in
+inventaris, je zet niets neer). Het scherm **SSH login** vraagt het **publieke IP** van de kern (dat staat in
 de app **Status** op de desktop, bijvoorbeeld `10.42.7.13`) en zijn **wachtwoord** (je ziet
-sterretjes). Klopt het, dan opent de desktop met bovenaan **REMOTE SESSION**, en kun je alles wat je
-op de kern zelf kunt.
+sterretjes). Het vak **Private IP** ertussen laat je leeg (dat is voor een Computer, zie hieronder). Klopt het, dan
+opent de desktop met bovenaan **REMOTE SESSION**, en kun je alles wat je op de kern zelf kunt.
 - Ook de eigenaar typt het wachtwoord. Een kern **zonder wachtwoord** laat niemand van ver binnen:
   zet er eerst een in de app **Settings**. Een kern **zonder stroom** antwoordt niet.
 - **Apps installeren en verwijderen** (6 november): in **Settings** staat rechts "Apps on this desktop", een
@@ -1184,15 +1184,17 @@ op de kern zelf kunt.
   camera's, ook als je zelf ver weg bent: de server stuurt de wereld eromheen.
 - Hacken werkt zoals altijd: klik met de laptop op een kern die niet van jou is.
 - **Ook op een Computer, op afstand** (sinds 1 december, jouw wens: "dit moet ook kunnen voor een pc"). Elke computer
-  heeft een **eigen IP** (jouw antwoord: "elke pc krijgt zijn eigen IP"): het begint met **192.168**, zodat je ziet dat het
-  een apparaat is en geen kern (zie hoofdstuk 147 in PLAN: het publieke IP is van de kern). Je vindt het in de app
-  **Computers** (rechts naast "Working") en bij een rechtsklik op de kast. Typ in het scherm SSH login het IP van de
-  computer en zijn **code**: je krijgt de desktop van die computer ("COMPUTER: Reception", REMOTE SESSION), met alleen de
-  apps die de kern daar toestaat. Zo geef je iemand het IP en de code van de pc in je receptie, en niet je hele basis.
-  De computer moet een code hebben (zonder code laat hij niemand van ver binnen, ook jou niet), werken (netwerk en
-  stroom) en ingesteld zijn. Zolang je verbonden bent, blijft zijn stuk wereld geladen. Een foute code staat in het
-  logboek van de kern en telt als een fout wachtwoord. Geen kern kan het IP van een pc nemen; hak je de pc weg, dan is
-  zijn IP weer vrij.
+  heeft een eigen **private IP** (jouw antwoord: "elke pc krijgt zijn eigen IP"): het begint met **192.168**, zodat je ziet
+  dat het een apparaat is en geen kern (zie hoofdstuk 147 in PLAN: het publieke IP is van de kern, een apparaat heeft een
+  private IP). Je vindt het in de app **Computers** (rechts naast "Working") en bij een rechtsklik op de kast. Typ in het
+  scherm SSH login drie dingen (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die
+  desktop"): het **publieke IP van de kern**, het **private IP van de computer** en de **code van de computer**. Je krijgt
+  de desktop van die computer (bovenaan "REMOTE SESSION: COMPUTER Reception"), met alleen de apps die de kern daar toestaat. Zo
+  geef je iemand het IP van je kern, het private IP en de code van de pc in je receptie, en niet je hele basis.
+  De computer moet op het netwerk van **die** kern hangen, een code hebben (zonder code laat hij niemand van ver binnen,
+  ook jou niet), werken (netwerk en stroom) en ingesteld zijn. Zolang je verbonden bent, blijft zijn stuk wereld geladen.
+  Een foute code staat in het logboek van de kern en telt als een fout wachtwoord. Geen kern kan het IP van een pc nemen;
+  hak je de pc weg, dan is zijn IP weer vrij.
 
 **Een Computer met een Monitor**, bijvoorbeeld in de receptie van je basis, om de camera's te
 bekijken of te zien wie er waar binnenkwam.
@@ -1214,8 +1216,8 @@ bekijken of te zien wie er waar binnenkwam.
      beslist de code** (sinds 1 december, jouw wens: "je moet kunnen inloggen op een pc met enkel wachtwoord zonder
      trusted te moeten zijn"): iedereen mag hem proberen, en wie hem kent, komt erop, ook als hij niet bij "Who" hoort
      (in de app staat er dan "anyone with the code gets in" achter). Eerst moest je de code kennen én vertrouwd zijn. De
-     code mag niet het wachtwoord van de kern zijn: je geeft hem aan anderen. Met de code en het eigen IP van de computer
-     log je ook op afstand in (zie hierboven bij de laptop).
+     code mag niet het wachtwoord van de kern zijn: je geeft hem aan anderen. Met het IP van de kern, het private IP van
+     de computer en zijn code log je ook op afstand in (zie hierboven bij de laptop).
    - **APPS**: per app **Off** (staat er niet op), **View** (alleen kijken) of **Use** (ook
      bedienen). Status, Logs en Monitor hebben geen knoppen: die zijn Off of View. Een bestand lees je
      in Notes: met alleen Files zie je de mappen, met Notes erbij open je ook de bestanden. Settings

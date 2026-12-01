@@ -181,10 +181,10 @@ public final class SecurityItemScenes {
                 s.arrow(0.7f, 0.15f, "It remembers its own windows"));
         s.idle(145);
         // Hoofdstuk 163: elke pc heeft een eigen IP, en met de laptop log je daar van ver op in met zijn code.
-        s.text(110, HowToSceneBuilder.top(screen), Side.LEFT,
-                "Every computer has its own *IP* (192.168...), shown in the Computers app. With a *Hacking Laptop*, that IP and"
-                        + " the computer's *code* open this desktop from far away.");
-        s.idle(115);
+        s.text(125, HowToSceneBuilder.top(screen), Side.LEFT,
+                "Every computer has its own *private IP* (192.168...), shown in the Computers app. With a *Hacking Laptop*,"
+                        + " the core's IP, this private IP and the computer's *code* open this desktop from far away.");
+        s.idle(130);
 
         s.chapter("Who came in?");
         s.text(110, HowToSceneBuilder.top(screen), Side.LEFT,

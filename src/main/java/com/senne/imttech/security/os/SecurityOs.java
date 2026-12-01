@@ -450,18 +450,31 @@ public final class SecurityOs {
      *       speler), en na [security] passwordAttempts keer moet je even wachten;</li>
      *   <li>het goede wachtwoord: de desktop opent op afstand ("REMOTE SESSION"), de laptop onthoudt het IP, en ben je
      *       niet de eigenaar, dan weet de eigenaar het meteen;</li>
-     *   <li>hoofdstuk 163 (jouw wens: "dit moet ook kunnen voor een pc"; jouw antwoord: "elke pc krijgt zijn eigen IP"): is
-     *       het IP dat van een Computer, dan typ je zijn code, en opent de desktop van DIE computer op afstand, met alleen
-     *       de apps die de kern daar toestaat (zie {@link #remoteComputer}).</li>
+     *   <li>hoofdstuk 163 (jouw wensen: "dit moet ook kunnen voor een pc", "elke pc krijgt zijn eigen IP" en "dat je het
+     *       public ip van de core moet gebruiken + private + password van die desktop"): typ je ook een private IP, dan log
+     *       je in op de Computer met dat IP op het netwerk van die kern, met de code van die computer; de desktop van DIE
+     *       computer opent op afstand, met alleen de apps die de kern daar toestaat (zie {@link #remoteComputer}).</li>
      * </ul>
      */
     public static void login(ServerPlayer player, String ip, String password) {
+        login(player, ip, "", password);
+    }
+
+    /** Hetzelfde, met het private IP van een Computer op het netwerk van die kern (leeg = de kern zelf). */
+    public static void login(ServerPlayer player, String ip, String privateIp, String password) {
         ServerLevel here = player.serverLevel();
         if (!hasLaptop(player)) {
             reply(player, "You need a Hacking Laptop to log in from a distance.");
             return;
         }
-        if (remoteComputer(player, ip, password)) {
+        if (!privateIp.isBlank()) {
+            remoteComputer(player, ip, privateIp, password);
+            return;
+        }
+        if (CoreNetworkData.get(here).findComputer(ip.strip()) != null) {
+            // Een private IP bovenaan: zeg hoe het wel moet (dit telt niet als een fout wachtwoord).
+            reply(player, "ssh: " + ip.strip() + " is the private IP of a computer. Type the public IP of its core above,"
+                    + " and this one under Private IP.");
             return;
         }
         SecurityCoreBlockEntity core = connect(player, ip, password, message -> reply(player, message));
@@ -497,60 +510,84 @@ public final class SecurityOs {
     }
 
     /**
-     * Hoofdstuk 163: op afstand inloggen op een Computer (jouw wens: "je moet kunnen inloggen op een sec core rem als je het
-     * wachtwoord weet en dit moet ook kunnen voor een pc"; jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat
-     * past goed bij het hoofdstuk over public en private ip"). In het inlogscherm van de laptop typ je het IP van de computer
-     * (192.168.x.y, het staat in de app Computers en bij een klik op de kast) en zijn code. Je krijgt dan de desktop van die
-     * computer: alleen de apps die de kern daar toestaat. Zo geef je iemand het IP en de code van de pc in je receptie, en
-     * niet je hele basis.
+     * Hoofdstuk 163: op afstand inloggen op een Computer (jouw wensen: "je moet kunnen inloggen op een sec core rem als je
+     * het wachtwoord weet en dit moet ook kunnen voor een pc", "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk
+     * over public en private ip", en op 1 december: "dat je het public ip van de core moet gebruiken + private + password van
+     * die desktop"). In het inlogscherm van de laptop typ je het publieke IP van de kern (in Status), het private IP van de
+     * computer (192.168.x.y, in de app Computers en bij een klik op de kast) en de code van die computer. Je krijgt dan de
+     * desktop van die computer: alleen de apps die de kern daar toestaat. Zo geef je iemand het IP van je kern, het private
+     * IP en de code van de pc in je receptie, en niet je hele basis.
      *
-     * Geeft true als het IP van een computer is (dan antwoorden we hier, ook als het niet lukt), false als het geen IP van
-     * een computer is (dan zoekt het gewone inloggen een kern). Een foute code telt zoals een fout wachtwoord: een regel in
-     * het logboek van de kern, de eigenaar hoort het (hooguit één keer per minuut per speler), en na [security]
-     * passwordAttempts keer even wachten. Zonder code laat een computer niemand van ver binnen, ook de eigenaar niet.
+     * De computer moet op het netwerk van DIE kern hangen: een private IP van een pc bij een andere kern vindt hij niet. Een
+     * foute code telt zoals een fout wachtwoord: een regel in het logboek van de kern, de eigenaar hoort het (hooguit één keer
+     * per minuut per speler), en na [security] passwordAttempts keer even wachten. Zonder code laat een computer niemand van
+     * ver binnen, ook de eigenaar niet.
      */
-    private static boolean remoteComputer(ServerPlayer player, String ip, String password) {
+    private static void remoteComputer(ServerPlayer player, String publicIp, String privateIp, String password) {
         ServerLevel here = player.serverLevel();
-        String address = ip.strip();
-        GlobalPos where = CoreNetworkData.get(here).findComputer(address);
-        if (where == null) {
-            return false;
-        }
+        String address = publicIp.strip();
+        String inside = privateIp.strip();
         long now = here.getGameTime();
         Long waitUntil = WAIT_UNTIL.get(player.getUUID());
         if (waitUntil != null && now < waitUntil) {
             reply(player, "Too many wrong passwords: wait " + (int) Math.ceil((waitUntil - now) / 20.0) + " s.");
-            return true;
+            return;
         }
-        if (!where.dimension().equals(here.dimension())) {
-            reply(player, "ssh: no route to " + address + ". That computer is in another dimension.");
-            return true;
+        CoreNetworkData network = CoreNetworkData.get(here);
+        GlobalPos coreAt = network.find(address);
+        if (coreAt == null) {
+            reply(player, "ssh: no system answers at " + address + ". Above goes the public IP of a security core.");
+            return;
         }
-        BlockPos pos = where.pos();
-        here.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        if (!(here.getBlockEntity(pos) instanceof com.senne.imttech.computer.ComputerBlockEntity computer)) {
+        if (!coreAt.dimension().equals(here.dimension())) {
+            reply(player, "ssh: no route to " + address + ". That system is in another dimension.");
+            return;
+        }
+        BlockPos corePos = coreAt.pos();
+        here.getChunk(SectionPos.blockToSectionCoord(corePos.getX()), SectionPos.blockToSectionCoord(corePos.getZ()));
+        if (!(here.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity core)) {
             reply(player, "ssh: no system answers at " + address + ".");
-            return true;
+            return;
         }
-        SecurityCoreBlockEntity core = computer.core(here);
+        if (!core.isOnline()) {
+            reply(player, "ssh: " + address + " does not answer. That system has no power.");
+            return;
+        }
+        // De computer met dat private IP, en alleen als hij op het netwerk van deze kern hangt.
+        GlobalPos pcAt = network.findComputer(inside);
+        com.senne.imttech.computer.ComputerBlockEntity computer = null;
+        if (pcAt != null && pcAt.dimension().equals(here.dimension())) {
+            BlockPos pos = pcAt.pos();
+            here.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+            if (here.getBlockEntity(pos) instanceof com.senne.imttech.computer.ComputerBlockEntity found) {
+                SecurityCoreBlockEntity itsCore = found.core(here);
+                if (itsCore != null && itsCore.getBlockPos().equals(corePos)) {
+                    computer = found;
+                }
+            }
+        }
+        if (computer == null) {
+            reply(player, "ssh: " + address + " has no computer at " + inside + ".");
+            return;
+        }
+        BlockPos pos = computer.getBlockPos();
         Component problem = com.senne.imttech.computer.Computers.problem(here, pos);
-        if (core == null || problem != null) {
-            reply(player, "ssh: " + address + " does not answer. " + (problem == null
-                    ? Component.translatable("computer.imttech.msg.no_network") : problem).getString());
-            return true;
+        if (problem != null) {
+            reply(player, "ssh: " + inside + " does not answer. " + problem.getString());
+            return;
         }
         if (computer.rights().empty()) {
-            reply(player, "ssh: " + address + " is not set up yet: it has no apps.");
-            return true;
+            reply(player, "ssh: " + inside + " is not set up yet: it has no apps.");
+            return;
         }
         if (!computer.hasCode()) {
             reply(player, "This computer takes no logins from far away: it has no code.");
-            return true;
+            return;
         }
         int locked = lockedSeconds(player, core);
         if (locked > 0) {
             reply(player, "ACCESS DENIED: you are locked out of this system for " + locked + " s.");
-            return true;
+            return;
         }
         String name = player.getGameProfile().getName();
         if (!computer.checkCode(password)) {
@@ -570,21 +607,20 @@ public final class SecurityOs {
             } else {
                 reply(player, "Permission denied, please try again.");
             }
-            return true;
+            return;
         }
         WRONG.remove(player.getUUID());
         WAIT_UNTIL.remove(player.getUUID());
         if (!openFor(player, core, true, pos, core.getBlockPos())) {
             reply(player, "Connection refused.");
-            return true;
+            return;
         }
         core.logEvent(EventLog.Type.LOGIN, name + " logged in at " + computer.name() + " (remote)", computer.name(),
                 java.util.List.of());
         if (!isOwner(player, core)) {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
-        rememberIp(player, computer.ip());
-        return true;
+        rememberIp(player, core.ip());
     }
 
     /**
