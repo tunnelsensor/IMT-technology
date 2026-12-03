@@ -2816,5 +2816,20 @@
   "crystal.imttech.status.building": "Linking with %s... Right-click: abort",
   "crystal.imttech.status.unstable": "UNSTABLE! Switch the machine off! %s s",
   "death.attack.imttech.soul_link": "%1$s lost themselves in someone else's soul",
-  "death.attack.imttech.soul_link.player": "%1$s lost themselves in someone else's soul whilst fighting %2$s"
+  "death.attack.imttech.soul_link.player": "%1$s lost themselves in someone else's soul whilst fighting %2$s",
+  "item.imttech.reader_remote": "Reader Remote",
+  "item.imttech.reader_receiver": "Reader Receiver",
+  "tooltip.imttech.reader_remote.link": "Click a cracked keycard reader with a Reader Receiver in it to link it",
+  "tooltip.imttech.reader_remote.use": "Right-click: every linked reader in range reads a card (sneak: how many)",
+  "tooltip.imttech.reader_receiver.carry": "Carry it while you crack a keycard reader: the circuit gets a RECEIVER",
+  "tooltip.imttech.reader_receiver.wire": "Wire RECEIVER up too, and a Reader Remote can open that reader from afar",
+  "bypass.imttech.remote.no_receiver": "No Reader Receiver in this reader",
+  "bypass.imttech.remote.taken": "Another remote is linked to this reader",
+  "bypass.imttech.remote.linked": "Remote linked to %s",
+  "bypass.imttech.remote.count": "Linked to %s readers",
+  "bypass.imttech.remote.fired": "%s reader(s) opened",
+  "bypass.imttech.remote.none": "No linked reader in range",
+  "bypass.imttech.msg.already_open": "This reader is already open inside",
+  "bypass.imttech.msg.trigger_button": "Trigger button: %s corner. Sneak + right-click it.",
+  "bypass.imttech.msg.repaired": "Reader repaired: the wires are right again"
 }

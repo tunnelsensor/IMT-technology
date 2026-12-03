@@ -55,6 +55,11 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
     @Override
     public void render(InputDeviceBlockEntity device, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = device.getBlockState();
+        // Hoofdstuk 171: een keycardlezer met een open circuit, of gekraakt.
+        if (state.getBlock() instanceof com.senne.imttech.logic.KeycardReaderBlock) {
+            com.senne.imttech.client.bypass.ReaderCircuitRenderer.render(device, pose, buffers);
+            return;
+        }
         if (!(state.getBlock() instanceof CodePanelBlock) || device.getLevel() == null) {
             return;
         }

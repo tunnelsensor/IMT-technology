@@ -251,6 +251,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ROCKET_TURRET.get());
                 output.accept(ModItems.ROCKET_AMMO.get());
                 output.accept(ModItems.BYPASS_KIT.get());
+                output.accept(ModItems.READER_REMOTE.get());
+                output.accept(ModItems.READER_RECEIVER.get());
                 output.accept(ModItems.HACKING_LAPTOP.get());
                 output.accept(ModItems.PHONE.get());
                 output.accept(ModItems.SD_CARD_8GB.get()); // hoofdstuk 130

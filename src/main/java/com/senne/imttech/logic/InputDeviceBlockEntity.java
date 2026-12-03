@@ -60,6 +60,27 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     /** Tot wanneer (speltijd van deze kant) het stof zichtbaar is; -1 = er ligt geen stof. */
     private long dustUntil = -1;
 
+    // Hoofdstuk 171: een gekraakte keycardlezer. Bewaard (ook in het item als je hem weghakt): de groep van de kaart die hij
+    // namaakt, in welke hoek de verborgen knop zit (0 linksboven, 1 rechtsboven, 2 linksonder, 3 rechtsonder), of er een
+    // Reader Receiver in zit, en welke Remote eraan hangt. Naar de spelers gaat alleen DAT hij gekraakt is (voor het scheve
+    // deksel en de vonkjes), niet de groep of de hoek.
+    private @Nullable String tamperGroup;
+    private int tamperButton;
+    private boolean tamperReceiver;
+    private @Nullable UUID tamperRemote;
+    /** In het spel van een speler: is deze lezer gekraakt? (Op de server: {@code tamperGroup != null}.) */
+    private boolean tamperedClient;
+    /** Wanneer de knop of de Remote hem het laatst opende (niet bewaard): hooguit eens per seconde. */
+    private long lastTrigger = -1;
+    /**
+     * Het circuit dat nu open ligt (een hack of een reparatie, niet bewaard): 0 = dicht, 1 = een hack, 2 = een hack met een
+     * Receiver, 3 = een reparatie; het getal waar het raster uit komt, en hoe elk stukje nu gedraaid is. Gaat naar de
+     * spelers in de buurt, die het live op het blok zien.
+     */
+    private int circuitMode;
+    private long circuitSeed;
+    private byte[] circuitRot = new byte[0];
+
     public InputDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INPUT_DEVICE.get(), pos, state);
     }
@@ -199,6 +220,7 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         writeDust(tag);
+        writeLive(tag);
         return tag;
     }
 
@@ -211,6 +233,7 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     @Override
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         readDust(tag);
+        readLive(tag);
     }
 
     @Override
@@ -218,6 +241,7 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
                              net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet,
                              HolderLookup.Provider registries) {
         readDust(packet.getTag());
+        readLive(packet.getTag());
     }
 
     /** Het stof als gegevens: per toets het stof in procenten, de afdrukken, en hoeveel ticks het nog blijft. */
@@ -253,6 +277,158 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         dustUntil = now + Math.max(1L, tag.getLong("DustLeft"));
     }
 
+    // ================================================================ Een gekraakte lezer (hoofdstuk 171)
+
+    /** Is deze lezer gekraakt (op de server en in het spel van een speler)? */
+    public boolean tampered() {
+        return level != null && level.isClientSide ? tamperedClient : tamperGroup != null;
+    }
+
+    /** Op de server: de groep van de kaart die de gekraakte lezer namaakt ("" = een kaart zonder groep), of null. */
+    public @Nullable String tamperGroup() {
+        return tamperGroup;
+    }
+
+    /** Op de server: in welke hoek de verborgen knop zit (0 tot 3). */
+    public int tamperButton() {
+        return tamperButton;
+    }
+
+    /** Op de server: zit er een Reader Receiver in? */
+    public boolean hasReceiver() {
+        return tamperGroup != null && tamperReceiver;
+    }
+
+    /** Op de server: de Remote die eraan hangt, of null. */
+    public @Nullable UUID tamperRemote() {
+        return tamperRemote;
+    }
+
+    /** Op de server: gekraakt, met deze groep, deze knop, en misschien een Receiver. */
+    public void setTamper(String group, int button, boolean receiver) {
+        tamperGroup = group;
+        tamperButton = Math.floorMod(button, 4);
+        tamperReceiver = receiver;
+        tamperRemote = null;
+        syncLive();
+    }
+
+    /** Op de server: deze Remote hangt eraan. */
+    public void setTamperRemote(@Nullable UUID remote) {
+        tamperRemote = remote;
+        setChanged();
+    }
+
+    /** Op de server: weer heel (gerepareerd). */
+    public void clearTamper() {
+        tamperGroup = null;
+        tamperReceiver = false;
+        tamperRemote = null;
+        syncLive();
+    }
+
+    /** Op de server: mag de knop of de Remote hem nu openen (hooguit eens per {@code gap} ticks)? Zo ja, dan telt het. */
+    public boolean mayTrigger(long now, int gap) {
+        if (lastTrigger >= 0 && now - lastTrigger < gap && now >= lastTrigger) {
+            return false;
+        }
+        lastTrigger = now;
+        return true;
+    }
+
+    /** Het circuit dat nu open ligt: 0 = dicht, 1 = een hack, 2 = een hack met een Receiver, 3 = een reparatie. */
+    public int circuitMode() {
+        return circuitMode;
+    }
+
+    public long circuitSeed() {
+        return circuitSeed;
+    }
+
+    /** Hoe elk stukje nu gedraaid is (een kopie). */
+    public int[] circuitRotations() {
+        int[] rotations = new int[circuitRot.length];
+        for (int i = 0; i < rotations.length; i++) {
+            rotations[i] = circuitRot[i];
+        }
+        return rotations;
+    }
+
+    /** Op de server: dit circuit ligt nu open, zo gedraaid. */
+    public void setCircuit(int mode, long seed, int[] rotations) {
+        circuitMode = mode;
+        circuitSeed = seed;
+        circuitRot = new byte[rotations.length];
+        for (int i = 0; i < rotations.length; i++) {
+            circuitRot[i] = (byte) rotations[i];
+        }
+        syncLive();
+    }
+
+    /** Op de server: het deksel gaat weer dicht. */
+    public void clearCircuit() {
+        if (circuitMode != 0) {
+            circuitMode = 0;
+            circuitRot = new byte[0];
+            syncLive();
+        }
+    }
+
+    /** Op de server: stuur het naar de spelers in de buurt (dezelfde blokupdate als het stof). */
+    private void syncLive() {
+        if (level != null && !level.isClientSide) {
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Wat de spelers in de buurt van een lezer moeten weten: of hij gekraakt is, en het circuit dat open ligt. */
+    private void writeLive(CompoundTag tag) {
+        if (tamperGroup != null) {
+            tag.putBoolean("Tampered", true);
+        }
+        if (circuitMode != 0) {
+            tag.putInt("CircuitMode", circuitMode);
+            tag.putLong("CircuitSeed", circuitSeed);
+            tag.putByteArray("CircuitRot", circuitRot.clone());
+        }
+    }
+
+    private void readLive(CompoundTag tag) {
+        tamperedClient = tag.getBoolean("Tampered");
+        circuitMode = tag.getInt("CircuitMode");
+        circuitSeed = tag.getLong("CircuitSeed");
+        circuitRot = tag.getByteArray("CircuitRot").clone();
+    }
+
+    /** De gekraakte staat als gegevens (voor de save en voor het item als je hem weghakt), of null als hij heel is. */
+    private @Nullable CompoundTag tamperTag() {
+        if (tamperGroup == null) {
+            return null;
+        }
+        CompoundTag tamper = new CompoundTag();
+        tamper.putString("Group", tamperGroup);
+        tamper.putInt("Button", tamperButton);
+        tamper.putBoolean("Receiver", tamperReceiver);
+        if (tamperRemote != null) {
+            tamper.putUUID("Remote", tamperRemote);
+        }
+        return tamper;
+    }
+
+    private void readTamper(@Nullable CompoundTag tamper) {
+        if (tamper == null || !tamper.contains("Group")) {
+            tamperGroup = null;
+            tamperReceiver = false;
+            tamperRemote = null;
+            return;
+        }
+        tamperGroup = tamper.getString("Group");
+        tamperButton = Math.floorMod(tamper.getInt("Button"), 4);
+        tamperReceiver = tamper.getBoolean("Receiver");
+        tamperRemote = tamper.hasUUID("Remote") ? tamper.getUUID("Remote") : null;
+    }
+
     /** Een naam zonder rare tekens of kleurcodes, zonder spaties eromheen, en niet te lang. */
     public static String cleanName(String name) {
         StringBuilder clean = new StringBuilder();
@@ -273,6 +449,10 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
             tag.putUUID("Owner", owner);
         }
         tag.putString("OwnerName", ownerName);
+        CompoundTag tamper = tamperTag();
+        if (tamper != null) {
+            tag.put("Tamper", tamper);
+        }
     }
 
     @Override
@@ -281,6 +461,7 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         name = tag.getString("Name");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+        readTamper(tag.contains("Tamper") ? tag.getCompound("Tamper") : null);
         // Alleen voor de animaties van How it works (die vullen een block entity met gegevens in plaats van blokberichten):
         // zoveel cijfers staan er nu op het codepaneel, en deze toets werd net ingedrukt. Een echt paneel bewaart dit nooit.
         if (tag.contains("ShownDigits")) {
@@ -292,6 +473,10 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         if (tag.contains("Dust")) {
             readDust(tag);
         }
+        // Hoofdstuk 171, ook alleen voor How it works: een gekraakte lezer en een circuit dat open ligt.
+        if (tag.contains("Tampered") || tag.contains("CircuitMode")) {
+            readLive(tag);
+        }
     }
 
     /** Breek je hem af, dan krijgt het item zijn naam mee (zie de loot table: copy_components). */
@@ -301,11 +486,26 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
         if (!name.isEmpty()) {
             components.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         }
+        CompoundTag tamper = tamperTag();
+        if (tamper != null) {
+            components.set(com.senne.imttech.registry.ModDataComponents.READER_TAMPER.get(), tamper);
+        }
+    }
+
+    /** Een weggehakte gekraakte lezer die je weer neerzet, is nog altijd gekraakt (hoofdstuk 171). */
+    @Override
+    protected void applyImplicitComponents(DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        CompoundTag tamper = components.get(com.senne.imttech.registry.ModDataComponents.READER_TAMPER.get());
+        if (tamper != null) {
+            readTamper(tamper);
+        }
     }
 
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         super.removeComponentsFromTag(tag);
         tag.remove("Name");
+        tag.remove("Tamper");
     }
 }

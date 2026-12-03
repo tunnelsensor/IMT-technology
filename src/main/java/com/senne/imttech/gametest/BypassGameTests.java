@@ -50,6 +50,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -291,9 +292,13 @@ public final class BypassGameTests {
             check(number >= 2000 && setup.core().logic().cards().stream().noneMatch(card -> card.number() == number),
                     "De nagemaakte kaart heeft een nummer van de lijst: " + number);
         });
-        // Nog een keer, nu met een kaart van "guest": die zit niet in "staff".
+        // Nog een keer, nu met een kaart van "guest": die zit niet in "staff". Sinds hoofdstuk 171 blijft een gekraakte lezer
+        // gekraakt; voor een nieuwe hack moet hij eerst weer heel zijn.
         helper.runAfterDelay(80, () -> {
             check(!level.getBlockState(setup.vault()).getValue(RelayBlock.POWERED), "De kluisdeur ging niet meer dicht");
+            InputDeviceBlockEntity cracked = (InputDeviceBlockEntity) helper.getBlockEntity(setup.reader());
+            check(cracked.tampered(), "Na het kraken is de lezer niet gekraakt gebleven");
+            cracked.clearTamper();
             Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
             chooseGroup(setup, "guest");
             sendRotations(setup, puzzleOf(setup).solution());
@@ -303,6 +308,7 @@ public final class BypassGameTests {
             check(!level.getBlockState(setup.vault()).getValue(RelayBlock.POWERED), "Een kaart van guest opende de kluis");
             check(setup.hacker().getMainHandItem().getDamageValue() == 2, "Twee hacks kostten niet twee gebruiken");
             // Hoofdstuk 139: een derde hack, een groep kiezen (de klok loopt), en dan het scherm sluiten.
+            ((InputDeviceBlockEntity) helper.getBlockEntity(setup.reader())).clearTamper();
             long alarms = setup.core().log().entries().stream().filter(entry -> entry.type() == EventLog.Type.ALARM).count();
             Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
             chooseGroup(setup, "guest");
@@ -920,6 +926,208 @@ public final class BypassGameTests {
             Bypass.handle(setup.hacker(), BypassPayload.of(setup.panelAbs(), "cancel"));
             check(tampering(setup.core()) && Bypass.lockedFor(setup.hacker(), setup.panelAbs()) > 0,
                     "Esc nadat je begon te stoffen, gaf geen alarm of slot");
+            helper.succeed();
+        });
+    }
+
+    // ================================================================ De keycardlezer in de wereld (hoofdstuk 171)
+
+    /** Een bericht van het scherm van deze speler over de lezer van de opstelling. */
+    private static void sendAs(ServerPlayer player, Setup setup, String op, CompoundTag args) {
+        Bypass.handle(player, new BypassPayload(setup.readerAbs(), op, args));
+    }
+
+    /** Draait de stukjes met rot-berichten (zoals het scherm) tot ze staan als de oplossing van dit raster. */
+    private static void rotateToSolution(ServerPlayer player, Setup setup, CircuitPuzzle puzzle, int[] from) {
+        int[] goal = puzzle.solution();
+        int[] now = from.clone();
+        for (int cell = 0; cell < puzzle.cells(); cell++) {
+            for (int turns = 0; turns < 4 && puzzle.connections(cell, now) != puzzle.connections(cell, goal); turns++) {
+                CompoundTag args = new CompoundTag();
+                args.putInt("cell", cell);
+                args.putInt("dir", 1);
+                sendAs(player, setup, "rot", args);
+                now[cell] = Math.floorMod(now[cell] + 1, 4);
+            }
+        }
+    }
+
+    private static boolean vaultOpen(GameTestHelper helper, Setup setup) {
+        return helper.getLevel().getBlockState(setup.vault()).getValue(RelayBlock.POWERED);
+    }
+
+    /**
+     * Het circuit met een RECEIVER (wie een Reader Receiver bij zich heeft) is altijd op te lossen, met het signaal ook bij
+     * RECEIVER, en RECEIVER is nooit een ALARM-punt. Het circuit van een reparatie heeft geen ALARM maar een TRIGGER, en is
+     * op te lossen zonder die te raken. Geen van beide is aan het begin al opgelost.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "bypass_circuit")
+    public static void bypass_reader_receiver_and_repair_circuits(GameTestHelper helper) {
+        int withReceiver = 0;
+        for (long seed = 0; seed < 300; seed++) {
+            CircuitPuzzle puzzle = CircuitPuzzle.generate(seed, true);
+            if (puzzle.receiver() != null) {
+                withReceiver++;
+                CircuitPuzzle.Signal solved = puzzle.signal(puzzle.solution());
+                check(solved.solved() && solved.receiverReached(), "Raster " + seed + " met RECEIVER is niet op te lossen");
+                check(!puzzle.alarms().contains(puzzle.receiver()), "RECEIVER op een ALARM-punt in raster " + seed);
+                check(!puzzle.signal(puzzle.start()).solved(), "Raster " + seed + " met RECEIVER was al opgelost");
+            }
+            CircuitPuzzle repair = CircuitPuzzle.repair(seed);
+            CircuitPuzzle.Signal fixed = repair.signal(repair.solution());
+            check(repair.alarms().isEmpty() && repair.trigger() != null, "Reparatie " + seed + ": ALARM, of geen TRIGGER");
+            check(fixed.solved() && !fixed.triggerReached(), "Reparatie " + seed + " is niet op te lossen");
+            check(!repair.signal(repair.start()).solved(), "Reparatie " + seed + " was al opgelost");
+        }
+        check(withReceiver >= 240, "Maar " + withReceiver + " van de 300 rasters kregen een RECEIVER");
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 171: een lezer kraken in de wereld. Het circuit ligt open op het blok, en elke draai staat erop (de spelers in
+     * de buurt krijgen het). Gekraakt: het deksel gaat dicht, maar de lezer blijft gekraakt, met een verborgen knop in een
+     * hoek. Een andere speler die de goede hoek vindt (sneak + rechtsklik), laat de lezer een kaart van de groep lezen; een
+     * andere hoek doet niets. Devices zegt "tampered". Een andere hacker kan hem niet nog eens kraken (en dat kost niets).
+     * Weggehakt blijft hij gekraakt (het item). De eigenaar repareert hem met een kit, zonder klok: daarna doet de knop niets.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "bypass_reader")
+    public static void bypass_reader_cracked_in_the_world(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Setup setup = setup(helper, true);
+        ServerPlayer finder = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(8, 3, 5), "bypass-finder");
+        int[] corner = new int[1];
+        helper.runAfterDelay(2, () -> {
+            startLab(helper, setup);
+            Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            InputDeviceBlockEntity reader = (InputDeviceBlockEntity) helper.getBlockEntity(setup.reader());
+            check(reader.circuitMode() == 1, "Het circuit ligt niet open op de lezer");
+            chooseGroup(setup, "lab");
+            CircuitPuzzle puzzle = puzzleOf(setup);
+            CompoundTag one = new CompoundTag();
+            one.putInt("cell", 0);
+            one.putInt("dir", 1);
+            send(setup, "rot", one);
+            int[] from = puzzle.start();
+            from[0] = Math.floorMod(from[0] + 1, 4);
+            check(reader.circuitRotations()[0] == from[0], "De draai staat niet op het blok");
+            check(reader.getUpdateTag(level.registryAccess()).contains("CircuitRot"),
+                    "De draaiingen gaan niet naar de spelers in de buurt");
+            rotateToSolution(setup.hacker(), setup, puzzle, from);
+            check(!Bypass.isHacking(setup.hacker()), "Na het goede circuit liep de hack nog");
+            check(reader.tampered() && reader.circuitMode() == 0, "De lezer is niet gekraakt, of het deksel staat nog open");
+            check(reader.getUpdateTag(level.registryAccess()).getBoolean("Tampered"),
+                    "De spelers in de buurt horen niet dat de lezer gekraakt is");
+            corner[0] = reader.tamperButton();
+        });
+        helper.runAfterDelay(80, () -> {
+            check(!vaultOpen(helper, setup), "De kluisdeur ging niet weer dicht");
+            BlockState state = level.getBlockState(setup.readerAbs());
+            finder.setShiftKeyDown(true);
+            state.useWithoutItem(level, finder, com.senne.imttech.bypass.ReaderTamper.cornerHit(state, setup.readerAbs(),
+                    (corner[0] + 1) % 4));
+        });
+        helper.runAfterDelay(84, () -> {
+            check(!vaultOpen(helper, setup), "Een verkeerde hoek opende de lezer");
+            BlockState state = level.getBlockState(setup.readerAbs());
+            state.useWithoutItem(level, finder, com.senne.imttech.bypass.ReaderTamper.cornerHit(state, setup.readerAbs(), corner[0]));
+        });
+        helper.runAfterDelay(88, () -> {
+            check(vaultOpen(helper, setup), "De verborgen knop opende de lezer niet: " + lastEntry(setup.core()));
+            int damage = setup.hacker().getMainHandItem().getDamageValue();
+            Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            check(!Bypass.isHacking(setup.hacker()) && setup.hacker().getMainHandItem().getDamageValue() == damage,
+                    "Een gekraakte lezer liet zich nog eens kraken (of het kostte een gebruik)");
+            BlockState state = level.getBlockState(setup.readerAbs());
+            boolean keeps = net.minecraft.world.level.block.Block.getDrops(state, level, setup.readerAbs(), helper.getBlockEntity(setup.reader()))
+                    .stream().anyMatch(drop -> drop.has(com.senne.imttech.registry.ModDataComponents.READER_TAMPER.get()));
+            check(keeps, "Een weggehakte gekraakte lezer vergeet dat hij gekraakt is");
+        });
+        helper.runAfterDelay(140, () -> {
+            check(!vaultOpen(helper, setup), "De kluisdeur ging niet weer dicht");
+            setup.owner().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BYPASS_KIT.get()));
+            Vec3 near = helper.absoluteVec(new Vec3(8.5, 3, 6.5));
+            setup.owner().teleportTo(near.x, near.y, near.z); // binnen het bereik van de kit
+            Bypass.start(setup.owner(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            InputDeviceBlockEntity reader = (InputDeviceBlockEntity) helper.getBlockEntity(setup.reader());
+            check(Bypass.isHacking(setup.owner()) && reader.circuitMode() == 3, "De reparatie begon niet");
+            Long seed = Bypass.seedOf(setup.owner());
+            check(seed != null, "Geen getal voor de reparatie");
+            CircuitPuzzle repair = CircuitPuzzle.repair(seed);
+            rotateToSolution(setup.owner(), setup, repair, repair.start());
+            check(!Bypass.isHacking(setup.owner()) && !reader.tampered(), "Na de reparatie is de lezer nog gekraakt");
+            BlockState state = level.getBlockState(setup.readerAbs());
+            state.useWithoutItem(level, finder, com.senne.imttech.bypass.ReaderTamper.cornerHit(state, setup.readerAbs(), corner[0]));
+        });
+        helper.runAfterDelay(146, () -> {
+            check(!vaultOpen(helper, setup), "Na de reparatie opende de knop de lezer nog");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Hoofdstuk 171: met een Reader Receiver bij je krijgt het circuit een RECEIVER. Aangesloten: de Receiver gaat uit je
+     * inventaris de lezer in. Een Reader Remote koppel je door ermee op de lezer te klikken; daarna opent hij de lezer van
+     * ver weg (binnen bereik, niet daarbuiten). Repareert de eigenaar de lezer, dan valt de Receiver eruit en doet de Remote
+     * niets meer.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "bypass_reader")
+    public static void bypass_reader_remote_and_receiver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Setup setup = setup(helper, true);
+        ItemStack remote = new ItemStack(ModItems.READER_REMOTE.get());
+        helper.runAfterDelay(2, () -> {
+            startLab(helper, setup);
+            setup.hacker().getInventory().add(new ItemStack(ModItems.READER_RECEIVER.get()));
+            CircuitPuzzle puzzle = null;
+            for (int attempt = 0; attempt < 6 && puzzle == null; attempt++) {
+                Bypass.start(setup.hacker(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+                Long seed = Bypass.seedOf(setup.hacker());
+                check(seed != null, "De hack begon niet");
+                CircuitPuzzle candidate = CircuitPuzzle.generate(seed, true);
+                if (candidate.receiver() != null) {
+                    puzzle = candidate;
+                } else {
+                    send(setup, "cancel", new CompoundTag()); // nog geen groep: zonder alarm
+                }
+            }
+            check(puzzle != null, "Zes keer geen RECEIVER in het circuit");
+            InputDeviceBlockEntity reader = (InputDeviceBlockEntity) helper.getBlockEntity(setup.reader());
+            check(reader.circuitMode() == 2, "Het circuit met een Receiver ligt niet open");
+            chooseGroup(setup, "lab");
+            rotateToSolution(setup.hacker(), setup, puzzle, puzzle.start());
+            check(reader.tampered() && reader.hasReceiver(), "De Receiver zit niet in de gekraakte lezer");
+            check(!setup.hacker().getInventory().contains(new ItemStack(ModItems.READER_RECEIVER.get())),
+                    "De Receiver is niet uit de inventaris van de hacker");
+            com.senne.imttech.bypass.ReaderTamper.link(setup.hacker(), remote, setup.readerAbs());
+            check(reader.tamperRemote() != null, "De Remote is niet gekoppeld");
+        });
+        helper.runAfterDelay(80, () -> {
+            check(!vaultOpen(helper, setup), "De kluisdeur ging niet weer dicht");
+            check(com.senne.imttech.bypass.ReaderTamper.use(setup.hacker(), remote) == 1, "De Remote opende de lezer niet");
+        });
+        helper.runAfterDelay(84, () -> {
+            check(vaultOpen(helper, setup), "Na de Remote ging de kluisdeur niet open: " + lastEntry(setup.core()));
+            Vec3 at = setup.hacker().position();
+            setup.hacker().teleportTo(at.x + ImtConfig.Weapons.TRIGGER_RANGE + 20, at.y, at.z);
+            check(com.senne.imttech.bypass.ReaderTamper.use(setup.hacker(), remote) == 0, "De Remote werkte buiten bereik");
+            setup.hacker().teleportTo(at.x, at.y, at.z);
+        });
+        helper.runAfterDelay(140, () -> {
+            setup.owner().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BYPASS_KIT.get()));
+            Vec3 near = helper.absoluteVec(new Vec3(8.5, 3, 6.5));
+            setup.owner().teleportTo(near.x, near.y, near.z); // binnen het bereik van de kit
+            Bypass.start(setup.owner(), setup.readerAbs(), InteractionHand.MAIN_HAND);
+            Long seed = Bypass.seedOf(setup.owner());
+            check(seed != null, "De reparatie begon niet");
+            CircuitPuzzle repair = CircuitPuzzle.repair(seed);
+            rotateToSolution(setup.owner(), setup, repair, repair.start());
+            InputDeviceBlockEntity reader = (InputDeviceBlockEntity) helper.getBlockEntity(setup.reader());
+            check(!reader.tampered(), "De lezer is na de reparatie nog gekraakt");
+            boolean dropped = !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(setup.readerAbs()).inflate(2),
+                    item -> item.getItem().is(ModItems.READER_RECEIVER.get())).isEmpty();
+            check(dropped, "De Receiver viel er bij de reparatie niet uit");
+            check(com.senne.imttech.bypass.ReaderTamper.use(setup.hacker(), remote) == 0, "De Remote werkte na de reparatie nog");
             helper.succeed();
         });
     }

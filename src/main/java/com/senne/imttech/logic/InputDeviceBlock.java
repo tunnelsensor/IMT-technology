@@ -145,7 +145,7 @@ public abstract class InputDeviceBlock extends HorizontalDirectionalBlock implem
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (stack.getItem() instanceof BypassKitItem) {
+        if (stack.getItem() instanceof BypassKitItem || stack.getItem() instanceof com.senne.imttech.bypass.ReaderRemoteItem) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);

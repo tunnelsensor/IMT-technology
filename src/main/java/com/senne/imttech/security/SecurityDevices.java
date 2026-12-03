@@ -608,8 +608,9 @@ public final class SecurityDevices {
             }
             CompoundTag device = position(inputKind(block.trigger()), pos);
             device.putString("name", input.name());
-            device.putString("st", !com.senne.imttech.lan.DevicePower.hasPower(level, pos) ? "no power"
-                    : server ? "ready" : "no server");
+            // Hoofdstuk 171: een gekraakte keycardlezer zegt "tampered" (zoals "cut wires" bij een laserpoort).
+            device.putString("st", input.tampered() && block instanceof com.senne.imttech.logic.KeycardReaderBlock ? "tampered"
+                    : !com.senne.imttech.lan.DevicePower.hasPower(level, pos) ? "no power" : server ? "ready" : "no server");
             if (block instanceof com.senne.imttech.logic.NetworkLeverBlock) {
                 device.putBoolean("on", com.senne.imttech.logic.NetworkLeverBlock.isOn(state)); // hoe de hendel staat
             }

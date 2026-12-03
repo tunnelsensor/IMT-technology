@@ -65,6 +65,27 @@ public class KeycardReaderBlock extends InputDeviceBlock {
         return com.senne.imttech.config.ImtConfig.Power.READER_UPKEEP;
     }
 
+    /**
+     * Hoofdstuk 171: een gekraakte lezer met een dicht deksel geeft af en toe een vonkje, langs de rand van het deksel: wie
+     * goed kijkt, ziet dat er iets mis is.
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (random.nextInt(25) != 0 || !(level.getBlockEntity(pos) instanceof InputDeviceBlockEntity device)
+                || !device.tampered() || device.circuitMode() != 0) {
+            return;
+        }
+        net.minecraft.core.Direction facing = state.getValue(FACING);
+        net.minecraft.core.Direction right = facing.getCounterClockWise();
+        double depth = -6.0 / 16.0 + 0.02;
+        double across = (10.8 - 8.0) / 16.0;
+        double x = pos.getX() + 0.5 + facing.getStepX() * depth + right.getStepX() * across;
+        double z = pos.getZ() + 0.5 + facing.getStepZ() * depth + right.getStepZ() * across;
+        double y = pos.getY() + (4.0 + random.nextDouble() * 8.0) / 16.0;
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, x, y, z,
+                facing.getStepX() * 0.02, 0.01, facing.getStepZ() * 0.02);
+    }
+
     /** Een kaart tegen de lezer houden. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
@@ -88,6 +109,11 @@ public class KeycardReaderBlock extends InputDeviceBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
+            // Hoofdstuk 171: de verborgen knop van een gekraakte lezer (sneak + rechtsklik op de goede hoek).
+            if (player.isSecondaryUseActive()
+                    && com.senne.imttech.bypass.ReaderTamper.press(serverPlayer.serverLevel(), pos, serverPlayer, hit)) {
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (player.isSecondaryUseActive()) {
                 InputDevices.open(serverPlayer, pos);
             } else {

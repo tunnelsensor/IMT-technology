@@ -5873,21 +5873,31 @@ public final class VisualCheck {
             t.shot(10, "bp03_circuit_start");
             t.step(0, () -> circuit(screen -> screen.tourSolve(-1)));
             t.shot(10, "bp04_circuit_half");
-            t.step(0, () -> circuit(com.senne.imttech.client.bypass.CircuitScreen::tourTouchAlarm));
+            t.step(0, () -> circuit(com.senne.imttech.client.bypass.ReaderZoomScreen::tourTouchAlarm));
             t.shot(4, "bp05_circuit_alarm");
             t.close(0);
-            t.onServer(5, player -> com.senne.imttech.bypass.Bypass.start(player, reader,
-                    net.minecraft.world.InteractionHand.MAIN_HAND));
+            // Weggaan na een groep is mislukken (hoofdstuk 139): voor de rondleiding de wachttijd weer weg.
+            t.onServer(5, player -> {
+                com.senne.imttech.bypass.Bypass.clear();
+                com.senne.imttech.bypass.Bypass.start(player, reader, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
             t.step(10, () -> circuit(screen -> screen.tourChoose("staff")));
             t.shot(10, "bp06_circuit_staff");
             t.step(0, () -> circuit(screen -> screen.tourSolve(1000)));
             t.shot(14, "bp07_circuit_access");
             t.close(2);
             t.shot(2, "bp08_reader_green");
-            t.onServer(20, player -> com.senne.imttech.bypass.Bypass.start(player, reader,
-                    net.minecraft.world.InteractionHand.MAIN_HAND));
+            // Hoofdstuk 171: de lezer blijft gekraakt (scheef deksel, vonkjes); voor de volgende hack weer heel.
+            t.shot(20, "bp08b_reader_cracked");
+            t.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(reader) instanceof com.senne.imttech.logic.InputDeviceBlockEntity device) {
+                    device.clearTamper();
+                }
+                com.senne.imttech.bypass.Bypass.clear();
+                com.senne.imttech.bypass.Bypass.start(player, reader, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
             t.step(10, () -> circuit(screen -> screen.tourChoose("guest")));
-            t.step(5, () -> circuit(com.senne.imttech.client.bypass.CircuitScreen::tourTouchAlarm));
+            t.step(5, () -> circuit(com.senne.imttech.client.bypass.ReaderZoomScreen::tourTouchAlarm));
             t.shot(30, "bp09_circuit_caught");
             t.close(30);
             // Het codepaneel ernaast: stoffen, de afdrukken, twee pogingen, en dan gekraakt.
@@ -6390,8 +6400,8 @@ public final class VisualCheck {
     }
 
     /** Doet iets met het stroomcircuit dat nu open is (als het open is). */
-    private static void circuit(java.util.function.Consumer<com.senne.imttech.client.bypass.CircuitScreen> action) {
-        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.bypass.CircuitScreen screen) {
+    private static void circuit(java.util.function.Consumer<com.senne.imttech.client.bypass.ReaderZoomScreen> action) {
+        if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.bypass.ReaderZoomScreen screen) {
             action.accept(screen);
         }
     }

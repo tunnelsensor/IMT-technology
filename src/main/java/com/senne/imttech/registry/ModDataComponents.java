@@ -77,6 +77,21 @@ public final class ModDataComponents {
      * Een laserzender met doorgeknipte draden (hoofdstuk 33, jouw wens: "onthouden dat die laser kapot is"): hak je
      * hem weg, dan blijft hij kapot, ook als je hem weer neerzet. Alleen Repair wires maakt hem weer heel.
      */
+    /**
+     * Hoofdstuk 171: een gekraakte keycardlezer (de groep van de nagemaakte kaart, de verborgen knop, de Receiver en de
+     * Remote): hak je hem weg, dan blijft hij gekraakt als je hem weer neerzet. Alleen repareren met een Bypass Kit helpt.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.nbt.CompoundTag>> READER_TAMPER =
+            COMPONENTS.registerComponentType("reader_tamper", builder -> builder
+                    .persistent(net.minecraft.nbt.CompoundTag.CODEC)
+                    .networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+
+    /** Hoofdstuk 171: de Reader Remote: zijn eigen nummer en de gekraakte lezers waar hij aan hangt. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.senne.imttech.bypass.ReaderLinks>> READER_LINKS =
+            COMPONENTS.registerComponentType("reader_links", builder -> builder
+                    .persistent(com.senne.imttech.bypass.ReaderLinks.CODEC)
+                    .networkSynchronized(com.senne.imttech.bypass.ReaderLinks.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LASER_CUT =
             COMPONENTS.registerComponentType("laser_cut", builder -> builder
                     .persistent(Codec.BOOL)

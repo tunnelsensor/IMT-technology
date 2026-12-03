@@ -62,8 +62,12 @@ public final class ModNetwork {
      * 59 (hoofdstuk 170): een codepaneel kraak je op het paneel zelf (ingezoomd). Het scherm van de Bypass Kit stuurt nu
      * vegen (dust) en toetsen (key) in plaats van een hele volgorde, en het openingsbericht heeft geen afdrukken meer (die
      * komen met het stof in de blokupdate van het paneel). Een oudere versie zou het oude scherm openen zonder afdrukken.
+     *
+     * 60 (hoofdstuk 171): een keycardlezer kraak je ook op het blok zelf. Het scherm stuurt elke draai (rot), de server
+     * stuurt het circuit en of de lezer gekraakt is mee in de blokupdate van de lezer, en er zijn twee nieuwe items (de
+     * Reader Remote en de Reader Receiver, met hun gegevens).
      */
-    private static final String PROTOCOL_VERSION = "59";
+    private static final String PROTOCOL_VERSION = "60";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

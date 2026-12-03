@@ -1839,12 +1839,12 @@ final class ShowcaseFeatures {
                     .lookAt(10, Vec3.atCenterOf(reader))
                     .pause(30)
                     .step(0, () -> {
-                        com.senne.imttech.client.bypass.CircuitScreen.autoGroup = "lab";
-                        com.senne.imttech.client.bypass.CircuitScreen.autoPlay = true;
+                        com.senne.imttech.client.bypass.ReaderZoomScreen.autoGroup = "lab";
+                        com.senne.imttech.client.bypass.ReaderZoomScreen.autoPlay = true;
                     })
                     .onServer(0, player -> com.senne.imttech.bypass.Bypass.start(player, reader, InteractionHand.MAIN_HAND))
                     .pause(250)
-                    .step(0, () -> com.senne.imttech.client.bypass.CircuitScreen.autoPlay = false)
+                    .step(0, () -> com.senne.imttech.client.bypass.ReaderZoomScreen.autoPlay = false)
                     .close(0)
                     .pause(30)
                     // Het codepaneel: stoffen, de volgorde raden, en de lamp gaat aan.

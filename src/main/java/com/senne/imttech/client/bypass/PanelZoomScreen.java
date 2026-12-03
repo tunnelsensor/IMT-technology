@@ -83,7 +83,7 @@ public class PanelZoomScreen extends BlockZoomScreen implements BypassScreen {
     private int autoTyped;
 
     public PanelZoomScreen(BlockPos panel, String panelName, int length, int triesLeft) {
-        super(Component.literal(panelName), view(panel));
+        super(Component.literal(panelName), view(panel), 8.0 / 16.0);
         this.panel = panel;
         this.panelName = panelName;
         this.length = length;
@@ -165,7 +165,7 @@ public class PanelZoomScreen extends BlockZoomScreen implements BypassScreen {
 
         // Links: wat je nu intikt (het paneel zelf toont alleen groene puntjes, net als voor een gewone code).
         int lx = 8;
-        int lw = Math.max(80, width * 30 / 100 - 16);
+        int lw = leftBoxWidth();
         box(g, lx, 28, lw, 34, frame);
         g.drawString(font, "YOUR ORDER", lx + 8, 33, HudStyle.argb(255, 0x7F93A0), false);
         String shown = phase == Phase.DONE && !cracked.isEmpty() ? cracked : typed;
@@ -219,12 +219,10 @@ public class PanelZoomScreen extends BlockZoomScreen implements BypassScreen {
     /** Het vak met je pogingen: per poging de volgorde en hoeveel er goed stonden, wat er nog kan, en je pogingen. */
     private void renderOrder(GuiGraphics g, int rx, int ty, int rw, int frame) {
         int rows = Math.min(tries.size(), 6);
-        int h = 30 + rows * 11 + 36;
+        String intro = "The kit hears one click per digit in the right place.";
+        int h = 12 + paragraphHeight(intro, rw - 16) + 4 + rows * 11 + 36;
         box(g, rx, ty, rw, h, frame);
-        int y = ty + 8;
-        g.drawString(font, "The kit hears one click per digit", rx + 8, y, HudStyle.argb(255, HudStyle.WHITE), false);
-        g.drawString(font, "in the right place.", rx + 8, y + 10, HudStyle.argb(255, HudStyle.WHITE), false);
-        y += 24;
+        int y = paragraph(g, intro, rx + 8, ty + 8, rw - 16, HudStyle.WHITE) + 4;
         for (int i = Math.max(0, tries.size() - rows); i < tries.size(); i++) {
             PanelOrders.Try attempt = tries.get(i);
             String code = String.join(" ", attempt.code().split(""));

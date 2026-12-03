@@ -55,10 +55,14 @@ public final class CircuitPuzzle {
      * Waar het signaal nu komt: welke vakjes oplichten, of het bij ACCEPT komt, en welke ALARM-punten
      * het raakt.
      */
-    public record Signal(boolean[] lit, boolean accepted, List<Terminal> alarms) {
-        /** Klaar: het signaal komt bij ACCEPT en raakt geen ALARM. */
+    public record Signal(boolean[] lit, boolean accepted, List<Terminal> alarms, boolean receiverNeeded,
+                         boolean receiverReached, boolean triggerReached) {
+        /**
+         * Klaar: het signaal komt bij ACCEPT, raakt geen ALARM, komt ook bij RECEIVER als die er is (hoofdstuk 171: wie een
+         * Receiver bij zich heeft, moet hem ook aansluiten), en raakt de TRIGGER niet (bij het repareren).
+         */
         public boolean solved() {
-            return accepted && alarms.isEmpty();
+            return accepted && alarms.isEmpty() && (!receiverNeeded || receiverReached) && !triggerReached;
         }
     }
 
@@ -75,6 +79,13 @@ public final class CircuitPuzzle {
     /** Welke vakjes op dat pad liggen. */
     private final boolean[] path;
     private final List<Terminal> alarms;
+    /**
+     * Hoofdstuk 171: het aansluitpunt RECEIVER (een hacker met een Reader Receiver moet het signaal er ook naartoe leiden),
+     * en het aansluitpunt TRIGGER (bij het repareren: de draad van de hacker, die het signaal niet meer mag raken). Null =
+     * er is er geen.
+     */
+    private final @Nullable Terminal receiver;
+    private final @Nullable Terminal trigger;
 
     /** Hoeveel seconden je hebt om het circuit om te bouwen: ImtConfig.Bypass.CIRCUIT_SECONDS. */
     public static float circuitSeconds() {
@@ -87,7 +98,7 @@ public final class CircuitPuzzle {
     }
 
     private CircuitPuzzle(int columns, int rows, int cardRow, int acceptRow, int[] shapes, int[] start, int[] solution,
-                          boolean[] path, List<Terminal> alarms) {
+                          boolean[] path, List<Terminal> alarms, @Nullable Terminal receiver, @Nullable Terminal trigger) {
         this.columns = columns;
         this.rows = rows;
         this.cardRow = cardRow;
@@ -97,6 +108,8 @@ public final class CircuitPuzzle {
         this.solution = solution;
         this.path = path;
         this.alarms = List.copyOf(alarms);
+        this.receiver = receiver;
+        this.trigger = trigger;
     }
 
     // ================================================================ Maken
@@ -114,6 +127,36 @@ public final class CircuitPuzzle {
      * draaien we alle stukjes willekeurig, zodat het niet al klaar is.
      */
     public static CircuitPuzzle generate(long seed) {
+        return generate(seed, false);
+    }
+
+    /**
+     * Het circuit om een gekraakte lezer te repareren (hoofdstuk 171): hetzelfde soort raster, maar zonder ALARM. Op de plek
+     * van het eerste ALARM-punt zit de gele draad van de TRIGGER: leid het signaal weer van CARD naar ACCEPT zonder die te
+     * raken. Geen klok en geen alarm (de eigenaar repareert zijn eigen lezer).
+     */
+    public static CircuitPuzzle repair(long seed) {
+        CircuitPuzzle base = generate(seed, false);
+        Terminal trigger = base.alarms.isEmpty() ? null : base.alarms.getFirst();
+        CircuitPuzzle puzzle = new CircuitPuzzle(base.columns, base.rows, base.cardRow, base.acceptRow, base.shapes,
+                base.start, base.solution, base.path, List.of(), null, trigger);
+        // Het begin mag niet al opgelost zijn.
+        Random random = new Random(seed * 17L + 3);
+        for (int attempt = 0; attempt < 100 && puzzle.signal(puzzle.start).solved(); attempt++) {
+            for (int cell = 0; cell < puzzle.start.length; cell++) {
+                puzzle.start[cell] = random.nextInt(4);
+            }
+        }
+        return puzzle;
+    }
+
+    /**
+     * Het raster, met {@code withReceiver} een aftakking van het pad naar het aansluitpunt RECEIVER aan de boven- of
+     * onderrand (hoofdstuk 171: "dan moet je een receiver aan de kabels bijhangen"). Die aftakking begint bij een recht
+     * stuk van het pad (dat wordt een T-stuk) en loopt recht omhoog of omlaag tot de rand, langs vakjes die niet op het pad
+     * liggen; zo is het altijd op te lossen. Lukt dat in geen enkele kolom, dan komt er geen RECEIVER.
+     */
+    public static CircuitPuzzle generate(long seed, boolean withReceiver) {
         int columns = Math.round(ImtConfig.Bypass.CIRCUIT_COLUMNS);
         int rows = Math.round(ImtConfig.Bypass.CIRCUIT_ROWS);
         Random random = new Random(seed * 31L + 5);
@@ -150,6 +193,7 @@ public final class CircuitPuzzle {
         for (int cell = 0; cell < need.length; cell++) {
             need[cell] = in[cell] | out[cell];
         }
+        Terminal receiver = withReceiver ? branch(need, columns, rows, random) : null;
 
         // De stukjes: op het pad precies wat nodig is, de rest willekeurig.
         int[] shapes = new int[columns * rows];
@@ -159,7 +203,8 @@ public final class CircuitPuzzle {
             path[cell] = need[cell] != 0;
             if (path[cell]) {
                 boolean straight = need[cell] == (N | S) || need[cell] == (E | W);
-                shapes[cell] = straight ? STRAIGHT : CORNER;
+                boolean tee = Integer.bitCount(need[cell]) == 3;
+                shapes[cell] = tee ? TEE : straight ? STRAIGHT : CORNER;
                 solution[cell] = turnsTo(shapes[cell], need[cell]);
             } else {
                 int roll = random.nextInt(100);
@@ -183,6 +228,9 @@ public final class CircuitPuzzle {
                 candidates.add(new Terminal(y * columns + columns - 1, E));
             }
         }
+        if (receiver != null) {
+            candidates.remove(receiver);
+        }
         Collections.shuffle(candidates, random);
         candidates.sort(Comparator.comparingInt(terminal -> {
             int cell = terminal.cell();
@@ -197,7 +245,7 @@ public final class CircuitPuzzle {
 
         // Alles door elkaar draaien, tot het niet al klaar is en ALARM niet al geraakt wordt.
         CircuitPuzzle puzzle = new CircuitPuzzle(columns, rows, cardRow, acceptRow, shapes, new int[shapes.length],
-                solution, path, alarms);
+                solution, path, alarms, receiver, null);
         for (int attempt = 0; attempt < 100; attempt++) {
             for (int cell = 0; cell < shapes.length; cell++) {
                 puzzle.start[cell] = random.nextInt(4);
@@ -208,6 +256,45 @@ public final class CircuitPuzzle {
             }
         }
         return puzzle;
+    }
+
+    /**
+     * Zoekt een recht, liggend stuk van het pad waarvandaan een rechte lijn omhoog of omlaag tot de rand kan, langs vakjes
+     * die niet op het pad liggen. Zet die aftakking in {@code need} (het stuk wordt een T, de rest rechte stukken) en geeft
+     * het aansluitpunt aan de rand terug, of null als het nergens kan.
+     */
+    private static @Nullable Terminal branch(int[] need, int columns, int rows, Random random) {
+        List<int[]> options = new ArrayList<>();
+        for (int cell = 0; cell < need.length; cell++) {
+            if (need[cell] != (E | W)) {
+                continue;
+            }
+            for (int side : new int[] {N, S}) {
+                options.add(new int[] {cell, side});
+            }
+        }
+        Collections.shuffle(options, random);
+        for (int[] option : options) {
+            int cell = option[0];
+            int side = option[1];
+            int x = cell % columns;
+            int y = cell / columns + dy(side);
+            boolean free = y >= 0 && y < rows;
+            for (int yy = y; free && yy >= 0 && yy < rows; yy += dy(side)) {
+                free = need[yy * columns + x] == 0;
+            }
+            if (!free) {
+                continue;
+            }
+            need[cell] |= side;
+            int last = cell;
+            for (int yy = y; yy >= 0 && yy < rows; yy += dy(side)) {
+                last = yy * columns + x;
+                need[last] = N | S;
+            }
+            return new Terminal(last, side);
+        }
+        return null;
     }
 
     /** Hoe vaak je deze vorm rechtsom moet draaien om precies deze verbindingen te krijgen. */
@@ -254,6 +341,8 @@ public final class CircuitPuzzle {
         boolean[] lit = new boolean[shapes.length];
         List<Terminal> touched = new ArrayList<>();
         boolean accepted = false;
+        boolean receiverReached = false;
+        boolean triggerReached = false;
         ArrayDeque<Integer> todo = new ArrayDeque<>();
         int first = cardRow * columns;
         if ((connections(first, rotations) & W) != 0) {
@@ -287,9 +376,11 @@ public final class CircuitPuzzle {
                 if (alarms.contains(exit) && !touched.contains(exit)) {
                     touched.add(exit);
                 }
+                receiverReached |= exit.equals(receiver);
+                triggerReached |= exit.equals(trigger);
             }
         }
-        return new Signal(lit, accepted, touched);
+        return new Signal(lit, accepted, touched, receiver != null, receiverReached, triggerReached);
     }
 
     /** De verbindingen van dit vakje als het zo gedraaid is. */
@@ -374,6 +465,10 @@ public final class CircuitPuzzle {
         while (cell >= 0 && path[cell] && order.size() < shapes.length) {
             order.add(cell);
             int out = rotate(shapes[cell], solution[cell]) & ~from;
+            // Een T-stuk (de aftakking naar RECEIVER, hoofdstuk 171): het pad zelf gaat rechtdoor naar rechts.
+            if (Integer.bitCount(out) > 1) {
+                out = (out & E) != 0 ? E : Integer.lowestOneBit(out);
+            }
             int x = cell % columns + dx(out);
             int y = cell / columns + dy(out);
             from = opposite(out);
@@ -384,5 +479,15 @@ public final class CircuitPuzzle {
 
     public List<Terminal> alarms() {
         return alarms;
+    }
+
+    /** Het aansluitpunt RECEIVER, of null (hoofdstuk 171). */
+    public @Nullable Terminal receiver() {
+        return receiver;
+    }
+
+    /** Het aansluitpunt TRIGGER (bij het repareren), of null (hoofdstuk 171). */
+    public @Nullable Terminal trigger() {
+        return trigger;
     }
 }

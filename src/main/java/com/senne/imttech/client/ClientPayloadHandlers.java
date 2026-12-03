@@ -78,14 +78,15 @@ public final class ClientPayloadHandlers {
         var args = payload.args();
         switch (payload.op()) {
             case "reader" -> {
-                // De groepen van het netwerk van de lezer (25 oktober), als een boom.
-                java.util.List<com.senne.imttech.client.bypass.CircuitScreen.Group> groups = new java.util.ArrayList<>();
+                // De groepen van het netwerk van de lezer (25 oktober), als een boom. Hoofdstuk 171: ingezoomd op de lezer
+                // zelf, met een RECEIVER als je een Reader Receiver bij je hebt, of een reparatie van je gekraakte lezer.
+                java.util.List<com.senne.imttech.client.bypass.ReaderZoomScreen.Group> groups = new java.util.ArrayList<>();
                 for (net.minecraft.nbt.Tag element : args.getList("groups", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
                     net.minecraft.nbt.CompoundTag row = (net.minecraft.nbt.CompoundTag) element;
-                    groups.add(new com.senne.imttech.client.bypass.CircuitScreen.Group(row.getString("n"), row.getInt("d")));
+                    groups.add(new com.senne.imttech.client.bypass.ReaderZoomScreen.Group(row.getString("n"), row.getInt("d")));
                 }
-                mc.setScreen(new com.senne.imttech.client.bypass.CircuitScreen(payload.pos(), args.getString("name"),
-                        args.getLong("seed"), groups));
+                mc.setScreen(new com.senne.imttech.client.bypass.ReaderZoomScreen(payload.pos(), args.getString("name"),
+                        args.getLong("seed"), groups, args.getBoolean("receiver"), args.getBoolean("repair")));
             }
             // Hoofdstuk 170: een codepaneel kraak je op het paneel zelf, ingezoomd (geen eigen scherm met toetsen meer).
             case "panel" -> mc.setScreen(new com.senne.imttech.client.bypass.PanelZoomScreen(payload.pos(),

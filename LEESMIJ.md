@@ -2009,14 +2009,27 @@ doodgaan of uitloggen het alarm afgaan, net als wanneer de tijd om is. Het scher
 volle klok kan dus niet meer. Alleen bij een lezer kun je nog vrij weg zolang je geen groep gekozen hebt.
 Hangt een lezer of paneel niet aan een draaiende server, dan valt er niets te bedotten (en kost het niets).
 
-**Een keycardlezer: het stroomcircuit.** Eerst kies je van welke **groep** van dat netwerk je een
-kaart namaakt: je ziet de groepen van de eigenaar als een boom (heeft hij er geen, dan maak je een kaart
-zonder groep). Het raster is altijd 8 bij 6, met 40 seconden en 3 ALARM-punten. Dan schroef je de
-lezer open: een raster met stukjes draad. **Linksklik** draait een
-stukje rechtsom, **rechtsklik** linksom. Wat aan **CARD** vastzit licht blauw op; leid het signaal
-naar **ACCEPT**. Raakt het een rood **ALARM**-punt, dan knippert alles rood en heb je 1 seconde om dat
-stukje weg te draaien. Komt het signaal bij ACCEPT, dan wordt het pad groen en leest de lezer een
-**geldige kaart van de groep die je koos**. Wat er dan gebeurt, beslist het diagram van de eigenaar,
+**Een keycardlezer: het stroomcircuit, in de lezer zelf** (sinds hoofdstuk 171). Klik met de kit op de
+lezer: het deksel gaat open en je camera zoomt in, zoals bij het codepaneel; wie in de buurt staat, ziet
+alles live op het blok. Eerst kies je van welke **groep** van dat netwerk je een kaart namaakt: je ziet
+de groepen van de eigenaar als een boom (heeft hij er geen, dan maak je een kaart zonder groep). Het
+raster is altijd 8 bij 6, met 40 seconden en 3 ALARM-punten: een printplaat met echte draden in rood,
+geel, blauw en groen, rechtop in de lezer. **Linksklik** draait een stukje rechtsom, **rechtsklik**
+linksom. Waar het signaal van **CARD** (onderaan) loopt, branden lampjes; leid het naar **ACCEPT**
+(bovenaan). Raakt het een rood **ALARM**-punt, dan knippert het bord rood en heb je 1 seconde om dat
+stukje weg te draaien. Heb je een **Reader Receiver** bij je, dan is er ook een geel aansluitpunt
+**RECEIVER**, en moet het signaal daar ook naartoe. Komt het signaal bij ACCEPT, dan leest de lezer een
+**geldige kaart van de groep die je koos**, en hij **blijft gekraakt**: in een hoek van de voorkant zit nu
+een verborgen knop (je scherm zegt welke hoek). Wie die hoek vindt (sneak + rechtsklik), laat de lezer
+opnieuw een kaart van die groep lezen, zo vaak hij wil (hooguit eens per seconde), ook een ander. Zit de
+Receiver erin, klik dan met een **Reader Remote** op de lezer om hem te koppelen: daarna opent de Remote
+hem van ver weg (tot 128 blokken, zoals de Frag Trigger; sneak + rechtsklik zegt aan hoeveel lezers hij
+hangt). De eigenaar merkt het aan een kaartnummer in zijn logboek dat niet in zijn Keycards-app staat,
+aan "tampered" in Devices, en aan de lezer zelf: het deksel sluit niet meer (een groene spleet, een geel
+draadje, af en toe een vonkje). Hij **repareert** hem met een Bypass Kit: dezelfde lezer, maar nu leidt
+hij het signaal weer van CARD naar ACCEPT zonder de oranje **TRIGGER** te raken, zonder klok en zonder
+alarm. Daarna werken de knop en de Remote niet meer, en valt de Receiver eruit. Een gekraakte lezer die
+je weghakt, blijft gekraakt; een lezer die al gekraakt is, kan een ander niet nog eens kraken. Wat er dan gebeurt, beslist het diagram van de eigenaar,
 zoals bij een echte kaart. Die kaart heeft wel een verzonnen nummer: de eigenaar ziet in zijn
 logboek een nummer dat niet in zijn app Keycards staat (niet wie het was: dat zegt een lezer nooit), en wie heel
 voorzichtig is, laat zijn diagram

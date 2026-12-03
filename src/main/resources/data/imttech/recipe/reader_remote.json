@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "imttech:computer_chip"
+    },
+    {
+      "item": "minecraft:stone_button"
+    },
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "imttech:copper_wire"
+    }
+  ],
+  "result": {
+    "id": "imttech:reader_remote"
+  }
+}

@@ -1009,8 +1009,8 @@ final class HowToTour {
             sameEveryTime(player, 11L);
             com.senne.imttech.bypass.Bypass.start(player, reader, net.minecraft.world.InteractionHand.MAIN_HAND);
         });
-        t.step(10, () -> screenOf(com.senne.imttech.client.bypass.CircuitScreen.class, screen -> screen.tourChoose("staff")));
-        t.step(5, () -> screenOf(com.senne.imttech.client.bypass.CircuitScreen.class, screen -> screen.tourSolve(-1)));
+        t.step(10, () -> screenOf(com.senne.imttech.client.bypass.ReaderZoomScreen.class, screen -> screen.tourChoose("staff")));
+        t.step(5, () -> screenOf(com.senne.imttech.client.bypass.ReaderZoomScreen.class, screen -> screen.tourSolve(-1)));
         t.step(10, () -> captureScreen("bypass_circuit"));
         t.close(5);
         t.onServer(20, player -> {

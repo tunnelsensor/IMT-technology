@@ -19,11 +19,14 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class BlockZoomScreen extends Screen {
     protected final BlockZoom.View view;
+    /** Hoe breed de voorkant van het blok is (blokken): de vakken met uitleg blijven links en rechts daarvan. */
+    private final double faceWidth;
     private boolean zoomed;
 
-    protected BlockZoomScreen(Component title, BlockZoom.View view) {
+    protected BlockZoomScreen(Component title, BlockZoom.View view, double faceWidth) {
         super(title);
         this.view = view;
+        this.faceWidth = faceWidth;
     }
 
     @Override
@@ -67,13 +70,32 @@ public abstract class BlockZoomScreen extends Screen {
         g.drawString(font, right, width - 8 - font.width(right), 5, HudStyle.argb(255, HudStyle.WHITE), false);
     }
 
-    /** Waar het uitlegvak rechts begint, en hoe breed het is (rechts van het blok, dat in het midden staat). */
+    /** Waar de voorkant van het blok op je scherm begint (links) en eindigt (rechts), in schermpunten. */
+    protected int faceLeft() {
+        return (int) Math.floor(width / 2.0 - faceHalf());
+    }
+
+    protected int faceRight() {
+        return (int) Math.ceil(width / 2.0 + faceHalf());
+    }
+
+    private double faceHalf() {
+        double aspect = width / (double) Math.max(1, height);
+        return faceWidth / 2.0 / (view.halfHeight() * aspect) * (width / 2.0);
+    }
+
+    /** Waar het uitlegvak rechts begint, en hoe breed het is (rechts naast het blok, nooit erover). */
     protected int boxLeft() {
-        return width * 62 / 100;
+        return faceRight() + 8;
     }
 
     protected int boxWidth() {
-        return Math.min(width - boxLeft() - 8, 200);
+        return Math.max(60, Math.min(width - boxLeft() - 6, 200));
+    }
+
+    /** Hoe breed het vak links mag zijn (links naast het blok, nooit erover). */
+    protected int leftBoxWidth() {
+        return Math.max(60, Math.min(faceLeft() - 8 - 6, 200));
     }
 
     /** Een donker vak met een rand, voor de uitleg. */

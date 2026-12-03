@@ -244,6 +244,12 @@ public final class ModItems {
     public static final DeferredItem<com.senne.imttech.bypass.BypassKitItem> BYPASS_KIT = ITEMS.registerItem("bypass_kit",
             com.senne.imttech.bypass.BypassKitItem::new,
             new Item.Properties().durability(ImtConfig.Bypass.KIT_USES).rarity(Rarity.UNCOMMON));
+    /** Hoofdstuk 171: de Reader Remote opent gekraakte keycardlezers (met een Receiver erin) van ver weg. */
+    public static final DeferredItem<com.senne.imttech.bypass.ReaderRemoteItem> READER_REMOTE = ITEMS.registerItem("reader_remote",
+            com.senne.imttech.bypass.ReaderRemoteItem::new, new Item.Properties());
+    /** Hoofdstuk 171: de Reader Receiver: heb je hem bij je als je een lezer kraakt, dan kun je hem aan de draden hangen. */
+    public static final DeferredItem<com.senne.imttech.bypass.ReaderReceiverItem> READER_RECEIVER = ITEMS.registerItem("reader_receiver",
+            com.senne.imttech.bypass.ReaderReceiverItem::new, new Item.Properties());
 
     /**
      * De Zone Marker (hoofdstuk 10): linksklik en rechtsklik zetten de twee hoeken van een kubus,

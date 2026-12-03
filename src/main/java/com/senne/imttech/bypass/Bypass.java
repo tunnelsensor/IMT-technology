@@ -111,6 +111,19 @@ public final class Bypass {
         String typed = "";
         boolean started;
         long lastDust = -1;
+        /**
+         * Een keycardlezer in de wereld (hoofdstuk 171): het raster, hoe elk stukje nu gedraaid is (de server houdt het bij,
+         * zodat iedereen in de buurt het live op het blok ziet), wat voor circuit (1 = een hack, 2 = een hack met een
+         * Receiver, 3 = een reparatie), en sinds wanneer het signaal een ALARM raakt (-1 = niet).
+         */
+        @Nullable CircuitPuzzle puzzle;
+        int[] rotations = new int[0];
+        int mode = 1;
+        long alarmSince = -1;
+
+        boolean repair() {
+            return mode == 3;
+        }
 
         Session(Kind kind, ResourceKey<Level> dimension, BlockPos pos, long seed, long openedAt) {
             this.kind = kind;
@@ -127,7 +140,7 @@ public final class Bypass {
      */
     private static boolean counts(Session session) {
         return switch (session.kind) {
-            case READER -> session.startedAt >= 0;
+            case READER -> !session.repair() && session.startedAt >= 0;
             // Hoofdstuk 170: een paneel pas als je begon met stoffen (daarvoor heb je nog niets gezien).
             case PANEL -> session.started;
             case LASER -> true;
@@ -154,6 +167,7 @@ public final class Bypass {
             player.displayClientMessage(Component.translatable("bypass.imttech.msg.left").withStyle(ChatFormatting.RED), true);
         } else {
             SESSIONS.remove(player.getUUID());
+            endCircuit(player, session);
             punish(player, session);
         }
     }
@@ -185,6 +199,17 @@ public final class Bypass {
             return;
         }
         if (player.distanceToSqr(pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH) {
+            return;
+        }
+        // Hoofdstuk 171: een lezer die al gekraakt is. Wie hem mag instellen, repareert hem met de kit; een ander kan er
+        // niets meer aan kraken (de knop zit er al), en dat kost niets.
+        if (kind == Kind.READER && device.tampered()) {
+            if (com.senne.imttech.security.BaseTrust.wouldAllow(player, device)) {
+                startRepair(player, pos, hand, device);
+            } else {
+                player.displayClientMessage(Component.translatable("bypass.imttech.msg.already_open")
+                        .withStyle(ChatFormatting.GRAY), true);
+            }
             return;
         }
         long wait = lockedFor(player, pos);
@@ -222,6 +247,13 @@ public final class Bypass {
         if (kind == Kind.READER) {
             // Het geluid van een lezer die je openschroeft.
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.4f, 1.6f);
+            // Hoofdstuk 171: heb je een Reader Receiver bij je, dan krijgt het circuit een aansluitpunt RECEIVER.
+            boolean receiver = ReaderTamper.carriesReceiver(player);
+            session.mode = receiver ? 2 : 1;
+            session.puzzle = CircuitPuzzle.generate(session.seed, receiver);
+            session.rotations = session.puzzle.start();
+            device.setCircuit(session.mode, session.seed, session.rotations);
+            args.putBoolean("receiver", receiver);
             args.putLong("seed", session.seed);
             // De groepen van dit netwerk (25 oktober): daaruit kiest de hacker welke kaart hij namaakt. Als een boom:
             // per groep zijn naam en hoe diep hij zit ("night shift" in "security" in "staff" = 2).
@@ -316,16 +348,24 @@ public final class Bypass {
                     fail(player, session, "time");
                     return;
                 }
-                CircuitPuzzle puzzle = CircuitPuzzle.generate(session.seed);
+                CircuitPuzzle puzzle = session.puzzle != null ? session.puzzle : CircuitPuzzle.generate(session.seed);
                 int[] rotations = puzzle.readRotations(payload.args().getByteArray("rot"));
                 if (rotations == null || !puzzle.signal(rotations).solved()) {
                     // Jouw spel dacht dat het klopte, de server niet: gewoon verder puzzelen.
                     reply(player, session, "retry");
                     return;
                 }
-                SESSIONS.remove(player.getUUID());
-                reply(player, session, "ok");
-                LogicEvents.forgedKeycard(level, session.pos, player, session.group);
+                session.rotations = rotations;
+                if (session.repair()) {
+                    repaired(player, session);
+                } else {
+                    cracked(player, session);
+                }
+            }
+            case "rot" -> {
+                if (session.kind == Kind.READER && session.puzzle != null && (session.repair() || session.startedAt >= 0)) {
+                    rotate(player, session, payload.args().getInt("cell"), payload.args().getInt("dir"));
+                }
             }
             case "guess" -> {
                 if (session.kind == Kind.PANEL) {
@@ -565,8 +605,116 @@ public final class Bypass {
      */
     private static void fail(ServerPlayer player, Session session, String why) {
         SESSIONS.remove(player.getUUID());
+        endCircuit(player, session);
         reply(player, session, why);
         punish(player, session);
+    }
+
+    // ================================================================ Een keycardlezer in de wereld (hoofdstuk 171)
+
+    /**
+     * De eigenaar (of wie de lezer mag instellen) klikte met de kit op zijn gekraakte lezer: het circuit van de reparatie
+     * (CircuitPuzzle.repair), zonder klok en zonder alarm. Kost een gebruik van de kit.
+     */
+    private static void startRepair(ServerPlayer player, BlockPos pos, InteractionHand hand, InputDeviceBlockEntity device) {
+        ServerLevel level = player.serverLevel();
+        ItemStack kit = player.getItemInHand(hand);
+        kit.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+        leave(player, true);
+        long now = level.getGameTime();
+        Session session = new Session(Kind.READER, level.dimension(), pos.immutable(), level.random.nextLong(), now);
+        session.mode = 3;
+        session.startedAt = now;
+        session.puzzle = CircuitPuzzle.repair(session.seed);
+        session.rotations = session.puzzle.start();
+        SESSIONS.put(player.getUUID(), session);
+        device.setCircuit(3, session.seed, session.rotations);
+        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.4f, 1.3f);
+        CompoundTag args = new CompoundTag();
+        args.putString("name", device.name());
+        args.putLong("seed", session.seed);
+        args.putBoolean("repair", true);
+        ModNetwork.sendTo(player, new BypassPayload(pos, "reader", args));
+    }
+
+    /**
+     * Een stukje van het circuit een kwart gedraaid (1 = rechtsom, -1 = linksom). Iedereen in de buurt ziet het op het blok.
+     * Klaar: gekraakt of gerepareerd. Raakt het signaal een ALARM, dan begint de seconde om dat weg te draaien (zie
+     * onPlayerTick).
+     */
+    private static void rotate(ServerPlayer player, Session session, int cell, int direction) {
+        if (session.puzzle == null || cell < 0 || cell >= session.rotations.length || direction == 0) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        if (!session.repair() && now - session.startedAt > CircuitPuzzle.circuitTicks() + CLOCK_SLACK) {
+            fail(player, session, "time");
+            return;
+        }
+        session.rotations[cell] = Math.floorMod(session.rotations[cell] + Integer.signum(direction), 4);
+        if (level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity device) {
+            device.setCircuit(session.mode, session.seed, session.rotations);
+        }
+        CircuitPuzzle.Signal signal = session.puzzle.signal(session.rotations);
+        if (signal.solved()) {
+            if (session.repair()) {
+                repaired(player, session);
+            } else {
+                cracked(player, session);
+            }
+            return;
+        }
+        if (!session.repair()) {
+            session.alarmSince = signal.alarms().isEmpty() ? -1 : session.alarmSince < 0 ? now : session.alarmSince;
+        }
+    }
+
+    /**
+     * Gekraakt: de lezer blijft gekraakt, met een verborgen knop in een hoek (die kiest het circuit), en de Receiver erin als
+     * die ook aangesloten was. De hacker hoort waar de knop zit, en de lezer leest meteen een kaart.
+     */
+    private static void cracked(ServerPlayer player, Session session) {
+        SESSIONS.remove(player.getUUID());
+        endCircuit(player, session);
+        ServerLevel level = player.serverLevel();
+        boolean receiver = session.puzzle != null && session.mode == 2
+                && session.puzzle.signal(session.rotations).receiverReached();
+        int corner = cornerOf(session.seed);
+        ReaderTamper.cracked(level, session.pos, player, session.group, corner, receiver);
+        CompoundTag args = new CompoundTag();
+        args.putString("result", "ok");
+        args.putInt("corner", corner);
+        args.putBoolean("receiver", receiver);
+        ModNetwork.sendTo(player, new BypassPayload(session.pos, "result", args));
+        player.displayClientMessage(Component.translatable("bypass.imttech.msg.trigger_button",
+                ReaderTamper.cornerName(corner)).withStyle(ChatFormatting.GREEN), false);
+        LogicEvents.forgedKeycard(level, session.pos, player, session.group);
+    }
+
+    /** In welke hoek de verborgen knop komt: het circuit kiest het (hetzelfde getal, dezelfde hoek). */
+    public static int cornerOf(long seed) {
+        return (int) Math.floorMod(seed >>> 11, 4L);
+    }
+
+    /** Gerepareerd: de lezer is weer heel, de Receiver valt eruit, en de knop en de Remote doen niets meer. */
+    private static void repaired(ServerPlayer player, Session session) {
+        SESSIONS.remove(player.getUUID());
+        endCircuit(player, session);
+        ReaderTamper.repaired(player.serverLevel(), session.pos);
+        reply(player, session, "repaired");
+        player.displayClientMessage(Component.translatable("bypass.imttech.msg.repaired").withStyle(ChatFormatting.GREEN), true);
+    }
+
+    /** De hack of de reparatie van een lezer is voorbij: het deksel gaat weer dicht (voor iedereen in de buurt). */
+    private static void endCircuit(ServerPlayer player, Session session) {
+        if (session.kind != Kind.READER) {
+            return;
+        }
+        ServerLevel level = player.server.getLevel(session.dimension);
+        if (level != null && level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity device) {
+            device.clearCircuit();
+        }
     }
 
     /** Wat er na een mislukte hack gebeurt: het alarm, en de wachttijd (of de poort op slot). */
@@ -605,7 +753,7 @@ public final class Bypass {
                 : level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity;
         boolean gone = !player.isAlive() || session.dimension != level.dimension()
                 || player.distanceToSqr(session.pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH;
-        boolean tooLong = session.kind == Kind.PANEL ? now - session.openedAt > PANEL_TIMEOUT
+        boolean tooLong = session.kind == Kind.PANEL || session.repair() ? now - session.openedAt > PANEL_TIMEOUT
                 : session.startedAt < 0 && now - session.openedAt > CHOOSE_TIMEOUT;
         if (!deviceThere) {
             // Het apparaat is weg (iemand brak het): daar kan de hacker niets aan doen, en er valt niets te alarmeren.
@@ -625,7 +773,15 @@ public final class Bypass {
             } else {
                 stop(player, true);
             }
-        } else if (session.startedAt >= 0 && session.kind != Kind.PANEL
+        } else if (session.kind == Kind.READER && !session.repair() && session.alarmSince >= 0 && session.puzzle != null
+                && now - session.alarmSince >= Math.round(ImtConfig.Bypass.ALARM_GRACE_TICKS)) {
+            // Hoofdstuk 171: de server ziet zelf of het signaal een ALARM raakt; een seconde om het weg te draaien.
+            if (session.puzzle.signal(session.rotations).alarms().isEmpty()) {
+                session.alarmSince = -1;
+            } else {
+                fail(player, session, "alarm");
+            }
+        } else if (session.startedAt >= 0 && session.kind != Kind.PANEL && !session.repair()
                 && now - session.startedAt > clockTicks(session) + CLOCK_SLACK * 2) {
             // Je spel zei niets meer (te laat): dan is de tijd gewoon om.
             fail(player, session, "time");
@@ -664,6 +820,9 @@ public final class Bypass {
      */
     public static void stop(ServerPlayer player, boolean tell) {
         Session session = SESSIONS.remove(player.getUUID());
+        if (session != null) {
+            endCircuit(player, session);
+        }
         if (session != null && tell) {
             ModNetwork.sendTo(player, BypassPayload.of(session.pos, "close"));
         }

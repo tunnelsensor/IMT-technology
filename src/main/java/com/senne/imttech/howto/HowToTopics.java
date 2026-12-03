@@ -178,7 +178,8 @@ public final class HowToTopics {
             topic("cameras", "security", "Cameras and the camera wall", DefenceScenes::cameras, ModItems.SECURITY_CAMERA, ModItems.CAMERA_MONITOR),
             topic("turrets", "security", "Turrets", DefenceScenes::turrets, ModItems.SECURITY_TURRET, ModItems.ROCKET_TURRET, ModItems.ROCKET_AMMO),
             topic("bypass_kit", "security", "Breaking in: the Bypass Kit", scenes(SecurityItemScenes::bypassReaders,
-                    SecurityItemScenes::bypassWires, SecurityItemScenes::pickpocket), ModItems.BYPASS_KIT),
+                    SecurityItemScenes::bypassWires, SecurityItemScenes::pickpocket), ModItems.BYPASS_KIT,
+                    ModItems.READER_REMOTE, ModItems.READER_RECEIVER),
             topic("hacking_laptop", "security", "Hacking Laptop", SecurityItemScenes::laptop, ModItems.HACKING_LAPTOP),
             topic("phone", "security", "I.M.T Phone", SecurityItemScenes::phone, ModItems.PHONE),
             // Hoofdstuk 158: één netwerk per kern, IP forwarding (de app Forward) en de Interdimensional Transmitter.
