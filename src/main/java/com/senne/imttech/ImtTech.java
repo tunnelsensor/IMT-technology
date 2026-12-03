@@ -176,6 +176,8 @@ public class ImtTech {
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.UplinkGameTests.class));
         // Controle van de wereldgeneratie (alleen met "gradlew runStructureCheck").
         com.senne.imttech.gametest.StructureCheck.registerIfEnabled();
+        // De bouwwereld: alle kamers van alle gebouwen om te bewerken (alleen met "python tools/bouwwereld.py", hoofdstuk 165a).
+        com.senne.imttech.bouwwereld.Bouwwereld.registerIfEnabled();
 
         // Gebeurtenissen tijdens het spelen.
         // Hoofdstuk 106: ging je door een portaal, dan gaan je escorte en je zwerm mee. Dit staat VOOR de tick van de bril:

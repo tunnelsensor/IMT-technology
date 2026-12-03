@@ -1,0 +1,98 @@
+package com.senne.imttech.bouwwereld;
+
+import com.senne.imttech.ImtTech;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+/**
+ * De bouwwereld (hoofdstuk 165a, 3 december): een wereld met elke kamer van elk gebouw van de mod op een eigen kavel,
+ * om te bewerken en terug op te slaan in de bestanden van de mod.
+ *
+ * <p>Jouw wens: "Ik wil dat in deze wereld elke building die in de mod gemaakt zijn staan, de buildings worden gemaakt
+ * van verschillende kamers. Daarom moet elke kamer er apart staan. Ik wil dat ik de buildings kan bewerken."
+ *
+ * <p>Start met {@code python tools/bouwwereld.py} (dat draait {@code gradlew runBouwwereld}). Alleen dan staat de
+ * system property {@code imttech.bouwwereld} aan; in een gewoon spel of op een server doet niets hiervan iets.
+ *
+ * <p>De waarheid zijn de bestanden in {@code src/main/resources/data/imttech/structure/}: de bouwwereld leest ze daar
+ * (niet uit de jar) en schrijft ze daar terug. Zo zit wat je opslaat in de volgende build. Het pad komt uit de system
+ * property {@code imttech.bouwwereld.bron} (zie build.gradle, de run "bouwwereld").
+ */
+public final class Bouwwereld {
+    private Bouwwereld() {}
+
+    /** Staat de bouwwereld aan? Alleen met {@code gradlew runBouwwereld}. */
+    public static final boolean ENABLED = Boolean.getBoolean("imttech.bouwwereld");
+
+    /** De map met de structuurbestanden van de mod (in de broncode, niet in de build). */
+    public static Path source() {
+        String path = System.getProperty("imttech.bouwwereld.bron", "");
+        return Paths.get(path.isEmpty() ? "src/main/resources/data/imttech/structure" : path);
+    }
+
+    /** Waar een reservekopie komt van elk bestand dat we overschrijven (in run-bouwwereld/). */
+    public static Path backups() {
+        return Paths.get("bouwwereld-backups");
+    }
+
+    public static void registerIfEnabled() {
+        if (!ENABLED) {
+            return;
+        }
+        ImtTech.LOGGER.info("[bouwwereld] aan; bestanden in {}", source().toAbsolutePath());
+        NeoForge.EVENT_BUS.addListener(Bouwwereld::onCommands);
+        NeoForge.EVENT_BUS.addListener(Bouwwereld::onLogin);
+    }
+
+    private static void onCommands(RegisterCommandsEvent event) {
+        BouwCommands.register(event.getDispatcher());
+    }
+
+    /** De eerste keer dat je de wereld in komt: alle kavels neerzetten. Daarna alleen nog de nieuwe kamers. */
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ServerLevel level = player.server.overworld();
+        Kavels kavels = Kavels.get(level);
+        boolean first = kavels.all().isEmpty();
+        int added = Kavels.layOut(level);
+        if (first) {
+            BouwCommands.runQuiet(level, "time set noon");
+            BouwCommands.runQuiet(level, "weather clear");
+            BouwCommands.runQuiet(level, "gamerule doDaylightCycle false");
+            BouwCommands.runQuiet(level, "gamerule doWeatherCycle false");
+            BouwCommands.runQuiet(level, "gamerule doMobSpawning false");
+            BouwCommands.runQuiet(level, "gamerule doPatrolSpawning false");
+            BouwCommands.runQuiet(level, "gamerule doTraderSpawning false");
+            BouwCommands.runQuiet(level, "gamerule doInsomnia false");
+            BouwCommands.runQuiet(level, "gamerule keepInventory true");
+            BlockPos start = kavels.start();
+            player.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, -45, 10);
+        }
+        if (added > 0) {
+            player.sendSystemMessage(Component.literal("Build world: " + added + " room(s) placed. Type /bw for help."));
+        } else {
+            player.sendSystemMessage(Component.literal("Build world. Type /bw for help."));
+        }
+    }
+
+    /**
+     * Staat dit blok op een kavel van de bouwwereld? Daar zet een kern van Biebia geen robots of drones neer (je wil de
+     * kamer bewerken, niet bevochten worden); op de testplek ({@code /bw test}) wel.
+     */
+    public static boolean isRoomPlot(Level level, BlockPos pos) {
+        if (!ENABLED || !(level instanceof ServerLevel server) || level.dimension() != Level.OVERWORLD) {
+            return false;
+        }
+        return Kavels.get(server).at(pos) != null;
+    }
+}

@@ -221,6 +221,8 @@ public class ImtTechClient {
         VisualCheck.registerIfEnabled();
         // Alleen tijdens het ontwikkelen (python tools/showcase.py): alle functies laten zien.
         Showcase.registerIfEnabled();
+        // Alleen tijdens het ontwikkelen (python tools/bouwwereld.py): de wereld met alle kamers openen (hoofdstuk 165a).
+        com.senne.imttech.client.dev.BouwwereldClient.registerIfEnabled();
     }
 
     /** De HUD komt boven de camera-effecten maar onder de hotbar, chat en menu's. */

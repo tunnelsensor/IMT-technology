@@ -1,0 +1,229 @@
+package com.senne.imttech.bouwwereld;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.senne.imttech.ImtTech;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/**
+ * De commando's van de bouwwereld (alleen met {@code gradlew runBouwwereld}). Alles staat in het Engels, zoals de rest
+ * van het spel; de uitleg in het Nederlands staat in LEESMIJ.md en in tools/bouwwereld.py.
+ *
+ * <pre>
+ * /bw                         hulp
+ * /bw list                    alle kamers per gebouw (klik om erheen te gaan)
+ * /bw go &lt;room&gt;              naar een kamer
+ * /bw save &lt;room&gt;            de kamer terug in zijn bestand (src/main/resources/...)
+ * /bw save all                alle kamers
+ * /bw reset &lt;room&gt;           de kamer terug zoals zijn bestand
+ * /bw test &lt;building&gt; [rooms] het hele gebouw in elkaar op de testplek
+ * /bw test clear              de testplek leeg
+ * </pre>
+ */
+public final class BouwCommands {
+    private BouwCommands() {}
+
+    private static final SuggestionProvider<CommandSourceStack> ROOMS = (context, builder) ->
+            SharedSuggestionProvider.suggest(Kavels.get(context.getSource().getLevel()).all().stream().map(Kavels.Kavel::name),
+                    builder);
+
+    private static final SuggestionProvider<CommandSourceStack> BUILDINGS = (context, builder) ->
+            SharedSuggestionProvider.suggest(KamerBestand.catalog().keySet(), builder);
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("bw")
+                .requires(source -> source.hasPermission(2))
+                .executes(BouwCommands::help)
+                .then(Commands.literal("list").executes(BouwCommands::list))
+                .then(Commands.literal("go").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
+                        .executes(context -> go(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("save")
+                        .then(Commands.literal("all").executes(BouwCommands::saveAll))
+                        .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
+                                .executes(context -> save(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("reset").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
+                        .executes(context -> reset(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("test")
+                        .then(Commands.literal("clear").executes(BouwCommands::testClear))
+                        .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+                                .executes(context -> test(context, StringArgumentType.getString(context, "building"), ""))
+                                .then(Commands.argument("rooms", StringArgumentType.greedyString())
+                                        .executes(context -> test(context, StringArgumentType.getString(context, "building"),
+                                                StringArgumentType.getString(context, "rooms")))))));
+    }
+
+    /** Een commando zonder uitvoer (voor de spelregels bij het begin). */
+    static void runQuiet(ServerLevel level, String command) {
+        level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
+                command);
+    }
+
+    private static int help(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        source.sendSystemMessage(Component.literal("Build world").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        source.sendSystemMessage(Component.literal("Every room of every building stands on its own plot. Only what is inside "
+                + "the grey border belongs to the room. Build, wire (power, network, PoE) and place redstone as usual.")
+                .withStyle(ChatFormatting.GRAY));
+        line(source, "/bw list", "all rooms per building (click one to go there)");
+        line(source, "/bw go <room>", "go to a room");
+        line(source, "/bw save <room>", "write the room back to its file in the mod");
+        line(source, "/bw save all", "write every room back");
+        line(source, "/bw reset <room>", "put the room back as its file is");
+        line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
+        line(source, "/bw test clear", "empty the test site");
+        return 1;
+    }
+
+    private static void line(CommandSourceStack source, String command, String what) {
+        String suggest = command.contains("<") || command.contains("[") ? command.substring(0, command.indexOf(' ', 4) + 1) : command;
+        source.sendSystemMessage(Component.literal(command).withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, suggest)))
+                .append(Component.literal("  " + what).withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static int list(CommandContext<CommandSourceStack> context) {
+        Kavels kavels = Kavels.get(context.getSource().getLevel());
+        Map<String, List<String>> catalog = KamerBestand.catalog();
+        for (Map.Entry<String, List<String>> building : catalog.entrySet()) {
+            MutableComponent text = Component.literal(building.getKey() + ": ").withStyle(ChatFormatting.GOLD);
+            boolean first = true;
+            for (String room : building.getValue()) {
+                if (!first) {
+                    text.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+                }
+                first = false;
+                boolean placed = kavels.get(room) != null;
+                text.append(Component.literal(TestGebouw.roomOf(room)).withStyle(Style.EMPTY
+                        .withColor(placed ? ChatFormatting.AQUA : ChatFormatting.RED)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bw go " + room))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Go to " + room)))));
+            }
+            context.getSource().sendSystemMessage(text);
+        }
+        return catalog.size();
+    }
+
+    private static Kavels.Kavel find(CommandContext<CommandSourceStack> context, String room) {
+        Kavels.Kavel kavel = Kavels.get(context.getSource().getLevel()).get(room.trim());
+        if (kavel == null) {
+            context.getSource().sendFailure(Component.literal("No room called '" + room + "'. See /bw list."));
+        }
+        return kavel;
+    }
+
+    private static int go(CommandContext<CommandSourceStack> context, String room) {
+        Kavels.Kavel kavel = find(context, room);
+        if (kavel == null || !(context.getSource().getEntity() instanceof ServerPlayer player)) {
+            return 0;
+        }
+        BlockPos front = kavel.front();
+        player.teleportTo(context.getSource().getLevel(), front.getX() + 0.5, front.getY(), front.getZ() + 0.5, 0, 15);
+        context.getSource().sendSystemMessage(Component.literal(kavel.name()).withStyle(ChatFormatting.AQUA));
+        return 1;
+    }
+
+    private static int save(CommandContext<CommandSourceStack> context, String room) {
+        Kavels.Kavel kavel = find(context, room);
+        if (kavel == null) {
+            return 0;
+        }
+        return saveOne(context.getSource(), kavel) ? 1 : 0;
+    }
+
+    private static int saveAll(CommandContext<CommandSourceStack> context) {
+        int saved = 0;
+        for (Kavels.Kavel kavel : Kavels.get(context.getSource().getLevel()).all()) {
+            if (saveOne(context.getSource(), kavel)) {
+                saved++;
+            }
+        }
+        return saved;
+    }
+
+    private static boolean saveOne(CommandSourceStack source, Kavels.Kavel kavel) {
+        ServerLevel level = source.getLevel();
+        CompoundTag tag = KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(kavel.name()));
+        try {
+            KamerBestand.write(kavel.name(), tag);
+        } catch (IOException e) {
+            ImtTech.LOGGER.error("[bouwwereld] opslaan van {} mislukt", kavel.name(), e);
+            source.sendFailure(Component.literal("Could not save " + kavel.name() + ": " + e.getMessage()));
+            return false;
+        }
+        int cables = tag.getList("entities", 10).size();
+        int blocks = tag.getList("blocks", 10).size();
+        source.sendSystemMessage(Component.literal("Saved " + kavel.name()).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(" (" + blocks + " blocks, " + cables + " cable spots)").withStyle(ChatFormatting.GRAY)));
+        ImtTech.LOGGER.info("[bouwwereld] {} opgeslagen in {}", kavel.name(), KamerBestand.file(kavel.name()).toAbsolutePath());
+        return true;
+    }
+
+    private static int reset(CommandContext<CommandSourceStack> context, String room) {
+        Kavels.Kavel kavel = find(context, room);
+        if (kavel == null) {
+            return 0;
+        }
+        ServerLevel level = context.getSource().getLevel();
+        CompoundTag tag = KamerBestand.read(kavel.name());
+        if (tag == null) {
+            context.getSource().sendFailure(Component.literal("The file of " + kavel.name() + " is gone."));
+            return 0;
+        }
+        Vec3i size = KamerBestand.sizeOf(tag);
+        BlockPos o = kavel.origin();
+        BlockPos far = o.offset(Math.max(size.getX(), kavel.size().getX()) - 1, Math.max(size.getY(), kavel.size().getY()) - 1,
+                Math.max(size.getZ(), kavel.size().getZ()) - 1);
+        KamerBestand.clear(level, BoundingBox.fromCorners(o, far));
+        KamerBestand.place(level, tag, o);
+        Kavels.get(level).resize(kavel.name(), size);
+        Kavels.markPlot(level, Kavels.get(level).get(kavel.name()));
+        context.getSource().sendSystemMessage(Component.literal("Reset " + kavel.name() + " to its file.").withStyle(ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    private static int test(CommandContext<CommandSourceStack> context, String building, String rooms) {
+        List<String> wanted = new ArrayList<>();
+        if (!rooms.isBlank()) {
+            wanted.addAll(Arrays.asList(rooms.trim().split("[ ,]+")));
+        }
+        TestGebouw.Result result = TestGebouw.build(context.getSource().getLevel(), building, wanted);
+        if (result.standAt() == null) {
+            context.getSource().sendFailure(Component.literal(result.message()));
+            return 0;
+        }
+        if (context.getSource().getEntity() instanceof ServerPlayer player) {
+            BlockPos at = result.standAt();
+            player.teleportTo(context.getSource().getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, -45, 0);
+        }
+        context.getSource().sendSystemMessage(Component.literal(result.message()).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("  (changes here are not saved; /bw test clear to remove it)").withStyle(ChatFormatting.GRAY)));
+        return 1;
+    }
+
+    private static int testClear(CommandContext<CommandSourceStack> context) {
+        boolean cleared = TestGebouw.clear(context.getSource().getLevel());
+        context.getSource().sendSystemMessage(Component.literal(cleared ? "Test site cleared." : "The test site is already empty."));
+        return 1;
+    }
+}

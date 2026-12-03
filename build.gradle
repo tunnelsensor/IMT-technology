@@ -128,6 +128,20 @@ neoForge {
             programArguments.addAll '--width', '1600', '--height', '900'
         }
 
+        // Hoofdstuk 165a, de bouwwereld: elke kamer van elk gebouw op een eigen kavel, om te bewerken en terug op te
+        // slaan (zie bouwwereld/Bouwwereld.java). Start met: python tools/bouwwereld.py. De wereld blijft bewaard in
+        // run-bouwwereld/saves/Bouwwereld; /bw save schrijft rechtstreeks in de map hieronder (de broncode, niet de build).
+        bouwwereld {
+            client()
+            gameDirectory = project.file('run-bouwwereld')
+            systemProperty 'imttech.bouwwereld', 'true'
+            systemProperty 'imttech.bouwwereld.bron', project.file('src/main/resources/data/imttech/structure').absolutePath
+            // Alleen om na te kijken zonder handen (zie client/dev/BouwwereldClient.AUTO): -Pauto="wait 100;shot a;quit"
+            systemProperty 'imttech.bouwwereld.auto', (project.findProperty('auto') ?: '').toString()
+            jvmArgument '-Xmx4G'
+            programArguments.addAll '--width', '1600', '--height', '900'
+        }
+
         data {
             clientData()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it

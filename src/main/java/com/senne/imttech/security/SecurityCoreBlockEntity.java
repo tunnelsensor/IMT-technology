@@ -912,6 +912,12 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         if ((now + pos.hashCode()) % 40 != 0) {
             return;
         }
+        // Hoofdstuk 165a: een kern op een kavel van de bouwwereld zet geen robots of drones neer (je bewerkt daar de kamer);
+        // op de testplek van /bw test wel. Buiten de bouwwereld is dit altijd false.
+        if (com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, pos)) {
+            powerTick(level);
+            return;
+        }
         // Een Biebia's Industries Tower van niemand (Biebia's systeem): één keer Biebia's drones op de docks in de hangar (zie TowerDrones).
         if (ownerId == null && !towerDrones && SystemDefaults.BIEBIA_HOST.equals(hostname)) {
             towerDrones = true;

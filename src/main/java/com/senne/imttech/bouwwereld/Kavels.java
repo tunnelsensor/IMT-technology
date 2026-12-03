@@ -1,0 +1,241 @@
+package com.senne.imttech.bouwwereld;
+
+import com.senne.imttech.ImtTech;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * De kavels van de bouwwereld: welke kamer waar staat. Bewaard in de wereld zelf (data/imttech_bouwwereld.dat), zodat
+ * de kamers op hun plek blijven, ook als er later kamers bij komen.
+ *
+ * <p>Elk gebouw krijgt een straat (van west naar oost), de straten liggen achter elkaar naar het zuiden. Elke kamer
+ * staat op de grond, met een bordje ervoor en een rand van grijs beton eromheen (die rand en het bordje horen niet bij
+ * de kamer: alleen wat binnen de rand staat, gaat mee in het bestand).
+ */
+public final class Kavels extends SavedData {
+    /** Ruimte tussen twee kamers in een straat. */
+    private static final int GAP = 8;
+    /** Ruimte tussen twee straten. */
+    private static final int STREET_GAP = 24;
+    private static final String NAME = "imttech_bouwwereld";
+
+    /** Eén kavel: de naam van de kamer (zoals het bestand: "tower/lobby"), de hoek onderaan noordwest, en de maat. */
+    public record Kavel(String name, BlockPos origin, Vec3i size) {
+        public String building() {
+            int slash = name.indexOf('/');
+            return slash < 0 ? name : name.substring(0, slash);
+        }
+
+        public BoundingBox box() {
+            return BoundingBox.fromCorners(origin, origin.offset(size).offset(-1, -1, -1));
+        }
+
+        /** Waar je staat als je naar deze kamer gaat: voor het bordje, kijkend naar de kamer. */
+        public BlockPos front() {
+            return origin.offset(size.getX() / 2, 0, -4);
+        }
+    }
+
+    private final Map<String, Kavel> kavels = new LinkedHashMap<>();
+    /** De hoogte van de grond (het eerste luchtblok boven het gras). */
+    private int groundY = Integer.MIN_VALUE;
+
+    public static Kavels get(ServerLevel level) {
+        ServerLevel overworld = level.getServer().overworld();
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Kavels::new, Kavels::load), NAME);
+    }
+
+    public List<Kavel> all() {
+        return new ArrayList<>(kavels.values());
+    }
+
+    public @Nullable Kavel get(String name) {
+        return kavels.get(name);
+    }
+
+    /** De kavel waar dit blok in staat, of null. */
+    public @Nullable Kavel at(BlockPos pos) {
+        for (Kavel kavel : kavels.values()) {
+            if (kavel.box().isInside(pos)) {
+                return kavel;
+            }
+        }
+        return null;
+    }
+
+    /** Waar je de eerste keer staat: vooraan, bij het begin van de eerste straat. */
+    public BlockPos start() {
+        return new BlockPos(0, groundY == Integer.MIN_VALUE ? 0 : groundY, -6);
+    }
+
+    public int groundY() {
+        return groundY;
+    }
+
+    /** Na {@code /bw reset}: een kamer kan groter of kleiner geworden zijn. */
+    public void resize(String name, Vec3i size) {
+        Kavel old = kavels.get(name);
+        if (old != null && !old.size().equals(size)) {
+            kavels.put(name, new Kavel(name, old.origin(), size));
+            setDirty();
+        }
+    }
+
+    /**
+     * Zet elke kamer uit de bestanden die nog geen kavel heeft op een nieuwe kavel neer (de eerste keer: allemaal).
+     * Geeft het aantal nieuwe kamers terug.
+     */
+    public static int layOut(ServerLevel level) {
+        Kavels kavels = get(level);
+        if (kavels.groundY == Integer.MIN_VALUE) {
+            kavels.groundY = level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0);
+            kavels.setDirty();
+        }
+        int added = 0;
+        for (Map.Entry<String, List<String>> building : KamerBestand.catalog().entrySet()) {
+            for (String room : building.getValue()) {
+                if (kavels.kavels.containsKey(room)) {
+                    continue;
+                }
+                CompoundTag tag = KamerBestand.read(room);
+                if (tag == null) {
+                    continue;
+                }
+                Vec3i size = KamerBestand.sizeOf(tag);
+                BlockPos origin = kavels.nextPlot(building.getKey(), size);
+                Kavel kavel = new Kavel(room, origin, size);
+                kavels.kavels.put(room, kavel);
+                kavels.setDirty();
+                KamerBestand.place(level, tag, origin);
+                markPlot(level, kavel);
+                added++;
+                ImtTech.LOGGER.info("[bouwwereld] {} op {} ({}x{}x{})", room, origin.toShortString(), size.getX(), size.getY(),
+                        size.getZ());
+            }
+        }
+        return added;
+    }
+
+    /** De plek voor een nieuwe kamer van dit gebouw: achteraan zijn straat, of een nieuwe straat. */
+    private BlockPos nextPlot(String building, Vec3i size) {
+        int streetZ = Integer.MIN_VALUE;
+        int nextX = 0;
+        int endZ = 0;
+        for (Kavel kavel : kavels.values()) {
+            endZ = Math.max(endZ, kavel.origin().getZ() + kavel.size().getZ() + STREET_GAP);
+            if (kavel.building().equals(building)) {
+                streetZ = kavel.origin().getZ();
+                nextX = Math.max(nextX, kavel.origin().getX() + kavel.size().getX() + GAP);
+            }
+        }
+        if (streetZ == Integer.MIN_VALUE) {
+            streetZ = kavels.isEmpty() ? 0 : endZ;
+            nextX = 0;
+        }
+        return new BlockPos(nextX, groundY, streetZ);
+    }
+
+    /** Het bordje voor de kamer en de rand van grijs beton eromheen (net buiten de kamer, in de grond). */
+    static void markPlot(ServerLevel level, Kavel kavel) {
+        BlockPos o = kavel.origin();
+        Vec3i s = kavel.size();
+        int y = o.getY() - 1;
+        for (int x = o.getX() - 1; x <= o.getX() + s.getX(); x++) {
+            for (int z = o.getZ() - 1; z <= o.getZ() + s.getZ(); z++) {
+                boolean edge = x == o.getX() - 1 || x == o.getX() + s.getX() || z == o.getZ() - 1 || z == o.getZ() + s.getZ();
+                if (edge) {
+                    level.setBlock(new BlockPos(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
+                }
+            }
+        }
+        BlockPos sign = o.offset(Math.min(2, s.getX() - 1), 0, -2);
+        level.setBlock(sign, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), 2);
+        if (level.getBlockEntity(sign) instanceof SignBlockEntity entity) {
+            String building = kavel.building().toUpperCase(java.util.Locale.ROOT);
+            String room = kavel.name().contains("/") ? kavel.name().substring(kavel.name().indexOf('/') + 1) : "(one piece)";
+            SignText text = new SignText()
+                    .setMessage(0, Component.literal(building))
+                    .setMessage(1, Component.literal(room))
+                    .setMessage(3, Component.literal(s.getX() + "x" + s.getY() + "x" + s.getZ()));
+            entity.setText(text, true);
+            entity.setWaxed(true);
+            entity.setChanged();
+            level.sendBlockUpdated(sign, entity.getBlockState(), entity.getBlockState(), 3);
+        }
+    }
+
+    // ---------------------------------------------------------------- bewaren
+
+    private static Kavels load(CompoundTag tag, HolderLookup.Provider registries) {
+        Kavels kavels = new Kavels();
+        kavels.groundY = tag.contains("GroundY") ? tag.getInt("GroundY") : Integer.MIN_VALUE;
+        ListTag list = tag.getList("Kavels", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag entry = list.getCompound(i);
+            int[] o = entry.getIntArray("Origin");
+            int[] s = entry.getIntArray("Size");
+            if (o.length == 3 && s.length == 3) {
+                String name = entry.getString("Name");
+                kavels.kavels.put(name, new Kavel(name, new BlockPos(o[0], o[1], o[2]), new Vec3i(s[0], s[1], s[2])));
+            }
+        }
+        int[] t = tag.getIntArray("TestBox");
+        if (t.length == 6) {
+            kavels.testBox = new BoundingBox(t[0], t[1], t[2], t[3], t[4], t[5]);
+        }
+        return kavels;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        if (groundY != Integer.MIN_VALUE) {
+            tag.putInt("GroundY", groundY);
+        }
+        ListTag list = new ListTag();
+        for (Kavel kavel : kavels.values()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("Name", kavel.name());
+            entry.putIntArray("Origin", new int[] {kavel.origin().getX(), kavel.origin().getY(), kavel.origin().getZ()});
+            entry.putIntArray("Size", new int[] {kavel.size().getX(), kavel.size().getY(), kavel.size().getZ()});
+            list.add(entry);
+        }
+        tag.put("Kavels", list);
+        if (testBox != null) {
+            tag.putIntArray("TestBox", new int[] {testBox.minX(), testBox.minY(), testBox.minZ(), testBox.maxX(), testBox.maxY(),
+                    testBox.maxZ()});
+        }
+        return tag;
+    }
+
+    // ---------------------------------------------------------------- de testplek
+
+    /** De laatste testopbouw (zie TestGebouw), om op te ruimen. */
+    private @Nullable BoundingBox testBox;
+
+    public @Nullable BoundingBox testBox() {
+        return testBox;
+    }
+
+    public void setTestBox(@Nullable BoundingBox box) {
+        testBox = box;
+        setDirty();
+    }
+}

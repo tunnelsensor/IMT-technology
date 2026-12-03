@@ -55,7 +55,14 @@ public final class RoomPlacer {
 
     /** Eén stuk neerzetten, en de soldaten uit zijn markeringen erbij (zoals BiebiaBunkerPiece dat bij het bouwen doet). */
     private static void place(ServerLevel level, ResourceLocation template, BlockPos at, Rotation rotation) {
-        StructureTemplate structure = level.getStructureManager().getOrCreate(template);
+        placeTemplate(level, level.getStructureManager().getOrCreate(template), at, rotation);
+    }
+
+    /**
+     * Hetzelfde voor een stuk dat niet uit de mod komt maar net uit de wereld gehaald is (hoofdstuk 165a: {@code /bw test}
+     * in de bouwwereld zet een gebouw in elkaar uit de kamers zoals ze nu op hun kavel staan).
+     */
+    public static void placeTemplate(ServerLevel level, StructureTemplate structure, BlockPos at, Rotation rotation) {
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         structure.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
         for (StructureTemplate.StructureBlockInfo info : structure.filterBlocks(at, settings, Blocks.STRUCTURE_BLOCK, true)) {
