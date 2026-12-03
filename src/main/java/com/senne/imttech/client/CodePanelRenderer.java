@@ -43,12 +43,12 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
     /** Zo lang (ticks) flitst een ingedrukte toets. */
     private static final int FLASH_TICKS = 4;
     /** Een toets is iets kleiner dan zijn vakje (tussen de toetsen zit een voeg van een kwart pixel). */
-    private static final float KEY_FACE = 1.75f;
+    private static final float KEY_FACE = 1.25f;
     /** Het schermpje: waar het eerste blokje begint (van links, en van boven af geteld), hoe groot het is en hoe ver ze uit elkaar staan. */
-    private static final float DOTS_LEFT = 5.45f;
-    private static final float DOTS_TOP = 3.7f;
-    private static final float DOT_SIZE = 0.34f;
-    private static final float DOT_STEP = 0.5f;
+    private static final float DOTS_LEFT = 5.95f;
+    private static final float DOTS_TOP = 4.2f;
+    private static final float DOT_SIZE = 0.28f;
+    private static final float DOT_STEP = 0.4f;
 
     public CodePanelRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -161,29 +161,31 @@ public class CodePanelRenderer implements BlockEntityRenderer<InputDeviceBlockEn
             if (prints > 0 && amount >= 0.9f) {
                 float cx = left + KEY_FACE / 2;
                 float cy = top - KEY_FACE / 2;
-                print(flat, matrix, cx - 0.1f, cy + 0.05f, amount);
+                float s = KEY_FACE / 1.75f;
+                print(flat, matrix, cx - 0.1f * s, cy + 0.05f * s, amount, s);
                 if (prints >= 2) {
-                    print(flat, matrix, cx + 0.22f, cy - 0.2f, amount);
+                    print(flat, matrix, cx + 0.22f * s, cy - 0.2f * s, amount, s);
                 }
                 if (prints >= 3) {
-                    print(flat, matrix, cx - 0.3f, cy - 0.3f, amount);
+                    print(flat, matrix, cx - 0.3f * s, cy - 0.3f * s, amount, s);
                 }
             }
         }
     }
 
     /** Een vingerafdruk: drie ovale ringetjes van korte streepjes vet, rond (cx, cy). */
-    private static void print(VertexConsumer flat, Matrix4f matrix, float cx, float cy, float amount) {
+    private static void print(VertexConsumer flat, Matrix4f matrix, float cx, float cy, float amount, float scale) {
         int argb = HudStyle.argb(Math.round(170 * amount), GREASE);
         for (int ring = 1; ring <= 3; ring++) {
-            float rx = 0.15f * ring;
-            float ry = 0.2f * ring;
+            float rx = 0.15f * ring * scale;
+            float ry = 0.2f * ring * scale;
             int pieces = 6 + ring * 4;
             for (int i = 0; i < pieces; i++) {
                 double angle = Math.PI * 2 * i / pieces;
                 float x = cx + (float) Math.cos(angle) * rx;
                 float y = cy + (float) Math.sin(angle) * ry;
-                quadAt(flat, matrix, x - 0.05f, y - 0.05f, x + 0.05f, y + 0.05f, argb, 0.03f);
+                float half = 0.05f * scale;
+                quadAt(flat, matrix, x - half, y - half, x + half, y + half, argb, 0.03f);
             }
         }
     }

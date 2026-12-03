@@ -47,8 +47,8 @@ import org.lwjgl.glfw.GLFW;
 public class PanelZoomScreen extends BlockZoomScreen implements BypassScreen {
     private enum Phase { DUST, ORDER, WAIT, DONE }
 
-    /** Het kastje van een paneel is 12 pixels hoog: zo hoog moet het beeld zijn (met wat rand). */
-    private static final double FACE_HEIGHT = 12.0 / 16.0;
+    /** Het kastje van een paneel is 10 pixels hoog (even groot als een lezer): zo hoog moet het beeld zijn (met wat rand). */
+    private static final double FACE_HEIGHT = 10.0 / 16.0;
     private static final int RESULT_TICKS = 70;
 
     /** Voor de showcase: het scherm speelt zichzelf (stoffen, raden). */
@@ -83,7 +83,7 @@ public class PanelZoomScreen extends BlockZoomScreen implements BypassScreen {
     private int autoTyped;
 
     public PanelZoomScreen(BlockPos panel, String panelName, int length, int triesLeft) {
-        super(Component.literal(panelName), view(panel), 8.0 / 16.0);
+        super(Component.literal(panelName), view(panel), 6.0 / 16.0);
         this.panel = panel;
         this.panelName = panelName;
         this.length = length;

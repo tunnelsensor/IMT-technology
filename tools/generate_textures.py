@@ -3811,13 +3811,14 @@ CODE_PANEL_GLYPHS = {
 
 def code_panel_textures():
     """
-    Het codepaneel: een donker kastje van 8 bij 12 blokpixels (x 4-11, y 2-13) met een schermpje, een lampje en twaalf
-    toetsen (3 bij 4: 1 tot 9, linksonder de rode C, onderaan in het midden de 0, rechtsonder de groene OK met een vinkje).
+    Het codepaneel: een donker kastje van 6 bij 10 blokpixels (x 5-10, y 3-12, even groot als de keycardlezer sinds 3
+    december) met een schermpje, een lampje en twaalf toetsen (3 bij 4: 1 tot 9, linksonder de rode C, onderaan in het
+    midden de 0, rechtsonder de groene OK met een vinkje).
 
     Sinds hoofdstuk 163 klik je op die toetsen in de wereld (er gaat geen scherm meer open), dus ze moeten te lezen zijn: de
     voorkant is 64 bij 64 (4 pixels per blokpixel) en op elke toets staat zijn cijfer. Waar de toetsen zitten, staat ook in
-    de mod (CodePanelBlock.KEYS_LEFT, KEYS_TOP, KEY_SIZE): een vakje is 2 bij 2 blokpixels, hier dus 8 bij 8, en de toets
-    zelf 7 bij 7. Het schermpje blijft leeg: de mod tekent er een groen blokje per getikt cijfer op (CodePanelRenderer).
+    de mod (CodePanelBlock.KEYS_LEFT, KEYS_TOP, KEY_SIZE): een vakje is 1,5 bij 1,5 blokpixels, hier dus 6 bij 6, en de
+    toets zelf 5 bij 5. Het schermpje blijft leeg: de mod tekent er een groen blokje per getikt cijfer op (CodePanelRenderer).
     """
     body = (40, 43, 50, 255)
     edge = (22, 23, 27, 255)
@@ -3835,23 +3836,20 @@ def code_panel_textures():
         im = img(16 * scale, 16 * scale, body)
         d = ImageDraw.Draw(im)
         # Het kastje, met een donkere rand van een halve blokpixel.
-        d.rectangle([4 * scale, 2 * scale, 12 * scale - 1, 14 * scale - 1], fill=edge)
-        d.rectangle([4 * scale + 2, 2 * scale + 2, 12 * scale - 3, 14 * scale - 3], fill=body)
-        # Het schermpje (blokpixels 5 tot 9,75 breed en 3 tot 4,75 hoog), en rechts ervan het lampje.
-        d.rectangle([20, 12, 38, 18], fill=(8, 18, 22, 255), outline=CYAN_DARK)
-        d.rectangle([41, 13, 43, 17], fill=led)
+        d.rectangle([5 * scale, 3 * scale, 11 * scale - 1, 13 * scale - 1], fill=edge)
+        d.rectangle([5 * scale + 2, 3 * scale + 2, 11 * scale - 3, 13 * scale - 3], fill=body)
+        # Het schermpje (blokpixels 5,75 tot 9,25 breed en 3,75 tot 5 hoog), en rechts ervan het lampje.
+        d.rectangle([23, 15, 36, 19], fill=(8, 18, 22, 255), outline=CYAN_DARK)
+        d.rectangle([39, 16, 40, 18], fill=led)
         for index, label in enumerate(labels):
-            x0 = 20 + (index % 3) * 8
-            y0 = 20 + (index // 3) * 8
+            x0 = 23 + (index % 3) * 6
+            y0 = 24 + (index // 3) * 6
             face, light, dark = red if label == "C" else green if label == "OK" else grey
-            d.rectangle([x0, y0, x0 + 6, y0 + 6], fill=face)
-            d.line([x0, y0, x0 + 6, y0], fill=light)
-            d.line([x0, y0, x0, y0 + 6], fill=light)
-            d.line([x0, y0 + 6, x0 + 6, y0 + 6], fill=dark)
-            d.line([x0 + 6, y0, x0 + 6, y0 + 6], fill=dark)
+            # Een toets van 5 bij 5: te klein voor een lichte en donkere rand, het cijfer vult hem.
+            d.rectangle([x0, y0, x0 + 4, y0 + 4], fill=face)
             glyph = CODE_PANEL_GLYPHS[label]
-            gx = x0 + (7 - len(glyph[0])) // 2
-            gy = y0 + (7 - len(glyph)) // 2
+            gx = x0 + (5 - len(glyph[0])) // 2
+            gy = y0 + (5 - len(glyph)) // 2
             for row, line in enumerate(glyph):
                 for col, mark in enumerate(line):
                     if mark == "#":

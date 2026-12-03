@@ -76,18 +76,19 @@ public class CodePanelBlock extends InputDeviceBlock {
     /**
      * Waar de toetsen op de voorkant zitten, in pixels van het blok (16 per blok) en gezien door wie ervoor staat: de linkerrand
      * van de eerste kolom, de bovenrand van de eerste rij (van de bovenkant van het blok af geteld), en hoe groot één toets
-     * is. Het kastje zelf is 8 breed (4 tot 12) en 12 hoog (2 tot 14); bovenin zit het schermpje.
+     * is. Het kastje is sinds 3 december even groot als een keycardlezer (jouw wens: "zorg dat de codepanel en keycard reader
+     * even groot zijn"): 6 breed (5 tot 11) en 10 hoog (3 tot 13); bovenin zit het schermpje.
      */
-    public static final float KEYS_LEFT = 5.0f;
-    public static final float KEYS_TOP = 5.0f;
-    public static final float KEY_SIZE = 2.0f;
+    public static final float KEYS_LEFT = 5.75f;
+    public static final float KEYS_TOP = 6.0f;
+    public static final float KEY_SIZE = 1.5f;
 
     /** Het nummer van het "blokbericht" waarmee de server zegt welke toets er ingedrukt werd (zie {@link #press}). */
     public static final int EVENT_KEY = 1;
 
     public CodePanelBlock(Properties properties) {
         // 8 breed, 12 hoog, 2 diep, tegen de muur.
-        super(properties, 4, 2, 14, 12, 14, 16);
+        super(properties, 5, 3, 14, 11, 13, 16); // even groot als een keycardlezer
     }
 
     @Override
