@@ -4,21 +4,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.core.Vec3i;
 
 /**
  * Welke kamers een Biebia's Industries Tower krijgt, en in welke volgorde (hoofdstuk 51, 4 november). Jouw wens: "elke
  * toren is anders"; jouw antwoorden: de lobby, de kluis en het dak liggen vast, de rest is een willekeurige keuze,
  * volgorde en aantal (5 tot 8 verdiepingen), en er mochten een stuk of zes nieuwe kamers bij.
  *
- * De stukken staan in data/imttech/structure/tower/ (zie tools/bouwwereld.py): onderaan altijd "lobby",
- * bovenaan altijd "top" (de lasergang, de kluis, het penthouse en het dak). Daartussen {@link #MIN_FLOORS} tot
- * {@link #MAX_FLOORS} tussenverdiepingen uit {@link #ROOMS}, elke soort hooguit één keer; "security" (de kern) zit er
- * altijd bij, want zonder kern is er geen beveiliging te hacken, en sinds hoofdstuk 54 ook "power" (de generatorkamer,
- * die de hele toren voedt: jouw notitie "zorg dat er altijd 1 generator room sowieso is").
+ * <p>Sinds hoofdstuk 165a stap 6 (4 december) staan de regels in {@code data/imttech/structure/tower/building.json} (zie
+ * {@link BuildingRules}): welke kamer onderaan en bovenaan komt, welke er altijd bij moeten (security, en sinds hoofdstuk 54
+ * power: jouw notitie "zorg dat er altijd 1 generator room sowieso is"), waaruit gekozen wordt en hoeveel. Hoe hoog elke
+ * verdieping is, komt uit haar eigen bestand. De getallen hieronder gelden alleen nog als dat bestand ontbreekt.
  */
 public final class TowerLayout {
     private TowerLayout() {}
 
+    public static final String BUILDING = "tower";
     public static final String LOBBY = "lobby";
     public static final String TOP = "top";
     public static final String SECURITY = "security";
@@ -37,6 +39,10 @@ public final class TowerLayout {
 
     /** Een willekeurige toren: ["lobby", 5 tot 8 kamers (security en power erbij), "top"]. */
     public static List<String> random(Random random) {
+        BuildingRules rules = BuildingRules.get(BUILDING);
+        if (rules != null) {
+            return rules.randomStack(random);
+        }
         int floors = MIN_FLOORS + random.nextInt(MAX_FLOORS - MIN_FLOORS + 1);
         List<String> pool = new ArrayList<>(ROOMS);
         Collections.shuffle(pool, random);
@@ -50,9 +56,18 @@ public final class TowerLayout {
         return layout;
     }
 
-    /** Hoeveel blokken boven de voet van de toren stuk {@code index} van deze indeling begint. */
+    /** Hoeveel blokken boven de voet van de toren stuk {@code index} van deze indeling begint (de vaste maten van vroeger). */
     public static int baseOf(int index) {
         return index == 0 ? 0 : FLOOR_STEP * index;
+    }
+
+    /**
+     * Hetzelfde met de maten uit de kamerbestanden (hoofdstuk 165a stap 6): een verdieping begint "haar hoogte min de
+     * gedeelde vloerplaat" boven de vorige, of zoveel als in building.json bij "steps" staat (de lobby).
+     */
+    public static int baseOf(List<String> layout, int index, Function<String, Vec3i> sizeOf) {
+        BuildingRules rules = BuildingRules.get(BUILDING);
+        return rules == null ? baseOf(index) : rules.baseOf(layout, index, sizeOf);
     }
 
     /** Hoe hoog de hele toren is (van het plein tot de antenne). */
@@ -62,6 +77,10 @@ public final class TowerLayout {
 
     /** Klopt deze indeling met de regels hierboven? (Voor de tests.) */
     public static boolean valid(List<String> layout) {
+        BuildingRules rules = BuildingRules.get(BUILDING);
+        if (rules != null) {
+            return rules.validStack(layout);
+        }
         if (layout.size() < MIN_FLOORS + 2 || layout.size() > MAX_FLOORS + 2
                 || !LOBBY.equals(layout.getFirst()) || !TOP.equals(layout.getLast())) {
             return false;

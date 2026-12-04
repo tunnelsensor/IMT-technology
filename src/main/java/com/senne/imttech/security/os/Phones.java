@@ -197,6 +197,49 @@ public final class Phones {
         core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " opened a phone");
     }
 
+    // ================================================================ Kraken met de Bypass Kit (hoofdstuk 174)
+
+    /** Waarom deze gsm nu niet te kraken valt, of null (dan mag het). */
+    public static @Nullable String crackProblem(ServerPlayer player, PhoneLink link) {
+        ServerLevel level = player.serverLevel();
+        SecurityCoreBlockEntity core = coreByIp(level, link.ip());
+        if (core == null) {
+            return "No system answers at " + link.ip() + ".";
+        }
+        if (!core.isOnline()) {
+            return core.hostname() + " does not answer: that system has no power.";
+        }
+        SecurityCoreBlockEntity.Phone phone = core.phone(link.id());
+        if (phone == null || phone.blocked()) {
+            return "This phone is blocked or forgotten by " + core.hostname() + ": nothing to crack.";
+        }
+        int locked = lockedSeconds(level, link.id());
+        return locked > 0 ? "This phone is locked for " + locked + " s." : null;
+    }
+
+    /** Gekraakt: de gsm gaat open zonder PIN (zijn kern ziet "opened a phone", zoals altijd). */
+    public static void openCracked(ServerPlayer player, UUID phoneId) {
+        ItemStack stack = player.getInventory().items.stream()
+                .filter(item -> PhoneItem.link(item) != null && phoneId.equals(PhoneItem.link(item).id())).findFirst()
+                .orElse(player.getOffhandItem());
+        PhoneLink link = PhoneItem.link(stack);
+        SecurityCoreBlockEntity core = link == null ? null : coreByIp(player.serverLevel(), link.ip());
+        if (core == null || crackProblem(player, link) != null) {
+            tell(player, Component.literal("The phone does not answer anymore."), ChatFormatting.RED);
+            return;
+        }
+        core.logEvent(EventLog.Type.LOGIN_FAIL, player.getGameProfile().getName() + " cracked the phone of " + core.phone(phoneId).name());
+        open(player, core, phoneId);
+    }
+
+    /** Mislukt: de gsm zit op slot, en de eigenaar hoort het (zoals na te veel foute PINs). */
+    public static void crackFailed(ServerPlayer player, UUID phoneId) {
+        ServerLevel level = player.serverLevel();
+        int seconds = Math.max(1, Math.round(ImtConfig.Security.PHONE_PIN_LOCK_SECONDS));
+        LOCKED_UNTIL.put(phoneId, level.getGameTime() + seconds * 20L);
+        tell(player, Component.literal("The phone locked itself for " + seconds + " s."), ChatFormatting.RED);
+    }
+
     // ================================================================ Helpers
 
     /** Hoeveel seconden deze telefoon nog op slot zit (0 = niet). */

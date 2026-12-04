@@ -48,8 +48,10 @@ public class BiebiaTowerStructure extends Structure {
     static void addPieces(StructurePiecesBuilder builder, StructureTemplateManager manager, BlockPos foot, Rotation rotation,
                           Random random) {
         List<String> layout = TowerLayout.random(random);
+        // Hoofdstuk 165a stap 6: de hoogte van elke verdieping uit haar eigen bestand.
+        java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf = room -> manager.getOrCreate(TowerPiece.template(room)).getSize();
         for (int i = 0; i < layout.size(); i++) {
-            builder.addPiece(new TowerPiece(manager, layout.get(i), foot.above(TowerLayout.baseOf(i)), rotation));
+            builder.addPiece(new TowerPiece(manager, layout.get(i), foot.above(TowerLayout.baseOf(layout, i, sizeOf)), rotation));
         }
     }
 }

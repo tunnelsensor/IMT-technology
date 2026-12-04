@@ -30,7 +30,9 @@ public class HackingLaptopItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SecurityCoreBlockEntity)) {
+        var target = context.getLevel().getBlockEntity(context.getClickedPos());
+        // Hoofdstuk 172: ook op een computer (het wachtwoord van die pc raden, zoals bij de kern).
+        if (!(target instanceof SecurityCoreBlockEntity) && !(target instanceof com.senne.imttech.computer.ComputerBlockEntity)) {
             return InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player) {

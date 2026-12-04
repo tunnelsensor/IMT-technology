@@ -245,6 +245,8 @@ public class ImtTech {
         // Hoofdstuk 94: camerabeelden van overal (de wereld rond de camera's die je bekijkt naar je spel sturen), en het net
         // van een kern geladen houden zolang iemand het gebruikt (een camera aan een lange kabel blijft eraan hangen).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.NetworkKeeper::onServerTick);
+        // Hoofdstuk 165b: de nieuwe bunker van Biebia's draait helemaal zolang er een speler in is.
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.structures.BuildingKeeper::onServerTick);
         // Hoofdstuk 158: een Interdimensional Transmitter met stroom houdt zijn stuk wereld en dat van zijn kern draaiend.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.Transmitters::onServerTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) ->

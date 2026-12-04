@@ -62,8 +62,12 @@ public final class Bouwwereld {
             return;
         }
         ServerLevel level = player.server.overworld();
+        if (!isBuildWorld(level)) {
+            return; // een gewone proefwereld (-Pproef): daar komen geen kavels
+        }
         Kavels kavels = Kavels.get(level);
         boolean first = kavels.all().isEmpty();
+        Kavels.retire(level);
         int added = Kavels.layOut(level);
         if (first) {
             BouwCommands.runQuiet(level, "time set noon");
@@ -83,6 +87,11 @@ public final class Bouwwereld {
         } else {
             player.sendSystemMessage(Component.literal("Build world. Type /bw for help."));
         }
+    }
+
+    /** Is dit de bouwwereld zelf (en niet een gewone proefwereld van {@code -Pproef})? */
+    public static boolean isBuildWorld(ServerLevel level) {
+        return "Bouwwereld".equals(level.getServer().getWorldData().getLevelName());
     }
 
     /**

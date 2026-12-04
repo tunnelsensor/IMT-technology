@@ -119,8 +119,9 @@ public final class Computers {
      * heeft (ergens in zijn inventaris). Geeft de reden als het niet mag, of null.
      */
     public static @Nullable Component mayEnter(ServerPlayer player, SecurityCoreBlockEntity core, ComputerBlockEntity computer) {
-        if (com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || computer.hasCode()) {
-            return null;
+        if (com.senne.imttech.crystal.SoulLink.is(player, core.ownerId()) || computer.hasCode()
+                || computer.isHackedBy(player.getUUID(), player.serverLevel().getGameTime())) {
+            return null; // hoofdstuk 172: wie het wachtwoord raadde met de laptop, mag er even op
         }
         return switch (computer.who()) {
             case EVERYONE -> null;
@@ -185,7 +186,8 @@ public final class Computers {
                     .copy().withStyle(ChatFormatting.RED), true);
             return;
         }
-        if (entity.hasCode() && !com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())) {
+        if (entity.hasCode() && !com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())
+                && !entity.isHackedBy(player.getUUID(), level.getGameTime())) {
             ModNetwork.sendTo(player, new ComputerCodePromptPayload(monitor.immutable(), entity.name(), "", true));
             return;
         }

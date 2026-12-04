@@ -1,0 +1,431 @@
+package com.senne.imttech.gametest;
+
+import com.senne.imttech.ImtTech;
+import com.senne.imttech.logic.KeycardData;
+import com.senne.imttech.logic.LogicEvents;
+import com.senne.imttech.logic.LogicStore;
+import com.senne.imttech.registry.ModBlocks;
+import com.senne.imttech.security.SecurityCoreBlockEntity;
+import com.senne.imttech.shield.LaserEmitterBlock;
+import com.senne.imttech.structures.BuildingRules;
+import com.senne.imttech.structures.RavenBunkerPiece;
+import com.senne.imttech.structures.RavenBunkerStructure;
+import com.senne.imttech.structures.SpinePlan;
+import com.senne.imttech.structures.TowerLayout;
+import com.senne.imttech.structures.TowerPiece;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Hoofdstuk 165b: de nieuwe bunker van Biebia's ({@code imttech:raven_bunker}) en de regels uit een bestand (165a stap 6).
+ *
+ * <ul>
+ *   <li>De toren leest zijn regels nu uit tower/building.json: met hetzelfde zaadje komt er nog steeds precies dezelfde toren
+ *   (anders veranderden torens in bestaande werelden), op dezelfde hoogtes.</li>
+ *   <li>Het plan van de bunker: elke verplichte kamer één keer, de zijkamers met hun deur op de muur van de gang, niets dat
+ *   overlapt behalve die gedeelde muur.</li>
+ *   <li>De echte wereldgenerator van Minecraft (een gewone wereld): de bunker komt op een aantal plekken, ondergronds en in de
+ *   bergen, binnen het venster van 8 chunks, niet te diep.</li>
+ *   <li>De kernkamer uit het kamerbestand draait echt: de blauwdruk geeft de programma's, een officierskaart opent de poort,
+ *   een verkeerde kaart zet de bunker in lockdown.</li>
+ * </ul>
+ */
+@GameTestHolder(ImtTech.MODID)
+@PrefixGameTestTemplate(false)
+public final class RavenBunkerGameTests {
+    private RavenBunkerGameTests() {}
+
+    private static void check(boolean ok, String message) {
+        if (!ok) {
+            throw new GameTestAssertException(message);
+        }
+    }
+
+    // ================================================================ de toren uit zijn regelbestand
+
+    /** De oude manier (vóór 165a stap 6), om te vergelijken. */
+    private static List<String> oldTower(Random random) {
+        int floors = TowerLayout.MIN_FLOORS + random.nextInt(TowerLayout.MAX_FLOORS - TowerLayout.MIN_FLOORS + 1);
+        List<String> pool = new ArrayList<>(TowerLayout.ROOMS);
+        Collections.shuffle(pool, random);
+        List<String> middle = new ArrayList<>(pool.subList(0, floors - 2));
+        middle.add(random.nextInt(floors - 1), TowerLayout.SECURITY);
+        middle.add(random.nextInt(floors), TowerLayout.POWER);
+        List<String> layout = new ArrayList<>();
+        layout.add(TowerLayout.LOBBY);
+        layout.addAll(middle);
+        layout.add(TowerLayout.TOP);
+        return layout;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void tower_rules_from_file_give_the_same_towers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        check(BuildingRules.get("tower") != null, "tower/building.json wordt niet gelezen");
+        Function<String, Vec3i> sizeOf = room -> level.getStructureManager().getOrCreate(TowerPiece.template(room)).getSize();
+        for (long seed = 0; seed < 300; seed++) {
+            List<String> now = TowerLayout.random(new Random(seed));
+            List<String> before = oldTower(new Random(seed));
+            check(now.equals(before), "Zaadje " + seed + " geeft een andere toren: " + now + " in plaats van " + before);
+            check(TowerLayout.valid(now), "Een toren die niet klopt: " + now);
+            for (int i = 0; i < now.size(); i++) {
+                check(TowerLayout.baseOf(now, i, sizeOf) == TowerLayout.baseOf(i),
+                        "Verdieping " + i + " van " + now + " begint op een andere hoogte");
+            }
+        }
+        helper.succeed();
+    }
+
+    // ================================================================ het plan van de bunker
+
+    private static Function<String, Vec3i> ravenSizes(ServerLevel level) {
+        Map<String, Vec3i> sizes = new HashMap<>();
+        return room -> sizes.computeIfAbsent(room,
+                r -> level.getStructureManager().getOrCreate(RavenBunkerPiece.template(r)).getSize());
+    }
+
+    private static final List<String> SIDE_ROOMS = List.of("security", "storage", "workshop", "armory", "barracks", "canteen",
+            "power", "servers");
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void raven_bunker_plan_has_every_room_once_and_nothing_overlaps(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BuildingRules rules = BuildingRules.get(RavenBunkerPiece.BUILDING);
+        check(rules != null && rules.stack.equals("spine"), "raven_bunker/building.json wordt niet gelezen");
+        Function<String, Vec3i> sizeOf = ravenSizes(level);
+        for (String variant : List.of("underground", "mountain")) {
+            for (long seed = 0; seed < 60; seed++) {
+                List<SpinePlan.Placed> plan = SpinePlan.plan(rules, variant, new Random(seed), sizeOf);
+                Map<String, Integer> count = new HashMap<>();
+                plan.forEach(p -> count.merge(p.room(), 1, Integer::sum));
+                String what = variant + " " + seed + ": " + count;
+                check(count.getOrDefault(variant.equals("underground") ? "hatch" : "cliff", 0) == 1, "Geen ingang: " + what);
+                int stairs = count.getOrDefault("stairs", 0);
+                check(variant.equals("underground") ? stairs >= 4 && stairs <= 5 : stairs >= 1 && stairs <= 2, "Trap: " + what);
+                int corridors = count.getOrDefault("corridor", 0);
+                check(corridors >= 3 && corridors <= 4, "Gang: " + what);
+                for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "security", "power", "servers")) {
+                    check(count.getOrDefault(room, 0) == 1, room + " niet precies één keer: " + what);
+                }
+                for (String room : SIDE_ROOMS) {
+                    check(count.getOrDefault(room, 0) <= 1, room + " meer dan één keer: " + what);
+                }
+                // De ruggengraat: elke kamer begint precies achter de vorige, en niets overlapt.
+                List<BoundingBox> axis = new ArrayList<>();
+                List<SpinePlan.Placed> axisPlaced = new ArrayList<>();
+                for (SpinePlan.Placed p : plan) {
+                    if (!p.side()) {
+                        axis.add(p.box(sizeOf.apply(p.room())));
+                        axisPlaced.add(p);
+                    }
+                }
+                for (int i = 0; i < axis.size(); i++) {
+                    for (int j = i + 1; j < axis.size(); j++) {
+                        check(!axis.get(i).intersects(axis.get(j)), "Kamers van de gang overlappen: " + axisPlaced.get(i).room()
+                                + " en " + axisPlaced.get(j).room() + " (" + what + ")");
+                    }
+                    if (i > 0) {
+                        check(axis.get(i).minZ() == axis.get(i - 1).maxZ() + 1, "Gat of overlap tussen " + axisPlaced.get(i - 1).room()
+                                + " en " + axisPlaced.get(i).room() + " (" + what + ")");
+                    }
+                }
+                // Zijkamers: hun deur (midden van hun noordmuur, op hoogte 1) ligt in de zijmuur van een kamer van de gang,
+                // ze raken die kamer alleen in die muur, en ze raken elkaar niet.
+                List<BoundingBox> sides = new ArrayList<>();
+                for (SpinePlan.Placed p : plan) {
+                    if (!p.side()) {
+                        continue;
+                    }
+                    Vec3i size = sizeOf.apply(p.room());
+                    BoundingBox box = p.box(size);
+                    BlockPos door = p.pos().offset(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(
+                            new BlockPos((size.getX() - 1) / 2, 1, 0), net.minecraft.world.level.block.Mirror.NONE, p.rotation(), BlockPos.ZERO));
+                    boolean onWall = false;
+                    for (int i = 0; i < axis.size(); i++) {
+                        BoundingBox parent = axis.get(i);
+                        boolean wall = (door.getX() == parent.minX() || door.getX() == parent.maxX())
+                                && door.getZ() > parent.minZ() && door.getZ() < parent.maxZ()
+                                && door.getY() == parent.minY() + 1;
+                        if (wall) {
+                            onWall = true;
+                            // De zijkamer ligt buiten de kamer van de gang, behalve die ene muur.
+                            boolean east = door.getX() == parent.maxX();
+                            check(east ? box.minX() == parent.maxX() : box.maxX() == parent.minX(),
+                                    p.room() + " steekt de gang in (" + what + ")");
+                        } else {
+                            check(!box.intersects(parent), p.room() + " overlapt " + axisPlaced.get(i).room() + " (" + what + ")");
+                        }
+                    }
+                    check(onWall, "De deur van " + p.room() + " ligt niet in een zijmuur (" + what + ")");
+                    for (BoundingBox other : sides) {
+                        check(!box.intersects(other), "Twee zijkamers overlappen (" + what + ")");
+                    }
+                    sides.add(box);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    // ================================================================ de echte wereldgenerator
+
+    /**
+     * Met de generator van een gewone wereld (de testwereld zelf is plat): op een raster van plekken zoeken we waar de bunker
+     * zou komen. Er moet er een paar zijn, ondergronds en in de bergen; elk ligt binnen 8 chunks van zijn startstuk (anders
+     * valt in een echte wereld een stuk weg), niet dieper dan y -40, en heeft elke verplichte kamer één keer.
+     */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void raven_bunker_generates_in_a_normal_world(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RegistryAccess access = level.registryAccess();
+        Structure structure = access.registryOrThrow(Registries.STRUCTURE)
+                .get(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "raven_bunker"));
+        check(structure instanceof RavenBunkerStructure, "imttech:raven_bunker is niet de bunker: " + structure);
+        Holder<NoiseGeneratorSettings> settings = access.registryOrThrow(Registries.NOISE_SETTINGS)
+                .getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        Holder<MultiNoiseBiomeSourceParameterList> preset = access.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD);
+        BiomeSource biomes = MultiNoiseBiomeSource.createFromPreset(preset);
+        NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(biomes, settings);
+        int underground = 0;
+        int mountain = 0;
+        int tried = 0;
+        long started = System.currentTimeMillis();
+        // De echte startplekken: het raster van de structure set (biebia_bunkers.json, nu met de nieuwe bunker).
+        var set = access.registryOrThrow(Registries.STRUCTURE_SET)
+                .get(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "biebia_bunkers"));
+        check(set != null && set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement,
+                "De structure set van de bunker is er niet");
+        var spread = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+        check(set.structures().stream().anyMatch(entry -> entry.structure().value() == structure),
+                "De structure set zet de nieuwe bunker niet neer");
+        for (long seed : new long[] {165L, 20261204L}) {
+            RandomState random = RandomState.create(settings.value(), access.lookupOrThrow(Registries.NOISE), seed);
+            for (int rx = -4; rx <= 4; rx++) {
+                for (int rz = -4; rz <= 4; rz++) {
+                    ChunkPos chunk = spread.getPotentialStructureChunk(seed, rx * spread.spacing(), rz * spread.spacing());
+                    int cx = chunk.x;
+                    int cz = chunk.z;
+                    Structure.GenerationContext context = new Structure.GenerationContext(access, generator, biomes, random,
+                            level.getStructureManager(), seed, chunk, level, structure.biomes()::contains);
+                    tried++;
+                    Optional<Structure.GenerationStub> stub = structure.findValidGenerationPoint(context);
+                    if (stub.isEmpty()) {
+                        continue;
+                    }
+                    List<StructurePiece> pieces = stub.get().getPiecesBuilder().build().pieces();
+                    Map<String, Integer> count = new HashMap<>();
+                    for (StructurePiece piece : pieces) {
+                        check(piece instanceof RavenBunkerPiece, "Een stuk dat geen kamer van de bunker is: " + piece);
+                        RavenBunkerPiece room = (RavenBunkerPiece) piece;
+                        count.merge(room.room(), 1, Integer::sum);
+                        BoundingBox box = piece.getBoundingBox();
+                        check(Math.abs((box.minX() >> 4) - cx) <= 8 && Math.abs((box.maxX() >> 4) - cx) <= 8
+                                        && Math.abs((box.minZ() >> 4) - cz) <= 8 && Math.abs((box.maxZ() >> 4) - cz) <= 8,
+                                room.room() + " ligt verder dan 8 chunks van het startstuk " + chunk + ": " + box);
+                        check(box.minY() >= -40, room.room() + " ligt te diep: " + box);
+                    }
+                    for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "security", "power", "servers")) {
+                        check(count.getOrDefault(room, 0) == 1, room + " niet precies één keer in de bunker bij " + chunk + ": " + count);
+                    }
+                    if (count.containsKey("hatch")) {
+                        underground++;
+                    } else if (count.containsKey("cliff")) {
+                        mountain++;
+                    }
+                    // Waar hij ligt (de ingang, de voorpoort en de kern), om in een echte wereld met dit zaadje te gaan kijken.
+                    BlockPos gate = null;
+                    BlockPos core = null;
+                    for (StructurePiece piece : pieces) {
+                        BoundingBox box = piece.getBoundingBox();
+                        BlockPos center = new BlockPos((box.minX() + box.maxX()) / 2, box.minY() + 1, (box.minZ() + box.maxZ()) / 2);
+                        if (((RavenBunkerPiece) piece).room().equals("gate")) {
+                            gate = center;
+                        } else if (((RavenBunkerPiece) piece).room().equals("core")) {
+                            core = center;
+                        }
+                    }
+                    ImtTech.LOGGER.info("[test] raven_bunker zaadje {} {}: ingang {} poort {} kern {}", seed,
+                            count.containsKey("hatch") ? "ondergronds" : "berg", stub.get().position().toShortString(),
+                            gate == null ? "-" : gate.toShortString(), core == null ? "-" : core.toShortString());
+                }
+            }
+        }
+        ImtTech.LOGGER.info("[test] raven_bunker: {} ondergronds, {} in de bergen, op {} plekken ({} ms)", underground, mountain, tried,
+                System.currentTimeMillis() - started);
+        check(underground >= 3, "Te weinig bunkers onder de grond: " + underground + " op " + tried + " plekken");
+        check(mountain >= 1, "Geen enkele bunker in de bergen op " + tried + " plekken");
+        helper.succeed();
+    }
+
+    // ================================================================ de kernkamer draait echt
+
+    /**
+     * De kernkamer zoals het bestand is (de testarena is de kamer zelf), met stroom en een server erbij: de kern neemt bij
+     * zijn eerste tick zijn blauwdruk (programma's, keycardgroepen) over. Een officierskaart op de lezer "Core reader" zet de
+     * poort "Core gate" even uit; een kaart van de opslag niet, en die zet de bunker in lockdown (het alarm staat aan).
+     */
+    /** De bunker hangt aan zijn kabels: in deze batch geldt de regel van het echte spel (zonder kabel geen netwerk). */
+    @net.minecraft.gametest.framework.BeforeBatch(batch = "raven_bunker_net")
+    public static void networkOn(ServerLevel level) {
+        com.senne.imttech.lan.LanGrid.overrideRequired(true);
+    }
+
+    /** Daarna weer de oude regel, voor de andere tests. */
+    @net.minecraft.gametest.framework.AfterBatch(batch = "raven_bunker_net")
+    public static void networkOff(ServerLevel level) {
+        com.senne.imttech.lan.LanGrid.overrideRequired(null);
+    }
+
+    @GameTest(template = "raven_bunker/core", timeoutTicks = 300, batch = "raven_bunker_net")
+    public static void raven_bunker_core_room_runs_its_blueprint(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Een test zet zijn structuur één blok boven zijn hoek neer: plek (x, y, z) in het bestand = (x, y + 1, z) hier.
+        // Geen robot, drone of torentjes in deze test (die zouden de testspeler aanvallen).
+        for (BlockPos pos : List.of(new BlockPos(1, 2, 9), new BlockPos(9, 2, 9), new BlockPos(2, 2, 7), new BlockPos(8, 2, 7))) {
+            helper.setBlock(pos, Blocks.AIR);
+        }
+        BlockPos corePos = new BlockPos(5, 2, 9);
+        check(helper.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity, "Geen kern in de kernkamer");
+        SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(corePos);
+        // Stroom onder de kern en een server op het netwerk (de PoE-lijn naar het dock loopt langs x 1).
+        ImtTechGameTests.powerTurret(helper, corePos.below());
+        ((com.senne.imttech.station.ChargerBlockEntity) helper.getBlockEntity(corePos.below())).fill(50_000);
+        BlockPos rack = new BlockPos(2, 2, 9);
+        ImtTechGameTests.placeServer(helper, rack, core);
+        ((com.senne.imttech.station.ChargerBlockEntity) helper.getBlockEntity(rack.below())).fill(50_000);
+        ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(7, 2, 1), "bunker-visitor");
+        BlockPos reader = new BlockPos(7, 3, 2);
+        BlockPos gate = new BlockPos(3, 2, 3);
+        int[] number = {0, 0};
+        long[] swiped = {-1, -1};
+        helper.onEachTick(() -> {
+            if (!core.hasSystem() || core.logic().program("Core") == null) {
+                return;
+            }
+            if (number[0] == 0) {
+                LogicStore store = core.logic();
+                check(store.program("Bunker") != null && store.program("Wing") != null && store.program("Rooms") != null,
+                        "De programma's uit de blauwdruk ontbreken: " + store.programs().stream().map(p -> p.name()).toList());
+                check(store.program("Generator room") == null, "Het programma van de toren staat op de kern van de bunker");
+                check(store.hasGroup("officer") && store.hasGroup("wing") && store.hasGroup("staff"), "De keycardgroepen ontbreken");
+                LogicStore.Card officer = store.issue("Officer pass", 5, "Biebia", "officer");
+                LogicStore.Card storage = store.issue("Storage pass", 2, "Biebia", "storage");
+                check(officer != null && storage != null, "Kon geen kaarten maken");
+                number[0] = officer.number();
+                number[1] = storage.number();
+                ImtTechGameTests.startServer(helper, rack, core);
+                // De kern werkt zijn netwerkboek en telefoonboek elke vijf seconden bij; een test wacht daar niet op.
+                com.senne.imttech.security.net.Networks.reconcile(level, core);
+                com.senne.imttech.logic.LogicDevices.refresh(level, core);
+                return;
+            }
+            long now = helper.getTick();
+            if (swiped[0] < 0) {
+                // Welke apparaten het telefoonboek van de kern wel kent (voor de melding als er één ontbreekt).
+                StringBuilder known = new StringBuilder();
+                for (String name : List.of("Core gate", "Vault gate", "Core reader", "Core exit", "Vault reader", "Core speaker")) {
+                    if (!core.logic().devices(name).isEmpty()) {
+                        known.append('[').append(name).append("] ");
+                    }
+                }
+                if (core.logic().devices("Core gate").isEmpty()) {
+                    BlockPos coreAbs = helper.absolutePos(corePos);
+                    var devices = com.senne.imttech.lan.LanGrid.devicesOf(level, coreAbs);
+                    int cables = 0;
+                    for (BlockPos p : BlockPos.betweenClosed(coreAbs.offset(-6, -2, -10), coreAbs.offset(6, 6, 6))) {
+                        if (com.senne.imttech.energy.Cables.has(com.senne.imttech.energy.CableKind.POE, level, p)) {
+                            cables++;
+                        }
+                    }
+                    BlockPos gateAbs = helper.absolutePos(gate);
+                    throw new GameTestAssertException("Het apparaat 'Core gate' staat niet in het netwerk van de kern. Wel bekend: "
+                            + known + "| PoE-cellen rond de kern: " + cables + " | apparaten op de kabel: " + devices.size()
+                            + " | poort op de kabel: " + devices.contains(gateAbs) + " | kern van de poort: "
+                            + com.senne.imttech.lan.LanGrid.coreOf(level, gateAbs) + " | systeem: " + core.systemId()
+                            + " | LanGrid nodig: " + com.senne.imttech.lan.LanGrid.required());
+                }
+                swiped[0] = now;
+                LogicEvents.keycard(level, helper.absolutePos(reader), player, KeycardData.forCore(core, number[0], 5, "Officer pass"));
+                return;
+            }
+            if (swiped[1] < 0) {
+                // Eerst moet de poort open gaan voor de officier.
+                if (!helper.getBlockState(gate).getValue(LaserEmitterBlock.SWITCHED_ON)) {
+                    swiped[1] = now;
+                }
+                check(now - swiped[0] < 120, "De officierskaart opende de poort niet. Laatste regel: " + lastLog(core));
+                return;
+            }
+            if (now == swiped[1] + 100) {
+                // Na Open(): drie seconden later weer dicht.
+                check(helper.getBlockState(gate).getValue(LaserEmitterBlock.SWITCHED_ON), "De poort ging niet weer dicht");
+                LogicEvents.keycard(level, helper.absolutePos(reader), player, KeycardData.forCore(core, number[1], 2, "Storage pass"));
+            }
+            if (now > swiped[1] + 100 && core.log().entries().stream().anyMatch(e -> e.text().contains("Lockdown"))) {
+                check(helper.getBlockState(gate).getValue(LaserEmitterBlock.SWITCHED_ON), "De poort ging open voor een kaart van de opslag");
+                check(core.log().entries().stream().anyMatch(e -> e.text().contains("Intruder at the core room")),
+                        "Geen indringer in het logboek");
+                helper.succeed();
+            }
+        });
+    }
+
+    /**
+     * Hoofdstuk 172/174: wie het wachtwoord van een computer raadde (laptop) of hem kraakte (Bypass Kit), mag er een tijd op,
+     * zonder vertrouwd te zijn; daarna niet meer.
+     */
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "rooms")
+    public static void cracked_computer_lets_the_hacker_in_for_a_while(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(2, 2, 2), "pc-owner");
+        ServerPlayer hacker = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 2, 2), "pc-hacker");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(1, 2, 1), owner);
+        helper.setBlock(new BlockPos(6, 2, 1), ModBlocks.COMPUTER.get());
+        var computer = (com.senne.imttech.computer.ComputerBlockEntity) helper.getBlockEntity(new BlockPos(6, 2, 1));
+        check(com.senne.imttech.computer.Computers.mayEnter(hacker, core, computer) != null, "Een vreemde mocht meteen op de pc");
+        long now = level.getGameTime();
+        computer.grantHack(hacker.getUUID(), now + 100);
+        check(com.senne.imttech.computer.Computers.mayEnter(hacker, core, computer) == null, "De hacker mocht na het kraken niet op de pc");
+        check(!computer.isHackedBy(owner.getUUID(), now), "Iemand anders kreeg de toegang van de hacker");
+        check(!computer.isHackedBy(hacker.getUUID(), now + 101), "De toegang bleef na de tijd");
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static String lastLog(SecurityCoreBlockEntity core) {
+        var entries = core.log().entries();
+        return entries.isEmpty() ? "" : entries.getLast().type() + ": " + entries.getLast().text();
+    }
+}

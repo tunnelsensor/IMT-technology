@@ -48,4 +48,15 @@ public final class ModStructures {
     /** Een stuk van de bunker (vroeger het hele .nbt-bestand, nu een zaal), zodat de wereld het kan opslaan. */
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BIEBIA_BUNKER_PIECE =
             PIECES.register("biebia_bunker", () -> (StructurePieceType.StructureTemplateType) BiebiaBunkerPiece::new);
+
+    /**
+     * Hoofdstuk 165b: de nieuwe bunker van Biebia's ("imttech:raven_bunker"), uit kamers met regels in
+     * structure/raven_bunker/building.json. De oude bunker hierboven blijft bestaan voor werelden waar hij al half staat.
+     */
+    public static final DeferredHolder<StructureType<?>, StructureType<com.senne.imttech.structures.RavenBunkerStructure>> RAVEN_BUNKER =
+            TYPES.register("raven_bunker", () -> () -> com.senne.imttech.structures.RavenBunkerStructure.CODEC);
+
+    /** Een kamer van de nieuwe bunker, zodat de wereld haar kan opslaan. */
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RAVEN_BUNKER_PIECE =
+            PIECES.register("raven_bunker", () -> (StructurePieceType) com.senne.imttech.structures.RavenBunkerPiece::new);
 }

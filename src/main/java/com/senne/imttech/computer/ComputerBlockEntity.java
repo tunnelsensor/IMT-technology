@@ -71,6 +71,32 @@ public class ComputerBlockEntity extends BlockEntity implements BaseTrust.Placed
         super(ModBlockEntities.COMPUTER.get(), pos, state);
     }
 
+    // ================================================================ Gehackt (hoofdstuk 172)
+
+    /**
+     * Hoofdstuk 172: wie het wachtwoord van deze computer raadde met de Hacking Laptop, en tot wanneer (speltijd) hij er dan op
+     * mag, zonder code, kaart of vertrouwen. Niet bewaard: na een herstart moet je opnieuw hacken.
+     */
+    private final java.util.Map<UUID, Long> hacked = new java.util.HashMap<>();
+
+    /** Deze speler raadde het wachtwoord: hij mag er {@code ticks} lang op. */
+    public void grantHack(UUID player, long until) {
+        hacked.put(player, until);
+    }
+
+    /** Mag deze speler er nu op omdat hij hem hackte? */
+    public boolean isHackedBy(UUID player, long now) {
+        Long until = hacked.get(player);
+        if (until == null) {
+            return false;
+        }
+        if (now > until) {
+            hacked.remove(player);
+            return false;
+        }
+        return true;
+    }
+
     // ================================================================ Naam en eigenaar
 
     @Override

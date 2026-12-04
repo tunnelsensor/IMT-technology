@@ -187,6 +187,11 @@ public class ComputerBlock extends BaseEntityBlock implements PowerConnectable, 
             }
             return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        // Hoofdstuk 172/174: de Hacking Laptop en de Bypass Kit doen hun eigen ding op de kast (niet de status tonen).
+        if (stack.getItem() instanceof com.senne.imttech.security.HackingLaptopItem
+                || stack.getItem() instanceof com.senne.imttech.bypass.BypassKitItem) {
+            return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
         if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !com.senne.imttech.sdcard.SdCardItem.isCard(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }

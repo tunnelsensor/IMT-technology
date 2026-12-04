@@ -68,6 +68,17 @@ public final class BouwCommands {
                         .executes(context -> name(context, StringArgumentType.getString(context, "name")))))
                 .then(Commands.literal("group").then(Commands.argument("group", StringArgumentType.greedyString())
                         .executes(context -> group(context, StringArgumentType.getString(context, "group")))))
+                .then(Commands.literal("new").then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+                        .then(Commands.argument("room", StringArgumentType.word())
+                                .then(Commands.argument("width", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                        .then(Commands.argument("height", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                                .then(Commands.argument("depth", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                                        .executes(BouwCommands::newRoom)))))))
+                .then(Commands.literal("goto").then(Commands.argument("room", StringArgumentType.word())
+                        .executes(context -> gotoRoom(context, StringArgumentType.getString(context, "room"), 0))
+                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 20))
+                                .executes(context -> gotoRoom(context, StringArgumentType.getString(context, "room"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "n") - 1)))))
                 .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("test")
@@ -98,10 +109,12 @@ public final class BouwCommands {
         line(source, "/bw reset <room>", "put the room back as its file is");
         line(source, "/bw name <name>", "name the device you look at (gate, relay, bridge, turret, reader, camera...)");
         line(source, "/bw group <group>", "put the device you look at in a device group (- = none)");
+        line(source, "/bw new <building> <room> <width> <height> <depth>", "a new, empty room on its own plot (also a new building)");
         line(source, "/bw spawn", "get a spawn block: a robot, drone, soldier or guard appears there (right-click to set it up)");
         line(source, "/bw markers", "turn the old soldier/guard markers on all plots into spawn blocks");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
+        line(source, "/bw goto <room> [n]", "go inside a room of the test building (the n-th one, like a corridor)");
         return 1;
     }
 
@@ -209,6 +222,50 @@ public final class BouwCommands {
         Kavels.get(level).resize(kavel.name(), size);
         Kavels.markPlot(level, Kavels.get(level).get(kavel.name()));
         context.getSource().sendSystemMessage(Component.literal("Reset " + kavel.name() + " to its file.").withStyle(ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    // ---------------------------------------------------------------- nieuwe kamers (hoofdstuk 165a, stap 6)
+
+    /**
+     * {@code /bw new <building> <room> <w> <h> <d>}: een lege kamer op een nieuw kavel achteraan de straat van het gebouw (een
+     * nieuw gebouw krijgt een nieuwe straat). Het bestand wordt meteen geschreven. Een kamer van een gebouw met regels
+     * (building.json) komt pas in het gebouw als ze in die regels staat.
+     */
+    private static int newRoom(CommandContext<CommandSourceStack> context) {
+        String building = StringArgumentType.getString(context, "building").toLowerCase(java.util.Locale.ROOT);
+        String room = StringArgumentType.getString(context, "room").toLowerCase(java.util.Locale.ROOT);
+        if (!building.matches("[a-z0-9_]+") || !room.matches("[a-z0-9_]+")) {
+            context.getSource().sendFailure(Component.literal("Use only a-z, 0-9 and _ in names."));
+            return 0;
+        }
+        String name = building + "/" + room;
+        ServerLevel level = context.getSource().getLevel();
+        if (Kavels.get(level).get(name) != null || KamerBestand.read(name) != null) {
+            context.getSource().sendFailure(Component.literal(name + " already exists. Use /bw go " + name + "."));
+            return 0;
+        }
+        Vec3i size = new Vec3i(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "width"),
+                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "height"),
+                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "depth"));
+        Kavels.Kavel kavel;
+        try {
+            kavel = Kavels.newRoom(level, name, size);
+        } catch (IOException e) {
+            context.getSource().sendFailure(Component.literal("Could not write " + name + ": " + e.getMessage()));
+            return 0;
+        }
+        if (context.getSource().getEntity() instanceof ServerPlayer player) {
+            BlockPos front = kavel.front();
+            player.teleportTo(level, front.getX() + 0.5, front.getY(), front.getZ() + 0.5, 0, 15);
+        }
+        com.senne.imttech.structures.BuildingRules rules = com.senne.imttech.structures.BuildingRules.get(building);
+        context.getSource().sendSystemMessage(Component.literal("New room " + name + " (" + size.getX() + "x" + size.getY() + "x"
+                + size.getZ() + "). Build it, then /bw save " + name + ".").withStyle(ChatFormatting.GREEN));
+        if (rules != null && !rules.rooms().contains(room)) {
+            context.getSource().sendSystemMessage(Component.literal("Add '" + room + "' to " + building + "/building.json to use it in the building.")
+                    .withStyle(ChatFormatting.GRAY));
+        }
         return 1;
     }
 
@@ -327,7 +384,15 @@ public final class BouwCommands {
         if (!rooms.isBlank()) {
             wanted.addAll(Arrays.asList(rooms.trim().split("[ ,]+")));
         }
-        TestGebouw.Result result = TestGebouw.build(context.getSource().getLevel(), building, wanted);
+        TestGebouw.Result result;
+        try {
+            result = TestGebouw.build(context.getSource().getLevel(), building, wanted);
+        } catch (RuntimeException e) {
+            ImtTech.LOGGER.error("[bouwwereld] /bw test {} mislukt", building, e);
+            context.getSource().sendFailure(Component.literal("Test failed: " + e));
+            return 0;
+        }
+        ImtTech.LOGGER.info("[bouwwereld] test: {} (sta op {})", result.message(), result.standAt());
         if (result.standAt() == null) {
             context.getSource().sendFailure(Component.literal(result.message()));
             return 0;
@@ -338,6 +403,17 @@ public final class BouwCommands {
         }
         context.getSource().sendSystemMessage(Component.literal(result.message()).withStyle(ChatFormatting.GREEN)
                 .append(Component.literal("  (changes here are not saved; /bw test clear to remove it)").withStyle(ChatFormatting.GRAY)));
+        return 1;
+    }
+
+    /** {@code /bw goto <room> [n]}: naar binnen in een kamer van de laatste testopbouw (een gebouw met een ruggengraat). */
+    private static int gotoRoom(CommandContext<CommandSourceStack> context, String room, int index) {
+        BlockPos at = TestGebouw.inside(context.getSource().getLevel(), room, index);
+        if (at == null || !(context.getSource().getEntity() instanceof ServerPlayer player)) {
+            context.getSource().sendFailure(Component.literal("No room '" + room + "' in the last test building."));
+            return 0;
+        }
+        player.teleportTo(context.getSource().getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 10);
         return 1;
     }
 

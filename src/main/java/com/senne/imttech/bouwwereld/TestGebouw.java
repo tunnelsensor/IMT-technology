@@ -45,6 +45,10 @@ public final class TestGebouw {
         clear(level);
         int ground = kavels.groundY();
         BlockPos spot = new BlockPos(0, ground, TEST_Z);
+        com.senne.imttech.structures.BuildingRules spineRules = com.senne.imttech.structures.BuildingRules.get(building);
+        if (spineRules != null && spineRules.stack.equals("spine")) {
+            return buildSpine(level, kavels, building, spineRules, wanted, spot);
+        }
         List<String> layout;
         try {
             layout = layout(kavels, building, wanted);
@@ -55,9 +59,11 @@ public final class TestGebouw {
         BlockPos standAt;
         if (building.equals("tower")) {
             List<String> rooms = layout.stream().map(room -> room.substring("tower/".length())).toList();
+            // Hoofdstuk 165a stap 6: de hoogte van elke verdieping uit haar kavel (zoals hij nu is).
+            java.util.function.Function<String, Vec3i> sizeOf = room -> kavels.get("tower/" + room).size();
             box = null;
             for (int i = 0; i < layout.size(); i++) {
-                box = include(box, placePiece(level, kavels, layout.get(i), spot.above(TowerLayout.baseOf(i)), Rotation.NONE));
+                box = include(box, placePiece(level, kavels, layout.get(i), spot.above(TowerLayout.baseOf(rooms, i, sizeOf)), Rotation.NONE));
             }
             standAt = spot.offset(-4, 0, -4);
             kavels.setTestBox(box);
@@ -85,6 +91,93 @@ public final class TestGebouw {
         }
         kavels.setTestBox(box);
         return new Result("Test " + building + ": " + String.join(", ", layout), spot.offset(-4, 0, -6));
+    }
+
+    /**
+     * Hoofdstuk 165b: een gebouw met een ruggengraat (de nieuwe bunker) uit zijn regels (building.json) en de kamers zoals ze
+     * nu op hun kavel staan. De bouwwereld is plat (de grond ligt vlak boven de bodem), dus de bunker zweeft: de diepste kamer
+     * net boven het gras, het luik bovenaan op een eilandje gras. Hij loopt naar het noorden, weg van de straten. Met
+     * {@code /bw test raven_bunker mountain} de variant met de deur in de rotswand.
+     */
+    private static Result buildSpine(ServerLevel level, Kavels kavels, String building,
+                                     com.senne.imttech.structures.BuildingRules rules, List<String> wanted, BlockPos spot) {
+        String variant = wanted.isEmpty() ? rules.entrances.keySet().stream().findFirst().orElse("") : wanted.getFirst();
+        if (!rules.entrances.containsKey(variant)) {
+            return new Result("Unknown variant '" + variant + "'. Choose: " + String.join(", ", rules.entrances.keySet()), null);
+        }
+        java.util.function.Function<String, Vec3i> sizeOf = room -> {
+            Kavels.Kavel kavel = kavels.get(building + "/" + room);
+            return kavel == null ? null : kavel.size();
+        };
+        List<com.senne.imttech.structures.SpinePlan.Placed> plan;
+        try {
+            plan = com.senne.imttech.structures.SpinePlan.plan(rules, variant, new Random(), sizeOf);
+        } catch (com.senne.imttech.structures.SpinePlan.PlanException e) {
+            return new Result(e.getMessage(), null);
+        }
+        Rotation turn = Rotation.CLOCKWISE_180;
+        List<com.senne.imttech.structures.SpinePlan.Placed> turned = plan.stream().map(p -> p.inWorld(BlockPos.ZERO, turn)).toList();
+        BoundingBox bounds = com.senne.imttech.structures.SpinePlan.bounds(turned, sizeOf);
+        // De diepste kamer twee blokken boven het gras; de ingang (plan-punt 0,0,0) op de testplek.
+        BlockPos shift = new BlockPos(spot.getX(), spot.getY() + 2 - bounds.minY(), spot.getZ());
+        // Eerst ruim leegmaken (een vorige opbouw kon anders liggen: andere kamers, een andere variant).
+        BoundingBox room = bounds.moved(shift.getX(), shift.getY(), shift.getZ()).inflatedBy(16);
+        KamerBestand.clear(level, new BoundingBox(room.minX(), Math.max(room.minY(), spot.getY()), room.minZ(), room.maxX(),
+                room.maxY(), room.maxZ()));
+        BoundingBox box = null;
+        List<String> rooms = new ArrayList<>();
+        LAST_ROOMS.clear();
+        for (com.senne.imttech.structures.SpinePlan.Placed placed : turned) {
+            BoundingBox one = placePiece(level, kavels, building + "/" + placed.room(), placed.pos().offset(shift), placed.rotation());
+            box = include(box, one);
+            rooms.add(placed.room());
+            LAST_ROOMS.add(java.util.Map.entry(placed.room(), one));
+        }
+        // Een eilandje gras rond de ingang, om op te staan (het luik ligt anders in de lucht).
+        com.senne.imttech.structures.SpinePlan.Placed first = turned.getFirst();
+        BoundingBox entrance = first.box(sizeOf.apply(first.room())).moved(shift.getX(), shift.getY(), shift.getZ());
+        // Ondergronds ligt de grondlaag van het luik twee lagen onder zijn bovenkant (zie RavenBunkerStructure.surfaceLayer).
+        int islandY = variant.equals("underground") ? entrance.maxY() - 2 : shift.getY() - 1;
+        BoundingBox island = new BoundingBox(entrance.minX() - 6, islandY, entrance.minZ() - 6, entrance.maxX() + 6, islandY,
+                entrance.maxZ() + 6);
+        for (BlockPos pos : BlockPos.betweenClosed(island.minX(), islandY, island.minZ(), island.maxX(), islandY, island.maxZ())) {
+            // Ook in het vak van het luik: in een echte wereld ligt daar de natuurlijke grond (het bestand laat die plekken leeg).
+            if (level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        box = include(box, island);
+        kavels.setTestBox(box);
+        BlockPos standAt = new BlockPos((entrance.minX() + entrance.maxX()) / 2, islandY + 1, entrance.maxZ() + 4);
+        return new Result("Test " + building + " (" + variant + "): " + String.join(", ", rooms), standAt);
+    }
+
+    /** De kamers van de laatste testopbouw met een ruggengraat (voor {@code /bw goto}), in de volgorde van het plan. */
+    private static final List<java.util.Map.Entry<String, BoundingBox>> LAST_ROOMS = new ArrayList<>();
+
+    /**
+     * {@code /bw goto <room> [n]}: naar binnen in een kamer van de laatste testopbouw (de n-de als hij er meer is, zoals de
+     * gang), op de vloer in het midden, kijkend naar het noorden (dieper de bunker in). Null als die kamer er niet is.
+     */
+    public static @Nullable BlockPos inside(ServerLevel level, String room, int index) {
+        int seen = 0;
+        for (java.util.Map.Entry<String, BoundingBox> entry : LAST_ROOMS) {
+            if (!entry.getKey().equals(room) || seen++ != index) {
+                continue;
+            }
+            BoundingBox box = entry.getValue();
+            int x = (box.minX() + box.maxX()) / 2;
+            int z = (box.minZ() + box.maxZ()) / 2;
+            for (int y = box.minY() + 1; y < box.maxY(); y++) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()
+                        && level.getBlockState(pos.below()).blocksMotion()) {
+                    return pos;
+                }
+            }
+            return new BlockPos(x, box.minY() + 1, z);
+        }
+        return null;
     }
 
     /** Welke kamers, in welke volgorde: wat je vroeg (met de vaste kamers erbij), of een willekeurige indeling. */
@@ -137,8 +230,9 @@ public final class TestGebouw {
         CompoundTag tag = KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(room));
         StructureTemplate template = KamerBestand.template(level, tag);
         RoomPlacer.placeTemplate(level, template, at, rotation);
-        Vec3i size = template.getSize(rotation);
-        return BoundingBox.fromCorners(at, at.offset(size).offset(-1, -1, -1));
+        // Gedraaid ligt een kamer niet meer "naar plus" vanaf zijn hoek (hoofdstuk 165b: de bunker is 180 graden gedraaid).
+        return template.getBoundingBox(new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                .setRotation(rotation).setMirror(Mirror.NONE), at);
     }
 
     /** Een berg van steen rond de bunker (de bouwwereld is plat); de kamers graven hun gangen er zelf in uit. */

@@ -94,6 +94,14 @@ public final class ClientPayloadHandlers {
             // Een laserzender (hoofdstuk 33): de kluwen van draden.
             case "laser" -> mc.setScreen(new com.senne.imttech.client.bypass.WireScreen(payload.pos(), args.getString("name"),
                     args.getLong("seed"), args.getInt("wires"), args.getInt("ticks"), args.getInt("lock")));
+            // Hoofdstuk 173: het signaal van een Auth Console opvangen.
+            case "signal" -> mc.setScreen(new com.senne.imttech.client.bypass.SignalScreen(payload.pos(), args.getString("name"),
+                    args.getIntArray("periods"), args.getIntArray("windows"), args.getInt("width")));
+            case "round" -> {
+                if (mc.screen instanceof com.senne.imttech.client.bypass.SignalScreen signal && signal.device().equals(payload.pos())) {
+                    signal.nextRound(args.getInt("round"));
+                }
+            }
             case "guess" -> {
                 if (mc.screen instanceof com.senne.imttech.client.bypass.PanelZoomScreen panel
                         && panel.device().equals(payload.pos())) {

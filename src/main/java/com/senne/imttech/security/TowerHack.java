@@ -55,6 +55,9 @@ public final class TowerHack {
      */
     public static boolean placeLaptop(ServerPlayer player, BlockPos corePos, ItemStack laptopItem) {
         ServerLevel level = player.serverLevel();
+        if (level.getBlockEntity(corePos) instanceof com.senne.imttech.computer.ComputerBlockEntity computer) {
+            return placeOnComputer(player, corePos, computer, laptopItem);
+        }
         if (!(level.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity core)) {
             return false;
         }
@@ -94,6 +97,84 @@ public final class TowerHack {
         alarm(level, corePos, core, player);
         open(player, top);
         return true;
+    }
+
+    // ================================================================ Een computer hacken (hoofdstuk 172)
+
+    /** Sneller dan dit raadt niemand het wachtwoord van een computer (in ticks): anders klopt er iets niet. */
+    public static final int MIN_COMPUTER_TICKS = 80;
+    /** Zo lang mag je op een computer waarvan je het wachtwoord raadde (in ticks): 10 minuten. */
+    public static final int COMPUTER_ACCESS_TICKS = 12_000;
+
+    /**
+     * Hoofdstuk 172 (jouw wens: "de auth kan gehackt worden door het wachtwoord van een pc te raden zoals je dat bij de core
+     * doet"): de laptop op een computer. Dezelfde terminal als bij de kern, maar je bent klaar zodra je het wachtwoord raadde
+     * (de stap LOGIN). Daarna mag je een tijd op die computer, met wat hij mag (zie {@link #finishComputer}). Geen alarm,
+     * wel een regel in het logboek van de kern.
+     */
+    private static boolean placeOnComputer(ServerPlayer player, BlockPos pos, com.senne.imttech.computer.ComputerBlockEntity computer,
+                                           ItemStack laptopItem) {
+        ServerLevel level = player.serverLevel();
+        BlockPos top = pos.above();
+        if (level.getBlockState(top).is(ModBlocks.HACKING_LAPTOP.get())) {
+            open(player, top);
+            return true;
+        }
+        SecurityCoreBlockEntity core = computer.core(level);
+        if (core == null || !core.isOnline()) {
+            com.senne.imttech.security.os.SecurityOs.noPower(player);
+            return false;
+        }
+        if (computer.isHackedBy(player.getUUID(), level.getGameTime())) {
+            player.displayClientMessage(Component.literal("You already cracked this computer: use its monitor.")
+                    .withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        if (!level.getBlockState(top).canBeReplaced()) {
+            player.displayClientMessage(Component.translatable("security.imttech.msg.no_room").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        level.setBlockAndUpdate(top, ModBlocks.HACKING_LAPTOP.get().defaultBlockState()
+                .setValue(HackingLaptopBlock.FACING, player.getDirection().getOpposite()));
+        if (!(level.getBlockEntity(top) instanceof HackingLaptopBlockEntity laptop)) {
+            return false;
+        }
+        laptop.start(player, level.random.nextLong(), level.getGameTime());
+        if (!player.getAbilities().instabuild) {
+            laptopItem.shrink(1);
+        }
+        level.playSound(null, top, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 1.0f, 1.2f);
+        core.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL, "Someone is breaking into " + computer.name(),
+                computer.name(), List.of());
+        open(player, top);
+        return true;
+    }
+
+    /** Het wachtwoord van de computer is geraden: je mag er nu een tijd op, en de laptop gaat terug in je rugzak. */
+    private static void finishComputer(ServerPlayer player, ServerLevel level, BlockPos laptopPos, HackingLaptopBlockEntity laptop,
+                                       com.senne.imttech.computer.ComputerBlockEntity computer) {
+        long took = level.getGameTime() - laptop.startedAt();
+        VIEWING.remove(player.getUUID());
+        ModNetwork.sendTo(player, HackScreenPayload.close(laptopPos));
+        if (took < MIN_COMPUTER_TICKS || !player.isAlive()) {
+            laptop.start(player, level.random.nextLong(), level.getGameTime());
+            player.displayClientMessage(Component.translatable("security.imttech.msg.hack_failed").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        computer.grantHack(player.getUUID(), level.getGameTime() + COMPUTER_ACCESS_TICKS);
+        SecurityCoreBlockEntity core = computer.core(level);
+        if (core != null) {
+            core.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN, player.getGameProfile().getName() + " cracked "
+                    + computer.name(), computer.name(), List.of());
+        }
+        level.playSound(null, laptopPos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6f, 1.6f);
+        player.displayClientMessage(Component.literal("Password cracked: you can use " + computer.name()
+                + " for 10 minutes (right-click its monitor).").withStyle(ChatFormatting.GREEN), true);
+        level.removeBlock(laptopPos, false);
+        ItemStack back = new ItemStack(ModItems.HACKING_LAPTOP.get());
+        if (!player.getInventory().add(back)) {
+            player.drop(back, false);
+        }
     }
 
     /** Alarm! De drones van deze kern komen allemaal op je af. */
@@ -152,6 +233,13 @@ public final class TowerHack {
         }
         String command = payload.command().strip();
         if (command.isEmpty() || !laptop.add(command)) {
+            return;
+        }
+        // Hoofdstuk 172: op een computer ben je klaar zodra het wachtwoord geraden is (voorbij de stap LOGIN).
+        if (level.getBlockEntity(pos.below()) instanceof com.senne.imttech.computer.ComputerBlockEntity computer) {
+            if (laptop.terminal().stage().ordinal() > HackTerminal.Stage.LOGIN.ordinal()) {
+                finishComputer(player, level, pos, laptop, computer);
+            }
             return;
         }
         if (laptop.terminal().stage() == HackTerminal.Stage.DONE) {
@@ -252,6 +340,10 @@ public final class TowerHack {
 
     /** Hoofdstuk 162: staat deze laptop op een kern zonder stroom? Dan ligt de hack stil. */
     private static boolean coreWithoutPower(ServerLevel level, BlockPos laptopPos) {
+        if (level.getBlockEntity(laptopPos.below()) instanceof com.senne.imttech.computer.ComputerBlockEntity computer) {
+            SecurityCoreBlockEntity core = computer.core(level); // hoofdstuk 172: de computer hangt aan zijn kern
+            return core == null || !core.isOnline();
+        }
         return level.getBlockEntity(laptopPos.below()) instanceof SecurityCoreBlockEntity core && !core.isOnline();
     }
 

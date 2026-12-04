@@ -65,6 +65,12 @@ public final class KamerBestand {
     /** De oude gebouwen uit één stuk (tests en showcase gebruiken ze nog) en het lege bestand: geen kavel. */
     private static final Set<String> NOT_A_ROOM = Set.of("biebia_tower", "biebia_bunker", "empty");
 
+    /**
+     * Gebouwen die niet meer in nieuwe stukken wereld komen (hoofdstuk 165b: de oude bunker, opgevolgd door raven_bunker). Hun
+     * bestanden blijven (voor werelden waar zo'n gebouw half staat), maar in de bouwwereld staan ze niet meer.
+     */
+    public static final Set<String> RETIRED = Set.of("bunker");
+
     /** Sleutels in de gegevens van een blok die naar een speler of wezen in een bepaalde wereld wijzen. */
     private static final Set<String> PERSONAL_KEYS = Set.of("Owner", "OwnerName", "Bot", "Robot", "Network", "SdCardBy",
             "Hacker", "BloodId", "Trigger", "OrderedBy", "FlyTo", "ListedFor", "author");
@@ -77,7 +83,9 @@ public final class KamerBestand {
             "Progress", "Phase", "Doomed", "Beams", "UnstableAt", "Spent", "Job", "JobPiece", "Powered",
             // Hoofdstuk 165a stap 3: wat de Bypass Kit en het spelen achterlaten (doorgeknipte draden, een gekraakte lezer, een
             // brandend serverrek) en wat een relay emitter zelf weer opzoekt (zijn doelen met vaste plekken, of hij mag).
-            "Cut", "LockedUntil", "Tamper", "BurnUntil", "FireTicks", "Targets", "Allowed");
+            "Cut", "LockedUntil", "Tamper", "BurnUntil", "FireTicks", "Targets", "Allowed",
+            // Hoofdstuk 165b: het IP van een computer of router uit de bouwwereld (in elk gebouw krijgt hij een eigen IP).
+            "Ip");
 
     /** Blokken die het spel zelf maakt zolang er stroom is (een laserwand, de platen van een laserbrug): in het bestand lucht. */
     private static final Set<String> MADE_BY_POWER = Set.of("imttech:laser_wall", "imttech:laser_bridge_plate");
@@ -105,6 +113,9 @@ public final class KamerBestand {
                     return;
                 }
                 String building = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
+                if (RETIRED.contains(building)) {
+                    return;
+                }
                 result.computeIfAbsent(building, b -> new ArrayList<>()).add(name);
             });
         } catch (IOException e) {
@@ -122,7 +133,7 @@ public final class KamerBestand {
     private static int buildingRank(String building) {
         return switch (building) {
             case "tower" -> 0;
-            case "bunker" -> 1;
+            case "bunker", "raven_bunker" -> 1;
             default -> 2;
         };
     }
@@ -130,6 +141,11 @@ public final class KamerBestand {
     /** De vaste kamers voorop (lobby, ingang), dan de verplichte, dan de rest, en het dak of de kluis achteraan. */
     private static int roomRank(String building, String name) {
         String room = name.substring(name.indexOf('/') + 1);
+        // Hoofdstuk 165a stap 6: een gebouw met regels (building.json) in de volgorde waarin je zijn kamers tegenkomt.
+        com.senne.imttech.structures.BuildingRules rules = com.senne.imttech.structures.BuildingRules.get(building);
+        if (rules != null && rules.stack.equals("spine")) {
+            return rules.rank(room);
+        }
         if (building.equals("tower")) {
             if (room.equals(TowerLayout.LOBBY)) {
                 return 0;
@@ -181,6 +197,28 @@ public final class KamerBestand {
         }
         Files.createDirectories(path.getParent());
         NbtIo.writeCompressed(tag, path);
+    }
+
+    /** Een lege kamer van deze maat (geen blokken: op het kavel overal structure void), voor {@code /bw new}. */
+    public static CompoundTag empty(Vec3i size) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("size", ints(size.getX(), size.getY(), size.getZ()));
+        tag.put("palette", new ListTag());
+        tag.put("blocks", new ListTag());
+        tag.put("entities", new ListTag());
+        tag.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        return tag;
+    }
+
+    /**
+     * Zet een kopie van een kamer in de reservekopieën voordat we het kavel weghalen (de oude bunker, zie {@link #RETIRED}): wat
+     * er in de bouwwereld stond, gaat niet zomaar verloren. In bouwwereld-backups/(datum)/weggehaald/.
+     */
+    public static void backup(String name, CompoundTag tag) throws IOException {
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+        Path backup = Bouwwereld.backups().resolve(stamp).resolve("weggehaald").resolve(name + ".nbt");
+        Files.createDirectories(backup.getParent());
+        NbtIo.writeCompressed(tag, backup);
     }
 
     public static Vec3i sizeOf(CompoundTag tag) {

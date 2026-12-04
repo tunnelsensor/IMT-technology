@@ -271,7 +271,8 @@ public final class Networks {
         NetworkBook book = books.bookOf(system);
         // Hoofdstuk 165a stap 3: een apparaat uit een kamerbestand draagt de naam (en groep) die het in de bouwwereld kreeg.
         String[] carried = carried(level, members);
-        String chosen = name == null || name.isBlank() ? (carried != null ? carried[0] : blockName(level, pos)) : name;
+        String chosen = name == null || name.isBlank()
+                ? (carried != null && !carried[0].isBlank() ? carried[0] : blockName(level, pos)) : name;
         // De naam die een camera of speaker zelf draagt (uit een aambeeld), alleen als die in dit netwerk nog niet bestaat, als
         // apparaat of als groep (gevonden door de nalezing: een vreemde met een camera "turrets" aan jouw kabel verborg anders
         // je groep "turrets" voor je stem). Anders krijgt hij een standaardnaam, en zijn blok ook.
@@ -314,11 +315,14 @@ public final class Networks {
     public static @Nullable String[] carried(Level level, List<BlockPos> members) {
         for (BlockPos member : members) {
             if (level.getBlockEntity(member) instanceof net.minecraft.world.level.block.entity.BlockEntity entity
-                    && entity.getPersistentData().contains(CARRIED_NAME, net.minecraft.nbt.Tag.TAG_STRING)) {
+                    && (entity.getPersistentData().contains(CARRIED_NAME, net.minecraft.nbt.Tag.TAG_STRING)
+                    || entity.getPersistentData().contains(CARRIED_GROUP, net.minecraft.nbt.Tag.TAG_STRING))) {
                 net.minecraft.nbt.CompoundTag data = entity.getPersistentData();
                 String name = data.getString(CARRIED_NAME);
-                if (!name.isBlank()) {
-                    return new String[] {name, data.getString(CARRIED_GROUP)};
+                String group = data.getString(CARRIED_GROUP);
+                // Ook een groep zonder eigen naam (dan krijgt het apparaat een standaardnaam, maar wel zijn groep).
+                if (!name.isBlank() || !group.isBlank()) {
+                    return new String[] {name, group};
                 }
             }
         }
@@ -347,7 +351,7 @@ public final class Networks {
     private static void dropCarried(ServerLevel level, List<BlockPos> members) {
         for (BlockPos member : members) {
             if (level.getBlockEntity(member) instanceof net.minecraft.world.level.block.entity.BlockEntity entity
-                    && entity.getPersistentData().contains(CARRIED_NAME)) {
+                    && (entity.getPersistentData().contains(CARRIED_NAME) || entity.getPersistentData().contains(CARRIED_GROUP))) {
                 entity.getPersistentData().remove(CARRIED_NAME);
                 entity.getPersistentData().remove(CARRIED_GROUP);
                 entity.setChanged();

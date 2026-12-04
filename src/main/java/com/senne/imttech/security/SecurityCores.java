@@ -211,7 +211,9 @@ public final class SecurityCores {
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_tower"),
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_bunker"),
             // Hoofdstuk 164: het End Lab van Biebia's.
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "end_lab"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "end_lab"),
+            // Hoofdstuk 165b: de nieuwe bunker van Biebia's.
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "raven_bunker"));
 
     /** Per kern: de stukken van het gebouw waar hij in staat (leeg als hij nergens in staat). Eén keer opgezocht. Niet bewaard. */
     private static final Map<GlobalPos, java.util.Optional<List<ZoneBox>>> BUILDINGS = new HashMap<>();

@@ -102,10 +102,11 @@ public class HackingLaptopBlock extends BaseEntityBlock {
         return new HackingLaptopBlockEntity(pos, state);
     }
 
-    /** Alleen bovenop een beveiligingskern. */
+    /** Alleen bovenop een beveiligingskern, of (hoofdstuk 172) een computer. */
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.below()).getBlock() instanceof SecurityCoreBlock;
+        var below = level.getBlockState(pos.below()).getBlock();
+        return below instanceof SecurityCoreBlock || below instanceof com.senne.imttech.computer.ComputerBlock;
     }
 
     @Override

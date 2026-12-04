@@ -976,6 +976,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     public void serverTick(ServerLevel level, BlockPos pos) {
         if (!registered) {
             ensureSystem(level);
+            // Hoofdstuk 165b: ook meteen de apparaten op de kabels in het netwerkboek (anders pas na tot vijf seconden). Een kern
+            // die net met een gebouw in de wereld kwam, kende zijn poorten anders nog niet: een kaart vlak daarna gaf "there is
+            // no device called ...".
+            com.senne.imttech.security.net.Networks.reconcile(level, this);
             // Hoofdstuk 158 (nalezing): het telefoonboek van de diagrammen wordt niet meer bewaard (de namen staan in het
             // netwerkboek); meteen opbouwen, anders vond een kaart of drukplaat vlak na het laden tot vijf seconden niets.
             com.senne.imttech.logic.LogicDevices.refresh(level, this);

@@ -1,0 +1,13 @@
+{
+  "name": "Biebia's Industries Tower",
+  "stack": "up",
+  "first": "lobby",
+  "last": "top",
+  "middle": {
+    "count": [5, 8],
+    "required": ["security", "power"],
+    "pool": ["lab", "archive", "hangar", "living", "gym", "greenhouse", "cinema", "pool", "museum", "server_farm"]
+  },
+  "overlap": 1,
+  "steps": {"lobby": 11}
+}

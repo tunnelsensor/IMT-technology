@@ -33,6 +33,13 @@ public class BypassKitItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Block block = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
+        // Hoofdstuk 174: ook een computer (hetzelfde timingspel als het signaal van een Auth Console).
+        if (block instanceof com.senne.imttech.computer.ComputerBlock) {
+            if (context.getPlayer() instanceof ServerPlayer player) {
+                Bypass.startComputer(player, context.getClickedPos(), context.getHand());
+            }
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
         if (!(block instanceof InputDeviceBlock) && !(block instanceof LaserEmitterBlock)) {
             return InteractionResult.PASS;
         }
@@ -40,6 +47,18 @@ public class BypassKitItem extends Item {
             Bypass.start(player, context.getClickedPos(), context.getHand());
         }
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+    }
+
+    /** Hoofdstuk 174: in de lucht gebruikt met een gestolen gsm in je andere hand: die gsm kraken. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
+                                                                     net.minecraft.world.entity.player.Player player,
+                                                                     net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player instanceof ServerPlayer serverPlayer && Bypass.startPhone(serverPlayer, hand)) {
+            return net.minecraft.world.InteractionResultHolder.success(stack);
+        }
+        return net.minecraft.world.InteractionResultHolder.pass(stack);
     }
 
     @Override

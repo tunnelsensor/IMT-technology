@@ -1,0 +1,154 @@
+package com.senne.imttech.structures;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+/**
+ * Hoe een gebouw met een "ruggengraat" in elkaar past (hoofdstuk 165b: de nieuwe bunker van Biebia's), uit de regels in
+ * building.json en de maten van de kamerbestanden.
+ *
+ * <p><b>De afspraken voor een kamer</b> (zodat je ze in de bouwwereld kunt maken zonder Java):
+ * <ul>
+ *   <li>Een kamer van de ruggengraat heeft een oneven breedte; je komt binnen aan de noordkant (z = 0), in het midden van de
+ *   breedte, op hoogte {@code in} (de eerste rij lucht boven de vloer; standaard 1), en je gaat weg aan de zuidkant, op hoogte
+ *   {@code out}. De volgende kamer begint precies achter de laatste rij (geen gedeelde muur).</li>
+ *   <li>Een zijkamer heeft haar deur in het midden van haar noordmuur (z = 0), op hoogte 1. Haar noordmuur valt samen met de
+ *   zijmuur van de gang (die wordt overschreven, met de deur erin); is de plek leeg, dan blijft de muur van de gang dicht.</li>
+ *   <li>Kabels: de PoE-lijn loopt in elke kamer in het midden, 3 boven de vloer waar je binnenkomt en weggaat (in + 3, out + 3),
+ *   en bij elke zijplek dwars door de zijmuren. Zo sluiten de kabels van alle kamers vanzelf op elkaar aan.</li>
+ * </ul>
+ *
+ * <p>Het plan staat in een eigen "plan-ruimte": de ingang van de eerste kamer op (0, 0, 0), de ruggengraat naar het zuiden
+ * (+z). De structuur (RavenBunkerStructure) draait en verschuift dat plan naar zijn plek in de wereld.
+ */
+public final class SpinePlan {
+    private SpinePlan() {}
+
+    /** Eén kamer van het plan: waar haar hoek in de plan-ruimte ligt, hoe ze gedraaid is, en of ze een zijkamer is. */
+    public record Placed(String room, BlockPos pos, Rotation rotation, String terrain, boolean side) {
+        /** Dezelfde kamer in de wereld: het plan gedraaid met {@code rotation} en verschoven naar {@code origin}. */
+        public Placed inWorld(BlockPos origin, Rotation turn) {
+            return new Placed(room, origin.offset(StructureTemplate.transform(pos, Mirror.NONE, turn, BlockPos.ZERO)),
+                    turn.getRotated(rotation), terrain, side);
+        }
+
+        /** De kubus die deze kamer in beslag neemt (met de maat uit haar bestand). */
+        public BoundingBox box(Vec3i size) {
+            StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
+            BoundingBox local = new BoundingBox(0, 0, 0, size.getX() - 1, size.getY() - 1, size.getZ() - 1);
+            BlockPos a = pos.offset(StructureTemplate.transform(new BlockPos(local.minX(), local.minY(), local.minZ()), Mirror.NONE,
+                    settings.getRotation(), BlockPos.ZERO));
+            BlockPos b = pos.offset(StructureTemplate.transform(new BlockPos(local.maxX(), local.maxY(), local.maxZ()), Mirror.NONE,
+                    settings.getRotation(), BlockPos.ZERO));
+            return BoundingBox.fromCorners(a, b);
+        }
+    }
+
+    /** Wat er mis is met de regels (een kamer zonder bestand, een even breedte), voor {@code /bw test}. */
+    public static final class PlanException extends RuntimeException {
+        public PlanException(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * Het plan voor deze variant ("underground", "mountain"): eerst de kamers van de ruggengraat in hun volgorde, daarna de
+     * zijkamers (die hun deur in de muur van de gang zetten, dus na de gang neergezet moeten worden). {@code sizeOf} geeft de
+     * maat van een kamer (uit het bestand, of in de bouwwereld uit het kavel).
+     */
+    public static List<Placed> plan(BuildingRules rules, String variant, Random random, Function<String, Vec3i> sizeOf) {
+        List<BuildingRules.Part> parts = new ArrayList<>(rules.entrances.getOrDefault(variant, List.of()));
+        parts.addAll(rules.spine);
+        List<Placed> axis = new ArrayList<>();
+        List<Placed> sides = new ArrayList<>();
+        BlockPos joint = BlockPos.ZERO;
+        for (BuildingRules.Part part : parts) {
+            int count = part.min() + random.nextInt(part.max() - part.min() + 1);
+            Vec3i size = sizeOf.apply(part.room());
+            if (size == null) {
+                throw new PlanException("No file for room '" + part.room() + "'.");
+            }
+            if (size.getX() % 2 == 0) {
+                throw new PlanException("Room '" + part.room() + "' must have an odd width (now " + size.getX() + ").");
+            }
+            int c = (size.getX() - 1) / 2;
+            List<BlockPos[]> slots = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                BlockPos origin = joint.offset(-c, -part.in(), 0);
+                axis.add(new Placed(part.room(), origin, Rotation.NONE, part.terrain(), false));
+                // De vloer van een zijkamer ligt even hoog als de vloer van de gang op de plek waar je binnenkomt.
+                int floor = origin.getY() + part.in() - 1;
+                for (int slot : part.slots()) {
+                    slots.add(new BlockPos[] {new BlockPos(origin.getX(), floor, origin.getZ() + slot),
+                            new BlockPos(origin.getX() + size.getX() - 1, floor, origin.getZ() + slot)});
+                }
+                joint = origin.offset(c, part.out(), size.getZ());
+            }
+            sides.addAll(fillSides(part, slots, random, sizeOf));
+        }
+        List<Placed> all = new ArrayList<>(axis);
+        all.addAll(sides);
+        return all;
+    }
+
+    /**
+     * De zijplekken van dit stuk vullen: eerst elke verplichte zijkamer één keer, dan de rest uit de pool (elke soort hooguit
+     * één keer), op willekeurige plekken; wat overblijft, blijft een dichte muur.
+     */
+    private static List<Placed> fillSides(BuildingRules.Part part, List<BlockPos[]> slots, Random random,
+                                          Function<String, Vec3i> sizeOf) {
+        if (slots.isEmpty() || (part.sideRequired().isEmpty() && part.sidePool().isEmpty())) {
+            return List.of();
+        }
+        // Elke plek: [kamer-index][0 = west, 1 = oost].
+        List<int[]> places = new ArrayList<>();
+        for (int i = 0; i < slots.size(); i++) {
+            places.add(new int[] {i, 0});
+            places.add(new int[] {i, 1});
+        }
+        Collections.shuffle(places, random);
+        List<String> rooms = new ArrayList<>(part.sideRequired());
+        List<String> pool = new ArrayList<>(part.sidePool());
+        Collections.shuffle(pool, random);
+        rooms.addAll(pool);
+        List<Placed> placed = new ArrayList<>();
+        for (int i = 0; i < Math.min(rooms.size(), places.size()); i++) {
+            String room = rooms.get(i);
+            Vec3i size = sizeOf.apply(room);
+            if (size == null) {
+                throw new PlanException("No file for side room '" + room + "'.");
+            }
+            int c = (size.getX() - 1) / 2;
+            int[] place = places.get(i);
+            BlockPos door = slots.get(place[0])[place[1]];
+            if (place[1] == 1) {
+                // Oost: de noordkant van de zijkamer kijkt naar het westen (naar de gang).
+                placed.add(new Placed(room, door.offset(0, 0, c), Rotation.COUNTERCLOCKWISE_90, part.terrain(), true));
+            } else {
+                // West: de noordkant van de zijkamer kijkt naar het oosten.
+                placed.add(new Placed(room, door.offset(0, 0, -c), Rotation.CLOCKWISE_90, part.terrain(), true));
+            }
+        }
+        return placed;
+    }
+
+    /** De kubus om het hele plan heen. */
+    public static BoundingBox bounds(List<Placed> plan, Function<String, Vec3i> sizeOf) {
+        BoundingBox box = null;
+        for (Placed placed : plan) {
+            BoundingBox one = placed.box(sizeOf.apply(placed.room()));
+            box = box == null ? one : BoundingBox.encapsulatingBoxes(List.of(box, one)).orElse(box);
+        }
+        return box == null ? new BoundingBox(0, 0, 0, 0, 0, 0) : box;
+    }
+}

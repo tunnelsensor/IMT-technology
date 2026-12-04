@@ -134,6 +134,62 @@ public final class Kavels extends SavedData {
         return added;
     }
 
+    /**
+     * Hoofdstuk 165b: de kavels van gebouwen die niet meer in de bouwwereld staan (de oude bunker, zie KamerBestand.RETIRED)
+     * weghalen: de kamer, de rand en het bordje, en het gras terug. Hun bestanden blijven. Geeft hoeveel kavels weg zijn.
+     */
+    public static int retire(ServerLevel level) {
+        Kavels kavels = get(level);
+        int removed = 0;
+        for (Kavel kavel : kavels.all()) {
+            if (!KamerBestand.RETIRED.contains(kavel.building())) {
+                continue;
+            }
+            BoundingBox box = kavel.box();
+            // Met de rand (1 rondom, een laag lager) en het bordje (2 voor de kamer).
+            BoundingBox area = new BoundingBox(box.minX() - 1, box.minY(), box.minZ() - 3, box.maxX() + 1, box.maxY(), box.maxZ() + 1);
+            // Eerst een reservekopie van wat er nu staat (ook als je er zelf iets in veranderd hebt).
+            try {
+                KamerBestand.backup(kavel.name(), KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(kavel.name())));
+            } catch (java.io.IOException e) {
+                ImtTech.LOGGER.error("[bouwwereld] reservekopie van {} mislukt; het kavel blijft staan", kavel.name(), e);
+                continue;
+            }
+            KamerBestand.clear(level, area);
+            for (int x = area.minX(); x <= area.maxX(); x++) {
+                for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                    level.setBlock(new BlockPos(x, box.minY() - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                }
+            }
+            kavels.kavels.remove(kavel.name());
+            removed++;
+        }
+        if (removed > 0) {
+            kavels.setDirty();
+            ImtTech.LOGGER.info("[bouwwereld] {} kavels van oude gebouwen weggehaald", removed);
+        }
+        return removed;
+    }
+
+    /**
+     * Hoofdstuk 165a stap 6 ({@code /bw new}): een nieuwe, lege kamer van deze maat, achteraan de straat van haar gebouw. Leeg
+     * betekent: overal structure void (in het bestand staat dan niets, dus in het echte spel blijft daar het gesteente). Het
+     * bestand wordt meteen geschreven, zodat de kamer in {@code /bw list} staat.
+     */
+    public static Kavel newRoom(ServerLevel level, String name, Vec3i size) throws java.io.IOException {
+        Kavels kavels = get(level);
+        String building = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
+        BlockPos origin = kavels.nextPlot(building, size);
+        Kavel kavel = new Kavel(name, origin, size);
+        CompoundTag tag = KamerBestand.empty(size);
+        KamerBestand.write(name, tag);
+        kavels.kavels.put(name, kavel);
+        kavels.setDirty();
+        KamerBestand.place(level, tag, origin);
+        markPlot(level, kavel);
+        return kavel;
+    }
+
     /** De plek voor een nieuwe kamer van dit gebouw: achteraan zijn straat, of een nieuwe straat. */
     private BlockPos nextPlot(String building, Vec3i size) {
         int streetZ = Integer.MIN_VALUE;

@@ -77,7 +77,17 @@ public final class Bypass {
     private Bypass() {}
 
     /** Wat er gehackt wordt. */
-    public enum Kind { READER, PANEL, LASER }
+    public enum Kind { READER, PANEL, LASER, SIGNAL }
+
+    /** Hoofdstuk 173/174: wat het timingspel kraakt. */
+    public enum Target { CONSOLE, COMPUTER, PHONE }
+
+    /** Hoofdstuk 173: zoveel rondes moet je het signaal na elkaar vangen. */
+    public static final int SIGNAL_ROUNDS = 3;
+    /** Zo smal (ticks) is het venster waarin je moet drukken: te vroeg of te laat = mislukt. */
+    public static final int SIGNAL_WINDOW = 2;
+    /** Zo lang mag het signaal opvangen hooguit duren (ticks), daarna is het mislukt. */
+    private static final int SIGNAL_TICKS = 600;
 
     /** Zoveel ticks speling op de klok (een bericht onderweg doet er even over). */
     private static final int CLOCK_SLACK = 40;
@@ -119,6 +129,17 @@ public final class Bypass {
         @Nullable CircuitPuzzle puzzle;
         int[] rotations = new int[0];
         int mode = 1;
+        /**
+         * Hoofdstuk 173, het signaal van een Auth Console: per ronde hoe lang één golf duurt en waar het venster begint (in
+         * ticks), welke ronde nu loopt, en wanneer die ronde begon (game-tijd).
+         */
+        int[] periods = new int[0];
+        int[] windows = new int[0];
+        int round;
+        long roundAt;
+        /** Hoofdstuk 174: wat het timingspel kraakt (een Auth Console, een computer of een gsm), en welke gsm. */
+        Target target = Target.CONSOLE;
+        @Nullable UUID phone;
         long alarmSince = -1;
 
         boolean repair() {
@@ -143,7 +164,7 @@ public final class Bypass {
             case READER -> !session.repair() && session.startedAt >= 0;
             // Hoofdstuk 170: een paneel pas als je begon met stoffen (daarvoor heb je nog niets gezien).
             case PANEL -> session.started;
-            case LASER -> true;
+            case LASER, SIGNAL -> true;
         };
     }
 
@@ -191,6 +212,10 @@ public final class Bypass {
             return;
         }
         if (!(level.getBlockEntity(pos) instanceof InputDeviceBlockEntity device)) {
+            return;
+        }
+        if (level.getBlockState(pos).getBlock() instanceof com.senne.imttech.logic.AuthConsoleBlock) {
+            startSignal(player, pos, hand, device);
             return;
         }
         Kind kind = level.getBlockState(pos).getBlock() instanceof KeycardReaderBlock ? Kind.READER
@@ -317,6 +342,159 @@ public final class Bypass {
         ModNetwork.sendTo(player, new BypassPayload(pos, "laser", args));
     }
 
+    // ================================================================ Het signaal van een Auth Console (hoofdstuk 173)
+
+    /**
+     * Hoofdstuk 173 (jouw wens: "het signaal opvangen, moeilijker, met een minigame waar timing belangrijk is: te vroeg of te
+     * laat en je faalt, de faalkans moet hoog liggen"). Je vroeg toegang bij deze console en wacht op het antwoord; met de kit
+     * vang je het antwoordsignaal op en zet je het om naar "geaccepteerd". Drie rondes: een puls loopt steeds weer over een
+     * balk, en je moet drukken als hij in het smalle groene venster staat. De server kiest de golven en het venster, en
+     * rekent zelf na wanneer je drukte (met je ping eraf): je spel kan niet valsspelen. Mis je één keer, dan is het antwoord
+     * "geweigerd" (in de bunker van Biebia: lockdown als het alarm op scherp staat).
+     */
+    private static void startSignal(ServerPlayer player, BlockPos pos, InteractionHand hand, InputDeviceBlockEntity device) {
+        ServerLevel level = player.serverLevel();
+        if (player.distanceToSqr(pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH) {
+            return;
+        }
+        long wait = lockedFor(player, pos);
+        if (wait > 0) {
+            player.displayClientMessage(Component.translatable("bypass.imttech.msg.locked", device.name(),
+                    (wait + 19) / 20).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!com.senne.imttech.logic.AuthRequests.hasPending(level, pos, player.getUUID())) {
+            player.displayClientMessage(Component.literal("Ask for access at this console first, then catch the answer signal.")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (com.senne.imttech.lan.DevicePower.dead(level, pos, player)) {
+            return;
+        }
+        startTiming(player, pos, hand, device.name(), Target.CONSOLE, null);
+    }
+
+    /**
+     * Hoofdstuk 174 (jouw wens: "zorg ook dat een desktop en gsm te kraken zijn met de bypasskit"): de kit op een computer.
+     * Hetzelfde timingspel; gelukt = je mag een tijd op die computer (zoals na de laptophack van hoofdstuk 172).
+     */
+    public static void startComputer(ServerPlayer player, BlockPos pos, InteractionHand hand) {
+        ServerLevel level = player.serverLevel();
+        if (!(level.getBlockEntity(pos) instanceof com.senne.imttech.computer.ComputerBlockEntity computer)
+                || player.distanceToSqr(pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH) {
+            return;
+        }
+        long wait = lockedFor(player, pos);
+        if (wait > 0) {
+            player.displayClientMessage(Component.translatable("bypass.imttech.msg.locked", computer.name(),
+                    (wait + 19) / 20).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        SecurityCoreBlockEntity core = computer.core(level);
+        if (core == null || !core.isOnline()) {
+            player.displayClientMessage(Component.translatable("bypass.imttech.msg.no_server").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        startTiming(player, pos, hand, computer.name(), Target.COMPUTER, null);
+    }
+
+    /**
+     * Hoofdstuk 174: de kit gebruiken (in de lucht) met een gestolen gsm in je andere hand. Hetzelfde timingspel; gelukt = de
+     * gsm gaat open zonder PIN, mislukt = de gsm zit even op slot (zoals na te veel foute PINs).
+     */
+    public static boolean startPhone(ServerPlayer player, InteractionHand kitHand) {
+        ItemStack other = player.getItemInHand(kitHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        com.senne.imttech.security.PhoneLink link = com.senne.imttech.security.PhoneItem.link(other);
+        if (link == null) {
+            return false;
+        }
+        String problem = com.senne.imttech.security.os.Phones.crackProblem(player, link);
+        if (problem != null) {
+            player.displayClientMessage(Component.literal(problem).withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
+        startTiming(player, player.blockPosition(), kitHand, "Phone of " + link.host(), Target.PHONE, link.id());
+        return true;
+    }
+
+    /** Het timingspel beginnen (een gebruik van de kit): de server kiest de golven en het venster. */
+    private static void startTiming(ServerPlayer player, BlockPos pos, InteractionHand hand, String name, Target target,
+                                    @Nullable UUID phone) {
+        ServerLevel level = player.serverLevel();
+        ItemStack kit = player.getItemInHand(hand);
+        kit.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+        leave(player, true);
+        long now = level.getGameTime();
+        Session session = new Session(Kind.SIGNAL, level.dimension(), pos.immutable(), level.random.nextLong(), now);
+        session.target = target;
+        session.phone = phone;
+        java.util.Random random = new java.util.Random(session.seed);
+        session.periods = new int[SIGNAL_ROUNDS];
+        session.windows = new int[SIGNAL_ROUNDS];
+        for (int i = 0; i < SIGNAL_ROUNDS; i++) {
+            // Elke ronde sneller: een golf van 26 tot 18 ticks, met een venster van 2 ticks ergens in het midden.
+            session.periods[i] = 26 - i * 3 - random.nextInt(3);
+            session.windows[i] = 4 + random.nextInt(session.periods[i] - 8);
+        }
+        session.startedAt = now;
+        session.roundAt = now;
+        SESSIONS.put(player.getUUID(), session);
+        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.4f, 1.9f);
+        CompoundTag args = new CompoundTag();
+        args.putString("name", name);
+        args.putIntArray("periods", session.periods);
+        args.putIntArray("windows", session.windows);
+        args.putInt("width", SIGNAL_WINDOW);
+        ModNetwork.sendTo(player, new BypassPayload(pos, "signal", args));
+    }
+
+    /** Je drukte in ronde {@code round}: stond de puls (volgens de server) in het venster? */
+    private static void press(ServerPlayer player, Session session, int round) {
+        if (round != session.round || session.round >= SIGNAL_ROUNDS) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        // Het bericht deed er even over (heen en terug): dat trekken we eraf.
+        int ping = Math.round(player.connection.latency() / 50.0f);
+        long elapsed = now - session.roundAt - ping;
+        int period = session.periods[round];
+        int phase = (int) Math.floorMod(elapsed, period);
+        int start = session.windows[round];
+        // Eén tick speling aan elke kant (een tick is het kleinste wat de server kan meten).
+        boolean inside = phase >= start - 1 && phase <= start + SIGNAL_WINDOW;
+        if (!inside) {
+            fail(player, session, "signal");
+            return;
+        }
+        session.round++;
+        if (session.round >= SIGNAL_ROUNDS) {
+            SESSIONS.remove(player.getUUID());
+            reply(player, session, "ok");
+            switch (session.target) {
+                case CONSOLE -> com.senne.imttech.logic.AuthRequests.spoof(level, session.pos, player.getUUID(), true);
+                case COMPUTER -> {
+                    if (level.getBlockEntity(session.pos) instanceof com.senne.imttech.computer.ComputerBlockEntity computer) {
+                        computer.grantHack(player.getUUID(), now + com.senne.imttech.security.TowerHack.COMPUTER_ACCESS_TICKS);
+                        player.displayClientMessage(Component.literal("Cracked: you can use " + computer.name()
+                                + " for 10 minutes (right-click its monitor).").withStyle(ChatFormatting.GREEN), true);
+                    }
+                }
+                case PHONE -> {
+                    if (session.phone != null) {
+                        com.senne.imttech.security.os.Phones.openCracked(player, session.phone);
+                    }
+                }
+            }
+            level.playSound(null, session.pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.5f, 1.8f);
+            return;
+        }
+        session.roundAt = now;
+        CompoundTag args = new CompoundTag();
+        args.putInt("round", session.round);
+        ModNetwork.sendTo(player, new BypassPayload(session.pos, "round", args));
+    }
+
     // ================================================================ Wat het scherm stuurt
 
     /** Een bericht van het scherm van een speler. */
@@ -386,6 +564,11 @@ public final class Bypass {
             case "cut" -> {
                 if (session.kind == Kind.LASER) {
                     cut(player, session, payload.args().getInt("wire"));
+                }
+            }
+            case "press" -> {
+                if (session.kind == Kind.SIGNAL) {
+                    press(player, session, payload.args().getInt("round"));
                 }
             }
             case "fail" -> {
@@ -725,6 +908,20 @@ public final class Bypass {
             LogicEvents.tamperedLaser(level, session.pos, player);
             return;
         }
+        if (session.kind == Kind.SIGNAL) {
+            switch (session.target) {
+                // Hoofdstuk 173: het opgevangen antwoord wordt "geweigerd" (het diagram ziet request.accepted = false).
+                case CONSOLE -> com.senne.imttech.logic.AuthRequests.spoof(level, session.pos, player.getUUID(), false);
+                // Hoofdstuk 174: een gsm zit op slot, zoals na te veel foute PINs (de eigenaar hoort het).
+                case PHONE -> {
+                    if (session.phone != null) {
+                        com.senne.imttech.security.os.Phones.crackFailed(player, session.phone);
+                    }
+                    return;
+                }
+                case COMPUTER -> { }
+            }
+        }
         LOCKOUTS.computeIfAbsent(player.getUUID(), id -> new HashMap<>())
                 .put(GlobalPos.of(session.dimension, session.pos), level.getGameTime() + Math.round(ImtConfig.Bypass.LOCKOUT_SECONDS * 20));
         LogicEvents.tampered(level, session.pos, player);
@@ -749,10 +946,15 @@ public final class Bypass {
         }
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
+        boolean phone = session.kind == Kind.SIGNAL && session.target == Target.PHONE;
         boolean deviceThere = session.kind == Kind.LASER ? level.getBlockEntity(session.pos) instanceof LaserEmitterBlockEntity
+                : session.kind == Kind.SIGNAL && session.target == Target.COMPUTER
+                ? level.getBlockEntity(session.pos) instanceof com.senne.imttech.computer.ComputerBlockEntity
+                : phone ? session.phone != null && com.senne.imttech.security.os.Phones.hasPhone(player, session.phone)
                 : level.getBlockEntity(session.pos) instanceof InputDeviceBlockEntity;
+        // Een gsm draag je bij je: dan telt niet hoe ver je van de plek loopt waar je begon.
         boolean gone = !player.isAlive() || session.dimension != level.dimension()
-                || player.distanceToSqr(session.pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH;
+                || !phone && player.distanceToSqr(session.pos.getCenter()) > ImtConfig.Bypass.REACH * ImtConfig.Bypass.REACH;
         boolean tooLong = session.kind == Kind.PANEL || session.repair() ? now - session.openedAt > PANEL_TIMEOUT
                 : session.startedAt < 0 && now - session.openedAt > CHOOSE_TIMEOUT;
         if (!deviceThere) {
@@ -790,7 +992,7 @@ public final class Bypass {
 
     /** Hoe lang de klok van deze hack loopt (ticks): het stroomcircuit, of de kluwen van een laserzender. */
     private static int clockTicks(Session session) {
-        return session.kind == Kind.LASER ? session.ticks : CircuitPuzzle.circuitTicks();
+        return session.kind == Kind.LASER ? session.ticks : session.kind == Kind.SIGNAL ? SIGNAL_TICKS : CircuitPuzzle.circuitTicks();
     }
 
     /**

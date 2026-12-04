@@ -1,0 +1,24 @@
+{
+  "name": "Biebia's Industries bunker",
+  "stack": "spine",
+  "entrances": {
+    "underground": [
+      {"room": "hatch", "terrain": "none"},
+      {"room": "stairs", "count": [4, 5], "in": 9, "out": 1, "terrain": "none"}
+    ],
+    "mountain": [
+      {"room": "cliff", "terrain": "none"},
+      {"room": "stairs", "count": [1, 2], "in": 9, "out": 1, "terrain": "none"}
+    ]
+  },
+  "spine": [
+    {"room": "gate"},
+    {"room": "corridor", "count": [3, 4], "slots": [5],
+      "sides": {"required": ["security"], "pool": ["storage", "workshop", "armory", "barracks", "canteen"]}},
+    {"room": "auth"},
+    {"room": "bridge", "in": 7, "out": 7},
+    {"room": "gates"},
+    {"room": "hall", "slots": [6], "sides": {"required": ["power", "servers"]}},
+    {"room": "core"}
+  ]
+}

@@ -66,6 +66,31 @@ public final class BouwwereldClient {
         mc.options.tutorialStep = TutorialSteps.NONE;
         mc.getTutorial().setStep(TutorialSteps.NONE);
         mc.options.save();
+        String proef = System.getProperty("imttech.bouwwereld.proef", "");
+        if (!proef.isBlank()) {
+            // Hoofdstuk 165b: een gewone wereld met dit zaadje (elke keer nieuw), om een gebouw te zien zoals het spel het neerzet.
+            long seed = Long.parseLong(proef.strip());
+            String name = "Proef-" + seed;
+            ImtTech.LOGGER.info("[bouwwereld] gewone proefwereld {} maken", name);
+            java.nio.file.Path folder = mc.gameDirectory.toPath().resolve("saves").resolve(name);
+            if (Files.isDirectory(folder)) {
+                try (java.util.stream.Stream<java.nio.file.Path> files = Files.walk(folder)) {
+                    files.sorted(java.util.Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+                } catch (java.io.IOException e) {
+                    ImtTech.LOGGER.warn("[bouwwereld] oude proefwereld niet weg", e);
+                }
+            }
+            GameRules rules = new GameRules();
+            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+            LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+                    WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, true, false),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
+                            .getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(),
+                    new TitleScreen());
+            return;
+        }
         if (Files.isDirectory(mc.gameDirectory.toPath().resolve("saves").resolve(WORLD))) {
             ImtTech.LOGGER.info("[bouwwereld] wereld openen");
             mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
@@ -94,6 +119,9 @@ public final class BouwwereldClient {
         switch (step.split(" ")[0]) {
             case "wait" -> waitUntil = inWorld + Integer.parseInt(rest);
             case "cmd" -> DevWorld.command(rest);
+            // Als de speler zelf (dan werkt alles wat de speler verplaatst, zoals /bw test en /bw goto).
+            case "pcmd" -> DevWorld.onServer(player -> player.server.getCommands().performPrefixedCommand(
+                    player.createCommandSourceStack(), rest));
             case "tp" -> DevWorld.command("tp @p " + rest);
             case "shot" -> {
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, rest + ".png", mc.getMainRenderTarget(), m -> {});

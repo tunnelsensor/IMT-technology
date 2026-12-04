@@ -197,6 +197,49 @@ public final class AuthRequests {
         return false;
     }
 
+    // ================================================================ Het signaal opvangen (hoofdstuk 173)
+
+    /** Wacht deze speler op een antwoord bij deze console (in deze wereld)? */
+    public static boolean hasPending(ServerLevel level, BlockPos console, UUID player) {
+        Map<BlockPos, List<Request>> perCore = PENDING.get(level.dimension());
+        if (perCore != null) {
+            for (List<Request> open : perCore.values()) {
+                for (Request request : open) {
+                    if (request.player().equals(player) && request.console().equals(console)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Hoofdstuk 173 (jouw wens: "het signaal opvangen"): een hacker ving met de Bypass Kit het antwoord op zijn eigen verzoek
+     * bij deze console op. Gelukt = geaccepteerd, mislukt = geweigerd, door "an intercepted signal" (dat staat zo in het
+     * logboek). Het diagram ziet het als elk ander antwoord ({@code request.accepted}). Geeft false als er geen verzoek was.
+     */
+    public static boolean spoof(ServerLevel level, BlockPos console, UUID player, boolean accepted) {
+        Map<BlockPos, List<Request>> perCore = PENDING.get(level.dimension());
+        if (perCore == null) {
+            return false;
+        }
+        for (Map.Entry<BlockPos, List<Request>> entry : perCore.entrySet()) {
+            for (Request request : new ArrayList<>(entry.getValue())) {
+                if (!request.player().equals(player) || !request.console().equals(console)) {
+                    continue;
+                }
+                if (!(level.getBlockEntity(entry.getKey()) instanceof SecurityCoreBlockEntity core)) {
+                    return false;
+                }
+                entry.getValue().remove(request);
+                finish(level, core, request, accepted, "An intercepted signal");
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Elke tick (vanuit de kern): te lang gewacht = geweigerd; intussen blijft het lampje van de console oranje. */
     public static void tick(ServerLevel level, SecurityCoreBlockEntity core) {
         Map<BlockPos, List<Request>> perCore = PENDING.get(level.dimension());

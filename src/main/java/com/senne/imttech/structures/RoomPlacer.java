@@ -25,10 +25,32 @@ public final class RoomPlacer {
     /** Zet een willekeurige toren neer met zijn plein op {@code foot}; geeft de indeling terug (onder naar boven). */
     public static List<String> placeTower(ServerLevel level, BlockPos foot, Rotation rotation, Random random) {
         List<String> layout = TowerLayout.random(random);
+        java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf =
+                room -> level.getStructureManager().getOrCreate(TowerPiece.template(room)).getSize();
         for (int i = 0; i < layout.size(); i++) {
-            place(level, TowerPiece.template(layout.get(i)), foot.above(TowerLayout.baseOf(i)), rotation);
+            place(level, TowerPiece.template(layout.get(i)), foot.above(TowerLayout.baseOf(layout, i, sizeOf)), rotation);
         }
         return layout;
+    }
+
+    /**
+     * Hoofdstuk 165b: een nieuwe bunker van Biebia's neerzetten met zijn ingang (plan-punt (0, 0, 0): het midden van de
+     * noordkant van de eerste kamer, op de loophoogte) op {@code entrance}, gedraaid met {@code turn}. Het gesteente eromheen
+     * zet de oproeper zelf neer (voor de tests: een blok steen). Geeft de geplaatste kamers terug.
+     */
+    public static List<SpinePlan.Placed> placeRavenBunker(ServerLevel level, BlockPos entrance, Rotation turn, String variant,
+                                                         Random random) {
+        BuildingRules rules = BuildingRules.get(RavenBunkerPiece.BUILDING);
+        if (rules == null) {
+            return List.of();
+        }
+        java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf =
+                room -> level.getStructureManager().getOrCreate(RavenBunkerPiece.template(room)).getSize();
+        List<SpinePlan.Placed> placed = RavenBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf), entrance, turn);
+        for (SpinePlan.Placed piece : placed) {
+            place(level, RavenBunkerPiece.template(piece.room()), piece.pos(), piece.rotation());
+        }
+        return placed;
     }
 
     /** Zet een willekeurige bunker neer met zijn ingang op {@code entrance}, de berg in naar {@code rotation}. */
