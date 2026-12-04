@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 /**
  * Eén stuk van de bunker: vroeger het hele bestand biebia_bunker.nbt, sinds hoofdstuk 51 een zaal uit
- * data/imttech/structure/bunker/ (zie tools/generate_bunker_rooms.py), gedraaid zodat de ingang de berg uit kijkt.
+ * data/imttech/structure/bunker/ (zie tools/bouwwereld.py), gedraaid zodat de ingang de berg uit kijkt.
  *
  * In de bestanden staan de soldaten als "data-markeringen": een structuurblok met de tekst
  * raven_soldier. Als Minecraft zo'n blok neerzet, roept het handleDataMarker aan; daar halen
@@ -65,7 +65,7 @@ public class BiebiaBunkerPiece extends TemplateStructurePiece {
     public static final ResourceLocation REACTOR = template(com.senne.imttech.structures.BunkerLayout.REACTOR);
     /**
      * De stukken kabel die tot 1 december in het reactorstuk ontbraken, in de maat van het bestand (zie
-     * tools/generate_bunker_rooms.py, build_reactor_piece): het knooppunt boven de twee generatoren, en de kabel van de vloer
+     * tools/bouwwereld.py, het reactorstuk): het knooppunt boven de twee generatoren, en de kabel van de vloer
      * de zuil op naar het torentje in de hal. Zonder die stukken had in een bunker uit zalen niets stroom.
      */
     private static final java.util.List<BlockPos> REACTOR_CABLES = java.util.List.of(

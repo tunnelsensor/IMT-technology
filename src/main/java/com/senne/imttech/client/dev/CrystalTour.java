@@ -38,7 +38,7 @@ final class CrystalTour {
     /** De naam van de nep-speler wiens bloed in het kristal gaat. */
     private static final String VICTIM = "Lotte";
 
-    /** De cradle (zie tools/generate_end_lab.py: CRADLE = 16, 2, 38; de vloer van de rondleiding ligt op laag 0). */
+    /** De cradle (in end_lab.nbt staat de kern op 16, 2, 38; de vloer van de rondleiding ligt op laag 0). */
     static BlockPos cradle(BlockPos o) {
         return o.offset(16, 2, 38);
     }

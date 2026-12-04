@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
- * Het End Lab van Biebia's (hoofdstuk 164) als één stuk: data/imttech/structure/end_lab.nbt (zie tools/generate_end_lab.py),
+ * Het End Lab van Biebia's (hoofdstuk 164) als één stuk: data/imttech/structure/end_lab.nbt (zie tools/bouwwereld.py),
  * gedraaid zoals EndLabStructure het koos. De soldaten en de bewaker met de staff-kaart staan erin als markeringen, net als
  * in de toren (zie TowerPiece).
  */

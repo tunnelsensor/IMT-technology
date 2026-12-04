@@ -10,7 +10,7 @@ import java.util.Random;
  * toren is anders"; jouw antwoorden: de lobby, de kluis en het dak liggen vast, de rest is een willekeurige keuze,
  * volgorde en aantal (5 tot 8 verdiepingen), en er mochten een stuk of zes nieuwe kamers bij.
  *
- * De stukken staan in data/imttech/structure/tower/ (zie tools/generate_tower_rooms.py): onderaan altijd "lobby",
+ * De stukken staan in data/imttech/structure/tower/ (zie tools/bouwwereld.py): onderaan altijd "lobby",
  * bovenaan altijd "top" (de lasergang, de kluis, het penthouse en het dak). Daartussen {@link #MIN_FLOORS} tot
  * {@link #MAX_FLOORS} tussenverdiepingen uit {@link #ROOMS}, elke soort hooguit één keer; "security" (de kern) zit er
  * altijd bij, want zonder kern is er geen beveiliging te hacken, en sinds hoofdstuk 54 ook "power" (de generatorkamer,

@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * Een soldaat staat in een kamerbestand als een markering (een structure block in de stand DATA) met de tekst
  * {@code raven_soldier}. Sinds hoofdstuk 60 mag daar zijn route achter staan: verschuivingen vanaf zijn eigen plek,
  * gescheiden door puntkomma's, zoals {@code raven_soldier;2,0,0;2,0,5;-3,0,5}. De generatoren schrijven die
- * ({@code soldier(x, y, z, route=[(x, z), ...])} in tools/generate_bunker.py en generate_bunker_rooms.py). Omdat het
+ * ({@code soldier(x, y, z, route=[(x, z), ...])} in tools/generate_bunker.py en tools/bouwwereld.py). Omdat het
  * verschuivingen zijn, schuiven ze mee als een zaal opgeschoven wordt, en hier draaien we ze mee met het stuk (een
  * bunker ligt in elke richting de berg in). Een bewaker van de toren ({@code raven_guard}, zie TowerGuards) kan
  * dezelfde route-tekst krijgen.

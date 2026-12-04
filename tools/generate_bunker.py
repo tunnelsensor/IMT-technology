@@ -96,7 +96,7 @@ def soldier(x, y, z, route=None):
     Hitman): met een route (plekken (x, z) op dezelfde hoogte) loopt hij die rond en kijkt hij bij elk punt even om zich
     heen; zonder route staat hij op zijn post (in de bunker heeft sinds 8 november elke soldaat een route, zie
     check_routes). De route staat als verschuivingen in de markering
-    ("raven_soldier;2,0,0;2,0,5"), zodat ze meeschuiven met shift() in generate_bunker_rooms.py en de mod ze mee kan
+    ("raven_soldier;2,0,0;2,0,5"), zodat ze meeschuiven met shift() in de bunker-kamers (tools/bouwwereld.py) en de mod ze mee kan
     draaien met het stuk (RavenRoutes).
     """
     put(x, y, z, "minecraft:structure_block", {"mode": "data"},

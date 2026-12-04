@@ -97,7 +97,7 @@ final class ShowcaseScene {
     static final BlockPos HUT = new BlockPos(14, -60, 36);
     /** Het midden van het wrak van de neergestorte satelliet (op het gras, ver naar het westen). */
     static final BlockPos CRASH_SITE = new BlockPos(-80, -61, 0);
-    /** De zwarte doos in de romp van het wrak (plek 15, 2, 16 in generate_crash_site.py). */
+    /** De zwarte doos in de romp van het wrak (plek 15, 2, 16 in crashed_satellite.nbt). */
     static final BlockPos BLACK_BOX = CRASH_SITE.offset(-1, 0, 0);
     /**
      * Waar je voor de deur van de Biebia's Industries-bunker staat (de ingang kijkt naar het noorden, de bunker

@@ -60,7 +60,7 @@ public final class ImtRaids {
     /** De Biebia's Industries Tower, om te herkennen dat je in hun gebouw staat te slopen. */
     private static final ResourceKey<Structure> BIEBIA_TOWER = ResourceKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "biebia_tower"));
-    /** Het wrak van een Biebia's Industries-satelliet (zie tools/generate_crash_site.py). */
+    /** Het wrak van een Biebia's Industries-satelliet (zie tools/bouwwereld.py). */
     private static final ResourceKey<Structure> CRASHED_SATELLITE = ResourceKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "crashed_satellite"));
 

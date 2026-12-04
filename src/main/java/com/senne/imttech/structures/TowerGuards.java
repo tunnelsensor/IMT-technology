@@ -29,7 +29,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * De bewakers van een Biebia's Industries Tower en wat ze op zak hebben (hoofdstuk 54, jouw notitie: "al
  * geconfigureerde keycards die je kunt krijgen van de guards die je toevoegt, makkelijker door de security").
  *
- * - Een <b>guard</b> (de markering "raven_guard" in de lobby en voor de generatorkamer, zie tools/generate_tower_rooms.py)
+ * - Een <b>guard</b> (de markering "raven_guard" in de lobby en voor de generatorkamer, zie tools/bouwwereld.py)
  *   is een Raven-soldaat die bij zijn dood een keycard van de toren laat vallen: geschreven op de kern van de toren, in de
  *   groep "staff". De kern krijgt die groep en de kaart pas op dat moment (de kern weet pas in de wereld wat zijn IP is).
  * - Biebia's kern (een kern van niemand) krijgt bij zijn eerste tick het diagram <b>"Generator room"</b>: een staff-kaart

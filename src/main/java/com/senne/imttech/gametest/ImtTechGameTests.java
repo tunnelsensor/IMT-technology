@@ -161,7 +161,7 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Het wrak van de neergestorte satelliet (zie tools/generate_crash_site.py; in de test ligt
+     * Het wrak van de neergestorte satelliet (zie tools/bouwwereld.py; in de test ligt
      * alles één blok hoger): in de romp staat de zwarte doos met de satelliet-onderdelen, en de
      * reactor gloeit nog met een blauw vuurtje ernaast.
      */

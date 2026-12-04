@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 public class BiebiaBunkerStructure extends Structure {
     public static final MapCodec<BiebiaBunkerStructure> CODEC = simpleCodec(BiebiaBunkerStructure::new);
 
-    /** De breedte van elk stuk (zie tools/generate_bunker_rooms.py). */
+    /** De breedte van elk stuk (zie tools/bouwwereld.py). */
     private static final int WIDTH = 35;
     /** Waar in het bestand de ingang zit: het midden van de voorkant, op de vloer. */
     private static final BlockPos ENTRANCE = new BlockPos(17, 0, 0);

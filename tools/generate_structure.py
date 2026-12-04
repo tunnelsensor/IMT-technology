@@ -1456,7 +1456,7 @@ def furnish():
     - penthouse: een zithoek en nog een harnas in een vitrine;
     - overal: plantjes langs de ramen.
 
-    Sinds hoofdstuk 51 (4 november) is dit per verdieping een eigen functie, zodat generate_tower_rooms.py elke
+    Sinds hoofdstuk 51 (4 november) is dit per verdieping een eigen functie, zodat de toren-kamers (tools/bouwwereld.py) elke
     verdieping apart kan bouwen; hier samen geeft het precies dezelfde toren als vroeger.
     """
     furnish_lobby()

@@ -3000,8 +3000,8 @@ zodra zijn kern weer geladen wordt (daarna niet meer: knip je er een door, dan b
 torentjes en laserwanden ook aan.
 
 De klassieke toren en bunker in één stuk bestaan nog (`biebia_tower.nbt`, `biebia_bunker.nbt`): die zie
-je in de showcase. De kamers maak je met `python tools/generate_tower_rooms.py` en
-`python tools/generate_bunker_rooms.py` (ze staan in `data/imttech/structure/tower/` en `bunker/`).
+je in de showcase. De kamers bewerk je in de bouwwereld (`python tools/bouwwereld.py`, `/bw save`) en
+de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 
 ### De Biebia's Industries-bunker
 Ergens in de bergen heeft Raven een geheime basis uitgehakt. Je
@@ -4369,7 +4369,7 @@ showcase en staat hij bij NIEUW.
   het vanuit zes hoeken zonder het spel te starten (`--views left,top,fp`, of `--crop` om in te zoomen).
 - **De toren verbouwen**: `python tools/generate_structure.py`, of bouw hem in het spel met een
   structuurblok en sla hem op als `imttech:biebia_tower`.
-- **Het satellietwrak verbouwen**: `python tools/generate_crash_site.py` (of in het spel opslaan
+- **Het satellietwrak verbouwen**: in de bouwwereld (`python tools/bouwwereld.py`, `/bw save crashed_satellite`), of in het spel opslaan
   als `imttech:crashed_satellite`).
 - **Komen de structuren echt in de wereld?** `gradlew runStructureCheck` start een server met
   een gewone wereld (in `run-structures`), zoekt de dichtstbijzijnde Biebia's Industries Tower, het

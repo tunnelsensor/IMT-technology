@@ -9,7 +9,7 @@ import java.util.Random;
  * Welke zalen een Biebia's Industries-bunker krijgt, en in welke volgorde (hoofdstuk 51, 4 november). Jouw antwoorden:
  * de ingang en de kluis liggen vast, daartussen 3 tot 6 zalen in een willekeurige keuze en volgorde.
  *
- * De stukken staan in data/imttech/structure/bunker/ (zie tools/generate_bunker_rooms.py): vooraan altijd "entrance",
+ * De stukken staan in data/imttech/structure/bunker/ (zie tools/bouwwereld.py): vooraan altijd "entrance",
  * achteraan altijd "vault". Daartussen {@link #MIN_HALLS} tot {@link #MAX_HALLS} zalen uit {@link #HALLS}, elke soort
  * hooguit één keer; "reactor" zit er altijd bij, want die geeft de laserwanden en de torentjes hun stroom.
  */

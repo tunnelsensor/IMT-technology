@@ -24,8 +24,8 @@ In het spel (typ /bw voor de hulp):
 
 Opslaan schrijft rechtstreeks in src/main/resources/data/imttech/structure/ (de broncode). Het oude bestand gaat
 eerst naar run-bouwwereld/bouwwereld-backups/. Met "git status" zie je welke kamers veranderden; na een nieuwe build
-zitten ze in de mod. Draai de oude Python-generators (generate_tower_rooms.py, generate_bunker_rooms.py,
-generate_end_lab.py, generate_crash_site.py) niet meer: die overschrijven je werk.
+zitten ze in de mod. De oude generators voor de kamers (generate_tower_rooms.py, generate_bunker_rooms.py,
+generate_end_lab.py, generate_crash_site.py) zijn weggehaald: ze zouden je werk overschrijven.
 
 Geen extra Python-pakketten nodig.
 """
