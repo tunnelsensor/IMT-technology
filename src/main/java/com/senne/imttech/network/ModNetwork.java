@@ -67,7 +67,7 @@ public final class ModNetwork {
      * stuurt het circuit en of de lezer gekraakt is mee in de blokupdate van de lezer, en er zijn twee nieuwe items (de
      * Reader Remote en de Reader Receiver, met hun gegevens).
      */
-    private static final String PROTOCOL_VERSION = "60";
+    private static final String PROTOCOL_VERSION = "61";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -257,6 +257,12 @@ public final class ModNetwork {
                 }
             }
         });
+        // Hoofdstuk 165a stap 5: het scherm van een spawnblok bewaren.
+        registrar.playToServer(SpawnBlockSavePayload.TYPE, SpawnBlockSavePayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.senne.imttech.bouwwereld.SpawnBlocks.save(player, payload);
+            }
+        });
         // De trainingsblokken (hoofdstuk 26): de instellingen van een Training Start-blok bewaren.
         registrar.playToServer(TrainingActionPayload.TYPE, TrainingActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
@@ -356,6 +362,8 @@ public final class ModNetwork {
                 (payload, context) -> ClientPayloadHandlers.onLaserOpen(payload, context));
         registrar.playToClient(RobotOpenPayload.TYPE, RobotOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onRobotOpen(payload, context));
+        registrar.playToClient(SpawnBlockOpenPayload.TYPE, SpawnBlockOpenPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandlers.onSpawnBlockOpen(payload, context));
         registrar.playToClient(TrainingOpenPayload.TYPE, TrainingOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onTrainingOpen(payload, context));
         registrar.playToClient(RcCarOpenPayload.TYPE, RcCarOpenPayload.STREAM_CODEC,

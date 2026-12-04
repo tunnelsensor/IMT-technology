@@ -561,6 +561,20 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /**
+     * Hoofdstuk 165a stap 5: het spawnblok (alleen voor de bouwwereld en kamerbestanden): onzichtbaar en onbreekbaar in een gewone
+     * wereld, je loopt erdoor, en het zet bij zijn eerste tick zijn robot, drone, soldaat of bewaker neer.
+     */
+    public static final DeferredBlock<com.senne.imttech.bouwwereld.SpawnBlock> SPAWN_BLOCK = BLOCKS.registerBlock(
+            "spawn_block", com.senne.imttech.bouwwereld.SpawnBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     /** Hoofdstuk 26: het Training End-blok (een redstone-puls en zijn programma bij elke treffer). */
     public static final DeferredBlock<com.senne.imttech.training.TrainingEndBlock> TRAINING_END = BLOCKS.registerBlock(
             "training_end", com.senne.imttech.training.TrainingEndBlock::new,

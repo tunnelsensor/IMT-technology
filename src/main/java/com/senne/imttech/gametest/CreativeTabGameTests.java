@@ -61,7 +61,8 @@ public final class CreativeTabGameTests {
         }
 
         // De oude Raven Turret (hoofdstuk 54: nu een laserturret) blijft bestaan voor oude werelden, maar staat nergens meer.
-        Set<Item> nowhere = Set.of(ModItems.CRACKED_BLOCK.get(), ModItems.BLOCK_POWDER.get(), ModItems.RAVEN_TURRET.get());
+        Set<Item> nowhere = Set.of(ModItems.CRACKED_BLOCK.get(), ModItems.BLOCK_POWDER.get(), ModItems.RAVEN_TURRET.get(),
+                ModItems.SPAWN_BLOCK.get()); // hoofdstuk 165a: het spawnblok krijg je in de bouwwereld met /bw spawn
         for (DeferredHolder<Item, ? extends Item> holder : ModItems.ITEMS.getEntries()) {
             Item item = holder.get();
             Set<String> tabs = tabsOf.getOrDefault(item, Set.of());

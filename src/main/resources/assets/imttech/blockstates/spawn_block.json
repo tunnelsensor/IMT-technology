@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "imttech:block/spawn_block" },
+    "facing=east": { "model": "imttech:block/spawn_block", "y": 90 },
+    "facing=south": { "model": "imttech:block/spawn_block", "y": 180 },
+    "facing=west": { "model": "imttech:block/spawn_block", "y": 270 }
+  }
+}

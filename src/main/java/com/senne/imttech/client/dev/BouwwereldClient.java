@@ -43,13 +43,19 @@ public final class BouwwereldClient {
      * "wait 100;cmd bw save all;tp 0 -60 -10 0 20;shot bw01;quit". Leeg = niets (jij speelt zelf).
      */
     private static final java.util.ArrayDeque<String> AUTO = new java.util.ArrayDeque<>(java.util.Arrays.stream(
-            System.getProperty("imttech.bouwwereld.auto", "").split(";")).map(String::trim).filter(s -> !s.isEmpty()).toList());
+            autoSteps(System.getProperty("imttech.bouwwereld.auto", ""))).map(String::trim).filter(s -> !s.isEmpty()).toList());
+    /** De stappen: gescheiden door ";", of door "|" als die erin staat (dan mag een stap zelf een ";" bevatten, zoals SNBT). */
+    private static String[] autoSteps(String text) {
+        return text.contains("|") ? text.split("[|]") : text.split(";");
+    }
+
     private static int inWorld;
     private static int waitUntil;
 
     private static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (opened && mc.player != null && mc.getSingleplayerServer() != null && mc.screen == null && !AUTO.isEmpty()) {
+        if (opened && mc.player != null && mc.getSingleplayerServer() != null && !AUTO.isEmpty()
+                && (mc.screen == null || mc.screen instanceof com.senne.imttech.client.os.SpawnBlockScreen)) {
             autoTick(mc);
         }
         if (opened || !(mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen)) {
@@ -93,6 +99,14 @@ public final class BouwwereldClient {
                 net.minecraft.client.Screenshot.grab(mc.gameDirectory, rest + ".png", mc.getMainRenderTarget(), m -> {});
                 waitUntil = inWorld + 5;
             }
+            case "screen" -> { // het scherm van het spawnblok op x y z (hoofdstuk 165a stap 5)
+                String[] xyz = rest.split(" ");
+                net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
+                        Integer.parseInt(xyz[2]));
+                DevWorld.onServer(player -> com.senne.imttech.bouwwereld.SpawnBlocks.open(player, at));
+                waitUntil = inWorld + 10;
+            }
+            case "esc" -> mc.setScreen(null);
             case "quit" -> mc.stop();
             default -> ImtTech.LOGGER.warn("[bouwwereld] auto: onbekende stap {}", step);
         }

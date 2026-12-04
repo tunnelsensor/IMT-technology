@@ -112,17 +112,25 @@ public final class TowerGuards {
 
     /** Hetzelfde, met zijn route (hoofdstuk 60; de bewakers van de toren staan op een post: leeg). */
     public static void spawnGuard(ServerLevelAccessor level, BlockPos pos, RandomSource random, List<BlockPos> route) {
+        spawnGuard(level, pos, random.nextFloat() * 360, route, "", "", 0);
+    }
+
+    /** Hoofdstuk 165a stap 5: een bewaker uit een spawnblok: zijn kijkrichting, route en de kaart die hij draagt. */
+    public static @org.jetbrains.annotations.Nullable RavenSoldierEntity spawnGuard(ServerLevelAccessor level, BlockPos pos, float yaw,
+            List<BlockPos> route, String groups, String label, int colour) {
         ServerLevel serverLevel = level.getLevel();
         RavenSoldierEntity soldier = ModEntities.RAVEN_SOLDIER.get().create(serverLevel);
         if (soldier == null) {
-            return;
+            return null;
         }
-        soldier.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360, 0);
+        soldier.setCard(groups, label, colour);
+        soldier.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
         soldier.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         soldier.setPersistenceRequired();
         soldier.setKeycardGuard(true);
         soldier.setRoute(route);
         level.addFreshEntityWithPassengers(soldier);
+        return soldier;
     }
 
     /**
@@ -130,18 +138,42 @@ public final class TowerGuards {
      * Leeg als er geen kern is (de bewaker liep ver weg) of de kern vol zit.
      */
     public static ItemStack staffCard(ServerLevel level, BlockPos at) {
+        return staffCard(level, at, "", "", 0);
+    }
+
+    /**
+     * Hoofdstuk 165a stap 5: de kaart van een bewaker uit een spawnblok, in de keycardgroepen die daar staan (komma's ertussen;
+     * leeg = "staff"), met dat etiket en die kleur (leeg en 0 = "Staff pass", groen). Een groep die de kern nog niet kent,
+     * komt erbij (bovenaan).
+     */
+    public static ItemStack staffCard(ServerLevel level, BlockPos at, String groups, String label, int colour) {
         SecurityCoreBlockEntity core = SecurityCores.coreAt(level, at);
         if (core == null) {
             return ItemStack.EMPTY;
         }
         core.ensureSystem(level);
         LogicStore store = core.logic();
-        if (!store.hasGroup(STAFF)) {
-            store.addGroup(STAFF, "");
+        List<String> wanted = new java.util.ArrayList<>();
+        for (String group : (groups == null ? "" : groups).split(",")) {
+            if (!group.isBlank()) {
+                wanted.add(group.strip());
+            }
         }
-        LogicStore.Card card = store.issue("Staff pass", 2, "Biebia", STAFF);
+        if (wanted.isEmpty()) {
+            wanted.add(STAFF);
+        }
+        for (String group : wanted) {
+            if (!store.hasGroup(group)) {
+                store.addGroup(group, "");
+            }
+        }
+        LogicStore.Card card = store.issue(label == null || label.isBlank() ? "Staff pass" : label.strip(),
+                colour >= 1 && colour <= 8 ? colour : 2, "Biebia", wanted.getFirst());
         if (card == null) {
             return ItemStack.EMPTY;
+        }
+        for (String group : wanted.subList(1, wanted.size())) {
+            store.addToGroup(card.number(), group);
         }
         ItemStack stack = new ItemStack(ModItems.KEYCARD.get());
         KeycardItem.write(stack, KeycardData.forCore(core, card.number(), card.colour(), card.label()));

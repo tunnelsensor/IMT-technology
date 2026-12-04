@@ -291,6 +291,14 @@ public final class ClientPayloadHandlers {
     }
 
     /** Het scherm van een trainingsblok openen (sneak + rechtsklik, hoofdstuk 26): de instellingen van een Start-blok. */
+    /** Hoofdstuk 165a stap 5: het scherm van een spawnblok. */
+    public static void onSpawnBlockOpen(com.senne.imttech.network.SpawnBlockOpenPayload payload, IPayloadContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            mc.setScreen(new com.senne.imttech.client.os.SpawnBlockScreen(payload.pos(), payload.data()));
+        }
+    }
+
     public static void onTrainingOpen(com.senne.imttech.network.TrainingOpenPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null && !payload.end()) {

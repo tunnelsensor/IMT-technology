@@ -370,6 +370,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ROBOT_DOCK = ITEMS.registerSimpleBlockItem("robot_dock",
             ModBlocks.ROBOT_DOCK, new Item.Properties());
 
+    /** Hoofdstuk 165a stap 5: het spawnblok (in geen enkel tabblad; in de bouwwereld krijg je het met /bw spawn). */
+    public static final DeferredItem<BlockItem> SPAWN_BLOCK = ITEMS.registerSimpleBlockItem("spawn_block",
+            ModBlocks.SPAWN_BLOCK, new Item.Properties());
+
     /** Hoofdstuk 26: de trainingsblokken. */
     public static final DeferredItem<BlockItem> TRAINING_START = ITEMS.registerSimpleBlockItem("training_start",
             ModBlocks.TRAINING_START, new Item.Properties());

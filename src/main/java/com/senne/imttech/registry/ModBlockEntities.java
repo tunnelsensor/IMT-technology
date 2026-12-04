@@ -225,6 +225,12 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.training.TrainingStartBlockEntity::new,
                             java.util.Set.of(ModBlocks.TRAINING_START.get()), null));
 
+    /** Hoofdstuk 165a stap 5: wat een spawnblok neerzet (soort, code, route, kaart). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.bouwwereld.SpawnBlockEntity>> SPAWN_BLOCK =
+            BLOCK_ENTITIES.register("spawn_block",
+                    () -> new BlockEntityType<>(com.senne.imttech.bouwwereld.SpawnBlockEntity::new,
+                            java.util.Set.of(ModBlocks.SPAWN_BLOCK.get()), null));
+
     /** Hoofdstuk 26: het programma van een Training End-blok. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.training.TrainingEndBlockEntity>> TRAINING_END =
             BLOCK_ENTITIES.register("training_end",

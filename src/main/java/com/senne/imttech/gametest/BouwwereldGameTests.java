@@ -180,6 +180,104 @@ public final class BouwwereldGameTests {
         helper.succeed();
     }
 
+    /** Stap 5: de route van een spawnblok draait mee met het gebouw (het blok onthoudt naar waar het keek toen je hem schreef). */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void a_spawn_block_route_turns_with_the_building(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(100, 64, 100);
+        // Geschreven toen het blok naar het noorden keek: 3 blokken naar het zuiden (z+3) en 2 naar het oosten (x+2).
+        java.util.Map<net.minecraft.core.Direction, BlockPos> expected = java.util.Map.of(
+                net.minecraft.core.Direction.NORTH, new BlockPos(102, 64, 103),
+                net.minecraft.core.Direction.EAST, new BlockPos(97, 64, 102), // een kwartslag met de klok mee: (x,z) -> (-z, x)
+                net.minecraft.core.Direction.SOUTH, new BlockPos(98, 64, 97),
+                net.minecraft.core.Direction.WEST, new BlockPos(103, 64, 98));
+        for (var entry : expected.entrySet()) {
+            var state = ModBlocks.SPAWN_BLOCK.get().defaultBlockState()
+                    .setValue(com.senne.imttech.bouwwereld.SpawnBlock.FACING, entry.getKey());
+            var block = new com.senne.imttech.bouwwereld.SpawnBlockEntity(pos, state);
+            CompoundTag data = new CompoundTag();
+            data.putString("Kind", "RAVEN_SOLDIER");
+            ListTag route = new ListTag();
+            route.add(new net.minecraft.nbt.IntArrayTag(new int[] {2, 0, 3}));
+            data.put("Route", route);
+            block.loadWithComponents(data, helper.getLevel().registryAccess());
+            List<BlockPos> world = com.senne.imttech.bouwwereld.SpawnBlocks.worldRoute(pos, entry.getKey(), block);
+            helper.assertTrue(world.equals(List.of(entry.getValue())),
+                    "Kijkt het blok naar " + entry.getKey() + ", dan ligt de stap op " + world + " in plaats van " + entry.getValue());
+        }
+        helper.succeed();
+    }
+
+    /** Stap 5: een spawnblok met een bewakersrobot: van niemand, aan, met zijn programma, squad en naam, op zijn dock. */
+    @GameTest(template = "empty", timeoutTicks = 60, batch = "rooms")
+    public static void a_spawn_block_puts_down_its_robot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(2, 2, 2);
+        helper.setBlock(at, ModBlocks.SPAWN_BLOCK.get());
+        var block = (com.senne.imttech.bouwwereld.SpawnBlockEntity) helper.getBlockEntity(at);
+        CompoundTag data = new CompoundTag();
+        data.putString("Kind", "GUARD_ROBOT");
+        data.putString("Label", "Test bot");
+        data.putString("Squad", "Test squad");
+        data.putString("ProgName", "Stand still");
+        data.putString("Code", "when started:\n    wait(1)\n");
+        data.putBoolean("Dock", true);
+        block.loadWithComponents(data, level.registryAccess());
+        BlockPos world = helper.absolutePos(at);
+        helper.runAfterDelay(25, () -> {
+            var robots = level.getEntitiesOfClass(com.senne.imttech.robot.GuardRobotEntity.class,
+                    new net.minecraft.world.phys.AABB(world).inflate(3));
+            helper.assertTrue(robots.size() == 1, "Er staan " + robots.size() + " robots in plaats van 1");
+            var robot = robots.getFirst();
+            helper.assertTrue("Test squad".equals(robot.squad()), "De robot zit in squad " + robot.squad());
+            helper.assertTrue(robot.program() != null && "Stand still".equals(robot.program().name()), "De robot heeft zijn programma niet");
+            helper.assertTrue(robot.owner() == null && robot.isActive(), "De robot is van iemand, of staat uit");
+            helper.assertTrue(robot.getName().getString().startsWith("Test bot"), "De robot heet " + robot.getName().getString());
+            helper.assertTrue(level.getBlockState(world).is(ModBlocks.ROBOT_DOCK.get()), "Er staat geen dock op de plek van het spawnblok");
+            robot.discard();
+            level.setBlock(world, Blocks.AIR.defaultBlockState(), 3);
+            helper.succeed();
+        });
+    }
+
+    /** Stap 5: een bewaker uit een spawnblok draagt de kaart die er staat: zijn groepen (nieuw op de kern), etiket en kleur. */
+    @GameTest(template = "empty", timeoutTicks = 60, batch = "rooms")
+    public static void a_spawn_block_guard_carries_his_card(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corePos = new BlockPos(1, 2, 1);
+        helper.setBlock(corePos, ModBlocks.SECURITY_CORE.get());
+        SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(corePos);
+        core.ensureSystem(level);
+        BlockPos at = new BlockPos(4, 2, 4);
+        helper.setBlock(at, ModBlocks.SPAWN_BLOCK.get());
+        var block = (com.senne.imttech.bouwwereld.SpawnBlockEntity) helper.getBlockEntity(at);
+        CompoundTag data = new CompoundTag();
+        data.putString("Kind", "BIEBIA_GUARD");
+        data.putString("Label", "Armory pass");
+        data.putString("CardGroups", "Armory,Storage");
+        data.putInt("CardColour", 4);
+        block.loadWithComponents(data, level.registryAccess());
+        BlockPos world = helper.absolutePos(at);
+        helper.runAfterDelay(25, () -> {
+            var guards = level.getEntitiesOfClass(com.senne.imttech.raven.RavenSoldierEntity.class,
+                    new net.minecraft.world.phys.AABB(world).inflate(3));
+            helper.assertTrue(guards.size() == 1 && guards.getFirst().isKeycardGuard(), "Er staat geen bewaker");
+            var guard = guards.getFirst();
+            helper.assertTrue("Armory,Storage".equals(guard.cardGroups()), "De bewaker draagt de groepen " + guard.cardGroups());
+            // De kaart die hij laat vallen (zoals bij zijn dood): op deze kern, in beide groepen.
+            var card = com.senne.imttech.structures.TowerGuards.staffCard(level, guard.blockPosition(), guard.cardGroups(),
+                    "Armory pass", 4);
+            var written = card.isEmpty() ? null : com.senne.imttech.logic.KeycardItem.data(card);
+            helper.assertTrue(written != null && "Armory pass".equals(written.label()) && written.colour() == 4,
+                    "De kaart is niet goed: " + written);
+            var issued = core.logic().card(written.number());
+            helper.assertTrue(issued != null && issued.groups().contains("Armory") && issued.groups().contains("Storage"),
+                    "De kaart zit niet in beide groepen: " + (issued == null ? "-" : issued.groups()));
+            guard.discard();
+            helper.setBlock(corePos, Blocks.AIR);
+            helper.succeed();
+        });
+    }
+
     /** Stap 3: een poort uit een kamerbestand krijgt in het netwerkboek de naam en groep die hij in zijn blok droeg (één keer). */
     @GameTest(template = "empty", timeoutTicks = 40, batch = "rooms")
     public static void a_gate_from_a_room_file_keeps_its_name_and_group(GameTestHelper helper) {

@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 737 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 740 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -11283,7 +11283,12 @@ Stappen:
   - **Ook opgelost**: een zender in de vloer of het plafond draaide zijn wand niet mee in een gedraaid gebouw (`LaserEmitterBlock.rotate`); de platen van een laserbrug, een gekraakte lezer, doorgeknipte draden en een brandend serverrek gingen mee in het bestand (nu niet meer); lampjes, speakers en knoppen worden bij het opslaan weer "uit". Een plek die niet in het bestand staat (waar in een berg het gesteente moet blijven), staat op het kavel als onzichtbare structure void, zodat hij ook na het opslaan niet in het bestand komt (anders groef het gebouw daar een gat).
   - **De torentest** (`biebia_tower_has_guard_robots`, zie Open hieronder): een Robot of Drone Dock hoort nu ook bij een kern als het aan zijn kabel hangt. In een test (geen echt gebouw) pikte de kern van een buurtest anders een dock in. De test van de bouwwereld staat weer aan, met twee nieuwe tests erbij (een kern uit een blauwdruk, een poort met zijn naam en groep).
 - [ ] **4. Kabels tussen kamers**: vaste aansluitpunten op de naad tussen twee kamers (zoals de kabelkoker in de liftschacht van de toren), met een kleur in de bouwwereld. Een kabel die op een aansluitpunt eindigt, loopt in het echte gebouw door in de volgende kamer.
-- [ ] **5. Het spawnblok**: een blok dat alleen in de bouwwereld te krijgen is. Je kiest wat er verschijnt (bewakersrobot, drone, Raven-soldaat, Biebia-bewaker), zijn code (dezelfde editor als de app Robots) en zijn route. In de echte wereld wordt het die robot of soldaat. Vervangt de structure blocks met "soldier"/"guard" en de vaste code van `TowerRobots`.
+- [x] **5. Het spawnblok** (gebouwd 4 december, versie 2.30): `/bw spawn` geeft je een spawnblok. Zet het neer waar iets moet verschijnen (het kijkt de kant op waar jij kijkt) en open het met een rechtsklik: je kiest een **bewakersrobot** of **beveiligingsdrone** (naam, squad, programmanaam, de modules van zijn printplaat, op een dock of niet, en zijn code in dezelfde editor als de app Logic; zonder code krijgt hij Biebia's programma van de toren), een **Raven-soldaat** (met zijn route), een **Biebia-bewaker** (route, en de keycard die hij laat vallen: de groepen, het etiket en de kleur; een groep die de kern nog niet kent, komt erbij), of de **plek waar Raven-versterking binnenkomt**. In de bouwwereld staat boven het blok wat er verschijnt, en op elk punt van de route een nummertje.
+  - Op een kavel zet het niets neer. Overal anders (een gebouw in de wereld, de testplek van `/bw test`) zet het bij zijn eerste tick zijn robot, drone, soldaat of bewaker neer en is het weg (of het wordt het dock). In een gewone wereld is het onzichtbaar, je loopt erdoor en het breekt niet.
+  - Een gebouw dat gedraaid in de wereld komt, draait de route mee (het blok onthoudt naar waar het keek toen je de route schreef).
+  - `/bw markers` maakt van de oude markeringen (structure blocks met raven_soldier, raven_guard, raven_entry) op alle kavels spawnblokken met dezelfde route; daarna `/bw save`.
+  - Ook: robots en drones van Biebia worden nu met één functie neergezet (`TowerRobots.spawn`, `TowerDrones.spawn`), voor de toren en voor het spawnblok.
+  - Gezien in de bouwwereld (het blok met zijn tekst en route, het scherm van een robot en van een bewaker). Drie nieuwe tests: de route draait mee (alle vier de kanten), een robot met zijn programma, squad, naam en dock, en de kaart van een bewaker (groepen, etiket, kleur).
 - [ ] **6. Maten, nieuwe kamers, nieuwe gebouwen**: de regels van een gebouw (welke kamers vast zijn, hoeveel er tussen mogen, hoe ze stapelen) komen uit een bestand per gebouw in plaats van `TowerLayout`/`BunkerLayout`; elke kamer krijgt de maat van zijn eigen bestand. `/bw new <gebouw> <kamer> <breed> <hoog> <diep>` maakt een leeg kavel; een nieuw gebouw krijgt ook waar en hoe vaak het in de wereld komt.
 - [ ] **7. End Lab en satelliet in kamers**: beide gesneden in kamers, met eigen regels zoals de toren en de bunker.
 - [ ] **8. Jouw bunker**: de coördinaten en de wereld van de server krijg ik later; dan zet ik een kopie in de bouwwereld als voorbeeld, en werk ik de bunker van Biebia bij (de rest van hoofdstuk 165).
@@ -11306,7 +11311,30 @@ Jouw antwoorden (3 december):
 - Hacks: "Zorg dat er voor elke security een hack besataat. Zorg dus dat de auth kan gehackt worden door of het wachtwoord van een pc te raden zoals je dat bij de core doet. De ander manier is het siniaal opvangen maar dat is moeilijker en heeft ook weer een leuke minigame om dat te doen faalkas moet wel hoogliggen. Het moet een game zijn waar timing belangrijk is en als je te vroeg of te laat bent faal je. Zorg ook das een desktop en gsm te kraken zijn met de bypaskit". De nieuwe hacks krijgen eigen hoofdstukken: 172 (de auth hacken via een pc), 173 (het signaal opvangen) en 174 (de Bypass Kit op een computer en een gsm).
 - Eerder die dag: de vaste volgorde van de 3-factor met alarm is bewust; in de kuil onder de laserbrug mag lava of dripstone; elke naam overal met dezelfde hoofdletters.
 
-Nog niet gebouwd. Eerst lezen zeven plus drie helpers de bestaande code na (de bunker in de wereld, de kamers, soldaten en overname, de programmeertaal bij een kern zonder eigenaar, wat de kern bewaart, spawns; de Bypass Kit, computers en gsm's, signalen); daarna komt hier het ontwerp met de stappen.
+**Het ontwerp** (4 december, na het nalezen van de code door zes helpers; mijn invullingen staan erbij, zeg het als je iets anders wil):
+
+- **Een nieuw gebouw naast het oude**: `imttech:raven_bunker`, met zijn kamers in `structure/raven_bunker/` (in de bouwwereld een eigen straat). De oude bunker (`biebia_bunker`, `structure/bunker/`) komt niet meer in nieuwe stukken wereld, maar blijft bestaan voor werelden waar hij half gegenereerd is (anders vallen daar stukken weg). In de bouwwereld zie je de oude kamers niet meer. Zijn naam in het spel blijft "Biebia's Industries bunker".
+- **Opbouw**, van buiten naar binnen, allemaal stukken die op vaste naden aansluiten (vloer, deur en kabels op dezelfde plek):
+  1. De ingang: ondergronds een verborgen luik met een zuigerdeur in de grond, of (in de bergen) een deur in een bergwand. Daarna een rechte trap van 3 breed naar beneden (stukken van 8 diep).
+  2. De voorpoort: drie laserwanden na elkaar, een lezer binnen (IN) en buiten (OUT), het alarmpaneel, een speaker, camera's, en de plek waar Raven-versterking binnenkomt.
+  3. De gang (3 breed, 4 hoog) in stukken van 11 lang. Aan elk stuk links en rechts een plek voor een kamer, willekeurig gekozen: opslag, werkplaats, arsenaal (pegboards), barak, kantine, en altijd de beveiligingsruimte (camerawand, de pc). Elke kamer heeft zijn eigen laserpoort, een lezer binnen en buiten, en een eigen keycardgroep.
+  4. De beveiligde vleugel: de 3-factor (auth-verzoek, auth-code, keycard, in die volgorde, anders alarm), een laserbrug over een kuil van 6 diep met lava of dripstone, vier laserpoorten die na elkaar opengaan, de stroomkamer en de serverruimte, en de kern achter nog een poort, met een kluis.
+- **Waarom korter dan jouw bunker**: Minecraft bouwt een gebouw alleen tot 8 chunks (ongeveer 130 blokken) van zijn startpunt. Jouw bunker is met de trap ongeveer 300 blokken lang; Biebia's bunker wordt ongeveer 150 (trap 30 tot 50 diep, gang en vleugel samen ongeveer 100).
+- **Diepte**: de vloer ligt 30 tot 50 blokken onder de grond bij de ingang, nooit dieper dan y -40 (de lavazee begint op -54) en nooit in de deep dark (geen wardens, geen ancient city erdoorheen). Rondom wordt het gesteente dicht gemaakt (geen grotten die in de gang uitkomen), behalve bij de ingang (anders een heuvel).
+- **Blokken** (jouw keuze "Tuff"): vloer van gepolijst tuff met banen tuff bricks, muren van smooth stone met onderaan een rand van gepolijst deepslate, plafond van gepolijst deepslate. Allemaal blokken die het spel niet als natuursteen ziet (anders groeien er ertsen en sculk in).
+- **Stroom en netwerk**: generatoren en een batterij in de stroomkamer, een stroomkabel naar de kern, en vanaf de kern één PoE-net door de hele bunker tot het luik.
+- **Verdedigers**: Raven-soldaten met routes, bewakers met een keycard van hun kamer (een officier met de kaart van de vleugel), bewakersrobots met een programma, torentjes, camera's. Allemaal met het spawnblok van stap 5.
+- **De kern**: zijn programma's zijn Biebia's versie van de jouwe: per kamer een poort met IN en OUT, de voorpoort in drie stappen, het luik, het alarm (standaard op scherp; uitzetten met een codepaneel), de lockdown (na drie minuten vanzelf voorbij, ook na een herstart), de 3-factor, en de vleugel. Een kern van niemand hoort say() niet; daarom zegt de bunker het ook via de speakers. Valt een soldaat je aan of meldt een robot "contact", dan gaat het alarm.
+- **Een hack voor elke beveiliging** (jouw antwoord): de lezers met de Bypass Kit of een gestolen kaart, de codepanelen met vingerafdrukken, de laserpoorten met draadknippen, de kern met de laptop, en de nieuwe hoofdstukken 172 tot 174: het auth-verzoek via het wachtwoord van de pc in de beveiligingsruimte (zoals bij de kern) of door het signaal op te vangen (een timingspel met veel kans op mislukken), en een computer en een gsm kraken met de Bypass Kit.
+- **De kern blijft lopen** zolang er een speler in de bunker is (anders deed het luik, 150 blokken van de kern, niets).
+
+Stappen:
+- [x] 165a stap 3: de kern en de namen in het kamerbestand (4 december).
+- [x] 165a stap 5: het spawnblok (4 december, versie 2.30).
+- [ ] 165a stap 6: de regels van een gebouw uit een bestand (de toren en de nieuwe bunker), maten uit de kamerbestanden.
+- [ ] De kamers bouwen (één keer met een bouwer in de bouwwereld, daarna opslaan met /bw save), de programma's van de kern, en het nieuwe gebouw in de wereld (ondergronds en in de bergen).
+- [ ] Hoofdstuk 172 tot 174: de nieuwe hacks.
+- [ ] Opruimen: de oude bunker uit de bouwwereld, de tests op de nieuwe bunker.
 
 ### 166. Relay pistons: zuigers die je via code aanstuurt (groot)
 

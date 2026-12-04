@@ -138,27 +138,41 @@ public final class TowerDrones {
 
     /** Eén drone van Biebia op dit dock: aan, met een volle batterij, zijn printplaat en zijn programma. */
     private static GuardDroneEntity place(ServerLevel level, DroneDockBlockEntity dock) {
+        BlockPos pos = dock.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        Direction facing = state.getBlock() instanceof DroneDockBlock ? state.getValue(DroneDockBlock.FACING) : Direction.SOUTH;
+        return spawn(level, pos, facing, board(), program(), SQUAD, "Tower drone", dock);
+    }
+
+    /**
+     * Een drone van Biebia op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met deze printplaat,
+     * dit programma (of geen), deze squad en een naam die nog niet bestaat. Met een dock: daarop, en dat is zijn thuis.
+     */
+    public static @org.jetbrains.annotations.Nullable GuardDroneEntity spawn(ServerLevel level, BlockPos pos, Direction facing,
+            com.senne.imttech.bot.BotBoard board, @org.jetbrains.annotations.Nullable com.senne.imttech.logic.program.LogicProgram program,
+            String squad, String namePrefix, @org.jetbrains.annotations.Nullable DroneDockBlockEntity dock) {
         GuardDroneEntity drone = ModEntities.GUARD_DRONE.get().create(level);
         if (drone == null) {
             return null;
         }
-        BlockPos pos = dock.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        Direction facing = state.getBlock() instanceof DroneDockBlock ? state.getValue(DroneDockBlock.FACING) : Direction.SOUTH;
-        drone.moveTo(pos.getX() + 0.5, pos.getY() + 4.0 / 16.0, pos.getZ() + 0.5, facing.toYRot(), 0);
+        drone.moveTo(pos.getX() + 0.5, pos.getY() + (dock != null ? 4.0 / 16.0 : 0.0), pos.getZ() + 0.5, facing.toYRot(), 0);
         drone.setYaw(facing.toYRot());
         drone.brain().body().setFacing(facing);
-        drone.setBoard(board());
-        drone.setProgram(program());
+        drone.setBoard(board);
+        if (program != null) {
+            drone.setProgram(program);
+        }
         BotNetwork network = BotNetwork.get(level);
         int number = 1;
-        while (network.nameTaken(null, "Tower drone " + number, null)) {
+        while (network.nameTaken(null, namePrefix + " " + number, null)) {
             number++;
         }
-        drone.setCustomName(Component.literal("Tower drone " + number));
-        drone.setSquad(SQUAD);
-        drone.setHome(pos);
-        dock.setBot(drone.getUUID());
+        drone.setCustomName(Component.literal(namePrefix + " " + number));
+        drone.setSquad(squad);
+        if (dock != null) {
+            drone.setHome(pos);
+            dock.setBot(drone.getUUID());
+        }
         level.addFreshEntity(drone);
         drone.setActive(true);
         network.update(drone);

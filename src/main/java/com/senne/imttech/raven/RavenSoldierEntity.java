@@ -80,6 +80,13 @@ public class RavenSoldierEntity extends Monster implements RangedAttackMob, Watc
     private java.util.List<net.minecraft.core.BlockPos> route = java.util.List.of();
     /** Hoofdstuk 54: een bewaker van de toren met een keycard van die toren op zak (zie structures/TowerGuards). */
     private boolean keycardGuard;
+    /**
+     * Hoofdstuk 165a stap 5: in welke keycardgroepen zijn kaart zit (komma's ertussen; leeg = "staff", zoals de bewakers van
+     * de toren), en het etiket en de kleur (leeg en 0 = "Staff pass", groen). Uit het spawnblok.
+     */
+    private String cardGroups = "";
+    private String cardLabel = "";
+    private int cardColour;
     /** Hoeveel granaten hij nog heeft, en of het EMP's zijn (anders frags). */
     private int grenades;
     private boolean empGrenades;
@@ -383,6 +390,17 @@ public class RavenSoldierEntity extends Monster implements RangedAttackMob, Watc
         return keycardGuard;
     }
 
+    /** Hoofdstuk 165a stap 5: de kaart die deze bewaker draagt (groepen met komma's, etiket, kleur 1-8; leeg/0 = de staff pass). */
+    public void setCard(String groups, String label, int colour) {
+        this.cardGroups = groups == null ? "" : groups.strip();
+        this.cardLabel = label == null ? "" : label.strip();
+        this.cardColour = colour;
+    }
+
+    public String cardGroups() {
+        return cardGroups;
+    }
+
     /** Een bewaker laat zijn keycard vallen (geschreven op de kern van de toren, groep "staff"). */
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
@@ -401,7 +419,8 @@ public class RavenSoldierEntity extends Monster implements RangedAttackMob, Watc
             setVest(ItemStack.EMPTY);
         }
         if (keycardGuard) {
-            ItemStack card = com.senne.imttech.structures.TowerGuards.staffCard(level, blockPosition());
+            ItemStack card = com.senne.imttech.structures.TowerGuards.staffCard(level, blockPosition(), cardGroups, cardLabel,
+                    cardColour);
             if (!card.isEmpty()) {
                 spawnAtLocation(card);
             }
@@ -464,6 +483,11 @@ public class RavenSoldierEntity extends Monster implements RangedAttackMob, Watc
         tag.putInt("Grenades", grenades);
         tag.putBoolean("EmpGrenades", empGrenades);
         tag.putBoolean("KeycardGuard", keycardGuard);
+        if (!cardGroups.isEmpty() || !cardLabel.isEmpty() || cardColour != 0) {
+            tag.putString("CardGroups", cardGroups);
+            tag.putString("CardLabel", cardLabel);
+            tag.putInt("CardColour", cardColour);
+        }
         tag.putLong("MemoryUntil", senses.memoryUntil());
         tag.putString("Callsign", callsign);
         tag.putBoolean("Backup", backup);
@@ -488,6 +512,9 @@ public class RavenSoldierEntity extends Monster implements RangedAttackMob, Watc
         grenades = tag.getInt("Grenades");
         empGrenades = tag.getBoolean("EmpGrenades");
         keycardGuard = tag.getBoolean("KeycardGuard");
+        cardGroups = tag.getString("CardGroups");
+        cardLabel = tag.getString("CardLabel");
+        cardColour = tag.getInt("CardColour");
         senses.setMemoryUntil(tag.getLong("MemoryUntil"));
         callsign = tag.getString("Callsign");
         backup = tag.getBoolean("Backup");

@@ -68,6 +68,8 @@ public final class BouwCommands {
                         .executes(context -> name(context, StringArgumentType.getString(context, "name")))))
                 .then(Commands.literal("group").then(Commands.argument("group", StringArgumentType.greedyString())
                         .executes(context -> group(context, StringArgumentType.getString(context, "group")))))
+                .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
+                .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("test")
                         .then(Commands.literal("clear").executes(BouwCommands::testClear))
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
@@ -96,6 +98,8 @@ public final class BouwCommands {
         line(source, "/bw reset <room>", "put the room back as its file is");
         line(source, "/bw name <name>", "name the device you look at (gate, relay, bridge, turret, reader, camera...)");
         line(source, "/bw group <group>", "put the device you look at in a device group (- = none)");
+        line(source, "/bw spawn", "get a spawn block: a robot, drone, soldier or guard appears there (right-click to set it up)");
+        line(source, "/bw markers", "turn the old soldier/guard markers on all plots into spawn blocks");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         return 1;
@@ -206,6 +210,27 @@ public final class BouwCommands {
         Kavels.markPlot(level, Kavels.get(level).get(kavel.name()));
         context.getSource().sendSystemMessage(Component.literal("Reset " + kavel.name() + " to its file.").withStyle(ChatFormatting.YELLOW));
         return 1;
+    }
+
+    // ---------------------------------------------------------------- het spawnblok (hoofdstuk 165a, stap 5)
+
+    /** {@code /bw spawn}: een spawnblok in je hand (het staat in geen enkel tabblad). */
+    private static int giveSpawnBlock(CommandContext<CommandSourceStack> context) {
+        if (!(context.getSource().getEntity() instanceof ServerPlayer player)) {
+            return 0;
+        }
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.SPAWN_BLOCK.get()));
+        context.getSource().sendSystemMessage(Component.literal("Spawn block: place it where something should appear (it faces the way "
+                + "you look), then right-click it to choose what.").withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    /** {@code /bw markers}: de oude markeringen (structure blocks met raven_soldier, raven_guard, raven_entry) worden spawnblokken. */
+    private static int markers(CommandContext<CommandSourceStack> context) {
+        int converted = SpawnBlocks.convertMarkers(context.getSource().getLevel());
+        context.getSource().sendSystemMessage(Component.literal(converted + " marker(s) became spawn blocks. Use /bw save to keep them.")
+                .withStyle(ChatFormatting.GREEN));
+        return converted;
     }
 
     // ---------------------------------------------------------------- namen en groepen (hoofdstuk 165a, stap 3)

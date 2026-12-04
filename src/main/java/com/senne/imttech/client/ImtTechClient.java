@@ -290,6 +290,8 @@ public class ImtTechClient {
         // De armory (hoofdstuk 67): wat aan een Pegboard hangt, en het etiket van een Ammo Box.
         event.registerBlockEntityRenderer(ModBlockEntities.PEGBOARD.get(), com.senne.imttech.client.armory.PegboardRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AMMO_BOX.get(), com.senne.imttech.client.armory.AmmoBoxRenderer::new);
+        // Hoofdstuk 165a stap 5: wat een spawnblok neerzet, en zijn route (alleen in de bouwwereld).
+        event.registerBlockEntityRenderer(ModBlockEntities.SPAWN_BLOCK.get(), SpawnBlockRenderer::new);
         // Hoofdstuk 163: het codepaneel (de toets waar je naar kijkt, de toets die net ingedrukt werd, de blokjes op zijn
         // schermpje). Lezers, knoppen en hendels delen dit block entity; daar tekent hij niets.
         event.registerBlockEntityRenderer(ModBlockEntities.INPUT_DEVICE.get(), com.senne.imttech.client.CodePanelRenderer::new);

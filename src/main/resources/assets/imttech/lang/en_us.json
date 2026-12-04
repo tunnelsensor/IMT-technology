@@ -78,6 +78,7 @@
   "tooltip.imttech.guard_robot.use": "Right-click a block to put the robot there (you become its owner)",
   "block.imttech.training_start": "Training Start",
   "block.imttech.training_end": "Training End",
+  "block.imttech.spawn_block": "Spawn Block",
   "block.imttech.training_goal": "Training Goal",
   "item.imttech.guard_drone": "Security Drone",
   "entity.imttech.guard_drone": "Security Drone",

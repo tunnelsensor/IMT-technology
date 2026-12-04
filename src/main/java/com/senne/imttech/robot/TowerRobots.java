@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * De bewakersrobots van Biebia in een Biebia's Industries Tower (hoofdstuk 60, stap 7, jouw antwoord 6: "in de toren
@@ -142,30 +143,45 @@ public final class TowerRobots {
 
     /** Eén robot van Biebia op dit dock: aan, met een volle batterij, zijn printplaat, zijn squad en zijn programma. */
     private static GuardRobotEntity place(ServerLevel level, RobotDockBlockEntity dock) {
+        BlockPos pos = dock.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        Direction facing = state.getBlock() instanceof RobotDockBlock ? state.getValue(RobotDockBlock.FACING) : Direction.SOUTH;
+        return spawn(level, pos, facing, RobotParts.DEFAULT, board(), program(), SQUAD, "Tower guard", dock);
+    }
+
+    /**
+     * Een robot van Biebia op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met een volle batterij,
+     * deze printplaat, dit programma (of geen), deze squad en een naam die nog niet bestaat ("Tower guard 3"). Met een dock:
+     * daarop, en dat is zijn thuis.
+     */
+    public static @Nullable GuardRobotEntity spawn(ServerLevel level, BlockPos pos, Direction facing, RobotParts parts, BotBoard board,
+                                                   @Nullable LogicProgram program, String squad, String namePrefix,
+                                                   @Nullable RobotDockBlockEntity dock) {
         GuardRobotEntity robot = ModEntities.GUARD_ROBOT.get().create(level);
         if (robot == null) {
             return null;
         }
-        BlockPos pos = dock.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        Direction facing = state.getBlock() instanceof RobotDockBlock ? state.getValue(RobotDockBlock.FACING) : Direction.SOUTH;
-        robot.moveTo(pos.getX() + 0.5, pos.getY() + 3.0 / 16.0, pos.getZ() + 0.5, facing.toYRot(), 0);
+        robot.moveTo(pos.getX() + 0.5, pos.getY() + (dock != null ? 3.0 / 16.0 : 0.0), pos.getZ() + 0.5, facing.toYRot(), 0);
         robot.setYHeadRot(facing.toYRot());
         robot.yBodyRot = facing.toYRot();
         robot.brain().body().setFacing(facing);
-        robot.setParts(RobotParts.DEFAULT);
-        robot.setBoard(board());
-        robot.setProgram(program());
-        robot.setSquad(SQUAD);
+        robot.setParts(parts);
+        robot.setBoard(board);
+        if (program != null) {
+            robot.setProgram(program);
+        }
+        robot.setSquad(squad);
         robot.setBattery(robot.maxBattery());
         BotNetwork network = BotNetwork.get(level);
         int number = 1;
-        while (network.nameTaken(null, "Tower guard " + number, null)) {
+        while (network.nameTaken(null, namePrefix + " " + number, null)) {
             number++;
         }
-        robot.setCustomName(Component.literal("Tower guard " + number));
-        robot.setHome(pos);
-        dock.setRobot(robot.getUUID());
+        robot.setCustomName(Component.literal(namePrefix + " " + number));
+        if (dock != null) {
+            robot.setHome(pos);
+            dock.setRobot(robot.getUUID());
+        }
         level.addFreshEntity(robot);
         robot.setActive(true);
         network.update(robot);
