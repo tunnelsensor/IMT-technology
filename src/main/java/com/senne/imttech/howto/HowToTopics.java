@@ -164,7 +164,8 @@ public final class HowToTopics {
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
             // Hoofdstuk 164: de e-chest hack (het kristal, het bloed en de machine).
-            topic("echest_hack", "security", "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
+            // Hoofdstuk 168 (jouw antwoord: "Haal de inbreek animaties uit security en zet het in breaking in category").
+            topic("echest_hack", BREACH, "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
                     com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL, com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP,
                     com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM, com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),
@@ -183,7 +184,7 @@ public final class HowToTopics {
             topic("shield_dome", "security", "Shield dome", DefenceScenes::dome, ModItems.DOME_GENERATOR),
             topic("cameras", "security", "Cameras and the camera wall", DefenceScenes::cameras, ModItems.SECURITY_CAMERA, ModItems.CAMERA_MONITOR),
             topic("turrets", "security", "Turrets", DefenceScenes::turrets, ModItems.SECURITY_TURRET, ModItems.ROCKET_TURRET, ModItems.ROCKET_AMMO),
-            topic("bypass_kit", "security", "Breaking in: the Bypass Kit", scenes(SecurityItemScenes::bypassReaders,
+            topic("bypass_kit", BREACH, "The Bypass Kit", scenes(SecurityItemScenes::bypassReaders,
                     SecurityItemScenes::bypassWires, SecurityItemScenes::pickpocket), ModItems.BYPASS_KIT,
                     ModItems.READER_REMOTE, ModItems.READER_RECEIVER),
             topic("hacking_laptop", "security", "Hacking Laptop", SecurityItemScenes::laptop, ModItems.HACKING_LAPTOP),

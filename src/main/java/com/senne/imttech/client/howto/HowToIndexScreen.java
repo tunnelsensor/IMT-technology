@@ -47,6 +47,10 @@ public final class HowToIndexScreen extends Screen {
         super(Component.translatable("screen.imttech.howto.index"));
         for (var tab : ModCreativeTabs.TABS.getEntries()) {
             byTab.put(tab.getId().getPath(), new ArrayList<>());
+            // Hoofdstuk 168: het kopje "Breach" (geen creative-tab) komt direct na Security.
+            if (tab.getId().getPath().equals("security")) {
+                byTab.put(com.senne.imttech.howto.HowToTopics.BREACH, new ArrayList<>());
+            }
         }
         for (HowToTopic topic : HowToTopics.ALL) {
             byTab.computeIfAbsent(topic.tab(), key -> new ArrayList<>()).add(topic);

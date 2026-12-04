@@ -11183,7 +11183,7 @@ Jouw verduidelijking (27 november): een lasergeweer heeft bij het maken geen att
 
 Mijn invullingen (zeg het als je iets anders wil): de demper, de tweepoot en de verlengbuis mogen op alle vier (zoals jij zei); er gaat geen attachment mee bij het maken; geen versie-bump als het alleen een aanpassing is.
 
-Nog niet gebouwd: coderen doet een andere sessie (jouw keuze). Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
+Nog niet gebouwd, behalve de categorie (4 december): coderen deed geen andere sessie. Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
 
 ### 162. Bugs uit jouw lijst van 27 november (eerst)
 
@@ -11399,7 +11399,7 @@ Een verbetering van How it works (hoofdstuk 63), geen nieuw systeem: er komt gee
 - Met de waarden in de code nu (`LASER_WIRES_MIN` 10, `LASER_WIRES_MAX` 8, jouw instelling van 25 oktober) heeft elke laserpoort 8 draden. De zin "Bigger gates have more wires" in `bypass_wires` klopt dan niet.
 - In aanbouw door andere sessies: 163 (het codepaneel: je typt de code op de toetsen van het paneel in de wereld; een vreemde die op een kern met een wachtwoord klikt, krijgt een wachtwoordvraag; de laptop aanvaardt ook de code van een computer) en 164 (de e-chest hack, met een eigen How it works-onderwerp).
 
-- [ ] **De categorie Breaking in**: in het overzicht van How it works komt een eigen kop "Breaking in", direct na Security. Het is geen creative tab: hij bestaat alleen in How it works. Alle animaties over inbreken staan daar, niet meer bij Security of Weapons. Wat geen inbreken is, blijft waar het staat: de Hacking Laptop als je desktop van overal (inloggen op je eigen kern) bij Security, de frag-, EMP- en rookgranaat als wapen bij Weapons, de rugzakken bij Equipment. W op een item opent nog steeds zijn uitleg (een item mag bij meer onderwerpen horen): W op de Bypass Kit opent de Bypass Kit, die nu in Breaking in staat.
+- [x] **De categorie Breaking in** (gebouwd 4 december, onder de naam **Breach**, jouw woord): een eigen kopje direct na Security in het overzicht (`HowToTopics.BREACH`, `itemGroup.imttech.breach`). Erin: de Bypass Kit en de e-chest hack (verhuisd uit Security), en de drie nieuwe onderwerpen van 172 tot 174 (een pc kraken, een signaal opvangen, de kit op een pc of gsm). De Hacking Laptop blijft bij Security (je eigen desktop van overal). De rest van dit hoofdstuk (de nieuwe animaties per manier van inbreken, de schermen die zichzelf spelen, de hackstappen, de getallen van de frags) is nog niet gebouwd. Het plan was: in het overzicht van How it works komt een eigen kop "Breaking in", direct na Security. Het is geen creative tab: hij bestaat alleen in How it works. Alle animaties over inbreken staan daar, niet meer bij Security of Weapons. Wat geen inbreken is, blijft waar het staat: de Hacking Laptop als je desktop van overal (inloggen op je eigen kern) bij Security, de frag-, EMP- en rookgranaat als wapen bij Weapons, de rugzakken bij Equipment. W op een item opent nog steeds zijn uitleg (een item mag bij meer onderwerpen horen): W op de Bypass Kit opent de Bypass Kit, die nu in Breaking in staat.
 - [ ] **Elke manier van inbreken, een eigen onderwerp** (in deze volgorde, elk één of twee animaties van 10 tot 90 seconden):
   1. *Breaking in with frags*: frags en Remote Frags door een muur of een deur (zie hieronder).
   2. *Cutting the power*: de stroom eraf, dan gaat de zone uit (zie hieronder).
