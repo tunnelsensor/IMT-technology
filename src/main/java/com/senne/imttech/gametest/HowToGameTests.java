@@ -57,6 +57,7 @@ public final class HowToGameTests {
     public static void every_item_has_a_how_it_works(GameTestHelper helper) {
         Set<String> tabs = new HashSet<>();
         ModCreativeTabs.TABS.getEntries().forEach(tab -> tabs.add(tab.getId().getPath()));
+        tabs.add(com.senne.imttech.howto.HowToTopics.BREACH); // een eigen kopje zonder tabblad (hoofdstuk 172-174)
         Set<String> ids = new HashSet<>();
         Set<Item> covered = new HashSet<>();
         for (HowToTopic topic : HowToTopics.ALL) {

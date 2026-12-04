@@ -43,6 +43,12 @@ import org.jetbrains.annotations.Nullable;
 public final class HowToTopics {
     private HowToTopics() {}
 
+    /**
+     * Een categorie zonder eigen creative-tabblad: inbreken (hoofdstuk 172 tot 174). In het overzicht een eigen kopje, onderaan
+     * (de naam staat in de taalbestanden als itemGroup.imttech.breach).
+     */
+    public static final String BREACH = "breach";
+
     /** Alle onderwerpen, per creative-tabblad in de volgorde van de tabbladen. */
     public static final List<HowToTopic> ALL = List.of(
             // ------------------------------------------------------------ Equipment
@@ -188,6 +194,15 @@ public final class HowToTopics {
             // Hoofdstuk 130: de SD-kaarten (programma's en bestanden doorgeven of verkopen, open of op slot).
             topic("sd_card", "security", "SD Card", SecurityItemScenes::sdCard, ModItems.SD_CARD_8GB, ModItems.SD_CARD_32GB,
                     ModItems.SD_CARD_128GB),
+            // ------------------------------------------------------------ Breach (geen creative-tab: een eigen kopje)
+            // Hoofdstuk 172 tot 174 (jouw vraag van 4 december: "doe de how it works uitleg voor de nieuwe hack bij de tab breach").
+            // Deze items staan ook al bij hun eigen onderwerp; W op het item opent dat eerste onderwerp.
+            topic("breach_pc", BREACH, "Cracking a PC", com.senne.imttech.howto.scenes.BreachScenes::crackPc,
+                    ModItems.HACKING_LAPTOP, ModItems.COMPUTER),
+            topic("breach_signal", BREACH, "Intercepting a signal", com.senne.imttech.howto.scenes.BreachScenes::signal,
+                    ModItems.BYPASS_KIT, ModItems.AUTH_CONSOLE),
+            topic("breach_devices", BREACH, "The Bypass Kit on a PC or phone", com.senne.imttech.howto.scenes.BreachScenes::kitOnDevices,
+                    ModItems.BYPASS_KIT, ModItems.PHONE),
             // ------------------------------------------------------------ Robots
             topicItems("guard_robot", "robots", "Guard robots", scenes(RobotScenes::build, RobotScenes::program),
                     () -> concat(robotParts(), List.of(ModItems.ROBOT_ASSEMBLER.get(), ModItems.ROBOT_DOCK.get(),
