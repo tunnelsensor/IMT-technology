@@ -158,7 +158,85 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      * toch even open.
      */
     public void refreshOnline(ServerLevel level) {
-        online = com.senne.imttech.energy.PowerGrid.available(level, worldPosition) >= ImtConfig.Power.SECURITY_CORE_UPKEEP;
+        online = com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, worldPosition)
+                || com.senne.imttech.energy.PowerGrid.available(level, worldPosition) >= ImtConfig.Power.SECURITY_CORE_UPKEEP;
+    }
+
+    // ---------------------------------------------------------------- Uit een kamerbestand (hoofdstuk 165a, stap 3)
+
+    /**
+     * Komt deze kern uit een kamerbestand dat in de bouwwereld gemaakt is ({@code /bw save})? Dan bracht hij zijn programma's,
+     * keycardgroepen, bestanden en instellingen mee ({@link #saveBlueprint}), en maakt {@link #ensureSystem} bij de eerste tick
+     * alleen wat bij deze ene kern hoort (vast nummer, IP, daemon, poort). Daarna staat dit weer uit.
+     */
+    private boolean blueprint;
+    /** De groepen van zijn apparaten uit het kamerbestand (groep -> de groep waar hij in zit, "" = bovenaan), of null. */
+    private @Nullable CompoundTag blueprintGroups;
+
+    /**
+     * Wat deze kern meegeeft aan een kamerbestand (de bouwwereld, {@code /bw save}): zijn programma's en keycardgroepen, zijn
+     * bestanden, zijn instellingen en de groepen van zijn apparaten. Bewust NIET wat bij deze ene kern of deze ene wereld hoort:
+     * eigenaar, IP, vast nummer, daemon, wachtwoord, logboek, berichten, telefoons, vertrouwde spelers, uitgegeven keycards (die
+     * horen bij het vaste nummer van deze kern), de waarden van gedeelde variabelen (die beginnen in elk gebouw opnieuw) en
+     * het oude telefoonboek met vaste plekken.
+     */
+    public CompoundTag saveBlueprint(ServerLevel level) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "imttech:security_core");
+        tag.put("Files", fs.save());
+        CompoundTag store = logic.save();
+        for (String key : java.util.List.of("Cards", "NextCard", "Devices", "Shared")) {
+            store.remove(key);
+        }
+        tag.put("Logic", store);
+        tag.putBoolean("AttackMobs", attackMobs);
+        tag.putBoolean("AttackPlayers", attackPlayers);
+        tag.putBoolean("DronesOn", dronesEnabled);
+        tag.putBoolean("LasersOn", lasersEnabled);
+        tag.putBoolean("CamerasOn", camerasEnabled);
+        net.minecraft.nbt.ListTag hidden = new net.minecraft.nbt.ListTag();
+        for (String app : hiddenApps) {
+            hidden.add(net.minecraft.nbt.StringTag.valueOf(app));
+        }
+        tag.put("HiddenApps", hidden);
+        tag.putInt("AuthLength", authLength);
+        tag.putInt("AuthMinutes", authMinutes);
+        tag.putBoolean("AuthOld", authOldAllowed);
+        tag.put("TrainingSettings", trainingSettings.save());
+        tag.putBoolean("Blueprint", true);
+        // De kabels die hoofdstuk 162 bij oude bunkers bijlegde, horen niet bij een nieuw gebouw.
+        tag.putBoolean("BunkerCables", true);
+        CompoundTag groups = new CompoundTag();
+        com.senne.imttech.security.net.NetworkBook book = systemId == null ? null
+                : com.senne.imttech.security.net.NetworkBooks.get(level.getServer()).book(systemId);
+        if (book != null) {
+            for (java.util.Map.Entry<String, String> group : book.devices().groupParents().entrySet()) {
+                groups.putString(group.getKey(), group.getValue());
+            }
+        } else if (blueprintGroups != null) {
+            groups = blueprintGroups.copy(); // nog niet aangezet: wat hij zelf meebracht
+        }
+        tag.put("NetGroups", groups);
+        return tag;
+    }
+
+    /** De groepen van de apparaten uit het kamerbestand in het netwerkboek van deze kern zetten (eerst bovenaan, dan elk op zijn plek). */
+    private void installBlueprintGroups(ServerLevel level) {
+        if (blueprintGroups == null || systemId == null || blueprintGroups.isEmpty()) {
+            return;
+        }
+        com.senne.imttech.security.net.NetworkBooks books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
+        com.senne.imttech.redstone.ImtRelays tree = books.bookOf(systemId).devices();
+        for (String group : blueprintGroups.getAllKeys()) {
+            tree = tree.withGroup(group, "");
+        }
+        for (String group : blueprintGroups.getAllKeys()) {
+            String parent = blueprintGroups.getString(group);
+            if (!parent.isEmpty()) {
+                tree = tree.withParent(group, parent);
+            }
+        }
+        books.setTree(systemId, tree);
     }
 
     public SecurityCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -270,6 +348,18 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         systemSeed = level.random.nextLong();
         daemon = SystemDefaults.DAEMONS[level.random.nextInt(SystemDefaults.DAEMONS.length)];
         sshPort = 1024 + level.random.nextInt(8976);
+        if (blueprint) {
+            // Hoofdstuk 165a stap 3: uit een kamerbestand. Zijn bestanden, programma's en groepen blijven zoals in de bouwwereld;
+            // alleen de systeembestanden krijgen de daemon van deze kern (die is per gebouw anders, voor de hack).
+            fs.restampSystemFiles(SystemDefaults.securityConf(daemon));
+            hostname = ownerId == null ? SystemDefaults.BIEBIA_HOST : SystemDefaults.hostFor(ownerName);
+            installBlueprintGroups(level);
+            blueprint = false;
+            blueprintGroups = null;
+            log.add(level.getGameTime(), EventLog.Type.SYSTEM, hostname + " online at " + ip);
+            setChanged();
+            return;
+        }
         fs = new VirtualFs();
         if (ownerId == null) {
             // Van niemand: dit is de kern van een Biebia's Industries Tower (het systeem van Biebia).
@@ -842,6 +932,15 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         int available = com.senne.imttech.energy.PowerGrid.available(level, worldPosition);
         boolean was = online;
         online = available >= ImtConfig.Power.SECURITY_CORE_UPKEEP;
+        // Hoofdstuk 165a stap 3: een kern op een kavel van de bouwwereld staat altijd aan (de generatorkamer is een ander
+        // kavel), zodat je hem kunt programmeren. Hij betaalt niets en zet geen zone aan.
+        if (com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, worldPosition)) {
+            online = true;
+            if (!was) {
+                setChanged();
+            }
+            return;
+        }
         if (was != online) {
             setChanged(); // hoofdstuk 162: de kern bewaart of hij stroom had (zie saveAdditional)
         }
@@ -1137,6 +1236,13 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
                 tag.putUUID("SdCardBy", sdCardBy);
             }
         }
+        // Hoofdstuk 165a stap 3: een kern uit een kamerbestand die nog niet getikt heeft, houdt dat bij (bewust niet in saveConfig).
+        if (blueprint) {
+            tag.putBoolean("Blueprint", true);
+            if (blueprintGroups != null) {
+                tag.put("NetGroups", blueprintGroups.copy());
+            }
+        }
     }
 
     // ================================================================ Waar zijn netwerk ligt (hoofdstuk 94)
@@ -1277,6 +1383,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
                 ? net.minecraft.world.item.ItemStack.parseOptional(registries, tag.getCompound("SdCard"))
                 : net.minecraft.world.item.ItemStack.EMPTY;
         sdCardBy = tag.hasUUID("SdCardBy") ? tag.getUUID("SdCardBy") : null;
+        blueprint = tag.getBoolean("Blueprint");
+        blueprintGroups = tag.contains("NetGroups", Tag.TAG_COMPOUND) ? tag.getCompound("NetGroups").copy() : null;
     }
 
     // ================================================================ De SD-kaart (hoofdstuk 130)

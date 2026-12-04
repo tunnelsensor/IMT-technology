@@ -74,7 +74,13 @@ public final class KamerBestand {
      * machine mee bezig is). In de bouwwereld lopen de generatoren gewoon; dat hoort niet in het bestand.
      */
     private static final Set<String> RUNTIME_KEYS = Set.of("Energy", "energy", "TotalProduced", "BurnTicks", "Temp", "Status",
-            "Progress", "Phase", "Doomed", "Beams", "UnstableAt", "Spent", "Job", "JobPiece", "Powered");
+            "Progress", "Phase", "Doomed", "Beams", "UnstableAt", "Spent", "Job", "JobPiece", "Powered",
+            // Hoofdstuk 165a stap 3: wat de Bypass Kit en het spelen achterlaten (doorgeknipte draden, een gekraakte lezer, een
+            // brandend serverrek) en wat een relay emitter zelf weer opzoekt (zijn doelen met vaste plekken, of hij mag).
+            "Cut", "LockedUntil", "Tamper", "BurnUntil", "FireTicks", "Targets", "Allowed");
+
+    /** Blokken die het spel zelf maakt zolang er stroom is (een laserwand, de platen van een laserbrug): in het bestand lucht. */
+    private static final Set<String> MADE_BY_POWER = Set.of("imttech:laser_wall", "imttech:laser_bridge_plate");
 
     // ---------------------------------------------------------------- welke kamers er zijn
 
@@ -206,6 +212,31 @@ public final class KamerBestand {
                 Cables.add(kind, level, origin.offset(cable.getKey()));
             }
         }
+        fillVoids(level, tag, origin);
+    }
+
+    /**
+     * Hoofdstuk 165a stap 3: een plek die niet in het bestand staat, laat in het echte spel het gesteente staan (een kamer in
+     * een berg of onder de grond). Op het kavel zetten we daar structure void neer (onzichtbaar, je loopt erdoor): capture
+     * slaat die over, zodat de plek ook na {@code /bw save} niet in het bestand komt. Zonder dit werd hij lucht, en groef het
+     * gebouw daar een gat in de berg.
+     */
+    private static void fillVoids(ServerLevel level, CompoundTag tag, BlockPos origin) {
+        Set<BlockPos> present = new java.util.HashSet<>();
+        ListTag blocks = tag.getList("blocks", Tag.TAG_COMPOUND);
+        for (int i = 0; i < blocks.size(); i++) {
+            ListTag pos = blocks.getCompound(i).getList("pos", Tag.TAG_INT);
+            present.add(new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2)));
+        }
+        Vec3i size = sizeOf(tag);
+        for (BlockPos local : BlockPos.betweenClosed(0, 0, 0, size.getX() - 1, size.getY() - 1, size.getZ() - 1)) {
+            if (!present.contains(local)) {
+                BlockPos world = origin.offset(local);
+                if (level.getBlockState(world).isAir()) {
+                    level.setBlock(world, Blocks.STRUCTURE_VOID.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
     }
 
     /** De kabelplekken in een bestand (plek binnen de kamer, welke soorten). */
@@ -251,7 +282,7 @@ public final class KamerBestand {
             CompoundTag state = palette.getCompound(block.getInt("state"));
             // Stromend water of lava (niet de bron) en de laserwand van een laserzender die stroom heeft, maakt het spel
             // zelf; in het bestand is daar lucht (anders bleef er in een berg steen staan).
-            if (isFlowingFluid(state) || "imttech:laser_wall".equals(state.getString("Name"))) {
+            if (isFlowingFluid(state) || MADE_BY_POWER.contains(state.getString("Name"))) {
                 if (air < 0) {
                     air = airIndex(palette);
                 }
@@ -263,8 +294,32 @@ public final class KamerBestand {
             if (block.contains("nbt", Tag.TAG_COMPOUND)) {
                 CompoundTag nbt = block.getCompound("nbt");
                 ListTag pos = block.getList("pos", Tag.TAG_INT);
-                String loot = lootTables.get(new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2)));
+                BlockPos local = new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2));
+                BlockPos world = origin.offset(local);
+                String loot = lootTables.get(local);
                 String id = nbt.getString("id");
+                // Hoofdstuk 165a stap 3: een kern geeft zijn blauwdruk mee (programma's, groepen, bestanden), zonder wat bij
+                // deze ene kern hoort (zie SecurityCoreBlockEntity.saveBlueprint).
+                if (id.equals("imttech:security_core")
+                        && level.getBlockEntity(world) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                    core.ensureSystem(level);
+                    block.put("nbt", core.saveBlueprint(level));
+                    kept.add(block);
+                    continue;
+                }
+                // Een apparaat met een naam in een netwerkboek (een poort, relais of brug in de kamer van de kern) draagt die
+                // naam en groep voortaan in zijn blok, zodat ze in elk gebouw terugkomen.
+                net.minecraft.world.level.block.state.BlockState live = level.getBlockState(world);
+                if (com.senne.imttech.security.net.Networks.isBookDevice(live)) {
+                    String[] named = com.senne.imttech.security.net.Networks.bookName(level,
+                            com.senne.imttech.security.net.Networks.members(level, world));
+                    if (named != null) {
+                        CompoundTag data = nbt.getCompound("NeoForgeData");
+                        data.putString(com.senne.imttech.security.net.Networks.CARRIED_NAME, named[0]);
+                        data.putString(com.senne.imttech.security.net.Networks.CARRIED_GROUP, named[1]);
+                        nbt.put("NeoForgeData", data);
+                    }
+                }
                 if (loot != null && loot.startsWith(id + "|") && !nbt.contains("LootTable")) {
                     // Een lootkist die je in de bouwwereld opende, had zijn buit al uitgepakt: de loottabel blijft
                     // (alleen als er nog hetzelfde soort kist staat).
@@ -343,12 +398,18 @@ public final class KamerBestand {
                 continue;
             }
             CompoundTag properties = state.getCompound("Properties");
-            for (String key : List.of("claimed", "online", "lit")) {
+            // Hoofdstuk 165a stap 3: ook het lampje van een lezer of paneel, een speaker die afgaat, een ingedrukte knop en een
+            // kaart in een kern of computer.
+            for (String key : List.of("claimed", "online", "lit", "sounding", "pressed", "card")) {
                 if (properties.contains(key)) {
                     properties.putString(key, "false");
                 }
             }
-            if (name.equals("imttech:laser_emitter") && properties.contains("powered")) {
+            if (properties.contains("light")) {
+                properties.putString("light", "off");
+            }
+            if ((name.equals("imttech:laser_emitter") || name.equals("imttech:laser_bridge") || name.equals("imttech:relay_emitter"))
+                    && properties.contains("powered")) {
                 properties.putString("powered", "false");
             }
         }
@@ -374,9 +435,9 @@ public final class KamerBestand {
     static boolean clean(CompoundTag nbt) {
         String id = nbt.getString("id");
         if (id.equals("imttech:security_core")) {
-            // Stap 1: een kern neemt nog niets mee (zijn netwerknummer, IP, logboek en eigenaar horen bij één wereld).
-            // Stap 3 (de kern programmeren) neemt de diagrammen, groepen en bestanden wel mee.
-            return false;
+            // Een kern zonder blauwdruk (capture maakt die uit de kern zelf, zie hierboven) neemt niets mee: zijn netwerknummer,
+            // IP, logboek en eigenaar horen bij één wereld.
+            return nbt.getBoolean("Blueprint");
         }
         if (id.equals("minecraft:structure_block") && "DATA".equals(nbt.getString("mode"))) {
             // Een markering (soldaat, bewaker, ingang): alleen het woord telt, zoals in de oude bestanden.

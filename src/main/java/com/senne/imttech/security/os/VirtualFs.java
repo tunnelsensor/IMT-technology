@@ -465,6 +465,24 @@ public final class VirtualFs {
         return null;
     }
 
+    /**
+     * Hoofdstuk 165a stap 3: een kern uit een kamerbestand krijgt zijn eigen daemon. Elk systeembestand (security.conf, ook als
+     * de bouwer het verplaatste of hernoemde) krijgt deze inhoud; is er geen, dan komt er een op de gewone plek.
+     */
+    public void restampSystemFiles(String content) {
+        boolean found = false;
+        for (Node node : allFiles().values()) {
+            if (node.system) {
+                node.content = content;
+                found = true;
+            }
+        }
+        if (!found) {
+            putSystemFile("/etc/security.conf", content);
+        }
+        revision++;
+    }
+
     /** Alleen bij het maken van een nieuw systeem: een systeembestand neerzetten. */
     public void putSystemFile(String path, String content) {
         mkdirs(parentOf(path));

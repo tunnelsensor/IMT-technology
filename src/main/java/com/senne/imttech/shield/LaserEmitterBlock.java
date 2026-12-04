@@ -139,6 +139,14 @@ public class LaserEmitterBlock extends Block implements PowerConnectable, Entity
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
+        // Hoofdstuk 165a (gevonden bij het nalezen): een zender in de vloer of het plafond heeft geen richting om te draaien, maar
+        // zijn wand wel (TURNED = de wand kijkt naar het westen in plaats van naar het zuiden). In een gedraaid gebouw (een
+        // bunker die naar het oosten kijkt) draait die wand een kwartslag mee.
+        Direction facing = state.getValue(FACING);
+        if (facing.getAxis() == Direction.Axis.Y
+                && (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90)) {
+            return state.setValue(TURNED, !state.getValue(TURNED));
+        }
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 

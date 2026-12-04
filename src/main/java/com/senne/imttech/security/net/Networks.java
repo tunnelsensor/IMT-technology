@@ -269,7 +269,9 @@ public final class Networks {
             }
         }
         NetworkBook book = books.bookOf(system);
-        String chosen = name == null || name.isBlank() ? blockName(level, pos) : name;
+        // Hoofdstuk 165a stap 3: een apparaat uit een kamerbestand draagt de naam (en groep) die het in de bouwwereld kreeg.
+        String[] carried = carried(level, members);
+        String chosen = name == null || name.isBlank() ? (carried != null ? carried[0] : blockName(level, pos)) : name;
         // De naam die een camera of speaker zelf draagt (uit een aambeeld), alleen als die in dit netwerk nog niet bestaat, als
         // apparaat of als groep (gevonden door de nalezing: een vreemde met een camera "turrets" aan jouw kabel verborg anders
         // je groep "turrets" voor je stem). Anders krijgt hij een standaardnaam, en zijn blok ook.
@@ -287,8 +289,87 @@ public final class Networks {
         if (!books.add(system, new Relay(chosen, "", level.dimension(), pos.immutable(), -1), auto)) {
             return null;
         }
+        if (carried != null) {
+            if (!carried[1].isBlank()) {
+                NetworkBook fresh = books.bookOf(system);
+                if (!fresh.devices().hasGroup(carried[1])) {
+                    books.setTree(system, fresh.devices().withGroup(carried[1], ""));
+                }
+                books.setGroup(system, new DeviceKey(level.dimension(), pos.immutable(), -1), carried[1]);
+            }
+            // Eén keer: wie het gebouw daarna overneemt en het apparaat hernoemt, houdt zijn eigen naam.
+            dropCarried(level, members);
+        }
         syncBlockName(level, pos, chosen);
         return system;
+    }
+
+    // ================================================================ Namen uit een kamerbestand (hoofdstuk 165a, stap 3)
+
+    /** Waar een apparaat uit een kamerbestand zijn naam en groep draagt (NeoForge bewaart dit stukje bij elk blok, ook in een structuur). */
+    public static final String CARRIED_NAME = "imttech_net_name";
+    public static final String CARRIED_GROUP = "imttech_net_group";
+
+    /** De naam en groep ({naam, groep}) die een blok van dit apparaat draagt, of null. */
+    public static @Nullable String[] carried(Level level, List<BlockPos> members) {
+        for (BlockPos member : members) {
+            if (level.getBlockEntity(member) instanceof net.minecraft.world.level.block.entity.BlockEntity entity
+                    && entity.getPersistentData().contains(CARRIED_NAME, net.minecraft.nbt.Tag.TAG_STRING)) {
+                net.minecraft.nbt.CompoundTag data = entity.getPersistentData();
+                String name = data.getString(CARRIED_NAME);
+                if (!name.isBlank()) {
+                    return new String[] {name, data.getString(CARRIED_GROUP)};
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * De bouwwereld: geef dit apparaat een naam (en een groep; null = de groep laten zoals hij is, "" = geen groep) in zijn eigen
+     * blokken, zodat ze meegaan in het kamerbestand. Op een kavel zonder kern is dat de enige plek waar ze kunnen staan.
+     */
+    public static void carry(Level level, List<BlockPos> members, @Nullable String name, @Nullable String group) {
+        for (BlockPos member : members) {
+            if (level.getBlockEntity(member) instanceof net.minecraft.world.level.block.entity.BlockEntity entity) {
+                net.minecraft.nbt.CompoundTag data = entity.getPersistentData();
+                if (name != null) {
+                    data.putString(CARRIED_NAME, name);
+                }
+                if (group != null) {
+                    data.putString(CARRIED_GROUP, group);
+                }
+                entity.setChanged();
+            }
+        }
+    }
+
+    private static void dropCarried(ServerLevel level, List<BlockPos> members) {
+        for (BlockPos member : members) {
+            if (level.getBlockEntity(member) instanceof net.minecraft.world.level.block.entity.BlockEntity entity
+                    && entity.getPersistentData().contains(CARRIED_NAME)) {
+                entity.getPersistentData().remove(CARRIED_NAME);
+                entity.getPersistentData().remove(CARRIED_GROUP);
+                entity.setChanged();
+            }
+        }
+    }
+
+    /**
+     * De naam en groep die dit apparaat in een netwerkboek heeft ({naam, groep}), maar alleen als iemand hem die naam gaf (geen
+     * standaardnaam zoals "Gate 3"); anders null. Voor het opslaan in de bouwwereld.
+     */
+    public static @Nullable String[] bookName(ServerLevel level, List<BlockPos> members) {
+        NetworkBooks books = NetworkBooks.get(level.getServer());
+        for (BlockPos member : members) {
+            DeviceKey key = new DeviceKey(level.dimension(), member, -1);
+            NetworkBook book = books.book(books.ownerOf(key));
+            Relay relay = book == null ? null : book.entry(key);
+            if (relay != null) {
+                return book.isAutoNamed(key) ? null : new String[] {relay.name(), relay.group()};
+            }
+        }
+        return null;
     }
 
     /**

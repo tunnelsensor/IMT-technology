@@ -114,7 +114,8 @@ public final class TowerDrones {
                     if (entity instanceof DroneDockBlockEntity dock && dock.bot() == null
                             && Math.abs(pos.getX() - center.getX()) <= REACH_SIDE && Math.abs(pos.getZ() - center.getZ()) <= REACH_SIDE
                             && pos.getY() >= center.getY() - REACH_DOWN && pos.getY() <= center.getY() + REACH_UP
-                            && SecurityCores.coreAt(level, pos) == core) { // alleen de docks van deze toren
+                            && (SecurityCores.coreAt(level, pos) == core // alleen de docks van deze toren
+                                    || com.senne.imttech.lan.LanGrid.coreOf(level, pos) == core)) { // of aan zijn kabel (165a)
                         docks.add(dock);
                     }
                 }

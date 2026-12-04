@@ -68,6 +68,17 @@ public final class DeviceNames {
             return false;
         }
         SecurityCoreBlockEntity core = Networks.coreOf(level, pos);
+        // Hoofdstuk 165a stap 3: in de bouwwereld gaat de naam ook in het blok zelf, zodat hij meegaat in het kamerbestand (op een
+        // kavel staat de kern meestal in een andere kamer).
+        if (com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, pos) && player.hasPermissions(2)) {
+            Networks.carry(level, members, clean, null);
+            if (core != null) {
+                Networks.rename(level, members, pos, clean);
+            } else {
+                Networks.syncBlockName(level, pos, clean);
+            }
+            return true;
+        }
         if (core == null) {
             Networks.syncBlockName(level, pos, clean);
             return level.getBlockEntity(pos) instanceof com.senne.imttech.security.CameraBlockEntity

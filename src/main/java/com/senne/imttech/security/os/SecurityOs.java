@@ -216,7 +216,8 @@ public final class SecurityOs {
             noPower(player);
             return;
         }
-        if (core.ownerId() == null) {
+        // Hoofdstuk 165a stap 3: in de bouwwereld programmeer je een kern van niemand op een kavel zonder hack.
+        if (core.ownerId() == null && !com.senne.imttech.bouwwereld.Bouwwereld.mayEditCore(player, core)) {
             player.displayClientMessage(Component.translatable("os.imttech.msg.no_owner")
                     .withStyle(ChatFormatting.YELLOW), true);
             return;
@@ -388,7 +389,8 @@ public final class SecurityOs {
         // Hoofdstuk 164: ook wie de eigenaar nu overneemt met een Soul Link (jouw antwoord: "alles dat aan die speler hangt").
         // Jouw antwoord van 1 december: je mag dan echt alles wat hij mag, maar alleen op ZIJN kern: dit kijkt naar de eigenaar
         // van de kern die je opent, dus een willekeurige andere kern blijft dicht.
-        return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId());
+        return com.senne.imttech.crystal.SoulLink.is(player, core.ownerId())
+                || com.senne.imttech.bouwwereld.Bouwwereld.mayEditCore(player, core); // hoofdstuk 165a stap 3 (alleen in de bouwwereld)
     }
 
     /**
@@ -1281,7 +1283,9 @@ public final class SecurityOs {
         // opnieuw uit met de namen bovenaan, ook als je die in de blokjes veranderde.
         com.senne.imttech.logic.program.ScriptParser.refreshTriggerNames(graph, kind, true);
         var stats = com.senne.imttech.logic.LogicServer.stats(level, core);
-        if (!stats.online()) {
+        // Hoofdstuk 165a stap 3: op een kavel van de bouwwereld staan de serverkasten in een andere kamer; daar sla je op zonder.
+        boolean buildWorld = com.senne.imttech.bouwwereld.Bouwwereld.mayEditCore(player, core);
+        if (!stats.online() && !buildWorld) {
             notify(player, core, session, "Not saved: " + stats.problem(), true);
             return;
         }
@@ -1304,7 +1308,7 @@ public final class SecurityOs {
             return;
         }
         int used = store.blocks() - (old == null ? 0 : old.graph().size()) + graph.size();
-        if (used > stats.capacity()) {
+        if (used > stats.capacity() && !buildWorld) {
             notify(player, core, session, "Not enough storage: this needs "
                     + com.senne.imttech.logic.LogicStats.bytes(com.senne.imttech.logic.LogicStats.blocksMb(used))
                     + ", your SSDs hold " + com.senne.imttech.logic.LogicStats.bytes(stats.ssdMb())

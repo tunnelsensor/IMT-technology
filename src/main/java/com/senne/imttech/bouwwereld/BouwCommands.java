@@ -64,6 +64,10 @@ public final class BouwCommands {
                                 .executes(context -> save(context, StringArgumentType.getString(context, "room")))))
                 .then(Commands.literal("reset").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
                         .executes(context -> reset(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
+                        .executes(context -> name(context, StringArgumentType.getString(context, "name")))))
+                .then(Commands.literal("group").then(Commands.argument("group", StringArgumentType.greedyString())
+                        .executes(context -> group(context, StringArgumentType.getString(context, "group")))))
                 .then(Commands.literal("test")
                         .then(Commands.literal("clear").executes(BouwCommands::testClear))
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
@@ -90,6 +94,8 @@ public final class BouwCommands {
         line(source, "/bw save <room>", "write the room back to its file in the mod");
         line(source, "/bw save all", "write every room back");
         line(source, "/bw reset <room>", "put the room back as its file is");
+        line(source, "/bw name <name>", "name the device you look at (gate, relay, bridge, turret, reader, camera...)");
+        line(source, "/bw group <group>", "put the device you look at in a device group (- = none)");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         return 1;
@@ -199,6 +205,95 @@ public final class BouwCommands {
         Kavels.get(level).resize(kavel.name(), size);
         Kavels.markPlot(level, Kavels.get(level).get(kavel.name()));
         context.getSource().sendSystemMessage(Component.literal("Reset " + kavel.name() + " to its file.").withStyle(ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    // ---------------------------------------------------------------- namen en groepen (hoofdstuk 165a, stap 3)
+
+    /** Het blok waar de speler naar kijkt (tot 8 blokken ver), of null (met een melding). */
+    private static @org.jetbrains.annotations.Nullable BlockPos lookedAt(CommandContext<CommandSourceStack> context) {
+        if (!(context.getSource().getEntity() instanceof ServerPlayer player)) {
+            return null;
+        }
+        net.minecraft.world.phys.HitResult hit = player.pick(8, 1, false);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult block && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            return block.getBlockPos();
+        }
+        context.getSource().sendFailure(Component.literal("Look at a device first (at most 8 blocks away)."));
+        return null;
+    }
+
+    /**
+     * {@code /bw name <name>}: een naam voor het apparaat waar je naar kijkt. Een lezer, codepaneel, knop of hendel draagt zijn
+     * naam altijd in zijn blok; een poort, relais, brug, torentje, camera of speaker krijgt hem in zijn blok (zie
+     * Networks.carry), zodat hij meegaat in het kamerbestand, ook op een kavel zonder kern.
+     */
+    private static int name(CommandContext<CommandSourceStack> context, String name) {
+        BlockPos pos = lookedAt(context);
+        if (pos == null) {
+            return 0;
+        }
+        ServerLevel level = context.getSource().getLevel();
+        String clean = name.strip();
+        if (level.getBlockEntity(pos) instanceof com.senne.imttech.logic.InputDeviceBlockEntity input) {
+            String cleaned = com.senne.imttech.logic.InputDeviceBlockEntity.cleanName(clean);
+            if (cleaned.isEmpty()) {
+                context.getSource().sendFailure(Component.literal("That name can't be used (no quotes, at most 24 characters)."));
+                return 0;
+            }
+            input.setName(cleaned);
+            context.getSource().sendSystemMessage(Component.literal("Named " + cleaned).withStyle(ChatFormatting.GREEN));
+            return 1;
+        }
+        if (!com.senne.imttech.security.net.Networks.isBookDevice(level.getBlockState(pos))) {
+            context.getSource().sendFailure(Component.literal("This block can't have a name in a network."));
+            return 0;
+        }
+        String cleaned = com.senne.imttech.redstone.ImtRedstone.clean(clean, com.senne.imttech.redstone.DeviceNames.MAX_NAME, "");
+        if (cleaned.isEmpty()) {
+            context.getSource().sendFailure(Component.literal("That name can't be used."));
+            return 0;
+        }
+        java.util.List<BlockPos> members = com.senne.imttech.security.net.Networks.members(level, pos);
+        com.senne.imttech.security.net.Networks.carry(level, members, cleaned, null);
+        if (com.senne.imttech.security.net.Networks.coreOf(level, pos) != null) {
+            com.senne.imttech.security.net.Networks.rename(level, members, pos, cleaned);
+        } else {
+            com.senne.imttech.security.net.Networks.syncBlockName(level, pos, cleaned);
+        }
+        context.getSource().sendSystemMessage(Component.literal("Named " + cleaned
+                + (members.size() > 1 ? " (" + members.size() + " blocks)" : "")).withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    /** {@code /bw group <group>}: het apparaat waar je naar kijkt in een groep van apparaten ("-" = geen groep). */
+    private static int group(CommandContext<CommandSourceStack> context, String group) {
+        BlockPos pos = lookedAt(context);
+        if (pos == null) {
+            return 0;
+        }
+        ServerLevel level = context.getSource().getLevel();
+        if (!com.senne.imttech.security.net.Networks.isBookDevice(level.getBlockState(pos))) {
+            context.getSource().sendFailure(Component.literal("This block can't be in a device group."));
+            return 0;
+        }
+        String clean = group.strip().equals("-") ? ""
+                : com.senne.imttech.redstone.ImtRedstone.clean(group.strip(), com.senne.imttech.redstone.DeviceNames.MAX_NAME, "");
+        java.util.List<BlockPos> members = com.senne.imttech.security.net.Networks.members(level, pos);
+        com.senne.imttech.security.net.Networks.carry(level, members, null, clean);
+        // Staat de kern op dit kavel, dan ook meteen in zijn boek (dan zie je het op de desktop).
+        com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.net.Networks.coreOf(level, pos);
+        com.senne.imttech.redstone.Relay entry = com.senne.imttech.security.net.Networks.entryOf(level, members);
+        if (core != null && core.systemId() != null && entry != null) {
+            com.senne.imttech.security.net.NetworkBooks books = com.senne.imttech.security.net.NetworkBooks.get(level.getServer());
+            com.senne.imttech.security.net.NetworkBook book = books.bookOf(core.systemId());
+            if (!clean.isEmpty() && !book.devices().hasGroup(clean)) {
+                books.setTree(core.systemId(), book.devices().withGroup(clean, ""));
+            }
+            books.setGroup(core.systemId(), com.senne.imttech.security.net.DeviceKey.of(entry), clean);
+        }
+        context.getSource().sendSystemMessage(Component.literal(clean.isEmpty() ? "No group" : "In group " + clean)
+                .withStyle(ChatFormatting.GREEN));
         return 1;
     }
 

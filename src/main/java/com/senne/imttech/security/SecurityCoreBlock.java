@@ -127,6 +127,12 @@ public class SecurityCoreBlock extends BaseEntityBlock implements com.senne.imtt
                 return;
             }
         }
+        // Hoofdstuk 165a stap 3: in de bouwwereld blijft een kern op een kavel van niemand (Biebia's systeem): hij hoort bij het
+        // gebouw, niet bij jou, en jouw naam mag niet in de bestanden van de mod komen.
+        if (com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, pos)) {
+            core.ensureSystem(serverLevel);
+            return;
+        }
         if (placer instanceof ServerPlayer player) {
             core.setOwner(player);
             core.ensureSystem(serverLevel);

@@ -115,7 +115,11 @@ public final class TowerRobots {
                     if (entity instanceof RobotDockBlockEntity dock && dock.robot() == null
                             && Math.abs(pos.getX() - center.getX()) <= REACH_SIDE && Math.abs(pos.getZ() - center.getZ()) <= REACH_SIDE
                             && pos.getY() >= center.getY() - REACH_DOWN && pos.getY() <= center.getY() + REACH_UP
-                            && SecurityCores.coreAt(level, pos) == core) {
+                            && (SecurityCores.coreAt(level, pos) == core
+                                    // Hoofdstuk 165a: of het dock hangt aan de kabel van deze kern. In een echte toren zegt het
+                                    // gebouw al van welke kern het dock is; in een test (geen echt gebouw) is coreAt de
+                                    // dichtstbijzijnde kern, soms die van een test ernaast (3 robots in plaats van 4).
+                                    || com.senne.imttech.lan.LanGrid.coreOf(level, pos) == core)) {
                         docks.add(dock);
                     }
                 }

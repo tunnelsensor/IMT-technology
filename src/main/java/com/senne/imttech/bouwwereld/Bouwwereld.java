@@ -95,4 +95,15 @@ public final class Bouwwereld {
         }
         return Kavels.get(server).at(pos) != null;
     }
+
+    /**
+     * Hoofdstuk 165a stap 3: mag deze speler de desktop van deze kern openen en hem programmeren alsof hij de eigenaar is? Alleen
+     * in de bouwwereld, alleen voor een kern van niemand (Biebia's systeem) op een kavel, en alleen met cheats (zoals /bw).
+     * Buiten de bouwwereld is dit altijd false.
+     */
+    public static boolean mayEditCore(net.minecraft.server.level.ServerPlayer player,
+                                      com.senne.imttech.security.SecurityCoreBlockEntity core) {
+        return ENABLED && core.ownerId() == null && player.hasPermissions(2)
+                && isRoomPlot(player.serverLevel(), core.getBlockPos());
+    }
 }
