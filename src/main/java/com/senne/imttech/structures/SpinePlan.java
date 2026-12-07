@@ -22,10 +22,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  *   <li>Een kamer van de ruggengraat heeft een oneven breedte; je komt binnen aan de noordkant (z = 0), in het midden van de
  *   breedte, op hoogte {@code in} (de eerste rij lucht boven de vloer; standaard 1), en je gaat weg aan de zuidkant, op hoogte
  *   {@code out}. De volgende kamer begint precies achter de laatste rij (geen gedeelde muur).</li>
- *   <li>Een zijkamer heeft haar deur in het midden van haar noordmuur (z = 0), op hoogte 1. Haar noordmuur valt samen met de
- *   zijmuur van de gang (die wordt overschreven, met de deur erin); is de plek leeg, dan blijft de muur van de gang dicht.</li>
- *   <li>Kabels: de PoE-lijn loopt in elke kamer in het midden, 3 boven de vloer waar je binnenkomt en weggaat (in + 3, out + 3),
- *   en bij elke zijplek dwars door de zijmuren. Zo sluiten de kabels van alle kamers vanzelf op elkaar aan.</li>
+ *   <li>Een zijkamer heeft haar deur in het midden van haar noordmuur (z = 1), op hoogte 1. Die muur valt samen met de zijmuur
+ *   van de gang (die wordt overschreven, met de deur erin): één blok dik, zoals een gewone deur (jouw wens van 5 december).
+ *   Rij z = 0 ligt in de gang zelf, tegen die muur: daar staat alleen wat aan de gangkant van de muur hangt (de lezer
+ *   "... OUT"); de rest van die rij is structure void, zodat de gang daar gang blijft. Is de plek leeg, dan blijft de muur
+ *   van de gang dicht.</li>
+ *   <li>Kabels: de PoE-lijn loopt in elke kamer in het midden van het plafond, 4 boven de vloer waar je binnenkomt en weggaat
+ *   (in + 4, out + 4), en bij elke zijplek dwars door het plafond tot in de zijmuren. Een zijkamer sluit aan in het midden
+ *   van haar muur, ook 4 boven haar vloer (x = midden, y = 5, z = 1). Zo sluiten de kabels van alle kamers vanzelf op elkaar
+ *   aan.</li>
  * </ul>
  *
  * <p>Het plan staat in een eigen "plan-ruimte": de ingang van de eerste kamer op (0, 0, 0), de ruggengraat naar het zuiden
@@ -131,12 +136,13 @@ public final class SpinePlan {
             int c = (size.getX() - 1) / 2;
             int[] place = places.get(i);
             BlockPos door = slots.get(place[0])[place[1]];
+            // Rij z = 1 van de zijkamer is de muur van de gang (de deur), rij z = 0 ligt één blok de gang in.
             if (place[1] == 1) {
                 // Oost: de noordkant van de zijkamer kijkt naar het westen (naar de gang).
-                placed.add(new Placed(room, door.offset(0, 0, c), Rotation.COUNTERCLOCKWISE_90, part.terrain(), true));
+                placed.add(new Placed(room, door.offset(-1, 0, c), Rotation.COUNTERCLOCKWISE_90, part.terrain(), true));
             } else {
                 // West: de noordkant van de zijkamer kijkt naar het oosten.
-                placed.add(new Placed(room, door.offset(0, 0, -c), Rotation.CLOCKWISE_90, part.terrain(), true));
+                placed.add(new Placed(room, door.offset(1, 0, -c), Rotation.CLOCKWISE_90, part.terrain(), true));
             }
         }
         return placed;

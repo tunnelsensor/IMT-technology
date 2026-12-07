@@ -87,6 +87,15 @@ public final class BouwCommands {
                 .then(Commands.literal("xray").executes(BouwCommands::xray))
                 .then(Commands.literal("run").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
                         .then(Commands.argument("command", StringArgumentType.greedyString()).executes(BouwCommands::runIn))))
+                .then(Commands.literal("hang").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                        .then(Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
+                                .then(Commands.argument("y", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
+                                        .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                                .executes(context -> hang(context, false))
+                                                .then(Commands.literal("up").executes(context -> hang(context, true))))))))
+                .then(Commands.literal("program").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
+                        .then(Commands.argument("name", StringArgumentType.string())
+                                .then(Commands.argument("file", StringArgumentType.greedyString()).executes(BouwCommands::program)))))
                 .then(Commands.literal("cable")
                         .then(Commands.literal("clear").then(Commands.argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                                 .then(Commands.argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
@@ -362,6 +371,106 @@ public final class BouwCommands {
         CommandSourceStack at = context.getSource().withPosition(net.minecraft.world.phys.Vec3.atLowerCornerOf(kavel.origin()))
                 .withRotation(net.minecraft.world.phys.Vec2.ZERO);
         context.getSource().getServer().getCommands().performPrefixedCommand(at, StringArgumentType.getString(context, "command"));
+        return 1;
+    }
+
+    /**
+     * {@code /bw hang <plek> <x> <y> <item> [up]}: hang een item aan het Pegboard op die plek, met zijn gaatje linksonder op
+     * (x, y) van dat paneel (0 tot 7). Een vuurwapen komt er leeg aan (alle onderdelen, geen magazijn), een lasergeweer
+     * compleet zonder cel. Om een wapenkamer zonder handen te vullen; in het spel hang je ze gewoon zelf op.
+     */
+    private static int hang(CommandContext<CommandSourceStack> context, boolean up)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerLevel level = context.getSource().getLevel();
+        BlockPos pos = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(context, "pos");
+        if (!(level.getBlockEntity(pos) instanceof com.senne.imttech.armory.PegboardBlockEntity board)) {
+            context.getSource().sendFailure(Component.literal("No pegboard there."));
+            return 0;
+        }
+        net.minecraft.resources.ResourceLocation id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(context, "item");
+        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        if (item == null) {
+            context.getSource().sendFailure(Component.literal("No item called " + id + "."));
+            return 0;
+        }
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+        com.senne.imttech.guns.FirearmType firearm = com.senne.imttech.guns.FirearmItem.typeOf(stack);
+        com.senne.imttech.weapons.GunType laser = com.senne.imttech.weapons.LaserGunItem.typeOf(stack);
+        if (firearm != null) {
+            stack = com.senne.imttech.guns.FirearmItem.withParts(firearm, com.senne.imttech.guns.GunParts.classic(firearm));
+        } else if (laser != null) {
+            stack = com.senne.imttech.weapons.LaserGunItem.complete(laser, com.senne.imttech.guns.GunMaterial.STEEL);
+        }
+        if (!com.senne.imttech.armory.Pegboard.hangable(stack)) {
+            context.getSource().sendFailure(Component.literal(id + " can't hang on a pegboard."));
+            return 0;
+        }
+        net.minecraft.core.Direction wall = board.facing();
+        com.senne.imttech.armory.Pegboard.Turn turn = up ? com.senne.imttech.armory.Pegboard.Turn.UP
+                : com.senne.imttech.armory.Pegboard.Turn.LEFT;
+        int u = com.senne.imttech.armory.Pegboard.column(pos, wall) * com.senne.imttech.armory.Pegboard.CELLS
+                + com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "x");
+        int v = pos.getY() * com.senne.imttech.armory.Pegboard.CELLS + com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "y");
+        int[] size = com.senne.imttech.armory.Pegboard.size(stack, turn);
+        if (!com.senne.imttech.armory.Pegboard.fits(level, pos, wall, u, v, size[0], size[1], null)) {
+            context.getSource().sendFailure(Component.literal("It doesn't fit there (" + size[0] + " x " + size[1] + " holes)."));
+            return 0;
+        }
+        board.add(stack, wall, u, v, turn, false);
+        context.getSource().sendSystemMessage(Component.literal("Hung " + stack.getHoverName().getString()).withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    /**
+     * {@code /bw program <kamer> <naam> <bestand>}: de code van programma {@code naam} van de kern op dat kavel wordt wat in
+     * het bestand staat (een pad op deze computer); bestaat het nog niet, dan komt het erbij. Om zonder handen een programma
+     * te veranderen; in het spel doe je dat gewoon in de app Logic. Een fout in de code: niets veranderd.
+     */
+    private static int program(CommandContext<CommandSourceStack> context) {
+        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+        if (kavel == null) {
+            return 0;
+        }
+        ServerLevel level = context.getSource().getLevel();
+        com.senne.imttech.security.SecurityCoreBlockEntity core = null;
+        for (BlockPos pos : BlockPos.betweenClosed(kavel.box().minX(), kavel.box().minY(), kavel.box().minZ(), kavel.box().maxX(),
+                kavel.box().maxY(), kavel.box().maxZ())) {
+            if (level.getBlockEntity(pos) instanceof com.senne.imttech.security.SecurityCoreBlockEntity found) {
+                core = found;
+                break;
+            }
+        }
+        if (core == null) {
+            context.getSource().sendFailure(Component.literal("No security core in " + kavel.name() + "."));
+            return 0;
+        }
+        String name = StringArgumentType.getString(context, "name");
+        String source;
+        try {
+            source = java.nio.file.Files.readString(java.nio.file.Path.of(StringArgumentType.getString(context, "file").strip()))
+                    .replace("\r\n", "\n");
+        } catch (IOException | RuntimeException e) {
+            context.getSource().sendFailure(Component.literal("Can't read that file: " + e.getMessage()));
+            return 0;
+        }
+        com.senne.imttech.logic.program.LogicProgram old = core.logic().program(name);
+        com.senne.imttech.logic.program.ProgramKind kind = old != null ? old.kind() : com.senne.imttech.logic.program.ProgramKind.SERVER;
+        List<com.senne.imttech.logic.program.LogicProgram> globals = core.logic().programs().stream()
+                .filter(program -> program.graph().global()).toList();
+        try {
+            com.senne.imttech.logic.program.Script script = com.senne.imttech.logic.program.ScriptParser.parse(source, kind,
+                    com.senne.imttech.logic.program.Library.of(globals, name));
+            com.senne.imttech.logic.program.LogicGraph graph = com.senne.imttech.logic.program.GraphConverter.toGraph(script,
+                    old != null ? old.graph() : null);
+            core.logic().put(old != null ? old.name() : null,
+                    new com.senne.imttech.logic.program.LogicProgram(name, old == null || old.enabled(), graph, source, kind));
+        } catch (com.senne.imttech.logic.program.LogicException e) {
+            context.getSource().sendFailure(Component.literal("Error in the code: " + e.describe()));
+            return 0;
+        }
+        core.setChanged();
+        context.getSource().sendSystemMessage(Component.literal("Program " + name + " saved in " + kavel.name()).withStyle(ChatFormatting.GREEN));
+        ImtTech.LOGGER.info("[bouwwereld] programma {} in {} uit een bestand", name, kavel.name());
         return 1;
     }
 

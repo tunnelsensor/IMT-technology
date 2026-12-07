@@ -42,11 +42,30 @@ public final class BouwwereldClient {
      * Voor het nakijken zonder handen (gradlew runBouwwereld -Pauto="..."): stappen gescheiden door ";", zoals
      * "wait 100;cmd bw save all;tp 0 -60 -10 0 20;shot bw01;quit". Leeg = niets (jij speelt zelf).
      */
-    private static final java.util.ArrayDeque<String> AUTO = new java.util.ArrayDeque<>(java.util.Arrays.stream(
-            autoSteps(System.getProperty("imttech.bouwwereld.auto", ""))).map(String::trim).filter(s -> !s.isEmpty()).toList());
+    private static final java.util.ArrayDeque<String> AUTO = new java.util.ArrayDeque<>(java.util.stream.Stream.concat(
+            java.util.Arrays.stream(autoSteps(System.getProperty("imttech.bouwwereld.auto", ""))), autoFile().stream())
+            .map(String::trim).filter(s -> !s.isEmpty()).toList());
     /** De stappen: gescheiden door ";", of door "|" als die erin staat (dan mag een stap zelf een ";" bevatten, zoals SNBT). */
     private static String[] autoSteps(String text) {
         return text.contains("|") ? text.split("[|]") : text.split(";");
+    }
+
+    /**
+     * Lange lijsten (-Pautofile=stappen.txt): één stap per regel, zodat een stap alles mag bevatten (ook ";" en "|").
+     * Een regel die met # begint is commentaar.
+     */
+    private static java.util.List<String> autoFile() {
+        String path = System.getProperty("imttech.bouwwereld.autofile", "");
+        if (path.isBlank()) {
+            return java.util.List.of();
+        }
+        try {
+            return Files.readAllLines(java.nio.file.Path.of(path.strip())).stream().filter(line -> !line.strip().startsWith("#"))
+                    .toList();
+        } catch (java.io.IOException e) {
+            ImtTech.LOGGER.warn("[bouwwereld] auto: kan {} niet lezen", path, e);
+            return java.util.List.of();
+        }
     }
 
     private static int inWorld;

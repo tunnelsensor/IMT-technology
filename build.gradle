@@ -138,6 +138,8 @@ neoForge {
             systemProperty 'imttech.bouwwereld.bron', project.file('src/main/resources/data/imttech/structure').absolutePath
             // Alleen om na te kijken zonder handen (zie client/dev/BouwwereldClient.AUTO): -Pauto="wait 100;shot a;quit"
             systemProperty 'imttech.bouwwereld.auto', (project.findProperty('auto') ?: '').toString()
+            // Lange lijsten: -Pautofile=pad/naar/stappen.txt (één stap per regel, # = commentaar).
+            systemProperty 'imttech.bouwwereld.autofile', (project.findProperty('autofile') ?: '').toString()
             // Hoofdstuk 165b: -Pproef=165 opent een gewone wereld met dat zaadje (elke keer nieuw) in plaats van de bouwwereld,
             // om een gebouw te bekijken zoals het echte spel het neerzet.
             systemProperty 'imttech.bouwwereld.proef', (project.findProperty('proef') ?: '').toString()

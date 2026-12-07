@@ -116,7 +116,7 @@ public final class RavenBunkerGameTests {
     }
 
     private static final List<String> SIDE_ROOMS = List.of("security", "storage", "workshop", "armory", "barracks", "canteen",
-            "power", "servers");
+            "vault", "power", "servers");
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
     public static void raven_bunker_plan_has_every_room_once_and_nothing_overlaps(GameTestHelper helper) {
@@ -135,7 +135,7 @@ public final class RavenBunkerGameTests {
                 check(variant.equals("underground") ? stairs >= 4 && stairs <= 5 : stairs >= 1 && stairs <= 2, "Trap: " + what);
                 int corridors = count.getOrDefault("corridor", 0);
                 check(corridors >= 3 && corridors <= 4, "Gang: " + what);
-                for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "security", "power", "servers")) {
+                for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "power", "servers")) {
                     check(count.getOrDefault(room, 0) == 1, room + " niet precies één keer: " + what);
                 }
                 for (String room : SIDE_ROOMS) {
@@ -160,8 +160,8 @@ public final class RavenBunkerGameTests {
                                 + " en " + axisPlaced.get(i).room() + " (" + what + ")");
                     }
                 }
-                // Zijkamers: hun deur (midden van hun noordmuur, op hoogte 1) ligt in de zijmuur van een kamer van de gang,
-                // ze raken die kamer alleen in die muur, en ze raken elkaar niet.
+                // Zijkamers: hun deur (midden van hun rij z = 1, op hoogte 1) ligt in de zijmuur van een kamer van de gang,
+                // ze raken die kamer alleen in die muur en de rij lucht ervoor (hun rij z = 0), en ze raken elkaar niet.
                 List<BoundingBox> sides = new ArrayList<>();
                 for (SpinePlan.Placed p : plan) {
                     if (!p.side()) {
@@ -170,7 +170,7 @@ public final class RavenBunkerGameTests {
                     Vec3i size = sizeOf.apply(p.room());
                     BoundingBox box = p.box(size);
                     BlockPos door = p.pos().offset(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(
-                            new BlockPos((size.getX() - 1) / 2, 1, 0), net.minecraft.world.level.block.Mirror.NONE, p.rotation(), BlockPos.ZERO));
+                            new BlockPos((size.getX() - 1) / 2, 1, 1), net.minecraft.world.level.block.Mirror.NONE, p.rotation(), BlockPos.ZERO));
                     boolean onWall = false;
                     for (int i = 0; i < axis.size(); i++) {
                         BoundingBox parent = axis.get(i);
@@ -181,7 +181,7 @@ public final class RavenBunkerGameTests {
                             onWall = true;
                             // De zijkamer ligt buiten de kamer van de gang, behalve die ene muur.
                             boolean east = door.getX() == parent.maxX();
-                            check(east ? box.minX() == parent.maxX() : box.maxX() == parent.minX(),
+                            check(east ? box.minX() == parent.maxX() - 1 : box.maxX() == parent.minX() + 1,
                                     p.room() + " steekt de gang in (" + what + ")");
                         } else {
                             check(!box.intersects(parent), p.room() + " overlapt " + axisPlaced.get(i).room() + " (" + what + ")");
@@ -256,7 +256,7 @@ public final class RavenBunkerGameTests {
                                 room.room() + " ligt verder dan 8 chunks van het startstuk " + chunk + ": " + box);
                         check(box.minY() >= -40, room.room() + " ligt te diep: " + box);
                     }
-                    for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "security", "power", "servers")) {
+                    for (String room : List.of("gate", "auth", "bridge", "gates", "hall", "core", "power", "servers")) {
                         check(count.getOrDefault(room, 0) == 1, room + " niet precies één keer in de bunker bij " + chunk + ": " + count);
                     }
                     if (count.containsKey("hatch")) {
@@ -293,8 +293,8 @@ public final class RavenBunkerGameTests {
 
     /**
      * De kernkamer zoals het bestand is (de testarena is de kamer zelf), met stroom en een server erbij: de kern neemt bij
-     * zijn eerste tick zijn blauwdruk (programma's, keycardgroepen) over. Een officierskaart op de lezer "Core reader" zet de
-     * poort "Core gate" even uit; een kaart van de opslag niet, en die zet de bunker in lockdown (het alarm staat aan).
+     * zijn eerste tick zijn blauwdruk (programma's, keycardgroepen) over. Een officierskaart op de lezer "Core exit" (binnen; de
+     * "Core reader" hangt sinds de rework in de hal) zet de poort "Core gate" even uit; een kaart van de opslag niet, en die zet de bunker in lockdown (het alarm staat aan).
      */
     /** De bunker hangt aan zijn kabels: in deze batch geldt de regel van het echte spel (zonder kabel geen netwerk). */
     @net.minecraft.gametest.framework.BeforeBatch(batch = "raven_bunker_net")
@@ -333,8 +333,21 @@ public final class RavenBunkerGameTests {
         // Ver van het raster van de andere tests, hoog genoeg dat de trap boven de bodem van de platte testwereld blijft.
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
         BlockPos entrance = new BlockPos(base.getX() - 1500, 10, base.getZ());
+        // Een zaadje waarbij elke zijkamer (ook de kluis en de beveiliging uit de pool) in de bunker zit, zodat de test ze
+        // allemaal nakijkt.
+        java.util.Set<String> wanted = new java.util.HashSet<>();
+        rules.spine.forEach(part -> {
+            wanted.addAll(part.sideRequired());
+            wanted.addAll(part.sidePool());
+        });
+        long seed = 165L;
+        while (!SpinePlan.plan(rules, "underground", new Random(seed), sizeOf).stream().map(SpinePlan.Placed::room).toList()
+                .containsAll(wanted)) {
+            seed++;
+            check(seed < 1165L, "Geen zaadje met elke zijkamer: " + wanted);
+        }
         List<SpinePlan.Placed> plan = RavenBunkerStructure.placedAt(
-                SpinePlan.plan(rules, "underground", new Random(165L), sizeOf), entrance, net.minecraft.world.level.block.Rotation.NONE);
+                SpinePlan.plan(rules, "underground", new Random(seed), sizeOf), entrance, net.minecraft.world.level.block.Rotation.NONE);
         BoundingBox all = SpinePlan.bounds(plan, sizeOf);
         for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++) {
             for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++) {
@@ -343,7 +356,7 @@ public final class RavenBunkerGameTests {
             }
         }
         List<SpinePlan.Placed> placed = com.senne.imttech.structures.RoomPlacer.placeRavenBunker(level, entrance,
-                net.minecraft.world.level.block.Rotation.NONE, "underground", new Random(165L));
+                net.minecraft.world.level.block.Rotation.NONE, "underground", new Random(seed));
         check(placed.size() == plan.size(), "De bunker werd anders neergezet dan het plan");
         long start = helper.getTick();
         helper.onEachTick(() -> {
@@ -445,8 +458,8 @@ public final class RavenBunkerGameTests {
         ImtTechGameTests.placeServer(helper, rack, core);
         ((com.senne.imttech.station.ChargerBlockEntity) helper.getBlockEntity(rack.below())).fill(50_000);
         ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(7, 2, 1), "bunker-visitor");
-        BlockPos reader = new BlockPos(7, 3, 2);
-        BlockPos gate = new BlockPos(3, 2, 3);
+        BlockPos reader = new BlockPos(7, 3, 1);
+        BlockPos gate = new BlockPos(3, 2, 0);
         int[] number = {0, 0};
         long[] swiped = {-1, -1};
         helper.onEachTick(() -> {
@@ -474,7 +487,7 @@ public final class RavenBunkerGameTests {
             if (swiped[0] < 0) {
                 // Welke apparaten het telefoonboek van de kern wel kent (voor de melding als er één ontbreekt).
                 StringBuilder known = new StringBuilder();
-                for (String name : List.of("Core gate", "Vault gate", "Core reader", "Core exit", "Vault reader", "Core speaker")) {
+                for (String name : List.of("Core gate", "Core exit", "Core camera", "Core speaker")) {
                     if (!core.logic().devices(name).isEmpty()) {
                         known.append('[').append(name).append("] ");
                     }
