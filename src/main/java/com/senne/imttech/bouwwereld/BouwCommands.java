@@ -48,6 +48,9 @@ public final class BouwCommands {
             SharedSuggestionProvider.suggest(Kavels.get(context.getSource().getLevel()).all().stream().map(Kavels.Kavel::name),
                     builder);
 
+    private static final SuggestionProvider<CommandSourceStack> KINDS = (context, builder) ->
+            SharedSuggestionProvider.suggest(List.of("power", "network", "poe"), builder);
+
     private static final SuggestionProvider<CommandSourceStack> BUILDINGS = (context, builder) ->
             SharedSuggestionProvider.suggest(KamerBestand.catalog().keySet(), builder);
 
@@ -82,6 +85,29 @@ public final class BouwCommands {
                 .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("xray").executes(BouwCommands::xray))
+                .then(Commands.literal("run").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
+                        .then(Commands.argument("command", StringArgumentType.greedyString()).executes(BouwCommands::runIn))))
+                .then(Commands.literal("cable")
+                        .then(Commands.literal("clear").then(Commands.argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                .then(Commands.argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .executes(context -> cable(context, null, false)))))
+                        .then(Commands.argument("kind", StringArgumentType.word()).suggests(KINDS)
+                                .then(Commands.argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .then(Commands.argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                                .executes(context -> cable(context, StringArgumentType.getString(context, "kind"), true))))))
+                .then(Commands.literal("nameat").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                                .executes(context -> nameAt(context, net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(context, "pos"),
+                                        StringArgumentType.getString(context, "name"))))))
+                .then(Commands.literal("groupat").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                        .then(Commands.argument("group", StringArgumentType.greedyString())
+                                .executes(context -> groupAt(context, net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(context, "pos"),
+                                        StringArgumentType.getString(context, "group"))))))
+                .then(Commands.literal("resize").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
+                        .then(Commands.argument("width", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                .then(Commands.argument("height", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                        .then(Commands.argument("depth", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
+                                                .executes(BouwCommands::resize))))))
                 .then(Commands.literal("cables").executes(context -> cables(context, ""))
                         .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
                                 .executes(context -> cables(context, StringArgumentType.getString(context, "room")))))
@@ -118,6 +144,12 @@ public final class BouwCommands {
         line(source, "/bw markers", "turn the old soldier/guard markers on all plots into spawn blocks");
         line(source, "/bw xray", "see every cable through walls (on by default); a cable in the air is red");
         line(source, "/bw cables [room]", "list every cable that is not inside a wall, floor or ceiling");
+        line(source, "/bw run <room> <command>", "run a command from the corner of a room: ~x ~y ~z are spots in its file");
+        line(source, "/bw cable <power|network|poe> <from> <to>", "lay cable in every spot between two corners");
+        line(source, "/bw cable clear <from> <to>", "take away every cable between two corners");
+        line(source, "/bw nameat <pos> <name>", "like /bw name, for the device at a spot");
+        line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
+        line(source, "/bw resize <room> <width> <height> <depth>", "make a room bigger or smaller (it moves to the end of its street)");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         line(source, "/bw goto <room> [n]", "go inside a room of the test building (the n-th one, like a corridor)");
@@ -154,7 +186,13 @@ public final class BouwCommands {
     }
 
     private static Kavels.Kavel find(CommandContext<CommandSourceStack> context, String room) {
-        Kavels.Kavel kavel = Kavels.get(context.getSource().getLevel()).get(room.trim());
+        Kavels kavels = Kavels.get(context.getSource().getLevel());
+        Kavels.Kavel kavel = kavels.get(room.trim());
+        if (kavel == null) {
+            // Ook alleen de naam van de kamer ("servers" voor "raven_bunker/servers"), als maar één gebouw er zo een heeft.
+            List<Kavels.Kavel> matches = kavels.all().stream().filter(k -> k.name().endsWith("/" + room.trim())).toList();
+            kavel = matches.size() == 1 ? matches.getFirst() : null;
+        }
         if (kavel == null) {
             context.getSource().sendFailure(Component.literal("No room called '" + room + "'. See /bw list."));
         }
@@ -312,10 +350,79 @@ public final class BouwCommands {
     }
 
     /**
-     * {@code /bw name <name>}: een naam voor het apparaat waar je naar kijkt. Een lezer, codepaneel, knop of hendel draagt zijn
-     * naam altijd in zijn blok; een poort, relais, brug, torentje, camera of speaker krijgt hem in zijn blok (zie
-     * Networks.carry), zodat hij meegaat in het kamerbestand, ook op een kavel zonder kern.
+     * {@code /bw run <room> <command>}: een commando vanaf de hoek van een kamer, zodat {@code ~x ~y ~z} de plek in haar
+     * bestand is (de hoek is 0 0 0). Zo bewerk je een kamer met fill, setblock, clone of /bw cable zonder de coördinaten
+     * van het kavel te kennen, ook in een rij stappen zonder handen ({@code -Pauto}).
      */
+    private static int runIn(CommandContext<CommandSourceStack> context) {
+        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+        if (kavel == null) {
+            return 0;
+        }
+        CommandSourceStack at = context.getSource().withPosition(net.minecraft.world.phys.Vec3.atLowerCornerOf(kavel.origin()))
+                .withRotation(net.minecraft.world.phys.Vec2.ZERO);
+        context.getSource().getServer().getCommands().performPrefixedCommand(at, StringArgumentType.getString(context, "command"));
+        return 1;
+    }
+
+    /**
+     * {@code /bw cable <kind> <from> <to>}: kabel op elke plek tussen twee hoeken (een rechte lijn, of een blok), van niemand,
+     * zoals een gebouw zijn kabels legt; {@code /bw cable clear <from> <to>} haalt elke soort kabel daar weg.
+     */
+    private static int cable(CommandContext<CommandSourceStack> context, @org.jetbrains.annotations.Nullable String kindName, boolean add) {
+        com.senne.imttech.energy.CableKind kind = null;
+        if (kindName != null) {
+            try {
+                kind = com.senne.imttech.energy.CableKind.valueOf(kindName.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                context.getSource().sendFailure(Component.literal("Unknown cable '" + kindName + "': power, network or poe."));
+                return 0;
+            }
+        }
+        BlockPos from = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(context, "from");
+        BlockPos to = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(context, "to");
+        BoundingBox box = BoundingBox.fromCorners(from, to);
+        if ((long) box.getXSpan() * box.getYSpan() * box.getZSpan() > 4096) {
+            context.getSource().sendFailure(Component.literal("At most 4096 spots at once."));
+            return 0;
+        }
+        ServerLevel level = context.getSource().getLevel();
+        int changed = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (add) {
+                changed += com.senne.imttech.energy.Cables.add(kind, level, pos) ? 1 : 0;
+            } else {
+                for (com.senne.imttech.energy.CableKind each : com.senne.imttech.energy.CableKind.values()) {
+                    changed += com.senne.imttech.energy.Cables.remove(each, level, pos) ? 1 : 0;
+                }
+            }
+        }
+        int done = changed;
+        context.getSource().sendSuccess(() -> Component.literal((add ? "Laid " : "Took away ") + done + " cable spot(s)."), false);
+        return changed;
+    }
+
+    /** {@code /bw resize <room> <width> <height> <depth>}: een kamer groter of kleiner (zie Kavels.resize). */
+    private static int resize(CommandContext<CommandSourceStack> context) {
+        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+        if (kavel == null) {
+            return 0;
+        }
+        Vec3i size = new Vec3i(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "width"),
+                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "height"),
+                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "depth"));
+        try {
+            Kavels.Kavel moved = Kavels.resizeRoom(context.getSource().getLevel(), kavel.name(), size);
+            context.getSource().sendSystemMessage(Component.literal(kavel.name() + " is now " + size.getX() + "x" + size.getY() + "x"
+                    + size.getZ() + " (moved to " + moved.origin().toShortString() + "). Use /bw save to keep it.")
+                    .withStyle(ChatFormatting.GREEN));
+            return 1;
+        } catch (IOException e) {
+            context.getSource().sendFailure(Component.literal("Could not resize " + kavel.name() + ": " + e.getMessage()));
+            return 0;
+        }
+    }
+
     /** {@code /bw xray}: alle kabels door muren heen zien (standaard aan), een kabel in de lucht in het rood. */
     private static int xray(CommandContext<CommandSourceStack> context) {
         Bouwwereld.cableXray = !Bouwwereld.cableXray;
@@ -379,11 +486,18 @@ public final class BouwCommands {
         return total;
     }
 
+    /**
+     * {@code /bw name <name>}: een naam voor het apparaat waar je naar kijkt. Een lezer, codepaneel, knop of hendel draagt zijn
+     * naam altijd in zijn blok; een poort, relais, brug, torentje, camera of speaker krijgt hem in zijn blok (zie
+     * Networks.carry), zodat hij meegaat in het kamerbestand, ook op een kavel zonder kern.
+     */
     private static int name(CommandContext<CommandSourceStack> context, String name) {
         BlockPos pos = lookedAt(context);
-        if (pos == null) {
-            return 0;
-        }
+        return pos == null ? 0 : nameAt(context, pos, name);
+    }
+
+    /** {@code /bw nameat <pos> <name>}: hetzelfde voor het apparaat op die plek (voor het nakijken zonder handen). */
+    private static int nameAt(CommandContext<CommandSourceStack> context, BlockPos pos, String name) {
         ServerLevel level = context.getSource().getLevel();
         String clean = name.strip();
         if (level.getBlockEntity(pos) instanceof com.senne.imttech.logic.InputDeviceBlockEntity input) {
@@ -420,9 +534,11 @@ public final class BouwCommands {
     /** {@code /bw group <group>}: het apparaat waar je naar kijkt in een groep van apparaten ("-" = geen groep). */
     private static int group(CommandContext<CommandSourceStack> context, String group) {
         BlockPos pos = lookedAt(context);
-        if (pos == null) {
-            return 0;
-        }
+        return pos == null ? 0 : groupAt(context, pos, group);
+    }
+
+    /** {@code /bw groupat <pos> <group>}: hetzelfde voor het apparaat op die plek. */
+    private static int groupAt(CommandContext<CommandSourceStack> context, BlockPos pos, String group) {
         ServerLevel level = context.getSource().getLevel();
         if (!com.senne.imttech.security.net.Networks.isBookDevice(level.getBlockState(pos))) {
             context.getSource().sendFailure(Component.literal("This block can't be in a device group."));

@@ -145,9 +145,6 @@ public final class Kavels extends SavedData {
             if (!KamerBestand.RETIRED.contains(kavel.building())) {
                 continue;
             }
-            BoundingBox box = kavel.box();
-            // Met de rand (1 rondom, een laag lager) en het bordje (2 voor de kamer).
-            BoundingBox area = new BoundingBox(box.minX() - 1, box.minY(), box.minZ() - 3, box.maxX() + 1, box.maxY(), box.maxZ() + 1);
             // Eerst een reservekopie van wat er nu staat (ook als je er zelf iets in veranderd hebt).
             try {
                 KamerBestand.backup(kavel.name(), KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(kavel.name())));
@@ -155,12 +152,7 @@ public final class Kavels extends SavedData {
                 ImtTech.LOGGER.error("[bouwwereld] reservekopie van {} mislukt; het kavel blijft staan", kavel.name(), e);
                 continue;
             }
-            KamerBestand.clear(level, area);
-            for (int x = area.minX(); x <= area.maxX(); x++) {
-                for (int z = area.minZ(); z <= area.maxZ(); z++) {
-                    level.setBlock(new BlockPos(x, box.minY() - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-                }
-            }
+            clearPlot(level, kavel);
             kavels.kavels.remove(kavel.name());
             removed++;
         }
@@ -169,6 +161,58 @@ public final class Kavels extends SavedData {
             ImtTech.LOGGER.info("[bouwwereld] {} kavels van oude gebouwen weggehaald", removed);
         }
         return removed;
+    }
+
+    /** Een kavel helemaal weg: de kamer, de rand (1 rondom, een laag lager) en het bordje (2 voor de kamer), en het gras terug. */
+    private static void clearPlot(ServerLevel level, Kavel kavel) {
+        BoundingBox box = kavel.box();
+        BoundingBox area = new BoundingBox(box.minX() - 1, box.minY(), box.minZ() - 3, box.maxX() + 1, box.maxY(), box.maxZ() + 1);
+        KamerBestand.clear(level, area);
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                level.setBlock(new BlockPos(x, box.minY() - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    /**
+     * {@code /bw resize}: een kamer groter of kleiner maken (jouw wens van 3 december: "kamers groter/kleiner"). Ze verhuist
+     * naar het eind van de straat van haar gebouw (daar is altijd plek), met alles wat er nu in staat op dezelfde plek vanaf
+     * de hoek; wat er bij komt is leeg (structure void), wat buiten de nieuwe maat valt is weg. Eerst een reservekopie. Het
+     * bestand verandert pas bij {@code /bw save}.
+     */
+    public static Kavel resizeRoom(ServerLevel level, String name, Vec3i size) throws java.io.IOException {
+        Kavels kavels = get(level);
+        Kavel old = kavels.kavels.get(name);
+        if (old == null) {
+            throw new java.io.IOException("no room " + name);
+        }
+        CompoundTag now = KamerBestand.capture(level, old.origin(), old.size(), KamerBestand.read(name));
+        KamerBestand.backup(name, now);
+        clearPlot(level, old);
+        kavels.kavels.remove(name);
+        BlockPos origin = kavels.nextPlot(old.building(), size);
+        Kavel moved = new Kavel(name, origin, size);
+        kavels.kavels.put(name, moved);
+        kavels.setDirty();
+        KamerBestand.place(level, KamerBestand.empty(size), origin);
+        KamerBestand.place(level, now, origin);
+        // Kleiner gemaakt: wat nu buiten de kamer staat weer weg (per kant waar ze kleiner werd).
+        Vec3i was = old.size();
+        int far = Math.max(was.getX(), size.getX()) - 1;
+        int high = Math.max(was.getY(), size.getY()) - 1;
+        int deep = Math.max(was.getZ(), size.getZ()) - 1;
+        if (was.getX() > size.getX()) {
+            KamerBestand.clear(level, BoundingBox.fromCorners(origin.offset(size.getX(), 0, 0), origin.offset(far, high, deep)));
+        }
+        if (was.getY() > size.getY()) {
+            KamerBestand.clear(level, BoundingBox.fromCorners(origin.offset(0, size.getY(), 0), origin.offset(far, high, deep)));
+        }
+        if (was.getZ() > size.getZ()) {
+            KamerBestand.clear(level, BoundingBox.fromCorners(origin.offset(0, 0, size.getZ()), origin.offset(far, high, deep)));
+        }
+        markPlot(level, moved);
+        return moved;
     }
 
     /**
