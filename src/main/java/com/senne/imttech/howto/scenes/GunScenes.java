@@ -581,7 +581,7 @@ public final class GunScenes {
         s.chapter("Finding them");
         rowWithText(s, 130, centre.add(0, 0.9, 0), 0.9f, 1.2f, List.of(attachment(Attachment.SUPPRESSOR_RIFLE),
                         attachment(Attachment.RED_DOT), attachment(Attachment.ANGLED_GRIP)),
-                "You also find attachments in the chests of the *Biebia's Industries* bunker and tower, and on *Raven"
+                "You also find attachments in the chests of the *Biebia's Industries* bunker and tower, and on *DLA"
                         + " soldiers*: what is on a soldier's gun is still on it when he drops it.");
         s.idle(125);
         return List.of(s.build());

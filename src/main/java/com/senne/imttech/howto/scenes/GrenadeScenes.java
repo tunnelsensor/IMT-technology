@@ -311,7 +311,7 @@ public final class GrenadeScenes {
 
         s.chapter("Nobody sees through it");
         s.text(110, new Vec3(5.0, 3.2, 1.5), Side.RIGHT,
-                "Robots, turrets, drones and Raven soldiers can't see through smoke (so they don't shoot), and a camera"
+                "Robots, turrets, drones and DLA soldiers can't see through smoke (so they don't shoot), and a camera"
                         + " looking into it only sees grey.");
         s.idle(115);
 

@@ -306,6 +306,125 @@ public final class RavenBunkerGameTests {
     @net.minecraft.gametest.framework.AfterBatch(batch = "raven_bunker_net")
     public static void networkOff(ServerLevel level) {
         com.senne.imttech.lan.LanGrid.overrideRequired(null);
+        for (long chunk : FORCED) {
+            level.setChunkForced(ChunkPos.getX(chunk), ChunkPos.getZ(chunk), false);
+        }
+        FORCED.clear();
+    }
+
+    /** De stukken wereld die de test van de hele bunker laat draaien (weer los na de batch). */
+    private static final List<Long> FORCED = new ArrayList<>();
+
+    // ================================================================ de hele bunker draait op zijn eigen stroom
+
+    /**
+     * Jouw melding (5 december): bij het luik zei de lezer "No response: the server is offline". Hier staat de HELE bunker,
+     * kamer voor kamer zoals de wereldgenerator hem neerzet (ver van de andere tests), zonder dat de test iets bijlegt: geen
+     * stroom, geen server, geen kabel. Na tien seconden moet alles werken: de kern heeft stroom van zijn eigen generatoren,
+     * zijn server draait (racks aan, CPU, RAM en SSD), en elke lezer, elk paneel en elk ander apparaat met een netwerkaansluiting
+     * hangt aan de kern. Lukt het niet, dan staat in de melding precies wat er mis is.
+     */
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "raven_bunker_net")
+    public static void raven_bunker_whole_runs_on_its_own_power(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BuildingRules rules = BuildingRules.get(RavenBunkerPiece.BUILDING);
+        check(rules != null, "raven_bunker/building.json wordt niet gelezen");
+        Function<String, Vec3i> sizeOf = ravenSizes(level);
+        // Ver van het raster van de andere tests, hoog genoeg dat de trap boven de bodem van de platte testwereld blijft.
+        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos entrance = new BlockPos(base.getX() - 1500, 10, base.getZ());
+        List<SpinePlan.Placed> plan = RavenBunkerStructure.placedAt(
+                SpinePlan.plan(rules, "underground", new Random(165L), sizeOf), entrance, net.minecraft.world.level.block.Rotation.NONE);
+        BoundingBox all = SpinePlan.bounds(plan, sizeOf);
+        for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++) {
+            for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++) {
+                level.setChunkForced(cx, cz, true);
+                FORCED.add(ChunkPos.asLong(cx, cz));
+            }
+        }
+        List<SpinePlan.Placed> placed = com.senne.imttech.structures.RoomPlacer.placeRavenBunker(level, entrance,
+                net.minecraft.world.level.block.Rotation.NONE, "underground", new Random(165L));
+        check(placed.size() == plan.size(), "De bunker werd anders neergezet dan het plan");
+        long start = helper.getTick();
+        helper.onEachTick(() -> {
+            if (helper.getTick() - start < 240) {
+                return;
+            }
+            List<String> problems = new ArrayList<>();
+            StringBuilder report = new StringBuilder();
+            SecurityCoreBlockEntity core = null;
+            List<BlockPos> racks = new ArrayList<>();
+            List<BlockPos> networked = new ArrayList<>();
+            for (SpinePlan.Placed piece : placed) {
+                BoundingBox box = piece.box(sizeOf.apply(piece.room()));
+                for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                    var blockEntity = level.getBlockEntity(pos);
+                    if (blockEntity instanceof SecurityCoreBlockEntity found) {
+                        core = found;
+                    }
+                    if (level.getBlockState(pos).getBlock() instanceof com.senne.imttech.logic.ServerRackBlock) {
+                        racks.add(pos.immutable());
+                    }
+                    if (level.getBlockState(pos).getBlock() instanceof com.senne.imttech.lan.NetworkConnectable
+                            && !(blockEntity instanceof SecurityCoreBlockEntity)) {
+                        networked.add(pos.immutable());
+                    }
+                }
+            }
+            check(core != null, "Geen kern in de bunker");
+            int available = com.senne.imttech.energy.PowerGrid.available(level, core.getBlockPos());
+            var stats = com.senne.imttech.logic.LogicServer.stats(level, core);
+            report.append("kern ").append(core.getBlockPos().toShortString()).append(" systeem ").append(core.hasSystem())
+                    .append(" eigenaar '").append(core.ownerName()).append("' online ").append(core.isOnline())
+                    .append(" | stroom ").append(available).append(" (kern kost ")
+                    .append((int) com.senne.imttech.config.ImtConfig.Power.SECURITY_CORE_UPKEEP).append(")")
+                    .append(" | server: racks ").append(stats.racks()).append(" cpu ").append(stats.cpus()).append(" gpu ")
+                    .append(stats.gpus()).append(" ram ").append(stats.ram()).append(" ssd ").append(stats.ssd())
+                    .append(" probleem ").append(stats.problem());
+            if (!core.hasSystem()) {
+                problems.add("de kern heeft geen systeem");
+            }
+            // Jouw wens (5 december): de eigenaar heet altijd zoiets als "DLA-4821" (maar het blijft een kern van niemand).
+            if (!core.ownerName().matches("DLA-[0-9]{4}") || core.ownerId() != null || !core.hostname().equals(
+                    com.senne.imttech.security.os.SystemDefaults.hostFor(core.ownerName()))) {
+                problems.add("eigenaar '" + core.ownerName() + "' (" + core.ownerId() + "), host " + core.hostname());
+            }
+            if (!core.isOnline()) {
+                problems.add("de kern heeft geen stroom (" + available + ")");
+            }
+            if (stats.problem() != null) {
+                problems.add("server: " + stats.problem());
+            }
+            for (BlockPos rack : racks) {
+                boolean on = level.getBlockState(rack).getValue(com.senne.imttech.logic.ServerRackBlock.ONLINE);
+                if (!on) {
+                    problems.add("rack uit op " + rack.toShortString() + " (stroom daar "
+                            + com.senne.imttech.energy.PowerGrid.available(level, rack) + ")");
+                }
+            }
+            for (BlockPos device : networked) {
+                SecurityCoreBlockEntity own = com.senne.imttech.security.SecurityCores.deviceCore(level, device);
+                if (own != core) {
+                    String name = level.getBlockEntity(device) instanceof com.senne.imttech.lan.NamedDevice named ? named.name() : "";
+                    problems.add("niet aan de kern: " + level.getBlockState(device).getBlock().getName().getString() + " '" + name
+                            + "' op " + device.toShortString() + " (kamer " + roomAt(placed, sizeOf, device) + ")");
+                }
+            }
+            ImtTech.LOGGER.info("[test] hele bunker: {} | {} apparaten, {} racks | {} problemen: {}", report, networked.size(),
+                    racks.size(), problems.size(), problems);
+            check(problems.isEmpty(), "De bunker draait niet op zichzelf: " + problems + " || " + report);
+            helper.succeed();
+        });
+    }
+
+    /** In welke kamer van de bunker dit blok ligt (voor de meldingen). */
+    private static String roomAt(List<SpinePlan.Placed> placed, Function<String, Vec3i> sizeOf, BlockPos pos) {
+        for (SpinePlan.Placed piece : placed) {
+            if (piece.box(sizeOf.apply(piece.room())).isInside(pos)) {
+                return piece.room() + " " + pos.subtract(piece.pos()).toShortString();
+            }
+        }
+        return "?";
     }
 
     @GameTest(template = "raven_bunker/core", timeoutTicks = 300, batch = "raven_bunker_net")

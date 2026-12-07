@@ -32,6 +32,29 @@ public final class Bouwwereld {
     /** Staat de bouwwereld aan? Alleen met {@code gradlew runBouwwereld}. */
     public static final boolean ENABLED = Boolean.getBoolean("imttech.bouwwereld");
 
+    /**
+     * Jouw wens (5 december): "een ander dev tool waarmee ik al de kabels, signal, power door muren kan zien". In de
+     * bouwwereld zie je ALLE kabels door muren heen, zonder bril en ver weg; een kabel die in de lucht hangt (niet in een
+     * muur, vloer of plafond) is rood. {@code /bw xray} zet het aan of uit. De bouwwereld is één spel op één computer: de
+     * server zet dit, je eigen spel (CableRenderer) leest het.
+     */
+    public static volatile boolean cableXray = true;
+
+    /**
+     * Hangt deze kabel in de lucht? Een kabel hoort in een muur, vloer of plafond (een vol blok), of in het apparaat waar hij
+     * op uitkomt (een lezer, een rack, een generator...). Al het andere (lucht, tralies, een trede) is "los": rood in de
+     * xray, en {@code /bw cables} noemt hem. De test van de kamerbestanden gebruikt dezelfde regel.
+     */
+    public static boolean looseCable(net.minecraft.world.level.BlockGetter level, BlockPos cell) {
+        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(cell);
+        if (state.isCollisionShapeFullBlock(level, cell)) {
+            return false;
+        }
+        net.minecraft.world.level.block.Block block = state.getBlock();
+        return !(block instanceof com.senne.imttech.lan.NetworkConnectable || block instanceof com.senne.imttech.energy.PowerConnectable
+                || state.hasBlockEntity());
+    }
+
     /** De map met de structuurbestanden van de mod (in de broncode, niet in de build). */
     public static Path source() {
         String path = System.getProperty("imttech.bouwwereld.bron", "");

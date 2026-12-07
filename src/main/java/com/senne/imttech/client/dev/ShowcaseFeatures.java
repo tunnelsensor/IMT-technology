@@ -1062,11 +1062,11 @@ final class ShowcaseFeatures {
                 .look(0, 0, -45)
                 .pause(80));
 
-        add("Raven soldiers", "Nieuwe vijanden: Raven-soldaten, die de Biebia's Industries-bunker bewaken. Zwart tactisch "
+        add("DLA soldiers", "Nieuwe vijanden: DLA-soldaten, die de Biebia's Industries-bunker bewaken. Zwart tactisch "
                 + "pak met vest, magazijntasjes, een radio op de rug en een vizier op de helm. Sinds hoofdstuk 54 dragen ze de "
                 + "wapens van de mod: de helft een Glock 19 (echte kogels), de rest een laser rifle of laser pistol, en sommigen "
                 + "gooien frag- of EMP-granaten als je je verstopt. Zien ze je, dan leggen ze aan (twee handen) en schieten ze. "
-                + "Ze schieten ook op je drones, en raak je er één, dan komen de anderen ook. Soms laten ze een Raven-onderdeel "
+                + "Ze schieten ook op je drones, en raak je er één, dan komen de anderen ook. Soms laten ze een DLA-onderdeel "
                 + "of hun wapen vallen.",
                 GameType.SURVIVAL, start, 180, 0, s -> s
                 .onServer(10, ShowcaseFeatures::spawnRavenSquad)
@@ -1076,7 +1076,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(60));
 
-        add("Guards like in Hitman", "Hoofdstuk 60: een Raven-soldaat is een bewaker zoals in Hitman. Hij loopt zijn route "
+        add("Guards like in Hitman", "Hoofdstuk 60: een DLA-soldaat is een bewaker zoals in Hitman. Hij loopt zijn route "
                 + "met zijn rug naar je toe en ziet je niet. Dan klinkt er lawaai vlak voor je: boven zijn hoofd verschijnt "
                 + "een geel ? en hij komt kijken. Zodra hij je ziet, loopt het oog op je bril vol (wit, oranje, rood): hij "
                 + "heeft je, een rood !, en hij grijpt eerst naar zijn radio (een seconde pakken, drie seconden praten: "
@@ -1095,7 +1095,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(40));
 
-        add("Automatic turrets", "Een Biebia's Industries-torentje (gemaakt met een Raven-onderdeel) met een warmtegenerator "
+        add("Automatic turrets", "Een Biebia's Industries-torentje (gemaakt met een DLA-onderdeel) met een warmtegenerator "
                 + "ernaast: de kop kijkt rustig rond tot er monsters komen (eerst misschien een slijmpje), "
                 + "draait dan naar het dichtstbijzijnde en blijft daarop schieten tot het neer is: een blauwe "
                 + "laser (60 stroom per schot). Er zitten 16 raketten in (Rocket Ammo, met "
@@ -2469,12 +2469,12 @@ final class ShowcaseFeatures {
                     .close(0);
         });
 
-        add("Biebia's Industries bunker", "De geheime Raven-basis, uitgehakt in een berg (Winter Soldier). In een echte "
+        add("Biebia's Industries bunker", "De geheime DLA-basis, uitgehakt in een berg (Winter Soldier). In een echte "
                 + "wereld zoekt de mod een steile helling in de bergen; hier staat hij in een zelfgebouwde berg. "
-                + "Buiten: de betonnen gevel met het rode embleem en twee Raven-torentjes. Binnen: de gang met "
+                + "Buiten: de betonnen gevel met het rode embleem en twee DLA-torentjes. Binnen: de gang met "
                 + "een controlepost, de grote hal (zuilen, kratten, vaandels, soldaten, een torentje achterin), "
                 + "de reactorkamer (twee warmtegeneratoren in lava; hun kabel loopt over het plafond van de hal "
-                + "naar achteren), de kluisgang met twee rode laserwanden, en de kluis met Raven-onderdelen en "
+                + "naar achteren), de kluisgang met twee rode laserwanden, en de kluis met DLA-onderdelen en "
                 + "een cryo-cel. De laserwanden gaan uit als je de generatoren sloopt of de kabel doorknipt. "
                 + "Hier in creative laten de soldaten en torentjes je met rust. Vinden doe je hem door te "
                 + "zoeken in de bergen (er ligt geen kaart meer in het satellietwrak).",
@@ -3006,7 +3006,7 @@ final class ShowcaseFeatures {
         Vec3 bram = Vec3.atBottomCenterOf(b.offset(2, 0, 4)).add(0, 1.2, 0);
         Vec3 soldier = Vec3.atBottomCenterOf(b.offset(4, 0, 4)).add(0, 1.2, 0);
         add("Handcuffs", "Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
-                + "van hem een Raven-soldaat die bijna dood is, links naast je een guard robot die neerligt; achter je een cel van "
+                + "van hem een DLA-soldaat die bijna dood is, links naast je een guard robot die neerligt; achter je een cel van "
                 + "tralies. Boeien kan alleen via de rug. Je houdt rechtsklik op Bram vast: onderaan telt 'Handcuffing Bram... "
                 + "2.0 s' af, dan 'You handcuffed Bram': zijn handen gaan op zijn rug met het bandje ertussen, jouw handen gaan "
                 + "vooruit aan die boeien, en hij staat vlak voor je met zijn gezicht naar voren. Dan de soldaat: één klik, want "
@@ -3608,9 +3608,9 @@ final class ShowcaseFeatures {
                 + "holster, en onderaan je scherm telt hij af ('Live EMP Grenade: 4.0 s! Right-click to throw it back'). "
                 + "Rechtsklik: hij vliegt terug naar de robot bij de muur en gaat daar af, met wat er van zijn lont over was. Dan "
                 + "plakt er een Sticky EMP op jou (even van voren bekeken): je eerste rechtsklik trekt hem eraf, en je gooit hem "
-                + "tegen de muur. Tot slot hangt er een Remote Frag van 'Raven' op de muur: sneak + rechtsklik met een lege hand "
-                + "haalt hem eraf ('Taken off, still live: Raven's Frag Trigger can set it off'), en je hangt hem verderop "
-                + "('Hung up, still live'). Raven drukt op zijn trigger: hij gaat af waar jij hem hing.",
+                + "tegen de muur. Tot slot hangt er een Remote Frag van 'DLA' op de muur: sneak + rechtsklik met een lege hand "
+                + "haalt hem eraf ('Taken off, still live: DLA's Frag Trigger can set it off'), en je hangt hem verderop "
+                + "('Hung up, still live'). DLA drukt op zijn trigger: hij gaat af waar jij hem hing.",
                 new Vec3(tb.getX() + 0.5, tb.getY() + 1, tb.getZ() + 0.5), -90, 30, s -> s
                 .onServer(0, ShowcaseScene::buildWeapons)
                 .onServer(0, player -> {
@@ -3662,7 +3662,7 @@ final class ShowcaseFeatures {
                     level.setBlockAndUpdate(frag, ModBlocks.REMOTE_FRAG.get().defaultBlockState()
                             .setValue(com.senne.imttech.weapons.RemoteChargeBlock.FACING, net.minecraft.core.Direction.WEST));
                     if (level.getBlockEntity(frag) instanceof com.senne.imttech.weapons.RemoteChargeBlockEntity charge) {
-                        charge.restore(new com.senne.imttech.weapons.LiveCharge(RAVEN_TRIGGER, java.util.Optional.empty(), "Raven",
+                        charge.restore(new com.senne.imttech.weapons.LiveCharge(RAVEN_TRIGGER, java.util.Optional.empty(), "DLA-2741",
                                 java.util.Optional.empty()));
                     }
                 })
@@ -3680,7 +3680,7 @@ final class ShowcaseFeatures {
                 .pause(20)
                 .tap(0, () -> Minecraft.getInstance().options.keyUse)
                 .pause(60)
-                // Ver weg, en Raven drukt op zijn Frag Trigger (die van de Remote Frag hoort nu waar hij hangt).
+                // Ver weg, en DLA drukt op zijn Frag Trigger (die van de Remote Frag hoort nu waar hij hangt).
                 .stand(0, tb.getX() - 2.5, tb.getY() + 1, tb.getZ() + 0.5, -100, 5)
                 .onServer(30, player -> {
                     ItemStack trigger = new ItemStack(ModItems.FRAG_TRIGGER.get());
@@ -4036,10 +4036,10 @@ final class ShowcaseFeatures {
                     player.getInventory().clearContent();
                     com.senne.imttech.guns.Gear.setBack(player, ItemStack.EMPTY);
                 }));
-        add("Backpacks on the pegboard, Raven packs", "Hoofdstuk 72, stap 5. Achter het veldje hangt een wand van zes Pegboards: "
+        add("Backpacks on the pegboard, DLA packs", "Hoofdstuk 72, stap 5. Achter het veldje hangt een wand van zes Pegboards: "
                 + "links een olijfgroene Assault Pack, in het midden een Patrol Pack in camo, rechts een blauwe Rucksack, elk met "
                 + "zijn MOLLE-pouches erop en met de banden naar je toe; eronder de vijf losse pouches (magazijnen, granaten, dump "
-                + "pouch, IFAK, utility). Je loopt naar de Rucksack toe. Dan een Raven-soldaat met zijn rug naar je toe: hij "
+                + "pouch, IFAK, utility). Je loopt naar de Rucksack toe. Dan een DLA-soldaat met zijn rug naar je toe: hij "
                 + "draagt een antracietgrijze Assault Pack. Hij valt, en in zijn lichaam (rechtsklik) zit zijn rugzak. Je haalt "
                 + "hem eruit (shift-klik), neemt hem in je hand en ritst hem open: patronen of een energiecel, eten, en soms een "
                 + "magazijn, een onderdeel van een Glock of fakkels. Tot slot How it works van de Assault Pack: de animatie "
@@ -4056,7 +4056,7 @@ final class ShowcaseFeatures {
                 .stand(0, packs.getX() - 0.45, packs.getY() + 1, packs.getZ() + 2.8, 0, 0)
                 .lookAt(0, new Vec3(packs.getX() - 0.45, packs.getY() + 2.3, packs.getZ() + 4.9))
                 .pause(70)
-                // Een Raven-soldaat met zijn rug naar je toe; hij valt, en je doorzoekt zijn lichaam.
+                // Een DLA-soldaat met zijn rug naar je toe; hij valt, en je doorzoekt zijn lichaam.
                 .onServer(0, player -> BackpackTour.spawnPackedRaven(player.serverLevel(), packs.getX() + 3.5, packs.getY() + 1,
                         packs.getZ() - 2.5))
                 .stand(10, packs.getX() + 3.5, packs.getY() + 1, packs.getZ() + 0.5, 180, 15)
@@ -4095,7 +4095,7 @@ final class ShowcaseFeatures {
                 + "van het vest: de stalen plate voor, de polymeren achter en de drie magazijnen op een rij. Dan de Armor "
                 + "Workbench (hoofdstuk 111): het tabblad Vests, het tabblad Plates (de stalen plate gekozen, met wat hij kost, "
                 + "en een versleten plate in het vakje om te herstellen) en Customize, waar je K9 UNIT in het oranje typt en het "
-                + "meteen op het vest ziet. Daarna een Raven-soldaat met een vest (RAVEN in het rood "
+                + "meteen op het vest ziet. Daarna een DLA-soldaat met een vest (DLA in het rood "
                 + "op zijn rug), en tot slot de wand met drie vesten (SWAT, ARMY in camo en POLICE in het blauw) en de vier "
                 + "plates, van polymeer tot netherite.",
                 GameType.SURVIVAL, new Vec3(vx, vy, vz), 0, 10, s -> s
@@ -4179,7 +4179,7 @@ final class ShowcaseFeatures {
     /**
      * Hoofdstuk 103, de grote update: de MP5 en de AK-47 (de schakelaar), de AWP (de grendel, de kijker, de tweepoot), de
      * Remington 870 (de pomp en de buis), de attachments op de Gunsmith Table en op de lasergeweren, en de
-     * Raven-soldaten met de nieuwe wapens.
+     * DLA-soldaten met de nieuwe wapens.
      */
     private static void addBigUpdate() {
         // ---------------------------------------------------------------- De grote update: meer vuurwapens en attachments (hoofdstuk 103)
@@ -4469,7 +4469,7 @@ final class ShowcaseFeatures {
         BlockPos yard = VisualCheck.RAVEN_YARD;
         double yardX = yard.getX() + 0.5;
         double yardY = yard.getY() + 1;
-        add("Raven soldiers with the new guns", "Hoofdstuk 103. Raven-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
+        add("DLA soldiers with the new guns", "Hoofdstuk 103. DLA-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
                 + "een rij, van links naar rechts met een Glock 19 (met een demper), een MP5 (red dot), een AK-47 (greep), een "
                 + "AWP (de sluipschutter, altijd met zijn kijker) en een Remington 870. In rust dragen ze een lang wapen met twee "
                 + "handen schuin naar de grond; dan leggen ze aan. Daarna een echte soldaat met een MP5: hij lost salvo's van "
@@ -4588,7 +4588,7 @@ final class ShowcaseFeatures {
         }
     }
 
-    /** Hoofdstuk 69: de Frag Trigger van "Raven" in de showcase (altijd hetzelfde nummer). */
+    /** Hoofdstuk 69: de Frag Trigger van "DLA-2741" in de showcase (altijd hetzelfde nummer). */
     static final java.util.UUID RAVEN_TRIGGER = java.util.UUID.nameUUIDFromBytes("imttech-showcase-raven-frag-trigger".getBytes());
 
     /** Hoofdstuk 67: het veldje van de armory (zie VisualCheck.buildArmoryAt). */
@@ -6442,7 +6442,7 @@ final class ShowcaseFeatures {
         }
     }
 
-    /** Twee Raven-soldaten een eind voor je, met hun geweer, die jou als doelwit hebben. */
+    /** Twee DLA-soldaten een eind voor je, met hun geweer, die jou als doelwit hebben. */
     private static void spawnRavenSquad(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (int side = -1; side <= 1; side += 2) {

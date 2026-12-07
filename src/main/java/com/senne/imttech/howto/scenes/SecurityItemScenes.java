@@ -387,7 +387,7 @@ public final class SecurityItemScenes {
         int hold = Math.round(ImtConfig.Handcuffs.HOLD_SECONDS * 20);
         s.holdRight(hold, cuffs, soldier.add(0, 1.2, 0.25));
         s.text(hold + 70, behind.add(0, 2.1, 0), Side.RIGHT,
-                "With *Handcuffs* you capture a player, a Raven soldier or a guard robot. Only *from behind*: hold right-click"
+                "With *Handcuffs* you capture a player, a DLA soldier or a guard robot. Only *from behind*: hold right-click"
                         + " on him for about %s seconds.", HowToSceneBuilder.number(ImtConfig.Handcuffs.HOLD_SECONDS));
         s.idle(hold);
         s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, cuffed, soldier);

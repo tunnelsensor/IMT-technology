@@ -11,12 +11,12 @@ public enum SpawnKind {
     GUARD_ROBOT("Guard robot"),
     /** Een beveiligingsdrone van Biebia, met zijn printplaat, programma en squad (zie TowerDrones). */
     SECURITY_DRONE("Security drone"),
-    /** Een Raven-soldaat met zijn route (zie BiebiaBunkerPiece.spawnSoldier). */
-    RAVEN_SOLDIER("Raven soldier"),
+    /** Een DLA-soldaat met zijn route (zie BiebiaBunkerPiece.spawnSoldier). */
+    RAVEN_SOLDIER("DLA soldier"),
     /** Een bewaker met een keycard van het gebouw op zak, in de groepen die je kiest (zie TowerGuards). */
     BIEBIA_GUARD("Biebia guard"),
-    /** De plek waar Raven-versterking binnenkomt als een soldaat alarm slaat (zie RavenSites). */
-    RAVEN_ENTRY("Raven entry");
+    /** De plek waar DLA-versterking binnenkomt als een soldaat alarm slaat (zie RavenSites). */
+    RAVEN_ENTRY("DLA entry");
 
     private final String label;
 

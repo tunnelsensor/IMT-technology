@@ -23,6 +23,14 @@ public final class SystemDefaults {
     /** De hostnaam van de kern in een Biebia's Industries Tower. */
     public static final String BIEBIA_HOST = "biebia-sec-core";
 
+    /**
+     * Jouw wens (5 december): de eigenaar van een gebouw van DLA (Dark Locked Affiliation, vroeger Raven) is altijd een
+     * willekeurige naam als "DLA-4821". Alleen een naam: er hoort geen speler bij.
+     */
+    public static String dlaName(net.minecraft.util.RandomSource random) {
+        return "DLA-" + (1000 + random.nextInt(9000));
+    }
+
     /** Het systeembestand: zegt hoe het beveiligingsprogramma echt heet. */
     public static String securityConf(String daemon) {
         return "# Biebia's Industries security network\ndaemon = " + daemon

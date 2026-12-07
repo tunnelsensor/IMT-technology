@@ -1615,7 +1615,7 @@ public final class VisualCheck {
             crashSite(t);
         }
 
-        // --- Een Raven-soldaat van dichtbij: in rust en met zijn geweer in de aanslag.
+        // --- Een DLA-soldaat van dichtbij: in rust en met zijn geweer in de aanslag.
         if (want("raven")) {
             t.view(0, 60.5, -60, 60.5, 180, 5);
             t.onServer(20, player -> {
@@ -2709,7 +2709,7 @@ public final class VisualCheck {
                 level.setBlockAndUpdate(frag, ModBlocks.REMOTE_FRAG.get().defaultBlockState()
                         .setValue(com.senne.imttech.weapons.RemoteChargeBlock.FACING, Direction.WEST));
                 if (level.getBlockEntity(frag) instanceof com.senne.imttech.weapons.RemoteChargeBlockEntity entity) {
-                    entity.restore(new com.senne.imttech.weapons.LiveCharge(UUID.randomUUID(), java.util.Optional.empty(), "Raven",
+                    entity.restore(new com.senne.imttech.weapons.LiveCharge(UUID.randomUUID(), java.util.Optional.empty(), "DLA-2741",
                             java.util.Optional.empty()));
                 }
             });
@@ -5351,7 +5351,7 @@ public final class VisualCheck {
             t.onServer(0, player -> player.getInventory().clearContent());
         }
 
-        // --- Hoofdstuk 103, stap 8: de Raven-soldaten met de nieuwe wapens. Vijf soldaten naast elkaar (Glock 19, MP5,
+        // --- Hoofdstuk 103, stap 8: de DLA-soldaten met de nieuwe wapens. Vijf soldaten naast elkaar (Glock 19, MP5,
         // AK-47, AWP, Remington 870), in rust en met het wapen aangelegd. Dan elk wapen apart bij één soldaat: aangelegd
         // schuin van voren en van opzij, en in rust van opzij. Een soldaat met een MP5 die echt op je schiet, het lichaam
         // van een gevallen soldaat met zijn buit, en de kisten van de bunker en de toren met wat erin kan zitten.
@@ -6765,7 +6765,7 @@ public final class VisualCheck {
     private static final BlockPos CUFF_YARD = new BlockPos(-400, -60, -370);
 
     /**
-     * Het veldje van de handboeien: Bram (een nep-speler) staat twee blokken voor je, een Raven-soldaat die bijna dood is
+     * Het veldje van de handboeien: Bram (een nep-speler) staat twee blokken voor je, een DLA-soldaat die bijna dood is
      * (en stil staat) rechts van hem, en links naast je een guard robot die neerligt. Achter je een cel van ijzeren
      * tralies, open aan de noordkant. Je hebt drie paar Handcuffs in je hand en een Handcuff Key ernaast. Wat er van
      * een vorige keer nog stond (de soldaat, de robot), gaat eerst weg.
@@ -8438,9 +8438,9 @@ public final class VisualCheck {
         return nearest == null ? com.senne.imttech.raven.RavenAlert.CALM : nearest.alertState();
     }
 
-    // ================================================================ Raven-soldaten met de nieuwe wapens (hoofdstuk 103, stap 8)
+    // ================================================================ DLA-soldaten met de nieuwe wapens (hoofdstuk 103, stap 8)
 
-    /** Het veldje van de Raven-soldaten met de nieuwe wapens: de vloer. */
+    /** Het veldje van de DLA-soldaten met de nieuwe wapens: de vloer. */
     static final BlockPos RAVEN_YARD = new BlockPos(-460, -61, -200);
     /** De vijf soldaten op een rij, en de ene soldaat verderop die elk wapen apart laat zien. */
     private static final java.util.List<com.senne.imttech.raven.RavenSoldierEntity> RAVEN_ROW = new java.util.ArrayList<>();

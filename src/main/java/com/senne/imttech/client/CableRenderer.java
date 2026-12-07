@@ -93,6 +93,8 @@ public final class CableRenderer {
     /** Hoeveel chunks rond de camera we tekenen, en hoe ver verborgen kabels te zien zijn. */
     private static final int RANGE_CHUNKS = 4;
     private static final double XRAY_RANGE = 24.0;
+    /** In de bouwwereld (/bw xray) zie je verder: een hele kamer en de gang ernaast. */
+    private static final double BUILD_XRAY_RANGE = 64.0;
     private static final double HALF = CableGeometry.HALF;
 
     /**
@@ -104,6 +106,8 @@ public final class CableRenderer {
     private static final Look POWER_LOOK = new Look(0x4A505C, 0x33373F, 0x24272D, 0x50565F, 200, false);
     private static final Look NETWORK_LOOK = new Look(0xF2F4F7, 0xD5D9DF, 0xB2B8C1, 0xF6F8FC, 170, false);
     private static final Look POE_LOOK = new Look(0x4CC764, 0x35A04C, 0x267A38, 0x3DFF6E, 170, true);
+    /** In de bouwwereld: een kabel die in de lucht hangt (hij hoort in een muur, vloer of plafond). */
+    private static final Look LOOSE_LOOK = new Look(0xFF4040, 0xD03030, 0xA02020, 0xFF2A2A, 230, false);
 
     private static Look look(CableKind kind) {
         return switch (kind) {
@@ -113,8 +117,11 @@ public final class CableRenderer {
         };
     }
 
-    /** Een kabel die we met de bril door alles heen tekenen: waar, welke soort, en of hij in een muur zit (anders ligt hij open). */
-    private record Hidden(BlockPos cell, CableKind kind, boolean inWall) {}
+    /**
+     * Een kabel die we met de bril door alles heen tekenen: waar, welke soort, of hij in een muur zit (anders ligt hij open), en
+     * in de bouwwereld of hij in de lucht hangt (dan rood).
+     */
+    private record Hidden(BlockPos cell, CableKind kind, boolean inWall, boolean loose) {}
 
     /**
      * Hoofdstuk 134: ligt deze chunk (zijn hele kolom, plus 2 blokken speling voor een kabel die uitsteekt) helemaal achter de
@@ -151,8 +158,11 @@ public final class CableRenderer {
         Matrix4f m = pose.last().pose();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer solid = buffers.getBuffer(CABLE);
-        // Verborgen kabels alleen met een werkende bril op, en alleen als de kabel-xray aan staat.
-        boolean xray = ImtClientState.operational && ImtClientConfig.cableXray() && mc.player != null;
+        // Verborgen kabels alleen met een werkende bril op, en alleen als de kabel-xray aan staat. In de bouwwereld (/bw xray)
+        // zie je ze allemaal, zonder bril en verder weg, en is een kabel in de lucht rood (jouw wens van 5 december).
+        boolean build = com.senne.imttech.bouwwereld.Bouwwereld.ENABLED && com.senne.imttech.bouwwereld.Bouwwereld.cableXray;
+        boolean xray = build || ImtClientState.operational && ImtClientConfig.cableXray() && mc.player != null;
+        double range = build ? BUILD_XRAY_RANGE : XRAY_RANGE;
         // Door de muur heen alleen jouw kabels en die in een zone waar je mag bouwen (hoofdstuk 92).
         UUID me = mc.player != null ? mc.player.getUUID() : null;
         List<ZoneSyncPayload.View> buildZones = ZoneClientState.zones();
@@ -182,9 +192,10 @@ public final class CableRenderer {
                         // Met de xray aan tekenen we dichtbij ALLE kabels nog eens door alles heen: ook een kabel die open
                         // ligt, maar achter een muur of in een andere kamer (hoofdstuk 54, jouw notitie). Alleen de
                         // jouwe en die in je zones (hoofdstuk 92).
-                        if (xray && cell.distToCenterSqr(cam) < XRAY_RANGE * XRAY_RANGE
-                                && CableSight.mayXray(cells.owner(cell), me, buildZones, cell)) {
-                            hidden.add(new Hidden(cell, kind, inWall));
+                        if (xray && cell.distToCenterSqr(cam) < range * range
+                                && (build || CableSight.mayXray(cells.owner(cell), me, buildZones, cell))) {
+                            hidden.add(new Hidden(cell, kind, inWall,
+                                    build && com.senne.imttech.bouwwereld.Bouwwereld.looseCable(level, cell)));
                         }
                     });
                 }
@@ -197,8 +208,10 @@ public final class CableRenderer {
                 RenderType type = glowing ? XRAY_GLOW : XRAY;
                 VertexConsumer vc = buffers.getBuffer(type);
                 for (Hidden cable : hidden) {
-                    if (look(cable.kind()).glow() == glowing) {
-                        drawCell(m, vc, level, cable.cell(), cable.kind(), 0, true, cable.inWall());
+                    if (!cable.loose() && look(cable.kind()).glow() == glowing) {
+                        drawCell(m, vc, level, cable.cell(), cable.kind(), 0, true, cable.inWall(), look(cable.kind()));
+                    } else if (cable.loose() && !glowing) {
+                        drawCell(m, vc, level, cable.cell(), cable.kind(), 0, true, cable.inWall(), LOOSE_LOOK);
                     }
                 }
                 buffers.endBatch(type);
@@ -267,14 +280,13 @@ public final class CableRenderer {
 
     private static void drawCell(Matrix4f m, VertexConsumer vc, ClientLevel level, BlockPos cell, CableKind kind,
                                  int light, boolean xray) {
-        drawCell(m, vc, level, cell, kind, light, xray, xray);
+        drawCell(m, vc, level, cell, kind, light, xray, xray, look(kind));
     }
 
     /** {@code inWall}: hoe de kabel ligt (in een muur recht door het midden, open langs vloer en muur); {@code xray}: hoe hij getekend wordt. */
     private static void drawCell(Matrix4f m, VertexConsumer vc, ClientLevel level, BlockPos cell, CableKind kind,
-                                 int light, boolean xray, boolean inWall) {
+                                 int light, boolean xray, boolean inWall, Look look) {
         CableGeometry.Lay lay = CableGeometry.lay(level, cell, kind, inWall);
-        Look look = look(kind);
         EnumSet<Direction> links = linksOf(level, cell, kind);
         Vec3 base = Vec3.atLowerCornerOf(cell);
         Vec3 p = base.add(lay.point());

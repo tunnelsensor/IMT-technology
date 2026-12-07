@@ -352,7 +352,16 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             // Hoofdstuk 165a stap 3: uit een kamerbestand. Zijn bestanden, programma's en groepen blijven zoals in de bouwwereld;
             // alleen de systeembestanden krijgen de daemon van deze kern (die is per gebouw anders, voor de hack).
             fs.restampSystemFiles(SystemDefaults.securityConf(daemon));
-            hostname = ownerId == null ? SystemDefaults.BIEBIA_HOST : SystemDefaults.hostFor(ownerName);
+            // Jouw wens (5 december): de kern van een gebouw uit kamerbestanden (de bunker van DLA) heeft altijd een eigenaar,
+            // een willekeurige naam als "DLA-4821" (zie SystemDefaults.dlaName). Alleen de naam: ownerId blijft leeg, dus het
+            // gebouw is van niemand en je neemt het nog steeds over met een Hacking Laptop. De hostnaam hoort bij die naam.
+            if (ownerId == null && ownerName.isEmpty()) {
+                ownerName = SystemDefaults.dlaName(level.random);
+            }
+            hostname = ownerName.isEmpty() ? SystemDefaults.BIEBIA_HOST : SystemDefaults.hostFor(ownerName);
+            if (fs.get("/etc/hostname") != null) {
+                fs.write("/etc/hostname", hostname);
+            }
             installBlueprintGroups(level);
             blueprint = false;
             blueprintGroups = null;

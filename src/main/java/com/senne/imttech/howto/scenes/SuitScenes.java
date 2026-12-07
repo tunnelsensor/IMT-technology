@@ -238,7 +238,7 @@ public final class SuitScenes {
         s.player("you", HowToSceneBuilder.UNTIL_END, 0, yaw, suit(true), you);
         s.sound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.6f, 0.9f);
         s.text(110, you.add(0, 2.0, 0), Side.RIGHT,
-                "Craft a *Rocket Pack* (a Raven part in the middle, a computer chip, gunpowder and iron). Wear the chestplate and"
+                "Craft a *Rocket Pack* (a DLA Circuit in the middle, a computer chip, gunpowder and iron). Wear the chestplate and"
                         + " right-click with the pack: it sits on that chestplate, with two tubes on your back.");
         s.idle(115);
 

@@ -174,7 +174,7 @@ public final class BackpackScenes {
         Vec3 them = new Vec3(5.2, 1.0, 3.2);
         Vec3 sneak = new Vec3(5.2, 1.0, 4.5);
         CompoundTag raven = new CompoundTag();
-        raven.putString("Profile", "Raven");
+        raven.putString("Profile", "DLA-2741");
         s.person("them", raven, HowToSceneBuilder.UNTIL_END, 0, 180.0f, Map.of(),
                 wearing(withPouches(pack(BackpackItem.Size.PATROL, 0x6B5A3A))), them);
         CompoundTag crouch = new CompoundTag();
@@ -193,8 +193,8 @@ public final class BackpackScenes {
         s.chapter("Bodies");
         Vec3 body = new Vec3(2.2, 1.0, 3.6);
         CompoundTag fallen = new CompoundTag();
-        fallen.putUUID("Owner", UUID.nameUUIDFromBytes("OfflinePlayer:Raven".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-        fallen.putString("OwnerName", "Raven");
+        fallen.putUUID("Owner", UUID.nameUUIDFromBytes("OfflinePlayer:DLA-2741".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        fallen.putString("OwnerName", "DLA-2741");
         fallen.put("Pack", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, withPouches(pack(BackpackItem.Size.ASSAULT, -1))).getOrThrow());
         s.actor("body", BackpackRegistry.PLAYER_BODY.get(), HowToSceneBuilder.UNTIL_END, 0, 30.0f, fallen, body);
         s.sound(SoundEvents.PLAYER_DEATH, 0.4f, 1.0f);

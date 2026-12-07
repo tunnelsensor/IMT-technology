@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * How it works voor de body armor (hoofdstuk 109 en 111), in twee animaties (blader met de pijltjes bovenaan):
  * <ul>
  *   <li><b>Body armor</b>: het vest en zijn plates, voor en achter (een headshot gaat erlangs), slijten, de magazijnen en de
- *       Raven-soldaten met een vest;</li>
+ *       DLA-soldaten met een vest;</li>
  *   <li><b>Armor Workbench</b>: maken op de tabbladen Vests en Plates (een plaatje van het echte scherm), herstellen, de tekst op
  *       je rug op het tabblad Customize (ook een plaatje), en verven.</li>
  * </ul>
@@ -88,7 +88,7 @@ public final class ArmorScenes {
 
     /**
      * Het vest groot in beeld, de vier plates, iemand met een vest die van voren en van achteren beschoten wordt (en een
-     * headshot), een gebarsten plate, de magazijnen, en een Raven-soldaat met RAVEN op zijn rug.
+     * headshot), een gebarsten plate, de magazijnen, en een DLA-soldaat met DLA op zijn rug.
      */
     public static List<HowToScene> bodyArmor() {
         HowToSceneBuilder s = new HowToSceneBuilder("body_armor", "Body armor").plate(7, 6).height(3);
@@ -170,7 +170,7 @@ public final class ArmorScenes {
                 HowToSceneBuilder.number(VestData.MAGS));
         s.idle(140);
 
-        s.chapter("Raven soldiers");
+        s.chapter("DLA soldiers");
         Vec3 soldier = new Vec3(3.6, 1.0, 3.0);
         CompoundTag data = new CompoundTag();
         data.put("Vest", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, com.senne.imttech.armor.Vests.ravenVest(
@@ -178,7 +178,7 @@ public final class ArmorScenes {
         s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 225.0f, data, soldier);
         s.idle(10);
         s.text(140, soldier.add(0, 2.2, 0), Side.RIGHT,
-                "Some *Raven soldiers* wear a vest too (%s %% of them), with plates: aim for the head. After the fight, their vest"
+                "Some *DLA soldiers* wear a vest too (%s %% of them), with plates: aim for the head. After the fight, their vest"
                         + " lies in their body.", HowToSceneBuilder.number(Math.round(ImtConfig.Armor.RAVEN_VEST_CHANCE * 100)));
         s.idle(145);
         return List.of(s.build());

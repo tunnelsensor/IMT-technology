@@ -218,7 +218,9 @@ public final class SecurityOs {
         }
         // Hoofdstuk 165a stap 3: in de bouwwereld programmeer je een kern van niemand op een kavel zonder hack.
         if (core.ownerId() == null && !com.senne.imttech.bouwwereld.Bouwwereld.mayEditCore(player, core)) {
-            player.displayClientMessage(Component.translatable("os.imttech.msg.no_owner")
+            // Een kern van DLA heeft wel een naam als eigenaar ("DLA-4821"), maar geen speler: overnemen met de laptop.
+            player.displayClientMessage((core.ownerName().isEmpty() ? Component.translatable("os.imttech.msg.no_owner")
+                    : Component.translatable("os.imttech.msg.no_owner_named", core.ownerName()))
                     .withStyle(ChatFormatting.YELLOW), true);
             return;
         }

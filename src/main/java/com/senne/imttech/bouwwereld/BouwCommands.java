@@ -81,6 +81,10 @@ public final class BouwCommands {
                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "n") - 1)))))
                 .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
+                .then(Commands.literal("xray").executes(BouwCommands::xray))
+                .then(Commands.literal("cables").executes(context -> cables(context, ""))
+                        .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
+                                .executes(context -> cables(context, StringArgumentType.getString(context, "room")))))
                 .then(Commands.literal("test")
                         .then(Commands.literal("clear").executes(BouwCommands::testClear))
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
@@ -112,6 +116,8 @@ public final class BouwCommands {
         line(source, "/bw new <building> <room> <width> <height> <depth>", "a new, empty room on its own plot (also a new building)");
         line(source, "/bw spawn", "get a spawn block: a robot, drone, soldier or guard appears there (right-click to set it up)");
         line(source, "/bw markers", "turn the old soldier/guard markers on all plots into spawn blocks");
+        line(source, "/bw xray", "see every cable through walls (on by default); a cable in the air is red");
+        line(source, "/bw cables [room]", "list every cable that is not inside a wall, floor or ceiling");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         line(source, "/bw goto <room> [n]", "go inside a room of the test building (the n-th one, like a corridor)");
@@ -310,6 +316,69 @@ public final class BouwCommands {
      * naam altijd in zijn blok; een poort, relais, brug, torentje, camera of speaker krijgt hem in zijn blok (zie
      * Networks.carry), zodat hij meegaat in het kamerbestand, ook op een kavel zonder kern.
      */
+    /** {@code /bw xray}: alle kabels door muren heen zien (standaard aan), een kabel in de lucht in het rood. */
+    private static int xray(CommandContext<CommandSourceStack> context) {
+        Bouwwereld.cableXray = !Bouwwereld.cableXray;
+        context.getSource().sendSystemMessage(Component.literal(Bouwwereld.cableXray
+                ? "Cable X-ray on: every cable through walls. Red = a cable in the air (it belongs in a wall, floor or ceiling)."
+                : "Cable X-ray off.").withStyle(Bouwwereld.cableXray ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    /**
+     * {@code /bw cables [room]}: elke kabel die niet in een muur, vloer of plafond zit (zie Bouwwereld.looseCable), per kamer,
+     * met de plek in het kamerbestand (x y z vanaf de hoek). Ook in het log, voor het nakijken zonder handen.
+     */
+    private static int cables(CommandContext<CommandSourceStack> context, String room) {
+        ServerLevel level = context.getSource().getLevel();
+        List<Kavels.Kavel> plots = new java.util.ArrayList<>();
+        if (room.isEmpty()) {
+            plots.addAll(Kavels.get(level).all());
+        } else {
+            Kavels.Kavel one = Kavels.get(level).get(room);
+            if (one == null) {
+                context.getSource().sendFailure(Component.literal("No room called '" + room + "'. See /bw list."));
+                return 0;
+            }
+            plots.add(one);
+        }
+        int total = 0;
+        int rooms = 0;
+        for (Kavels.Kavel kavel : plots) {
+            net.minecraft.world.level.levelgen.structure.BoundingBox box = kavel.box();
+            List<String> loose = new java.util.ArrayList<>();
+            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+                for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
+                    for (com.senne.imttech.energy.CableKind kind : com.senne.imttech.energy.CableKind.values()) {
+                        com.senne.imttech.energy.Cables.in(kind, chunk).forEach(cell -> {
+                            if (box.isInside(cell) && Bouwwereld.looseCable(level, cell)) {
+                                BlockPos local = cell.subtract(kavel.origin());
+                                loose.add(kind.name().toLowerCase(java.util.Locale.ROOT) + " " + local.getX() + " " + local.getY() + " "
+                                        + local.getZ());
+                            }
+                        });
+                    }
+                }
+            }
+            if (loose.isEmpty()) {
+                continue;
+            }
+            java.util.Collections.sort(loose);
+            total += loose.size();
+            rooms++;
+            String list = String.join(", ", loose.subList(0, Math.min(12, loose.size()))) + (loose.size() > 12 ? ", ..." : "");
+            com.senne.imttech.ImtTech.LOGGER.info("[bouwwereld] losse kabels in {}: {}", kavel.name(), loose);
+            context.getSource().sendSystemMessage(Component.literal(kavel.name() + ": " + loose.size() + " loose").withStyle(ChatFormatting.RED)
+                    .append(Component.literal("  " + list).withStyle(ChatFormatting.GRAY)));
+        }
+        com.senne.imttech.ImtTech.LOGGER.info("[bouwwereld] losse kabels: {} in {} kamers", total, rooms);
+        context.getSource().sendSystemMessage(total == 0
+                ? Component.literal("No loose cables: every cable is inside a wall, floor, ceiling or device.").withStyle(ChatFormatting.GREEN)
+                : Component.literal(total + " loose cable spot(s) in " + rooms + " room(s).").withStyle(ChatFormatting.YELLOW));
+        return total;
+    }
+
     private static int name(CommandContext<CommandSourceStack> context, String name) {
         BlockPos pos = lookedAt(context);
         if (pos == null) {

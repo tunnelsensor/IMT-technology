@@ -210,7 +210,7 @@ public class SpawnBlockScreen extends Screen {
     private boolean check() {
         if (!kind.isBot()) {
             status = switch (kind) {
-                case RAVEN_ENTRY -> "Raven backup comes in here when a soldier calls the alarm";
+                case RAVEN_ENTRY -> "DLA backup comes in here when a soldier calls the alarm";
                 case BIEBIA_GUARD -> "Drops a keycard in these groups when he dies";
                 default -> "Walks this route (empty = stays here)";
             };
@@ -345,13 +345,13 @@ public class SpawnBlockScreen extends Screen {
 
     private List<String> explanation() {
         return switch (kind) {
-            case RAVEN_SOLDIER -> List.of("A Raven soldier appears here when the building generates.",
+            case RAVEN_SOLDIER -> List.of("A DLA soldier appears here when the building generates.",
                     "Route: the points he walks, as steps from this block (x east, z south).",
                     "In a building that is turned, the route turns with it.");
             case BIEBIA_GUARD -> List.of("A guard with a keycard of the building: when he dies, his card",
                     "is written on the building's core, in these keycard groups (new groups are added).",
                     "Card label: the name on his card. Route: like a soldier's.");
-            default -> List.of("Raven backup teams come in here when a soldier calls the alarm.",
+            default -> List.of("DLA backup teams come in here when a soldier calls the alarm.",
                     "Put one near the front door of the building, at the same depth as the soldiers.");
         };
     }

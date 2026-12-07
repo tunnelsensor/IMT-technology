@@ -341,7 +341,7 @@ public final class ArmorGameTests {
         com.senne.imttech.raven.RavenSoldierEntity soldier = helper.spawn(com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
                 new BlockPos(3, 2, 3));
         soldier.setVest(Vests.ravenVest(net.minecraft.util.RandomSource.create(42), ItemStack.EMPTY));
-        check(VestItem.isVest(Vests.worn(soldier)) && VestItem.data(Vests.worn(soldier)).text().equals("RAVEN"),
+        check(VestItem.isVest(Vests.worn(soldier)) && VestItem.data(Vests.worn(soldier)).text().equals("DLA"),
                 "De soldaat draagt geen vest met RAVEN op zijn rug");
         check(PlateItem.works(VestItem.data(soldier.vest()).front()) && PlateItem.works(VestItem.data(soldier.vest()).back()),
                 "Het vest van de soldaat heeft geen twee werkende plates");

@@ -252,7 +252,7 @@ public final class Vests {
                 magazines.add(ItemStack.EMPTY);
             }
         }
-        VestData data = new VestData(ravenPlate(random), ravenPlate(random), magazines, "RAVEN", DyeColor.RED.getId());
+        VestData data = new VestData(ravenPlate(random), ravenPlate(random), magazines, "DLA", DyeColor.RED.getId());
         VestItem.setData(vest, data);
         return vest;
     }
