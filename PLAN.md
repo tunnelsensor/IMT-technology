@@ -11359,6 +11359,17 @@ Stappen:
   - Nog niet: een How it works-onderwerp per nieuwe hack, en een test van het timingspel zelf. Mijn invulling: 174 gebruikt hetzelfde timingspel als 173 (een eigen spel per apparaat kan later).
 - [ ] Opruimen: de oude bunker uit de bouwwereld, de tests op de nieuwe bunker.
 
+**Tweede ronde (5 tot 11 december, versie 2.32)**, jouw feedback in 13 punten:
+- [x] Een test die de hele bunker neerzet zoals de wereldgenerator en kijkt of de kern alles voedt en bereikt.
+- [x] Alle kamers herwerkt: deuren van één blok met lezers OUT/IN, alle kabels in muren, dichte trap, camera's aan het
+  plafond, een eigen kluis, een grotere serverkamer, wapens aan de pegboards, het luik verstopt. Raven heet DLA.
+- [x] Gereedschap in de bouwwereld: /bw xray, cables, cable, run, nameat, groupat, hang, program, resize.
+- [x] 11 december: /bw resize nam een kamernaam met een / niet aan (nu wel, en ook zonder naam), en de omtrek van elke
+  kamer is altijd te zien met de richtingen width, height en depth (/bw outline).
+- [x] Jouw eigen aanpassingen aan `storage.nbt` staan erin. Je opening onderaan de trap is op jouw keuze weer dicht:
+  daar liep de kabel naar het luik.
+
+
 ### 166. Relay pistons: zuigers die je via code aanstuurt (groot)
 
 Jouw wens: "relay pistons, dit zijn pistons die je kunt puslen via code zoals je redstone pistons pulst met redstone".

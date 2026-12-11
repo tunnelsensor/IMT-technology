@@ -40,6 +40,12 @@ public final class Bouwwereld {
      */
     public static volatile boolean cableXray = true;
 
+    /** {@code /bw outline}: de omtrek van elke kamer (zie client/dev/PlotOutlines). */
+    public static volatile boolean outlines = true;
+
+    /** Een kopie van de kavels voor je eigen spel (de server ververst hem, zie onTick). */
+    public static volatile java.util.List<Kavels.Kavel> plots = java.util.List.of();
+
     /**
      * Hangt deze kabel in de lucht? Een kabel hoort in een muur, vloer of plafond (een vol blok), of in het apparaat waar hij
      * op uitkomt (een lezer, een rack, een generator...). Al het andere (lucht, tralies, een trede) is "los": rood in de
@@ -73,6 +79,15 @@ public final class Bouwwereld {
         ImtTech.LOGGER.info("[bouwwereld] aan; bestanden in {}", source().toAbsolutePath());
         NeoForge.EVENT_BUS.addListener(Bouwwereld::onCommands);
         NeoForge.EVENT_BUS.addListener(Bouwwereld::onLogin);
+        NeoForge.EVENT_BUS.addListener(Bouwwereld::onTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> plots = java.util.List.of());
+    }
+
+    private static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 10 == 0) {
+            ServerLevel level = event.getServer().overworld();
+            plots = isBuildWorld(level) ? java.util.List.copyOf(Kavels.get(level).all()) : java.util.List.of();
+        }
     }
 
     private static void onCommands(RegisterCommandsEvent event) {

@@ -26,6 +26,10 @@ In het spel (typ /bw voor de hulp):
     /bw test raven_bunker        de bunker van Biebia's (ondergronds); met "mountain" erachter: de ingang in een berg
     /bw goto corridor 2          naar binnen in een kamer van de testopbouw (hier: de tweede gang)
     /bw test clear               de testplek weer leeg
+    /bw resize [kamer] 11 6 11   groter of kleiner (zonder naam: de kamer waar je in staat)
+    /bw outline                  de omtrek van elke kamer: rood = width, groen = height, blauw = depth
+    /bw xray, /bw cables         alle kabels door muren heen zien; de losse kabels opnoemen
+    /bw cable <soort> <van> <tot>, /bw run <kamer> <commando>, /bw hang, /bw program, /bw nameat, /bw groupat
 
 De regels van een gebouw (welke kamers vast zijn, hoeveel, waaruit gekozen wordt, hoe ze aansluiten) staan in
 src/main/resources/data/imttech/structure/<gebouw>/building.json. Een kamer groter of kleiner maken mag: de maat komt

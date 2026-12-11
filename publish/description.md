@@ -88,7 +88,9 @@ bunkers to raid.
 - Body armor: a Plate Carrier with a front and a back plate (polymer, steel, titanium or netherite) that wear out
   as they stop hits, three magazine pouches, and your own text on the back, like SWAT. Vests and plates are made,
   repaired, dyed and lettered at their own Armor Workbench.
-- Raven soldiers who guard the bunkers like in a stealth game: they patrol, hear you, call for backup, and
+- A secret **DLA** (Dark Locked Affiliation) bunker, hidden under the ground behind a hatch or in a cliff: laser
+  doors with keycard readers, a three-factor wing, a laser bridge over lava, a server room and a vault.
+- DLA soldiers who guard the bunkers like in a stealth game: they patrol, hear you, call for backup, and
   carry the same guns you do.
 - Hold **W** on any item of the mod for a short animation that shows how it works.
 

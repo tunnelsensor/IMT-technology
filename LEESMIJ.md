@@ -3003,6 +3003,28 @@ De klassieke toren en bunker in één stuk bestaan nog (`biebia_tower.nbt`, `bie
 je in de showcase. De kamers bewerk je in de bouwwereld (`python tools/bouwwereld.py`, `/bw save`) en
 de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 
+#### Gereedschap in de bouwwereld (versie 2.32)
+
+`/bw` geeft de hele lijst. Nieuw sinds 2.32:
+
+- **Omtrek** (`/bw outline`, standaard aan): elke kamer heeft dunne lijnen die je door alles heen ziet. Vanuit de
+  hoek van de kamer wijst **rood** naar width, **groen** naar height en **blauw** naar depth; sta je in of naast een
+  kamer, dan staan de maten erbij. In die richtingen komt er bij een resize ruimte bij (of gaat er af).
+- **Resize**: `/bw resize raven_bunker/storage 11 6 11`, of zonder naam voor de kamer waar je in staat:
+  `/bw resize 11 6 11`. De kamer verhuist naar het eind van haar straat (jij gaat mee); `/bw save` bewaart haar.
+- **Kabels**: `/bw xray` toont alle kabels door muren heen (een kabel in de lucht is rood), `/bw cables [kamer]`
+  noemt de losse, `/bw cable <power|network|poe> <van> <tot>` legt ze en `/bw cable clear <van> <tot>` haalt ze weg.
+- **Zonder kijken**: `/bw nameat <plek> <naam>`, `/bw groupat <plek> <groep>`, `/bw run <kamer> <commando>` (met
+  `~x ~y ~z` vanaf de hoek van de kamer), `/bw hang <plek> <x> <y> <item>` (aan een pegboard) en
+  `/bw program <kamer> <naam> <bestand>`.
+
+#### De bunker, tweede ronde (versie 2.32)
+
+Deuren van één blok dik met een lezer buiten (OUT) en binnen (IN), elke kabel in een muur, vloer of plafond, een
+dichte trap, camera's midden aan het plafond, een eigen kluiskamer, een grotere serverkamer en wapens aan de
+pegboards. De generatorkamer, serverkamer en kern zitten er altijd; de andere zijkamers komen uit een pool. De
+bewakers heten overal in het spel **DLA** (Dark Locked Affiliation), en de kern heeft een eigenaar als "DLA-4821".
+
 ### De Biebia's Industries-bunker
 Ergens in de bergen heeft Raven een geheime basis uitgehakt. Je
 vindt hem in bergachtige streken (pieken, sneeuwhellingen, bosjes op de berg, winderige heuvels):

@@ -85,7 +85,7 @@ public final class BouwCommands {
                 .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("xray").executes(BouwCommands::xray))
-                .then(Commands.literal("run").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
+                .then(Commands.literal("run").then(room()
                         .then(Commands.argument("command", StringArgumentType.greedyString()).executes(BouwCommands::runIn))))
                 .then(Commands.literal("hang").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                         .then(Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
@@ -93,7 +93,7 @@ public final class BouwCommands {
                                         .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                                                 .executes(context -> hang(context, false))
                                                 .then(Commands.literal("up").executes(context -> hang(context, true))))))))
-                .then(Commands.literal("program").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
+                .then(Commands.literal("program").then(room()
                         .then(Commands.argument("name", StringArgumentType.string())
                                 .then(Commands.argument("file", StringArgumentType.greedyString()).executes(BouwCommands::program)))))
                 .then(Commands.literal("cable")
@@ -112,11 +112,11 @@ public final class BouwCommands {
                         .then(Commands.argument("group", StringArgumentType.greedyString())
                                 .executes(context -> groupAt(context, net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(context, "pos"),
                                         StringArgumentType.getString(context, "group"))))))
-                .then(Commands.literal("resize").then(Commands.argument("room", StringArgumentType.string()).suggests(ROOMS)
-                        .then(Commands.argument("width", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
-                                .then(Commands.argument("height", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
-                                        .then(Commands.argument("depth", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
-                                                .executes(BouwCommands::resize))))))
+                .then(Commands.literal("resize")
+                        .then(sizes(context -> resize(context, here(context))))
+                        .then(room().then(sizes(context -> resize(context,
+                                find(context, roomName(context)))))))
+                .then(Commands.literal("outline").executes(BouwCommands::outline))
                 .then(Commands.literal("cables").executes(context -> cables(context, ""))
                         .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
                                 .executes(context -> cables(context, StringArgumentType.getString(context, "room")))))
@@ -158,7 +158,8 @@ public final class BouwCommands {
         line(source, "/bw cable clear <from> <to>", "take away every cable between two corners");
         line(source, "/bw nameat <pos> <name>", "like /bw name, for the device at a spot");
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
-        line(source, "/bw resize <room> <width> <height> <depth>", "make a room bigger or smaller (it moves to the end of its street)");
+        line(source, "/bw resize [room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
+        line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         line(source, "/bw goto <room> [n]", "go inside a room of the test building (the n-th one, like a corridor)");
@@ -364,7 +365,7 @@ public final class BouwCommands {
      * van het kavel te kennen, ook in een rij stappen zonder handen ({@code -Pauto}).
      */
     private static int runIn(CommandContext<CommandSourceStack> context) {
-        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+        Kavels.Kavel kavel = find(context, roomName(context));
         if (kavel == null) {
             return 0;
         }
@@ -427,7 +428,7 @@ public final class BouwCommands {
      * te veranderen; in het spel doe je dat gewoon in de app Logic. Een fout in de code: niets veranderd.
      */
     private static int program(CommandContext<CommandSourceStack> context) {
-        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+        Kavels.Kavel kavel = find(context, roomName(context));
         if (kavel == null) {
             return 0;
         }
@@ -511,25 +512,75 @@ public final class BouwCommands {
         return changed;
     }
 
-    /** {@code /bw resize <room> <width> <height> <depth>}: een kamer groter of kleiner (zie Kavels.resize). */
-    private static int resize(CommandContext<CommandSourceStack> context) {
-        Kavels.Kavel kavel = find(context, StringArgumentType.getString(context, "room"));
+    /** Het argument voor een kamer: {@code gebouw/kamer}. Een gewone string stopt bij de /, een resource location niet. */
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, net.minecraft.resources.ResourceLocation> room() {
+        return Commands.argument("room", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(ROOMS);
+    }
+
+    private static String roomName(CommandContext<CommandSourceStack> context) {
+        return context.getArgument("room", net.minecraft.resources.ResourceLocation.class).getPath();
+    }
+
+    /** {@code <width> <height> <depth>}. */
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, Integer> sizes(
+            com.mojang.brigadier.Command<CommandSourceStack> run) {
+        var size = com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64);
+        return Commands.argument("width", size).then(Commands.argument("height", size)
+                .then(Commands.argument("depth", size).executes(run)));
+    }
+
+    /** De kamer waar je in of vlak bij staat (voor {@code /bw resize} zonder kamernaam): na /bw go sta je er een paar voor. */
+    private static Kavels.Kavel here(CommandContext<CommandSourceStack> context) {
+        BlockPos at = BlockPos.containing(context.getSource().getPosition());
+        Kavels.Kavel best = null;
+        int closest = 9;
+        for (Kavels.Kavel kavel : Kavels.get(context.getSource().getLevel()).all()) {
+            BoundingBox box = kavel.box();
+            // Alleen x en z: ook boven het dak telt.
+            int dx = Math.max(0, Math.max(box.minX() - at.getX(), at.getX() - box.maxX()));
+            int dz = Math.max(0, Math.max(box.minZ() - at.getZ(), at.getZ() - box.maxZ()));
+            if (dx + dz < closest) {
+                closest = dx + dz;
+                best = kavel;
+            }
+        }
+        if (best == null) {
+            context.getSource().sendFailure(Component.literal("Stand in a room, or name it: /bw resize <room> <width> <height> <depth>"));
+        }
+        return best;
+    }
+
+    /** {@code /bw resize [room] <width> <height> <depth>}: een kamer groter of kleiner (zie Kavels.resizeRoom). */
+    private static int resize(CommandContext<CommandSourceStack> context, Kavels.Kavel kavel) {
         if (kavel == null) {
             return 0;
         }
         Vec3i size = new Vec3i(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "width"),
                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "height"),
                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "depth"));
+        Vec3i was = kavel.size();
         try {
             Kavels.Kavel moved = Kavels.resizeRoom(context.getSource().getLevel(), kavel.name(), size);
-            context.getSource().sendSystemMessage(Component.literal(kavel.name() + " is now " + size.getX() + "x" + size.getY() + "x"
-                    + size.getZ() + " (moved to " + moved.origin().toShortString() + "). Use /bw save to keep it.")
-                    .withStyle(ChatFormatting.GREEN));
+            context.getSource().sendSystemMessage(Component.literal(kavel.name() + ": " + was.getX() + "x" + was.getY() + "x"
+                    + was.getZ() + " is now " + size.getX() + "x" + size.getY() + "x" + size.getZ()
+                    + " (it moved to the end of its street). Use /bw save to keep it.").withStyle(ChatFormatting.GREEN));
+            if (context.getSource().getEntity() instanceof ServerPlayer) {
+                go(context, moved.name());
+            }
             return 1;
         } catch (IOException e) {
             context.getSource().sendFailure(Component.literal("Could not resize " + kavel.name() + ": " + e.getMessage()));
             return 0;
         }
+    }
+
+    /** {@code /bw outline}: de omtrek van elke kamer (standaard aan). */
+    private static int outline(CommandContext<CommandSourceStack> context) {
+        Bouwwereld.outlines = !Bouwwereld.outlines;
+        context.getSource().sendSystemMessage(Component.literal(Bouwwereld.outlines
+                ? "Room outlines on: red = width, green = height, blue = depth." : "Room outlines off.")
+                .withStyle(Bouwwereld.outlines ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+        return 1;
     }
 
     /** {@code /bw xray}: alle kabels door muren heen zien (standaard aan), een kabel in de lucht in het rood. */

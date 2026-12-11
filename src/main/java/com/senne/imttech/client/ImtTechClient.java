@@ -94,6 +94,10 @@ public class ImtTechClient {
         // Hoofdstuk 94: de server zeggen welke beelden er op je scherm staan (dan stuurt hij de wereld eromheen).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.os.camera.CameraFeeds::onClientTick);
         NeoForge.EVENT_BUS.addListener(CableRenderer::onRenderLevel);
+        // De omtrek van de kamers in de bouwwereld.
+        if (com.senne.imttech.bouwwereld.Bouwwereld.ENABLED) {
+            NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.dev.PlotOutlines::onRenderLevel);
+        }
         // Hoofdstuk 10: de rand van je zones (en die van wie jou vertrouwt).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.client.zone.ZoneBorderRenderer::onRenderLevel);
         // Hoofdstuk 44: het randje om verstevigde blokken (met de bril op en de Block Reinforcer in je hand).
