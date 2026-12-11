@@ -62,4 +62,59 @@ public final class HackDataGameTests {
         check(!core.checkPassword("first1"), "Het oude wachtwoord werkt nog");
         helper.succeed();
     }
+
+    /** Een overname wist ook het gewone wachtwoord. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "security")
+    public static void takeover_wipes_plain_password(GameTestHelper helper) {
+        SecurityCoreBlockEntity core = core(helper);
+        core.setPassword("abc12", helper.getLevel().random);
+        core.resetAccessForNewOwner();
+        check(core.plainPassword() == null && !core.hasPassword(), "Na de overname bleef het wachtwoord staan");
+        helper.succeed();
+    }
+
+    /** Een oude kern (zonder gewoon wachtwoord) leert het bij de eerste goede login. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "security")
+    public static void old_core_learns_plain_password(GameTestHelper helper) {
+        SecurityCoreBlockEntity core = core(helper);
+        core.setPassword("abc12", helper.getLevel().random);
+        var registries = helper.getLevel().registryAccess();
+        var tag = core.saveWithFullMetadata(registries);
+        tag.remove("PlainPassword");
+        core.loadCustomOnly(tag, registries);
+        check(core.hasPassword() && core.plainPassword() == null, "Een oude kern kent zijn gewone wachtwoord al");
+        check(!core.checkPassword("wrong1"), "Een fout wachtwoord werkte");
+        check(core.checkPassword("abc12") && "abc12".equals(core.plainPassword()), "De kern leerde zijn wachtwoord niet");
+        helper.succeed();
+    }
+
+    /** Elk fout woord uit de dump komt als een login_fail-regel in het logboek; de goede gok geeft geen regel. */
+    @GameTest(template = "empty", timeoutTicks = 60, batch = "security")
+    public static void wrong_dump_word_is_logged(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(12, 3, 12);
+        var core = ImtTechGameTests.placeCore(helper, pos, null);
+        core.ensureSystem(helper.getLevel());
+        core.setPassword("abc12", helper.getLevel().random);
+        var hacker = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(12, 3, 15));
+        hacker.getAbilities().invulnerable = true;
+        hacker.getAbilities().instabuild = false;
+        check(com.senne.imttech.security.TowerHack.placeLaptop(hacker, helper.absolutePos(pos),
+                new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.HACKING_LAPTOP.get())), "Laptop ging niet op de kern");
+        var laptop = (com.senne.imttech.security.HackingLaptopBlockEntity) helper.getBlockEntity(pos.above());
+        var abs = helper.absolutePos(pos.above());
+        var fresh = laptop.fresh();
+        long before = core.log().entries().stream().filter(e -> e.type() == com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL).count();
+        ImtTechGameTests.typeOnLaptop(hacker, abs, java.util.List.of("connect " + fresh.openPort()));
+        laptop.busyFor(0, 0); // geen wachttijd van het vorige commando
+        String wrong = laptop.terminal().candidates().stream().filter(w -> !w.equalsIgnoreCase("abc12")).findFirst().orElse("zzzzz");
+        ImtTechGameTests.typeOnLaptop(hacker, abs, java.util.List.of("login " + wrong.toLowerCase()));
+        laptop.busyFor(0, 0);
+        long afterWrong = core.log().entries().stream().filter(e -> e.type() == com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL).count();
+        check(afterWrong == before + 1, "Een fout woord gaf " + (afterWrong - before) + " regels in het logboek; stage " + laptop.terminal().stage()
+                + ", uitvoer " + laptop.terminal().output().stream().map(l -> l.text()).toList() + ", woord " + wrong);
+        ImtTechGameTests.typeOnLaptop(hacker, abs, java.util.List.of("login abc12"));
+        long afterRight = core.log().entries().stream().filter(e -> e.type() == com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL).count();
+        check(afterRight == afterWrong, "De goede gok kwam in het logboek");
+        helper.succeed();
+    }
 }
