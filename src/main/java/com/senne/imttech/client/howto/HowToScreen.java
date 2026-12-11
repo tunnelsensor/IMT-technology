@@ -363,6 +363,10 @@ public final class HowToScreen extends Screen {
             if (cue instanceof HowToCue.Picture picture && ScenePlayer.fade(time, picture.tick(), picture.duration()) > 0.0f) {
                 return true;
             }
+            // Hoofdstuk 168: het echte scherm dat zichzelf speelt, ligt ook over het wereldje.
+            if (cue instanceof HowToCue.Live live && ScenePlayer.fade(time, live.tick(), live.duration()) > 0.0f) {
+                return true;
+            }
         }
         return false;
     }

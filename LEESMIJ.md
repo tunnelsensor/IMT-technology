@@ -2000,6 +2000,11 @@ breekpunten, dus drie frags), zonder dat het er anders uitziet:
 De getallen staan in `config/imttech.toml` onder `[breach]` (`reinforced` en `reinforcerWall`).
 
 ### Inbreken: lezers, panelen en laserzenders hacken, en zakkenrollen
+**Uitleg in het spel.** How it works (hoofdstuk 63) heeft een eigen kopje **Breach** met een animatie per manier
+van inbreken: frags, de stroom eraf, langs torentjes en camera's, langs bewakers, de Bypass Kit (lezer, trigger,
+codepaneel, laserpoort), een keycard stelen, een pc kraken, een signaal opvangen en de e-chest hack. De minigames
+van de laserpoort en het zakkenrollen zie je op het echte scherm, dat zichzelf speelt.
+
 Geen kaart en geen code? Dan kun je een **keycardlezer**, een **codepaneel** of een **laserzender** van
 iemand anders hacken met de **Bypass Kit** (zonder vaste vorm: een computerchip, een schaar, glowstonestof,
 redstone en ijzer). Rechtsklik ermee op de lezer, het paneel of de zender; de kit gaat 16 keer mee. Het

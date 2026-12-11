@@ -123,6 +123,30 @@ public sealed interface HowToCue {
     /** Een geluidje. Alleen als de animatie er gewoon langs speelt, niet als je ernaartoe springt. */
     record Sound(int tick, SoundEvent sound, float volume, float pitch) implements HowToCue {}
 
+    /**
+     * De camera zoomt in op {@code target} (hoofdstuk 168), zoals je camera inzoomt als je een lezer of codepaneel kraakt
+     * (client/zoom/BlockZoom): in een halve seconde schuift het midden van het beeld naar dat punt, {@code zoom} keer zo
+     * groot, en draait de camera naar {@code yaw} en {@code pitch} (0 en 0 = recht op de zuidkant). Na {@code duration}
+     * ticks gaat hij weer terug naar waar hij was.
+     */
+    record Focus(int tick, int duration, Vec3 target, float zoom, float yaw, float pitch) implements HowToCue {}
+
+    /**
+     * Het echte scherm van een minigame dat zichzelf speelt (hoofdstuk 168, jouw keuze: "het echte scherm"): {@code game}
+     * zegt welk en hoe: "wires" (de draad volgen en de goede knippen), "wires_guess" (gokken: de verkeerde), "pocket"
+     * (rustig een kaart uit een zak) of "pocket_rush" (graaien: betrapt). {@code seed} maakt de puzzel zoals in het spel,
+     * en het scherm speelt vanaf {@code tick} {@code duration} ticks lang. Er gaat niets naar de server: het voorbeeld kent
+     * zijn eigen antwoord, en het hangt alleen af van de tijd (terugspoelen werkt). {@code notes} zijn ballonnetjes naast
+     * het scherm, elk op zijn moment. {@code width} x {@code height} is hoe groot het scherm gespeeld wordt.
+     */
+    record Live(int tick, int duration, String game, long seed, int width, int height, List<Note> notes) implements HowToCue {}
+
+    /**
+     * Een ballonnetje naast een {@link Live}-scherm: vanaf {@code at} ticks na het begin van het scherm, met een lijntje naar
+     * ({@code x}, {@code y}) op het scherm (0 tot 1; een negatieve x = geen lijntje).
+     */
+    record Note(int at, float x, float y, Component label) {}
+
     /** Aan welke kant van het beeld een tekstballon staat. */
     enum Side { LEFT, RIGHT }
 

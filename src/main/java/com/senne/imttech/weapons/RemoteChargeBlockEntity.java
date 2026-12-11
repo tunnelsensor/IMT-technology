@@ -133,7 +133,7 @@ public class RemoteChargeBlockEntity extends BlockEntity {
         Vec3 normal = Vec3.atLowerCornerOf(out.getNormal());
         level.removeBlock(pos, false);
         if (kind(state) == RemoteChargeBlock.Kind.FRAG) {
-            return Blast.frag(level, Vec3.atCenterOf(pos).subtract(normal.scale(0.45)), pos, null, alerted, "Remote Frag");
+            return Blast.frag(level, Vec3.atCenterOf(pos).subtract(normal.scale(Blast.CHARGE_OFFSET)), pos, null, alerted, "Remote Frag");
         }
         Emp.blast(level, Vec3.atCenterOf(pos).subtract(normal.scale(0.3)), ImtConfig.Weapons.EMP_RADIUS,
                 Math.max(1, Math.round(ImtConfig.Weapons.EMP_SECONDS * 20)), owner);

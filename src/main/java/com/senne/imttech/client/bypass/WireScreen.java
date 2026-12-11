@@ -83,13 +83,57 @@ public class WireScreen extends Screen implements BypassScreen {
     private float lightX = -1;
     private float lightY = -1;
 
+    /**
+     * How it works (hoofdstuk 168): het scherm speelt zichzelf in een animatie, zonder server en zonder geluid. Het kent
+     * zijn eigen antwoord: de stekker van de draad naar de LENS is goed, elke andere fout.
+     */
+    private final boolean demo;
+    /** In de animatie: gokt een verkeerde stekker (de schok), in plaats van de draad te volgen. */
+    private final boolean demoGuess;
+    private int demoTicks;
+    /** De muispijl van de animatie (op het scherm), nu en een tick geleden (om er zacht tussen te tekenen); -1 = geen. */
+    private float cursorX = -1;
+    private float cursorY = -1;
+    private float lastCursorX = -1;
+    private float lastCursorY = -1;
+    private boolean cursorDown;
+
+    /** In de animatie: zo lang kijk je eerst in het donker, en zo lang duurt "Snip..." voor de uitslag er is. */
+    private static final int DEMO_LOOK = 30;
+    private static final int DEMO_SNIP = 12;
+
     public WireScreen(BlockPos emitter, String emitterName, long seed, int wires, int ticks, int lockSeconds) {
+        this(emitter, emitterName, seed, wires, ticks, lockSeconds, false, false);
+    }
+
+    private WireScreen(BlockPos emitter, String emitterName, long seed, int wires, int ticks, int lockSeconds, boolean demo,
+                       boolean demoGuess) {
         super(Component.literal(emitterName));
         this.emitter = emitter;
         this.emitterName = emitterName;
         this.tangle = WireTangle.generate(seed, wires);
         this.ticksLeft = ticks;
         this.lockSeconds = lockSeconds;
+        this.demo = demo;
+        this.demoGuess = demoGuess;
+    }
+
+    /**
+     * Het scherm voor een animatie van How it works (hoofdstuk 168): dezelfde draden als in het spel bij deze
+     * {@code seed}, en het speelt zichzelf. {@code guess}: het knipt zonder te volgen een verkeerde draad door. Er gaat
+     * niets naar de server en je hoort niets; het hangt alleen af van hoeveel ticks het al liep.
+     */
+    public static WireScreen demo(String emitterName, long seed, int wires, int ticks, int lockSeconds, boolean guess) {
+        return new WireScreen(BlockPos.ZERO, emitterName, seed, wires, ticks, lockSeconds, true, guess);
+    }
+
+    /** Een animatie tekent dit scherm zonder het te openen: dan krijgt het zo zijn maat (zonder de events van een echt scherm). */
+    public WireScreen demoSize(int width, int height) {
+        this.minecraft = Minecraft.getInstance();
+        this.font = minecraft.font;
+        this.width = width;
+        this.height = height;
+        return this;
     }
 
     @Override
@@ -210,6 +254,16 @@ public class WireScreen extends Screen implements BypassScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (demo) {
+            // De animatie: de muis is de muispijl van het voorbeeld (zacht tussen twee ticks), en de zaklamp volgt hem.
+            mouseX = -1000;
+            mouseY = -1000;
+            if (cursorX >= 0) {
+                mouseX = Math.round(lastCursorX < 0 ? cursorX : lastCursorX + (cursorX - lastCursorX) * partialTick);
+                mouseY = Math.round(lastCursorY < 0 ? cursorY : lastCursorY + (cursorY - lastCursorY) * partialTick);
+            }
+            lightX = -1;
+        }
         super.render(g, mouseX, mouseY, partialTick);
         int px0 = panelLeft();
         int py0 = panelTop();
@@ -297,6 +351,9 @@ public class WireScreen extends Screen implements BypassScreen {
             String[] lines = resultText(result);
             centred(g, lines[0], cx, buttonY() + 4, result.equals("ok") ? HudStyle.GREEN : HudStyle.RED);
             centred(g, lines[1], cx, buttonY() + 17, HudStyle.WHITE);
+        }
+        if (demo && cursorX >= 0) {
+            HudStyle.cursor(g, mouseX, mouseY, cursorDown);
         }
     }
 
@@ -411,27 +468,36 @@ public class WireScreen extends Screen implements BypassScreen {
         phase = Phase.WAIT;
         resultTicks = 0;
         finished = true;
-        CompoundTag args = new CompoundTag();
-        args.putInt("wire", cutWire);
-        PacketDistributor.sendToServer(new BypassPayload(emitter, "cut", args));
+        if (!demo) {
+            CompoundTag args = new CompoundTag();
+            args.putInt("wire", cutWire);
+            PacketDistributor.sendToServer(new BypassPayload(emitter, "cut", args));
+        }
         play(SoundEvents.SHEEP_SHEAR, 1.2f, 0.8f);
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (demo) {
+            demoStep();
+        }
         switch (phase) {
             case PLAY -> {
                 if (--ticksLeft <= 0) {
                     lose();
                     return;
                 }
-                if (autoPlay) {
+                if (autoPlay && !demo) {
                     autoStep();
                 }
             }
             case WAIT -> {
-                if (++resultTicks > 100) {
+                resultTicks++;
+                if (demo && resultTicks >= DEMO_SNIP) {
+                    // De animatie is zijn eigen server: de draad naar de LENS is goed, elke andere fout.
+                    finish(cutWire == tangle.lensStart() ? "ok" : "wrong");
+                } else if (resultTicks > 100) {
                     onClose(); // geen antwoord van de server
                 }
             }
@@ -445,7 +511,9 @@ public class WireScreen extends Screen implements BypassScreen {
 
     /** De tijd is om in jouw spel: de server krijgt het te horen (de poort gaat op slot). */
     private void lose() {
-        PacketDistributor.sendToServer(BypassPayload.of(emitter, "fail"));
+        if (!demo) {
+            PacketDistributor.sendToServer(BypassPayload.of(emitter, "fail"));
+        }
         finished = true;
         finish("time");
     }
@@ -483,8 +551,16 @@ public class WireScreen extends Screen implements BypassScreen {
     @Override
     public void removed() {
         super.removed();
-        if (!finished) {
+        if (!finished && !demo) {
             PacketDistributor.sendToServer(BypassPayload.of(emitter, "cancel"));
+        }
+    }
+
+    /** In een animatie is dit scherm niet echt open: dan sluit het niets (anders ging How it works dicht). */
+    @Override
+    public void onClose() {
+        if (!demo) {
+            super.onClose();
         }
     }
 
@@ -510,10 +586,68 @@ public class WireScreen extends Screen implements BypassScreen {
      * Rekent alleen op het scherm; er gaat niets naar de server.
      */
     public void tourTrace(float fraction) {
+        float[] at = tracePoint(fraction);
+        lightX = at[0];
+        lightY = at[1];
+    }
+
+    /** Het punt op de draad naar de LENS: {@code fraction} 0 = bij de LENS (rechts), 1 = bij zijn stekker (links). */
+    private float[] tracePoint(float fraction) {
         float right = labelX() - 4;
         float left = plugX() + PLUG_W + 4;
-        lightX = right + (left - right) * Math.max(0, Math.min(1, fraction));
-        lightY = wireY(tangle.lensStart(), lightX);
+        float x = right + (left - right) * Math.max(0, Math.min(1, fraction));
+        return new float[] {x, wireY(tangle.lensStart(), x)};
+    }
+
+    /**
+     * How it works (hoofdstuk 168), één tick van de animatie. Eerst kijk je even in het donker, met de muis bij de LENS.
+     * Dan volgt de muis (en dus de zaklamp) zijn draad terug naar links, kiest die stekker en klikt CUT. Bij een gok gaat
+     * de muis meteen naar een andere stekker en knipt die door. Alles hangt alleen af van {@code demoTicks}.
+     */
+    private void demoStep() {
+        demoTicks++;
+        lastCursorX = cursorX;
+        lastCursorY = cursorY;
+        int lens = tangle.lensStart();
+        int plug = demoGuess ? (lens + Math.max(1, tangle.wires() / 2)) % tangle.wires() : lens;
+        int trace = demoGuess ? 0 : AUTO_TRACE;
+        int choose = trace + (demoGuess ? 16 : 10);
+        int cutAt = choose + 15;
+        int t = demoTicks - DEMO_LOOK;
+        float startX = labelX() + LABEL_W / 2f;
+        float startY = rowY(tangle.endRow(lens));
+        float[] traced = trace > 0 ? tracePoint(1) : new float[] {startX, startY};
+        float plugX = plugX() + PLUG_W / 2f;
+        float plugY = rowY(plug);
+        cursorDown = (t >= choose && t < choose + 4) || (t >= cutAt && t < cutAt + 4);
+        if (t <= 0) {
+            cursorX = startX;
+            cursorY = startY;
+        } else if (t <= trace) {
+            float[] at = tracePoint(t / (float) trace);
+            cursorX = at[0];
+            cursorY = at[1];
+        } else if (t <= choose) {
+            float k = smooth((t - trace) / (float) (choose - trace));
+            cursorX = traced[0] + (plugX - traced[0]) * k;
+            cursorY = traced[1] + (plugY - traced[1]) * k;
+            if (t == choose && phase == Phase.PLAY) {
+                choose(plug);
+            }
+        } else if (t <= cutAt) {
+            float k = smooth((t - choose) / (float) (cutAt - choose));
+            cursorX = plugX + (buttonX() + BUTTON_W / 2f - plugX) * k;
+            cursorY = plugY + (buttonY() + BUTTON_H / 2f - plugY) * k;
+            if (t == cutAt && phase == Phase.PLAY && selected >= 0) {
+                cut();
+            }
+        }
+    }
+
+    /** Zacht beginnen en zacht stoppen (0 tot 1). */
+    private static float smooth(float k) {
+        k = Math.max(0, Math.min(1, k));
+        return k * k * (3 - 2 * k);
     }
 
     /** Zet de zaklamp uit (alles donker), wat je muis ook doet. */
@@ -536,7 +670,10 @@ public class WireScreen extends Screen implements BypassScreen {
         }
     }
 
-    private static void play(SoundEvent sound, float pitch, float volume) {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+    /** Een geluidje (niet in een animatie van How it works: die is stil). */
+    private void play(SoundEvent sound, float pitch, float volume) {
+        if (!demo) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        }
     }
 }

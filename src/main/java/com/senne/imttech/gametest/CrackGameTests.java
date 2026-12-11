@@ -106,6 +106,36 @@ public final class CrackGameTests {
     }
 
     /**
+     * Hoofdstuk 168: How it works zegt hoeveel frags een blok kost ({@link Blast#fragsToBreak}), en het spel doet precies
+     * dat. Obsidiaan en verstevigde steen staan nog na één frag minder en zijn weg na zoveel frags op dezelfde plek; gewone
+     * steen breekt met het aantal voor een gewoon blok. Geen vaste getallen: de test volgt de config.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "cracks")
+    public static void frag_count_matches_how_it_works(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(BLOCK);
+        // Obsidiaan (sterk), dan steen met een Reinforcement Plate (verstevigd), dan gewone steen.
+        for (int round = 0; round < 3; round++) {
+            Block block = round == 0 ? Blocks.OBSIDIAN : Blocks.STONE;
+            helper.setBlock(BLOCK, block);
+            if (round == 1) {
+                Cracks.reinforce(level, abs);
+            }
+            float strength = Blast.baseStrength(level, abs, level.getBlockState(abs));
+            int frags = Blast.fragsToBreak(strength);
+            check(frags < 20, "Een frag doet niets tegen " + block + " (" + strength + " breekpunten)");
+            for (int frag = 1; frag < frags; frag++) {
+                blast(helper, BLOCK);
+                check(level.getBlockState(abs).is(block), block + " (ronde " + round + ") is al weg na " + frag + " van de "
+                        + frags + " frags");
+            }
+            blast(helper, BLOCK);
+            check(!level.getBlockState(abs).is(block), block + " (ronde " + round + ") staat nog na " + frags + " frags");
+        }
+        helper.succeed();
+    }
+
+    /**
      * Jouw keuze: barsten genezen niet meer vanzelf, ze blijven (ook na een herstart). Na één frag heeft
      * obsidiaan barsten, en die staan nog precies zo in de wereld als je hem opslaat en weer inlaadt.
      */

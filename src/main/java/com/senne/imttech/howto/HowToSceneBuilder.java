@@ -69,6 +69,7 @@ public final class HowToSceneBuilder {
     private int chapterCount;
     private int arrows;
     private int meters;
+    private int notes;
     private final List<HowToCue> cues = new ArrayList<>();
     private final List<HowToScene.Chapter> chapters = new ArrayList<>();
     /** Hoe het wereldje eruitziet na alle cues tot nu toe (voor de test en om de hoogte te weten). */
@@ -517,6 +518,34 @@ public final class HowToSceneBuilder {
         return this;
     }
 
+    /**
+     * De camera zoomt {@code duration} ticks lang in op {@code target}, zoals je eigen camera als je een lezer of codepaneel
+     * kraakt (hoofdstuk 168): {@code zoom} keer zo groot, met de camera op {@code yaw} en {@code pitch} (0 en 0 = recht op
+     * de zuidkant van het blok). Daarna gaat hij terug naar hoe hij stond.
+     */
+    public HowToSceneBuilder focus(int duration, Vec3 target, float zoom, float yaw, float pitch) {
+        cues.add(new HowToCue.Focus(t, duration, target, zoom, yaw, pitch));
+        return this;
+    }
+
+    /**
+     * Het echte scherm van een minigame dat zichzelf speelt (hoofdstuk 168): {@code game} is {@code "wires"} (een
+     * laserpoort openknippen) of {@code "pocket"} (zakkenrollen), gemaakt met {@code seed} zoals in het spel, gespeeld op
+     * {@code width} x {@code height}. Ballonnetjes erbij maak je met {@link #note}.
+     */
+    public HowToSceneBuilder live(int duration, String game, long seed, int width, int height, HowToCue.Note... notesOnIt) {
+        cues.add(new HowToCue.Live(t, duration, game, seed, width, height, List.of(notesOnIt)));
+        return this;
+    }
+
+    /**
+     * Een ballonnetje voor {@link #live}: vanaf {@code at} ticks na het begin van het scherm (tot het volgende ballonnetje),
+     * met een lijntje naar ({@code x}, {@code y}) op het scherm (0 tot 1; x negatief = geen lijntje). Engelse tekst.
+     */
+    public HowToCue.Note note(int at, float x, float y, String english, Object... args) {
+        return new HowToCue.Note(at, x, y, Component.translatableWithFallback(key("note" + (++notes)), english, args));
+    }
+
     // ================================================================ Klaar
 
     /** Het wereldje zoals het nu is, na alle cues tot nu toe (voor tests). */
@@ -571,6 +600,8 @@ public final class HowToSceneBuilder {
             case HowToCue.Pulse p -> p.tick() + p.duration();
             case HowToCue.Smoke s -> s.tick() + s.duration();
             case HowToCue.Crack c -> c.tick();
+            case HowToCue.Focus f -> f.tick() + f.duration();
+            case HowToCue.Live l -> l.tick() + l.duration();
         };
     }
 }

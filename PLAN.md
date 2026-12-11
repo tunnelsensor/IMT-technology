@@ -11411,6 +11411,14 @@ Een verbetering van How it works (hoofdstuk 63), geen nieuw systeem: er komt gee
 - In aanbouw door andere sessies: 163 (het codepaneel: je typt de code op de toetsen van het paneel in de wereld; een vreemde die op een kern met een wachtwoord klikt, krijgt een wachtwoordvraag; de laptop aanvaardt ook de code van een computer) en 164 (de e-chest hack, met een eigen How it works-onderwerp).
 
 - [x] **De categorie Breaking in** (gebouwd 4 december, onder de naam **Breach**, jouw woord): een eigen kopje direct na Security in het overzicht (`HowToTopics.BREACH`, `itemGroup.imttech.breach`). Erin: de Bypass Kit en de e-chest hack (verhuisd uit Security), en de drie nieuwe onderwerpen van 172 tot 174 (een pc kraken, een signaal opvangen, de kit op een pc of gsm). De Hacking Laptop blijft bij Security (je eigen desktop van overal). De rest van dit hoofdstuk (de nieuwe animaties per manier van inbreken, de schermen die zichzelf spelen, de hackstappen, de getallen van de frags) is nog niet gebouwd. Het plan was: in het overzicht van How it works komt een eigen kop "Breaking in", direct na Security. Het is geen creative tab: hij bestaat alleen in How it works. Alle animaties over inbreken staan daar, niet meer bij Security of Weapons. Wat geen inbreken is, blijft waar het staat: de Hacking Laptop als je desktop van overal (inloggen op je eigen kern) bij Security, de frag-, EMP- en rookgranaat als wapen bij Weapons, de rugzakken bij Equipment. W op een item opent nog steeds zijn uitleg (een item mag bij meer onderwerpen horen): W op de Bypass Kit opent de Bypass Kit, die nu in Breaking in staat.
+**Gebouwd (11 december)**, geen nieuwe versie, geen protocol:
+- [x] De onderwerpen *Breaking in with frags*, *Cutting the power*, *Past turrets and cameras*, *Past guards*, *The
+  Bypass Kit* (lezer, trigger en repareren, codepaneel, laserpoort) en *Stealing a keycard*, in die volgorde in Breach.
+- [x] Het echte scherm dat zichzelf speelt (cue Live) voor de laserpoort en het zakkenrollen.
+- [x] Het aantal frags komt uit één formule (`Blast.fragsToBreak`, met een test); de teksten van `frag_grenades` en
+  `block_reinforcer` en "Only you see it" kloppen weer.
+- [ ] Nog: *Logging in with a password* en de twee animaties van de hack (na hoofdstuk 169), en de showcase-functie.
+
 - [ ] **Elke manier van inbreken, een eigen onderwerp** (in deze volgorde, elk één of twee animaties van 10 tot 90 seconden):
   1. *Breaking in with frags*: frags en Remote Frags door een muur of een deur (zie hieronder).
   2. *Cutting the power*: de stroom eraf, dan gaat de zone uit (zie hieronder).

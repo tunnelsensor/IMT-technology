@@ -1,5 +1,6 @@
 package com.senne.imttech.howto.scenes;
 
+import com.senne.imttech.breach.Blast;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.energy.CableKind;
 import com.senne.imttech.howto.HowToCue.Side;
@@ -249,7 +250,9 @@ public final class GrenadeScenes {
         s.idle(6);
         s.text(130, lowFace, Side.RIGHT,
                 "A second frag below or next to it makes a hole you can walk through. Wood, glass and dirt fly out at once;"
-                        + " obsidian takes four frags in the same spot, a security core eight.");
+                        + " obsidian takes %s frags in the same spot, a security core %s.",
+                HowToSceneBuilder.number(Blast.fragsToBreak(ImtConfig.Breach.STRONG)),
+                HowToSceneBuilder.number(Blast.fragsToBreak(ImtConfig.Breach.CORE)));
         s.idle(135);
         return List.of(s.build());
     }

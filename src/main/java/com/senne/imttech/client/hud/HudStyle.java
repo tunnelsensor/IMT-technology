@@ -43,6 +43,43 @@ public final class HudStyle {
         g.fill(0, 0, width, height, argb(70, 0x000814));
     }
 
+    /** Een muispijl, pixel voor pixel: # is de donkere rand, o het witte binnenste. De punt zit linksboven. */
+    private static final String[] CURSOR = {
+            "#",
+            "##",
+            "#o#",
+            "#oo#",
+            "#ooo#",
+            "#oooo#",
+            "#ooooo#",
+            "#oooooo#",
+            "#oooo###",
+            "#o#o#",
+            "## #o#",
+            "    ##",
+    };
+
+    /**
+     * Een muispijl met zijn punt op ({@code x}, {@code y}), voor een scherm dat zichzelf speelt (hoofdstuk 168: How it
+     * works). {@code pressed}: de knop is ingedrukt (dan is het binnenste cyaan).
+     */
+    public static void cursor(GuiGraphics g, float x, float y, boolean pressed) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 200);
+        int edge = argb(255, 0x0B0F12);
+        int inside = argb(255, pressed ? CYAN : WHITE);
+        for (int row = 0; row < CURSOR.length; row++) {
+            String line = CURSOR[row];
+            for (int col = 0; col < line.length(); col++) {
+                char c = line.charAt(col);
+                if (c != ' ') {
+                    g.fill(col, row, col + 1, row + 1, c == '#' ? edge : inside);
+                }
+            }
+        }
+        g.pose().popPose();
+    }
+
     /** Vier L-vormige hoekjes (zoals een camera-zoeker). */
     public static void brackets(GuiGraphics g, int x0, int y0, int x1, int y1, int len, int color) {
         len = Math.min(len, Math.min((x1 - x0) / 2, (y1 - y0) / 2));

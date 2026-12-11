@@ -90,6 +90,9 @@ public class PocketScreen extends Screen {
         int colour;
         int number;
         boolean open;
+        /** Waar het een tick geleden lag (alleen in een animatie: om er zacht tussen te tekenen). */
+        float lastX;
+        float lastY;
 
         Thing(int card, ItemStack junk, float x, float y, int w, int h, float angle) {
             this.card = card;
@@ -99,8 +102,40 @@ public class PocketScreen extends Screen {
             this.w = w;
             this.h = h;
             this.angle = angle;
+            this.lastX = x;
+            this.lastY = y;
         }
     }
+
+    /**
+     * How it works (hoofdstuk 168): het scherm speelt zichzelf in een animatie, zonder server en zonder geluid. De kaart
+     * die je eruit trekt, is de kaart van het voorbeeld ({@link #demoCard}).
+     */
+    private final boolean demo;
+    /** In de animatie: graait snel heen en weer (dan merkt hij het), in plaats van rustig te werken. */
+    private final boolean demoRush;
+    private int demoTicks;
+    /** De rommel die de animatie al opzij schoof (die pakt hij niet nog eens), en waar het stuk dat hij vasthoudt heen moet. */
+    private final List<Thing> demoMoved = new ArrayList<>();
+    private float demoTargetX;
+    private int demoSteps;
+    /** De muispijl van de animatie (vanaf de linkerbovenhoek van de zak), nu en een tick geleden; NaN = nog geen. */
+    private float cursorX = Float.NaN;
+    private float cursorY = Float.NaN;
+    private float lastCursorX = Float.NaN;
+    private float lastCursorY = Float.NaN;
+    /** De kaart van het voorbeeld: naam, kleur (KeycardData) en nummer. */
+    private String demoLabel = "Staff";
+    private int demoColour = 3;
+    private int demoNumber = 4172;
+
+    /** In de animatie: zo lang kijk je eerst, zo snel beweegt de hand (pixels per tick), en zo lang duurt "Easing it out". */
+    private static final int DEMO_LOOK = 25;
+    private static final float DEMO_HAND = 9f;
+    private static final float DEMO_SLOW = 5f;
+    private static final float DEMO_PULL = 6f;
+    private static final float DEMO_RUSH = 16f;
+    private static final int DEMO_EASE = 14;
 
     private final int victimId;
     private final String victimName;
@@ -119,9 +154,41 @@ public class PocketScreen extends Screen {
     private int ticks;
 
     public PocketScreen(int victimId, String victimName, int cards, long seed) {
+        this(victimId, victimName, cards, seed, false, false);
+    }
+
+    /**
+     * Het scherm voor een animatie van How it works (hoofdstuk 168): dezelfde zak als in het spel bij deze {@code seed},
+     * en het speelt zichzelf. {@code rush}: het graait snel, en {@code victimName} merkt het. Er gaat niets naar de server
+     * en je hoort niets; het hangt alleen af van hoeveel ticks het al liep.
+     */
+    public static PocketScreen demo(String victimName, int cards, long seed, boolean rush) {
+        return new PocketScreen(-1, victimName, cards, seed, true, rush);
+    }
+
+    /** Een animatie tekent dit scherm zonder het te openen: dan krijgt het zo zijn maat (zonder de events van een echt scherm). */
+    public PocketScreen demoSize(int width, int height) {
+        this.minecraft = Minecraft.getInstance();
+        this.font = minecraft.font;
+        this.width = width;
+        this.height = height;
+        return this;
+    }
+
+    /** De kaart die de animatie eruit trekt: zo heet hij, zijn kleur (1-8, zie KeycardData) en zijn nummer. */
+    public PocketScreen demoCard(String label, int colour, int number) {
+        demoLabel = label;
+        demoColour = colour;
+        demoNumber = number;
+        return this;
+    }
+
+    private PocketScreen(int victimId, String victimName, int cards, long seed, boolean demo, boolean demoRush) {
         super(Component.literal(victimName));
         this.victimId = victimId;
         this.victimName = victimName;
+        this.demo = demo;
+        this.demoRush = demoRush;
         Random random = new Random(seed);
         // Eerst de kaarten, onderin de zak; dan de rommel, voor een groot deel bovenop de kaarten.
         for (int i = 0; i < cards; i++) {
@@ -236,9 +303,11 @@ public class PocketScreen extends Screen {
             g.fill(px + POCKET_W - 4, sy, px + POCKET_W - 3, sy + 3, HudStyle.argb(255, 0x6B5642));
         }
 
-        // Wat erin zit (de laatste bovenop).
+        // Wat erin zit (de laatste bovenop). In een animatie zacht tussen twee ticks in.
         for (Thing thing : things) {
-            drawThing(g, thing, px + thing.x, py + thing.y);
+            float tx = demo ? thing.lastX + (thing.x - thing.lastX) * partialTick : thing.x;
+            float ty = demo ? thing.lastY + (thing.y - thing.lastY) * partialTick : thing.y;
+            drawThing(g, thing, px + tx, py + ty);
         }
 
         // De meter: hoe dicht hij erbij is het te merken.
@@ -260,6 +329,13 @@ public class PocketScreen extends Screen {
         int colour = phase != Phase.DONE ? HudStyle.WHITE : result.equals("taken") ? HudStyle.GREEN : HudStyle.RED;
         g.drawString(font, lines[0], cx - font.width(lines[0]) / 2, ty, HudStyle.argb(255, colour), false);
         g.drawString(font, lines[1], cx - font.width(lines[1]) / 2, ty + 11, HudStyle.argb(255, 0x7F93A0), false);
+
+        // De animatie (hoofdstuk 168): de muispijl van het voorbeeld, ingedrukt zolang hij iets vasthoudt.
+        if (demo && !Float.isNaN(cursorX)) {
+            float cxs = Float.isNaN(lastCursorX) ? cursorX : lastCursorX + (cursorX - lastCursorX) * partialTick;
+            float cys = Float.isNaN(lastCursorY) ? cursorY : lastCursorY + (cursorY - lastCursorY) * partialTick;
+            HudStyle.cursor(g, px + cxs, py + cys, held != null);
+        }
     }
 
     private String[] footer() {
@@ -388,9 +464,11 @@ public class PocketScreen extends Screen {
         pulled = card;
         phase = Phase.WAIT;
         resultTicks = 0;
-        CompoundTag args = new CompoundTag();
-        args.putInt("index", card.card);
-        PacketDistributor.sendToServer(new PocketPayload(victimId, "take", args));
+        if (!demo) {
+            CompoundTag args = new CompoundTag();
+            args.putInt("index", card.card);
+            PacketDistributor.sendToServer(new PocketPayload(victimId, "take", args));
+        }
     }
 
     // ================================================================ Elke tick
@@ -399,6 +477,14 @@ public class PocketScreen extends Screen {
     public void tick() {
         super.tick();
         ticks++;
+        if (demo) {
+            for (Thing thing : things) {
+                thing.lastX = thing.x;
+                thing.lastY = thing.y;
+            }
+            lastCursorX = cursorX;
+            lastCursorY = cursorY;
+        }
         switch (phase) {
             case SEARCH -> {
                 if (moved > 0) {
@@ -413,11 +499,17 @@ public class PocketScreen extends Screen {
                 }
                 if (notice >= 1) {
                     notice = 1;
-                    PacketDistributor.sendToServer(PocketPayload.of(victimId, "caught"));
+                    if (demo) {
+                        held = null; // de hand van het voorbeeld laat los
+                    } else {
+                        PacketDistributor.sendToServer(PocketPayload.of(victimId, "caught"));
+                    }
                     finish("caught");
                     return;
                 }
-                if (autoPlay) {
+                if (demo) {
+                    demoStep();
+                } else if (autoPlay) {
                     if (ticks == 40) {
                         tourUncover();
                     } else if (ticks == 90) {
@@ -426,7 +518,16 @@ public class PocketScreen extends Screen {
                 }
             }
             case WAIT -> {
-                if (++resultTicks > 100) {
+                resultTicks++;
+                if (demo && resultTicks >= DEMO_EASE) {
+                    // De animatie is zijn eigen server: de kaart van het voorbeeld.
+                    CompoundTag args = new CompoundTag();
+                    args.putString("result", "taken");
+                    args.putString("name", demoLabel);
+                    args.putInt("colour", demoColour);
+                    args.putInt("number", demoNumber);
+                    onResult(args);
+                } else if (resultTicks > 100) {
                     onClose(); // geen antwoord van de server
                 }
             }
@@ -470,9 +571,106 @@ public class PocketScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
-        if (!finished) {
+        if (!finished && !demo) {
             PacketDistributor.sendToServer(PocketPayload.of(victimId, "cancel"));
         }
+    }
+
+    /** In een animatie is dit scherm niet echt open: dan sluit het niets (anders ging How it works dicht). */
+    @Override
+    public void onClose() {
+        if (!demo) {
+            super.onClose();
+        }
+    }
+
+    // ================================================================ How it works: het scherm speelt zichzelf
+
+    /**
+     * Eén tick van de animatie (hoofdstuk 168). Eerst kijkt de hand even. Rustig: elk stukje rommel dat op de eerste kaart
+     * ligt, schuift hij in stapjes opzij, en dan trekt hij de kaart rustig naar boven, uit de zak. Gehaast: hij graait
+     * een stuk rommel en sleept het snel heen en weer, tot de meter vol is. Alles hangt alleen af van de ticks.
+     */
+    private void demoStep() {
+        demoTicks++;
+        Thing card = things.stream().filter(thing -> thing.card == 0).findFirst().orElse(null);
+        if (card == null) {
+            return;
+        }
+        if (Float.isNaN(cursorX)) {
+            // De hand begint rechtsonder in de zak.
+            cursorX = POCKET_W - 20;
+            cursorY = POCKET_H - 14;
+        }
+        if (demoTicks < DEMO_LOOK) {
+            return;
+        }
+        if (held == null) {
+            Thing next = demoRush ? anyJunk(card) : covering(card);
+            if (next == null) {
+                next = card;
+            }
+            // Eerst gaat de hand erheen; is hij er, dan pakt hij het vast.
+            float dx = next.x - cursorX;
+            float dy = next.y - cursorY;
+            float distance = (float) Math.hypot(dx, dy);
+            if (distance > DEMO_HAND) {
+                cursorX += dx / distance * DEMO_HAND;
+                cursorY += dy / distance * DEMO_HAND;
+                return;
+            }
+            cursorX = next.x;
+            cursorY = next.y;
+            pickUp(next, next.x, next.y);
+            demoSteps = 0;
+            if (next.card < 0) {
+                float away = next.x < card.x ? -1 : 1;
+                demoTargetX = card.x + away * (card.w + next.w) * 0.75f;
+            }
+            return;
+        }
+        Thing thing = held;
+        demoSteps++;
+        if (thing.card < 0 && demoRush) {
+            // Graaien: snel heen en weer.
+            float swing = (demoSteps / 3) % 2 == 0 ? DEMO_RUSH : -DEMO_RUSH;
+            move(thing, thing.x + swing, thing.y);
+        } else if (thing.card < 0) {
+            float before = thing.x;
+            move(thing, thing.x + Math.max(-DEMO_SLOW, Math.min(DEMO_SLOW, demoTargetX - thing.x)), thing.y);
+            if (Math.abs(thing.x - demoTargetX) <= 1 || thing.x == before || demoSteps > 30) {
+                demoMoved.add(thing);
+                held = null; // loslaten
+            }
+        } else {
+            move(thing, thing.x, thing.y - DEMO_PULL);
+            if (outOfPocket(thing)) {
+                held = null;
+                pull(thing);
+            }
+        }
+        cursorX = thing.x;
+        cursorY = thing.y;
+    }
+
+    /** Het eerste stukje rommel dat nog op deze kaart ligt (en dat de animatie nog niet verschoof), of null. */
+    private @Nullable Thing covering(Thing card) {
+        for (Thing thing : things) {
+            if (thing.card < 0 && !demoMoved.contains(thing) && Math.abs(thing.x - card.x) < (thing.w + card.w) / 2f
+                    && Math.abs(thing.y - card.y) < (thing.h + card.h) / 2f) {
+                return thing;
+            }
+        }
+        return null;
+    }
+
+    /** Een stuk rommel om mee te graaien: het eerste dat op de kaart ligt, of anders het eerste. */
+    private @Nullable Thing anyJunk(Thing card) {
+        Thing on = covering(card);
+        if (on != null) {
+            return on;
+        }
+        return things.stream().filter(thing -> thing.card < 0).findFirst().orElse(null);
     }
 
     // ================================================================ Voor de rondleiding en de showcase
@@ -522,7 +720,10 @@ public class PocketScreen extends Screen {
         notice = value;
     }
 
-    private static void play(SoundEvent sound, float pitch, float volume) {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+    /** Een geluidje (niet in een animatie van How it works: die is stil). */
+    private void play(SoundEvent sound, float pitch, float volume) {
+        if (!demo) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        }
     }
 }

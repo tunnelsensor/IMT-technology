@@ -38,6 +38,7 @@ final class SceneOverlays {
         List<int[]> taken = new ArrayList<>();
         List<HowToCue.Text> texts = new ArrayList<>();
         HowToCue.Picture picture = null;
+        HowToCue.Live live = null;
         for (HowToCue cue : player.scene.cues()) {
             if (cue.tick() > time) {
                 break;
@@ -49,6 +50,11 @@ final class SceneOverlays {
                 case HowToCue.Picture p -> {
                     if (ScenePlayer.fade(time, p.tick(), p.duration()) > 0.0f) {
                         picture = p;
+                    }
+                }
+                case HowToCue.Live l -> {
+                    if (ScenePlayer.fade(time, l.tick(), l.duration()) > 0.0f) {
+                        live = l;
                     }
                 }
                 default -> {
@@ -64,6 +70,10 @@ final class SceneOverlays {
         g.pose().popPose();
         if (picture != null) {
             picture(g, font, picture, time, x, y, w, h);
+        }
+        // Hoofdstuk 168: het echte scherm van een minigame dat zichzelf speelt.
+        if (live != null) {
+            LiveScreen.render(g, font, live, time, x, y, w, h);
         }
     }
 

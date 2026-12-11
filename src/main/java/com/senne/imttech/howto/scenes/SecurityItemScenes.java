@@ -1,5 +1,6 @@
 package com.senne.imttech.howto.scenes;
 
+import com.senne.imttech.breach.Blast;
 import com.senne.imttech.computer.ComputerBlock;
 import com.senne.imttech.computer.MonitorBlock;
 import com.senne.imttech.config.ImtConfig;
@@ -293,8 +294,9 @@ public final class SecurityItemScenes {
         // Rechts naast de muur (bovenaan in het midden stond de ballon voor de muur).
         s.text(110, HowToSceneBuilder.face(new BlockPos(4, 2, 1), Direction.SOUTH), Side.RIGHT,
                 "A wall of quartz, wood or glass is as weak as paper against frags. The *Block Reinforcer* makes a block as"
-                        + " strong as obsidian (%s break points: three frags), and it looks just the same.",
-                HowToSceneBuilder.number(ImtConfig.Breach.REINFORCED));
+                        + " strong as obsidian (%s break points: %s frags), and it looks just the same.",
+                HowToSceneBuilder.number(ImtConfig.Breach.REINFORCED),
+                HowToSceneBuilder.number(Blast.fragsToBreak(ImtConfig.Breach.REINFORCED)));
         s.idle(115);
 
         s.chapter("One block");
@@ -323,10 +325,10 @@ public final class SecurityItemScenes {
                         + " have plates. Only where you may build.", HowToSceneBuilder.number(ImtConfig.Breach.REINFORCER_WALL));
         s.idle(115);
 
-        s.chapter("Only you see it");
+        s.chapter("Seeing it");
         s.text(110, HowToSceneBuilder.top(new BlockPos(4, 2, 1)), Side.RIGHT,
                 "With your *glasses* on and the Reinforcer in your hand you see a thin blue outline round reinforced blocks."
-                        + " Without them, an intruder can't tell which wall is the strong one.");
+                        + " An intruder only sees it with glasses and a Reinforcer of his own.");
         s.idle(125);
 
         s.chapter("Against a frag");
@@ -524,169 +526,6 @@ public final class SecurityItemScenes {
 
     // ================================================================ De Bypass Kit
 
-    /**
-     * Lezers en panelen hacken met de Bypass Kit: het stroomcircuit van een lezer (als plaatje; de deur gaat open), de
-     * vingerafdrukken op een codepaneel (als plaatje), en wat er gebeurt als het mislukt.
-     */
-    public static List<HowToScene> bypassReaders() {
-        HowToSceneBuilder s = new HowToSceneBuilder("bypass_readers", "Hacking readers and code panels").plate(7, 5).height(3);
-        int z = 1;
-        BlockPos reader = new BlockPos(2, 2, 2);
-        BlockPos panel = new BlockPos(4, 2, 2);
-        Vec3 you = new Vec3(3.0, 1.0, 3.7);
-        ItemStack kit = new ItemStack(ModItems.BYPASS_KIT.get());
-        s.idle(6);
-        doorWall(s, z);
-        s.idle(6);
-        s.place(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.OFF));
-        s.idle(4);
-        s.place(panel, SecurityScenes.panel(Direction.SOUTH, InputLight.OFF));
-        s.idle(8);
-        s.player("you", HowToSceneBuilder.UNTIL_END, 0, 180.0f, Map.of(EquipmentSlot.MAINHAND, kit), you);
-        s.chapter("No card, no code");
-        s.text(110, wallCorner(), Side.RIGHT,
-                "No card and no code? With a *Bypass Kit* you hack someone else's keycard reader, code panel or laser emitter"
-                        + " (%s uses). The game keeps running: turrets still shoot at you. Once a hack runs, Esc or walking"
-                        + " away sets off the alarm.", ImtConfig.Bypass.KIT_USES);
-        s.idle(115);
-
-        s.chapter("A reader: the circuit");
-        s.rightClick(HowToSceneBuilder.face(reader, Direction.SOUTH), kit);
-        s.idle(12);
-        s.change(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.BUSY));
-        s.text(70, HowToSceneBuilder.face(reader, Direction.SOUTH), Side.LEFT,
-                "First you pick which group's card you fake. Then you open up the reader.");
-        s.idle(75);
-        s.picture(150, "bypass_circuit", 426, 240,
-                s.arrow(0.2f, 0.43f, "*CARD*: the signal starts here"),
-                s.arrow(0.81f, 0.43f, "Lead it to *ACCEPT*"),
-                s.arrow(0.527f, 0.53f, "Left-click turns a piece right, right-click left"),
-                s.arrow(0.252f, 0.528f, "A red *ALARM* point: 1 second to turn that wire away"),
-                s.arrow(0.83f, 0.057f, "The clock"));
-        s.idle(155);
-
-        s.chapter("Access");
-        s.change(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.OK));
-        s.text(100, HowToSceneBuilder.face(reader, Direction.SOUTH), Side.LEFT,
-                "The signal reaches ACCEPT: the reader reads a valid card of the group you chose, and the owner's diagram"
-                        + " decides, as with a real card. (In his log it has a number that isn't in his Keycards app.)");
-        openDoor(s, z, 3);
-        s.change(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.OFF));
-        s.idle(50);
-
-        s.chapter("A code panel: fingerprints");
-        s.rightClick(HowToSceneBuilder.face(panel, Direction.SOUTH), kit);
-        s.idle(12);
-        s.change(panel, SecurityScenes.panel(Direction.SOUTH, InputLight.BUSY));
-        s.text(70, HowToSceneBuilder.face(panel, Direction.SOUTH), Side.RIGHT,
-                "On a code panel you dust the keys: prints show which digits are in the code.");
-        s.idle(75);
-        s.picture(150, "bypass_prints", 426, 240,
-                s.arrow(0.165f, 0.45f, "Prints on the digits of the code (more = used more often)"),
-                s.arrow(0.62f, 0.155f, "What the dust tells you"),
-                s.arrow(0.52f, 0.24f, "Your tries: one click per digit in the right place"),
-                s.arrow(0.46f, 0.357f, "Code length + %s tries", HowToSceneBuilder.number(ImtConfig.Bypass.ORDER_EXTRA_TRIES)));
-        s.idle(155);
-        s.change(panel, SecurityScenes.panel(Direction.SOUTH, InputLight.OK));
-        s.text(70, HowToSceneBuilder.face(panel, Direction.SOUTH), Side.RIGHT,
-                "Cracked: the kit types the code (*CODE CRACKED*), and you know it from now on.");
-        openDoor(s, z, 3);
-        s.change(panel, SecurityScenes.panel(Direction.SOUTH, InputLight.OFF));
-        s.idle(20);
-
-        s.chapter("Caught");
-        s.rightClick(HowToSceneBuilder.face(reader, Direction.SOUTH), kit);
-        s.idle(20);
-        s.change(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.DENIED));
-        s.sound(ModSounds.IMT_ALERT.get(), 0.5f, 1.0f);
-        s.flash(10, you, 0.9, 2.0, HowToSceneBuilder.RED);
-        s.text(120, HowToSceneBuilder.face(reader, Direction.SOUTH), Side.LEFT,
-                "Failed (an ALARM point, out of time or out of tries): the light turns red, the alarm goes off with your name,"
-                        + " the owner is warned, and that device won't let you try again for %s seconds.",
-                HowToSceneBuilder.number(ImtConfig.Bypass.LOCKOUT_SECONDS));
-        s.idle(125);
-        return List.of(s.build());
-    }
-
-    /**
-     * Een laserpoort hacken: de draden doorknippen in het donker (als plaatje), de goede draad (de hele poort uit tot
-     * Repair wires), en een verkeerde (een schok, op slot, het alarm).
-     */
-    public static List<HowToScene> bypassWires() {
-        HowToSceneBuilder s = new HowToSceneBuilder("bypass_wires", "Cutting laser wires").plate(5, 6).height(3);
-        BlockPos low = new BlockPos(2, 1, 0);
-        BlockPos high = new BlockPos(2, 2, 0);
-        BlockPos gen = new BlockPos(1, 1, 0);
-        Vec3 you = new Vec3(3.6, 1.0, 1.6);
-        ItemStack kit = new ItemStack(ModItems.BYPASS_KIT.get());
-        s.idle(6);
-        Map<BlockPos, BlockState> gate = new LinkedHashMap<>();
-        gate.put(low, SecurityScenes.emitter(true, ShieldColor.BLUE));
-        gate.put(high, SecurityScenes.emitter(true, ShieldColor.BLUE));
-        gate.put(gen, SecurityScenes.heat(Direction.WEST));
-        gate.putAll(HowToSceneBuilder.box(new BlockPos(2, 1, 4), new BlockPos(2, 2, 4), pos -> Blocks.STONE_BRICKS.defaultBlockState()));
-        gate.putAll(HowToSceneBuilder.box(new BlockPos(2, 1, 1), new BlockPos(2, 2, 3), pos -> SecurityScenes.wall(ShieldColor.BLUE)));
-        s.place(gate, HowToSceneBuilder.DROP);
-        s.idle(10);
-        s.player("you", HowToSceneBuilder.UNTIL_END, 0, 90.0f, Map.of(EquipmentSlot.MAINHAND, kit), you);
-        s.chapter("Open it up");
-        s.rightClick(HowToSceneBuilder.face(high, Direction.EAST), kit);
-        s.idle(12);
-        s.text(80, HowToSceneBuilder.face(high, Direction.EAST), Side.RIGHT,
-                "Right-click someone's *Laser Emitter* with the Bypass Kit (any emitter, also one without a core): you open it"
-                        + " up. Inside it's dark.");
-        s.idle(85);
-        s.picture(150, "bypass_wires", 426, 240,
-                s.arrow(0.059f, 0.47f, "The plugs: 1, 2, 3..."),
-                s.arrow(0.905f, 0.32f, "Where each wire goes: find the *LENS*"),
-                s.arrow(0.426f, 0.317f, "Only where your mouse is, it lights up: follow the wire"),
-                s.arrow(0.5f, 0.8f, "Pick the plug and *CUT*: only once"));
-        s.idle(155);
-
-        s.chapter("The right wire");
-        s.sound(ModSounds.RAYSHIELD_OFF.get(), 0.4f, 1.0f);
-        for (int zz = 3; zz >= 1; zz--) {
-            s.clear(new BlockPos(2, 1, zz), new BlockPos(2, 2, zz));
-            s.idle(3);
-        }
-        s.change(low, SecurityScenes.emitter(false, ShieldColor.BLUE));
-        s.change(high, SecurityScenes.emitter(false, ShieldColor.BLUE));
-        s.pulse(8, HowToSceneBuilder.center(high), 0.6f, 0xFFD27A);
-        s.sound(SoundEvents.FIRE_EXTINGUISH, 0.3f, 1.8f);
-        s.text(110, HowToSceneBuilder.face(high, Direction.EAST), Side.RIGHT,
-                "The right wire: the whole gate (all emitters against it) goes off and stays off, also with redstone. Quietly,"
-                        + " no alarm; the emitter sparks, and Devices says *cut wires*.");
-        s.idle(115);
-
-        s.chapter("Repair wires");
-        s.text(100, HowToSceneBuilder.face(low, Direction.EAST), Side.RIGHT,
-                "Only *Repair wires* in its screen fixes it, by someone who may set it up: %s Computer Chip. Mined, a cut"
-                        + " emitter stays cut.", HowToSceneBuilder.number(ImtConfig.Bypass.LASER_REPAIR_CHIPS));
-        s.idle(105);
-
-        s.chapter("The wrong wire");
-        s.change(low, SecurityScenes.emitter(true, ShieldColor.BLUE));
-        s.change(high, SecurityScenes.emitter(true, ShieldColor.BLUE));
-        s.sound(ModSounds.RAYSHIELD_ON.get(), 0.4f, 1.0f);
-        for (int zz = 1; zz <= 3; zz++) {
-            s.change(new BlockPos(2, 1, zz), SecurityScenes.wall(ShieldColor.BLUE));
-            s.change(new BlockPos(2, 2, zz), SecurityScenes.wall(ShieldColor.BLUE));
-            s.idle(3);
-        }
-        s.idle(10);
-        s.rightClick(HowToSceneBuilder.face(high, Direction.EAST), kit);
-        s.idle(20);
-        s.flash(10, you, 0.9, 2.0, HowToSceneBuilder.RED);
-        s.sound(SoundEvents.PLAYER_HURT_ON_FIRE, 0.5f, 1.0f);
-        s.sound(ModSounds.IMT_ALERT.get(), 0.4f, 1.0f);
-        s.text(110, HowToSceneBuilder.face(high, Direction.EAST), Side.RIGHT,
-                "A wrong wire: a shock (%s hearts), the gate locks for %s minutes for everyone, and if it belongs to a core the"
-                        + " alarm goes off. Bigger gates have more wires.",
-                HowToSceneBuilder.number(ImtConfig.Bypass.LASER_SHOCK_DAMAGE / 2), HowToSceneBuilder.number(ImtConfig.Bypass.LASER_LOCK_SECONDS / 60));
-        s.idle(115);
-        return List.of(s.build());
-    }
-
     /** Zakkenrollen: sluipen achter iemand, zijn zak (als plaatje), en betrapt worden. */
     public static List<HowToScene> pickpocket() {
         HowToSceneBuilder s = new HowToSceneBuilder("pickpocket", "Pickpocketing").plate(4, 4).height(3);
@@ -705,11 +544,16 @@ public final class SecurityItemScenes {
         s.idle(50);
 
         s.chapter("His pocket");
-        s.picture(150, "pickpocket", 426, 240,
-                s.arrow(0.45f, 0.62f, "Keycards lie upside down between junk: drag the junk aside"),
-                s.arrow(0.44f, 0.22f, "Pull a card up, out of the pocket: it's yours"),
-                s.arrow(0.775f, 0.55f, "*NOTICED*: every move fills it, holding still lets it drop"));
-        s.idle(155);
+        // Het echte scherm speelt zichzelf (geen plaatje): de rommel opzij, de kaart eruit.
+        s.live(170, "pocket", 5120L, 426, 240,
+                s.note(0, 0.44f, 0.62f, "Keycards lie upside down between junk: drag the junk aside"),
+                s.note(60, 0.44f, 0.3f, "Pull a card up, out of the pocket: it's yours"),
+                s.note(110, 0.775f, 0.55f, "*NOTICED*: every move fills it, holding still lets it drop"));
+        s.idle(175);
+        s.chapter("Too greedy");
+        s.live(90, "pocket_rush", 5120L, 426, 240,
+                s.note(0, 0.775f, 0.55f, "Grabbing without a pause: the meter runs full"));
+        s.idle(92);
 
         s.chapter("Caught");
         s.person("lotte", lotte, HowToSceneBuilder.UNTIL_END, 0, 0.0f, Map.of(), List.of(), her);
@@ -721,7 +565,43 @@ public final class SecurityItemScenes {
                 HowToSceneBuilder.number(ImtConfig.Bypass.PICKPOCKET_GLOW_SECONDS),
                 HowToSceneBuilder.number(ImtConfig.Bypass.PICKPOCKET_COOLDOWN_SECONDS));
         s.idle(115);
-        return List.of(s.build());
+
+        s.chapter("From a body or a backpack");
+        s.text(120, near.add(0, 1.8, 0), Side.RIGHT,
+                "A player's *body* can be searched by anyone (right-click): his cards are still in it.");
+        s.idle(125);
+        s.text(120, near.add(0, 1.8, 0), Side.RIGHT,
+                "A card in a *backpack*: sneak up behind him and right-click the pack. Same *NOTICED* meter.");
+        s.idle(125);
+        return List.of(s.build(), stolenCard());
+    }
+
+    /** Met de gestolen kaart gewoon door de deur, en wat de eigenaar daartegen doet. */
+    private static HowToScene stolenCard() {
+        HowToSceneBuilder s = new HowToSceneBuilder("breach_keycard_door", "Walking in").plate(7, 5).height(4);
+        int z = 1;
+        BlockPos reader = new BlockPos(4, 2, z + 1);
+        Vec3 you = new Vec3(4.5, 1.0, 3.8);
+        ItemStack card = new ItemStack(ModItems.KEYCARD.get());
+        s.idle(6);
+        doorWall(s, z);
+        s.idle(6);
+        s.place(Map.of(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.OFF)), HowToSceneBuilder.DROP);
+        s.idle(10);
+        s.player("you", HowToSceneBuilder.UNTIL_END, 0, 180.0f, Map.of(EquipmentSlot.MAINHAND, card), you);
+        s.chapter("Just a card");
+        s.rightClick(HowToSceneBuilder.center(reader), card);
+        s.idle(12);
+        s.change(reader, SecurityScenes.reader(Direction.SOUTH, InputLight.OK));
+        openDoor(s, z, 4);
+        s.text(110, wallCorner(), Side.RIGHT,
+                "A reader reads the *card*, not who holds it: with a stolen card the door opens as for its owner.");
+        s.idle(115);
+        s.chapter("The owner's answer");
+        s.text(120, wallCorner(), Side.RIGHT,
+                "The owner removes that card in his *Keycards* app, or makes his diagram check more than a card.");
+        s.idle(125);
+        return s.build();
     }
 
     // ================================================================ De Hacking Laptop

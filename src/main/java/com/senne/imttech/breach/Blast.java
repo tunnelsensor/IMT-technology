@@ -34,6 +34,39 @@ public final class Blast {
     private static final int CHAIN_DELAY = 3;
 
     /**
+     * Een Remote Frag gaat af zoveel blok van het midden van zijn eigen blokje, aan de kant van de muur (zie
+     * RemoteChargeBlockEntity#goOff): net voor het blok waar hij tegen plakt.
+     */
+    public static final double CHARGE_OFFSET = 0.45;
+    /**
+     * Zo ver is de klap van een frag dan van het midden van het blok waar hij tegen plakt: een half blok, plus het stukje
+     * van zijn eigen blokje (0,55). Een sticky frag zit ongeveer even ver.
+     */
+    public static final double CHARGE_DISTANCE = 0.5 + (0.5 - CHARGE_OFFSET);
+
+    /** Zoveel breekpunten geeft een frag aan een blok op {@code distance} blokken van de klap (0 buiten de straal). */
+    public static float points(double distance) {
+        float radius = ImtConfig.Weapons.GRENADE_BREACH_RADIUS;
+        if (radius <= 0 || distance > radius) {
+            return 0;
+        }
+        return (float) (ImtConfig.Weapons.GRENADE_BREACH * (1.0 - distance / radius));
+    }
+
+    /**
+     * Hoeveel frags op dezelfde plek een blok met {@code strength} breekpunten kost (hoofdstuk 168): elke klap laat barsten
+     * achter, en de volgende telt erbij op (zie {@link #breach}). Zo zeggen de animaties van How it works hetzelfde als het
+     * spel. {@link Integer#MAX_VALUE} = nooit (onbreekbaar, of een frag doet niets).
+     */
+    public static int fragsToBreak(float strength) {
+        float each = points(CHARGE_DISTANCE);
+        if (strength < 0 || each <= 0) {
+            return Integer.MAX_VALUE;
+        }
+        return Math.max(1, (int) Math.ceil(strength / each - 1.0e-4));
+    }
+
+    /**
      * Een frag gaat af (jouw keuze: de Remote Frag even sterk als een Sticky Frag): een klap rond {@code centre} met de
      * sterktes uit [weapons]. {@code at} is waar de lading lag (voor het logboek van een zone), {@code source} wie of wat
      * de klap veroorzaakte (een granaat: dan telt wie hem gooide als dader), {@code alerted} of de zone al gewaarschuwd

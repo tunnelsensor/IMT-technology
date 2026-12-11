@@ -163,11 +163,6 @@ public final class HowToTopics {
             topic("relays", "interior", "Redstone relays", InteriorScenes::relays, ModItems.RELAY, ModItems.RELAY_EMITTER),
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
-            // Hoofdstuk 164: de e-chest hack (het kristal, het bloed en de machine).
-            // Hoofdstuk 168 (jouw antwoord: "Haal de inbreek animaties uit security en zet het in breaking in category").
-            topic("echest_hack", BREACH, "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
-                    com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL, com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP,
-                    com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM, com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),
             topic("zones", "security", "Protected zones", DefenceScenes::zones, ModItems.ZONE_MARKER),
             topic("block_reinforcer", "security", "Block Reinforcer", SecurityItemScenes::reinforcer, ModItems.BLOCK_REINFORCER,
@@ -184,9 +179,6 @@ public final class HowToTopics {
             topic("shield_dome", "security", "Shield dome", DefenceScenes::dome, ModItems.DOME_GENERATOR),
             topic("cameras", "security", "Cameras and the camera wall", DefenceScenes::cameras, ModItems.SECURITY_CAMERA, ModItems.CAMERA_MONITOR),
             topic("turrets", "security", "Turrets", DefenceScenes::turrets, ModItems.SECURITY_TURRET, ModItems.ROCKET_TURRET, ModItems.ROCKET_AMMO),
-            topic("bypass_kit", BREACH, "The Bypass Kit", scenes(SecurityItemScenes::bypassReaders,
-                    SecurityItemScenes::bypassWires, SecurityItemScenes::pickpocket), ModItems.BYPASS_KIT,
-                    ModItems.READER_REMOTE, ModItems.READER_RECEIVER),
             topic("hacking_laptop", "security", "Hacking Laptop", SecurityItemScenes::laptop, ModItems.HACKING_LAPTOP),
             topic("phone", "security", "I.M.T Phone", SecurityItemScenes::phone, ModItems.PHONE),
             // Hoofdstuk 158: één netwerk per kern, IP forwarding (de app Forward) en de Interdimensional Transmitter.
@@ -196,6 +188,24 @@ public final class HowToTopics {
             topic("sd_card", "security", "SD Card", SecurityItemScenes::sdCard, ModItems.SD_CARD_8GB, ModItems.SD_CARD_32GB,
                     ModItems.SD_CARD_128GB),
             // ------------------------------------------------------------ Breach (geen creative-tab: een eigen kopje)
+            // Hoofdstuk 168: elke manier van inbreken, in deze volgorde.
+            topic("breach_frags", BREACH, "Breaking in with frags", com.senne.imttech.howto.scenes.BreachFragScenes::frags,
+                    ModItems.FRAG_GRENADE, ModItems.STICKY_FRAG_GRENADE, ModItems.REMOTE_FRAG),
+            topic("breach_power", BREACH, "Cutting the power", com.senne.imttech.howto.scenes.BreachFragScenes::power,
+                    ModItems.EMP_GRENADE, ModItems.CABLE),
+            topic("breach_turrets", BREACH, "Past turrets and cameras", com.senne.imttech.howto.scenes.BreachDefenceScenes::turrets,
+                    ModItems.EMP_GRENADE, ModItems.SMOKE_GRENADE),
+            topic("breach_guards", BREACH, "Past guards", com.senne.imttech.howto.scenes.BreachDefenceScenes::guards,
+                    ModItems.HANDCUFFS, ModItems.FLASHBANG),
+            topic("bypass_kit", BREACH, "The Bypass Kit", com.senne.imttech.howto.scenes.BypassKitScenes::bypassKit,
+                    ModItems.BYPASS_KIT, ModItems.READER_REMOTE, ModItems.READER_RECEIVER),
+            topic("breach_keycard", BREACH, "Stealing a keycard", SecurityItemScenes::pickpocket, ModItems.KEYCARD,
+                    ModItems.BYPASS_KIT),
+            // Hoofdstuk 164: de e-chest hack (het kristal, het bloed en de machine).
+            // Hoofdstuk 168 (jouw antwoord: "Haal de inbreek animaties uit security en zet het in breaking in category").
+            topic("echest_hack", BREACH, "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
+                    com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL, com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP,
+                    com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM, com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM),
             // Hoofdstuk 172 tot 174 (jouw vraag van 4 december: "doe de how it works uitleg voor de nieuwe hack bij de tab breach").
             // Deze items staan ook al bij hun eigen onderwerp; W op het item opent dat eerste onderwerp.
             topic("breach_pc", BREACH, "Cracking a PC", com.senne.imttech.howto.scenes.BreachScenes::crackPc,

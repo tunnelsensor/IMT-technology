@@ -69,13 +69,14 @@ final class SceneRenderer {
         g.flush();
         PoseStack pose = g.pose();
         pose.pushPose();
-        float scale = fit(scene, w, h) * zoom;
+        float[] view = view(player, time, yaw, pitch);
+        float scale = fit(scene, w, h) * zoom * view[3];
         pose.translate(x + w / 2.0f, y + h / 2.0f, DEPTH);
         // Een keer y omdraaien: op het scherm loopt y naar beneden, in het wereldje naar boven.
         pose.scale(scale, -scale, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.translate(-scene.sizeX() / 2.0f, -scene.height() / 2.0f, -scene.sizeZ() / 2.0f);
+        pose.mulPose(Axis.XP.rotationDegrees(view[5]));
+        pose.mulPose(Axis.YP.rotationDegrees(view[4]));
+        pose.translate(-view[0], -view[1], -view[2]);
         matrix.set(pose.last().pose());
         drawn = true;
 
@@ -113,6 +114,44 @@ final class SceneRenderer {
         pose.popPose();
         // Alles hierna (tekstballonnen, knoppen, tooltips) komt over het wereldje heen.
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+    }
+
+    /** Zo lang (in ticks) duurt het inzoomen op een blok, en ook het terugkeren (hoofdstuk 168). */
+    private static final float FOCUS_EASE = 10.0f;
+
+    /**
+     * Waar de camera nu naar kijkt: het midden van het wereldje, zoals jij hem draaide, of (hoofdstuk 168, een Focus-cue)
+     * het blok waar hij op inzoomt, zoals je eigen camera als je een lezer kraakt. Het inzoomen en het terugkeren gaan zacht,
+     * elk in een halve seconde. Geeft {midden x, y, z, hoeveel keer groter, yaw, pitch}.
+     */
+    private static float[] view(ScenePlayer player, float time, float yaw, float pitch) {
+        HowToScene scene = player.scene;
+        float cx = scene.sizeX() / 2.0f;
+        float cy = scene.height() / 2.0f;
+        float cz = scene.sizeZ() / 2.0f;
+        float[] view = {cx, cy, cz, 1.0f, yaw, pitch};
+        for (HowToCue cue : scene.cues()) {
+            if (cue.tick() > time) {
+                break;
+            }
+            if (!(cue instanceof HowToCue.Focus focus)) {
+                continue;
+            }
+            float in = (time - focus.tick()) / FOCUS_EASE;
+            float out = (focus.tick() + focus.duration() - time) / FOCUS_EASE;
+            float k = net.minecraft.util.Mth.clamp(Math.min(in, out), 0.0f, 1.0f);
+            if (k <= 0.0f) {
+                continue;
+            }
+            k = k * k * (3.0f - 2.0f * k); // zacht beginnen en zacht stoppen
+            view[0] = net.minecraft.util.Mth.lerp(k, cx, (float) focus.target().x);
+            view[1] = net.minecraft.util.Mth.lerp(k, cy, (float) focus.target().y);
+            view[2] = net.minecraft.util.Mth.lerp(k, cz, (float) focus.target().z);
+            view[3] = net.minecraft.util.Mth.lerp(k, 1.0f, focus.zoom());
+            view[4] = net.minecraft.util.Mth.rotLerp(k, yaw, focus.yaw());
+            view[5] = net.minecraft.util.Mth.lerp(k, pitch, focus.pitch());
+        }
+        return view;
     }
 
     /** Hoeveel pixels per blok, zodat het hele wereldje (zoals de camera begint) in het vak past. */
