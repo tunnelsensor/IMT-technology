@@ -1051,14 +1051,27 @@ final class HowToTour {
             DevWorld.powerCore(level, HACK_CORE); // hoofdstuk 162: zonder stroom geen hack
         });
         t.stand(20, HACK_CORE.getX() + 0.5, HACK_CORE.getY(), HACK_CORE.getZ() + 2.5, 180, 10);
-        t.step(0, com.senne.imttech.client.HackScreen::startAutoPlay);
+        t.step(0, () -> {
+            com.senne.imttech.client.HackScreen.startAutoPlay();
+            com.senne.imttech.client.HackScreen.autoPauseAt(2); // help en scan: de eerste stap (RECON)
+        });
         t.onServer(5, player -> {
             sameEveryTime(player, 14L);
             com.senne.imttech.security.TowerHack.placeLaptop(player, HACK_CORE, new ItemStack(ModItems.HACKING_LAPTOP.get()));
         });
-        t.waitUntil(900, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
+        t.waitUntil(900, () -> hackDone(2));
+        t.step(3, () -> captureScreen("hack_recon"));
+        t.step(0, () -> com.senne.imttech.client.HackScreen.autoPauseAt(6));
+        t.waitUntil(900, () -> hackDone(6) && Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
                 && hack.output().stream().anyMatch(line -> line.text().startsWith("Still possible")));
         t.step(3, () -> captureScreen("hack_terminal"));
+        // Daarna: clear, ls en ps (SEARCH, zonder security.conf), dan clear en status (OVERRIDE).
+        t.step(0, () -> com.senne.imttech.client.HackScreen.autoPauseAt(10));
+        t.waitUntil(900, () -> hackDone(10));
+        t.step(3, () -> captureScreen("hack_search"));
+        t.step(0, () -> com.senne.imttech.client.HackScreen.autoPauseAt(14));
+        t.waitUntil(900, () -> hackDone(14));
+        t.step(3, () -> captureScreen("hack_override"));
         t.step(0, () -> com.senne.imttech.client.HackScreen.autoPlay = false);
         t.close(5);
         t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
@@ -1281,6 +1294,10 @@ final class HowToTour {
     }
 
     /** Het hele venster als plaatje (de desktop vult het hele scherm). */
+    private static boolean hackDone(int steps) {
+        return Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack && hack.autoDone(steps);
+    }
+
     private static void captureScreen(String name) {
         // Ook zonder scherm (de HUD van de bril): het hele venster.
         Minecraft mc = Minecraft.getInstance();

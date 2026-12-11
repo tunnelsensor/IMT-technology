@@ -2002,8 +2002,13 @@ De getallen staan in `config/imttech.toml` onder `[breach]` (`reinforced` en `re
 ### Inbreken: lezers, panelen en laserzenders hacken, en zakkenrollen
 **Uitleg in het spel.** How it works (hoofdstuk 63) heeft een eigen kopje **Breach** met een animatie per manier
 van inbreken: frags, de stroom eraf, langs torentjes en camera's, langs bewakers, de Bypass Kit (lezer, trigger,
-codepaneel, laserpoort), een keycard stelen, een pc kraken, een signaal opvangen en de e-chest hack. De minigames
+codepaneel, laserpoort), een keycard stelen, inloggen met een wachtwoord, de hack van een kern (twee animaties:
+recon en breach, search en override), een pc kraken, een signaal opvangen en de e-chest hack. De minigames
 van de laserpoort en het zakkenrollen zie je op het echte scherm, dat zichzelf speelt.
+**De hack gebruikt de gegevens van de kern zelf** (versie 2.33): de poort, de bewaker, de bestanden, de valstrikken en de
+apparaten zijn die van de kern, en het wachtwoord in de geheugendump is het echte. De kern bewaart het daarom leesbaar; bij
+het kiezen staat een waarschuwing in Settings. Elk fout woord uit de dump komt in het logboek (geen melding aan de eigenaar:
+schrijf zelf een script met `when logged:`).
 
 Geen kaart en geen code? Dan kun je een **keycardlezer**, een **codepaneel** of een **laserzender** van
 iemand anders hacken met de **Bypass Kit** (zonder vaste vorm: een computerchip, een schaar, glowstonestof,

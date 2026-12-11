@@ -1460,9 +1460,9 @@ public class SecurityOsScreen extends Screen {
         line(g, cx, cy + 82, "4-8 chars, a-z and 0-9 only.", 0x8A9BA0);
         // Hoofdstuk 169: de hack laat het echte wachtwoord zien.
         line(g, cx, cy + 91, "A hacker can find this password.", HudStyle.ORANGE);
-        line(g, cx, cy + 100, "Never use a password you use anywhere else.", HudStyle.ORANGE);
+        line(g, cx, cy + 100, "Never reuse one from elsewhere.", HudStyle.ORANGE);
         if (!data.getBoolean("hasPassword")) {
-            line(g, cx, cy + 109, "No password yet: anyone nearby can open this.", HudStyle.RED);
+            line(g, cx, cy + 109, "No password: anyone nearby can open it.", HudStyle.RED);
         }
         // De autorisatiecodes (hoofdstuk 49): hoe lang, om de hoeveel minuten, en of de vorige nog mag.
         CompoundTag auth = data.getCompound("auth");

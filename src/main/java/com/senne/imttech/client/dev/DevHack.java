@@ -18,7 +18,11 @@ public final class DevHack {
         if (server == null || mc.level == null) {
             return null;
         }
-        var level = server.getLevel(mc.level.dimension());
-        return level != null && level.getBlockEntity(laptop) instanceof HackingLaptopBlockEntity found ? found.terminal() : null;
+        var dimension = mc.level.dimension();
+        // Een blok lezen mag alleen op de draad van de server (vanaf een andere draad geeft het null).
+        return server.submit(() -> {
+            var level = server.getLevel(dimension);
+            return level != null && level.getBlockEntity(laptop) instanceof HackingLaptopBlockEntity found ? found.terminal() : null;
+        }).join();
     }
 }

@@ -206,6 +206,13 @@ public final class HowToTopics {
             topic("echest_hack", BREACH, "The e-chest hack", com.senne.imttech.howto.scenes.CrystalScenes::echestHack,
                     com.senne.imttech.crystal.CrystalRegistry.SOUL_CRYSTAL, com.senne.imttech.crystal.CrystalRegistry.BLOOD_DROP,
                     com.senne.imttech.crystal.CrystalRegistry.CRYSTAL_CRADLE_ITEM, com.senne.imttech.crystal.CrystalRegistry.FOCUS_LASER_ITEM),
+            // Hoofdstuk 168: inloggen met een wachtwoord en de hack in twee delen (concepten, nooit het recept).
+            topic("breach_password", BREACH, "Logging in with a password", com.senne.imttech.howto.scenes.HackScenes::password,
+                    ModItems.HACKING_LAPTOP, ModItems.AUTH_CONSOLE),
+            topic("breach_hack_one", BREACH, "Hacking a core: recon and breach", com.senne.imttech.howto.scenes.HackScenes::hackOne,
+                    ModItems.HACKING_LAPTOP),
+            topic("breach_hack_two", BREACH, "Hacking a core: search and override", com.senne.imttech.howto.scenes.HackScenes::hackTwo,
+                    ModItems.HACKING_LAPTOP),
             // Hoofdstuk 172 tot 174 (jouw vraag van 4 december: "doe de how it works uitleg voor de nieuwe hack bij de tab breach").
             // Deze items staan ook al bij hun eigen onderwerp; W op het item opent dat eerste onderwerp.
             topic("breach_pc", BREACH, "Cracking a PC", com.senne.imttech.howto.scenes.BreachScenes::crackPc,

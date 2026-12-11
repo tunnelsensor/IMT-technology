@@ -47,11 +47,24 @@ public class HackScreen extends Screen {
      * je de laptop weer, dan gaat hij verder waar hij was (net als de terminal zelf).
      */
     private static int autoStep;
+    /** De rondleiding laat de showcase stoppen na zoveel commando's, om er een plaatje van te maken. */
+    private static int autoUntil = Integer.MAX_VALUE;
+
+    /** Stop na {@code steps} commando's (de rondleiding van How it works). */
+    public static void autoPauseAt(int steps) {
+        autoUntil = steps;
+    }
+
+    /** Zijn de eerste {@code steps} commando's helemaal uitgevoerd (getypt, en het antwoord is er)? */
+    public boolean autoDone(int steps) {
+        return autoStep >= steps && autoQueue.isEmpty() && !busy(Util.getMillis());
+    }
 
     /** De showcase laten beginnen bij het eerste commando. */
     public static void startAutoPlay() {
         autoPlay = true;
         autoStep = 0;
+        autoUntil = Integer.MAX_VALUE;
     }
 
     /** Waar de laptop staat (bovenop de kern). */
@@ -264,6 +277,9 @@ public class HackScreen extends Screen {
             return;
         }
         if (autoQueue.isEmpty()) {
+            if (autoStep >= autoUntil) {
+                return;
+            }
             switch (autoStep++) {
                 case 0 -> autoQueue.add("help");
                 case 1 -> autoQueue.add("scan");
@@ -276,14 +292,16 @@ public class HackScreen extends Screen {
                     autoQueue.add("login " + wrong.toLowerCase());
                 }
                 case 6 -> autoQueue.add("login " + secret.password().toLowerCase());
-                case 7 -> autoQueue.add("ls");
-                case 8 -> autoQueue.add("cat README.txt");
-                case 9 -> autoQueue.add("cat security.conf");
-                case 10 -> autoQueue.add("ps");
+                case 7 -> autoQueue.add("clear");
+                case 8 -> autoQueue.add("ls");
+                case 9 -> autoQueue.add("ps");
+                case 10 -> autoQueue.add("cat security.conf");
                 case 11 -> autoQueue.add("override " + secret.guardPid());
-                case 12 -> autoQueue.add("set owner " + playerName);
-                case 13 -> autoQueue.add("disable watchdog");
+                case 12 -> autoQueue.add("clear");
+                case 13 -> autoQueue.add("status");
                 case 14 -> autoQueue.add("set owner " + playerName);
+                case 15 -> autoQueue.add("disable watchdog");
+                case 16 -> autoQueue.add("set owner " + playerName);
                 default -> { }
             }
             autoNext = now + 700;
