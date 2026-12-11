@@ -79,6 +79,7 @@ public class ImtTech {
         com.senne.imttech.registry.ModParticles.PARTICLES.register(modEventBus);
         com.senne.imttech.registry.ModStructures.TYPES.register(modEventBus);
         com.senne.imttech.registry.ModStructures.PIECES.register(modEventBus);
+        com.senne.imttech.registry.ModStructures.PLACEMENTS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         // Hoofdstuk 78: de recepten van de Gunsmith Table (een eigen soort, de crafting table kent ze niet).
         com.senne.imttech.registry.ModRecipes.TYPES.register(modEventBus);

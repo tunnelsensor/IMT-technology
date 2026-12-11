@@ -25,6 +25,14 @@ public final class ModStructures {
     public static final DeferredRegister<StructurePieceType> PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, ImtTech.MODID);
 
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> PLACEMENTS =
+            DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, ImtTech.MODID);
+
+    /** De plaatsing "imttech:config_spread" in worldgen/structure_set: hoe vaak komt uit de config (ImtConfig.Worldgen). */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>,
+            net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<com.senne.imttech.structures.ConfigSpreadPlacement>> CONFIG_SPREAD =
+            PLACEMENTS.register("config_spread", () -> () -> com.senne.imttech.structures.ConfigSpreadPlacement.CODEC);
+
     /** Het soort structuur: "imttech:biebia_bunker" in worldgen/structure/biebia_bunker.json. */
     public static final DeferredHolder<StructureType<?>, StructureType<BiebiaBunkerStructure>> BIEBIA_BUNKER =
             TYPES.register("biebia_bunker", () -> () -> BiebiaBunkerStructure.CODEC);

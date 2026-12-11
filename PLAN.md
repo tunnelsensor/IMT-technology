@@ -11459,6 +11459,8 @@ Nagekeken: de feiten hierboven heb ik zelf in de code nagekeken. Een controle do
 
 Nog niet gebouwd: coderen doet een andere sessie (jouw keuze). Dit hoofdstuk is het plan daarvoor. Het codepaneel wacht op 163 en 170, de keycardlezer op 171, de wachtwoorden in de hack op 169.
 
+**Gebouwen op de goede hoogte en minder vaak (12 december, geen nieuwe versie)**: de toren nam de hoogte van het oppervlak niet over en stond op y=0 (onder de grond); nu zoekt hij een vlakke plek (vijf hoogtes, hoogstens `towerMaxSlope` blokken verschil, geen water, tot 8 plekken in de buurt) en staat zijn voet op de laagste grond. Hoe vaak komt uit de config (`[worldgen]`, standaard 10 per 5000 x 5000 voor toren, bunker, satelliet en End Lab) via een eigen plaatsing `imttech:config_spread` (een RandomSpreadStructurePlacement die het getal bij elke vraag leest; `/locate` werkt gewoon). Nagekeken in een gewone wereld (zaadje 165): de toren stond op de grond. De bunker en het End Lab controleerden de grond al; het satellietwrak is een wrak en mag half in de grond.
+
 ### 169. De hack gebruikt de gegevens van de kern zelf: het echte wachtwoord, de naam en de bestanden (1 december)
 
 **Gebouwd (11 december, versie 2.33, protocol 62)**: de terminal draait op de server (`HackData`, `HackTerminal.Data`, `HackScreenPayload`);

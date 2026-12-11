@@ -1,9 +1,8 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
-    "salt": 518246937,
-    "separation": 16,
-    "spacing": 40
+    "type": "imttech:config_spread",
+    "kind": "bunker",
+    "salt": 518246937
   },
   "structures": [
     {

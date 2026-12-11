@@ -3086,6 +3086,25 @@ public final class ImtConfig {
      * Focus Lasers), de Blood Drop uit het lichaam van een speler, en de Soul Link: tien seconden lang ben je die speler.
      * Wat de lasers aan stroom kosten staat bij [power] (focusLaser).
      */
+    /** Hoe vaak en waar Biebia's gebouwen in een nieuwe wereld komen (12 december). Geldt voor chunks die nog niet bestaan. */
+    @Section("World generation (12 December): how many towers, bunkers, satellites and End Labs per 5000 x 5000 blocks, and how flat the ground under a tower must be. Only chunks that do not exist yet follow a change")
+    public static final class Worldgen {
+        private Worldgen() {}
+
+        /** Jouw wens: "10 per 5000x5000". Een gebouw komt niet overal terecht (water, de verkeerde biome), dus je ziet er soms minder. */
+        @Tunable(value = "How many Biebia's Industries Towers per 5000 x 5000 blocks (biome and terrain checks can leave a few out)", min = 0.1, max = 10_000)
+        public static float TOWERS_PER_5000 = 10.0f;
+        @Tunable(value = "How many DLA bunkers per 5000 x 5000 blocks", min = 0.1, max = 10_000)
+        public static float BUNKERS_PER_5000 = 10.0f;
+        @Tunable(value = "How many crashed satellites per 5000 x 5000 blocks", min = 0.1, max = 10_000)
+        public static float SATELLITES_PER_5000 = 10.0f;
+        @Tunable(value = "How many End Labs per 5000 x 5000 blocks of the End (only on the outer islands)", min = 0.1, max = 10_000)
+        public static float END_LABS_PER_5000 = 10.0f;
+        /** Zoveel mag de grond onder een toren hooguit verschillen; scheefer terrein krijgt geen toren (hij zoekt een betere plek in de buurt). */
+        @Tunable(value = "Biggest height difference (blocks) of the ground under a tower; steeper ground gets no tower", min = 0, max = 32)
+        public static float TOWER_MAX_SLOPE = 2.0f;
+    }
+
     @Section("The e-chest hack (chapter 164): the Soul Crystal, the Crystal Cradle with its four Focus Lasers, the Blood Drop "
             + "and the Soul Link (being another player for a few seconds). The power use of the lasers is under [power]")
     public static final class Crystal {

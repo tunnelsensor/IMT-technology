@@ -1,9 +1,8 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
-    "salt": 740261853,
-    "separation": 14,
-    "spacing": 44
+    "type": "imttech:config_spread",
+    "kind": "satellite",
+    "salt": 740261853
   },
   "structures": [
     {

@@ -34,7 +34,7 @@ public class TowerPiece extends TemplateStructurePiece {
         return ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "tower/" + room);
     }
 
-    private static StructurePlaceSettings settings(Rotation rotation) {
+    static StructurePlaceSettings settings(Rotation rotation) {
         return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
     }
 

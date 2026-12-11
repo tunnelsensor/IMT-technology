@@ -33,12 +33,65 @@ public class BiebiaTowerStructure extends Structure {
         return ModStructures.BIEBIA_TOWER.get();
     }
 
+    /** Zoveel plekken in de buurt probeert hij voor hij opgeeft. */
+    private static final int TRIES = 8;
+
+    /**
+     * Zoek een vlakke plek: de voet van de toren op de grond, niet half op een verhoging en niet in het water. Eerst het
+     * midden van het stuk wereld, dan plekken eromheen (hoogstens 64 blokken ver). Valt er niets te vinden, dan komt hier
+     * geen toren. (Tot 12 december nam hij de hoogte van de wereld niet over en stond de toren op y=0, onder de grond.)
+     */
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         Random random = new Random(context.random().nextLong());
         Rotation rotation = Rotation.getRandom(context.random());
-        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG,
-                builder -> addPieces(builder, context.structureTemplateManager(), context.chunkPos().getMiddleBlockPosition(0), rotation, random));
+        net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate lobby =
+                context.structureTemplateManager().getOrCreate(TowerPiece.template(TowerLayout.LOBBY));
+        int maxSlope = Math.round(com.senne.imttech.config.ImtConfig.Worldgen.TOWER_MAX_SLOPE);
+        for (int attempt = 0; attempt < TRIES; attempt++) {
+            int x = context.chunkPos().getMiddleBlockX() + (attempt == 0 ? 0 : random.nextInt(129) - 64);
+            int z = context.chunkPos().getMiddleBlockZ() + (attempt == 0 ? 0 : random.nextInt(129) - 64);
+            net.minecraft.world.level.levelgen.structure.BoundingBox box =
+                    lobby.getBoundingBox(TowerPiece.settings(rotation), new BlockPos(x, 0, z));
+            // Vijf plekken (de vier hoeken en het midden, met een rand van twee blokken): een hoogte opvragen is duur.
+            int[][] spots = {
+                    {box.minX() - 2, box.minZ() - 2}, {box.maxX() + 2, box.minZ() - 2},
+                    {box.minX() - 2, box.maxZ() + 2}, {box.maxX() + 2, box.maxZ() + 2},
+                    {(box.minX() + box.maxX()) / 2, (box.minZ() + box.maxZ()) / 2}};
+            int low = Integer.MAX_VALUE;
+            int high = Integer.MIN_VALUE;
+            for (int[] spot : spots) {
+                int surface = context.chunkGenerator().getFirstOccupiedHeight(spot[0], spot[1], Heightmap.Types.WORLD_SURFACE_WG,
+                        context.heightAccessor(), context.randomState());
+                low = Math.min(low, surface);
+                high = Math.max(high, surface);
+                if (high - low > maxSlope) {
+                    break;
+                }
+            }
+            if (high - low > maxSlope) {
+                continue;
+            }
+            // Water erboven (een meer, een rivier of de zee): dan ligt de bodem lager dan het oppervlak (ook bij ondiep water).
+            boolean wet = false;
+            for (int[] spot : spots) {
+                int surface = context.chunkGenerator().getFirstOccupiedHeight(spot[0], spot[1], Heightmap.Types.WORLD_SURFACE_WG,
+                        context.heightAccessor(), context.randomState());
+                if (context.chunkGenerator().getFirstOccupiedHeight(spot[0], spot[1], Heightmap.Types.OCEAN_FLOOR_WG,
+                        context.heightAccessor(), context.randomState()) != surface) {
+                    wet = true;
+                    break;
+                }
+            }
+            if (wet) {
+                continue;
+            }
+            // De voet op de laagste grond; de rand die hoger ligt gaat een stukje in de grond (hoogstens maxSlope).
+            BlockPos foot = new BlockPos(x, low, z);
+            return Optional.of(new GenerationStub(foot,
+                    builder -> addPieces(builder, context.structureTemplateManager(), foot, rotation, random)));
+        }
+        return Optional.empty();
     }
 
     /**

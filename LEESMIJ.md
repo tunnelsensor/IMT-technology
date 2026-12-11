@@ -64,6 +64,11 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   (De lasers draaien op stroom. Wie goed kijkt, vindt misschien een andere manier...)
   En kijk uit voor de drukplaat voor de kluiskist: stap je erop, dan schieten er vier
   laserzuilen uit de vloer omhoog en sta je in een kooi.
+  **Hoe vaak en waar** (12 december): elk gebouw (de toren, de DLA-bunker, het satellietwrak en het End Lab) komt
+  ongeveer **10 keer per 5000 x 5000 blokken** voor; dat getal staat in het configbestand onder `[worldgen]`
+  (`towersPer5000` enzovoort) en geldt voor chunks die nog niet bestaan. Een toren staat op vlakke grond op de goede hoogte,
+  nooit in het water en nooit half op een verhoging (`towerMaxSlope`, standaard 2 blokken verschil); bestaande torens uit
+  oudere werelden die onder de grond staan, blijven zoals ze zijn. Door de biomes en het terrein zie je er soms minder.
 - De toren wordt **bewaakt**. Op de beveiligingsverdieping staat de **Security Core**
   (een serverkast met een rood lampje, in de rij serverkasten). Die beschermt alles tot 200
   blokken om zich heen, dus de hele toren (zie "Het bereik van een kern" hieronder):

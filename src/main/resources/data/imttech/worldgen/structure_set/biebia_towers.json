@@ -1,9 +1,8 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
-    "salt": 1834915731,
-    "separation": 16,
-    "spacing": 52
+    "type": "imttech:config_spread",
+    "kind": "tower",
+    "salt": 1834915731
   },
   "structures": [
     {
