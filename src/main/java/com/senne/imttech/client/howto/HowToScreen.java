@@ -475,6 +475,21 @@ public final class HowToScreen extends Screen {
         select(which);
     }
 
+    /**
+     * Voor de showcase: is de animatie van dit onderwerp (alle delen) uitgespeeld? Is er nog een deel, dan gaat hij daar
+     * naartoe en geeft hij false.
+     */
+    public boolean devAllDone() {
+        if (!player.finished()) {
+            return false;
+        }
+        if (index + 1 < entries.size()) {
+            select(index + 1);
+            return false;
+        }
+        return true;
+    }
+
     /** Hoeveel hoofdstukjes de animatie heeft die nu speelt. */
     public int devChapters() {
         return player.scene.chapters().size();

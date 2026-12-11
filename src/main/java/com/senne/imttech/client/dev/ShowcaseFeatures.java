@@ -1192,7 +1192,7 @@ final class ShowcaseFeatures {
                 + "serverkasten). De kern stuurt vier beveiligingsdrones met rode lampjes de lucht in, en die en de "
                 + "beveiligingstorentjes schieten op je (hier ben je onkwetsbaar). Dan klik je met de Hacking Laptop op "
                 + "de kern: de laptop staat opengeklapt bovenop de kern, het alarm gaat af en de terminal gaat open "
-                + "(hier speelt hij zichzelf): de open poort zoeken, het wachtwoord raden, Biebia's README lezen, en in "
+                + "(hier speelt hij zichzelf): de open poort zoeken, het wachtwoord raden (het echte wachtwoord van de kern staat in de geheugendump), het beveiligingsprogramma zoeken tussen de nepprogramma's (security.conf lezen), en in "
                 + "de console van het beveiligingsprogramma de waakhond uit en jezelf eigenaar. Halverwege gaat het "
                 + "scherm even dicht (Esc) en weer open: je gaat verder waar je was. Daarna is de toren van jou: het "
                 + "lampje wordt groen, de drones worden blauw en laten je met rust, en je krijgt de laptop terug.", GameType.SURVIVAL, towerPoint(12.5, 57, 20.5), 90, 12, s -> {
@@ -1216,6 +1216,31 @@ final class ShowcaseFeatures {
                     .pause(700)
                     .step(0, () -> com.senne.imttech.client.HackScreen.autoPlay = false)
                     .pause(80);
+        });
+
+        add("Hacking a player's core: its own password", "Hoofdstuk 169. Dezelfde toren, maar de kern heeft nu een wachtwoord dat "
+                + "de eigenaar koos (copper7). In de geheugendump van de hack staat dat echte wachtwoord tussen zeven "
+                + "woorden die erop lijken; een fout woord laat zien welke letters goed staan en komt als een regel voor een "
+                + "fout wachtwoord in het logboek van de kern (geen melding aan de eigenaar). Daarna kun je er ook ter "
+                + "plekke mee inloggen. De terminal draait nu op de server: je spel krijgt alleen de regels die je zelf zag.",
+                GameType.SURVIVAL, towerPoint(12.5, 57, 20.5), 90, 12, s -> {
+            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            s.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                    be.clearOwner();
+                    be.setPassword("copper7", player.serverLevel().random);
+                }
+                player.serverLevel().removeBlock(core.above(), false);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new ItemStack(ModItems.HACKING_LAPTOP.get()));
+            })
+                    .pause(120)
+                    .step(0, com.senne.imttech.client.HackScreen::startAutoPlay)
+                    .onServer(0, player -> com.senne.imttech.security.TowerHack.placeLaptop(player, core,
+                            player.getMainHandItem()))
+                    .pause(900)
+                    .step(0, () -> com.senne.imttech.client.HackScreen.autoPlay = false)
+                    .close(20);
         });
 
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
@@ -3540,6 +3565,20 @@ final class ShowcaseFeatures {
                 .close(0)
                 .close(5)
                 .onServer(0, player -> player.getInventory().clearContent()));
+
+        add("How it works: every animation", "Alle animaties van How it works, na elkaar (ook de hele categorie Breach: frags, "
+                + "de stroom eraf, torentjes, bewakers, de Bypass Kit, een keycard stelen, inloggen met een wachtwoord en de "
+                + "hack in twee delen). Elk onderwerp speelt zichzelf uit, alle delen, en sluit dan. Het zijn er veel: "
+                + "typ q om te stoppen, of kies een andere functie.",
+                at(ShowcaseScene.START), 180, 0, s -> {
+            for (com.senne.imttech.howto.HowToTopic topic : com.senne.imttech.howto.HowToTopics.ALL) {
+                s.step(0, () -> com.senne.imttech.client.howto.HowToScreen.open(topic))
+                        .waitUntil(4000, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.howto.HowToScreen screen
+                                && screen.devAllDone())
+                        .pause(20)
+                        .close(5);
+            }
+        });
 
         // ---------------------------------------------------------------- De armory (hoofdstuk 67)
         BlockPos ay = ARMORY_YARD;
