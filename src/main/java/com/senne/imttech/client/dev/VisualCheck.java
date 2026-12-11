@@ -335,7 +335,7 @@ public final class VisualCheck {
             BlockPos core = new BlockPos(-60, -60, 60);
             java.util.function.Predicate<String> said = text -> Minecraft.getInstance().screen
                     instanceof com.senne.imttech.client.HackScreen hack
-                    && hack.terminal().output().stream().anyMatch(line -> line.text().startsWith(text));
+                    && hack.output().stream().anyMatch(line -> line.text().startsWith(text));
             t.onServer(0, player -> {
                 player.serverLevel().setBlockAndUpdate(core.above(), net.minecraft.world.level.block.Blocks.AIR
                         .defaultBlockState());
@@ -349,7 +349,7 @@ public final class VisualCheck {
             t.shot(20, "k01_hack_start");
             t.shot(220, "k02_hack_recon");
             t.waitUntil(600, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
-                    && hack.terminal().stage() == com.senne.imttech.security.HackTerminal.Stage.LOGIN);
+                    && hack.stage() == com.senne.imttech.security.HackTerminal.Stage.LOGIN);
             // Esc: alleen het scherm gaat dicht.
             t.close(10);
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
@@ -363,7 +363,7 @@ public final class VisualCheck {
             t.shot(5, "k035_hack_readme");
             t.shot(70, "k04_hack_shell");
             t.waitUntil(900, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
-                    && hack.terminal().output().stream().anyMatch(line -> line.text().startsWith("SECURITY DAEMON")));
+                    && hack.output().stream().anyMatch(line -> line.text().startsWith("SECURITY DAEMON")));
             t.shot(3, "k05_hack_takeover");
             t.waitUntil(900, () -> !(Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen));
             t.step(0, () -> com.senne.imttech.client.HackScreen.autoPlay = false);

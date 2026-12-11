@@ -67,7 +67,7 @@ public final class ModNetwork {
      * stuurt het circuit en of de lezer gekraakt is mee in de blokupdate van de lezer, en er zijn twee nieuwe items (de
      * Reader Remote en de Reader Receiver, met hun gegevens).
      */
-    private static final String PROTOCOL_VERSION = "61";
+    private static final String PROTOCOL_VERSION = "62";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

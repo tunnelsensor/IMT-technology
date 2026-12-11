@@ -5979,12 +5979,12 @@ final class ShowcaseFeatures {
         if (!(player.serverLevel().getBlockEntity(laptopPos) instanceof com.senne.imttech.security.HackingLaptopBlockEntity laptop)) {
             return;
         }
-        var terminal = new com.senne.imttech.security.HackTerminal(laptop.seed(), laptop.ownerName());
+        var terminal = laptop.fresh();
         String connect = "connect " + terminal.openPort();
         terminal.run(connect, 0); // pas daarna staat het wachtwoord vast
         for (String command : java.util.List.of(connect, "login " + terminal.password(), "override " + terminal.guardPid(),
                 "disable watchdog", "set owner " + laptop.ownerName())) {
-            com.senne.imttech.security.TowerHack.handleCommand(player, new com.senne.imttech.network.HackCommandPayload(laptopPos, command));
+            com.senne.imttech.security.TowerHack.handleCommand(player, new com.senne.imttech.network.HackCommandPayload(laptopPos, command, false));
         }
     }
 

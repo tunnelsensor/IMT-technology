@@ -53,6 +53,22 @@ public final class HackTerminal {
     public record Line(String text, Kind kind) {}
 
     /**
+     * Hoofdstuk 169: de gegevens van de kern zelf. Zonder (null) is alles verzonnen, zoals bij een computer (hoofdstuk 172)
+     * en in de tests van de puzzel.
+     *
+     * @param password het echte wachtwoord, of null (geen wachtwoord, of een oude kern die het nog niet leesbaar heeft)
+     * @param files    alle bestanden met hun volledige pad en inhoud
+     * @param dirs     alle mappen (ook lege)
+     * @param traps    de paden van de valstrikken
+     * @param devices  de namen van de echte apparaten (ze staan als processen in {@code ps})
+     */
+    public record Data(String hostname, String ip, int sshPort, String owner, String daemon, String password,
+                       Map<String, String> files, List<String> dirs, java.util.Set<String> traps, List<String> devices) {}
+
+    /** Wat een commando opleverde (hoofdstuk 169: je spel krijgt alleen deze regels). */
+    public record Step(List<Line> now, List<Line> later, long delayMillis, boolean scan, boolean cleared) {}
+
+    /**
      * De woorden voor de geheugendump, allemaal 6 letters. Veel eindigen hetzelfde (-ET, -ER, -ON,
      * ...): zo lijken de woorden in een dump op elkaar en vertelt elk fout woord je iets.
      */
@@ -100,6 +116,13 @@ public final class HackTerminal {
     private int attemptsLeft;
     private long lockedUntil;
 
+    private final Data data;
+    private final List<String> dirs = new ArrayList<>();
+    private final java.util.Set<String> traps = new java.util.HashSet<>();
+    /** Gezet door het laatste commando: een fout woord uit de dump, en de valstrik die je las. */
+    private boolean wrongGuess;
+    private String sprung;
+
     // OVERRIDE: de console van het beveiligingsprogramma
     /** Hoe de speler heet: dat moet de nieuwe eigenaar worden. */
     private final String playerName;
@@ -114,6 +137,11 @@ public final class HackTerminal {
 
     /** @param playerName hoe de speler heet (die moet in de laatste stap de eigenaar worden) */
     public HackTerminal(long seed, String playerName) {
+        this(seed, playerName, null);
+    }
+
+    public HackTerminal(long seed, String playerName, Data data) {
+        this.data = data;
         this.random = new Random(seed);
         this.playerName = playerName;
         // De poorten: bekende diensten (allemaal gefilterd) en een paar met een eigen naam.
@@ -137,10 +165,14 @@ public final class HackTerminal {
                 high.add(port);
             }
         }
+        // De poort die open staat, is de echte SSH-poort van de kern: wat je hier vindt, heb je later nodig.
+        if (data != null && !ports.containsKey(data.sshPort()) && !high.contains(data.sshPort())) {
+            high.set(random.nextInt(high.size()), data.sshPort());
+        }
         for (int i = 0; i < high.size(); i++) {
             ports.put(high.get(i), names.get(i));
         }
-        openPort = high.get(random.nextInt(high.size()));
+        openPort = data != null && high.contains(data.sshPort()) ? data.sshPort() : high.get(random.nextInt(high.size()));
         int other;
         do {
             other = high.get(random.nextInt(high.size()));
@@ -148,11 +180,20 @@ public final class HackTerminal {
         revokedPort = other;
 
         // Het beveiligingsprogramma en de andere processen.
-        guard = GUARDS[random.nextInt(GUARDS.length)];
+        guard = data != null ? data.daemon() : GUARDS[random.nextInt(GUARDS.length)];
         List<String> procs = new ArrayList<>(List.of("init", "bitech-backup", "holo-render", "elevator-ctl", "hvac",
                 "coffee-maker", "turret-ctl", "cam-feed"));
+        if (data != null) {
+            for (String device : data.devices()) {
+                String name = device.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+                if (!name.isEmpty() && !procs.contains(name) && !name.equals(guard) && procs.size() < 18) {
+                    procs.add(name);
+                }
+            }
+        }
+        int decoyRoom = procs.size() + 4;
         for (String decoy : GUARDS) {
-            if (!decoy.equals(guard) && procs.size() < 12 && random.nextInt(2) == 0) {
+            if (!decoy.equals(guard) && procs.size() < decoyRoom && random.nextInt(2) == 0) {
                 procs.add(decoy);
             }
         }
@@ -167,6 +208,15 @@ public final class HackTerminal {
         }
         // De README staat bovenaan in de map waar je binnenkomt: stap voor stap wat je moet doen.
         // Een briefje van Biebia aan Seppe: geen kant-en-klare commando's, wel alle aanwijzingen.
+        if (data != null) {
+            files.putAll(data.files());
+            dirs.addAll(data.dirs());
+            traps.addAll(data.traps());
+            owner = data.owner().isEmpty() ? owner : data.owner();
+            header(data.hostname().toUpperCase(Locale.ROOT) + " // SECURITY NODE " + data.ip());
+            hint("Type 'help' for commands. Tab completes, arrow up repeats.");
+            return;
+        }
         files.put("/README.txt", "Seppe,\n"
                 + "Yes, this is the maintenance shell. No, you can't break anything. Probably.\n"
                 + "The tower security is a daemon. I rename it every week, because Jens keeps\n"
@@ -209,7 +259,7 @@ public final class HackTerminal {
         return switch (stage) {
             case RECON -> "kali@laptop:~$ ";
             case LOGIN -> "password: ";
-            case SHELL -> "root@biebia-sec-core:" + cwd + "# ";
+            case SHELL -> "root@" + (data == null ? "biebia-sec-core" : data.hostname()) + ":" + cwd + "# ";
             case OVERRIDE, DONE -> guard + "> ";
         };
     }
@@ -271,7 +321,11 @@ public final class HackTerminal {
      * uit waar je was. Een scan of een blokkade na te veel foute wachtwoorden is dan meteen voorbij.
      */
     public static HackTerminal replay(long seed, String playerName, List<String> commands) {
-        HackTerminal terminal = new HackTerminal(seed, playerName);
+        return replay(seed, playerName, null, commands);
+    }
+
+    public static HackTerminal replay(long seed, String playerName, Data data, List<String> commands) {
+        HackTerminal terminal = new HackTerminal(seed, playerName, data);
         long now = 0;
         for (String command : commands) {
             terminal.run(command, now);
@@ -293,6 +347,35 @@ public final class HackTerminal {
         stage = Stage.DONE;
     }
 
+    /** Hoofdstuk 169: een commando uitvoeren op de server, met wat je spel ervan te zien krijgt. */
+    public Step step(String command) {
+        long start = 1_000_000_000L;
+        scanUntil = 0;
+        lockedUntil = 0;
+        int before = output.size();
+        run(command, start);
+        boolean cleared = output.size() < before;
+        List<Line> now = new ArrayList<>(output.subList(cleared ? 0 : before, output.size()));
+        int shown = output.size();
+        boolean scan = scanUntil != 0;
+        long until = Math.max(scanUntil, lockedUntil);
+        long delay = until == 0 ? 0 : until - start;
+        if (delay > 0) {
+            tick(until);
+        }
+        return new Step(now, new ArrayList<>(output.subList(Math.min(shown, output.size()), output.size())), delay, scan, cleared);
+    }
+
+    /** Was het laatste commando een fout woord uit de dump? (Dan komt het in het logboek van de kern.) */
+    public boolean wrongGuess() {
+        return wrongGuess;
+    }
+
+    /** De valstrik die het laatste commando las, of null. */
+    public String sprung() {
+        return sprung;
+    }
+
     // ================================================================ Een commando uitvoeren
 
     public void run(String rawInput, long now) {
@@ -300,6 +383,8 @@ public final class HackTerminal {
         if (busy(now) || stage == Stage.DONE) {
             return;
         }
+        wrongGuess = false;
+        sprung = null;
         output.add(new Line(prompt() + input, Kind.INPUT));
         if (input.isEmpty()) {
             return;
@@ -342,7 +427,8 @@ public final class HackTerminal {
                 normal("ls [dir]         list files       cd <dir>   change directory");
                 normal("cat <file>       read a file      ps         list processes");
                 normal("override <pid>   take over a process");
-                hint("Not sure what to do? Read the README: cat README.txt");
+                hint(files.containsKey("/README.txt") ? "Not sure what to do? Read the README: cat README.txt"
+                        : "The security config names the daemon: find security.conf.");
             }
             case OVERRIDE -> {
                 normal("status             show the settings of " + guard);
@@ -378,7 +464,7 @@ public final class HackTerminal {
                 scanFrom = from;
                 scanTo = to;
                 scanUntil = now + Math.max(300, (long) (to - from + 1) * 1000 / SCAN_RATE);
-                normal("Scanning 10.4.0.1 ports " + from + "-" + to + " ...");
+                normal("Scanning " + address() + " ports " + from + "-" + to + " ...");
             }
             case "logs", "cat" -> {
                 header("/var/log/firewall.log");
@@ -409,10 +495,10 @@ public final class HackTerminal {
                     return;
                 }
                 if (port != openPort) {
-                    error("connect to 10.4.0.1:" + port + ": connection refused (filtered)");
+                    error("connect to " + address() + ":" + port + ": connection refused (filtered)");
                     return;
                 }
-                good("Connected to 10.4.0.1:" + port + " (" + ports.get(port) + ")");
+                good("Connected to " + address() + ":" + port + " (" + ports.get(port) + ")");
                 header("BITECH MAINTENANCE SHELL - AUTHENTICATION REQUIRED");
                 stage = Stage.LOGIN;
                 newDump();
@@ -444,15 +530,21 @@ public final class HackTerminal {
      * dezelfde plek), zodat een fout woord je echt iets vertelt.
      */
     private void newDump() {
-        password = WORDS[random.nextInt(WORDS.length)];
-        List<String> others = new ArrayList<>(List.of(WORDS));
-        others.remove(password);
-        Collections.shuffle(others, random);
-        // Meest gelijkend eerst (bij gelijkspel blijft de willekeurige volgorde staan).
-        others.sort(java.util.Comparator.comparingInt(word -> -likeness(word, password)));
-        List<String> close = new ArrayList<>(others.subList(0, CLOSEST));
-        Collections.shuffle(close, random);
-        List<String> words = new ArrayList<>(close.subList(0, DUMP_WORDS - 1));
+        List<String> words;
+        if (data != null && data.password() != null) {
+            password = data.password();
+            words = lookalikes(password);
+        } else {
+            password = WORDS[random.nextInt(WORDS.length)];
+            List<String> others = new ArrayList<>(List.of(WORDS));
+            others.remove(password);
+            Collections.shuffle(others, random);
+            // Meest gelijkend eerst (bij gelijkspel blijft de willekeurige volgorde staan).
+            others.sort(java.util.Comparator.comparingInt(word -> -likeness(word, password)));
+            List<String> close = new ArrayList<>(others.subList(0, CLOSEST));
+            Collections.shuffle(close, random);
+            words = new ArrayList<>(close.subList(0, DUMP_WORDS - 1));
+        }
         words.add(password);
         Collections.shuffle(words, random);
         candidates = List.copyOf(words);
@@ -469,6 +561,38 @@ public final class HackTerminal {
         dump();
         hint("One of these words is the password. Type one to try it.");
         hint("A wrong word shows which letters are in the right place.");
+    }
+
+    /**
+     * Zeven woorden die op het echte wachtwoord lijken: even lang, alleen cijfers als het wachtwoord alleen cijfers is, en elk
+     * met een paar tekens op dezelfde plek (zodat een fout woord je iets leert).
+     */
+    private List<String> lookalikes(String real) {
+        boolean digits = real.chars().allMatch(Character::isDigit);
+        java.util.Set<String> words = new java.util.LinkedHashSet<>();
+        while (words.size() < DUMP_WORDS - 1) {
+            char[] word = real.toCharArray();
+            List<Integer> places = new ArrayList<>();
+            for (int i = 0; i < word.length; i++) {
+                places.add(i);
+            }
+            Collections.shuffle(places, random);
+            int change = 1 + random.nextInt(Math.max(1, word.length - 1));
+            for (int i = 0; i < change; i++) {
+                int at = places.get(i);
+                word[at] = digits || Character.isDigit(word[at]) ? (char) ('0' + random.nextInt(10))
+                        : (char) ('a' + random.nextInt(26));
+            }
+            String made = new String(word);
+            if (!made.equals(real)) {
+                words.add(made);
+            }
+        }
+        return new ArrayList<>(words);
+    }
+
+    private String address() {
+        return data == null ? "10.4.0.1" : data.ip();
     }
 
     private String junk(int length) {
@@ -495,15 +619,22 @@ public final class HackTerminal {
             return;
         }
         // "login woord", of gewoon het woord zelf.
-        String word = (command.equals("login") ? argument : command).toUpperCase(Locale.ROOT);
+        String typed = command.equals("login") ? argument : command;
+        // Een echt wachtwoord bestaat uit kleine letters en cijfers; de verzonnen woorden staan in hoofdletters.
+        String word = data != null && data.password() != null ? typed.toLowerCase(Locale.ROOT) : typed.toUpperCase(Locale.ROOT);
         if (word.isEmpty()) {
             error("usage: login <word>");
             return;
         }
         if (word.equals(password)) {
-            good("ACCESS GRANTED. Welcome back, Biebia.");
+            good("ACCESS GRANTED. Welcome back, " + (data == null || data.owner().isEmpty() ? "Biebia" : data.owner()) + ".");
             stage = Stage.SHELL;
-            hint("You are in. Biebia left a note in README.txt (read a file with: cat <file>)");
+            if (data == null) {
+                hint("You are in. Biebia left a note in README.txt (read a file with: cat <file>)");
+            } else {
+                hint(files.containsKey("/README.txt") ? "You are in. There is a README.txt here (read a file with: cat <file>)"
+                        : "You are in. Look around with ls (read a file with: cat <file>)");
+            }
             return;
         }
         if (!candidates.contains(word)) {
@@ -515,6 +646,7 @@ public final class HackTerminal {
             return;
         }
         attemptsLeft--;
+        wrongGuess = true;
         int same = likeness(word, password);
         error("ACCESS DENIED. Likeness " + same + "/" + password.length() + "   attempts left: " + attemptsLeft);
         String pattern = pattern(word, password);
@@ -589,6 +721,9 @@ public final class HackTerminal {
                 String content = file == null ? null : files.get(file);
                 if (content == null) {
                     error("cat: " + argument + ": no such file (try 'ls' to see the files here)");
+                } else if (traps.contains(file)) {
+                    sprung = file;
+                    error("!!! TRAP FILE. The alarm is going off.");
                 } else {
                     for (String line : content.split("\n")) {
                         normal(line);
@@ -643,6 +778,9 @@ public final class HackTerminal {
         String path = resolve(argument);
         if (files.containsKey(path)) {
             return path;
+        }
+        if (data != null) {
+            return null; // een echte kern: wat de eigenaar verstopte, moet je zoeken
         }
         String name = argument.contains("/") ? argument.substring(argument.lastIndexOf('/') + 1) : argument;
         List<String> matches = files.keySet().stream()
@@ -741,8 +879,10 @@ public final class HackTerminal {
     private List<String> children(String dir) {
         String prefix = dir.equals("/") ? "/" : dir + "/";
         List<String> result = new ArrayList<>();
-        for (String file : files.keySet()) {
-            if (file.startsWith(prefix)) {
+        List<String> all = new ArrayList<>(files.keySet());
+        dirs.forEach(each -> all.add(each + "/"));
+        for (String file : all) {
+            if (file.startsWith(prefix) && file.length() > prefix.length()) {
                 String rest = file.substring(prefix.length());
                 String entry = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) + "/" : rest;
                 if (!result.contains(entry)) {
@@ -786,7 +926,7 @@ public final class HackTerminal {
             for (String child : children(dir)) {
                 options.add(dirPart + child);
             }
-            if (parts[0].equals("cat") && dirPart.isEmpty()) {
+            if (data == null && parts[0].equals("cat") && dirPart.isEmpty()) {
                 // cat vindt een bestand ook op alleen zijn naam (zie find), dus Tab ook.
                 for (String file : files.keySet()) {
                     String name = file.substring(file.lastIndexOf('/') + 1);

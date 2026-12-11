@@ -30,6 +30,12 @@ public class HackingLaptopBlockEntity extends BlockEntity {
     private long seed;
     private long startedAt;
     private final List<String> commands = new ArrayList<>();
+    /** De terminal zoals hij nu is (hoofdstuk 169: alleen op de server), en waaruit hij gebouwd is. */
+    private @Nullable HackTerminal live;
+    private String builtFrom = "";
+    private @Nullable HackTerminal.Data builtData;
+    /** Tot dan scant hij nog, of is hij geblokkeerd. */
+    private long busyUntil;
 
     public HackingLaptopBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HACKING_LAPTOP.get(), pos, state);
@@ -42,6 +48,8 @@ public class HackingLaptopBlockEntity extends BlockEntity {
         this.seed = seed;
         this.startedAt = gameTime;
         commands.clear();
+        live = null;
+        busyUntil = 0;
         setChanged();
     }
 
@@ -80,9 +88,38 @@ public class HackingLaptopBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** De terminal zoals hij nu is (alles opnieuw afgespeeld). */
+    /**
+     * De terminal zoals hij nu is, met de gegevens van de kern eronder (hoofdstuk 169). Veranderde de eigenaar zijn
+     * wachtwoord of zijn naam, dan bouwen we hem opnieuw: alles wat je typte wordt opnieuw afgespeeld.
+     */
     public HackTerminal terminal() {
-        return HackTerminal.replay(seed, ownerName, commands);
+        HackTerminal.Data data = null;
+        String stamp = "";
+        if (level instanceof net.minecraft.server.level.ServerLevel server
+                && server.getBlockEntity(worldPosition.below()) instanceof SecurityCoreBlockEntity core && core.hasSystem()) {
+            data = HackData.of(server, core);
+            stamp = core.passwordStamp() + "|" + data.owner() + "|" + data.password();
+        }
+        builtData = data;
+        if (live == null || !stamp.equals(builtFrom)) {
+            live = HackTerminal.replay(seed, ownerName, data, commands);
+            builtFrom = stamp;
+        }
+        return live;
+    }
+
+    /** Een terminal van deze laptop zoals bij het begin (voor de tests en de showcase, die de oplossing willen weten). */
+    public HackTerminal fresh() {
+        terminal();
+        return HackTerminal.replay(seed, ownerName, builtData, List.of());
+    }
+
+    public boolean busy(long gameTime) {
+        return gameTime < busyUntil;
+    }
+
+    public void busyFor(long gameTime, long millis) {
+        busyUntil = gameTime + millis / 50;
     }
 
     @Override
@@ -109,6 +146,7 @@ public class HackingLaptopBlockEntity extends BlockEntity {
         seed = tag.getLong("Seed");
         startedAt = tag.getLong("StartedAt");
         commands.clear();
+        live = null;
         for (Tag entry : tag.getList("Commands", Tag.TAG_STRING)) {
             commands.add(entry.getAsString());
         }

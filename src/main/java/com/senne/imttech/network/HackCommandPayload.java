@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
  * laptop onthoudt het (zo ben je je voortgang niet kwijt), en de server speelt alles na om te zien
  * of de toren nu van jou is.
  */
-public record HackCommandPayload(BlockPos pos, String command) implements CustomPacketPayload {
+public record HackCommandPayload(BlockPos pos, String command, boolean tab) implements CustomPacketPayload {
     /** Langer kan een commando in de terminal niet zijn (zie HackScreen). */
     public static final int MAX_LENGTH = 64;
 
@@ -23,6 +23,7 @@ public record HackCommandPayload(BlockPos pos, String command) implements Custom
     public static final StreamCodec<ByteBuf, HackCommandPayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, HackCommandPayload::pos,
             ByteBufCodecs.stringUtf8(MAX_LENGTH), HackCommandPayload::command,
+            ByteBufCodecs.BOOL, HackCommandPayload::tab,
             HackCommandPayload::new);
 
     @Override

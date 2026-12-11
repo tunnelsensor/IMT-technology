@@ -211,9 +211,23 @@ public final class TowerHack {
                     .withStyle(ChatFormatting.YELLOW), true);
             return;
         }
+        if (player.serverLevel().getBlockEntity(laptopPos.below()) instanceof SecurityCoreBlockEntity core) {
+            int locked = com.senne.imttech.security.os.SecurityOs.lockedSeconds(player, core);
+            if (locked > 0) {
+                player.displayClientMessage(Component.literal("You sprang a trap: this core locks you out for " + locked + " s.")
+                        .withStyle(ChatFormatting.RED), true);
+                return;
+            }
+        }
         VIEWING.put(player.getUUID(), laptopPos.immutable());
-        ModNetwork.sendTo(player, new HackScreenPayload(laptopPos, true, laptop.seed(),
-                List.copyOf(laptop.commands())));
+        // Hoofdstuk 169: de server heeft de terminal; je spel krijgt alleen de regels.
+        HackTerminal terminal = laptop.terminal();
+        List<HackTerminal.Line> lines = new java.util.ArrayList<>(terminal.output());
+        if (!laptop.commands().isEmpty()) {
+            lines.add(new HackTerminal.Line("Session restored from the laptop. You are where you left off.",
+                    HackTerminal.Kind.HINT));
+        }
+        ModNetwork.sendTo(player, HackScreenPayload.open(laptopPos, terminal, lines, laptop.commands()));
     }
 
     /** Je typte een commando: de laptop onthoudt het, en de server kijkt of je klaar bent. */
@@ -231,18 +245,43 @@ public final class TowerHack {
             pauseWithoutPower(player, pos);
             return;
         }
-        String command = payload.command().strip();
-        if (command.isEmpty() || !laptop.add(command)) {
+        if (payload.tab()) {
+            // Tab: de server weet welke woorden en bestanden er zijn, je spel niet.
+            ModNetwork.sendTo(player, HackScreenPayload.completion(pos, laptop.terminal(), laptop.terminal().complete(payload.command())));
             return;
+        }
+        String command = payload.command().strip();
+        if (command.isEmpty() || laptop.busy(level.getGameTime())) {
+            return;
+        }
+        HackTerminal terminal = laptop.terminal(); // eerst bouwen (zonder dit commando), dan pas onthouden
+        if (terminal.stage() == HackTerminal.Stage.DONE || !laptop.add(command)) {
+            return;
+        }
+        HackTerminal.Step step = terminal.step(command);
+        laptop.busyFor(level.getGameTime(), step.delayMillis());
+        ModNetwork.sendTo(player, HackScreenPayload.step(pos, terminal, step));
+        if (level.getBlockEntity(pos.below()) instanceof SecurityCoreBlockEntity core) {
+            if (terminal.wrongGuess()) {
+                // Hoofdstuk 169: geen melding, wel een regel die een eigen script kan zien (when logged:).
+                core.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL,
+                        player.getGameProfile().getName() + " tried a wrong password", "", List.of());
+            }
+            if (terminal.sprung() != null) {
+                VIEWING.remove(player.getUUID());
+                ModNetwork.sendTo(player, HackScreenPayload.close(pos));
+                com.senne.imttech.security.os.SecurityOs.springTrap(player, core, terminal.sprung());
+                return;
+            }
         }
         // Hoofdstuk 172: op een computer ben je klaar zodra het wachtwoord geraden is (voorbij de stap LOGIN).
         if (level.getBlockEntity(pos.below()) instanceof com.senne.imttech.computer.ComputerBlockEntity computer) {
-            if (laptop.terminal().stage().ordinal() > HackTerminal.Stage.LOGIN.ordinal()) {
+            if (terminal.stage().ordinal() > HackTerminal.Stage.LOGIN.ordinal()) {
                 finishComputer(player, level, pos, laptop, computer);
             }
             return;
         }
-        if (laptop.terminal().stage() == HackTerminal.Stage.DONE) {
+        if (terminal.stage() == HackTerminal.Stage.DONE) {
             finish(player, level, pos, laptop);
         }
     }

@@ -1458,8 +1458,11 @@ public class SecurityOsScreen extends Screen {
         String button = data.getBoolean("hasPassword") ? "Change" : "Set";
         g.drawString(font, button, cx + 146 + (70 - font.width(button)) / 2, fieldY + 3, HudStyle.argb(255, HudStyle.CYAN), false);
         line(g, cx, cy + 82, "4-8 chars, a-z and 0-9 only.", 0x8A9BA0);
+        // Hoofdstuk 169: de hack laat het echte wachtwoord zien.
+        line(g, cx, cy + 91, "A hacker can find this password.", HudStyle.ORANGE);
+        line(g, cx, cy + 100, "Never use a password you use anywhere else.", HudStyle.ORANGE);
         if (!data.getBoolean("hasPassword")) {
-            line(g, cx, cy + 96, "No password yet: anyone nearby can open this.", HudStyle.ORANGE);
+            line(g, cx, cy + 109, "No password yet: anyone nearby can open this.", HudStyle.RED);
         }
         // De autorisatiecodes (hoofdstuk 49): hoe lang, om de hoeveel minuten, en of de vorige nog mag.
         CompoundTag auth = data.getCompound("auth");
@@ -1537,9 +1540,9 @@ public class SecurityOsScreen extends Screen {
     }
 
     /** Waar de regels van de autorisatiecodes in Settings staan (vanaf de bovenkant van de inhoud). */
-    private static final int AUTH_TITLE = 112;
-    private static final int AUTH_ROW1 = 124;
-    private static final int AUTH_ROW2 = 139;
+    private static final int AUTH_TITLE = 122;
+    private static final int AUTH_ROW1 = 134;
+    private static final int AUTH_ROW2 = 149;
 
     /** De knoppen van de autorisatiecodes: x van [-] en [+] bij Length, [-] en [+] bij Every, de ON/OFF, de knopbreedte, en x van "Every". */
     private int[] authButtons(int cx) {

@@ -637,7 +637,7 @@ public final class ImtTechGameTests {
      * eigenaar.
      */
     static java.util.List<String> hackSolution(com.senne.imttech.security.HackingLaptopBlockEntity laptop) {
-        var terminal = new com.senne.imttech.security.HackTerminal(laptop.seed(), laptop.ownerName());
+        var terminal = laptop.fresh();
         String connect = "connect " + terminal.openPort();
         terminal.run(connect, 0); // pas daarna staat het wachtwoord vast
         return java.util.List.of(connect, "login " + terminal.password(), "override " + terminal.guardPid(),
@@ -647,7 +647,7 @@ public final class ImtTechGameTests {
     static void typeOnLaptop(ServerPlayer hacker, BlockPos laptopAbsolute, java.util.List<String> commands) {
         for (String command : commands) {
             com.senne.imttech.security.TowerHack.handleCommand(hacker,
-                    new com.senne.imttech.network.HackCommandPayload(laptopAbsolute, command));
+                    new com.senne.imttech.network.HackCommandPayload(laptopAbsolute, command, false));
         }
     }
 
@@ -805,8 +805,11 @@ public final class ImtTechGameTests {
 
         var registries = level.registryAccess();
         var tag = core.saveWithFullMetadata(registries);
-        if (tag.toString().contains("senne123")) {
-            throw new GameTestAssertException("Het wachtwoord staat leesbaar in de save");
+        // Hoofdstuk 169: de hack gebruikt het echte wachtwoord, dus het staat op één plek (PlainPassword); verder nergens.
+        var withoutPlain = tag.copy();
+        withoutPlain.remove("PlainPassword");
+        if (withoutPlain.toString().contains("senne123")) {
+            throw new GameTestAssertException("Het wachtwoord staat leesbaar in de save, buiten PlainPassword");
         }
         var copy = new com.senne.imttech.security.SecurityCoreBlockEntity(core.getBlockPos(), core.getBlockState());
         copy.loadWithComponents(tag, registries);

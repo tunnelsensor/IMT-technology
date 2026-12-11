@@ -3,6 +3,7 @@ package com.senne.imttech.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.senne.imttech.client.hud.HudStyle;
 import com.senne.imttech.network.HackCommandPayload;
+import com.senne.imttech.network.HackScreenPayload;
 import com.senne.imttech.security.HackTerminal;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,11 +56,25 @@ public class HackScreen extends Screen {
 
     /** Waar de laptop staat (bovenop de kern). */
     private final BlockPos laptop;
-    private final HackTerminal terminal;
+    /** Wat de terminal tot nu toe liet zien (de server stuurt de regels, hoofdstuk 169). */
+    private final List<HackTerminal.Line> lines = new ArrayList<>();
+    private HackTerminal.Stage stage;
+    private String prompt;
+    /** Regels die nog moeten verschijnen (een scan of een nieuwe dump), en wanneer. */
+    private List<HackTerminal.Line> later = List.of();
+    private long laterFrom;
+    private long laterAt;
+    private boolean scanning;
+    /** Wacht op het antwoord van de server. */
+    private boolean waiting;
 
-    /** De puzzel achter dit scherm (voor de screenshots). */
-    public HackTerminal terminal() {
-        return terminal;
+    /** Wat er in beeld staat (voor de screenshots). */
+    public List<HackTerminal.Line> output() {
+        return lines;
+    }
+
+    public HackTerminal.Stage stage() {
+        return stage;
     }
     private final RandomSource random = RandomSource.create();
     private String input = "";
@@ -76,22 +91,54 @@ public class HackScreen extends Screen {
     private final Deque<String> autoQueue = new ArrayDeque<>();
     private long autoNext;
 
-    /**
-     * @param laptop   waar de laptop staat
-     * @param seed     het getal van de puzzel (van de laptop)
-     * @param commands wat je al typte (van de laptop): dat spelen we na
-     */
-    public HackScreen(BlockPos laptop, long seed, List<String> commands) {
+    public HackScreen(HackScreenPayload opened) {
         super(Component.translatable("screen.imttech.hack"));
-        this.laptop = laptop;
+        this.laptop = opened.pos();
         var player = net.minecraft.client.Minecraft.getInstance().player;
         this.playerName = player == null ? "player" : player.getGameProfile().getName();
-        this.terminal = HackTerminal.replay(seed, playerName, commands);
-        if (!commands.isEmpty()) {
-            terminal.restored();
-            history.addAll(commands);
-            historyIndex = history.size();
+        lines.addAll(opened.lines());
+        stage = HackTerminal.Stage.values()[opened.stage()];
+        prompt = opened.prompt();
+        history.addAll(opened.history());
+        historyIndex = history.size();
+    }
+
+    /** De server stuurt regels bij, of je aangevulde invoer. */
+    public void update(HackScreenPayload payload) {
+        long now = Util.getMillis();
+        if (payload.mode() == HackScreenPayload.COMPLETION) {
+            input = payload.input();
+            return;
         }
+        waiting = false;
+        if (payload.mode() == HackScreenPayload.CLEAR) {
+            lines.clear();
+        }
+        HackTerminal.Stage before = stage;
+        stage = HackTerminal.Stage.values()[payload.stage()];
+        prompt = payload.prompt();
+        lines.addAll(payload.lines());
+        if (payload.delay() > 0) {
+            later = payload.later();
+            laterFrom = now;
+            laterAt = now + payload.delay();
+            scanning = payload.scan();
+        } else {
+            lines.addAll(payload.later());
+        }
+        HackTerminal.Line last = lines.isEmpty() ? null : lines.getLast();
+        if (stage != before) {
+            ImtClientEvents.playUi(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f + stage.ordinal() * 0.2f);
+            if (done()) {
+                doneAt = now;
+            }
+        } else if (last != null && last.kind() == HackTerminal.Kind.ERROR) {
+            ImtClientEvents.playUi(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f);
+        }
+    }
+
+    private boolean busy(long now) {
+        return waiting || now < laterAt;
     }
 
     @Override
@@ -104,7 +151,7 @@ public class HackScreen extends Screen {
     }
 
     private boolean done() {
-        return terminal.stage() == HackTerminal.Stage.DONE;
+        return stage == HackTerminal.Stage.DONE;
     }
 
     // ================================================================ Typen
@@ -131,7 +178,7 @@ public class HackScreen extends Screen {
                     input = input.substring(0, input.length() - 1);
                 }
             }
-            case InputConstants.KEY_TAB -> input = terminal.complete(input);
+            case InputConstants.KEY_TAB -> PacketDistributor.sendToServer(new HackCommandPayload(laptop, input, true));
             case InputConstants.KEY_UP -> {
                 if (!history.isEmpty()) {
                     historyIndex = Math.max(0, historyIndex - 1);
@@ -152,32 +199,19 @@ public class HackScreen extends Screen {
         return true;
     }
 
-    /** Enter: het commando uitvoeren. */
+    /** Enter: het commando naar de server; die antwoordt met de regels. */
     private void submit() {
-        long now = Util.getMillis();
-        if (terminal.busy(now) || done()) {
+        if (busy(Util.getMillis()) || done()) {
             return;
         }
-        HackTerminal.Stage before = terminal.stage();
-        terminal.run(input, now);
         if (!input.isBlank()) {
             history.add(input);
-            // De laptop onthoudt het (en de server kijkt of de toren nu van jou is).
-            PacketDistributor.sendToServer(new HackCommandPayload(laptop, input.strip()));
+            waiting = true;
+            PacketDistributor.sendToServer(new HackCommandPayload(laptop, input.strip(), false));
         }
         historyIndex = history.size();
         input = "";
         scroll = 0;
-        HackTerminal.Line last = terminal.output().isEmpty() ? null : terminal.output().getLast();
-        if (terminal.stage() != before) {
-            ImtClientEvents.playUi(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f + terminal.stage().ordinal() * 0.2f);
-            if (done()) {
-                // Jij bent de eigenaar: de toren is van jou (de server heeft het ook nagespeeld).
-                doneAt = now;
-            }
-        } else if (last != null && last.kind() == HackTerminal.Kind.ERROR) {
-            ImtClientEvents.playUi(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f);
-        }
     }
 
     private void click(float pitch) {
@@ -186,7 +220,7 @@ public class HackScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        scroll = Math.max(0, Math.min(Math.max(0, terminal.output().size() - shownLines), scroll + (int) Math.signum(scrollY) * 3));
+        scroll = Math.max(0, Math.min(Math.max(0, lines.size() - shownLines), scroll + (int) Math.signum(scrollY) * 3));
         return true;
     }
 
@@ -200,7 +234,11 @@ public class HackScreen extends Screen {
     @Override
     public void tick() {
         long now = Util.getMillis();
-        terminal.tick(now);
+        if (laterAt != 0 && now >= laterAt) {
+            laterAt = 0;
+            lines.addAll(later);
+            later = List.of();
+        }
         if (done()) {
             if (now - doneAt > 1800) {
                 onClose();
@@ -218,7 +256,11 @@ public class HackScreen extends Screen {
      * zodat je die ook ziet.
      */
     private void autoPlay(long now) {
-        if (now < autoNext || terminal.busy(now)) {
+        if (now < autoNext || busy(now)) {
+            return;
+        }
+        HackTerminal secret = com.senne.imttech.client.dev.DevHack.terminal(laptop);
+        if (secret == null) {
             return;
         }
         if (autoQueue.isEmpty()) {
@@ -227,18 +269,18 @@ public class HackScreen extends Screen {
                 case 1 -> autoQueue.add("scan");
                 case 2 -> autoQueue.add("connect 8080");
                 case 3 -> autoQueue.add("logs");
-                case 4 -> autoQueue.add("connect " + terminal.openPort());
+                case 4 -> autoQueue.add("connect " + secret.openPort());
                 case 5 -> {
-                    String wrong = terminal.candidates().stream().filter(word -> !word.equals(terminal.password()))
+                    String wrong = secret.candidates().stream().filter(word -> !word.equals(secret.password()))
                             .findFirst().orElse("SHIELD");
                     autoQueue.add("login " + wrong.toLowerCase());
                 }
-                case 6 -> autoQueue.add("login " + terminal.password().toLowerCase());
+                case 6 -> autoQueue.add("login " + secret.password().toLowerCase());
                 case 7 -> autoQueue.add("ls");
                 case 8 -> autoQueue.add("cat README.txt");
                 case 9 -> autoQueue.add("cat security.conf");
                 case 10 -> autoQueue.add("ps");
-                case 11 -> autoQueue.add("override " + terminal.guardPid());
+                case 11 -> autoQueue.add("override " + secret.guardPid());
                 case 12 -> autoQueue.add("set owner " + playerName);
                 case 13 -> autoQueue.add("disable watchdog");
                 case 14 -> autoQueue.add("set owner " + playerName);
@@ -296,12 +338,12 @@ public class HackScreen extends Screen {
         g.drawString(font, Component.translatable("screen.imttech.hack.title"), x0 + 8, y0 + 6,
                 HudStyle.argb(255, 0x3FFF7A), false);
         String[] steps = {"RECON", "BREACH", "SEARCH", "OVERRIDE"};
-        int stage = terminal.stage().ordinal();
+        int step = stage.ordinal();
         int sx = x0 + w - 8;
         for (int i = steps.length - 1; i >= 0; i--) {
-            String label = (i < stage ? "✓" : "") + steps[i];
+            String label = (i < step ? "✓" : "") + steps[i];
             sx -= font.width(label);
-            int colour = i < stage ? HudStyle.GREEN : i == stage ? HudStyle.WHITE : 0x3A5A48;
+            int colour = i < step ? HudStyle.GREEN : i == step ? HudStyle.WHITE : 0x3A5A48;
             g.drawString(font, label, sx, y0 + 6, HudStyle.argb(255, colour), false);
             sx -= 10;
         }
@@ -311,7 +353,7 @@ public class HackScreen extends Screen {
         int textTop = y0 + 22;
         int textBottom = y0 + h - 28;
         int textWidth = w - 16;
-        List<HackTerminal.Line> visual = wrap(terminal.output(), textWidth);
+        List<HackTerminal.Line> visual = wrap(lines, textWidth);
         shownLines = Math.max(1, (textBottom - textTop) / LINE_H);
         int first = Math.max(0, visual.size() - shownLines - scroll);
         int end = Math.min(visual.size(), first + shownLines);
@@ -330,8 +372,8 @@ public class HackScreen extends Screen {
         if (done()) {
             g.drawString(font, Component.translatable("screen.imttech.hack.granted"), x0 + 8, inputY,
                     HudStyle.argb(255, HudStyle.GREEN), false);
-        } else if (terminal.busy(now)) {
-            double progress = terminal.scanProgress(now);
+        } else if (now < laterAt) {
+            double progress = scanning ? Math.min(1.0, (now - laterFrom) / (double) Math.max(1, laterAt - laterFrom)) : -1;
             String busy = progress >= 0 ? "scanning " + (int) (progress * 100) + "%" : "LOCKED - please wait";
             g.drawString(font, busy, x0 + 8, inputY, HudStyle.argb(255, HudStyle.ORANGE), false);
             if (progress >= 0) {
@@ -340,7 +382,7 @@ public class HackScreen extends Screen {
                 g.fill(bx, inputY + 2, bx + (int) ((x0 + w - 10 - bx) * progress), inputY + 6, HudStyle.argb(255, 0x3FFF7A));
             }
         } else {
-            String line = terminal.prompt() + input;
+            String line = prompt + input;
             line = font.plainSubstrByWidth(line, textWidth - 8);
             g.drawString(font, line, x0 + 8, inputY, HudStyle.argb(255, HudStyle.WHITE), false);
             if ((now / 400) % 2 == 0) {

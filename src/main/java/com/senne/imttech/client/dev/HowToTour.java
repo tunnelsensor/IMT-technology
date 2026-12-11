@@ -1057,7 +1057,7 @@ final class HowToTour {
             com.senne.imttech.security.TowerHack.placeLaptop(player, HACK_CORE, new ItemStack(ModItems.HACKING_LAPTOP.get()));
         });
         t.waitUntil(900, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
-                && hack.terminal().output().stream().anyMatch(line -> line.text().startsWith("Still possible")));
+                && hack.output().stream().anyMatch(line -> line.text().startsWith("Still possible")));
         t.step(3, () -> captureScreen("hack_terminal"));
         t.step(0, () -> com.senne.imttech.client.HackScreen.autoPlay = false);
         t.close(5);

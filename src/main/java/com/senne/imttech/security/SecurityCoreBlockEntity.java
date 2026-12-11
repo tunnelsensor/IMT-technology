@@ -76,6 +76,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private long systemSeed;
     /** Null = geen wachtwoord: dan heeft het systeem nog het oude geheugenlek van Biebia's firmware. */
     private @Nullable SystemPassword password;
+    /**
+     * Hoofdstuk 169: het wachtwoord ook leesbaar (jouw keuze: het echte wachtwoord staat in de geheugendump van wie de kern
+     * hackt). Blijft op de server. Leeg bij een oude kern, tot iemand ermee inlogt.
+     */
+    private String plainPassword = "";
     private VirtualFs fs = new VirtualFs();
     private EventLog log = new EventLog();
     /** De server: keycards en (straks) de redstone-diagrammen (zie LogicStore). */
@@ -492,6 +497,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     /** Een nieuw wachtwoord (het moet SystemPassword.isValid zijn), of null om het te wissen. */
     public void setPassword(@Nullable String newPassword, RandomSource random) {
         password = newPassword == null ? null : SystemPassword.create(newPassword, random);
+        plainPassword = newPassword == null ? "" : newPassword;
         setChanged();
         passwordChanged();
     }
@@ -514,7 +520,17 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
 
     /** Klopt dit wachtwoord? (Zonder wachtwoord klopt niets: dan moet je eerst een instellen.) */
     public boolean checkPassword(String attempt) {
-        return password != null && password.matches(attempt);
+        boolean right = password != null && password.matches(attempt);
+        if (right && plainPassword.isEmpty()) {
+            plainPassword = attempt; // een oude kern leert zijn wachtwoord bij de eerste goede login
+            setChanged();
+        }
+        return right;
+    }
+
+    /** Hoofdstuk 169: het wachtwoord voor de geheugendump, of null (geen, of nog niet leesbaar). */
+    public @Nullable String plainPassword() {
+        return password == null || plainPassword.isEmpty() ? null : plainPassword;
     }
 
     public void setHostname(String hostname) {
@@ -646,6 +662,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     public void resetAccessForNewOwner() {
         trusted.clear();
         password = null;
+        plainPassword = "";
         attackMobs = true;
         attackPlayers = false;
         dronesEnabled = true;
@@ -1321,6 +1338,9 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         tag.putString("Hostname", hostname);
         tag.putString("Daemon", daemon);
         tag.putLong("SystemSeed", systemSeed);
+        if (!plainPassword.isEmpty()) {
+            tag.putString("PlainPassword", plainPassword);
+        }
         if (password != null) {
             tag.put("Password", password.save());
         }
@@ -1474,6 +1494,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         daemon = tag.getString("Daemon");
         systemSeed = tag.getLong("SystemSeed");
         password = SystemPassword.load(tag.getCompound("Password"));
+        plainPassword = tag.getString("PlainPassword");
         fs = VirtualFs.load(tag.getCompound("Files"));
         log = EventLog.load(tag.getList("Log", Tag.TAG_COMPOUND));
         logic = com.senne.imttech.logic.LogicStore.load(tag.getCompound("Logic"));

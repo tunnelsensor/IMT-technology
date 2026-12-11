@@ -62,10 +62,14 @@ public final class ClientPayloadHandlers {
     /** De terminal van de laptop openen (met alles wat je al typte), of weer sluiten. */
     public static void onHackScreen(com.senne.imttech.network.HackScreenPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
-        if (payload.open()) {
-            mc.setScreen(new HackScreen(payload.pos(), payload.seed(), payload.commands()));
+        if (payload.mode() == com.senne.imttech.network.HackScreenPayload.OPEN) {
+            mc.setScreen(new HackScreen(payload));
         } else if (mc.screen instanceof HackScreen hack && hack.laptop().equals(payload.pos())) {
-            hack.closeFromServer();
+            if (payload.mode() == com.senne.imttech.network.HackScreenPayload.CLOSE) {
+                hack.closeFromServer();
+            } else {
+                hack.update(payload);
+            }
         }
     }
 
