@@ -82,6 +82,26 @@ public final class MergeGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "computers")
+    public static void unmerging_gives_each_core_its_ip_and_zone_back(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(2, 3, 2), "unmerge-owner");
+        SecurityCoreBlockEntity host = core(helper, new BlockPos(5, 3, 5), owner, 3, 9);
+        SecurityCoreBlockEntity partner = core(helper, new BlockPos(12, 3, 5), owner, 10, 16);
+        String partnerIp = partner.ip();
+        check(!CoreMerges.merge(owner, host, partnerIp, "abcd12").error(), "Samenvoegen mislukte");
+        check(CoreMerges.unmerge(partner).error(), "Een kern zonder partners kon toch ontkoppelen");
+        CoreMerges.Result result = CoreMerges.unmerge(host);
+        check(!result.error(), "Ontkoppelen mislukte: " + result.text());
+        GlobalPos partnerAt = GlobalPos.of(level.dimension(), partner.getBlockPos());
+        check(CoreMerges.hostOf(level, partner.getBlockPos()) == null
+                && CoreMerges.partnersOf(level, host.getBlockPos()).isEmpty(), "Ze zijn nog steeds samengevoegd");
+        check(partnerIp.equals(CoreNetworkData.get(level).ipOf(partnerAt)), "De partner kreeg zijn oude IP niet terug");
+        check(host.zoneBoxes().size() == 1 && partner.zoneBoxes().size() == 1, "De zone is niet teruggesplitst: "
+                + host.zoneBoxes().size() + " / " + partner.zoneBoxes().size());
+        helper.succeed();
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "computers")
     public static void merging_is_refused_when_it_should_be(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(2, 3, 2), "merge-refuse");

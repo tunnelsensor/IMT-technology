@@ -10949,7 +10949,9 @@ Mijn invullingen (zeg het als je iets anders wil):
 - Data: de vertrouwde spelers van de partner worden ook door de host vertrouwd, en zijn bestanden komen in de map `/merged-naam` op de host. Keycards, apparaten en diagrammen van de partner blijven gewoon bij de partner werken (ze hangen aan zijn vaste nummer en zijn kabels).
 - Valt een van de twee weg (afgebroken of ingepakt), dan zijn ze weer los: de partner krijgt weer een eigen IP, de samengevoegde zone blijft bij de host.
 
-Nog open (stap 2, zeg als je het wil): apparaten, diagrammen en keycards van de partner echt onder de host zetten (nu blijven ze bij de partner), een knop om weer te ontkoppelen, en een How it works-animatie.
+- [x] **Weer ontkoppelen** (stap 2): in het Merge-scherm de knop *Unmerge all*. Elke partner krijgt zijn oude IP terug (als dat nog vrij is) en de kubussen die dichter bij hem liggen dan bij de host; vertrouwde spelers en bestanden blijven bij de host. Test `unmerging_gives_each_core_its_ip_and_zone_back`.
+
+Nog open (zeg als je het wil): apparaten, diagrammen en keycards van de partner echt onder de host zetten (nu blijven ze bij de partner), een showcase-onderdeel en een How it works-animatie (die kan ik pas goed maken als ik het in het spel kan bekijken).
 ### 150. Een powerbank om de bril onderweg op te laden (19 november)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).

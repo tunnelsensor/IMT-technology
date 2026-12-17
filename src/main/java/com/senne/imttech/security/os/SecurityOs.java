@@ -836,6 +836,7 @@ public final class SecurityOs {
             }
             case "passwd" -> passwd(player, core, session, args.getString("pw"));
             case "core_merge" -> mergeCores(player, core, session, args.getString("ip"), args.getString("pw")); // hoofdstuk 149
+            case "core_unmerge" -> unmergeCores(player, core, session); // hoofdstuk 149
             case "ip_set" -> setIp(player, core, session, args.getString("ip"), args.getBoolean("random"));
             case "app_hide" -> hideApp(player, core, session, args.getString("app"), args.getBoolean("on"));
             case "auth_set" -> setAuth(player, core, session, args.getInt("len"), args.getInt("min"), args.getBoolean("old"));
@@ -1656,6 +1657,16 @@ public final class SecurityOs {
             return;
         }
         com.senne.imttech.security.CoreMerges.Result result = com.senne.imttech.security.CoreMerges.merge(player, core, ip, password);
+        notify(player, core, session, result.text(), result.error());
+    }
+
+    /** Hoofdstuk 149: de samengevoegde kernen weer los. */
+    private static void unmergeCores(ServerPlayer player, SecurityCoreBlockEntity core, Session session) {
+        if (!isOwner(player, core) || session.remote()) {
+            notify(player, core, session, "Only the owner can unmerge cores, at the core itself", true);
+            return;
+        }
+        com.senne.imttech.security.CoreMerges.Result result = com.senne.imttech.security.CoreMerges.unmerge(core);
         notify(player, core, session, result.text(), result.error());
     }
 

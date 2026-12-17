@@ -36,6 +36,10 @@ public final class MergeCoresScreen extends Screen {
         addRenderableWidget(passwordBox);
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose()).bounds(x, y + 46, 78, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Merge"), b -> submit()).bounds(x + 82, y + 46, 78, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Unmerge all cores merged into this one"), b -> {
+            parent.send("core_unmerge", new CompoundTag());
+            onClose();
+        }).bounds(x - 20, y + 70, 200, 18).build());
         setInitialFocus(ipBox);
     }
 

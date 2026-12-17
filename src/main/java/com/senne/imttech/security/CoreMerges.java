@@ -149,6 +149,62 @@ public final class CoreMerges {
                 + (skipped > 0 ? " (" + skipped + " files did not fit)" : ""));
     }
 
+    /**
+     * Maakt alle samengevoegde kernen van {@code host} weer los. Elke partner krijgt zijn IP terug (het oude als dat nog vrij
+     * is, anders een nieuw) en de kubussen van de zone die dichter bij hem liggen dan bij de host. Vertrouwde spelers en
+     * bestanden die bij het samenvoegen naar de host gingen, blijven daar.
+     */
+    public static Result unmerge(SecurityCoreBlockEntity host) {
+        if (!(host.getLevel() instanceof ServerLevel level)) {
+            return Result.fail("This system is still starting");
+        }
+        List<BlockPos> partnerPositions = List.copyOf(partnersOf(level, host.getBlockPos()));
+        if (partnerPositions.isEmpty()) {
+            return Result.fail("No cores are merged into this one");
+        }
+        ZoneData zones = ZoneData.get(level);
+        List<SecurityCoreBlockEntity> partners = new ArrayList<>();
+        for (BlockPos pos : partnerPositions) {
+            zones.unmerge(GlobalPos.of(level.dimension(), pos));
+            level.getChunk(pos);
+            if (level.getBlockEntity(pos) instanceof SecurityCoreBlockEntity partner) {
+                partners.add(partner);
+            }
+        }
+        // De kubussen verdelen: elke kubus gaat naar de kern die het dichtst bij zijn midden staat.
+        List<ZoneBox> mine = new ArrayList<>();
+        java.util.Map<SecurityCoreBlockEntity, List<ZoneBox>> theirs = new java.util.HashMap<>();
+        for (ZoneBox box : host.zoneBoxes()) {
+            SecurityCoreBlockEntity best = host;
+            double bestDistance = distance(box, host.getBlockPos());
+            for (SecurityCoreBlockEntity partner : partners) {
+                double d = distance(box, partner.getBlockPos());
+                if (d < bestDistance) {
+                    best = partner;
+                    bestDistance = d;
+                }
+            }
+            (best == host ? mine : theirs.computeIfAbsent(best, key -> new ArrayList<>())).add(box);
+        }
+        host.setZoneBoxes(mine);
+        for (SecurityCoreBlockEntity partner : partners) {
+            partner.ensureSystem(level);
+            partner.setZoneBoxes(theirs.getOrDefault(partner, List.of()));
+            partner.logEvent(EventLog.Type.SYSTEM, "Split off from " + host.hostname() + " again");
+            partner.setChanged();
+        }
+        host.logEvent(EventLog.Type.SYSTEM, "Unmerged " + partnerPositions.size() + " core(s)");
+        host.setChanged();
+        return Result.ok("Unmerged " + partnerPositions.size() + " core(s). Each has its own IP and zone again.");
+    }
+
+    private static double distance(ZoneBox box, BlockPos core) {
+        double cx = (box.min().getX() + box.max().getX()) / 2.0;
+        double cy = (box.min().getY() + box.max().getY()) / 2.0;
+        double cz = (box.min().getZ() + box.max().getZ()) / 2.0;
+        return Math.pow(cx - core.getX(), 2) + Math.pow(cy - core.getY(), 2) + Math.pow(cz - core.getZ(), 2);
+    }
+
     /** Liggen de zones van deze twee kernen tegen elkaar (of over elkaar)? Beide moeten een zone hebben. */
     static boolean zonesTouch(ServerLevel level, SecurityCoreBlockEntity a, SecurityCoreBlockEntity b) {
         for (ZoneBox first : a.zoneBoxes()) {
