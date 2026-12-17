@@ -1027,6 +1027,20 @@ public final class SecurityOs {
                 com.senne.imttech.security.SecurityDevices.setCameras(player.serverLevel(), core, on);
                 text = on ? "Cameras on" : "Cameras off";
             }
+            // Hoofdstuk 148: het MAC-filter. Zet je het aan, dan komt elk apparaat dat nu aan het netwerk hangt op de lijst (er gaat
+            // niets kapot); "Allow new" doet dat later nog eens voor wat je erbij zette. Een apparaat dat niet op de lijst staat,
+            // krijgt geen toegang (zie LanGrid.coreOf).
+            case "macfilter" -> {
+                if (on) {
+                    allowAllMacs(player.serverLevel(), core);
+                }
+                core.setMacFilter(on);
+                text = on ? "MAC filter on: only listed devices get access" : "MAC filter off";
+            }
+            case "macallow" -> {
+                int added = allowAllMacs(player.serverLevel(), core);
+                text = added == 0 ? "No new devices to allow" : "Allowed " + added + " new device" + (added == 1 ? "" : "s");
+            }
             default -> {
                 return;
             }
@@ -1676,6 +1690,15 @@ public final class SecurityOs {
                 + " (a laptop, a phone, glasses, a forward) must connect again.", false);
     }
 
+    /** Hoofdstuk 148: zet het MAC-adres van elk apparaat dat nu aan dit netwerk hangt op de lijst. Geeft terug hoeveel erbij kwamen. */
+    private static int allowAllMacs(ServerLevel level, SecurityCoreBlockEntity core) {
+        int before = core.allowedMacs().size();
+        for (BlockPos pos : com.senne.imttech.lan.LanGrid.devicesOf(level, core.getBlockPos())) {
+            core.allowMac(com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), pos), true);
+        }
+        return core.allowedMacs().size() - before;
+    }
+
     /**
      * Hoofdstuk 158: sluit de andere sessies op deze kern die van op afstand binnenkwamen (een laptop of een telefoon, over
      * het IP). De kern zelf en de Computers op zijn netwerk blijven open: die hangen niet aan het IP.
@@ -2052,6 +2075,7 @@ public final class SecurityOs {
             access.putBoolean("drones", core.dronesEnabled());
             access.putBoolean("lasers", core.lasersEnabled());
             access.putBoolean("cameras", core.camerasEnabled());
+            access.putBoolean("macf", core.macFilter());
             ListTag trusted = new ListTag();
             for (String name : core.trustedNames()) {
                 trusted.add(net.minecraft.nbt.StringTag.valueOf(name));

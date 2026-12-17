@@ -313,7 +313,12 @@ final class DevicesApp {
         boolean use = screen.mayUse(SecurityOsScreen.App.DEVICES);
         bx = switchButton(g, font, bx, a.y(), "Drones", access.getBoolean("drones"), use) + 6;
         bx = switchButton(g, font, bx, a.y(), "Lasers", access.getBoolean("lasers"), use) + 6;
-        switchButton(g, font, bx, a.y(), "Cameras", access.getBoolean("cameras"), use);
+        bx = switchButton(g, font, bx, a.y(), "Cameras", access.getBoolean("cameras"), use) + 6;
+        // Hoofdstuk 148: het MAC-filter. Aan = alleen apparaten met een MAC-adres op de lijst horen nog bij het netwerk.
+        bx = switchButton(g, font, bx, a.y(), "MAC filter", access.getBoolean("macf"), use) + 6;
+        if (use && access.getBoolean("macf")) {
+            OsDraw.button(g, font, bx, a.y(), "Allow new", true, HudStyle.CYAN);
+        }
         // De lijst.
         int top = listTop(a);
         int bottom = a.y() + a.h();
@@ -337,6 +342,7 @@ final class DevicesApp {
         OsDraw.tableHeader(g, font, a.x() + 2, a.x() + a.w() - 2, top + 2,
                 new int[] {a.x() + COL_NAME, a.x() + COL_WHERE, a.x() + COL_STATUS}, new String[] {"NAME", "WHERE", "STATUS"});
         scroll = Math.max(0, Math.min(scroll, rows.size() - 1));
+        CompoundTag hovered = null;
         int y = rowsTop(a);
         for (int i = scroll; i < rows.size() && y + height(rows.get(i)) <= bottom; i++) {
             Row row = rows.get(i);
@@ -349,9 +355,18 @@ final class DevicesApp {
                 OsDraw.rowLine(g, a.x() + 2, a.x() + a.w() - 2, y + DEVICE_H - 1);
             } else {
                 renderDevice(g, font, a, y, row.device(), mx, my, partialTick);
+                if (row.device().contains("mac") && mx >= a.x() && mx < a.x() + COL_STATUS && my >= y && my < y + DEVICE_H) {
+                    hovered = row.device(); // hoofdstuk 147: hou je de muis erop, dan zie je zijn IP en MAC-adres
+                }
                 OsDraw.rowLine(g, a.x() + 2, a.x() + a.w() - 2, y + DEVICE_H - 1);
             }
             y += height(row);
+        }
+        if (hovered != null) {
+            g.renderComponentTooltip(font, List.of(
+                    Component.literal(hovered.getString("name")),
+                    Component.literal("Private IP  " + hovered.getString("pip")),
+                    Component.literal("MAC  " + hovered.getString("mac"))), mx, my);
         }
     }
 
@@ -477,6 +492,19 @@ final class DevicesApp {
         String cameras = "Cameras: " + (access.getBoolean("cameras") ? "ON" : "OFF");
         if (OsDraw.inside(mx, my, a.x() + dronesW + lasersW + 12, a.y(), OsDraw.buttonWidth(font, cameras), OsDraw.BUTTON_H)) {
             flag("cameras", !access.getBoolean("cameras"));
+            renaming = null;
+            return;
+        }
+        String macFilter = "MAC filter: " + (access.getBoolean("macf") ? "ON" : "OFF");
+        int macX = a.x() + dronesW + lasersW + OsDraw.buttonWidth(font, cameras) + 18;
+        int macW = OsDraw.buttonWidth(font, macFilter);
+        if (OsDraw.inside(mx, my, macX, a.y(), macW, OsDraw.BUTTON_H)) {
+            flag("macfilter", !access.getBoolean("macf"));
+            renaming = null;
+            return;
+        }
+        if (access.getBoolean("macf") && OsDraw.inside(mx, my, macX + macW + 6, a.y(), OsDraw.buttonWidth(font, "Allow new"), OsDraw.BUTTON_H)) {
+            flag("macallow", true); // elk apparaat dat nu aan het netwerk hangt, komt op de lijst
             renaming = null;
             return;
         }

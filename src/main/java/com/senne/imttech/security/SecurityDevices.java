@@ -645,6 +645,21 @@ public final class SecurityDevices {
             device.put("ports", ports);
             list.add(device);
         }
+        // Hoofdstuk 147: elk apparaat met een plek in de wereld heeft een privaat IP en een uniek MAC-adres (de device-tab toont ze).
+        for (net.minecraft.nbt.Tag entry : list) {
+            CompoundTag device = (CompoundTag) entry;
+            if (device.getBoolean("fwd") || device.getString("k").equals("drone") || !device.contains("x")) {
+                continue;
+            }
+            BlockPos at = new BlockPos(device.getInt("x"), device.getInt("y"), device.getInt("z"));
+            device.putString("mac", com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), at));
+            device.putString("pip", com.senne.imttech.security.net.DeviceAddresses.privateIp(level.dimension(), at));
+            // Hoofdstuk 148: een apparaat dat het MAC-filter tegenhoudt, zegt dat (en doet verder niets op dit netwerk).
+            if (com.senne.imttech.lan.LanGrid.blockedByFilter(level, core, at)) {
+                device.putString("st", "blocked (MAC)");
+                device.putBoolean("on", false);
+            }
+        }
         return list;
     }
 

@@ -2398,4 +2398,50 @@ public final class NetworkGameTests {
                 })
                 .thenSucceed();
     }
+
+    /**
+     * Hoofdstuk 147 + 148: elk apparaat heeft een uniek MAC-adres en een privaat IP (de device-tab toont ze), en het MAC-filter van
+     * de kern houdt een apparaat buiten dat niet op de lijst staat: het telt dan als "geen netwerk" en Devices zegt "blocked (MAC)".
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "lan")
+    public static void mac_filter_blocks_devices_that_are_not_listed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 3, 8), "lan-mac");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos reader = new BlockPos(9, 3, 2);
+        BlockPos other = new BlockPos(9, 3, 4);
+        helper.setBlock(reader, ModBlocks.KEYCARD_READER.get());
+        helper.setBlock(other, ModBlocks.KEYCARD_READER.get());
+        line(helper, CableKind.NETWORK, new BlockPos(2, 3, 3), new BlockPos(9, 3, 3));
+        String mac = com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), helper.absolutePos(reader));
+        String macOther = com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), helper.absolutePos(other));
+        check(com.senne.imttech.security.net.DeviceAddresses.validMac(mac) && !mac.equals(macOther),
+                "Twee apparaten hebben hetzelfde of een kapot MAC-adres: " + mac + " " + macOther);
+        check(mac.equals(com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), helper.absolutePos(reader))),
+                "Het MAC-adres van een apparaat verandert");
+        check(coreOf(helper, reader) == core && coreOf(helper, other) == core, "Zonder filter hoort een lezer niet bij de kern");
+        // Filter aan, alleen de eerste lezer op de lijst.
+        core.allowMac(mac, true);
+        core.setMacFilter(true);
+        check(coreOf(helper, reader) == core, "Een lezer op de lijst hoort niet bij de kern");
+        check(coreOf(helper, other) == null, "Een lezer die niet op de lijst staat hoort nog bij de kern");
+        check(!LanGrid.reachesCore(level, helper.absolutePos(other)), "Een geblokkeerde lezer bereikt zijn kern nog");
+        SecurityDevices.forget(level, core);
+        boolean blocked = false;
+        for (net.minecraft.nbt.Tag tag : SecurityDevices.snapshot(level, core)) {
+            CompoundTag device = (CompoundTag) tag;
+            if (device.getString("mac").equals(macOther)) {
+                blocked = device.getString("st").equals("blocked (MAC)") && device.getString("pip").startsWith("172.16.");
+            }
+        }
+        check(blocked, "Devices toont de geblokkeerde lezer niet als blocked (MAC), met een privaat IP");
+        // Op de lijst gezet (ook in kleine letters getypt): weer binnen. Filter uit: iedereen.
+        check(core.allowMac(macOther.toLowerCase(java.util.Locale.ROOT), true), "Een goed MAC-adres werd geweigerd");
+        check(coreOf(helper, other) == core, "Na op de lijst zetten hoort de lezer nog niet bij de kern");
+        check(!core.allowMac("niet-een-mac", true), "Een kapot MAC-adres werd aangenomen");
+        core.allowMac(macOther, false);
+        core.setMacFilter(false);
+        check(coreOf(helper, other) == core, "Zonder filter hoort een lezer niet bij de kern");
+        helper.succeed();
+    }
 }

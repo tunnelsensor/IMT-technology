@@ -10913,10 +10913,10 @@ Jouw wens eerst: "er moet een public en private ip zijn". Jouw antwoord verander
 
 Huidige stand: elke kern heeft één IP. Je logt er met de laptop op in (hoofdstuk 40 en 123). De router (hoofdstuk 112) maakt een draadloos netwerk binnen de basis.
 
-- [ ] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden.
-- [ ] **Privaat IP = het IP van elk apparaat**: louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
-- [ ] **Wie het IP mag veranderen**: iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
-- [ ] **Device-tab**: het IP en het MAC-adres van elk apparaat staan overzichtelijk in de device-tab (zie hoofdstuk 148).
+- [x] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden. (Al gebouwd in hoofdstuk 158.)
+- [x] **Privaat IP = het IP van elk apparaat** (GEBOUWD 17 december: 172.16.x.y, van de plek afgeleid, zie DeviceAddresses): louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
+- [x] **Wie het IP mag veranderen** (al zo, hoofdstuk 158: Settings > Change IP): iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
+- [x] **Device-tab** (GEBOUWD 17 december): hou je de muis op een rij in Devices, dan zie je zijn privaat IP en MAC-adres.
 
 Mijn invulling: de router verandert het IP niet (nog te bevestigen).
 
@@ -10926,8 +10926,8 @@ Jouw wens: "zorg dat een open netwerk of poe kabel ook een zwakke plek is, je ku
 
 Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Een diagram kan dat nog niet.
 
-- [ ] **Unieke MAC per apparaat**: elk apparaat krijgt er een (jouw antwoord: "elke decice krijgt nu een uniek MAC adres"; in de code nog te controleren).
-- [ ] **Toegestane MAC-adressen**: je zegt welke MAC-adressen op het netwerk mogen. Een MAC die niet op de lijst staat, krijgt geen toegang.
+- [x] **Unieke MAC per apparaat** (GEBOUWD 17 december): van wereld + plek afgeleid (02:xx:xx:xx:xx:xx), dus uniek en nooit veranderend.
+- [x] **Toegestane MAC-adressen** (GEBOUWD 17 december): in Devices de knop MAC filter. Aan = elk apparaat dat nu aan het netwerk hangt komt op de lijst; Allow new zet later toegevoegde apparaten erbij. Een apparaat dat er niet op staat, telt als "geen netwerk" (LanGrid.coreOf) en heet in Devices "blocked (MAC)". Mijn invulling: een nieuwe eigenaar begint zonder filter.
 - [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
 - [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
 - [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.

@@ -131,6 +131,12 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private boolean lasersEnabled = true;
     /** Staan de camera's in dit gebied aan? */
     private boolean camerasEnabled = true;
+    /**
+     * Hoofdstuk 148: staat het MAC-filter aan, dan hoort alleen een apparaat waarvan het MAC-adres in {@link #allowedMacs} staat
+     * nog bij dit netwerk (de rest krijgt geen toegang: het telt als "geen netwerk"). Uit = elk apparaat aan de kabel mag.
+     */
+    private boolean macFilter;
+    private final java.util.Set<String> allowedMacs = new java.util.TreeSet<>();
     /** Hoofdstuk 54 (jouw notitie): de apps die de eigenaar van het bureaublad haalde (Settings > Apps on this desktop). */
     private final java.util.LinkedHashSet<String> hiddenApps = new java.util.LinkedHashSet<>();
 
@@ -604,6 +610,38 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         setChanged();
     }
 
+    public boolean macFilter() {
+        return macFilter;
+    }
+
+    public void setMacFilter(boolean on) {
+        macFilter = on;
+        com.senne.imttech.lan.LanGrid.changed();
+        setChanged();
+    }
+
+    /** Mag het apparaat met dit MAC-adres op dit netwerk? Zonder filter altijd. */
+    public boolean allowsMac(String mac) {
+        return !macFilter || allowedMacs.contains(com.senne.imttech.security.net.DeviceAddresses.normalize(mac));
+    }
+
+    public java.util.Set<String> allowedMacs() {
+        return java.util.Collections.unmodifiableSet(allowedMacs);
+    }
+
+    /** Zet dit MAC-adres op de lijst (of haal het eraf). Geeft false als het geen goed MAC-adres is. */
+    public boolean allowMac(String mac, boolean allow) {
+        if (!com.senne.imttech.security.net.DeviceAddresses.validMac(mac)) {
+            return false;
+        }
+        String clean = com.senne.imttech.security.net.DeviceAddresses.normalize(mac);
+        if (allow ? allowedMacs.add(clean) : allowedMacs.remove(clean)) {
+            com.senne.imttech.lan.LanGrid.changed();
+            setChanged();
+        }
+        return true;
+    }
+
     /**
      * Spelers die de beveiliging een tijdje opjaagt, ook als "attack players" uit staat: wie een
      * valstrik-bestand opende. UUID -> tot wanneer (speltijd). Niet bewaard: na herladen vergeten.
@@ -668,6 +706,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         dronesEnabled = true;
         lasersEnabled = true;
         camerasEnabled = true;
+        macFilter = false; // hoofdstuk 148: een nieuwe eigenaar begint zonder filter
+        allowedMacs.clear();
         setChanged();
         syncZone();
         passwordChanged(); // hoofdstuk 123: geen wachtwoord meer, dus geen enkele bril hangt hier nog aan
@@ -1361,6 +1401,12 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         tag.putBoolean("DronesOn", dronesEnabled);
         tag.putBoolean("LasersOn", lasersEnabled);
         tag.putBoolean("CamerasOn", camerasEnabled);
+        tag.putBoolean("MacFilter", macFilter);
+        net.minecraft.nbt.ListTag macs = new net.minecraft.nbt.ListTag();
+        for (String mac : allowedMacs) {
+            macs.add(net.minecraft.nbt.StringTag.valueOf(mac));
+        }
+        tag.put("AllowedMacs", macs);
         net.minecraft.nbt.ListTag hidden = new net.minecraft.nbt.ListTag();
         for (String app : hiddenApps) {
             hidden.add(net.minecraft.nbt.StringTag.valueOf(app));
@@ -1531,6 +1577,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         dronesEnabled = !tag.contains("DronesOn") || tag.getBoolean("DronesOn");
         lasersEnabled = !tag.contains("LasersOn") || tag.getBoolean("LasersOn");
         camerasEnabled = !tag.contains("CamerasOn") || tag.getBoolean("CamerasOn");
+        macFilter = tag.getBoolean("MacFilter");
+        allowedMacs.clear();
+        for (net.minecraft.nbt.Tag mac : tag.getList("AllowedMacs", net.minecraft.nbt.Tag.TAG_STRING)) {
+            allowedMacs.add(mac.getAsString());
+        }
         trusted.clear();
         for (Tag element : tag.getList("Trusted", Tag.TAG_COMPOUND)) {
             CompoundTag person = (CompoundTag) element;
