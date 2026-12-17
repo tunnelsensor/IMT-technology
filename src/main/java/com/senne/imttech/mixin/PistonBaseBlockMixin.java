@@ -9,7 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import com.senne.imttech.redstone.RelayPistonBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,6 +50,19 @@ public abstract class PistonBaseBlockMixin {
         List<ReinforcedMoves.Move> planned = moves.get();
         if (planned != null && !planned.isEmpty() && level instanceof ServerLevel server) {
             ReinforcedMoves.afterPush(server, planned);
+        }
+    }
+
+    /**
+     * Hoofdstuk 166: een relay piston vraagt niet "staat er redstone op?" maar "heeft I.M.T hem aan gezet?". De rest van de
+     * zuiger (duwen, trekken, geluid) blijft die van het spel zelf. Is het hier geen relay piston, dan gebeurt er niets.
+     */
+    @Inject(method = "getNeighborSignal", at = @At("HEAD"), cancellable = true)
+    private void imttech$relayPistonSignal(SignalGetter level, BlockPos pos, Direction facing,
+                                           CallbackInfoReturnable<Boolean> info) {
+        if ((Object) this instanceof RelayPistonBlock && level instanceof net.minecraft.world.level.BlockGetter getter) {
+            BlockState state = getter.getBlockState(pos);
+            info.setReturnValue(state.getBlock() instanceof RelayPistonBlock && state.getValue(RelayPistonBlock.ON));
         }
     }
 }

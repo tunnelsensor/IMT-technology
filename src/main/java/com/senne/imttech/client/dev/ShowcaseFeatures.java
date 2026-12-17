@@ -5117,6 +5117,14 @@ final class ShowcaseFeatures {
             com.senne.imttech.redstone.Relay entry = new com.senne.imttech.redstone.Relay(relays[i][0], relays[i][1], level.dimension(), relay);
             data = index < 0 ? data.with(entry) : data.replace(index, entry);
         }
+        // Hoofdstuk 166: een relay piston met een steen ervoor, in de groep "base" (de emitter-hendel schuift hem uit).
+        BlockPos pistonPos = y.offset(9, 0, 0);
+        level.setBlockAndUpdate(pistonPos.east(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pistonPos, com.senne.imttech.registry.ModBlocks.RELAY_PISTON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.EAST));
+        int pistonIndex = data.indexAt(level.dimension(), pistonPos);
+        com.senne.imttech.redstone.Relay pistonEntry = new com.senne.imttech.redstone.Relay("Piston", "base", level.dimension(), pistonPos);
+        data = pistonIndex < 0 ? data.with(pistonEntry) : data.replace(pistonIndex, pistonEntry);
         data = exampleGroups(data);
         player.setData(ModAttachments.RELAYS, data);
         // Een eigen beveiligingskern (met wachtwoord, anders opent de desktop eerst Settings).

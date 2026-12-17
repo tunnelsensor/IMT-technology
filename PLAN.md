@@ -11370,13 +11370,15 @@ Stappen:
   daar liep de kabel naar het luik.
 
 
-### 166. Relay pistons: zuigers die je via code aanstuurt (groot)
+### 166. Relay pistons: zuigers die je via code aanstuurt (groot) ✅ GEBOUWD (17 december, versie 2.34)
 
 Jouw wens: "relay pistons, dit zijn pistons die je kunt puslen via code zoals je redstone pistons pulst met redstone".
 
 Antwoord (27 nov): de zuiger blijft uitgeschoven zolang het signaal aan staat, of zolang de puls-tijd duurt.
 
 Mijn lezing: een nieuw blok, een zuiger die je met een relais-groep of een script pulst, net als een redstone-zuiger met een korte puls. Hoort bij de relais en groepen (hoofdstuk 141 en het relais-systeem). De puls-tijd komt in de config, zoals de andere getallen.
+
+Gebouwd (17 december, versie 2.34, geen nieuw protocol): twee blokken, de Relay Piston en de Relay Sticky Piston (RelayPistonBlock). Het is een echte PistonBaseBlock, dus duwen, trekken, geluid en de blokgrens zijn die van het spel; redstone doet niets met hem. Hij is een ImtSwitchable: bril, stem, diagram, groepen en de relay emitter schakelen hem net als een relais, en hij blijft uit zolang hij aan staat (een puls duurt Relays.PULSE_TICKS). Twee kleine mixins: PistonBaseBlockMixin laat hem zijn eigen stand (ON) teruggeven als 'redstone', PistonHeadBlockMixin laat zijn kop staan. Kan hij niet uit (te veel blokken, iets dat niet duwt), dan blijft de stand uit. Beperking: de kop van de plakkerige variant ziet er als een gewone kop uit. Tests: RelayPistonGameTests (4), How it works-onderwerp 'Relay pistons', een piston in de relay-yard van de showcase. Plaatjes en modellen: tools/make_relay_piston_assets.py.
 
 ### 167. Multiblock sterke deuren, de vault doors (groot)
 

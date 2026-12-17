@@ -117,6 +117,9 @@ public final class Networks {
         if (block instanceof LightSwitchBlock) {
             return "imt.imttech.light_switch.default_name";
         }
+        if (block instanceof com.senne.imttech.redstone.RelayPistonBlock) {
+            return "imt.imttech.relay_piston.default_name";
+        }
         return "imt.imttech.relay.default_name";
     }
 

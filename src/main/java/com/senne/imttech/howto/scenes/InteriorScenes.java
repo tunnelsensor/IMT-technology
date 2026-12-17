@@ -165,4 +165,55 @@ public final class InteriorScenes {
         s.idle(115);
         return List.of(s.build());
     }
+
+    /**
+     * Relay piston (hoofdstuk 166): een zuiger die je met code of je bril aan en uit zet, niet met redstone. Duwt een blok,
+     * blijft uit zolang het signaal aan staat, en de plakkerige trekt zijn blok mee terug.
+     */
+    public static List<HowToScene> relayPistons() {
+        HowToSceneBuilder s = new HowToSceneBuilder("relay_pistons", "Relay pistons").plate(6, 3);
+        BlockPos piston = new BlockPos(1, 1, 1);
+        BlockPos front = new BlockPos(2, 1, 1);
+        BlockPos beyond = new BlockPos(3, 1, 1);
+        BlockPos sticky = new BlockPos(1, 1, 2);
+        net.minecraft.world.level.block.state.BlockState base = ModBlocks.RELAY_PISTON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.EAST);
+        net.minecraft.world.level.block.state.BlockState head = Blocks.PISTON_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonHeadBlock.FACING, Direction.EAST);
+        s.idle(8);
+        s.chapter("A piston for code");
+        s.place(piston, base);
+        s.idle(6);
+        s.place(front, Blocks.STONE.defaultBlockState());
+        s.idle(10);
+        s.rightClick(HowToSceneBuilder.top(piston), ItemStack.EMPTY);
+        s.text(95, HowToSceneBuilder.top(piston), Side.LEFT,
+                "A *Relay Piston* ignores redstone. Place it and it gets a name on your core's network, like a relay.");
+        s.idle(100);
+
+        s.chapter("Switch it on");
+        s.change(piston, base.setValue(com.senne.imttech.redstone.RelayPistonBlock.ON, true)
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED, true));
+        s.change(front, head);
+        s.place(beyond, Blocks.STONE.defaultBlockState());
+        s.sound(net.minecraft.sounds.SoundEvents.PISTON_EXTEND, 0.5f, 0.8f);
+        s.text(95, HowToSceneBuilder.top(beyond), Side.RIGHT,
+                "Switch it from your glasses, your voice, a diagram on the core or a Relay Emitter: it pushes, and stays out"
+                        + " as long as it is on. A pulse pulls it back by itself after a moment.");
+        s.idle(100);
+
+        s.chapter("Switch it off");
+        s.change(piston, base);
+        s.remove(front);
+        s.sound(net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, 0.5f, 0.8f);
+        s.idle(20);
+        s.place(sticky, ModBlocks.RELAY_STICKY_PISTON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.EAST));
+        s.idle(6);
+        s.text(95, HowToSceneBuilder.top(sticky), Side.LEFT,
+                "The *Relay Sticky Piston* pulls its block back in with it. Too many blocks or something that cannot be"
+                        + " pushed? Then it stays put, and a script sees it is still off.");
+        s.idle(100);
+        return List.of(s.build());
+    }
 }

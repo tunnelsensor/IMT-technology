@@ -1,0 +1,96 @@
+{
+  "variants": {
+    "extended=false,facing=down,on=false": {
+      "model": "imttech:block/relay_piston",
+      "x": 90
+    },
+    "extended=false,facing=down,on=true": {
+      "model": "imttech:block/relay_piston",
+      "x": 90
+    },
+    "extended=true,facing=down,on=false": {
+      "model": "imttech:block/relay_piston_base",
+      "x": 90
+    },
+    "extended=true,facing=down,on=true": {
+      "model": "imttech:block/relay_piston_base",
+      "x": 90
+    },
+    "extended=false,facing=up,on=false": {
+      "model": "imttech:block/relay_piston",
+      "x": 270
+    },
+    "extended=false,facing=up,on=true": {
+      "model": "imttech:block/relay_piston",
+      "x": 270
+    },
+    "extended=true,facing=up,on=false": {
+      "model": "imttech:block/relay_piston_base",
+      "x": 270
+    },
+    "extended=true,facing=up,on=true": {
+      "model": "imttech:block/relay_piston_base",
+      "x": 270
+    },
+    "extended=false,facing=north,on=false": {
+      "model": "imttech:block/relay_piston"
+    },
+    "extended=false,facing=north,on=true": {
+      "model": "imttech:block/relay_piston"
+    },
+    "extended=true,facing=north,on=false": {
+      "model": "imttech:block/relay_piston_base"
+    },
+    "extended=true,facing=north,on=true": {
+      "model": "imttech:block/relay_piston_base"
+    },
+    "extended=false,facing=south,on=false": {
+      "model": "imttech:block/relay_piston",
+      "y": 180
+    },
+    "extended=false,facing=south,on=true": {
+      "model": "imttech:block/relay_piston",
+      "y": 180
+    },
+    "extended=true,facing=south,on=false": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 180
+    },
+    "extended=true,facing=south,on=true": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 180
+    },
+    "extended=false,facing=west,on=false": {
+      "model": "imttech:block/relay_piston",
+      "y": 270
+    },
+    "extended=false,facing=west,on=true": {
+      "model": "imttech:block/relay_piston",
+      "y": 270
+    },
+    "extended=true,facing=west,on=false": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 270
+    },
+    "extended=true,facing=west,on=true": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 270
+    },
+    "extended=false,facing=east,on=false": {
+      "model": "imttech:block/relay_piston",
+      "y": 90
+    },
+    "extended=false,facing=east,on=true": {
+      "model": "imttech:block/relay_piston",
+      "y": 90
+    },
+    "extended=true,facing=east,on=false": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 90
+    },
+    "extended=true,facing=east,on=true": {
+      "model": "imttech:block/relay_piston_base",
+      "y": 90
+    }
+  }
+}

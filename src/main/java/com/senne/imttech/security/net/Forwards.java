@@ -142,6 +142,9 @@ public final class Forwards {
         if (block instanceof LightSwitchBlock) {
             return "light switch";
         }
+        if (block instanceof com.senne.imttech.redstone.RelayPistonBlock) {
+            return "relay piston";
+        }
         if (block instanceof DomeGeneratorBlock) {
             return "dome";
         }

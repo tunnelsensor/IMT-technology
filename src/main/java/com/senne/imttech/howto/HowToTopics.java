@@ -161,6 +161,8 @@ public final class HowToTopics {
             topic("arc_lamp", "interior", "Arc Lamp and light switch", InteriorItemScenes::arcLamp, ModItems.ARC_LAMP,
                     ModItems.LIGHT_SWITCH),
             topic("relays", "interior", "Redstone relays", InteriorScenes::relays, ModItems.RELAY, ModItems.RELAY_EMITTER),
+            topic("relay_pistons", "interior", "Relay pistons", InteriorScenes::relayPistons, ModItems.RELAY_PISTON,
+                    ModItems.RELAY_STICKY_PISTON),
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "imttech:block/relay_piston_bottom",
+    "side": "imttech:block/relay_piston_side",
+    "top": "imttech:block/relay_piston_top_sticky"
+  }
+}

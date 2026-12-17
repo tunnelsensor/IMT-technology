@@ -10,6 +10,7 @@
     "LightEngineMixin",
     "ServerMoveCheckMixin",
     "PistonBaseBlockMixin",
+    "PistonHeadBlockMixin",
     "FallingBlockEntityMixin",
     "BlockItemMixin"
   ],

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "minecraft:sticky_piston"
+    },
+    {
+      "item": "imttech:relay"
+    }
+  ],
+  "result": {
+    "id": "imttech:relay_sticky_piston",
+    "count": 1
+  }
+}

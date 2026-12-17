@@ -552,6 +552,25 @@ public final class ModBlocks {
                     .noCollission()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
 
+    /** Hoofdstuk 166: de relay piston, een zuiger die je via code of je bril aan en uit zet (geen redstone). */
+    public static final DeferredBlock<com.senne.imttech.redstone.RelayPistonBlock> RELAY_PISTON = BLOCKS.registerBlock(
+            "relay_piston", props -> new com.senne.imttech.redstone.RelayPistonBlock(false, props), relayPistonProperties());
+
+    /** Hoofdstuk 166: de plakkerige relay piston; hij trekt zijn blok weer mee terug. */
+    public static final DeferredBlock<com.senne.imttech.redstone.RelayPistonBlock> RELAY_STICKY_PISTON = BLOCKS.registerBlock(
+            "relay_sticky_piston", props -> new com.senne.imttech.redstone.RelayPistonBlock(true, props), relayPistonProperties());
+
+    private static BlockBehaviour.Properties relayPistonProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(1.5f)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> !state.getValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED))
+                .isViewBlocking((state, level, pos) -> !state.getValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED));
+    }
+
     /** Hoofdstuk 26: het Training Start-blok (klik = een training beginnen, met jou als trainee). */
     public static final DeferredBlock<com.senne.imttech.training.TrainingStartBlock> TRAINING_START = BLOCKS.registerBlock(
             "training_start", com.senne.imttech.training.TrainingStartBlock::new,

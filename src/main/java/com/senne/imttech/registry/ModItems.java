@@ -293,6 +293,11 @@ public final class ModItems {
     /** De Arc Lamp (9 oktober): lichtniveau 100 op netstroom. */
     public static final DeferredItem<BlockItem> ARC_LAMP = ITEMS.registerSimpleBlockItem("arc_lamp",
             ModBlocks.ARC_LAMP, new Item.Properties().rarity(Rarity.UNCOMMON));
+    /** Hoofdstuk 166: de relay piston en de plakkerige. */
+    public static final DeferredItem<BlockItem> RELAY_PISTON = ITEMS.registerSimpleBlockItem("relay_piston", ModBlocks.RELAY_PISTON);
+    public static final DeferredItem<BlockItem> RELAY_STICKY_PISTON = ITEMS.registerSimpleBlockItem("relay_sticky_piston",
+            ModBlocks.RELAY_STICKY_PISTON);
+
     /** De lichtschakelaar (9 oktober): op een kabel; aan = stroom erdoor. */
     public static final DeferredItem<BlockItem> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem("light_switch",
             ModBlocks.LIGHT_SWITCH, new Item.Properties());

@@ -3,6 +3,8 @@
     "imttech:charging_station",
     "imttech:relay",
     "imttech:relay_emitter",
+    "imttech:relay_piston",
+    "imttech:relay_sticky_piston",
     "imttech:laser_emitter",
     "imttech:laser_bridge",
     "imttech:dome_generator",

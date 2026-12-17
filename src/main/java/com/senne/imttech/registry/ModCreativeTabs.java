@@ -222,6 +222,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.LIGHT_SWITCH.get());
                 output.accept(ModItems.RELAY.get());
                 output.accept(ModItems.RELAY_EMITTER.get());
+                output.accept(ModItems.RELAY_PISTON.get());
+                output.accept(ModItems.RELAY_STICKY_PISTON.get());
             });
 
     /** De beveiliging van je basis (kern, lezers, lasers, torentjes) en wat je nodig hebt om erdoor te komen. */
