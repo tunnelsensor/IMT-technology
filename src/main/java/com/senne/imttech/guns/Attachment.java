@@ -77,13 +77,8 @@ public enum Attachment {
      * onder de loop van de shotgun zit zijn pomp).
      */
     public boolean fits(com.senne.imttech.weapons.GunType laser) {
-        return switch (this) {
-            case RED_DOT -> true;
-            case SNIPER_SCOPE -> laser == com.senne.imttech.weapons.GunType.SNIPER;
-            case VERTICAL_GRIP, ANGLED_GRIP -> laser == com.senne.imttech.weapons.GunType.RIFLE
-                    || laser == com.senne.imttech.weapons.GunType.SNIPER;
-            default -> false;
-        };
+        // Hoofdstuk 161: elk attachment past op elk lasergeweer.
+        return true;
     }
 
     /** Past er op deze plek van dit lasergeweer iets? (Dan staat de plek op de Laser Workbench.) */

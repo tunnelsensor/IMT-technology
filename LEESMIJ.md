@@ -3657,17 +3657,16 @@ plaats van 15), het **MP5 Extended Magazine** (40 in plaats van 30), het **AK-47
 **Attachments op de lasergeweren** (versie 2.7). Jouw keuze: "red dot, sniperkijker en grips" ook op de lasergeweren
 (geen demper en geen lang magazijn). Het zijn dezelfde items; je zet ze er op de **Laser Workbench** op en af, zoals op
 de Gunsmith Table (maken doe je ze op de Gunsmith Table).
-- **Wat past waar**: de **Red Dot Sight** op alle vier (Laser Pistol, Rifle, Sniper en Shotgun); de **Sniper Scope**
-  alleen op de **Laser Sniper** (voor de andere is hij langer dan het geweer); de **Vertical Grip** en de **Angled
-  Grip** onder de **Laser Rifle** en de **Laser Sniper** (het pistool heeft geen handbeschermer, en onder de loop van
-  de shotgun zit zijn pomp).
+- **Wat past waar** (sinds hoofdstuk 161): de **Red Dot Sight**, de **Sniper Scope**, de **Vertical Grip**, de **Angled
+  Grip** en de **Bipod** passen op alle vier (Laser Pistol, Rifle, Sniper en Shotgun), en ook de **demper** (op de loop: stiller
+  schot, geen lichtflits) en de **Tube Extension** (alleen als model: een lasergeweer heeft geen buismagazijn). Een lasergeweer heeft bij het maken nooit een attachment.
 - **Een kijker komt in de plaats van het eigen vizier** van het geweer: het gouden raampje van de rifle, de vizierrail
   van de shotgun, de kijker van de sniper. Het onderdeel Optics blijft in het geweer zitten en telt gewoon mee; je ziet
   alleen zijn behuizing niet meer. Haal je de kijker eraf, dan staat het eigen vizier er weer.
 - **De Laser Sniper met de Sniper Scope**: je kijkt nu door de kijker zoals bij de AWP: de ring met het dradenkruis, het
   hele beeld zoomt in van **1x tot 10x** (scrollen terwijl je richt; rechtsonder "ZOOM 4.0x"), en je ziet je geweer nog
-  (jouw keuze: "geen zwart beeld"). Zonder Sniper Scope heeft de Laser Sniper nog zijn oude kijker van 4x met het zwarte
-  beeld. Met een Red Dot Sight erop zoomt hij maar een beetje (zijn eigen kijker zit er dan niet op).
+  (jouw keuze: "geen zwart beeld"). Zonder Sniper Scope heeft de Laser Sniper alleen zijn gewone vizier: geen inzoomen en geen zwart
+  beeld (sinds hoofdstuk 161). Met een Red Dot Sight erop zoomt hij maar een beetje (zijn eigen kijker zit er dan niet op).
 - **Wat ze doen** is hetzelfde als op een vuurwapen: de red dot sneller en preciezer richten, de kijker preciezer maar
   trager, de rechte greep minder terugslag, de schuine greep sneller richten en trekken (dezelfde getallen onder
   `[guns]`).

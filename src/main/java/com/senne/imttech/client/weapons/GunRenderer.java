@@ -212,6 +212,15 @@ public final class GunRenderer {
         if (under != null && rig.underMount != null) {
             com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.underMount, under, light);
         }
+        // Hoofdstuk 161: een demper op de loop en een verlengbuis eronder.
+        com.senne.imttech.guns.Attachment muzzleOn = com.senne.imttech.guns.FirearmItem.attachment(stack, com.senne.imttech.guns.AttachmentSlot.MUZZLE);
+        if (muzzleOn != null) {
+            com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.muzzleMount(), muzzleOn, light);
+        }
+        com.senne.imttech.guns.Attachment tubeOn = com.senne.imttech.guns.FirearmItem.attachment(stack, com.senne.imttech.guns.AttachmentSlot.TUBE);
+        if (tubeOn != null) {
+            com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.tubeMount(), tubeOn, light);
+        }
         if (!rig.displayMoves) {
             display(pose, buffers, rig, stack, swap);
         }
@@ -226,7 +235,7 @@ public final class GunRenderer {
             pose.popPose();
         }
         // De flits aan de loop.
-        if (since < 2.2f) {
+        if (since < 2.2f && !com.senne.imttech.guns.FirearmItem.suppressed(stack)) {
             flash(pose, buffers.getBuffer(SuitEffects.GLOW), rig.muzzle, 1 - since / 2.2f);
         }
         pose.popPose();
