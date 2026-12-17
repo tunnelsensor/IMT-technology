@@ -664,6 +664,31 @@ public final class SecurityDevices {
     }
 
     /**
+     * Hoofdstuk 148: een poort van de switch met deze naam aan of uit, vanuit een diagram ({@code port("Switch 1", 3, false)}).
+     * De poorten tel je zoals in Devices: 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder. Geeft een foutmelding terug,
+     * of null als het lukte.
+     */
+    public static @Nullable String switchPortByName(ServerLevel level, SecurityCoreBlockEntity core, String name, int number, boolean on) {
+        if (number < 1 || number > 6) {
+            return "a switch has ports 1 to 6, not " + number;
+        }
+        for (BlockPos pos : scan(level, core).switches()) {
+            if (level.getBlockEntity(pos) instanceof com.senne.imttech.lan.NetworkSwitchBlockEntity entity
+                    && entity.name().equalsIgnoreCase(name.strip())) {
+                BlockState state = level.getBlockState(pos);
+                if (!(state.getBlock() instanceof com.senne.imttech.lan.NetworkSwitchBlock)) {
+                    break;
+                }
+                net.minecraft.core.Direction front = state.getValue(com.senne.imttech.lan.NetworkSwitchBlock.FACING);
+                net.minecraft.core.Direction side = new net.minecraft.core.Direction[] {front, front.getOpposite(), front.getClockWise(),
+                        front.getCounterClockWise(), net.minecraft.core.Direction.UP, net.minecraft.core.Direction.DOWN}[number - 1];
+                return switchPort(level, core, pos, side, on);
+            }
+        }
+        return "there is no switch called \"" + name + "\" on this network";
+    }
+
+    /**
      * Een poort van een Network Switch aan of uit zetten vanaf de desktop (hoofdstuk 38). Alleen als de switch op het
      * netwerk van deze kern hangt. Geeft een foutmelding terug, of null als het lukte.
      */

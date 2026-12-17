@@ -67,6 +67,14 @@ public enum Op {
      * een diagram zichzelf eindeloos starten.
      */
     LOGGED(Kind.TRIGGER, "logged", Arg.NONE, Arg.NONE, "A new line in the log: log.text, log.kind. flag(...) marks it"),
+    /**
+     * {@code when network_intrusion:} (hoofdstuk 148): iemand hangt een Hacking Laptop aan een open netwerk- of PoE-kabel van
+     * dit netwerk. {@code intrusion.result} zegt hoe het afliep ("refused": het MAC-filter hield hem tegen, "joined", of
+     * "copied": hij kwam binnen met het nagemaakte MAC van een apparaat), {@code intrusion.mac} wat zijn MAC-adres was en
+     * {@code intrusion.x/y/z} waar de kabel ligt. Nooit wie het was: een netwerk weet dat niet.
+     */
+    NETWORK_INTRUSION(Kind.TRIGGER, "network_intrusion", Arg.NONE, Arg.NONE, "Someone taps a cable of this network with a laptop: "
+            + "intrusion.result (refused, joined, copied), intrusion.mac, intrusion.x/y/z"),
 
     // ---------------------------------------------------------------- Je eigen blokjes (functies)
     /** Een eigen blok: in de code {@code def open_lab():} met de acties eronder. De tekst is de naam. */
@@ -104,6 +112,13 @@ public enum Op {
      */
     PLAYTEXT(Kind.ACTION, "playtext", Arg.VALUES, Arg.NONE, "A speaker says this text with the I.M.T voice (players without "
             + "the voice see it in the chat). \"all\" = every speaker. Your script does not wait"),
+
+    /**
+     * {@code port("Switch 1", 3, false)} (hoofdstuk 148, jouw lockdown): één poort van een Network Switch aan of uit. De
+     * poorten tel je zoals in Devices: 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder. De waarden staan in expr.
+     */
+    PORT(Kind.ACTION, "port", Arg.VALUES, Arg.NONE, "Switch one port (1-6) of a Network Switch on or off: port(\"Switch 1\", 3, false). "
+            + "Your lockdown: cut off the cable of an intruder"),
 
     // ---------------------------------------------------------------- Een robot (hoofdstuk 23) of drone (hoofdstuk 25)
     /** {@code forward(3)}: zoveel blokken vooruit, blok voor blok. */
@@ -409,6 +424,9 @@ public enum Op {
         if (this == PLAYSOUND || this == PLAYTEXT) {
             return code + "(\"|\", \"all\")";
         }
+        if (this == PORT) {
+            return code + "(\"|\", 1, false)";
+        }
         if (this == ARM_UP || this == ARM_DOWN) {
             return code + "()"; // meestal één blok: het getal (arm_up(2)) mag erbij
         }
@@ -439,6 +457,7 @@ public enum Op {
             case ORDER -> new String[] {"robot", "order", "x", "y", "z"};
             case PLAYSOUND -> new String[] {"sound", "speaker"};
             case PLAYTEXT -> new String[] {"text", "speaker"};
+            case PORT -> new String[] {"switch", "port", "on"};
             case PLACE, PLACE_UP, PLACE_DOWN -> new String[] {"block"};
             case TAKE, PUT -> new String[] {"item", "count"};
             default -> new String[0];
@@ -452,6 +471,7 @@ public enum Op {
             case WRITE -> new Expr.Type[] {Expr.Type.NUMBER, Expr.Type.ANY};
             case ORDER -> new Expr.Type[] {Expr.Type.TEXT, Expr.Type.TEXT, Expr.Type.NUMBER, Expr.Type.NUMBER, Expr.Type.NUMBER};
             case PLAYSOUND, PLAYTEXT -> new Expr.Type[] {Expr.Type.TEXT, Expr.Type.TEXT};
+            case PORT -> new Expr.Type[] {Expr.Type.TEXT, Expr.Type.NUMBER, Expr.Type.BOOL};
             case PLACE, PLACE_UP, PLACE_DOWN -> new Expr.Type[] {Expr.Type.TEXT};
             case TAKE, PUT -> new Expr.Type[] {Expr.Type.TEXT, Expr.Type.NUMBER};
             default -> new Expr.Type[0];
@@ -488,6 +508,7 @@ public enum Op {
             case ORDER -> "order(\"Guard 1\", \"attack\") or order(\"Guard 1\", \"attack\", 10, 64, -20)";
             case PLAYSOUND -> "playsound(\"siren\", \"Speaker 1\") or playsound(\"siren\", \"all\")";
             case PLAYTEXT -> "playtext(\"Alarm armed\", \"Speaker 1\") or playtext(\"Alarm armed\", \"all\")";
+            case PORT -> "port(\"Switch 1\", 3, false)";
             case PLACE, PLACE_UP, PLACE_DOWN -> code + "() or " + code + "(\"cobblestone\")";
             case TAKE, PUT -> code + "(), " + code + "(\"iron_ingot\") or " + code + "(\"iron_ingot\", 8)";
             default -> code + "()";
@@ -507,6 +528,8 @@ public enum Op {
                  TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED, SQUAD_DOWN -> kind == ProgramKind.SERVER;
             // Hoofdstuk 138: het logboek nakijken doet de server.
             case LOGGED, FLAG -> kind == ProgramKind.SERVER;
+            // Hoofdstuk 148: een inbraak op het netwerk en de poorten van een switch horen bij je server.
+            case NETWORK_INTRUSION, PORT -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
             case ORDER, ACTIVATE, DEACTIVATE -> kind == ProgramKind.SERVER || kind == ProgramKind.TRAINING_END;
             case HIT -> kind == ProgramKind.TRAINING_END;
@@ -539,7 +562,7 @@ public enum Op {
         return switch (this) {
             // Hoofdstuk 138: logged en flag ook niet (een oud programma mag een naam flag of een def flag() hebben).
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
-            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, FLAG, PLAYSOUND, PLAYTEXT -> false;
+            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT -> false;
             default -> true;
         };
     }

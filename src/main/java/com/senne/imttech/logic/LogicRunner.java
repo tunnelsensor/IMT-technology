@@ -780,6 +780,12 @@ public final class LogicRunner {
                     // Na when logged: (hoofdstuk 138): de nieuwe regel en zijn soort ("login_fail", "trap", ...).
                     case "log.text" -> context.trigger() == Op.LOGGED ? context.source() : "";
                     case "log.kind" -> context.trigger() == Op.LOGGED ? context.code() : "";
+                    // Na when network_intrusion (hoofdstuk 148).
+                    case "intrusion.result" -> context.trigger() == Op.NETWORK_INTRUSION ? context.code() : "";
+                    case "intrusion.mac" -> context.trigger() == Op.NETWORK_INTRUSION ? context.source() : "";
+                    case "intrusion.x" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getX() : 0.0;
+                    case "intrusion.y" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getY() : 0.0;
+                    case "intrusion.z" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getZ() : 0.0;
                     default -> false;
                 };
             }
@@ -887,6 +893,7 @@ public final class LogicRunner {
             case FLAG -> flag(level, core, context.logEntry(), message(level, core, run, node));
             case ORDER -> order(level, core, runtime, run, node);
             case PLAYSOUND, PLAYTEXT -> speaker(level, core, runtime, run, node);
+            case PORT -> port(level, core, runtime, run, node);
             case ACTIVATE, DEACTIVATE -> {
                 String robot = deviceName(level, core, run, node);
                 BotLink.Result result = BotLink.switchOn(level, core, robot, node.op == Op.ACTIVATE);
@@ -959,6 +966,34 @@ public final class LogicRunner {
         if (problem != null) {
             report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + problem);
         }
+    }
+
+    /**
+     * Hoofdstuk 148: {@code port("Switch 1", 3, false)}, jouw lockdown: één poort van een Network Switch aan of uit. De waarden
+     * mogen berekend zijn. Lukt het niet (geen switch met die naam, een poort buiten 1 tot en met 6), dan een regel in het
+     * logboek.
+     */
+    private static void port(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, Run run, LogicGraph.Node node) {
+        List<Expr> exprs = ExprCache.values(node.expr);
+        if (exprs == null || exprs.size() != 3) {
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": "
+                    + (run.program.locked() ? LOCKED_PROBLEM : "port(" + node.expr + ") is not valid"));
+            return;
+        }
+        Expr.Facts facts = facts(level, core, run);
+        String name = Expr.text(ExprCache.eval(exprs.get(0), facts));
+        int number = (int) Math.round(toNumber(ExprCache.eval(exprs.get(1), facts)));
+        Object on = ExprCache.eval(exprs.get(2), facts);
+        String problem = com.senne.imttech.security.SecurityDevices.switchPortByName(level, core, name, number, Boolean.TRUE.equals(on));
+        if (problem != null) {
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + problem);
+        }
+    }
+
+    /** Hoofdstuk 148: een lockdown werd gestart door een inbraak op de kabel (zie CableTaps). Geeft terug hoeveel when-blokken erop pasten. */
+    public static int networkIntrusion(ServerLevel level, SecurityCoreBlockEntity core, String mac, String result, BlockPos cable) {
+        return fire(level, core, Op.NETWORK_INTRUSION, "", new Context(Op.NETWORK_INTRUSION, mac, cable.immutable(), null, "",
+                false, false, null, false, result));
     }
 
     private static double toNumber(Object value) {

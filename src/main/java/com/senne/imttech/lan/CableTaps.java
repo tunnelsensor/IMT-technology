@@ -88,6 +88,7 @@ public final class CableTaps {
             core.logEvent(EventLog.Type.SYSTEM, "Unknown device " + mac + " tried to join the network at a cable near "
                     + hit.pos().getX() + " " + hit.pos().getY() + " " + hit.pos().getZ() + ": port closed (MAC filter)");
             alertOwner(level, core, "An unknown device (" + mac + ") was refused by the MAC filter");
+            com.senne.imttech.logic.LogicRunner.networkIntrusion(level, core, mac, "refused", hit.pos()); // jouw lockdown (when network_intrusion:)
             say(player, "Port closed: your MAC " + mac + " is not on the list. You read " + sniffed.size()
                     + " MAC address" + (sniffed.size() == 1 ? "" : "es") + " from the cable; shift + right-click to copy one.");
             return true;
@@ -96,6 +97,7 @@ public final class CableTaps {
                 + hit.pos().getY() + " " + hit.pos().getZ() + (realDevice ? " using the MAC of another device" : ""));
         alertOwner(level, core, "A laptop joined your network through a cable"
                 + (realDevice ? " using a copied MAC address" : ""));
+        com.senne.imttech.logic.LogicRunner.networkIntrusion(level, core, mac, realDevice ? "copied" : "joined", hit.pos());
         laptop.set(ModDataComponents.LAST_IP.get(), core.ip());
         say(player, "Connected to " + core.hostname() + " (public IP " + core.ip() + "). Right-click in the air to log in: you still"
                 + " need the password.");

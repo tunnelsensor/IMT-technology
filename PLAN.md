@@ -10928,10 +10928,10 @@ Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Ee
 
 - [x] **Unieke MAC per apparaat** (GEBOUWD 17 december): van wereld + plek afgeleid (02:xx:xx:xx:xx:xx), dus uniek en nooit veranderend.
 - [x] **Toegestane MAC-adressen** (GEBOUWD 17 december): in Devices de knop MAC filter. Aan = elk apparaat dat nu aan het netwerk hangt komt op de lijst; Allow new zet later toegevoegde apparaten erbij. Een apparaat dat er niet op staat, telt als "geen netwerk" (LanGrid.coreOf) en heet in Devices "blocked (MAC)". Mijn invulling: een nieuwe eigenaar begint zonder filter.
-- [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
-- [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
-- [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.
-- [ ] **Zichtbaar in de device-tab**: het IP en het MAC-adres van een apparaat staan overzichtelijk in de device-tab (hoofdstuk 147).
+- [x] **MAC spoofing** (GEBOUWD 17 december, CableTaps): met de laptop op een kabel lees je de MAC-adressen mee; shift + rechtsklik kopieert er een. Mijn invulling: het lukt altijd, maar het staat in het logboek van de kern en de eigenaar krijgt een bericht.
+- [x] **Een open kabel aanklikken met een hacking laptop** (GEBOUWD): kijk naar een netwerk- of PoE-kabel en rechtsklik in de lucht. Zonder filter, of met je MAC op de lijst, krijg je het publieke IP van de kern (niet het wachtwoord); anders is de poort dicht.
+- [x] **Lockdown is helemaal zelf te programmeren** (GEBOUWD 17 december): de trigger `when network_intrusion:` (intrusion.result = refused, joined of copied; intrusion.mac; intrusion.x/y/z; nooit wie het was) en de actie `port("Switch 1", 3, false)` (poort 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder, zoals in Devices). Een voorbeeld staat in Logic onder LOCKDOWN. Test: intrusion_trigger_shuts_a_switch_port.
+- [x] **Zichtbaar in de device-tab** (GEBOUWD): zie hoofdstuk 147.
 
 ### 149. Security cores samenvoegen (19 november)
 

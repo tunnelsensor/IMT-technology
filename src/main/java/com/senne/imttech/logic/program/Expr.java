@@ -211,7 +211,13 @@ public sealed interface Expr {
         PASSED("passed", Type.BOOL, "true if the trainee passed (reached the goal, or survived the time)", Op.TRAINING_ENDED),
         // Na when logged: (hoofdstuk 138) de nieuwe regel in je logboek.
         LOG_TEXT("log.text", Type.TEXT, "the text of the new log line", Op.LOGGED),
-        LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED);
+        LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED),
+        // Na when network_intrusion (hoofdstuk 148): een laptop aan een kabel van je netwerk. Nooit wie het was.
+        INTRUSION_RESULT("intrusion.result", Type.TEXT, "how it went: refused (the MAC filter stopped it), joined or copied (it used the MAC of a device)", Op.NETWORK_INTRUSION),
+        INTRUSION_MAC("intrusion.mac", Type.TEXT, "the MAC address the laptop used", Op.NETWORK_INTRUSION),
+        INTRUSION_X("intrusion.x", Type.NUMBER, "where the cable lies: x", Op.NETWORK_INTRUSION),
+        INTRUSION_Y("intrusion.y", Type.NUMBER, "where the cable lies: y", Op.NETWORK_INTRUSION),
+        INTRUSION_Z("intrusion.z", Type.NUMBER, "where the cable lies: z", Op.NETWORK_INTRUSION);
 
         final String name;
         final Type type;
