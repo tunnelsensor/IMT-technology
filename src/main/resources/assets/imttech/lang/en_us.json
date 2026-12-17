@@ -1405,6 +1405,7 @@
   "item.imttech.hacking_laptop": "Hacking Laptop",
   "tooltip.imttech.hacking_laptop": "Hacks the security of a Biebia's Industries Tower",
   "tooltip.imttech.hacking_laptop.use": "Right-click a Security Core to set it up on top and start hacking",
+  "tooltip.imttech.hacking_laptop.tap": "Look at a network or PoE cable and right-click to tap it: you join that network if its MAC filter lets you, and you read the MAC addresses on the cable. Shift + right-click copies one (spoofing)",
   "tooltip.imttech.hacking_laptop.ssh": "Right-click in the air to log in to a security core by its IP and password (SSH), from anywhere in this dimension",
   "tooltip.imttech.hacking_laptop.last_ip": "Last login: %s",
   "block.imttech.hacking_laptop": "Hacking Laptop",

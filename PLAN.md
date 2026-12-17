@@ -10892,10 +10892,10 @@ Jouw wens: "er mag niks onthouden worden op een security core, alles word op een
 
 Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang en diagrammen bij. De SSD's zijn nu opslag voor diagrammen en back-ups (hoofdstuk 9, 64 en 86).
 
-- [ ] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter.
-- [ ] **Al de rest op SSD**: haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
-- [ ] **Een SSD in een ander datacenter**: die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
-- [ ] **Een gestolen core**: de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
+- [x] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter. GEBOUWD (17 december): `ImtConfig.Logic.CORE_STORAGE_MB` (20), telt mee in `LogicStats.blockCapacity`, "Not enough storage" en de Monitor-tegel; zonder SSD kun je dus al diagrammen opslaan (draaien blijft CPU, RAM en SSD vragen).
+- [x] **Al de rest op SSD**: GEBOUWD (17 december): haal je een SSD uit een rack dat meedraait (`ServerRackBlockEntity.ssdTaken`), dan gaan de diagrammen die daarna niet meer passen (van onderen af) mee op die SSD (component `ssd_data`) en verdwijnen uit de kern. Stroom uit of een rack zonder verbinding laat niets verdwijnen. Waypoints van brillen blijven nog gewoon bestaan (niet aangepast).
+- [x] **Een SSD in een ander datacenter**: GEBOUWD (17 december): een SSD met `ssd_data` in een rack met stroom geeft zijn diagrammen aan die kern (uit, bij een dubbele naam met een nummer erachter), zolang ze passen; de rest blijft op de SSD. Test `datacenter_ssd_takes_programs_along`.
+- [x] **Een gestolen core**: GEBOUWD (17 december): een meegenomen kern (`pack`) houdt alleen de programma's die in zijn eigen 20 MB passen (van boven naar beneden); de rest bleef op de SSD's. Eigenaar en instellingen blijven. Niet gebouwd: je beschermde zone verdwijnt niet.
 
 Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
 
@@ -10925,10 +10925,10 @@ Jouw wens eerst: "er moet een public en private ip zijn". Jouw antwoord verander
 
 Huidige stand: elke kern heeft één IP. Je logt er met de laptop op in (hoofdstuk 40 en 123). De router (hoofdstuk 112) maakt een draadloos netwerk binnen de basis.
 
-- [ ] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden.
-- [ ] **Privaat IP = het IP van elk apparaat**: louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
-- [ ] **Wie het IP mag veranderen**: iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
-- [ ] **Device-tab**: het IP en het MAC-adres van elk apparaat staan overzichtelijk in de device-tab (zie hoofdstuk 148).
+- [x] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden. (Al gebouwd in hoofdstuk 158.)
+- [x] **Privaat IP = het IP van elk apparaat** (GEBOUWD 17 december: 172.16.x.y, van de plek afgeleid, zie DeviceAddresses): louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
+- [x] **Wie het IP mag veranderen** (al zo, hoofdstuk 158: Settings > Change IP): iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
+- [x] **Device-tab** (GEBOUWD 17 december): hou je de muis op een rij in Devices, dan zie je zijn privaat IP en MAC-adres.
 
 Mijn invulling: de router verandert het IP niet (nog te bevestigen).
 
@@ -10938,22 +10938,37 @@ Jouw wens: "zorg dat een open netwerk of poe kabel ook een zwakke plek is, je ku
 
 Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Een diagram kan dat nog niet.
 
-- [ ] **Unieke MAC per apparaat**: elk apparaat krijgt er een (jouw antwoord: "elke decice krijgt nu een uniek MAC adres"; in de code nog te controleren).
-- [ ] **Toegestane MAC-adressen**: je zegt welke MAC-adressen op het netwerk mogen. Een MAC die niet op de lijst staat, krijgt geen toegang.
-- [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
-- [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
-- [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.
-- [ ] **Zichtbaar in de device-tab**: het IP en het MAC-adres van een apparaat staan overzichtelijk in de device-tab (hoofdstuk 147).
+- [x] **Unieke MAC per apparaat** (GEBOUWD 17 december): van wereld + plek afgeleid (02:xx:xx:xx:xx:xx), dus uniek en nooit veranderend.
+- [x] **Toegestane MAC-adressen** (GEBOUWD 17 december): in Devices de knop MAC filter. Aan = elk apparaat dat nu aan het netwerk hangt komt op de lijst; Allow new zet later toegevoegde apparaten erbij. Een apparaat dat er niet op staat, telt als "geen netwerk" (LanGrid.coreOf) en heet in Devices "blocked (MAC)". Mijn invulling: een nieuwe eigenaar begint zonder filter.
+- [x] **MAC spoofing** (GEBOUWD 17 december, CableTaps): met de laptop op een kabel lees je de MAC-adressen mee; shift + rechtsklik kopieert er een. Mijn invulling: het lukt altijd, maar het staat in het logboek van de kern en de eigenaar krijgt een bericht.
+- [x] **Een open kabel aanklikken met een hacking laptop** (GEBOUWD): kijk naar een netwerk- of PoE-kabel en rechtsklik in de lucht. Zonder filter, of met je MAC op de lijst, krijg je het publieke IP van de kern (niet het wachtwoord); anders is de poort dicht.
+- [x] **Lockdown is helemaal zelf te programmeren** (GEBOUWD 17 december): de trigger `when network_intrusion:` (intrusion.result = refused, joined of copied; intrusion.mac; intrusion.x/y/z; nooit wie het was) en de actie `port("Switch 1", 3, false)` (poort 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder, zoals in Devices). Een voorbeeld staat in Logic onder LOCKDOWN. Test: intrusion_trigger_shuts_a_switch_port.
+- [x] **Zichtbaar in de device-tab** (GEBOUWD): zie hoofdstuk 147.
 
-### 149. Security cores samenvoegen (19 november)
+### 149. Security cores samenvoegen (19 november) ✅ stap 1 gebouwd (17 december)
 
 Jouw wens: "mergable securitycores for bigger bases/range". Jouw antwoord: je voegt twee cores samen met `connect` en het IP van de andere core. Dan wordt alles één: IP, wachtwoord en data. De zones moeten tegen elkaar liggen om één te worden; een zone die 1000 blokken verder ligt, kun je niet samenvoegen.
 
 Huidige stand: het bereik van je zone is het bereik van je kern (hoofdstuk 117).
 
-- [ ] **Samenvoegen met `connect`**: je geeft het IP van de andere core. Daarna is alles één: IP, wachtwoord en data.
-- [ ] **De zones moeten aan elkaar liggen**: pas dan worden ze één zone. Een zone die 1000 blokken verder ligt, kan niet samen met de jouwe.
+- [x] **Samenvoegen met het IP van de andere core**: in Settings op de desktop, naast de SSH-poort, de knop **Merge...**. Je typt het IP en het wachtwoord van de andere kern; daarna is alles één: het IP en wachtwoord van de kern waar je op zit. Code: `security/CoreMerges.java`, de zone-gegevens in `ZoneData` (host en partners per kern, bewaard met de zones), het scherm `client/os/MergeCoresScreen`.
+- [x] **De zones moeten aan elkaar liggen**: een kubus van de ene zone moet minstens tegen een kubus van de andere liggen. Een zone die verder weg ligt, kan niet. Dan gaan de kubussen van de partner naar de zone van de host, en het bereik (`ZONE_RANGE`) wordt de kleinste kubus om het bereik van beide kernen heen.
+- [x] **Tests**: `MergeGameTests` (samenvoegen werkt; geweigerd bij zones die niet raken, een fout wachtwoord, dezelfde kern, een andere eigenaar).
 
+Mijn invullingen (zeg het als je iets anders wil):
+- De kern waar je op zit (de host) blijft; de andere (de partner) gaat erin op. Het IP van de partner is vrij en zijn eigen desktop is dicht ("merged into another core").
+- Allebei dezelfde eigenaar, en je moet het wachtwoord van de partner kennen: samenvoegen is geen manier om iemands basis over te nemen. Alleen de eigenaar, en alleen bij de kern zelf.
+- Data: de vertrouwde spelers van de partner worden ook door de host vertrouwd, en zijn bestanden komen in de map `/merged-naam` op de host. Keycards, apparaten en diagrammen van de partner blijven gewoon bij de partner werken (ze hangen aan zijn vaste nummer en zijn kabels).
+- Valt een van de twee weg (afgebroken of ingepakt), dan zijn ze weer los: de partner krijgt weer een eigen IP, de samengevoegde zone blijft bij de host.
+
+- [x] **Weer ontkoppelen** (stap 2): in het Merge-scherm de knop *Unmerge all*. Elke partner krijgt zijn oude IP terug (als dat nog vrij is) en de kubussen die dichter bij hem liggen dan bij de host; vertrouwde spelers en bestanden blijven bij de host. Test `unmerging_gives_each_core_its_ip_and_zone_back`.
+
+- [x] **Keycards van de partner werken ook bij de host** (`CoreMerges.partnerAccepts`, haak in `LogicStore.isValid`). Getest in `merging_two_touching_cores_makes_them_one`.
+- [x] **Showcase**: onderdeel "Merge cores" (samenvoegen, melding, en weer ontkoppelen). Nog niet in het spel bekeken.
+
+- [x] **How it works**: een tweede animatie "Merging cores" bij het onderwerp *Protected zones* (`howto/scenes/MergeScenes.java`). Nog niet in het spel bekeken.
+
+Nog open: de Merge-knop, het scherm, het showcase-onderdeel en de animatie zijn nog nooit in het spel bekeken. En de vraag over de apparaten hieronder (zie Open vragen: "Samengevoegde cores: apparaten en diagrammen").
 ### 150. Een powerbank om de bril onderweg op te laden (19 november)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
@@ -11981,6 +11996,10 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 
 ## Open vragen
 
+- [ ] **Samengevoegde cores: apparaten en diagrammen (149)**
+      Nu: na het samenvoegen blijven de apparaten, keycards en diagrammen van de partner bij de partner werken; in de Devices van de host staan ze niet. Keycards van de partner werken wel bij de host.
+      Waarom niet verhuisd: een diagram zoekt zijn apparaten op naam in het boek van zijn eigen kern. Verhuis ik de apparaten naar de host, dan breken de diagrammen van de partner, tenzij die mee verhuizen (en dan kunnen namen botsen).
+      Vraag: wil je dat bij het samenvoegen ook de apparaten én de diagrammen van de partner naar de host gaan? Mijn voorstel: ja, met een nummer erachter als een naam al bestaat (bv. `gate 2`), en bij het ontkoppelen gaat alles weer terug.
 - [x] **Moeten de getallen uit `ImtBalance.java` naar een configbestand?** Ja, per wereld
       (jouw keuze op 26 september) — `d26a25e`
       120 getallen staan nu in `config/imttech-balance.toml` (kosten, schade, bereik,

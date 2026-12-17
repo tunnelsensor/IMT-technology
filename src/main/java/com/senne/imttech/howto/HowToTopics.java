@@ -175,7 +175,7 @@ public final class HowToTopics {
                     () -> ScannerRegistry.FINGERPRINT_COPY.get(), () -> ScannerRegistry.EYE_COPY.get()),
             topic("proximity_mine", "security", "Proximity Mine", ScannerScenes::proximityMine,
                     () -> MineRegistry.PROXIMITY_MINE_ITEM.get()),
-            topic("zones", "security", "Protected zones", DefenceScenes::zones, ModItems.ZONE_MARKER),
+            topic("zones", "security", "Protected zones", scenes(DefenceScenes::zones, com.senne.imttech.howto.scenes.MergeScenes::merging), ModItems.ZONE_MARKER),
             topic("block_reinforcer", "security", "Block Reinforcer", SecurityItemScenes::reinforcer, ModItems.BLOCK_REINFORCER,
                     ModItems.REINFORCEMENT_PLATE),
             topic("handcuffs", "security", "Handcuffs", SecurityItemScenes::handcuffs, ModItems.HANDCUFFS, ModItems.HANDCUFF_KEY),

@@ -160,7 +160,7 @@ public final class Datacenter {
      * andere netwerken die hier staan. Nooit meer dan er is.
      */
     public static double ssdUsedMb(LogicServer.Stats stats, int ownBlocks, int storedBlocks) {
-        return Math.min(stats.ssdMb(), LogicStats.blocksMb(ownBlocks + storedBlocks));
+        return Math.min(stats.storageMb(), LogicStats.blocksMb(ownBlocks + storedBlocks));
     }
 
     /**

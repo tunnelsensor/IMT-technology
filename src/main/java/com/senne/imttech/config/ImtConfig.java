@@ -1636,6 +1636,14 @@ public final class ImtConfig {
         /** Zoveel GB zit er op één RAM-latje. */
         @Tunable(value = "How many GB one RAM stick holds", min = 0.001)
         public static float RAM_STICK_GB = 8.0f;
+        /**
+         * Hoofdstuk 145 (jouw wens: "er mag niks onthouden worden op een security core, alles word op een ssd bewaard"):
+         * de kern zelf heeft 20 MB eigen opslag, genoeg om al een beetje te programmeren zonder datacenter. Al de rest
+         * staat op SSD's. Een gestolen kern neemt alleen dit deel mee, niet je SSD's.
+         */
+        @Tunable(value = "How many MB of storage the security core has itself, without any SSD (enough to program a little "
+                + "without a datacenter). Everything beyond that lives on SSDs", min = 0)
+        public static float CORE_STORAGE_MB = 20.0f;
         /** Zoveel GB past er op één SSD (1000 = 1 TB): alleen opslag, een SSD maakt niets sneller. */
         @Tunable(value = "How many GB one SSD holds (1000 = 1 TB). SSDs only store your diagrams and backups: they don't "
                 + "make anything faster", min = 0.001)
