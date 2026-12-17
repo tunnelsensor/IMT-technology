@@ -105,6 +105,11 @@ public final class LogicStats {
         return (int) Math.min(Integer.MAX_VALUE, Math.floor(ssds * ssdMb() / Math.max(0.001, ImtConfig.Logic.BLOCK_MB)));
     }
 
+    /** Hoofdstuk 151: zoveel blokjes opslag nemen zoveel regels van het logboek in (een regel neemt LOG_LINE_MB in). */
+    public static int logBlocks(int lines) {
+        return (int) Math.ceil(lines * (double) Math.max(0.0f, ImtConfig.Logic.LOG_LINE_MB) / Math.max(0.001, ImtConfig.Logic.BLOCK_MB));
+    }
+
     /** Zoveel MB nemen zoveel blokjes in (op de SSD's, of in een backup). */
     public static double blocksMb(int blocks) {
         return blocks * (double) Math.max(0.001, ImtConfig.Logic.BLOCK_MB);

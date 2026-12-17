@@ -840,7 +840,7 @@ public final class DatacenterGameTests {
                 throw new GameTestAssertException("Backup naar B mislukte: " + chosen.text() + " / " + made.text());
             }
             int size = Backups.size(a.logic());
-            if (datacenters.free(atB, null, Math.round(ImtConfig.Logic.BACKUPS_KEPT)) != LogicStats.blockCapacity(1) - size) {
+            if (datacenters.free(atB, null, Math.round(ImtConfig.Logic.BACKUPS_KEPT)) != LogicStats.blockCapacity(1) - LogicStats.logBlocks(b.log().entries().size()) - size) {
                 throw new GameTestAssertException("De backup zou " + size + " blokjes op B moeten innemen, er is nog "
                         + datacenters.free(atB, null, Math.round(ImtConfig.Logic.BACKUPS_KEPT)) + " vrij");
             }

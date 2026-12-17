@@ -52,7 +52,8 @@ public final class LogicServer {
      * @param revision    welke versie van de diagrammen toen geteld werd (opnieuw bewaard: opnieuw tellen)
      */
     public record Stats(int racks, int cpus, int gpus, int ram, int ssd, int fans, boolean coreOnline,
-                        Set<BlockPos> cluster, long time, double temperature, int devices, int revision) {
+                        Set<BlockPos> cluster, long time, double temperature, int devices, int revision,
+                        int logBlocks) {
         /** Draait de server? (De kern heeft stroom, en er is minstens één CPU, RAM en SSD.) */
         public boolean online() {
             return problem() == null;
@@ -167,7 +168,8 @@ public final class LogicServer {
 
         /** Zoveel blokjes passen er in totaal in de diagrammen (een blokje neemt BLOCK_MB van de SSD's). */
         public int capacity() {
-            return LogicStats.blockCapacity(ssd);
+            // Hoofdstuk 151: de regels in het logboek nemen ook opslag in (LOG_LINE_MB per regel).
+            return Math.max(0, LogicStats.blockCapacity(ssd) - logBlocks);
         }
     }
 
@@ -210,7 +212,8 @@ public final class LogicServer {
         Stats stats = new Stats(cluster.size(), counts[ServerPartItem.Kind.CPU.ordinal()], counts[ServerPartItem.Kind.GPU.ordinal()],
                 counts[ServerPartItem.Kind.RAM.ordinal()], ssds,
                 counts[ServerPartItem.Kind.FAN.ordinal()], core.isOnline(), Set.copyOf(cluster), now,
-                core.datacenter().temperature(), devices, core.logic().revision());
+                core.datacenter().temperature(), devices, core.logic().revision(),
+                LogicStats.logBlocks(core.log().entries().size()));
         CACHE.put(key, stats);
         return stats;
     }

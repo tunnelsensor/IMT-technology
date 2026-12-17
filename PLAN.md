@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 747 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 748 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -10954,14 +10954,14 @@ Huidige stand: de bril laadt bij het laadstation (hoofdstuk 83 en 84) en bij het
 
 Mijn invulling: de powerbank is een item in je inventaris.
 
-### 151. Logs: niets wordt meer vanzelf gelogd, en de trigger when device offline (19 november) ✅ GEBOUWD (17 december, versie 2.35; logs nemen nog geen echte opslag in, zie hieronder)
+### 151. Logs: niets wordt meer vanzelf gelogd, en de trigger when device offline (19 november) ✅ GEBOUWD (17 december, versie 2.35)
 
 Jouw wens: "vanaf nu word er niets vanzelf gelogd, je moet elke log zelf schrijven. Ook wil ik een when device offline: die gaat af als een apparaat geen verbinding meer heeft door een stroom-, ethernet- of PoE-kabel die loskomt, of door een tamper met de cut-wire van een laserpoort." Jouw antwoord: er blijft geen enkele automatische log over. Alles wat nu automatisch gelogd wordt, wordt een "when ... gebeurt"-trigger, en dan schrijf je de logregel zelf: wat, hoe en hoeveel je bijhoudt. Logs nemen MB/GB op; dat maakt je zuiniger met loggen, of je bouwt een groter datacenter.
 
 Huidige stand: de kern schrijft nu zelf logs (login, login_fail, trap, entry, device, system, owner, zone, heat en training; hoofdstuk 138).
 
 - [x] **Geen automatische logs meer** (gebouwd: `[logic] automaticLogs`, standaard uit; when logged: ziet alle events, `flag(...)` bewaart de regel, `log(...)` van een diagram en alarmregels blijven): alles wat nu vanzelf gelogd wordt, wordt een trigger (zoals `when logged:` voor logs), en jij schrijft de regel zelf.
-- [ ] **Logs nemen opslag in** (nog open: wacht op het opslagmodel van hoofdstuk 145; nu geldt nog de grens van 64 regels): MB/GB op de SSD of het datacenter.
+- [x] **Logs nemen opslag in** (gebouwd: elke bewaarde regel neemt `[logic] logLineMb` = 0,5 MB in van de ruimte voor diagrammen; `LogicServer.Stats.capacity()` trekt het af): MB/GB op de SSD of het datacenter.
 - [x] **when device offline** (gebouwd als `when device_offline:` met `device.name` en `device.status`: elke seconde kijkt de server of een apparaat dat online was zijn stroom of netwerk kwijt is; zelf uitzetten telt niet. Een losse kabel of cut-wire valt hieronder zodra het apparaat "no power" of "off (network)" meldt.): een nieuwe trigger. Gaat af als een apparaat het contact verliest door een losse stroom-, ethernet- of PoE-kabel, of door een tamper met de cut-wire van een laserpoort (hoofdstuk 33).
 
 Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, trap, ...) komen er allemaal; welke precies, bepalen we bij de bouw.

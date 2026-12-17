@@ -1659,6 +1659,9 @@ public final class ImtConfig {
         /** Hoofdstuk 138: zoveel nieuwe regels per seconde kijkt when logged: hooguit na (los van de andere triggers). */
         @Tunable(value = "How many new log lines per second when logged: looks at, at most", min = 1, max = 100)
         public static float LOGGED_PER_SECOND = 10.0f;
+        /** Hoofdstuk 151: zoveel opslag neemt één bewaarde logregel in, van de ruimte voor diagrammen. */
+        @Tunable(value = "Storage (MB) one kept log line takes from the room for diagrams", min = 0, max = 1000)
+        public static float LOG_LINE_MB = 0.5f;
         /**
          * Hoofdstuk 151: schrijft de kern zelf regels in het logboek (login, hack, trap, ...)? Standaard niet: je schrijft zelf
          * wat je wilt bewaren (log("...") of flag(...) in een when logged:). De events bestaan nog wel: when logged: ziet ze.

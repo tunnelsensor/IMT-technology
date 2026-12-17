@@ -236,4 +236,14 @@ public final class LogWatchGameTests {
         }
         helper.succeed();
     }
+
+    /** Hoofdstuk 151: elke bewaarde logregel neemt opslag in, dus de ruimte voor diagrammen wordt kleiner. */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "security_os")
+    public static void log_lines_take_storage(GameTestHelper helper) {
+        check(com.senne.imttech.logic.LogicStats.logBlocks(0) == 0, "Geen regels moeten niets innemen");
+        int full = com.senne.imttech.logic.LogicStats.logBlocks(EventLog.MAX_ENTRIES);
+        check(full > 0 && full > com.senne.imttech.logic.LogicStats.logBlocks(1) - 1,
+                "Een vol logboek moet opslag innemen: " + full);
+        helper.succeed();
+    }
 }
