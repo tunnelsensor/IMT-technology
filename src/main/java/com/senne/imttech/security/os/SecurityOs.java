@@ -323,7 +323,7 @@ public final class SecurityOs {
     private static boolean openFor(ServerPlayer player, SecurityCoreBlockEntity core, boolean remote, @Nullable BlockPos computer,
                                    BlockPos anchor, @Nullable UUID phone) {
         // Tijdens een oefening (hoofdstuk 27) is de trainee een indringer: zijn eigen desktop gaat niet open (ook niet op afstand).
-        if (com.senne.imttech.training.Training.isDrillTrainee(player.serverLevel(), core.getBlockPos(), player.getUUID())) {
+        if (com.senne.imttech.training.Training.isDrillTrainee(levelOf(player, core), core.getBlockPos(), player.getUUID())) {
             player.displayClientMessage(Component.literal("The desktop is locked: you are the intruder in a drill")
                     .withStyle(ChatFormatting.RED), true);
             return false;
@@ -339,15 +339,26 @@ public final class SecurityOs {
             noPower(player);
             return false;
         }
-        Session session = new Session(core.getBlockPos().immutable(), remote, player.getUUID(), player.serverLevel().dimension(),
+        Session session = new Session(core.getBlockPos().immutable(), remote, player.getUUID(), levelOf(player, core).dimension(),
                 computer == null ? null : computer.immutable(), anchor.immutable(), phone);
         SESSIONS.put(player.getUUID(), session);
         if (remote) {
-            keepLoaded(player.serverLevel(), session.core());
+            keepLoaded(levelOf(player, core), session.core());
         }
         ModNetwork.sendTo(player, new OsOpenPayload(core.getBlockPos(), true, remote));
         sendSnapshot(player, core, session);
         return true;
+    }
+
+    /** De wereld waar deze kern staat (hoofdstuk 143: bij een sessie vanuit een andere dimensie is dat niet de wereld van de speler). */
+    private static ServerLevel levelOf(ServerPlayer player, SecurityCoreBlockEntity core) {
+        return core.getLevel() instanceof ServerLevel level ? level : player.serverLevel();
+    }
+
+    /** De wereld van de kern van deze sessie (hoofdstuk 143), anders die van de speler. */
+    private static ServerLevel sessionLevel(ServerPlayer player, Session session) {
+        ServerLevel level = player.server.getLevel(session.dimension());
+        return level != null ? level : player.serverLevel();
     }
 
     /** De melding "deze kern heeft geen stroom" (boven je werkbalk). Ook voor de hack met de laptop (TowerHack). */
@@ -523,7 +534,7 @@ public final class SecurityOs {
             alertOwner(here, core, player, "os.imttech.msg.login_alert");
         }
         rememberIp(player, core.ip());
-        com.senne.imttech.logic.LogicDevices.refresh(here, core, player);
+        com.senne.imttech.logic.LogicDevices.refresh(levelOf(player, core), core, player);
     }
 
     /** De laptop van deze speler onthoudt dit IP (van een kern of een computer): het staat de volgende keer al in het inlogscherm. */
@@ -662,7 +673,17 @@ public final class SecurityOs {
      * niet.
      */
     public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, String ip, String password, java.util.function.Consumer<String> reply) {
-        return connect(player, ip, password, reply, false);
+        return connect(player, ip, password, reply, reachesOtherDimension(player, ip));
+    }
+
+    /**
+     * Hoofdstuk 143: een kern in een andere dimensie bereik je met de laptop en de telefoon alleen als hij een Interdimensional
+     * Transmitter met stroom heeft, net als met de bril (hoofdstuk 158). Zonder die transmitter blijft het "another dimension".
+     */
+    public static boolean reachesOtherDimension(ServerPlayer player, String ip) {
+        GlobalPos where = CoreNetworkData.get(player.server).find(ip.strip());
+        return where != null && !where.dimension().equals(player.level().dimension())
+                && CoreNetworkData.get(player.server).hasTransmitter(player.server, where);
     }
 
     /**
@@ -686,7 +707,7 @@ public final class SecurityOs {
             return null;
         }
         if (!anyDimension && !where.dimension().equals(here.dimension())) {
-            reply.accept("ssh: no route to " + address + ". That system is in another dimension.");
+            reply.accept("ssh: no route to " + address + ". That system is in another dimension and has no powered Interdimensional Transmitter.");
             return null;
         }
         ServerLevel there = here.getServer().getLevel(where.dimension());
@@ -781,7 +802,7 @@ public final class SecurityOs {
         if (session == null || !session.core().equals(payload.pos())) {
             return;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = sessionLevel(player, session);
         if (!(level.getBlockEntity(session.core()) instanceof SecurityCoreBlockEntity core)) {
             close(player);
             return;
@@ -917,7 +938,7 @@ public final class SecurityOs {
                     sendSnapshot(player, core, session);
                 }
             }
-            case "cam_watch" -> com.senne.imttech.robot.Robots.watched(player.serverLevel(), core, args.getInt("robot"));
+            case "cam_watch" -> com.senne.imttech.robot.Robots.watched(levelOf(player, core), core, args.getInt("robot"));
             // De app Training (hoofdstuk 26): de training stoppen.
             case "training_stop" -> notify(player, core, session, com.senne.imttech.training.Trainings.stop(player, core), false);
             // Hoofdstuk 154 (en de open bug van 139): een training starten vanaf de desktop, dus ook op afstand met je laptop.
@@ -1024,16 +1045,16 @@ public final class SecurityOs {
             case "drones" -> {
                 // De oude drones landen (of vliegen weer); je security drones (hoofdstuk 25) gaan aan of naar hun dock.
                 core.setDronesEnabled(on);
-                int drones = com.senne.imttech.security.SecurityDevices.switchDrones(player.serverLevel(), core, on);
+                int drones = com.senne.imttech.security.SecurityDevices.switchDrones(levelOf(player, core), core, on);
                 text = (on ? "Drones on" : "Drones landing")
                         + (drones == 0 ? "" : " (" + drones + " security drone" + (drones == 1 ? ")" : "s)"));
             }
             case "lasers" -> {
-                com.senne.imttech.security.SecurityDevices.setLasers(player.serverLevel(), core, on);
+                com.senne.imttech.security.SecurityDevices.setLasers(levelOf(player, core), core, on);
                 text = on ? "Laser walls on" : "Laser walls off";
             }
             case "cameras" -> {
-                com.senne.imttech.security.SecurityDevices.setCameras(player.serverLevel(), core, on);
+                com.senne.imttech.security.SecurityDevices.setCameras(levelOf(player, core), core, on);
                 text = on ? "Cameras on" : "Cameras off";
             }
             // Hoofdstuk 148: het MAC-filter. Zet je het aan, dan komt elk apparaat dat nu aan het netwerk hangt op de lijst (er gaat
@@ -1080,7 +1101,7 @@ public final class SecurityOs {
     /** Een camera een stukje draaien of kantelen (de pijltjes bij het grote camerabeeld). */
     private static void aimCamera(ServerPlayer player, SecurityCoreBlockEntity core, Session session, BlockPos pos,
                                   float dPan, float dTilt) {
-        String error = com.senne.imttech.security.SecurityDevices.aimCamera(player.serverLevel(), core, pos, dPan, dTilt);
+        String error = com.senne.imttech.security.SecurityDevices.aimCamera(levelOf(player, core), core, pos, dPan, dTilt);
         if (error != null) {
             notify(player, core, session, error, true);
             return;
@@ -1091,7 +1112,7 @@ public final class SecurityOs {
     /** Een camera een andere naam geven (de knop Rename bij het grote camerabeeld). Leeg = weer "Camera 3". */
     private static void renameCamera(ServerPlayer player, SecurityCoreBlockEntity core, Session session, BlockPos pos, String name) {
         String clean = com.senne.imttech.security.CameraBlockEntity.cleanName(name);
-        String error = com.senne.imttech.security.SecurityDevices.renameCamera(player.serverLevel(), core, pos, clean);
+        String error = com.senne.imttech.security.SecurityDevices.renameCamera(levelOf(player, core), core, pos, clean);
         if (error != null) {
             notify(player, core, session, error, true);
             return;
@@ -1103,7 +1124,7 @@ public final class SecurityOs {
         if (!clean.isEmpty() && !com.senne.imttech.redstone.DeviceNames.nameOf(player, java.util.List.of(pos)).isEmpty()) {
             com.senne.imttech.redstone.DeviceNames.rename(player, java.util.List.of(pos), pos, clean,
                     com.senne.imttech.security.CameraBlock.DEFAULT_NAME);
-            com.senne.imttech.logic.LogicDevices.refresh(player.serverLevel(), core, player);
+            com.senne.imttech.logic.LogicDevices.refresh(levelOf(player, core), core, player);
         }
         notify(player, core, session, clean.isEmpty() ? "Camera name cleared" : "Camera renamed to " + clean, false);
     }
@@ -1127,13 +1148,13 @@ public final class SecurityOs {
     /** Eén torentje aan of uit. */
     private static void toggleTurret(ServerPlayer player, SecurityCoreBlockEntity core, Session session, BlockPos pos, boolean on) {
         // Een torentje, of (hoofdstuk 39) een laserpoort of laserbrug: elk met zijn eigen aan/uit-knop in Devices.
-        net.minecraft.world.level.block.Block block = player.serverLevel().getBlockState(pos).getBlock();
+        net.minecraft.world.level.block.Block block = levelOf(player, core).getBlockState(pos).getBlock();
         String what = block instanceof com.senne.imttech.turret.TurretBlock ? "turret"
                 : block instanceof com.senne.imttech.shield.LaserBridgeBlock ? "laser bridge"
                 : block instanceof com.senne.imttech.security.CameraBlock ? "camera"
                 : block instanceof com.senne.imttech.alarm.AlarmSpeakerBlock ? "alarm speaker" // hoofdstuk 126
                 : "laser gate";
-        String error = com.senne.imttech.security.SecurityDevices.switchDevice(player.serverLevel(), core, pos, on);
+        String error = com.senne.imttech.security.SecurityDevices.switchDevice(levelOf(player, core), core, pos, on);
         if (error != null) {
             notify(player, core, session, error, true);
             return;
@@ -1147,12 +1168,12 @@ public final class SecurityOs {
     private static void switchPort(ServerPlayer player, SecurityCoreBlockEntity core, Session session, BlockPos pos, int side,
                                    boolean on) {
         net.minecraft.core.Direction direction = net.minecraft.core.Direction.from3DDataValue(side);
-        String error = com.senne.imttech.security.SecurityDevices.switchPort(player.serverLevel(), core, pos, direction, on);
+        String error = com.senne.imttech.security.SecurityDevices.switchPort(levelOf(player, core), core, pos, direction, on);
         if (error != null) {
             notify(player, core, session, error, true);
             return;
         }
-        String name = player.serverLevel().getBlockEntity(pos) instanceof com.senne.imttech.lan.NetworkSwitchBlockEntity entity
+        String name = levelOf(player, core).getBlockEntity(pos) instanceof com.senne.imttech.lan.NetworkSwitchBlockEntity entity
                 ? entity.name() : "a switch";
         core.logEvent(EventLog.Type.DEVICE, player.getGameProfile().getName() + " switched port " + direction.getName()
                 + " of " + name + (on ? " on" : " off"), name, java.util.List.of());
@@ -1243,7 +1264,7 @@ public final class SecurityOs {
         String where = card.groups().isEmpty() ? "no group" : "group " + card.groups().getFirst();
         core.logEvent(EventLog.Type.DEVICE, writer + " wrote keycard #" + card.number() + " \"" + card.label()
                 + "\" (" + where + ")");
-        player.serverLevel().playSound(null, core.getBlockPos(), com.senne.imttech.registry.ModSounds.IMT_CONFIRM.get(),
+        levelOf(player, core).playSound(null, core.getBlockPos(), com.senne.imttech.registry.ModSounds.IMT_CONFIRM.get(),
                 SoundSource.BLOCKS, 0.5f, 1.2f);
         notify(player, core, session, "Card #" + card.number() + " written: " + card.label() + " (" + where + ")", false);
     }
@@ -1269,7 +1290,7 @@ public final class SecurityOs {
      */
     private static void saveProgram(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String oldName,
                                     String newName, CompoundTag graphTag, String source, String kindName) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = levelOf(player, core);
         com.senne.imttech.logic.LogicStore store = core.logic();
         String name = com.senne.imttech.logic.InputDeviceBlockEntity.cleanName(newName);
         if (name.isEmpty()) {
@@ -1425,7 +1446,7 @@ public final class SecurityOs {
 
     /** Een bestand van de SD-kaart openen in Notes (de inhoud gaat één keer naar het scherm, zoals bij een gewoon bestand). */
     private static void openCardFile(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String path) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = levelOf(player, core);
         var view = com.senne.imttech.sdcard.SdDesktop.view(level, sdHolder(level, core, session));
         if (com.senne.imttech.sdcard.SdDesktop.cardFile(view, path) == null) {
             notify(player, core, session, VirtualFs.nameOf(path) + ": no such file on the SD card", true);
@@ -1437,7 +1458,7 @@ public final class SecurityOs {
 
     /** De code van een open programma op de SD-kaart bekijken voor je het installeert (op slot: nooit). */
     private static void viewCardProgram(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String name) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = levelOf(player, core);
         var view = com.senne.imttech.sdcard.SdDesktop.view(level, sdHolder(level, core, session));
         String code = com.senne.imttech.sdcard.SdDesktop.code(view, name);
         if (code == null) {
@@ -1469,8 +1490,8 @@ public final class SecurityOs {
     private static void renameInput(ServerPlayer player, SecurityCoreBlockEntity core, Session session, BlockPos pos, String name) {
         String clean = com.senne.imttech.logic.InputDeviceBlockEntity.cleanName(name);
         // Een lezer, paneel of (hoofdstuk 38) switch: alles met een naam in het blok zelf.
-        if (clean.isEmpty() || !SecurityCores.linkedTo(player.serverLevel(), core, pos)
-                || !(player.serverLevel().getBlockEntity(pos) instanceof com.senne.imttech.lan.NamedDevice device)) {
+        if (clean.isEmpty() || !SecurityCores.linkedTo(levelOf(player, core), core, pos)
+                || !(levelOf(player, core).getBlockEntity(pos) instanceof com.senne.imttech.lan.NamedDevice device)) {
             notify(player, core, session, "That name cannot be used", true);
             return;
         }
@@ -1649,7 +1670,7 @@ public final class SecurityOs {
             notify(player, core, session, "Password rejected: " + problem, true);
             return;
         }
-        core.setPassword(newPassword, player.serverLevel().random);
+        core.setPassword(newPassword, levelOf(player, core).random);
         core.logEvent(EventLog.Type.SYSTEM, player.getGameProfile().getName() + " changed the password");
         // Een nieuw wachtwoord verbreekt elke andere sessie op deze kern.
         kickOthers(player, core.getBlockPos());
@@ -1685,7 +1706,7 @@ public final class SecurityOs {
     }
 
     private static void setIp(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String typed, boolean random) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = levelOf(player, core);
         CoreNetworkData network = CoreNetworkData.get(level);
         String ip = random ? network.randomFree(level.random) : typed.strip();
         String problem = random ? null : IpAddresses.problem(ip);
@@ -1765,7 +1786,7 @@ public final class SecurityOs {
 
     /** Een toegangsverzoek beantwoorden (hoofdstuk 49, de app Requests). */
     private static void answerRequest(ServerPlayer player, SecurityCoreBlockEntity core, Session session, int id, boolean accepted) {
-        if (!com.senne.imttech.logic.AuthRequests.answer(player.serverLevel(), core, id, accepted, player)) {
+        if (!com.senne.imttech.logic.AuthRequests.answer(levelOf(player, core), core, id, accepted, player)) {
             notify(player, core, session, "That request is gone: it was answered already, or the time ran out.", true);
             return;
         }
@@ -1856,7 +1877,7 @@ public final class SecurityOs {
         if (session == null || !session.core().equals(corePos)) {
             return null;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = sessionLevel(player, session);
         if (!level.isLoaded(corePos) || !(level.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity core)) {
             return null;
         }
@@ -1954,7 +1975,7 @@ public final class SecurityOs {
 
     private static void sendSnapshot(ServerPlayer player, SecurityCoreBlockEntity core, Session session) {
         ModNetwork.sendTo(player, new OsSnapshotPayload(core.getBlockPos(),
-                snapshot(core, player.serverLevel(), session, isOwner(player, core))));
+                snapshot(core, levelOf(player, core), session, isOwner(player, core))));
     }
 
     /**
@@ -2381,8 +2402,8 @@ public final class SecurityOs {
         if (session == null) {
             return;
         }
-        ServerLevel level = player.serverLevel();
-        if (level.dimension() != session.dimension
+        ServerLevel level = sessionLevel(player, session);
+        if (!session.remote() && player.serverLevel().dimension() != session.dimension
                 || !(level.getBlockEntity(session.core()) instanceof SecurityCoreBlockEntity core)
                 || !player.isAlive()
                 || !session.remote() && player.distanceToSqr(session.anchor.getCenter()) > REACH * REACH) {

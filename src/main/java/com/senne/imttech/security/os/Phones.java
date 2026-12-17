@@ -275,15 +275,24 @@ public final class Phones {
         return ItemStack.EMPTY;
     }
 
-    /** De kern met dit IP, als hij in deze wereld staat (zo nodig wordt zijn stuk wereld geladen). */
+    /** De kern met dit IP, als hij in deze wereld staat of een transmitter heeft (zo nodig wordt zijn stuk wereld geladen). */
     static @Nullable SecurityCoreBlockEntity coreByIp(ServerLevel level, String ip) {
         GlobalPos where = CoreNetworkData.get(level).find(ip);
-        if (where == null || !where.dimension().equals(level.dimension())) {
+        if (where == null) {
+            return null;
+        }
+        // Hoofdstuk 143: een kern in een andere dimensie bereikt de telefoon alleen met een Interdimensional Transmitter met stroom.
+        if (!where.dimension().equals(level.dimension())
+                && !CoreNetworkData.get(level).hasTransmitter(level.getServer(), where)) {
+            return null;
+        }
+        ServerLevel there = level.getServer().getLevel(where.dimension());
+        if (there == null) {
             return null;
         }
         BlockPos pos = where.pos();
-        level.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        return level.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core ? core : null;
+        there.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        return there.getBlockEntity(pos) instanceof SecurityCoreBlockEntity core ? core : null;
     }
 
     /** Een antwoord voor het scherm van de telefoon (waarom het niet lukte). */

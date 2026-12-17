@@ -79,7 +79,7 @@ public final class GlassesUplink {
         boolean reachable = where != null && !where.dimension().equals(player.level().dimension())
                 && CoreNetworkData.get(player.server).hasTransmitter(player.server, where);
         SecurityCoreBlockEntity core = SecurityOs.connect(player, ip, password, message -> reply(player, false,
-                message.contains("another dimension") ? "No signal: that system is in another dimension and has no powered "
+                message.contains("another dimension and has no") ? "No signal: that system is in another dimension and has no powered "
                         + "Interdimensional Transmitter." : message), reachable);
         if (core == null) {
             return; // SecurityOs.connect zei al waarom niet (geen systeem, geen stroom, fout wachtwoord...)
