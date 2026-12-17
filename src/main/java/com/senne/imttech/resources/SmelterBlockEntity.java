@@ -221,29 +221,43 @@ public class SmelterBlockEntity extends BlockEntity {
     }
 
     /**
-     * Vloeibaar ijzer wegsturen: eerst naar gietvormen die tegen de smelter staan, dan door het pijpennet (alleen als er een
-     * Pomp met stroom tegen een pijp staat) naar gietvormen die aan een pijp staan.
+     * Vloeibaar ijzer wegsturen: naar gietvormen die tegen de kubus aan staan (zonder pomp), en door pijpen die tegen de kubus
+     * aansluiten (alleen als er een Pomp met stroom tegen het pijpennet staat) naar gietvormen aan die pijpen. Je sluit dus
+     * aan op elke kant van de kubus; de voorkant van de smelter blijft vrij voor een Belt met klompjes.
      */
     private void flow(ServerLevel level, BlockPos pos, BlockState state) {
         int budget = Math.min(molten, Molten.flowPerTick());
-        Direction front = state.getValue(SmelterBlock.FACING);
-        // Alleen de voorkant praat met de buitenwereld (de rest zit in de casing).
-        BlockPos start = pos.relative(front);
+        BlockPos center = SmelterBlock.center(pos, state);
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        java.util.List<CastBlockEntity> direct = new java.util.ArrayList<>();
         java.util.List<CastBlockEntity> casts = new java.util.ArrayList<>();
         java.util.List<BlockPos> pumps = new java.util.ArrayList<>();
-        if (level.getBlockEntity(start) instanceof CastBlockEntity cast) {
-            casts.add(cast);
-        } else if (level.getBlockState(start).is(ModBlocks.PIPE.get())) {
-            queue.add(start);
-            seen.add(start);
+        boolean anyPipe = false;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (Direction dir : Direction.values()) {
+                        BlockPos next = center.offset(dx, dy, dz).relative(dir);
+                        if (Math.abs(next.getX() - center.getX()) <= 1 && Math.abs(next.getY() - center.getY()) <= 1
+                                && Math.abs(next.getZ() - center.getZ()) <= 1 || !seen.add(next)) {
+                            continue;
+                        }
+                        if (level.getBlockEntity(next) instanceof CastBlockEntity cast) {
+                            direct.add(cast);
+                        } else if (level.getBlockState(next).is(ModBlocks.PIPE.get())) {
+                            queue.add(next);
+                            anyPipe = true;
+                        }
+                    }
+                }
+            }
         }
-        while (!queue.isEmpty() && seen.size() <= MAX_PIPES) {
+        while (!queue.isEmpty() && seen.size() <= MAX_PIPES * 4) {
             BlockPos at = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = at.relative(dir);
-                if (next.equals(pos) || !seen.add(next)) {
+                if (!seen.add(next)) {
                     continue;
                 }
                 BlockState nextState = level.getBlockState(next);
@@ -256,20 +270,15 @@ public class SmelterBlockEntity extends BlockEntity {
                 }
             }
         }
-        boolean viaPipes = !seen.contains(start) || !(level.getBlockEntity(start) instanceof CastBlockEntity);
-        if (viaPipes && level.getBlockState(start).is(ModBlocks.PIPE.get())) {
-            boolean pumped = false;
+        if (anyPipe) {
             for (BlockPos pump : pumps) {
                 if (PowerGrid.pay(level, pump, ImtConfig.Power.PIPE_PUMP)) {
-                    pumped = true;
+                    direct.addAll(casts);
                     break;
                 }
             }
-            if (!pumped) {
-                return;
-            }
         }
-        for (CastBlockEntity cast : casts) {
+        for (CastBlockEntity cast : direct) {
             if (budget <= 0) {
                 break;
             }

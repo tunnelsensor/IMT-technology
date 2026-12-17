@@ -90,6 +90,7 @@ public class CastBlockEntity extends BlockEntity {
             if (moved > 0 && action.execute()) {
                 molten += moved;
                 setChanged();
+                refresh();
             }
             return moved;
         }
@@ -129,7 +130,23 @@ public class CastBlockEntity extends BlockEntity {
         ItemStack out = ingot;
         ingot = ItemStack.EMPTY;
         setChanged();
+        refresh();
         return out;
+    }
+
+    /** Zet het uiterlijk van het blok goed: leeg, gevuld of een ingot klaar. */
+    private void refresh() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState now = getBlockState();
+        if (!now.hasProperty(CastBlock.FILL)) {
+            return;
+        }
+        int fill = !ingot.isEmpty() ? 2 : molten > 0 ? 1 : 0;
+        if (now.getValue(CastBlock.FILL) != fill) {
+            level.setBlock(worldPosition, now.setValue(CastBlock.FILL, fill), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
     }
 
     /** Neemt tot {@code amount} mB aan (geeft terug hoeveel er echt in ging). Vol of nog een ingot erin: niets. */
@@ -141,6 +158,7 @@ public class CastBlockEntity extends BlockEntity {
         if (moved > 0) {
             molten += moved;
             setChanged();
+            refresh();
         }
         return moved;
     }
@@ -156,6 +174,7 @@ public class CastBlockEntity extends BlockEntity {
                 ingot = new ItemStack(Items.IRON_INGOT);
             }
             setChanged();
+            refresh();
         }
     }
 

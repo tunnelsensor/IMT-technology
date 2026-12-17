@@ -137,9 +137,12 @@ public class BeltBlockEntity extends BlockEntity {
         if (back == null) {
             return;
         }
+        IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing), facing.getOpposite());
         for (int slot = 0; slot < back.getSlots(); slot++) {
             ItemStack probe = back.extractItem(slot, batch(), true);
-            if (probe.isEmpty()) {
+            // Alleen pakken wat voor hem past, anders blijft de band vastzitten op iets wat niemand wil (zoals vuursteen
+            // voor een smelter).
+            if (probe.isEmpty() || front != null && insertAll(front, probe.copy(), true).getCount() == probe.getCount()) {
                 continue;
             }
             if (!PowerGrid.pay(level, pos, ImtConfig.Power.BELT)) {

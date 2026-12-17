@@ -23,10 +23,19 @@ import org.jetbrains.annotations.Nullable;
 /** De gietvorm (hoofdstuk 142, ronde 2): vult met vloeibaar ijzer en geeft na het afkoelen een ijzeren ingot. */
 public class CastBlock extends BaseEntityBlock {
     public static final MapCodec<CastBlock> CODEC = simpleCodec(CastBlock::new);
+    /** 0 = leeg, 1 = vloeibaar ijzer erin, 2 = een ingot klaar. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty FILL =
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("fill", 0, 2);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
 
     public CastBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FILL, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FILL);
     }
 
     @Override

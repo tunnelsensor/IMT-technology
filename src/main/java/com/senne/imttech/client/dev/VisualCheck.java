@@ -4340,6 +4340,31 @@ public final class VisualCheck {
             });
         }
 
+        // --- De grondstoffenketen (hoofdstuk 142): pomp, zeefblok, belt, smelter met zijn kubus, pijp en gietvormen aan het werk,
+        // het scherm van het zeefblok, en de bril op de ketting van dichtbij. (-Ponly=resources)
+        if (want("resources")) {
+            BlockPos b = RESOURCES;
+            t.onServer(0, VisualCheck::buildResourceChain);
+            t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
+            t.stand(60, b.getX() + 4.0, b.getY(), b.getZ() + 10.0, 180, 25);
+            t.lookAt(5, new Vec3(b.getX() + 4.0, b.getY() + 0.2, b.getZ() + 1.0));
+            t.shot(200, "x01_chain_overview");
+            t.stand(5, b.getX() + 1.5, b.getY(), b.getZ() + 4.5, 180, 20);
+            t.lookAt(5, new Vec3(b.getX() + 1.5, b.getY() + 0.3, b.getZ()));
+            t.shot(10, "x02_pump_sieve_belt");
+            t.stand(5, b.getX() + 4.0, b.getY(), b.getZ() + 6.5, 180, 15);
+            t.lookAt(5, new Vec3(b.getX() + 4.0, b.getY() + 0.3, b.getZ() + 2.5));
+            t.shot(10, "x03_casts_and_pipes");
+            t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
+            t.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(RESOURCES.east()) instanceof com.senne.imttech.resources.SieveBlockEntity sieve) {
+                    player.openMenu(sieve);
+                }
+            });
+            t.shot(20, "x04_sieve_screen");
+            t.close(5);
+        }
+
         // --- Barsten herstellen (hoofdstuk 11): de Crusher en de Compactor aan het werk, elk naast een
         // generator, hun schermen (gebarsten stenen bakstenen erin en poeder eruit; obsidiaanpoeder erin
         // en obsidiaan eruit), en gebarsten blokken en poeder in je hotbar, in je hand en op de grond.
@@ -6862,6 +6887,67 @@ public final class VisualCheck {
             port.revalidate(level);
             port.fill(6_000_000L);
         }
+    }
+
+    /** Waar de grondstoffenketen van hoofdstuk 142 begint (de pomp); de rest staat naar het oosten. */
+    static final BlockPos RESOURCES = new BlockPos(140, -60, 170);
+
+    private static void generator(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+        if (level.getBlockEntity(pos) instanceof com.senne.imttech.station.ChargerBlockEntity generator) {
+            generator.fill(500_000);
+        }
+    }
+
+    /**
+     * Pomp op water, zeefblok met een ijzeren mesh (grind erin, water erbij), een belt naar de smelter, de smelter met zijn
+     * kubus van casings en klompjes erin, een gietvorm tegen de kubus en een gietvorm achter een pijp met een eigen pomp.
+     */
+    static void buildResourceChain(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos b = RESOURCES;
+        int x = b.getX(), y = b.getY(), z = b.getZ();
+        level.setBlockAndUpdate(b.below(), Blocks.WATER.defaultBlockState());
+        generator(level, b.west());
+        level.setBlockAndUpdate(b, ModBlocks.PUMP.get().defaultBlockState()
+                .setValue(com.senne.imttech.resources.PumpBlock.FACING, Direction.EAST));
+        level.setBlockAndUpdate(b.east(), ModBlocks.SIEVE.get().defaultBlockState());
+        if (level.getBlockEntity(b.east()) instanceof com.senne.imttech.resources.SieveBlockEntity sieve) {
+            sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.SLOT_MESH,
+                    new net.minecraft.world.item.ItemStack(ModItems.MESH_DIAMOND.get()));
+            sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.SLOT_IN,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GRAVEL, 64));
+            sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.FIRST_OUT,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 12));
+            sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.FIRST_OUT + 1,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FLINT, 5));
+        }
+        BlockPos belt = new BlockPos(x + 2, y, z);
+        generator(level, belt.north());
+        level.setBlockAndUpdate(belt, ModBlocks.BELT.get().defaultBlockState()
+                .setValue(com.senne.imttech.resources.BeltBlock.FACING, Direction.EAST));
+        BlockPos center = new BlockPos(x + 4, y, z);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dy != 0 || dz != 0) {
+                        level.setBlockAndUpdate(center.offset(dx, dy, dz), ModBlocks.SMELTER_CASING.get().defaultBlockState());
+                    }
+                }
+            }
+        }
+        level.setBlockAndUpdate(center.west(), ModBlocks.SMELTER.get().defaultBlockState()
+                .setValue(com.senne.imttech.resources.SmelterBlock.FACING, Direction.WEST));
+        generator(level, center.east(2));
+        if (level.getBlockEntity(center.west()) instanceof com.senne.imttech.resources.SmelterBlockEntity smelter) {
+            smelter.handler().insertItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 40), false);
+        }
+        level.setBlockAndUpdate(center.south(2), ModBlocks.CAST.get().defaultBlockState());
+        level.setBlockAndUpdate(center.south(2).west(), ModBlocks.PIPE.get().defaultBlockState());
+        level.setBlockAndUpdate(center.south(3).west(), ModBlocks.PIPE.get().defaultBlockState());
+        level.setBlockAndUpdate(center.south(4).west(), ModBlocks.CAST.get().defaultBlockState());
+        level.setBlockAndUpdate(center.south(3).west(2), ModBlocks.PUMP.get().defaultBlockState());
+        generator(level, center.south(3).west(3));
     }
 
     /** Waar de Crusher van hoofdstuk 11 staat; de Compactor staat twee blokken oostelijker (zie "repair"). */
