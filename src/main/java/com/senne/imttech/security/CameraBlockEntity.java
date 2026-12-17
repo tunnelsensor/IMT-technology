@@ -52,6 +52,10 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     private float pan;
     /** Graden omlaag (+) of omhoog (-) van zijn gewone kanteling. */
     private float tilt;
+    /** Hoofdstuk 146: zit er een face chip in? Dan meldt hij wie hij ziet aan when seen:. */
+    private boolean faceChip;
+    /** Wanneer elke speler het laatst gemeld werd (alleen op de server, niet bewaard). */
+    private final java.util.Map<java.util.UUID, Long> lastSeen = new java.util.HashMap<>();
 
     public CameraBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SECURITY_CAMERA.get(), pos, state);
@@ -99,6 +103,16 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         owner = player.getUUID();
         ownerName = player.getGameProfile().getName();
         setChanged();
+    }
+
+    public boolean hasFaceChip() {
+        return faceChip;
+    }
+
+    /** Een face chip erin (true) of eruit (false). */
+    public void setFaceChip(boolean faceChip) {
+        this.faceChip = faceChip;
+        changed();
     }
 
     public float pan() {
@@ -173,6 +187,55 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         if ((level.getGameTime() + pos.hashCode()) % 40 == 0) {
             updateOnline(level, pos, state);
         }
+        if (faceChip && state.getValue(CameraBlock.ONLINE) && (level.getGameTime() + pos.hashCode()) % SEE_INTERVAL == 0) {
+            lookForPlayers(level, pos, state);
+        }
+    }
+
+    /** Zo vaak (ticks) kijkt een camera met een face chip om zich heen. */
+    public static final int SEE_INTERVAL = 10;
+    /** Zo ver (blokken) ziet hij een gezicht, en zo breed (graden, elke kant) is zijn blikveld. */
+    public static final double SEE_RANGE = 16;
+    public static final double SEE_HALF_ANGLE = 50;
+    /** Dezelfde speler meldt hij hooguit zo vaak (ticks). */
+    public static final int SEE_AGAIN = 100;
+
+    /**
+     * Hoofdstuk 146: ziet hij een speler (in zijn blikveld, op afstand, zonder muur ertussen)? Dan start when seen: bij de
+     * kern van zijn netwerk. Dezelfde speler meldt hij pas na {@link #SEE_AGAIN} ticks weer. Een speler die zich verbergt
+     * (onzichtbaar) of in creative/spectator zit, ziet hij niet.
+     */
+    private void lookForPlayers(ServerLevel level, BlockPos pos, BlockState state) {
+        SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, pos);
+        if (core == null || !com.senne.imttech.logic.LogicRunner.listensToSeen(core)) {
+            return;
+        }
+        Vec3 eye = eye(pos, state);
+        Vec3 look = Vec3.directionFromRotation(pitch(), yaw());
+        long now = level.getGameTime();
+        lastSeen.values().removeIf(t -> now - t > SEE_AGAIN * 4L);
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.isInvisible() || player.distanceToSqr(eye) > SEE_RANGE * SEE_RANGE) {
+                continue;
+            }
+            Vec3 face = player.getEyePosition();
+            Vec3 toward = face.subtract(eye);
+            if (toward.lengthSqr() < 1.0e-4 || Math.toDegrees(Math.acos(Mth.clamp(look.dot(toward.normalize()), -1, 1))) > SEE_HALF_ANGLE) {
+                continue;
+            }
+            net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(eye, face,
+                    net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                continue;
+            }
+            Long last = lastSeen.get(player.getUUID());
+            if (last != null && now - last < SEE_AGAIN) {
+                continue;
+            }
+            lastSeen.put(player.getUUID(), now);
+            com.senne.imttech.logic.LogicRunner.seen(level, core, name.isEmpty() ? "Camera" : name,
+                    player.getGameProfile().getName(), BaseTrust.trustedHere(level, pos, player));
+        }
     }
 
     /**
@@ -214,6 +277,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         tag.putString("Name", name);
         tag.putFloat("Pan", pan);
         tag.putFloat("Tilt", tilt);
+        tag.putBoolean("FaceChip", faceChip);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -226,6 +290,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         name = tag.getString("Name");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+        faceChip = tag.getBoolean("FaceChip");
         pan = Mth.clamp(tag.getFloat("Pan"), -MAX_TURN, MAX_TURN);
         tilt = Mth.clamp(tag.getFloat("Tilt"), -MAX_TURN, MAX_TURN);
     }

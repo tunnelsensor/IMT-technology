@@ -53,6 +53,8 @@ public final class ModItems {
                     .fireResistant());
 
     /** Onderdeel om de bril en het laadstation te craften. */
+    /** Hoofdstuk 146: de face chip. Zet hem in een bewakingscamera (rechtsklik): die meldt dan wie hij ziet (when seen:). */
+    public static final DeferredItem<Item> FACE_CHIP = ITEMS.registerSimpleItem("face_chip");
     public static final DeferredItem<Item> COMPUTER_CHIP = ITEMS.registerSimpleItem("computer_chip",
             new Item.Properties().rarity(Rarity.UNCOMMON));
 

@@ -211,7 +211,11 @@ public sealed interface Expr {
         PASSED("passed", Type.BOOL, "true if the trainee passed (reached the goal, or survived the time)", Op.TRAINING_ENDED),
         // Na when logged: (hoofdstuk 138) de nieuwe regel in je logboek.
         LOG_TEXT("log.text", Type.TEXT, "the text of the new log line", Op.LOGGED),
-        LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED);
+        LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED),
+        // Na when seen: (hoofdstuk 146) de speler die een camera met een face chip zag.
+        SEEN_NAME("seen.name", Type.TEXT, "the name of the player the camera sees", Op.SEEN),
+        SEEN_TRUSTED("seen.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.SEEN),
+        SEEN_CAMERA("seen.camera", Type.TEXT, "the name of the camera that sees the player", Op.SEEN);
 
         final String name;
         final Type type;

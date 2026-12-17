@@ -175,6 +175,33 @@ public class CameraBlock extends FaceAttachedHorizontalDirectionalBlock implemen
      * (hoofdstuk 93, jouw wens: "zorgen dat je cam kunt renamen door shift klik zoals bij een keycardreader"): het
      * naamscherm, als je mag (zie CameraNames). Met iets in je hand en sneak slaat Minecraft dit zelf over.
      */
+    /** Hoofdstuk 146: een face chip in de camera (rechtsklik met de chip), als je hem mag aanpassen (zie BaseTrust). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(com.senne.imttech.registry.ModItems.FACE_CHIP.get())) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.getBlockEntity(pos) instanceof CameraBlockEntity camera) {
+            if (level instanceof ServerLevel && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                if (!BaseTrust.mayEdit(serverPlayer, camera)) {
+                    return net.minecraft.world.ItemInteractionResult.FAIL;
+                }
+                if (camera.hasFaceChip()) {
+                    serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.chip_full"), true);
+                    return net.minecraft.world.ItemInteractionResult.FAIL;
+                }
+                camera.setFaceChip(true);
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.chip_in"), true);
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isSecondaryUseActive()) {

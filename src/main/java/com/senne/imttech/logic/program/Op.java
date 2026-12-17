@@ -67,6 +67,11 @@ public enum Op {
      * een diagram zichzelf eindeloos starten.
      */
     LOGGED(Kind.TRIGGER, "logged", Arg.NONE, Arg.NONE, "A new line in the log: log.text, log.kind. flag(...) marks it"),
+    /**
+     * {@code when seen:} (hoofdstuk 146): een bewakingscamera met een face chip ziet een speler ({@code seen.name},
+     * {@code seen.trusted}, {@code seen.camera}). Het diagram beslist zelf met if/else wie erdoor mag.
+     */
+    SEEN(Kind.TRIGGER, "seen", Arg.NONE, Arg.NONE, "A camera with a face chip sees a player: seen.name, seen.trusted, seen.camera"),
 
     // ---------------------------------------------------------------- Je eigen blokjes (functies)
     /** Een eigen blok: in de code {@code def open_lab():} met de acties eronder. De tekst is de naam. */
@@ -506,7 +511,7 @@ public enum Op {
             case KEYCARD, CODEPANEL, BUTTON, LEVER, REQUEST, TURNED_ON, TURNED_OFF, ACCEPT, DENY, MESSAGE,
                  TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED, SQUAD_DOWN -> kind == ProgramKind.SERVER;
             // Hoofdstuk 138: het logboek nakijken doet de server.
-            case LOGGED, FLAG -> kind == ProgramKind.SERVER;
+            case LOGGED, FLAG, SEEN -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
             case ORDER, ACTIVATE, DEACTIVATE -> kind == ProgramKind.SERVER || kind == ProgramKind.TRAINING_END;
             case HIT -> kind == ProgramKind.TRAINING_END;
@@ -539,7 +544,7 @@ public enum Op {
         return switch (this) {
             // Hoofdstuk 138: logged en flag ook niet (een oud programma mag een naam flag of een def flag() hebben).
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
-            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, FLAG, PLAYSOUND, PLAYTEXT -> false;
+            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, SEEN, FLAG, PLAYSOUND, PLAYTEXT -> false;
             default -> true;
         };
     }
