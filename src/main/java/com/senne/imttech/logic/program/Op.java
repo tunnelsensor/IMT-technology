@@ -181,7 +181,7 @@ public enum Op {
     /** {@code place_down()}: een blok onder zichzelf zetten: de auto komt één blok hoger te staan (zoals jij een pilaar bouwt). */
     PLACE_DOWN(Kind.ACTION, "place_down", Arg.VALUES, Arg.NONE, "Put a block under the car: it ends one block higher (a pillar)"),
     /** {@code harvest()}: het volgroeide gewas vóór de auto oogsten (hoofdstuk 141, alleen een farming RC Car). */
-    HARVEST(Kind.ACTION, "harvest", Arg.NONE, Arg.NONE, "Harvest the fully grown crop in front of the car (farming RC Car only)"),
+    HARVEST(Kind.ACTION, "harvest", Arg.NONE, Arg.NONE, "Harvest the crop in front of the car, also a young one: ask car.crop_ready first to wait (farming RC Car only)"),
     /** {@code collect()}: wat er rond de auto op de grond ligt, gaat in zijn kofferbak. */
     COLLECT(Kind.ACTION, "collect", Arg.NONE, Arg.NONE, "Pick up the items that lie around the car"),
     /** {@code unload()}: de kofferbak leegmaken in de kist vóór de auto (geen kist: op de grond voor hem). */

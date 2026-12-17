@@ -2694,8 +2694,8 @@ De soort gaat mee in het item: oppakken en weer neerzetten verandert hem niet. E
 mining auto.
 
 **Oogsten met `harvest()`.** Alleen een farming auto kent `harvest()`: hij oogst het gewas vóór hem, op de hoogte van zijn
-arm, en alleen als het **volgroeid** is. Een jong gewas blijft staan en `car.blocked` wordt waar (je programma kan dan
-wachten of verder rijden). Wat kan: tarwe, wortels, aardappels, bieten, nether wart en cacao (die zaaien zich meteen
+arm, en **alles**, ook een jong gewas. Wil je alleen het volgroeide, vraag dan eerst `if car.crop_ready:` (waar als het
+gewas vóór de auto volgroeid is). Wat kan: tarwe, wortels, aardappels, bieten, nether wart en cacao (die zaaien zich meteen
 opnieuw), zoete bessen (de struik blijft), suikerriet, cactus, bamboe en kelp (hun onderste blok blijft staan, zodat ze
 terug groeien; met `arm_up()` snijd je hoger) en meloenen en pompoenen. Een oogst kost `harvestCost` energie (`[rcCar]` in
 `imttech.toml`). Wat hij oogst, gaat in zijn kofferbak.

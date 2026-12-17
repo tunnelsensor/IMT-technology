@@ -261,8 +261,8 @@ public final class CarScenes {
         s.actor("car", type, 30, 0, EAST, farm, start);
         s.idle(30);
         s.text(150, new Vec3(4.5, 3.0, 1.5), Side.RIGHT,
-                "*harvest()* first checks whether the crop in front is *fully grown*. A young one stays (*car.blocked* turns"
-                        + " true, so your program can wait); a grown one is harvested and *sown again*.");
+                "*harvest()* cuts whatever is in front, also a young crop. Ask *car.crop_ready* first (*if car.crop_ready:*)"
+                        + " to leave the young ones standing; a grown one is harvested and *sown again*.");
         Vec3 at = new Vec3(2.5, 1, 2.5);
         s.actor("car", type, 8, 8, EAST, farm, start, at);
         s.idle(8);

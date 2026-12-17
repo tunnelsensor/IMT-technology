@@ -2909,5 +2909,5 @@
   "item.imttech.rc_car_storage": "Storage RC Car",
   "tooltip.imttech.rc_car.kind.mining": "Mining RC Car: drill and arm",
   "tooltip.imttech.rc_car.kind.storage": "Storage RC Car: works for your storage system",
-  "tooltip.imttech.rc_car.kind.farming": "Farming RC Car: harvest() fully grown crops"
+  "tooltip.imttech.rc_car.kind.farming": "Farming RC Car: harvest() crops (ask car.crop_ready for fully grown ones)"
 }

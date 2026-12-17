@@ -218,7 +218,7 @@ public final class RcCarGameTests {
                 "Ctrl+Spatie stelt in een autoprogramma een relais of goto voor: " + labels);
         List<String> values = CodeCompletion.complete(List.of("def a():", "    if "), 1, 7, data).items().stream()
                 .map(CodeCompletion.Item::label).toList();
-        for (String word : List.of("block()", "block_up()", "block_down()", "car.battery", "car.blocked", "car.full", "car.arm",
+        for (String word : List.of("block()", "block_up()", "block_down()", "car.battery", "car.blocked", "car.crop_ready", "car.full", "car.arm",
                 "chest.free", "item(\"...\")", "chest.count(\"...\")", "trunk.count(\"...\")", "in chest()", "in trunk()")) {
             check(values.contains(word), "Ctrl+Spatie stelt " + word + " niet voor na if: " + values);
         }

@@ -687,8 +687,15 @@ public final class CarWork {
         return state.getValue(age) >= age.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
     }
 
+    /** Staat er vóór de auto een gewas dat volgroeid is ({@code car.crop_ready})? */
+    public static boolean cropReady(net.minecraft.world.level.Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return cropOf(state) != Crop.NONE && mature(state);
+    }
+
     /**
-     * Oogst het gewas vóór de auto (op de hoogte van zijn arm), maar alleen als het volgroeid is. Een gewas met een
+     * Oogst het gewas vóór de auto (op de hoogte van zijn arm), ook als het nog niet volgroeid is: wil je wachten, vraag dan
+     * eerst {@code car.crop_ready} (18 december, uit de showcase-notities). Een gewas met een
      * leeftijd (tarwe, wortels, aardappels, bieten, nether wart, cacao) gaat daarna terug naar het begin, een
      * zoete-bessenstruik naar de helft; een hoog gewas (suikerriet, cactus, bamboe, kelp) laat zijn onderste blok staan;
      * een meloen of pompoen is meteen weg. Alleen een farming auto doet dit.
@@ -722,9 +729,6 @@ public final class CarWork {
                 car.brain().report("it leaves the bottom block of this plant standing: raise the arm to cut higher up");
                 return Result.NOTHING;
             }
-        } else if (!mature(state)) {
-            car.brain().report("that crop is not fully grown yet");
-            return Result.NOTHING;
         }
         if (!car.hasEnergy(ImtConfig.RcCar.HARVEST_COST)) {
             return Result.NO_POWER;

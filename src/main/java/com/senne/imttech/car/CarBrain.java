@@ -634,6 +634,7 @@ public final class CarBrain {
                     case "car.facing" -> body.facing().getName();
                     case "car.name" -> car.displayName();
                     case "car.blocked" -> body.blocked();
+                    case "car.crop_ready" -> CarWork.cropReady(car.level(), body.front());
                     case "car.full" -> CarWork.full(car.trunk());
                     case "car.items" -> (double) CarWork.itemsIn(car.trunk());
                     case "car.blocks" -> (double) CarWork.blocksIn(car.trunk());

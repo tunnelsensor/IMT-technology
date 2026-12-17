@@ -161,6 +161,7 @@ public sealed interface Expr {
         CAR_FACING("car.facing", Type.TEXT, "where the car looks: \"north\", \"east\", \"south\" or \"west\"", null),
         CAR_NAME("car.name", Type.TEXT, "the name of the car", null),
         CAR_BLOCKED("car.blocked", Type.BOOL, "true if its last step, mine or place did not work (something in the way, a block it cannot break, an empty trunk)", null),
+        CAR_CROP_READY("car.crop_ready", Type.BOOL, "true if the crop in front of the car (at the height of its arm) is fully grown. harvest() cuts every crop, also a young one: use if car.crop_ready: to wait", null),
         CAR_FULL("car.full", Type.BOOL, "true if the trunk of the car has no empty slot left", null),
         CAR_ITEMS("car.items", Type.NUMBER, "how many items are in the trunk of the car", null),
         CAR_BLOCKS("car.blocks", Type.NUMBER, "how many blocks the car can still place (the blocks in its trunk)", null),

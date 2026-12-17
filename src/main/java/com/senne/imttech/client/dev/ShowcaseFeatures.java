@@ -2370,7 +2370,7 @@ final class ShowcaseFeatures {
                 + "zes tarwe, om en om jong en volgroeid, met de basis van de auto's schuin achter je. Eerst zijn scherm "
                 + "(sneak + rechtsklik): onderaan staan nu ook de knoppen Program en Code. Code opent de editor met zijn eigen "
                 + "programma (def farm), dat je zonder server op de auto zelf schrijft, met Check en Save on car. Terug: de "
-                + "functie farm. Hij oogst met harvest() alleen de volgroeide tarwe (die zaait zich meteen opnieuw: de aren "
+                + "functie farm. Hij oogst met harvest() achter if car.crop_ready: alleen de volgroeide tarwe (zonder die voorwaarde oogst harvest() alles, ook jonge tarwe; die zaait zich meteen opnieuw: de aren "
                 + "gaan terug naar de laagste stand), de jonge tarwe laat hij staan, en rijdt dan naar de volgende. Zijn "
                 + "kofferbak vult zich met tarwe.",
                 RcCarTour.FARM_FROM, 143, 15, RcCarTour::farmShowcase);

@@ -625,7 +625,8 @@ final class RcCarTour {
     private static final String FARM_CODE = """
             def farm():
                 for i in range(6):
-                    harvest()
+                    if car.crop_ready:
+                        harvest()
                     forward(1)
             """;
 

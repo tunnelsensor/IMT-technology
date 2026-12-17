@@ -66,8 +66,9 @@ public final class RcCarKindGameTests {
     }
 
     /**
-     * harvest(): een volgroeid gewas wordt geoogst en zaait zich opnieuw, een jong gewas blijft staan (car.blocked), een
-     * mining auto oogst niets, en van suikerriet blijft het onderste blok staan.
+     * harvest(): een volgroeid gewas wordt geoogst en zaait zich opnieuw, ook een jong gewas gaat weg (18 december: "harvesting
+     * moet altijd alles harvesten"), met if car.crop_ready: wacht hij op een jong gewas, een mining auto oogst niets, en van
+     * suikerriet blijft het onderste blok staan.
      */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void rc_car_harvests_only_grown_crops(GameTestHelper helper) {
@@ -81,24 +82,28 @@ public final class RcCarKindGameTests {
         helper.setBlock(a.north(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
         helper.setBlock(b.north(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3));
         helper.setBlock(c.north(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        BlockPos e = new BlockPos(5, 2, 11);
+        helper.setBlock(e.north().below(), Blocks.FARMLAND);
+        helper.setBlock(e.north(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3));
         helper.setBlock(d.north().below(), Blocks.DIRT); // zand zou vallen
         helper.setBlock(d.north().below().east(), Blocks.WATER); // suikerriet wil water naast zijn voet
         helper.setBlock(d.north(), Blocks.SUGAR_CANE);
         RcCarEntity grown = car(helper, a, RcKind.FARMING, "def go():\n    harvest()\n");
-        RcCarEntity young = car(helper, b, RcKind.FARMING, "def go():\n    harvest()\n");
+        RcCarEntity young = car(helper, b, RcKind.FARMING, "def go():\n    if car.crop_ready:\n        harvest()\n");
+        RcCarEntity eager = car(helper, e, RcKind.FARMING, "def go():\n    harvest()\n");
         RcCarEntity mining = car(helper, c, RcKind.MINING, "def go():\n    harvest()\n");
         RcCarEntity cane = car(helper, d, RcKind.FARMING, "def go():\n    harvest()\n");
-        for (RcCarEntity car : new RcCarEntity[] {grown, young, mining, cane}) {
+        for (RcCarEntity car : new RcCarEntity[] {grown, young, eager, mining, cane}) {
             check(car.brain().startFunction("go"), "De functie go begon niet");
         }
         helper.succeedWhen(() -> {
-            check(!grown.brain().busy() && !young.brain().busy() && !mining.brain().busy() && !cane.brain().busy(), "Nog bezig");
+            check(!grown.brain().busy() && !young.brain().busy() && !eager.brain().busy() && !mining.brain().busy() && !cane.brain().busy(), "Nog bezig");
             helper.assertBlockPresent(Blocks.WHEAT, a.north());
             check(helper.getBlockState(a.north()).getValue(CropBlock.AGE) == 0, "Het volgroeide gewas zaaide zich niet opnieuw");
             check(grown.trunk().countItem(Items.WHEAT) >= 1, "De farming auto kreeg geen tarwe");
             check(young.trunk().countItem(Items.WHEAT) == 0 && helper.getBlockState(b.north()).getValue(CropBlock.AGE) == 3,
-                    "Een jong gewas is geoogst");
-            check(young.body().blocked(), "Een jong gewas gaf geen car.blocked");
+                    "Met if car.crop_ready is een jong gewas toch geoogst");
+            check(helper.getBlockState(e.north()).getValue(CropBlock.AGE) == 0, "harvest() zonder voorwaarde oogstte een jong gewas niet");
             check(mining.trunk().countItem(Items.WHEAT) == 0 && helper.getBlockState(c.north()).getValue(CropBlock.AGE) == 7,
                     "Een mining auto oogstte");
             helper.assertBlockPresent(Blocks.SUGAR_CANE, d.north()); // het onderste blok blijft staan
