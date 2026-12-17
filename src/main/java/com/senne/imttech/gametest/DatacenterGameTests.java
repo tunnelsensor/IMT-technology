@@ -402,6 +402,39 @@ public final class DatacenterGameTests {
         helper.succeed();
     }
 
+    /**
+     * Hoofdstuk 145: een gestolen (gemijnde) kern. De dief krijgt alleen de diagrammen die in de eigen opslag van de kern
+     * passen; de rest stond op de SSD's van het datacenter en blijft daar. Eigenaar en instellingen blijven.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "datacenter")
+    public static void datacenter_stolen_core_keeps_only_own_storage(GameTestHelper helper) {
+        float coreMb = ImtConfig.Logic.CORE_STORAGE_MB;
+        float blockMb = ImtConfig.Logic.BLOCK_MB;
+        ServerLevel level = helper.getLevel();
+        Setup setup = datacenter(helper);
+        SecurityCoreBlockEntity core = setup.core();
+        diagram(core, "Alpha", false, "when keycard(\"R\"):\n    on(\"L\")\n");
+        diagram(core, "Beta", false, "when keycard(\"R\"):\n    on(\"L\")\n    on(\"M\")\n    on(\"N\")\n");
+        int sa = core.logic().program("Alpha").graph().size();
+        try {
+            ImtConfig.Logic.BLOCK_MB = 1.0f;
+            ImtConfig.Logic.CORE_STORAGE_MB = sa + 0.5f; // alleen Alpha past op de kern zelf
+            var packed = core.pack(level);
+            check(packed != null, "De kern kon niet worden ingepakt");
+            var config = com.senne.imttech.security.PackedCores.get(level).take(packed.id());
+            check(config != null, "De ingepakte kern is niet bewaard");
+            var stored = com.senne.imttech.logic.LogicStore.load(config.getCompound("Core").getCompound("Logic"));
+            check(stored.program("Alpha") != null, "Wat op de kern zelf past, ging niet mee");
+            check(stored.program("Beta") == null, "Wat alleen op de SSD's paste, ging toch mee met de dief");
+            check(core.logic().program("Beta") != null, "Het datacenter zelf verloor zijn diagram");
+        } finally {
+            ImtConfig.Logic.CORE_STORAGE_MB = coreMb;
+            ImtConfig.Logic.BLOCK_MB = blockMb;
+            LogicServer.forgetAll();
+        }
+        helper.succeed();
+    }
+
     /** Kloppen de tooltips van alle onderdelen met de getallen die nu in de config staan? */
     private static void checkTooltips(GameTestHelper helper) {
         String gpuLogic = plain(ImtConfig.Logic.GPU_LOGIC_POWER);
