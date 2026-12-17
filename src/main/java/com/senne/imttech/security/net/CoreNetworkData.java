@@ -131,6 +131,18 @@ public final class CoreNetworkData extends SavedData {
         setDirty();
     }
 
+    /**
+     * Hoofdstuk 149: de kern op deze plek is in een andere opgegaan (zie CoreMerges): zijn IP is vrij, maar zijn vaste nummer
+     * blijft (zijn keycards, apparaten en backups horen er nog bij).
+     */
+    public void dropIp(GlobalPos pos) {
+        String ip = byPos.remove(pos);
+        if (ip != null) {
+            byIp.remove(ip);
+            setDirty();
+        }
+    }
+
     /** Hoofdstuk 158: een willekeurig IP (10.x.y.z) dat nog niemand heeft, voor de knop Random in Settings. */
     public String randomFree(RandomSource random) {
         String ip;

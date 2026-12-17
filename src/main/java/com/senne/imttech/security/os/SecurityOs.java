@@ -204,6 +204,13 @@ public final class SecurityOs {
             return;
         }
         core.ensureSystem(level);
+        // Hoofdstuk 149: een kern die in een andere is opgegaan, heeft geen eigen desktop meer.
+        BlockPos mergedInto = com.senne.imttech.security.CoreMerges.hostOf(level, corePos);
+        if (mergedInto != null) {
+            player.displayClientMessage(Component.literal("This core is merged into another core (at " + mergedInto.toShortString()
+                    + "). Use that one.").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
         // Hoofdstuk 136: de map voor geluiden (playsound zoekt daar), ook op een kern van vóór vandaag.
         if (core.fs().get(VirtualFs.SOUNDS) == null && core.fs().count() < VirtualFs.MAX_NODES) {
             core.fs().mkdirs(VirtualFs.SOUNDS);
@@ -828,6 +835,7 @@ public final class SecurityOs {
                 close(player);
             }
             case "passwd" -> passwd(player, core, session, args.getString("pw"));
+            case "core_merge" -> mergeCores(player, core, session, args.getString("ip"), args.getString("pw")); // hoofdstuk 149
             case "ip_set" -> setIp(player, core, session, args.getString("ip"), args.getBoolean("random"));
             case "app_hide" -> hideApp(player, core, session, args.getString("app"), args.getBoolean("on"));
             case "auth_set" -> setAuth(player, core, session, args.getInt("len"), args.getInt("min"), args.getBoolean("old"));
@@ -1641,6 +1649,16 @@ public final class SecurityOs {
      * gaan eruit; brillen, telefoons en forwards van andere kernen die het oude IP gebruiken, moeten opnieuw verbinden.
      * Keycards, RC Cars en backups werken door: die kennen het vaste nummer van de kern, niet het IP.
      */
+    /** Hoofdstuk 149: een andere kern in deze opnemen (Settings > Merge). Alleen de eigenaar, en alleen bij de kern zelf. */
+    private static void mergeCores(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String ip, String password) {
+        if (!isOwner(player, core) || session.remote()) {
+            notify(player, core, session, "Only the owner can merge cores, at the core itself", true);
+            return;
+        }
+        com.senne.imttech.security.CoreMerges.Result result = com.senne.imttech.security.CoreMerges.merge(player, core, ip, password);
+        notify(player, core, session, result.text(), result.error());
+    }
+
     private static void setIp(ServerPlayer player, SecurityCoreBlockEntity core, Session session, String typed, boolean random) {
         ServerLevel level = player.serverLevel();
         CoreNetworkData network = CoreNetworkData.get(level);

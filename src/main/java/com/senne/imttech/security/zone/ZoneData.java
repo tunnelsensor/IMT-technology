@@ -55,6 +55,10 @@ public final class ZoneData extends SavedData {
         /** Had de kern de laatste keer genoeg stroom voor zichzelf en de zone? */
         private boolean powered = true;
         private List<ZoneBox> boxes = List.of();
+        /** Hoofdstuk 149: de kernen die in deze kern zijn opgegaan (zelfde dimensie). Hun bereik telt bij het onze. */
+        private List<BlockPos> partners = List.of();
+        /** Hoofdstuk 149: de kern waar deze kern in is opgegaan, of null. Zijn zone is dan leeg: alles staat bij die kern. */
+        private @Nullable BlockPos host;
         /** De kleinste doos om alle kubussen heen (om snel "hier zeker niet" te zeggen), of null zonder kubussen. */
         private @Nullable ZoneBox bounds;
         /** Hoeveel blokken de zone telt (kubussen die over elkaar liggen tellen één keer). */
@@ -89,6 +93,33 @@ public final class ZoneData extends SavedData {
             return !boxes.isEmpty();
         }
 
+        /** Hoofdstuk 149: de kernen die in deze kern zijn opgegaan. */
+        public List<BlockPos> partners() {
+            return partners;
+        }
+
+        /** Hoofdstuk 149: de kern waar deze kern in is opgegaan, of null. */
+        public @Nullable BlockPos host() {
+            return host;
+        }
+
+        /**
+         * Hoofdstuk 149: waar de zone hooguit mag komen: het bereik van de kern zelf, en bij samengevoegde kernen de kleinste
+         * kubus om het bereik van alle kernen heen.
+         */
+        public ZoneBox reach() {
+            ZoneBox reach = com.senne.imttech.security.SecurityCores.zoneRangeOf(core.pos());
+            for (BlockPos partner : partners) {
+                ZoneBox other = com.senne.imttech.security.SecurityCores.zoneRangeOf(partner);
+                reach = ZoneBox.of(
+                        new BlockPos(Math.min(reach.min().getX(), other.min().getX()), Math.min(reach.min().getY(), other.min().getY()),
+                                Math.min(reach.min().getZ(), other.min().getZ())),
+                        new BlockPos(Math.max(reach.max().getX(), other.max().getX()), Math.max(reach.max().getY(), other.max().getY()),
+                                Math.max(reach.max().getZ(), other.max().getZ())));
+            }
+            return reach;
+        }
+
         public long volume() {
             return volume;
         }
@@ -112,7 +143,7 @@ public final class ZoneData extends SavedData {
          * blijven bewaard, dus maak je hem weer groter, dan is alles terug.
          */
         private @Nullable ZoneBox inReach(ZoneBox box) {
-            return box.overlap(com.senne.imttech.security.SecurityCores.zoneRangeOf(core.pos()));
+            return box.overlap(reach());
         }
 
         /** De kubussen zoals ze nu beschermen: afgeknipt op het bereik van de kern (zie {@link #inReach}). */
@@ -358,8 +389,47 @@ public final class ZoneData extends SavedData {
         }
     }
 
+    /** Hoofdstuk 149: {@code partner} gaat op in {@code host}: het bereik van de host wordt groter, de partner wijst naar de host. */
+    public void merge(GlobalPos host, GlobalPos partner) {
+        Zone hostZone = zoneFor(host);
+        List<BlockPos> list = new ArrayList<>(hostZone.partners);
+        if (!list.contains(partner.pos())) {
+            list.add(partner.pos());
+        }
+        hostZone.partners = List.copyOf(list);
+        zoneFor(partner).host = host.pos();
+        changed();
+    }
+
+    /** Hoofdstuk 149: de partner is weer los van zijn host (afgebroken, of de host is weg). */
+    public void unmerge(GlobalPos partner) {
+        Zone own = zones.get(partner);
+        if (own == null || own.host == null) {
+            return;
+        }
+        Zone hostZone = zones.get(GlobalPos.of(partner.dimension(), own.host));
+        if (hostZone != null) {
+            List<BlockPos> list = new ArrayList<>(hostZone.partners);
+            list.remove(partner.pos());
+            hostZone.partners = List.copyOf(list);
+        }
+        own.host = null;
+        changed();
+    }
+
     /** De kern is weg (afgebroken): zijn zone ook. */
     public void forget(GlobalPos core) {
+        // Hoofdstuk 149: een samengevoegde kern die wegvalt laat de rest los (een host zijn partners, een partner zijn host).
+        Zone gone = zones.get(core);
+        if (gone != null) {
+            for (BlockPos partner : List.copyOf(gone.partners)) {
+                Zone other = zones.get(GlobalPos.of(core.dimension(), partner));
+                if (other != null) {
+                    other.host = null;
+                }
+            }
+            unmerge(core);
+        }
         if (zones.remove(core) != null) {
             changed();
         }
@@ -488,6 +558,14 @@ public final class ZoneData extends SavedData {
                 boxList.add(box.save());
             }
             item.put("Boxes", boxList);
+            if (zone.host != null) {
+                item.putLong("Host", zone.host.asLong());
+            }
+            if (!zone.partners.isEmpty()) {
+                net.minecraft.nbt.LongArrayTag partnerList = new net.minecraft.nbt.LongArrayTag(
+                        zone.partners.stream().mapToLong(BlockPos::asLong).toArray());
+                item.put("Partners", partnerList);
+            }
             list.add(item);
         }
         tag.put("Zones", list);
@@ -526,6 +604,12 @@ public final class ZoneData extends SavedData {
                 }
             }
             zone.setBoxes(boxes);
+            zone.host = item.contains("Host") ? BlockPos.of(item.getLong("Host")) : null;
+            List<BlockPos> partnerList = new ArrayList<>();
+            for (long packed : item.getLongArray("Partners")) {
+                partnerList.add(BlockPos.of(packed));
+            }
+            zone.partners = List.copyOf(partnerList);
         }
         for (Tag element : tag.getList("AwayReports", Tag.TAG_COMPOUND)) {
             CompoundTag item = (CompoundTag) element;
