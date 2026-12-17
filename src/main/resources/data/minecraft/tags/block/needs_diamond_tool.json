@@ -3,6 +3,8 @@
     "imttech:security_core",
     "imttech:laser_emitter",
     "imttech:crystal_cradle",
-    "imttech:focus_laser"
+    "imttech:focus_laser",
+    "imttech:vault_door",
+    "imttech:vault_door_panel"
   ]
 }

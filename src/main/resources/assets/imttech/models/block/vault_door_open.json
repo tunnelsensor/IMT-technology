@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "imttech:block/vault_door_side",
+    "side": "imttech:block/vault_door_side",
+    "front": "imttech:block/vault_door_front_open"
+  }
+}

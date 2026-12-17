@@ -11384,7 +11384,7 @@ Jouw wens: "multiblock strong (vault) doors, dit is zoals dat je een 1x1 1x2 2x2
 
 Antwoord (27 nov, deels): de vault door is een beveiligingsdeur. Zonder stroom gaat hij dicht als hij open staat, en een open vault door verbruikt stroom.
 
-Nog open: hoe je hem opent (keycard, relais of knop) en welke maten (zie Open vragen). Mijn lezing: een sterke deur die uit meerdere blokken bestaat, zonder het redstone-gedoe van een piston door. Hoort bij de verstevigde blokken (hoofdstuk 159).
+GEBOUWD (versie 2.34, branch feature/vault-door-167). Mijn invullingen van de twee open vragen: hij opent op zijn naam ("Vault door 1") zoals alles van I.M.T: bril, stem, desktop, en een diagram met een keycardlezer, knop of relais-groep (`on("Vault door 1")`); en alle maten van 1x1 tot en met 4x4, ook 2x3 en zo (sneak + lege hand loopt de maten langs). De deur is een motorblok naast het gat plus panelen (sterk als obsidiaan, geen buit); open kost VAULT_DOOR_UPKEEP (20) per tick, zonder stroom sluit hij zichzelf en opent hij niet; iemand in de deur = wachten met sluiten. Nog niet: een showcase-onderdeel, en een eigen sleepgeluid. Oorspronkelijke lezing: een sterke deur die uit meerdere blokken bestaat, zonder het redstone-gedoe van een piston door. Hoort bij de verstevigde blokken (hoofdstuk 159).
 
 ### 168. Inbreken uitgelegd: een eigen categorie Breaking in in How it works (1 december)
 
@@ -12302,7 +12302,7 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 - [x] **Relay piston: hoe lang blijft hij uit na een puls?** (166)
       Antwoord (27 nov): hij blijft uitgeschoven zolang het signaal aan staat, of zolang de puls-tijd duurt.
 
-- [ ] **Vault door: hoe open je hem, en welke maten?** (167)
+- [x] **Vault door: hoe open je hem, en welke maten?** (167)  — mijn invulling gebouwd, zie hoofdstuk 167
       Antwoord (27 nov, deels): hij is een beveiligingsdeur; zonder stroom gaat hij dicht als hij open staat, en een open vault door verbruikt stroom. Nog open: met een keycard, een relais of een knop openen? En welke maten: alleen vierkant (1x1 t/m 4x4), of ook 2x3 en zo?
 
 - [x] **Is het kristal na een geslaagde overname weg, of herbruikbaar?** (164)

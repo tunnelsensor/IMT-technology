@@ -178,6 +178,25 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(com.senne.imttech.shield.LaserBridgeBlock.POWERED) ? 10 : 3));
 
+    /** Hoofdstuk 167: de motor van een vault door; hij zet de panelen neer en haalt ze weg. */
+    public static final DeferredBlock<com.senne.imttech.vault.VaultDoorBlock> VAULT_DOOR = BLOCKS.registerBlock(
+            "vault_door", com.senne.imttech.vault.VaultDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(30.0f, 1200.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK));
+
+    /** Eén blok van een gesloten vault door: net zo sterk als de motor, geen buit. */
+    public static final DeferredBlock<com.senne.imttech.vault.VaultDoorPanelBlock> VAULT_DOOR_PANEL = BLOCKS.registerBlock(
+            "vault_door_panel", com.senne.imttech.vault.VaultDoorPanelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(30.0f, 1200.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     /**
      * Eén blok van de laserbrug, de plaat van licht waar je over loopt. Net als de laserwand: onbreekbaar (-1) en geen
      * buit, want hij hoort bij de zender.

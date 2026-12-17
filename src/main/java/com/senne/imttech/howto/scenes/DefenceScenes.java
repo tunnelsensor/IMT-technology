@@ -425,6 +425,60 @@ public final class DefenceScenes {
         return List.of(s.build());
     }
 
+    // ================================================================ De vault door
+
+    static BlockState vaultMotor(boolean open) {
+        return ModBlocks.VAULT_DOOR.get().defaultBlockState()
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, Direction.SOUTH)
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.OPEN, open)
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.WIDTH, 2)
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.HEIGHT, 2);
+    }
+
+    /** De vault door: een motor naast het gat, 1x1 tot 4x4 panelen, open op zijn naam, en dicht zonder stroom. */
+    public static List<HowToScene> vaultDoor() {
+        HowToSceneBuilder s = new HowToSceneBuilder("vault_door", "The vault door").plate(8, 4).height(4);
+        s.idle(8);
+        s.chapter("A door without redstone");
+        BlockPos motor = new BlockPos(1, 1, 2);
+        Map<BlockPos, BlockState> wall = HowToSceneBuilder.box(new BlockPos(0, 1, 2), new BlockPos(7, 4, 2),
+                pos -> pos.getX() >= 2 && pos.getX() <= 3 && pos.getY() <= 2 ? null : Blocks.STONE_BRICKS.defaultBlockState());
+        wall.remove(motor);
+        s.place(wall, HowToSceneBuilder.DROP);
+        s.idle(8);
+        s.place(motor, vaultMotor(false));
+        s.idle(4);
+        s.place(new BlockPos(1, 1, 1), SecurityScenes.heat(Direction.WEST));
+        s.idle(6);
+        Map<BlockPos, BlockState> panels = HowToSceneBuilder.box(new BlockPos(2, 1, 2), new BlockPos(3, 2, 2),
+                pos -> ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState());
+        s.place(panels, HowToSceneBuilder.DROP);
+        s.text(95, HowToSceneBuilder.top(new BlockPos(3, 2, 2)), Side.RIGHT,
+                "Put the *Vault Door* motor next to the doorway, facing you. The door fills the gap to your right, 1x1 up to"
+                        + " 4x4. Sneak + right-click (empty hand) picks the size.");
+        s.idle(100);
+
+        s.chapter("Open and close");
+        s.change(motor, vaultMotor(true));
+        s.sound(net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, 0.6f, 0.5f);
+        s.clear(new BlockPos(2, 1, 2), new BlockPos(2, 2, 2), new BlockPos(3, 1, 2), new BlockPos(3, 2, 2));
+        s.text(95, HowToSceneBuilder.top(new BlockPos(3, 2, 2)), Side.RIGHT,
+                "Open and close it by name (\"Vault door 1\"): with your glasses, a diagram, a keycard reader or button in a"
+                        + " diagram, or the desktop.");
+        s.idle(100);
+
+        s.chapter("Power");
+        s.text(95, HowToSceneBuilder.top(motor), Side.LEFT,
+                "An open door uses power. When the power is gone it shuts by itself, and it won't open without power. Closed"
+                        + " costs nothing.");
+        s.idle(30);
+        s.change(motor, vaultMotor(false));
+        s.sound(net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 0.6f, 0.5f);
+        s.place(panels, HowToSceneBuilder.DROP);
+        s.idle(70);
+        return List.of(s.build());
+    }
+
     // ================================================================ Netwerkknop en -hendel
 
     static BlockState button(boolean pressed) {
