@@ -9,6 +9,9 @@ import com.senne.imttech.howto.scenes.GrenadeScenes;
 import com.senne.imttech.howto.scenes.GunScenes;
 import com.senne.imttech.howto.scenes.InteriorItemScenes;
 import com.senne.imttech.howto.scenes.InteriorScenes;
+import com.senne.imttech.howto.scenes.ScannerScenes;
+import com.senne.imttech.mine.MineRegistry;
+import com.senne.imttech.scanner.ScannerRegistry;
 import com.senne.imttech.howto.scenes.PowerScenes;
 import com.senne.imttech.howto.scenes.RobotScenes;
 import com.senne.imttech.howto.scenes.SecurityItemScenes;
@@ -166,6 +169,12 @@ public final class HowToTopics {
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),
+            topic("scanners", "security", "Scanners, skimmer and motion sensor", ScannerScenes::scanners,
+                    () -> ScannerRegistry.FINGERPRINT_SCANNER_ITEM.get(), () -> ScannerRegistry.EYE_SCANNER_ITEM.get(),
+                    () -> ScannerRegistry.MOTION_SENSOR_ITEM.get(), () -> ScannerRegistry.CARD_SKIMMER.get(),
+                    () -> ScannerRegistry.FINGERPRINT_COPY.get(), () -> ScannerRegistry.EYE_COPY.get()),
+            topic("proximity_mine", "security", "Proximity Mine", ScannerScenes::proximityMine,
+                    () -> MineRegistry.PROXIMITY_MINE_ITEM.get()),
             topic("zones", "security", "Protected zones", DefenceScenes::zones, ModItems.ZONE_MARKER),
             topic("block_reinforcer", "security", "Block Reinforcer", SecurityItemScenes::reinforcer, ModItems.BLOCK_REINFORCER,
                     ModItems.REINFORCEMENT_PLATE),

@@ -32,6 +32,12 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     private String name = "";
     private @Nullable UUID owner;
     private String ownerName = "";
+    /** Hoofdstuk 144: wie een vinger- of oogscanner kent (namen, kleine letters); een gewone lezer gebruikt dit niet. */
+    private final java.util.List<String> scanNames = new java.util.ArrayList<>();
+
+    public java.util.List<String> scanNames() {
+        return scanNames;
+    }
 
     // Hoofdstuk 163: de code die nu op een codepaneel ingetikt wordt (zie CodePanelBlock). Alleen in het geheugen, nooit
     // bewaard, en de cijfers zelf alleen op de server.
@@ -445,6 +451,9 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("Name", name);
+        if (!scanNames.isEmpty()) {
+            tag.putString("ScanNames", String.join("\n", scanNames));
+        }
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -458,6 +467,14 @@ public class InputDeviceBlockEntity extends BlockEntity implements BaseTrust.Pla
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        scanNames.clear();
+        if (tag.contains("ScanNames")) {
+            for (String known : tag.getString("ScanNames").split("\n")) {
+                if (!known.isBlank()) {
+                    scanNames.add(known);
+                }
+            }
+        }
         name = tag.getString("Name");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
