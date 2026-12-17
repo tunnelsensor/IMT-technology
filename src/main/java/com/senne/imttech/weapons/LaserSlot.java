@@ -23,7 +23,11 @@ public enum LaserSlot {
     /** De kijker: een Red Dot Sight, of (de Laser Sniper) de Sniper Scope. Hij komt in de plaats van het eigen vizier. */
     SIGHT(AttachmentSlot.SIGHT),
     /** Onder de loop: een Vertical Grip of een Angled Grip (de Laser Rifle en de Laser Sniper). */
-    UNDERBARREL(AttachmentSlot.UNDERBARREL);
+    UNDERBARREL(AttachmentSlot.UNDERBARREL),
+    /** Hoofdstuk 161: op de loop: een demper (stiller schot, geen flits). */
+    MUZZLE(AttachmentSlot.MUZZLE),
+    /** Hoofdstuk 161: de verlengbuis (alleen als model: een lasergeweer heeft geen buismagazijn). */
+    TUBE(AttachmentSlot.TUBE);
 
     /** Het onderdeel op deze plek, of null (een attachment). */
     public final @Nullable LaserPart part;

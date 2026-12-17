@@ -10816,15 +10816,21 @@ Jouw wensen: "rc car gebruiken voor te farmen", de tabs ("twee nieuwe tabs voor 
 
 Huidige stand: de RC Car mijnt, bouwt, haalt en bergt op (hoofdstuk 108, 113, 118 en 121). Zijn programma staat op de server (hoofdstuk 119).
 
-- [ ] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
-- [ ] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
-- [ ] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
-- [ ] **Welke gewassen precies**: zie Open vragen.
-- [ ] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
+- [x] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
+- [x] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
+- [x] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
+- [x] **Welke gewassen precies**: zie Open vragen.
+- [x] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
 
 Mijn invulling: de server-download komt niet in deze ronde, omdat jij zei dat dat in de eerste plaats niet hoeft.
 
-### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november)
+Gebouwd op 17 december in een eigen kopie (branch `feature/rc-141`, versie 2.34, protocol 63), stap 1 en 2: `car/RcKind` (mining, storage, farming), drie items (`rc_car`, `rc_car_storage`, `rc_car_farming`, de laatste twee met arm en eigen recept), de soort zit in het item en in de auto, en `harvest()` (`CarWork.harvest`): oogst alleen volgroeide gewassen vóór de auto (tarwe, wortels, aardappel, biet, nether wart, cacao: zaait zich opnieuw; bessen: struik blijft; suikerriet, cactus, bamboe, kelp: onderste blok blijft; meloen en pompoen), alleen een farming auto. Mijn invullingen: de "tabs" zijn de drie items (in het tabblad Robots), niet drie aparte creative-tabbladen; een mining auto kan nog steeds alles wat hij kon. Twee nieuwe tests. Stap 3 (programma's op de auto zelf): de knop Code op het scherm van de auto opent `client/os/RcCarCodeScreen` (een editor, Check en Save on car); de server bewaart via `RcCarEntity.writeCode` (fout = oude code blijft, kopie van een RC program wordt eigen code, op slot kan niet), bericht `RcCarCodePayload`. Een derde test. Ook af (17 december): de showcase-functie "Farming RC Car" (`RcCarTour.farmShowcase`), een tweede animatie in het onderwerp RC Car van How it works (`CarScenes.farming`) en een stuk in LEESMIJ. Hoofdstuk 141 is hiermee af; niet met screenshots bekeken (`gradlew runVisualCheck -Ponly=howtopics:car` en `python tools/showcase.py` doen dat).
+
+### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november) - GEBOUWD (versie 2.39)
+
+**Ronde 1 gebouwd (17 december, versie 2.39):** Pomp (stap 1), zeefblok met drie meshes (stap 2, 4 en 6) en Belt (stap 3, 5 en 7). Zeefblok: één rij vakjes (zand/grind, mesh, 7 uitvakjes), geen stroom nodig; van water komt zand, uit zand grind/vuursteen/klei (60/25/15%), uit grind een ijzerklompje met 1/5/10% voor mesh level 1/2/3. Pomp staat op water, voorkant naar het zeefblok. Belt: platte band, haalt tot 8 voorwerpen per 10 ticks uit wat erachter staat naar wat ervoor staat, kost stroom per keer. Alles staat in de config bij [resources] en [power]. Mijn invullingen: meshes van touw, ijzer en diamant (level 1 tot 3); zand-uitkomst 60/25/15; de eigen texturen zijn voorlopig simpel. Nog open (ronde 2): smelter (multiblock), pipe en cast.
+
+**Ronde 2 gebouwd (17 december, versie 2.39):** Smelter (stap 8), Pipe (stap 9) en Cast (stap 10). De smelter is een multiblock: 25 Smelter Casings in een kubus van 3 x 3 x 3, met de Smelter in het midden van een zijkant (voorkant naar buiten); stroom komt via een kabel of generator tegen een casing. Hij smelt ijzerklompjes (van een Belt of trechter, 10 ticks per klompje, 60 stroom per tick) tot vloeibaar ijzer: 10 mB per klompje, tank 1440 mB. Uit de voorkant gaat het vloeibare ijzer in een gietvorm die er direct tegenaan staat, of door Pipes (een eigen netwerk, zonder stroom) naar gietvormen; door pijpen stroomt het alleen als er een Pomp met stroom tegen het pijpennet staat (jouw woorden: pipes hebben zelf geen stroom, wel een pomp). Een Cast neemt 90 mB aan (negen klompjes), laat het 60 ticks afkoelen en geeft een ijzeren ingot (rechtsklik, trechter of Belt haalt hem eruit). Mijn invullingen: vloeibaar ijzer is een getal in de smelter en de gietvormen, geen echte vloeistof van Minecraft (andere mods kunnen het dus niet pompen); water en lava gaan wel door de pijp: een Pomp op een bron-blok duwt ze (5 mB per tick, stroom per tick, de bron raakt niet op) door het pijpennet naar elke tank met een vloeistof-capability, zoals de Polymerizer. Vloeibaar ijzer is nu ook een echte NeoForge-vloeistof (bron, stroom, blok en Molten Iron Bucket): de smelter geeft het af en de gietvorm neemt het aan via de vloeistof-capability, dus buizen van andere mods werken ermee. Nog open: mooiere texturen en modellen, en de keten is op 17 december in het spel bekeken (runVisualCheck -Ponly=resources): pijpen en gietvormen sluiten aan op elke kant van de smelterkubus, een Belt pakt alleen wat past, en een Cast laat zien of hij leeg, gevuld of klaar is.
 
 Jouw wens: "een manier om resources (coal, iron... te automaten)". Jouw antwoorden zetten de keten vast, met een grote fabriek als doel: "je moet dus als speler een grote fabriek maken om een deftig aantal ijzer te hebben."
 
@@ -10923,10 +10929,10 @@ Jouw wens eerst: "er moet een public en private ip zijn". Jouw antwoord verander
 
 Huidige stand: elke kern heeft één IP. Je logt er met de laptop op in (hoofdstuk 40 en 123). De router (hoofdstuk 112) maakt een draadloos netwerk binnen de basis.
 
-- [ ] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden.
-- [ ] **Privaat IP = het IP van elk apparaat**: louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
-- [ ] **Wie het IP mag veranderen**: iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
-- [ ] **Device-tab**: het IP en het MAC-adres van elk apparaat staan overzichtelijk in de device-tab (zie hoofdstuk 148).
+- [x] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden. (Al gebouwd in hoofdstuk 158.)
+- [x] **Privaat IP = het IP van elk apparaat** (GEBOUWD 17 december: 172.16.x.y, van de plek afgeleid, zie DeviceAddresses): louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
+- [x] **Wie het IP mag veranderen** (al zo, hoofdstuk 158: Settings > Change IP): iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
+- [x] **Device-tab** (GEBOUWD 17 december): hou je de muis op een rij in Devices, dan zie je zijn privaat IP en MAC-adres.
 
 Mijn invulling: de router verandert het IP niet (nog te bevestigen).
 
@@ -10936,12 +10942,12 @@ Jouw wens: "zorg dat een open netwerk of poe kabel ook een zwakke plek is, je ku
 
 Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Een diagram kan dat nog niet.
 
-- [ ] **Unieke MAC per apparaat**: elk apparaat krijgt er een (jouw antwoord: "elke decice krijgt nu een uniek MAC adres"; in de code nog te controleren).
-- [ ] **Toegestane MAC-adressen**: je zegt welke MAC-adressen op het netwerk mogen. Een MAC die niet op de lijst staat, krijgt geen toegang.
-- [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
-- [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
-- [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.
-- [ ] **Zichtbaar in de device-tab**: het IP en het MAC-adres van een apparaat staan overzichtelijk in de device-tab (hoofdstuk 147).
+- [x] **Unieke MAC per apparaat** (GEBOUWD 17 december): van wereld + plek afgeleid (02:xx:xx:xx:xx:xx), dus uniek en nooit veranderend.
+- [x] **Toegestane MAC-adressen** (GEBOUWD 17 december): in Devices de knop MAC filter. Aan = elk apparaat dat nu aan het netwerk hangt komt op de lijst; Allow new zet later toegevoegde apparaten erbij. Een apparaat dat er niet op staat, telt als "geen netwerk" (LanGrid.coreOf) en heet in Devices "blocked (MAC)". Mijn invulling: een nieuwe eigenaar begint zonder filter.
+- [x] **MAC spoofing** (GEBOUWD 17 december, CableTaps): met de laptop op een kabel lees je de MAC-adressen mee; shift + rechtsklik kopieert er een. Mijn invulling: het lukt altijd, maar het staat in het logboek van de kern en de eigenaar krijgt een bericht.
+- [x] **Een open kabel aanklikken met een hacking laptop** (GEBOUWD): kijk naar een netwerk- of PoE-kabel en rechtsklik in de lucht. Zonder filter, of met je MAC op de lijst, krijg je het publieke IP van de kern (niet het wachtwoord); anders is de poort dicht.
+- [x] **Lockdown is helemaal zelf te programmeren** (GEBOUWD 17 december): de trigger `when network_intrusion:` (intrusion.result = refused, joined of copied; intrusion.mac; intrusion.x/y/z; nooit wie het was) en de actie `port("Switch 1", 3, false)` (poort 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder, zoals in Devices). Een voorbeeld staat in Logic onder LOCKDOWN. Test: intrusion_trigger_shuts_a_switch_port.
+- [x] **Zichtbaar in de device-tab** (GEBOUWD): zie hoofdstuk 147.
 
 ### 149. Security cores samenvoegen (19 november) ✅ stap 1 gebouwd (17 december)
 
@@ -10967,7 +10973,7 @@ Mijn invullingen (zeg het als je iets anders wil):
 - [x] **How it works**: een tweede animatie "Merging cores" bij het onderwerp *Protected zones* (`howto/scenes/MergeScenes.java`). Nog niet in het spel bekeken.
 
 Nog open: de Merge-knop, het scherm, het showcase-onderdeel en de animatie zijn nog nooit in het spel bekeken. En de vraag over de apparaten hieronder (zie Open vragen: "Samengevoegde cores: apparaten en diagrammen").
-### 150. Een powerbank om de bril onderweg op te laden (19 november) ✅ GEBOUWD (17 december, versie 2.37)
+### 150. Een powerbank om de bril onderweg op te laden (19 november) ✅ GEBOUWD (17 december, versie 2.40)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
 
@@ -11203,14 +11209,16 @@ Jouw verduidelijking (27 november): een lasergeweer heeft bij het maken geen att
 - De Sniper Scope kan er als attachment op (1x tot 10x met het scrollwiel), en de red dot en de grips ook, maar alleen op de plekken die `Attachment.fits(GunType)` toestaat: de red dot op alle vier, de Sniper Scope op de Laser Sniper, de grips op de Laser Rifle en de Laser Sniper.
 - De Laser Workbench heeft twee plekken voor een attachment: SIGHT en UNDERBARREL (`LaserSlot`). De demper, de verlengbuis en de tweepoot passen er niet op.
 
-- [ ] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
-- [ ] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
-- [ ] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
-- [ ] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
+- [x] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
+- [x] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
+- [x] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
+- [x] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
 - [ ] **Showcase, How it works en LEESMIJ**: de teksten over attachments op lasergeweren kloppen weer; de Sniper Scope is een attachment, geen ingebouwd onderdeel. De sectie "Attachments op de lasergeweren" in LEESMIJ.md wordt aangepast.
 - [ ] **Protocol**: de tafel krijgt nieuwe plekken, dus iedereen op de server heeft deze versie nodig. Of het protocol omhoog gaat (nu 56), beslist de codesessie met de peer, zoals bij hoofdstuk 140.
 
 Mijn invullingen (zeg het als je iets anders wil): de demper, de tweepoot en de verlengbuis mogen op alle vier (zoals jij zei); er gaat geen attachment mee bij het maken; geen versie-bump als het alleen een aanpassing is.
+
+Gebouwd op 17 december in een eigen kopie (branch `feature/laser-attach-161`, geen versie-bump): de Laser Sniper zoomt niet meer zonder Sniper Scope (`GunType.SNIPER` zoom 1, `GunControl.scoped` altijd false), `Attachment.fits(GunType)` is waar voor red dot, Sniper Scope, beide grips en de tweepoot op alle vier de lasergeweren; het pistool en de shotgun kregen een (geschatte) plek voor een greep (`GunRig`). Ook af (17 december): de plekken MUZZLE en TUBE op de Laser Workbench (`LaserSlot`, achteraan), een demper dempt het schot voor bewakers (`noiseFactor`) en haalt de lichtflits weg, de verlengbuis is alleen een model. De plaatsen van demper, verlengbuis en greep (`GunRig.muzzleMount`/`tubeMount`, `underMount` van pistool en shotgun) zijn geschat en nog niet in het spel bekeken. Protocol niet verhoogd (de tafel heeft twee plekken meer: beslis dat bij het samenvoegen). Showcase- en How it works-teksten over de ingebouwde kijker niet doorgelopen.
 
 Nog niet gebouwd, behalve de categorie (4 december): coderen deed geen andere sessie. Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
 

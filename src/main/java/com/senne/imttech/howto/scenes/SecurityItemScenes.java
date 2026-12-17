@@ -670,7 +670,54 @@ public final class SecurityItemScenes {
                 "Find your way in, take over the security program, and the core is yours. Meanwhile the security shoots at"
                         + " you; your progress is on the laptop, so Esc, walking away or dying only closes the screen.");
         s.idle(125);
-        return List.of(s.build());
+        return List.of(s.build(), cableTap());
+    }
+
+    /**
+     * Hoofdstuk 148: de laptop aan een open netwerk- of PoE-kabel (het MAC-filter, meelezen, spoofing) en jouw lockdown
+     * (when network_intrusion: en port(...)).
+     */
+    private static HowToScene cableTap() {
+        HowToSceneBuilder s = new HowToSceneBuilder("hacking_laptop_cable", "Tapping a cable").plate(6, 5).height(3);
+        Vec3 you = new Vec3(2.0, 1.0, 3.8);
+        ItemStack laptop = new ItemStack(ModItems.HACKING_LAPTOP.get());
+        BlockPos core = new BlockPos(4, 1, 1);
+        BlockPos gen = new BlockPos(5, 1, 1);
+        Map<BlockPos, BlockState> theirs = new LinkedHashMap<>();
+        theirs.put(core, SecurityScenes.core(Direction.SOUTH, true));
+        theirs.put(gen, SecurityScenes.heat(Direction.SOUTH));
+        s.place(theirs, HowToSceneBuilder.DROP);
+        s.idle(6);
+        s.player("you", HowToSceneBuilder.UNTIL_END, 0, 40.0f, Map.of(EquipmentSlot.MAINHAND, laptop), you);
+        s.chapter("An open cable");
+        s.rightClick(you.add(0.6, 1.4, -0.2), laptop);
+        s.idle(12);
+        s.text(110, you.add(0, 2.1, 0), Side.RIGHT,
+                "A network or PoE cable that anyone can reach is a weak spot. Look at it and right-click in the air with the"
+                        + " *Hacking Laptop*: you tap the cable.");
+        s.idle(115);
+        s.text(110, you.add(0, 2.1, 0), Side.RIGHT,
+                "If the core has no *MAC filter*, or your laptop's MAC is on its list, you join the network and see the *IP* of"
+                        + " the core. The password you still need.");
+        s.idle(115);
+
+        s.chapter("The MAC filter");
+        s.text(120, HowToSceneBuilder.top(core), Side.RIGHT,
+                "The owner turns on *MAC filter* in *Devices*: only listed devices count. Any other gets no access and is"
+                        + " marked *blocked (MAC)*.");
+        s.idle(125);
+        s.text(120, you.add(0, 2.1, 0), Side.RIGHT,
+                "Refused? You still read the MAC addresses on the cable. *Shift + right-click* copies one: the laptop pretends"
+                        + " to be that device (spoofing).");
+        s.idle(125);
+
+        s.chapter("Your lockdown");
+        s.sound(ModSounds.IMT_ALERT.get(), 0.5f, 1.0f);
+        s.text(130, HowToSceneBuilder.top(core), Side.RIGHT,
+                "Every try is in the log, never with a name. Write your own answer in Logic: *when network_intrusion:* with"
+                        + " *intrusion.result* (refused, joined or copied), and *port(\"Switch 1\", 3, false)* shuts a switch port.");
+        s.idle(135);
+        return s.build();
     }
 
     // ================================================================ De I.M.T Phone

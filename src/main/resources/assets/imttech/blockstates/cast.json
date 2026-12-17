@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "imttech:block/cast"
+    },
+    "fill=1": {
+      "model": "imttech:block/cast_molten"
+    },
+    "fill=2": {
+      "model": "imttech:block/cast_ingot"
+    }
+  }
+}

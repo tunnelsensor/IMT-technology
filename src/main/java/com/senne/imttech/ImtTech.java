@@ -71,6 +71,7 @@ public class ImtTech {
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
+        com.senne.imttech.resources.MoltenIron.register(modEventBus);
         // Moet vóór de items: de I.M.T-bril is een stuk armor en zoekt dit materiaal op.
         ModArmorMaterials.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
@@ -124,6 +125,23 @@ public class ImtTech {
                             : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine, side));
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                     ModBlockEntities.POLYMERIZER.get(), (machine, side) -> machine.water());
+        });
+        // Hoofdstuk 142: trechters en belts op het zeefblok (zand en grind erin, alles uit de uitvakjes), en op de Belt.
+        modEventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.SIEVE.get(), (sieve, side) -> side == null
+                            ? new net.neoforged.neoforge.items.wrapper.InvWrapper(sieve)
+                            : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(sieve, side));
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.handler());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.CAST.get(), (cast, side) -> cast.handler());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.fluids());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    ModBlockEntities.CAST.get(), (cast, side) -> cast.fluids());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.BELT.get(), (belt, side) -> belt.handler());
         });
         // Hoofdstuk 87: de Electric Furnace. Trechters en buizen zoals bij een oven: erin van boven of opzij, het resultaat
         // eruit van onder.

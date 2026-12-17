@@ -143,6 +143,11 @@ public final class HowToTopics {
             // Hoofdstuk 85: waar de kabels van gemaakt zijn (koperdraad, polymeer, plastic) en de Polymerizer.
             topic("making_cables", "power", "Making cables", PowerScenes::makingCables, ModItems.POLYMERIZER, ModItems.COPPER_WIRE,
                     ModItems.PLASTIC, ModItems.POLYMER),
+            // Hoofdstuk 142: de grondstoffenketen, ronde 1 (pomp, zeefblok met mesh, belt).
+            topic("sieve_chain", "power", "Sieve chain", com.senne.imttech.howto.scenes.ResourceScenes::sieveChain, ModItems.PUMP,
+                    ModItems.SIEVE, ModItems.BELT, ModItems.MESH_STRING, ModItems.MESH_IRON, ModItems.MESH_DIAMOND, ModItems.SMELTER,
+                    ModItems.SMELTER_CASING, ModItems.PIPE, ModItems.CAST,
+                    com.senne.imttech.resources.MoltenIron.BUCKET),
             // Hoofdstuk 87: de Electric Furnace (smelten op netstroom).
             topic("electric_furnace", "power", "Electric Furnace", PowerScenes::electricFurnace, ModItems.ELECTRIC_FURNACE),
             topic("power_cables", "power", "Power cables", PowerScenes::cables, ModItems.CABLE),
@@ -245,7 +250,7 @@ public final class HowToTopics {
             // zijn boorkoppen.
             topic("rc_car", "robots", "RC Car", com.senne.imttech.howto.scenes.CarScenes::rcCar, ModItems.RC_CAR,
                     ModItems.RC_CONTROLLER, ModItems.IRON_DRILL_HEAD, ModItems.STEEL_DRILL_HEAD, ModItems.TITANIUM_DRILL_HEAD,
-                    ModItems.NETHERITE_DRILL_HEAD, ModItems.RC_ROBOT_ARM),
+                    ModItems.NETHERITE_DRILL_HEAD, ModItems.RC_ROBOT_ARM, ModItems.RC_CAR_STORAGE, ModItems.RC_CAR_FARMING),
             // Hoofdstuk 113: het opslagsysteem waar de RC Car voor werkt: de Storage Interface, de Chest Sensor en de
             // Charging Pad.
             topic("storage", "robots", "Storage system", com.senne.imttech.howto.scenes.StorageScenes::storage,

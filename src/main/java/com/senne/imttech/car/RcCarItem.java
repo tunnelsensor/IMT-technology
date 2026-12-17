@@ -29,13 +29,25 @@ import net.minecraft.world.level.gameevent.GameEvent;
  * Heb je een RC Controller bij je die nog met geen auto gekoppeld is, dan koppelt die meteen met deze.
  */
 public class RcCarItem extends Item {
+    private final RcKind kind;
+
     public RcCarItem(Properties properties) {
+        this(properties, RcKind.MINING);
+    }
+
+    /** Hoofdstuk 141: een auto-item van één soort (mining, storage of farming). */
+    public RcCarItem(Properties properties, RcKind kind) {
         super(properties);
+        this.kind = kind;
+    }
+
+    public RcKind kind() {
+        return kind;
     }
 
     /** Een auto-item met deze naam, dit programma, deze cel en deze kofferbak. */
     public static ItemStack create(RcCarData data) {
-        ItemStack stack = new ItemStack(ModItems.RC_CAR.get());
+        ItemStack stack = new ItemStack(ModItems.rcCar(data.kind()));
         stack.set(ModDataComponents.RC_CAR_DATA.get(), data);
         return stack;
     }
@@ -51,7 +63,15 @@ public class RcCarItem extends Item {
 
     /** Wat er in dit item zit (een leeg item, van de werkbank of uit creative, is een nieuwe auto). */
     public static RcCarData data(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.RC_CAR_DATA.get(), RcCarData.DEFAULT);
+        RcCarData stored = stack.get(ModDataComponents.RC_CAR_DATA.get());
+        if (stored != null) {
+            return stored;
+        }
+        // Een leeg item (van de werkbank of uit creative) is een nieuwe auto van de soort van zijn item; een farming of storage auto komt met zijn arm.
+        return stack.getItem() instanceof RcCarItem item && item.kind != RcKind.MINING
+                ? new RcCarData(RcCarData.DEFAULT.name(), RcCarData.DEFAULT.source(), RcCarData.DEFAULT.link(), RcCarData.NO_CELL,
+                        RcCarData.DEFAULT.trunk(), RcCarData.DEFAULT.drill(), true, "", "", "", item.kind)
+                : RcCarData.DEFAULT;
     }
 
     @Override
@@ -111,6 +131,8 @@ public class RcCarItem extends Item {
         if (!data.name().isEmpty()) {
             tooltip.add(Component.literal(data.name()).withStyle(ChatFormatting.AQUA));
         }
+        tooltip.add(Component.translatable("tooltip.imttech.rc_car.kind." + data.kind().getSerializedName())
+                .withStyle(ChatFormatting.GOLD));
         tooltip.add(data.hasCell()
                 ? Component.translatable("tooltip.imttech.rc_car.cell", Math.round(data.cell())).withStyle(ChatFormatting.DARK_GREEN)
                 : Component.translatable("tooltip.imttech.rc_car.no_cell").withStyle(ChatFormatting.RED));
