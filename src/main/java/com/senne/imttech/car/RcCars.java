@@ -439,6 +439,12 @@ public final class RcCars {
                 own, clip(result), error, programs));
     }
 
+    /** Hoofdstuk 141: de eigen code van de auto naar het scherm waar je hem schrijft. */
+    private static void sendCode(ServerPlayer player, RcCarEntity car, boolean remote, boolean open, String result, boolean error) {
+        ModNetwork.sendTo(player, new com.senne.imttech.network.RcCarCodePayload(car.getId(), car.ownerName(), remote, open,
+                car.programLocked() ? "" : car.source(), car.programLocked(), car.programName(), clip(result), error));
+    }
+
     /**
      * De RC programs voor de lijst op het scherm van een auto. Nooit meer tekst dan het bericht mag dragen (anders valt de
      * speler van de server). Hoofdstuk 130: een programma op slot (van een SD-kaart) gaat zonder code: je kunt het laden,
@@ -698,6 +704,12 @@ public final class RcCars {
                 }
             }
             case PROGRAMS -> sendPrograms(player, car, !near, true, "", false);
+            case CODE -> sendCode(player, car, !near, true, "", false);
+            case SAVE -> {
+                // Hoofdstuk 141: eigen code op de auto zelf. Net als bij Load moet de eigenaar of wie hem mag besturen erbij kunnen.
+                String problem = car.writeCode(payload.text());
+                sendCode(player, car, !near, false, problem == null ? "Saved on " + name : clip(problem), problem != null);
+            }
             case LOAD -> {
                 // Hoofdstuk 119: een RC program van de server. Alles nog eens nagekeken: de auto kan intussen weggereden zijn.
                 SecurityCoreBlockEntity core = server(player.serverLevel(), car);

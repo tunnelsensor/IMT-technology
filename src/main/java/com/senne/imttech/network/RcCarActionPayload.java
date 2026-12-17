@@ -42,7 +42,11 @@ public record RcCarActionPayload(int entityId, Op op, String text) implements Cu
         /** Hoofdstuk 119: laad het RC program met deze naam (in text) van de server op de auto (een kopie). */
         LOAD,
         /** De RC Robot Arm eraf (hoofdstuk 118): je krijgt hem terug. Alleen van dichtbij. */
-        ARM_OFF
+        ARM_OFF,
+        /** Hoofdstuk 141: vraag de eigen code van de auto (het antwoord: RcCarCodePayload). */
+        CODE,
+        /** Hoofdstuk 141: bewaar deze code (in text) op de auto zelf, zonder server. */
+        SAVE
     }
 
     public static final StreamCodec<ByteBuf, RcCarActionPayload> STREAM_CODEC = StreamCodec.composite(

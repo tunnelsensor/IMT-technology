@@ -1857,6 +1857,7 @@ final class LogicApp {
         lines.add(item("place() / place(\"...\")", "place()", Op.PLACE));
         lines.add(item("place_up()", "place_up()", Op.PLACE_UP));
         lines.add(item("place_down()", "place_down()", Op.PLACE_DOWN));
+        lines.add(item("harvest()", "harvest()", Op.HARVEST));
         lines.add(header("TRUNK AND CHESTS"));
         lines.add(item("collect()", "collect()", Op.COLLECT));
         lines.add(item("unload()", "unload()", Op.UNLOAD));

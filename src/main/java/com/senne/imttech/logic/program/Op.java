@@ -153,6 +153,8 @@ public enum Op {
     PLACE_UP(Kind.ACTION, "place_up", Arg.VALUES, Arg.NONE, "Put a block from its trunk above the car"),
     /** {@code place_down()}: een blok onder zichzelf zetten: de auto komt één blok hoger te staan (zoals jij een pilaar bouwt). */
     PLACE_DOWN(Kind.ACTION, "place_down", Arg.VALUES, Arg.NONE, "Put a block under the car: it ends one block higher (a pillar)"),
+    /** {@code harvest()}: het volgroeide gewas vóór de auto oogsten (hoofdstuk 141, alleen een farming RC Car). */
+    HARVEST(Kind.ACTION, "harvest", Arg.NONE, Arg.NONE, "Harvest the fully grown crop in front of the car (farming RC Car only)"),
     /** {@code collect()}: wat er rond de auto op de grond ligt, gaat in zijn kofferbak. */
     COLLECT(Kind.ACTION, "collect", Arg.NONE, Arg.NONE, "Pick up the items that lie around the car"),
     /** {@code unload()}: de kofferbak leegmaken in de kist vóór de auto (geen kist: op de grond voor hem). */
@@ -518,7 +520,7 @@ public enum Op {
             case STARTED, FORWARD, BACK, TURN_LEFT, TURN_RIGHT, STOP, ORDERED -> kind.onBot() || kind == ProgramKind.CAR;
             case HEARD, SPOTTED, BODY_SEEN, GOTO, CHARGE, WRITE, AIM, SEND -> kind.onBot();
             case UP, DOWN -> kind == ProgramKind.DRONE;
-            case MINE, MINE_UP, MINE_DOWN, PLACE, PLACE_UP, PLACE_DOWN, COLLECT, UNLOAD, ARM_UP, ARM_DOWN, TAKE, PUT, CHECK ->
+            case MINE, MINE_UP, MINE_DOWN, PLACE, PLACE_UP, PLACE_DOWN, HARVEST, COLLECT, UNLOAD, ARM_UP, ARM_DOWN, TAKE, PUT, CHECK ->
                     kind == ProgramKind.CAR;
             // Wat via je server gaat (relais, het logboek, het alarm): een RC Car heeft geen server.
             case ON, OFF, TOGGLE, PULSE, ALARM, LOG -> kind != ProgramKind.CAR;

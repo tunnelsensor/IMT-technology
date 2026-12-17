@@ -616,6 +616,58 @@ final class RcCarTour {
                 .pause(100);
     }
 
+    // ================================================================ De showcase van de farming auto (hoofdstuk 141)
+
+    /** Waar de farming auto staat: ten noorden van de rest, op een rij tarwe. */
+    private static final BlockPos FARM = YARD.offset(6, 0, -12);
+    static final Vec3 FARM_FROM = Vec3.atBottomCenterOf(FARM.offset(3, 0, 3));
+
+    private static final String FARM_CODE = """
+            def farm():
+                for i in range(6):
+                    harvest()
+                    forward(1)
+            """;
+
+    /** Een rij tarwe (om en om jong en volgroeid) voor "Farmer", een farming auto met zijn arm. */
+    private static void farmStage(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        for (RcCarEntity old : level.getEntitiesOfClass(RcCarEntity.class, new AABB(FARM).inflate(12))) {
+            old.discard();
+        }
+        for (int i = 1; i <= 6; i++) {
+            BlockPos crop = FARM.offset(0, 0, -i);
+            level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+            level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.CropBlock.AGE, i % 2 == 0 ? 7 : 3));
+        }
+        RcCarEntity car = spawn(player, FARM, "Farmer", 90.0f, DrillHead.IRON, true, FARM_CODE);
+        if (car != null) {
+            car.setKind(com.senne.imttech.car.RcKind.FARMING);
+        }
+    }
+
+    /**
+     * De showcase-functie "Farming RC Car": Farmer (een farming auto) voor een rij tarwe, zijn scherm met de knop Code (daar
+     * schrijf je zijn programma op de auto zelf), en de functie farm: hij oogst alleen de volgroeide tarwe en zaait die opnieuw.
+     */
+    static void farmShowcase(DevScript s) {
+        s.command(0, "time set noon")
+                .onServer(0, RcCarTour::stage)
+                .onServer(0, RcCarTour::farmStage)
+                .pause(80)
+                .onServer(0, player -> on(player, "Farmer", car -> RcCars.open(player, car, false)))
+                .pause(120)
+                .step(0, () -> send("Farmer", RcCarActionPayload.Op.CODE, ""))
+                .pause(160)
+                .close(10)
+                .step(0, () -> send("Farmer", RcCarActionPayload.Op.RUN, "farm"))
+                .pause(30)
+                .view(0, FARM.getX() + 3.5, FARM.getY() + 2.0, FARM.getZ() - 3.0, 90, 25)
+                .pause(260)
+                .pause(60);
+    }
+
     // ================================================================ Hulpjes
 
     /** De kijkhoek van voor het inzoomen. */
