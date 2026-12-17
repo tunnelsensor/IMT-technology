@@ -44,8 +44,13 @@ public final class PowerBankGameTests {
         ItemStack glasses = new ItemStack(ModItems.IMT_GLASSES.get());
         ImtData.setEnergy(glasses, 1000);
         player.getInventory().add(ModItems.POWER_BANK_SMALL.get().full());
-        ItemStack bank = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(
-                new ItemStack(ModItems.POWER_BANK_SMALL.get())));
+        ItemStack bank = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).getItem() instanceof PowerBankItem) {
+                bank = player.getInventory().getItem(slot);
+            }
+        }
+        check(!bank.isEmpty(), "De powerbank zit niet in de inventaris");
         int moved = PowerBankItem.topUp(player, glasses);
         check(moved > 0, "De powerbank gaf niets");
         check(ImtData.getEnergy(glasses) == 1000 + moved, "De bril kreeg " + moved + " maar staat op " + ImtData.getEnergy(glasses));
