@@ -1595,6 +1595,52 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
+        add("Merge cores", "Hoofdstuk 149: twee security cores samenvoegen (survival). Twee kernen met een zone die tegen "
+                + "elkaar ligt (links de basis, rechts een tweede kern met een eigen zone). Op de eerste kern: Settings, knop "
+                + "'Merge...' (IP en wachtwoord van de andere). Hier gaat het in één keer: de melding zegt 'Merged ... into this "
+                + "system', het IP van de tweede kern is weg, de blauwe zonerand is één stuk met het bereik van beide, en een "
+                + "keycard van de tweede kern werkt ook bij de eerste. Daarna 'Unmerge all' in hetzelfde scherm: elke kern krijgt "
+                + "zijn eigen IP en zone terug.",
+                GameType.SURVIVAL, Vec3.atBottomCenterOf(ZONE_BASE.offset(8, 0, 20)), 180, 10, s -> s
+                .onServer(0, ShowcaseFeatures::buildZoneBase)
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos second = ZONE_BASE.offset(16, 0, 5);
+                    level.setBlockAndUpdate(second.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+                    if (level.getBlockEntity(second.below()) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+                        charger.fill(200_000);
+                    }
+                    level.setBlockAndUpdate(second, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+                    if (level.getBlockEntity(second) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                        be.setOwner(player);
+                        be.resetAccessForNewOwner();
+                        be.ensureSystem(level);
+                        be.setPassword("abcd12", level.random);
+                        be.setZoneBoxes(java.util.List.of(com.senne.imttech.security.zone.ZoneBox.of(
+                                ZONE_BASE.offset(13, -1, 1), ZONE_BASE.offset(19, 6, 10))));
+                    }
+                    if (zoneCore(player) != null) {
+                        zoneCore(player).setPassword("abcd12", level.random);
+                    }
+                })
+                .pause(60)
+                .onServer(0, player -> {
+                    BlockPos second = ZONE_BASE.offset(16, 0, 5);
+                    if (zoneCore(player) != null && player.serverLevel().getBlockEntity(second)
+                            instanceof com.senne.imttech.security.SecurityCoreBlockEntity other) {
+                        var result = com.senne.imttech.security.CoreMerges.merge(player, zoneCore(player), other.ip(), "abcd12");
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(result.text()), false);
+                    }
+                })
+                .pause(100)
+                .onServer(0, player -> {
+                    if (zoneCore(player) != null) {
+                        var result = com.senne.imttech.security.CoreMerges.unmerge(zoneCore(player));
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(result.text()), false);
+                    }
+                })
+                .pause(80));
+
         add("Zone autoscan cave", "Hoofdstuk 116: de Autoscan ziet een grot (in survival). Een bunker van stenen bakstenen "
                 + "(met een vloer van gewone steen) heeft een gat in de oostmuur, en daarachter ligt een 'grot' van steen. De "
                 + "kamergrens staat in deze demo even op 1000 blokken, zodat deze kleine grot al telt. Sluipen + rechtsklik met "
@@ -2933,6 +2979,45 @@ final class ShowcaseFeatures {
         addLaserParts();
         addBigUpdate();
         addGas();
+        addScanners();
+    }
+
+    /**
+     * Hoofdstuk 144: een vingerscanner, een oogscanner, een bewegingssensor en een Proximity Mine op een muur en de grond, met de
+     * Card Skimmer en de nagemaakte afdruk en het nagemaakte oog in je hotbar.
+     */
+    private static void addScanners() {
+        add("Scanners, skimmer, motion sensor and mine", "Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
+                + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
+                + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
+                + "op de melding boven je hotbar). In je hotbar: Card Skimmer, Fake Fingerprint en Fake Eye (rechtsklik op een speler om te "
+                + "kopiëren). Loop je op de mine af (rechts van je): hij is scherp en gaat af.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos base = player.blockPosition().offset(0, 0, -4);
+                    for (int x = -3; x <= 3; x++) {
+                        for (int y = 0; y <= 3; y++) {
+                            level.setBlockAndUpdate(base.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                        }
+                    }
+                    Direction face = Direction.SOUTH;
+                    var props = new java.util.function.Function<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>() {
+                        @Override
+                        public net.minecraft.world.level.block.state.BlockState apply(net.minecraft.world.level.block.Block block) {
+                            return block.defaultBlockState().setValue(com.senne.imttech.logic.InputDeviceBlock.FACING, face);
+                        }
+                    };
+                    level.setBlockAndUpdate(base.offset(-2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER.get()));
+                    level.setBlockAndUpdate(base.offset(0, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get()));
+                    level.setBlockAndUpdate(base.offset(2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR.get()));
+                    level.setBlockAndUpdate(base.offset(3, 0, 2), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(3, 1, 2), com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get()));
+                })
+                .pause(200));
     }
 
     /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */

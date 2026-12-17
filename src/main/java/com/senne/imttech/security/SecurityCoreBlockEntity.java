@@ -342,6 +342,9 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             network.claimSystem(systemId, here);
             setChanged();
         }
+        if (CoreMerges.isPartner(level, worldPosition)) {
+            return; // hoofdstuk 149: opgegaan in een andere kern, dus geen eigen IP
+        }
         String allocated = network.allocate(here, ip);
         if (!allocated.equals(ip)) {
             ip = allocated;
@@ -633,6 +636,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         return trusted.containsKey(player);
     }
 
+    /** Hoofdstuk 149: wie deze kern vertrouwt, met naam (een kopie), voor het samenvoegen van kernen. */
+    public java.util.Map<UUID, String> trustedEntries() {
+        return new java.util.LinkedHashMap<>(trusted);
+    }
+
     /** De namen van de vertrouwde spelers, in de volgorde waarin ze erbij kwamen. */
     public java.util.List<String> trustedNames() {
         return java.util.List.copyOf(trusted.values());
@@ -784,6 +792,24 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
         CompoundTag own = new CompoundTag();
         saveConfig(own);
+        // Hoofdstuk 145: een kern die je meeneemt houdt alleen wat op de kern zelf past (zijn eigen opslag); de rest stond op de
+        // SSD's van het datacenter en blijft daar.
+        com.senne.imttech.logic.LogicStore carried = com.senne.imttech.logic.LogicStore.load(logic.save());
+        int room = com.senne.imttech.logic.LogicStats.blockCapacity(0);
+        var kept = new java.util.ArrayList<com.senne.imttech.logic.program.LogicProgram>();
+        int used = 0;
+        for (var program : carried.programs()) {
+            if (used + program.graph().size() <= room) {
+                used += program.graph().size();
+                kept.add(program);
+            }
+        }
+        for (var program : java.util.List.copyOf(carried.programs())) {
+            if (!kept.contains(program)) {
+                carried.remove(program.name());
+            }
+        }
+        own.put("Logic", carried.save());
         CompoundTag config = new CompoundTag();
         config.put("Core", own);
         config.put("World", worldSnapshot != null ? worldSnapshot : worldData(level));
@@ -862,15 +888,21 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      */
     public BlockPos zoneLow() {
         int bottom = level == null ? Integer.MIN_VALUE : level.getMinBuildHeight();
-        int range = Math.round(ImtConfig.Security.ZONE_RANGE);
-        return new BlockPos(worldPosition.getX() - range, Math.max(bottom, worldPosition.getY() - range), worldPosition.getZ() - range);
+        ZoneBox reach = reach();
+        return new BlockPos(reach.min().getX(), Math.max(bottom, reach.min().getY()), reach.min().getZ());
     }
 
     /** De grootste hoek waar de zone mag komen (maar niet boven de wereld). */
     public BlockPos zoneHigh() {
         int top = level == null ? Integer.MAX_VALUE : level.getMaxBuildHeight() - 1;
-        int range = Math.round(ImtConfig.Security.ZONE_RANGE);
-        return new BlockPos(worldPosition.getX() + range, Math.min(top, worldPosition.getY() + range), worldPosition.getZ() + range);
+        ZoneBox reach = reach();
+        return new BlockPos(reach.max().getX(), Math.min(top, reach.max().getY()), reach.max().getZ());
+    }
+
+    /** Hoofdstuk 149: waar de zone hooguit mag komen: ZONE_RANGE rond de kern, en bij samengevoegde kernen rond hen allemaal. */
+    private ZoneBox reach() {
+        ZoneData.Zone zone = zone();
+        return zone == null ? SecurityCores.zoneRangeOf(worldPosition) : zone.reach();
     }
 
     /**
@@ -1224,7 +1256,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             area = new AABB(worldPosition).inflate(Math.round(ImtConfig.Security.REACH_WITHOUT_ZONE));
         } else {
             area = new AABB(worldPosition);
-            ZoneBox fitted = bounds.overlap(SecurityCores.zoneRangeOf(worldPosition));
+            ZoneBox fitted = bounds.overlap(reach());
             if (fitted != null) {
                 area = area.minmax(aabbOf(fitted));
             }

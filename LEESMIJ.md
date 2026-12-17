@@ -2100,6 +2100,22 @@ weet niet wie de kaart vasthoudt). Op een server kan zakkenrollen uit:
 hetzelfde bestand onder `[bypass]`, net als het aantal draden en de tijd van een laserzender, hoe lang
 hij op slot gaat, de schok en hoeveel chips herstellen kost.
 
+### Scanners, skimmer, bewegingssensor en de Proximity Mine (hoofdstuk 144)
+
+**Proximity Mine.** Een platte schijf die je op de grond legt (recept: een Frag Grenade en een stenen drukplaat). Na 3 seconden is hij scherp en gaat hij af als een frag voor wie binnen 1,5 blok komt. Voor wie, stel je in met sneak + rechtsklik met een lege hand (alleen wie hem neerzette of in de basis vertrouwd is): vreemden (de standaard: niet jij en niet wie in de basis vertrouwd is), iedereen behalve jij, iedereen, of alleen jij.
+
+**Vingerscanner en oogscanner.** Een lezer die een speler herkent in plaats van een kaart. Raak hem aan met een lege hand. De eerste scan door wie hem mag instellen schrijft die persoon in; daarna schrijf je iemand in of uit met een Name Tag met zijn naam erop (rechtsklik op de scanner). In je diagram is het een kaart: `when keycard("Lab scanner")` en dan `if card.valid` (de scanner kent je). In het logboek staat wie de scanner dacht te zien. Alles wat bij een lezer kan (een naam geven, stroom, EMP, de Bypass Kit) werkt ook op een scanner.
+
+**Nagemaakte afdruk en oog.** Rechtsklik met een Fake Fingerprint of Fake Eye op een speler om hem te kopiëren (een oog alleen van iemand die jou aankijkt). Gebruik hem daarna op een scanner van dezelfde soort: die denkt dat jij die speler bent. Drie keer te gebruiken.
+
+**Card Skimmer.** Rechtsklik op een keycardlezer: hij luistert en onthoudt de eerstvolgende kaart die daar gelezen wordt. Rechtsklik daarna in de lucht voor een kopie met hetzelfde nummer; die werkt tot de echte kaart geblokkeerd wordt (app Keycards). Na een herstart van de server luistert hij niet meer.
+
+**Motion Sensor.** Een lezer die niemand aanraakt. Hij ziet wie er binnen 8 blokken beweegt (niet door muren, niet als je sluipt). Je diagram krijgt `when keycard("naam")`, met `card.valid` als die speler in deze basis vertrouwd is. Een vreemde is dus ongeldig: zet er een alarm op.
+
+**Moeilijker inbreken.** De basis hacking kit is zwaarder gemaakt: 30 seconden voor het circuit (was 40), 4 ALARM-punten (was 3), minder uitstel bij het alarm, 1 extra poging bij de code (was 2) en 120 seconden buitengesloten na een mislukte hack (was 60). Alles staat onder `[bypass]` in `imttech.toml`.
+
+Zie ook de animaties in How it works (W op een item): Scanners, skimmer and motion sensor, en Proximity Mine.
+
 ### Handboeien: iemand vangen en meenemen
 Met **Handcuffs** (vier ijzer en een ketting) neem je een speler, een Raven-soldaat of een guard robot
 gevangen:

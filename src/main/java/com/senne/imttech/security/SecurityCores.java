@@ -415,7 +415,12 @@ public final class SecurityCores {
         }
         int near = Math.round(ImtConfig.Security.ZONE_RANGE) + BUILDING_SIZE;
         List<BlockPos> cores = new java.util.ArrayList<>();
+        // Hoofdstuk 149: een kern die in deze is opgegaan (of waarin deze is opgegaan) zit de zone niet in de weg.
+        ZoneData.Zone own = ZoneData.get(level).zone(GlobalPos.of(level.dimension(), corePos));
         for (BlockPos other : otherCores(level, corePos)) {
+            if (own != null && (own.partners().contains(other) || other.equals(own.host()))) {
+                continue;
+            }
             if (withinCube(corePos, other, near)) {
                 cores.add(other);
             }

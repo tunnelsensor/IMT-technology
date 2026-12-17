@@ -262,6 +262,12 @@ public final class DatacenterGameTests {
         check(LogicStats.maxRuns(1) >= 100 && LogicStats.blockCapacity(1) >= 10_000,
                 "Een latje zou minstens 100 diagrammen en een SSD minstens 10 000 blokjes moeten houden: " + LogicStats.maxRuns(1)
                         + " / " + LogicStats.blockCapacity(1));
+        // Hoofdstuk 145: de kern heeft 20 MB eigen opslag, ook zonder SSD; een SSD komt erbovenop.
+        int own = (int) Math.floor(ImtConfig.Logic.CORE_STORAGE_MB / ImtConfig.Logic.BLOCK_MB);
+        check(LogicStats.blockCapacity(0) == own && own > 0 && LogicStats.blockCapacity(1) > own
+                        && LogicStats.blockCapacity(2) - LogicStats.blockCapacity(1) == LogicStats.blockCapacity(1) - own,
+                "De kern zou zonder SSD " + own + " blokjes moeten houden en elke SSD er evenveel bij: " + LogicStats.blockCapacity(0)
+                        + " / " + LogicStats.blockCapacity(1));
         ServerLevel level = helper.getLevel();
         Setup setup = datacenter(helper);
         SecurityCoreBlockEntity core = setup.core();
@@ -338,6 +344,60 @@ public final class DatacenterGameTests {
             ImtConfig.Logic.BLOCK_MB = block;
             ImtConfig.Logic.LOGIC_DEVICES_PER_CPU = devicesPerCpu;
             ImtConfig.Logic.FAN_COOLING = fan;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Hoofdstuk 145: haal je een SSD uit het rack, dan gaan de diagrammen die niet meer passen mee op die SSD; zet je hem terug
+     * (in een rack met stroom), dan komen ze terug in de kern.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "datacenter")
+    public static void datacenter_ssd_takes_programs_along(GameTestHelper helper) {
+        float coreMb = ImtConfig.Logic.CORE_STORAGE_MB;
+        float ssdGb = ImtConfig.Logic.SSD_GB;
+        float blockMb = ImtConfig.Logic.BLOCK_MB;
+        ServerLevel level = helper.getLevel();
+        Setup setup = datacenter(helper);
+        SecurityCoreBlockEntity core = setup.core();
+        ServerRackBlockEntity rack = setup.rackEntity(helper);
+        diagram(core, "Alpha", false, "when keycard(\"R\"):\n    on(\"L\")\n");
+        diagram(core, "Beta", false, "when keycard(\"R\"):\n    on(\"L\")\n    on(\"M\")\n    on(\"N\")\n");
+        int sa = core.logic().program("Alpha").graph().size();
+        int sb = core.logic().program("Beta").graph().size();
+        BlockPos bPos = setup.rack().east();
+        helper.setBlock(bPos, ModBlocks.SERVER_RACK.get());
+        ServerRackBlockEntity second = (ServerRackBlockEntity) helper.getBlockEntity(bPos);
+        second.insert(new ItemStack(ModItems.SERVER_SSD.get()));
+        // Alles in één tik, zodat de andere tests de aangepaste getallen niet zien.
+        try {
+            ImtConfig.Logic.CORE_STORAGE_MB = 0.0f;
+            ImtConfig.Logic.BLOCK_MB = 1.0f;
+            ImtConfig.Logic.SSD_GB = (Math.max(sa, sb) + 0.5f) / 1000.0f;
+            ImtTechGameTests.startServer(helper, setup.rack(), core);
+            ImtTechGameTests.startServer(helper, bPos, core);
+            check(LogicServer.stats(level, core).ssd() == 2, "Er zouden twee SSD's moeten meedraaien: " + LogicServer.stats(level, core));
+            ItemStack taken = ItemStack.EMPTY;
+            for (int slot = 0; slot < second.parts().getContainerSize() && taken.isEmpty(); slot++) {
+                if (second.parts().getItem(slot).is(ModItems.SERVER_SSD.get())) {
+                    taken = second.parts().removeItem(slot, 1);
+                }
+            }
+            var data = taken.get(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get());
+            check(data != null && data.getList("Programs", 10).size() >= 1,
+                    "De SSD zou de diagrammen moeten meenemen die niet meer passen: " + data);
+            check(core.logic().blocks() <= LogicServer.stats(level, core).capacity(),
+                    "Wat in de kern bleef, zou op de overgebleven SSD moeten passen");
+            int left = core.logic().programs().size();
+            check(second.insert(taken), "De SSD zou weer in het rack moeten passen");
+            second.update(level, helper.absolutePos(bPos), level.getBlockState(helper.absolutePos(bPos)));
+            check(core.logic().programs().size() == 2 && left < 2,
+                    "De diagrammen zouden weer in de kern moeten staan: " + core.logic().programs().size());
+        } finally {
+            ImtConfig.Logic.CORE_STORAGE_MB = coreMb;
+            ImtConfig.Logic.SSD_GB = ssdGb;
+            ImtConfig.Logic.BLOCK_MB = blockMb;
+            LogicServer.forgetAll();
         }
         helper.succeed();
     }
