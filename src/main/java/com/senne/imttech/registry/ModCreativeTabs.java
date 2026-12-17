@@ -301,6 +301,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GUARD_DRONE.get());
                 // Hoofdstuk 108: de RC Car, zijn controller en zijn boorkoppen.
                 output.accept(ModItems.RC_CAR.get());
+                output.accept(ModItems.RC_CAR_STORAGE.get()); // hoofdstuk 141
+                output.accept(ModItems.RC_CAR_FARMING.get());
                 output.accept(ModItems.RC_CONTROLLER.get());
                 output.accept(ModItems.IRON_DRILL_HEAD.get());
                 output.accept(ModItems.STEEL_DRILL_HEAD.get());
@@ -310,6 +312,13 @@ public final class ModCreativeTabs {
                 // Hoofdstuk 113: het opslagsysteem waar de RC Car voor werkt.
                 output.accept(com.senne.imttech.storage.StorageRegistry.STORAGE_INTERFACE_ITEM.get());
                 output.accept(com.senne.imttech.storage.StorageRegistry.CHEST_SENSOR_ITEM.get());
+                output.accept(com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get());
                 output.accept(com.senne.imttech.storage.StorageRegistry.CHARGING_PAD_ITEM.get());
                 output.accept(ModItems.SOLDERING_IRON.get());
                 output.accept(ModItems.ROBOT_AMMO.get());

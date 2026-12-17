@@ -221,7 +221,7 @@ public final class SdDesktop {
         int used = store.blocks() + graph.size();
         if (used > stats.capacity()) {
             return Result.fail("Not enough storage: this needs " + LogicStats.bytes(LogicStats.blocksMb(used))
-                    + ", your SSDs hold " + LogicStats.bytes(stats.ssdMb()));
+                    + ", your core and SSDs hold " + LogicStats.bytes(stats.storageMb()));
         }
         // Een diagram op de server staat uit (een global script draait niet, dat mag aan blijven); een robot-, drone- of RC
         // program zet je niet aan of uit op de server.

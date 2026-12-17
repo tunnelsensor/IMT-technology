@@ -63,6 +63,10 @@
     "imttech:smelter",
     "imttech:smelter_casing",
     "imttech:pipe",
-    "imttech:cast"
+    "imttech:cast",
+    "imttech:proximity_mine",
+    "imttech:fingerprint_scanner",
+    "imttech:eye_scanner",
+    "imttech:motion_sensor"
   ]
 }

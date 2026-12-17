@@ -100,6 +100,8 @@ public class ImtTech {
         // Hoofdstuk 113: het opslagsysteem met de RC Car: de Storage Interface, de Chest Sensor en de Charging Pad (eigen
         // lijsten en berichten, zie storage/Storages).
         com.senne.imttech.storage.Storages.register(modEventBus);
+        com.senne.imttech.mine.MineRegistry.register(modEventBus);
+        com.senne.imttech.scanner.ScannerRegistry.register(modEventBus);
         // Hoofdstuk 126: de Alarm Speaker (eigen berichten, uploads en wie er geladen is).
         com.senne.imttech.alarm.AlarmSpeakers.register(modEventBus);
 
@@ -162,6 +164,8 @@ public class ImtTech {
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.DatacenterGameTests.class));
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.ZoneGameTests.class));
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.RemoteFragGameTests.class));
+        modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.ProximityMineGameTests.class));
+        modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.ScannerGameTests.class));
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.CrackGameTests.class));
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.BypassGameTests.class));
         modEventBus.addListener((RegisterGameTestsEvent event) -> event.register(com.senne.imttech.gametest.CoreConfigGameTests.class));

@@ -165,7 +165,12 @@ public final class LogicServer {
             return LogicStats.maxRuns(ram);
         }
 
-        /** Zoveel blokjes passen er in totaal in de diagrammen (een blokje neemt BLOCK_MB van de SSD's). */
+        /** Zoveel MB opslag heeft de server in totaal: de eigen opslag van de kern plus alle SSD's (hoofdstuk 145). */
+        public double storageMb() {
+            return LogicStats.coreMb() + ssdMb();
+        }
+
+        /** Zoveel blokjes passen er in totaal in de diagrammen (een blokje neemt BLOCK_MB van de kern en de SSD's). */
         public int capacity() {
             return LogicStats.blockCapacity(ssd);
         }
@@ -292,6 +297,7 @@ public final class LogicServer {
         // hebben, en welk deel van hen daardoor meedraait.
         tag.putDouble("ramMb", stats.ramMb());
         tag.putDouble("ssdMb", stats.ssdMb());
+        tag.putDouble("storageMb", stats.storageMb());
         tag.putDouble("ramNeedMb", stats.ramNeededMb());
         tag.putDouble("fed", stats.fed());
         int[] busy = LogicRunner.load(level, core);
@@ -303,7 +309,7 @@ public final class LogicServer {
         double glassesSsd = DatacenterGlasses.storedMb(level.getServer(), here);
         tag.putDouble("ramUsedMb", Math.min(stats.ramMb(), Datacenter.ramUsedMb(stats, busy[0],
                 Math.max(core.datacenter().cpuLoad(), core.datacenter().brainLoad())) + glassesRam));
-        tag.putDouble("ssdUsedMb", Math.min(stats.ssdMb(), Datacenter.ssdUsedMb(stats, core.logic().blocks(),
+        tag.putDouble("ssdUsedMb", Math.min(stats.storageMb(), Datacenter.ssdUsedMb(stats, core.logic().blocks(),
                 Datacenters.get(level).storedAt(here)) + glassesSsd));
         tag.putDouble("glassesRamMb", glassesRam);
         tag.putDouble("glassesSsdMb", glassesSsd);
