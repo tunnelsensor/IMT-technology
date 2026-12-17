@@ -288,6 +288,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GUARD_DRONE.get());
                 // Hoofdstuk 108: de RC Car, zijn controller en zijn boorkoppen.
                 output.accept(ModItems.RC_CAR.get());
+                output.accept(ModItems.RC_CAR_STORAGE.get()); // hoofdstuk 141
+                output.accept(ModItems.RC_CAR_FARMING.get());
                 output.accept(ModItems.RC_CONTROLLER.get());
                 output.accept(ModItems.IRON_DRILL_HEAD.get());
                 output.accept(ModItems.STEEL_DRILL_HEAD.get());

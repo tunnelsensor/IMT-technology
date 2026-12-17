@@ -643,6 +643,108 @@ public final class CarWork {
         return count(chest.slots(), name, car.brain().orderVariant(name));
     }
 
+    // ================================================================ Oogsten (hoofdstuk 141)
+
+    /** Wat voor gewas dit is, voor {@link #harvest}. */
+    private enum Crop { NONE, AGED, BERRIES, STACKED, FRUIT }
+
+    private static Crop cropOf(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof net.minecraft.world.level.block.CropBlock || block instanceof net.minecraft.world.level.block.NetherWartBlock
+                || block instanceof net.minecraft.world.level.block.CocoaBlock) {
+            return Crop.AGED;
+        }
+        if (block instanceof net.minecraft.world.level.block.SweetBerryBushBlock) {
+            return Crop.BERRIES;
+        }
+        if (block instanceof net.minecraft.world.level.block.SugarCaneBlock || block instanceof net.minecraft.world.level.block.CactusBlock
+                || block instanceof net.minecraft.world.level.block.BambooStalkBlock
+                || block instanceof net.minecraft.world.level.block.KelpBlock || block instanceof net.minecraft.world.level.block.KelpPlantBlock) {
+            return Crop.STACKED;
+        }
+        if (block == net.minecraft.world.level.block.Blocks.MELON || block instanceof net.minecraft.world.level.block.PumpkinBlock) {
+            return Crop.FRUIT;
+        }
+        return Crop.NONE;
+    }
+
+    /** De leeftijd van een gewas en zijn hoogste leeftijd, of null als hij er geen heeft. */
+    private static net.minecraft.world.level.block.state.properties.IntegerProperty ageOf(BlockState state) {
+        for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
+            if (property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty integer && integer.getName().equals("age")) {
+                return integer;
+            }
+        }
+        return null;
+    }
+
+    /** Is dit gewas volgroeid? (Een gewas zonder leeftijd, zoals een meloen, is het altijd.) */
+    public static boolean mature(BlockState state) {
+        var age = ageOf(state);
+        if (age == null || cropOf(state) == Crop.STACKED) {
+            return true;
+        }
+        return state.getValue(age) >= age.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
+    }
+
+    /**
+     * Oogst het gewas vóór de auto (op de hoogte van zijn arm), maar alleen als het volgroeid is. Een gewas met een
+     * leeftijd (tarwe, wortels, aardappels, bieten, nether wart, cacao) gaat daarna terug naar het begin, een
+     * zoete-bessenstruik naar de helft; een hoog gewas (suikerriet, cactus, bamboe, kelp) laat zijn onderste blok staan;
+     * een meloen of pompoen is meteen weg. Alleen een farming auto doet dit.
+     */
+    public static Result harvest(ServerLevel level, RcCarEntity car) {
+        if (car.kind() != RcKind.FARMING) {
+            car.brain().report("only a farming RC Car can harvest");
+            return Result.REFUSED;
+        }
+        if (!ImtConfig.RcCar.MAY_CHANGE_BLOCKS) {
+            car.brain().report("harvesting is switched off on this server");
+            return Result.REFUSED;
+        }
+        BlockPos pos = car.body().front();
+        BlockState state = level.getBlockState(pos);
+        Crop crop = cropOf(state);
+        if (crop == Crop.NONE) {
+            car.brain().report("there is no crop in front of it to harvest");
+            return Result.NOTHING;
+        }
+        String why = whyNot(level, car, pos, state);
+        if (why != null) {
+            car.brain().report("it may not harvest " + why);
+            return Result.REFUSED;
+        }
+        if (crop == Crop.STACKED) {
+            if (!level.getBlockState(pos.below()).is(state.getBlock()) && !(state.getBlock() instanceof net.minecraft.world.level.block.KelpBlock
+                    && level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.KelpPlantBlock)
+                    && !(state.getBlock() instanceof net.minecraft.world.level.block.KelpPlantBlock
+                    && level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.KelpBlock)) {
+                car.brain().report("it leaves the bottom block of this plant standing: raise the arm to cut higher up");
+                return Result.NOTHING;
+            }
+        } else if (!mature(state)) {
+            car.brain().report("that crop is not fully grown yet");
+            return Result.NOTHING;
+        }
+        if (!car.hasEnergy(ImtConfig.RcCar.HARVEST_COST)) {
+            return Result.NO_POWER;
+        }
+        Block.dropResources(state, level, pos, null, car, ItemStack.EMPTY);
+        var age = ageOf(state);
+        if (crop == Crop.AGED && age != null) {
+            level.setBlock(pos, state.setValue(age, 0), 3); // vanzelf opnieuw gezaaid
+        } else if (crop == Crop.BERRIES && age != null) {
+            level.setBlock(pos, state.setValue(age, 1), 3); // zoals een speler: de struik blijft
+        } else {
+            level.destroyBlock(pos, false, car);
+        }
+        SoundType sound = state.getSoundType(level, pos, car);
+        level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, 0.6f, sound.getPitch());
+        collect(level, car, new AABB(pos).inflate(0.75));
+        car.spend(ImtConfig.RcCar.HARVEST_COST);
+        return Result.OK;
+    }
+
     // ================================================================ Plaatsen
 
     /**

@@ -10816,13 +10816,15 @@ Jouw wensen: "rc car gebruiken voor te farmen", de tabs ("twee nieuwe tabs voor 
 
 Huidige stand: de RC Car mijnt, bouwt, haalt en bergt op (hoofdstuk 108, 113, 118 en 121). Zijn programma staat op de server (hoofdstuk 119).
 
-- [ ] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
-- [ ] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
-- [ ] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
-- [ ] **Welke gewassen precies**: zie Open vragen.
+- [x] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
+- [x] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
+- [x] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
+- [x] **Welke gewassen precies**: zie Open vragen.
 - [ ] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
 
 Mijn invulling: de server-download komt niet in deze ronde, omdat jij zei dat dat in de eerste plaats niet hoeft.
+
+Gebouwd op 17 december in een eigen kopie (branch `feature/rc-141`, versie 2.34, protocol 63), stap 1 en 2: `car/RcKind` (mining, storage, farming), drie items (`rc_car`, `rc_car_storage`, `rc_car_farming`, de laatste twee met arm en eigen recept), de soort zit in het item en in de auto, en `harvest()` (`CarWork.harvest`): oogst alleen volgroeide gewassen vóór de auto (tarwe, wortels, aardappel, biet, nether wart, cacao: zaait zich opnieuw; bessen: struik blijft; suikerriet, cactus, bamboe, kelp: onderste blok blijft; meloen en pompoen), alleen een farming auto. Mijn invullingen: de "tabs" zijn de drie items (in het tabblad Robots), niet drie aparte creative-tabbladen; een mining auto kan nog steeds alles wat hij kon. Twee nieuwe tests. Nog open: programma's op de auto zelf, showcase, How it works-animatie, LEESMIJ.
 
 ### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november)
 

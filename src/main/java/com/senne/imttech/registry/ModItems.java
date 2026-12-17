@@ -400,6 +400,23 @@ public final class ModItems {
             "rc_car", com.senne.imttech.car.RcCarItem::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
+    /** Hoofdstuk 141: de farming RC Car (oogst gewassen) en de storage RC Car (werkt voor het opslagsysteem). */
+    public static final DeferredItem<com.senne.imttech.car.RcCarItem> RC_CAR_FARMING = ITEMS.registerItem(
+            "rc_car_farming", props -> new com.senne.imttech.car.RcCarItem(props, com.senne.imttech.car.RcKind.FARMING),
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<com.senne.imttech.car.RcCarItem> RC_CAR_STORAGE = ITEMS.registerItem(
+            "rc_car_storage", props -> new com.senne.imttech.car.RcCarItem(props, com.senne.imttech.car.RcKind.STORAGE),
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /** Het auto-item van deze soort. */
+    public static Item rcCar(com.senne.imttech.car.RcKind kind) {
+        return switch (kind) {
+            case FARMING -> RC_CAR_FARMING.get();
+            case STORAGE -> RC_CAR_STORAGE.get();
+            default -> RC_CAR.get();
+        };
+    }
+
     /** Hoofdstuk 108: de RC Controller: de functies van je RC Car van ver starten. */
     public static final DeferredItem<com.senne.imttech.car.RcControllerItem> RC_CONTROLLER = ITEMS.registerItem(
             "rc_controller", com.senne.imttech.car.RcControllerItem::new, new Item.Properties().stacksTo(1));

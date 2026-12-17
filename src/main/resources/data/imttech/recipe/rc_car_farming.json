@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "minecraft:iron_hoe"
+    },
+    "C": {
+      "item": "imttech:computer_chip"
+    },
+    "H": {
+      "tag": "c:chests/wooden"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "item": "imttech:robot_circuit_board"
+    },
+    "L": {
+      "item": "imttech:plastic"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "DCH",
+    "IBI",
+    "LRL"
+  ],
+  "result": {
+    "id": "imttech:rc_car_farming",
+    "count": 1
+  }
+}

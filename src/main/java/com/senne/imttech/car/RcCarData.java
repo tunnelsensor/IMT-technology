@@ -32,11 +32,17 @@ import net.minecraft.world.item.component.ItemContainerContents;
  *                 item: niet in je inventaris, niet op een holotafel, niet in een kist. "" = een open programma.
  */
 public record RcCarData(String name, String source, Optional<UUID> link, float cell, ItemContainerContents trunk, DrillHead drill,
-                        boolean robotArm, String program, String programServer, String programRef) {
+                        boolean robotArm, String program, String programServer, String programRef, RcKind kind) {
     /** Een auto met een open programma (zoals vóór hoofdstuk 130). */
     public RcCarData(String name, String source, Optional<UUID> link, float cell, ItemContainerContents trunk, DrillHead drill,
                      boolean robotArm, String program, String programServer) {
-        this(name, source, link, cell, trunk, drill, robotArm, program, programServer, "");
+        this(name, source, link, cell, trunk, drill, robotArm, program, programServer, "", RcKind.MINING);
+    }
+
+    /** Een auto van voor hoofdstuk 141: een mining auto. */
+    public RcCarData(String name, String source, Optional<UUID> link, float cell, ItemContainerContents trunk, DrillHead drill,
+                     boolean robotArm, String program, String programServer, String programRef) {
+        this(name, source, link, cell, trunk, drill, robotArm, program, programServer, programRef, RcKind.MINING);
     }
 
     /** Is zijn RC program op slot (hoofdstuk 130)? */
@@ -50,7 +56,7 @@ public record RcCarData(String name, String source, Optional<UUID> link, float c
     /** Een nieuwe auto: geen naam, geen programma, geen cel, een lege kofferbak, de ijzeren boorkop, geen arm. */
     public static final RcCarData DEFAULT =
             new RcCarData("", CarProgram.EMPTY, Optional.empty(), NO_CELL, ItemContainerContents.EMPTY, DrillHead.IRON, false, "", "",
-                    "");
+                    "", RcKind.MINING);
 
     /** Heeft hij een energiecel? */
     public boolean hasCell() {
@@ -64,7 +70,7 @@ public record RcCarData(String name, String source, Optional<UUID> link, float c
 
     /** Dezelfde auto zonder vast nummer (het item dat in creative in je hand blijft, zie RcCarItem). */
     public RcCarData withoutLink() {
-        return new RcCarData(name, source, Optional.empty(), cell, trunk, drill, robotArm, program, programServer, programRef);
+        return new RcCarData(name, source, Optional.empty(), cell, trunk, drill, robotArm, program, programServer, programRef, kind);
     }
 
     public static final Codec<RcCarData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -80,7 +86,8 @@ public record RcCarData(String name, String source, Optional<UUID> link, float c
             Codec.BOOL.optionalFieldOf("robot_arm", true).forGetter(RcCarData::robotArm),
             Codec.STRING.optionalFieldOf("program", "").forGetter(RcCarData::program),
             Codec.STRING.optionalFieldOf("program_server", "").forGetter(RcCarData::programServer),
-            Codec.STRING.optionalFieldOf("program_ref", "").forGetter(RcCarData::programRef)
+            Codec.STRING.optionalFieldOf("program_ref", "").forGetter(RcCarData::programRef),
+            RcKind.CODEC.lenientOptionalFieldOf("kind", RcKind.MINING).forGetter(RcCarData::kind)
     ).apply(instance, RcCarData::new));
 
     /**
@@ -100,9 +107,11 @@ public record RcCarData(String name, String source, Optional<UUID> link, float c
                 ByteBufCodecs.STRING_UTF8.encode(buf, data.program());
                 ByteBufCodecs.STRING_UTF8.encode(buf, data.programServer());
                 ByteBufCodecs.STRING_UTF8.encode(buf, data.programRef());
+                ByteBufCodecs.STRING_UTF8.encode(buf, data.kind().getSerializedName());
             },
             buf -> new RcCarData(ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf),
                     UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(buf), buf.readFloat(),
                     ItemContainerContents.STREAM_CODEC.decode(buf), DrillHead.STREAM_CODEC.decode(buf), buf.readBoolean(),
-                    ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf)));
+                    ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf),
+                    RcKind.byId(ByteBufCodecs.STRING_UTF8.decode(buf))));
 }

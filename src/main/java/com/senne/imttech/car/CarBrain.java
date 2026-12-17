@@ -557,6 +557,7 @@ public final class CarBrain {
                 String kind = values.isEmpty() ? "" : Expr.text(values.getFirst());
                 move(run, new CarMove.Place(node.op == Op.PLACE ? 0 : node.op == Op.PLACE_UP ? 1 : -1, kind));
             }
+            case HARVEST -> move(run, new CarMove.Harvest());
             case COLLECT -> {
                 if (car.level() instanceof ServerLevel level) {
                     CarWork.collect(level, car);

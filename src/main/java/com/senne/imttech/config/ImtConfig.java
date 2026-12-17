@@ -2278,6 +2278,9 @@ public final class ImtConfig {
         /** Stroom voor één blok plaatsen. */
         @Tunable(value = "Energy an RC Car uses to place one block", max = 100_000, energy = true)
         public static float PLACE_COST = 10.0f;
+        /** Stroom voor één gewas oogsten (hoofdstuk 141). */
+        @Tunable(value = "Energy a farming RC Car uses to harvest one crop", max = 100_000, energy = true)
+        public static float HARVEST_COST = 8.0f;
         /** Zo ver (blokken) reikt de RC Controller. */
         @Tunable(value = "How far the RC Controller reaches (blocks)", min = 4, max = 512)
         public static float CONTROL_RANGE = 64.0f;

@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CarMove {
     /** Wat zijn programma van zijn lijf vraagt. */
-    public sealed interface Plan permits Drive, Turn, Mine, Place, Arm, Chest {}
+    public sealed interface Plan permits Drive, Turn, Mine, Place, Harvest, Arm, Chest {}
 
     /** {@code forward(n)} (blocks positief) of {@code back(n)} (negatief). */
     public record Drive(int blocks) implements Plan {}
@@ -71,6 +71,9 @@ public final class CarMove {
      * {@code kind} is het soort blok ("cobblestone"), of leeg voor het eerste blok in zijn kofferbak.
      */
     public record Place(int way, String kind) implements Plan {}
+
+    /** Hoofdstuk 141: het volgroeide gewas vóór hem oogsten (alleen een farming auto). */
+    public record Harvest() implements Plan {}
 
     /** Zo dicht (blokken) bij het midden van een blok telt als "aangekomen". */
     private static final double ARRIVED = 0.12;
@@ -265,6 +268,7 @@ public final class CarMove {
             case Turn turn -> tickTurn();
             case Mine mine -> tickMine(level, mine);
             case Place place -> true;
+            case Harvest harvest -> true;
             case Arm arm -> ticks >= waitTicks;
             case Chest chest -> ticks >= waitTicks;
         };
@@ -326,6 +330,14 @@ public final class CarMove {
                 blocked = result != CarWork.Result.OK;
                 if (result == CarWork.Result.NO_POWER) {
                     outOfPower(place, ImtConfig.RcCar.PLACE_COST);
+                }
+                finished = true;
+            }
+            case Harvest harvest -> {
+                CarWork.Result result = CarWork.harvest(level, car);
+                blocked = result != CarWork.Result.OK;
+                if (result == CarWork.Result.NO_POWER) {
+                    outOfPower(harvest, ImtConfig.RcCar.HARVEST_COST);
                 }
                 finished = true;
             }

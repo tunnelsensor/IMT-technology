@@ -2834,5 +2834,10 @@
   "bypass.imttech.remote.none": "No linked reader in range",
   "bypass.imttech.msg.already_open": "This reader is already open inside",
   "bypass.imttech.msg.trigger_button": "Trigger button: %s corner. Sneak + right-click it.",
-  "bypass.imttech.msg.repaired": "Reader repaired: the wires are right again"
+  "bypass.imttech.msg.repaired": "Reader repaired: the wires are right again",
+  "item.imttech.rc_car_farming": "Farming RC Car",
+  "item.imttech.rc_car_storage": "Storage RC Car",
+  "tooltip.imttech.rc_car.kind.mining": "Mining RC Car: drill and arm",
+  "tooltip.imttech.rc_car.kind.storage": "Storage RC Car: works for your storage system",
+  "tooltip.imttech.rc_car.kind.farming": "Farming RC Car: harvest() fully grown crops"
 }
