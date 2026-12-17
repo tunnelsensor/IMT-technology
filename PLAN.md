@@ -10866,13 +10866,20 @@ Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanne
 
 Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
 
-- [ ] **Vingerscanner en oogscanner: op de speler**: ze controleren een specifieke speler (`if player`). Je kunt een vingerafdruk of oog namaken om ze toch te hacken. Dat is iets moeilijker dan de basis hacking kit. Jouw wens: de basis hacking kit wordt ook moeilijker.
-- [ ] **Keycard-signaal kopiëren**: je kunt het signaal van een keycard kopiëren en zo zelf een keycard maken.
+- [x] **Vingerscanner en oogscanner: op de speler** (gebouwd, 17 december): ze controleren een specifieke speler (`if player`). Je kunt een vingerafdruk of oog namaken om ze toch te hacken. Dat is iets moeilijker dan de basis hacking kit. Jouw wens: de basis hacking kit wordt ook moeilijker.
+- [ ] **Keycard-signaal kopiëren** (nog niet gebouwd): je kunt het signaal van een keycard kopiëren en zo zelf een keycard maken.
 - [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
-- [ ] **Proximity mines: je kiest wie er ontploft**: per mine stel je in door wie hij ontploft.
+- [x] **Proximity mines: je kiest wie er ontploft** (gebouwd, 17 december): per mine stel je in door wie hij ontploft.
 - [ ] **Beweginssensor (nieuw idee)**: een beweginssensor die merkt dat er iets beweegt, samen met de AI-camera uit hoofdstuk 146, die kan zien of het een speler is en wie. Nog niet uitgewerkt.
 
 Mijn invulling: de details van de kopieer-items en de scanners bepalen we bij de bouw.
+
+Gebouwd (17 december, mijn invullingen):
+- **Proximity Mine** (pakket `mine`): een platte schijf op de grond, recept = Frag Grenade + stenen drukplaat. Eerst 3 seconden onschuldig, daarna gaat hij af als een frag (`Blast.frag`) voor wie binnen 1,5 blok staat en past bij de stand. Sneak + lege hand wisselt de stand (alleen wie hem neerzette of in de basis vertrouwd is): vreemden (standaard: niet jij en niet wie in de basis vertrouwd is), iedereen behalve jij, iedereen, alleen jij.
+- **Fingerprint Scanner en Eye Scanner** (pakket `scanner`): een keycardlezer die een speler herkent. Lege hand = scan jezelf; de eerste scan door wie hem mag instellen schrijft hem in; een Name Tag met een naam schrijft die persoon in of uit. Je diagram gebruikt gewoon `when keycard("naam")` en `card.valid`; in het logboek staat wel wie de scanner dacht te zien.
+- **Fake Fingerprint / Fake Eye**: rechtsklik op een speler om hem te kopiëren, daarna op een scanner van dezelfde soort: die denkt dat jij hem bent. 3 keer te gebruiken; een oog alleen van iemand die jou aankijkt.
+- Nog open: de basis hacking kit moeilijker maken, het signaal van een keycard kopiëren, een eigen minigame voor de scanners (nu werken de Bypass Kit en de Remote op een scanner zoals op elke lezer), en de beweginssensor (hangt aan 146).
+
 
 ### 145. De security core: 20 MB eigen opslag, de rest op SSD's (19 november)
 

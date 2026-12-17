@@ -109,6 +109,36 @@ public final class LogicEvents {
                 .withSourceDim(listener.sourceDim()));
     }
 
+    /**
+     * Hoofdstuk 144: een vinger- of oogscanner heeft iemand gescand. {@code asName} is wie de scanner denkt dat het is (bij
+     * een nagemaakte vingerafdruk of oog is dat iemand anders dan wie er staat). Staat die naam in de lijst van de scanner,
+     * dan is het een geldige "kaart" (je diagram zegt gewoon {@code when keycard("naam")} en {@code card.valid}); anders is
+     * het een ongeldige. In het logboek staat wel wie de scanner dacht te zien.
+     */
+    public static boolean scan(ServerLevel level, BlockPos reader, ServerPlayer player, String asName, boolean matched, String what) {
+        if (!(level.getBlockEntity(reader) instanceof InputDeviceBlockEntity device) || tooSoon(level, player)
+                || com.senne.imttech.weapons.Emp.deadDevice(level, reader, player)
+                || com.senne.imttech.lan.DevicePower.dead(level, reader, player)) {
+            return false;
+        }
+        List<Listener> listeners = listenersFor(level, reader, player);
+        if (listeners.isEmpty()) {
+            return false;
+        }
+        readEffects(level, reader);
+        for (Listener listener : listeners) {
+            SecurityCoreBlockEntity core = listener.core();
+            String name = listener.name(device);
+            KeycardData card = matched ? KeycardData.forCore(core, fakeNumber(listener.level(), core), 1, asName) : null;
+            core.logEvent(EventLog.Type.ENTRY, asName + " " + what + " at " + name + (matched ? ": accepted" : ": refused"), name,
+                    List.of());
+            LogicRunner.fire(listener.level(), core, Op.KEYCARD, name, new LogicRunner.Context(Op.KEYCARD, name,
+                    reader.immutable(), player.getUUID(), "", false, false, card, matched, "", null, List.of())
+                    .withSourceDim(listener.sourceDim()));
+        }
+        return true;
+    }
+
     /** De lezer zelf: oranje lampje, het witte vakje naar de kern en een piepje. Eén keer, hoeveel kernen er ook luisteren. */
     private static void readEffects(ServerLevel level, BlockPos reader) {
         InputDeviceBlock.flash(level, reader, InputLight.BUSY);

@@ -57,6 +57,9 @@
     "imttech:chest_sensor",
     "imttech:charging_pad",
     "imttech:crystal_cradle",
-    "imttech:focus_laser"
+    "imttech:focus_laser",
+    "imttech:proximity_mine",
+    "imttech:fingerprint_scanner",
+    "imttech:eye_scanner"
   ]
 }
