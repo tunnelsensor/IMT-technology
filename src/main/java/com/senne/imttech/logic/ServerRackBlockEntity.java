@@ -73,6 +73,20 @@ public class ServerRackBlockEntity extends BlockEntity implements com.senne.imtt
         }
 
         @Override
+        public ItemStack removeItem(int slot, int amount) {
+            ItemStack out = super.removeItem(slot, amount);
+            ssdTaken(out);
+            return out;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            ItemStack out = super.removeItemNoUpdate(slot);
+            ssdTaken(out);
+            return out;
+        }
+
+        @Override
         public int getMaxStackSize() {
             return 1;
         }
@@ -150,6 +164,88 @@ public class ServerRackBlockEntity extends BlockEntity implements com.senne.imtt
             }
         }
         return false;
+    }
+
+    /**
+     * Hoofdstuk 145 (jouw wens: "steel je die ssd dan verdwijnt er een deel van de dingen op de security core"): haal je een
+     * SSD uit een rack dat meedraait, dan gaan de diagrammen die daarna niet meer op de SSD's passen (van onderen af) mee op
+     * die SSD. Een SSD in een ander datacenter geeft ze daar weer (zie {@link #absorbSsdData}).
+     */
+    private void ssdTaken(ItemStack taken) {
+        if (taken.isEmpty() || !(taken.getItem() instanceof ServerPartItem part) || part.kind() != ServerPartItem.Kind.SSD
+                || !(level instanceof ServerLevel serverLevel) || status != Status.ONLINE) {
+            return;
+        }
+        SecurityCoreBlockEntity core = SecurityCores.deviceCore(serverLevel, worldPosition);
+        if (core == null) {
+            return;
+        }
+        LogicServer.forgetAll();
+        int capacity = LogicServer.stats(serverLevel, core).capacity();
+        net.minecraft.nbt.ListTag moved = new net.minecraft.nbt.ListTag();
+        var programs = new ArrayList<>(core.logic().programs());
+        int used = core.logic().blocks();
+        for (int i = programs.size() - 1; i >= 0 && used > capacity; i--) {
+            var program = programs.get(i);
+            used -= program.graph().size();
+            moved.add(program.save());
+            core.logic().remove(program.name());
+        }
+        if (moved.isEmpty()) {
+            return;
+        }
+        CompoundTag data = new CompoundTag();
+        data.put("Programs", moved);
+        taken.set(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get(), data);
+        core.setChanged();
+        core.logEvent(com.senne.imttech.security.os.EventLog.Type.ALARM, "An SSD was taken out: " + moved.size()
+                + " program" + (moved.size() == 1 ? "" : "s") + " left with it");
+        LogicServer.forgetAll();
+    }
+
+    /**
+     * Een SSD met diagrammen erop in dit rack (hoofdstuk 145): wat past in de opslag van de kern komt erbij, de rest blijft op
+     * de SSD. Zonder kern of stroom gebeurt er niets.
+     */
+    private void absorbSsdData(ServerLevel level, SecurityCoreBlockEntity core) {
+        for (int slot = 0; slot < parts.getContainerSize(); slot++) {
+            ItemStack stack = parts.getItem(slot);
+            CompoundTag data = stack.get(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get());
+            if (data == null || !(stack.getItem() instanceof ServerPartItem part) || part.kind() != ServerPartItem.Kind.SSD) {
+                continue;
+            }
+            int capacity = LogicServer.stats(level, core).capacity();
+            net.minecraft.nbt.ListTag left = new net.minecraft.nbt.ListTag();
+            int added = 0;
+            for (net.minecraft.nbt.Tag entry : data.getList("Programs", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                var program = com.senne.imttech.logic.program.LogicProgram.load((CompoundTag) entry);
+                String name = program.name();
+                for (int copy = 2; core.logic().program(name) != null; copy++) {
+                    name = program.name() + " " + copy;
+                }
+                if (core.logic().blocks() + program.graph().size() > capacity) {
+                    left.add(entry);
+                    continue;
+                }
+                core.logic().put(null, name.equals(program.name()) ? program : new com.senne.imttech.logic.program.LogicProgram(name,
+                        false, program.graph(), program.source(), program.kind()));
+                added++;
+            }
+            if (added > 0) {
+                core.setChanged();
+                core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, added + " program" + (added == 1 ? "" : "s")
+                        + " came in on an SSD");
+                if (left.isEmpty()) {
+                    stack.remove(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get());
+                } else {
+                    CompoundTag rest = new CompoundTag();
+                    rest.put("Programs", left);
+                    stack.set(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get(), rest);
+                }
+                setChanged();
+                com.senne.imttech.logic.LogicServer.forgetAll();
+            }
+        }
     }
 
     /**
@@ -278,6 +374,9 @@ public class ServerRackBlockEntity extends BlockEntity implements com.senne.imtt
         if (now == Status.NO_NETWORK || now == Status.NOT_CONNECTED) {
             // Hoort het bij geen server, dan rekent geen enkele kern voor dit rack: niets draait, het koelt af.
             heatStep(0, 0, 0);
+        }
+        if (now == Status.ONLINE && core != null) {
+            absorbSsdData(level, core);
         }
         boolean online = now == Status.ONLINE;
         if (online != state.getValue(ServerRackBlock.ONLINE)) {

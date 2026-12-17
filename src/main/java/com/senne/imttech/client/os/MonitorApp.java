@@ -107,7 +107,7 @@ final class MonitorApp {
                 ram <= 0 ? "no RAM" : compact(ramUsed) + " / " + compact(ram));
         x += tileW + GAP;
         // SSD: wat er op staat (je diagrammen en backups), van het totaal; een balk, want dat verandert maar traag.
-        storageTile(g, font, x, y, tileW, server.getDouble("ssdUsedMb"), server.getDouble("ssdMb"));
+        storageTile(g, font, x, y, tileW, server.getDouble("ssdUsedMb"), server.getDouble("storageMb"));
         x += tileW + GAP;
         // Temperatuur: van het heetste rack.
         double temp = server.getDouble("temp");
@@ -499,7 +499,7 @@ final class MonitorApp {
         // Wat de CPU's en GPU's aan RAM nodig hebben om op volle snelheid te draaien (per 10: 64 GB). Een SSD is alleen opslag.
         memoryNeed(g, font, x, y + 21, w, "RAM", server.getDouble("ramMb"), server.getDouble("ramNeedMb"));
         double ssd = server.getDouble("ssdMb");
-        small(g, font, ssd <= 0 ? "No SSD: nowhere to store diagrams" : "SSD " + LogicStats.bytes(ssd) + ": only storage", x, y + 30,
+        small(g, font, ssd <= 0 ? "No SSD: only the core's own " + LogicStats.bytes(LogicStats.coreMb()) : "SSD " + LogicStats.bytes(ssd) + ": only storage", x, y + 30,
                 HudStyle.argb(255, ssd <= 0 ? HudStyle.ORANGE : OsDraw.GREY));
         int delay = server.getInt("brainDelay");
         double fed = server.getDouble("fed");

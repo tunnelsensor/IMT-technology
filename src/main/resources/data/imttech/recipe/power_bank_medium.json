@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "S": {
+      "item": "imttech:power_bank_small"
+    }
+  },
+  "pattern": [
+    "GRG",
+    "RSR",
+    "GRG"
+  ],
+  "result": {
+    "id": "imttech:power_bank_medium",
+    "count": 1
+  }
+}

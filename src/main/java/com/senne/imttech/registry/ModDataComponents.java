@@ -92,6 +92,14 @@ public final class ModDataComponents {
                     .persistent(com.senne.imttech.bypass.ReaderLinks.CODEC)
                     .networkSynchronized(com.senne.imttech.bypass.ReaderLinks.STREAM_CODEC));
 
+    /**
+     * Hoofdstuk 145: de diagrammen die op een SSD stonden toen je hem uit een rack haalde. Zet je hem in een rack van een ander
+     * datacenter (of hetzelfde), dan komen ze daar terecht. Alleen bewaard, niet naar spelers gestuurd (kan groot zijn).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.nbt.CompoundTag>> SSD_DATA =
+            COMPONENTS.registerComponentType("ssd_data", builder -> builder
+                    .persistent(net.minecraft.nbt.CompoundTag.CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LASER_CUT =
             COMPONENTS.registerComponentType("laser_cut", builder -> builder
                     .persistent(Codec.BOOL)
@@ -222,6 +230,12 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("cell_charge", builder -> builder
                     .persistent(Codec.FLOAT)
                     .networkSynchronized(ByteBufCodecs.FLOAT));
+
+    /** Hoofdstuk 150: hoeveel FE er in een powerbank zit. Geen = leeg. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POWERBANK_ENERGY =
+            COMPONENTS.registerComponentType("powerbank_energy", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** Hoofdstuk 35: hoe vol de energiecel in een lasergeweer is (0 tot 100). Geen = er zit geen cel in. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> GUN_CELL =

@@ -100,9 +100,14 @@ public final class LogicStats {
         return (int) Math.min(Integer.MAX_VALUE, Math.floor(ramSticks * ramStickMb() / Math.max(0.001, ImtConfig.Logic.RUN_MB)));
     }
 
-    /** Zoveel blokjes passen er op zoveel SSD's (een blokje neemt BLOCK_MB in). */
+    /** Zoveel MB eigen opslag heeft de kern zelf (hoofdstuk 145), zonder SSD. */
+    public static double coreMb() {
+        return Math.max(0.0, ImtConfig.Logic.CORE_STORAGE_MB);
+    }
+
+    /** Zoveel blokjes passen er op de kern zelf plus zoveel SSD's (een blokje neemt BLOCK_MB in). */
     public static int blockCapacity(int ssds) {
-        return (int) Math.min(Integer.MAX_VALUE, Math.floor(ssds * ssdMb() / Math.max(0.001, ImtConfig.Logic.BLOCK_MB)));
+        return (int) Math.min(Integer.MAX_VALUE, Math.floor((coreMb() + ssds * ssdMb()) / Math.max(0.001, ImtConfig.Logic.BLOCK_MB)));
     }
 
     /** Hoofdstuk 151: zoveel blokjes opslag nemen zoveel regels van het logboek in (een regel neemt LOG_LINE_MB in). */

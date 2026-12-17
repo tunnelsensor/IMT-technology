@@ -96,10 +96,12 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
     private boolean pullFromGrid(ServerLevel level, BlockPos pos) {
         ItemStack glasses = items.get(SLOT_GLASSES);
         boolean cell = glasses.getItem() instanceof com.senne.imttech.weapons.EnergyCellItem;
-        if (!ImtData.isGlasses(glasses) && !cell) {
+        boolean bank = glasses.getItem() instanceof com.senne.imttech.weapons.PowerBankItem;
+        if (!ImtData.isGlasses(glasses) && !cell && !bank) {
             return false;
         }
         double missing = (cell ? com.senne.imttech.weapons.EnergyCellItem.missingEnergy(glasses)
+                : bank ? com.senne.imttech.weapons.PowerBankItem.missing(glasses)
                 : ImtData.getMaxEnergy(glasses) - ImtData.getEnergy(glasses)) - energy;
         double room = capacity() - energy;
         int wanted = (int) Math.min(Math.min(missing, room), gridCarry.take(ImtConfig.Power.STATION_GRID_RATE));
@@ -164,6 +166,13 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
             energy -= used;
             return used > 0;
         }
+        // Hoofdstuk 150: een powerbank laadt hier ook op.
+        if (energy >= 1 && glasses.getItem() instanceof com.senne.imttech.weapons.PowerBankItem) {
+            int give = Math.min(chargeCarry.take(Math.min(ImtConfig.Power.STATION_CHARGE_RATE, energy)), energy());
+            int added = com.senne.imttech.weapons.PowerBankItem.add(glasses, give);
+            energy -= added;
+            return added > 0;
+        }
         if (energy < 1 || !ImtData.isGlasses(glasses)) {
             return false;
         }
@@ -178,7 +187,8 @@ public class ChargingStationBlockEntity extends BaseContainerBlockEntity {
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot == SLOT_GLASSES
-                && (ImtData.isGlasses(stack) || stack.getItem() instanceof com.senne.imttech.weapons.EnergyCellItem);
+                && (ImtData.isGlasses(stack) || stack.getItem() instanceof com.senne.imttech.weapons.EnergyCellItem
+                || stack.getItem() instanceof com.senne.imttech.weapons.PowerBankItem);
     }
 
     // ---------------------------------------------------------------- Opslaan en laden

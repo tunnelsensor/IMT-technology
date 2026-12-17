@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "E": {
+      "item": "imttech:energy_cell"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "RER",
+    "ICI"
+  ],
+  "result": {
+    "id": "imttech:power_bank_small",
+    "count": 1
+  }
+}

@@ -116,6 +116,11 @@ public final class ModCreativeTabs {
                 }
                 output.accept(ModItems.ION_BLASTER.get());
                 output.accept(ModItems.ENERGY_CELL.get());
+                for (var bank : new com.senne.imttech.weapons.PowerBankItem[]{ModItems.POWER_BANK_SMALL.get(),
+                        ModItems.POWER_BANK_MEDIUM.get(), ModItems.POWER_BANK_LARGE.get()}) {
+                    output.accept(bank);
+                    output.accept(bank.full());
+                }
                 output.accept(com.senne.imttech.weapons.EnergyCellItem.withCharge(com.senne.imttech.weapons.EnergyCellItem.FULL));
                 output.accept(ModItems.EMP_GRENADE.get());
                 output.accept(ModItems.STICKY_EMP_GRENADE.get());
@@ -299,6 +304,13 @@ public final class ModCreativeTabs {
                 // Hoofdstuk 113: het opslagsysteem waar de RC Car voor werkt.
                 output.accept(com.senne.imttech.storage.StorageRegistry.STORAGE_INTERFACE_ITEM.get());
                 output.accept(com.senne.imttech.storage.StorageRegistry.CHEST_SENSOR_ITEM.get());
+                output.accept(com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR_ITEM.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get());
                 output.accept(com.senne.imttech.storage.StorageRegistry.CHARGING_PAD_ITEM.get());
                 output.accept(ModItems.SOLDERING_IRON.get());
                 output.accept(ModItems.ROBOT_AMMO.get());

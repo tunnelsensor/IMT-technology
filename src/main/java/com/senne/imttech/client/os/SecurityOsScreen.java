@@ -950,6 +950,11 @@ public class SecurityOsScreen extends Screen {
                 if (clickIp(cx, win.y + TITLE_H + 3, mx, my)) {
                     return;
                 }
+                // Hoofdstuk 149: kernen samenvoegen (alleen bij de kern zelf; de server kijkt de rest na).
+                if (OsDraw.inside(mx, my, mergeX(cx), win.y + TITLE_H + 3 + 34, OsDraw.buttonWidth(font, "Merge..."), OsDraw.BUTTON_H)) {
+                    minecraft.setScreen(new MergeCoresScreen(this));
+                    return;
+                }
                 int fieldY = win.y + TITLE_H + 60;
                 if (mx >= cx && mx < cx + 140 && my >= fieldY && my < fieldY + 14) {
                     editingPassword = true;
@@ -1158,6 +1163,11 @@ public class SecurityOsScreen extends Screen {
         OsDraw.button(g, font, b[0], y, "OK", !ipText.isEmpty(), HudStyle.GREEN);
         OsDraw.button(g, font, b[1], y, "Random", true, HudStyle.CYAN);
         OsDraw.button(g, font, b[2], y, "Cancel", true, OsDraw.GREY);
+    }
+
+    /** Hoofdstuk 149: waar de knop Merge... staat: rechts van "SSH port: 65535". */
+    private int mergeX(int cx) {
+        return cx + font.width("SSH port: 65535") + 8;
     }
 
     /** Waar de knop Change IP staat: net rechts van het langste IP dat kan ("IP:   255.255.255.255"). */
@@ -1444,6 +1454,7 @@ public class SecurityOsScreen extends Screen {
         renderIp(g, cx, cy);
         line(g, cx, cy + 26, "Host: " + data.getString("host"), HudStyle.WHITE);
         line(g, cx, cy + 36, "SSH port: " + data.getInt("port"), HudStyle.WHITE);
+        OsDraw.button(g, font, mergeX(cx), cy + 34, "Merge...", true, HudStyle.CYAN); // hoofdstuk 149
         line(g, cx, cy + 47, data.getBoolean("hasPassword") ? "Change password:" : "Set a password:", HudStyle.WHITE);
         // Het invoervak.
         int fieldY = cy + 57;

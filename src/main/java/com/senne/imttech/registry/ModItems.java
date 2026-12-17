@@ -513,6 +513,17 @@ public final class ModItems {
     public static final DeferredItem<com.senne.imttech.weapons.EnergyCellItem> ENERGY_CELL = ITEMS.registerItem(
             "energy_cell", com.senne.imttech.weapons.EnergyCellItem::new, new Item.Properties());
 
+    /** Hoofdstuk 150: de drie powerbanks om de bril onderweg op te laden. */
+    public static final DeferredItem<com.senne.imttech.weapons.PowerBankItem> POWER_BANK_SMALL = ITEMS.registerItem(
+            "power_bank_small", p -> new com.senne.imttech.weapons.PowerBankItem(p, com.senne.imttech.weapons.PowerBankItem.Size.SMALL),
+            new Item.Properties());
+    public static final DeferredItem<com.senne.imttech.weapons.PowerBankItem> POWER_BANK_MEDIUM = ITEMS.registerItem(
+            "power_bank_medium", p -> new com.senne.imttech.weapons.PowerBankItem(p, com.senne.imttech.weapons.PowerBankItem.Size.MEDIUM),
+            new Item.Properties());
+    public static final DeferredItem<com.senne.imttech.weapons.PowerBankItem> POWER_BANK_LARGE = ITEMS.registerItem(
+            "power_bank_large", p -> new com.senne.imttech.weapons.PowerBankItem(p, com.senne.imttech.weapons.PowerBankItem.Size.LARGE),
+            new Item.Properties());
+
     /** Hoofdstuk 35: de vier lasergeweren. */
     public static final DeferredItem<com.senne.imttech.weapons.LaserGunItem> LASER_PISTOL = gun(com.senne.imttech.weapons.GunType.PISTOL);
     public static final DeferredItem<com.senne.imttech.weapons.LaserGunItem> LASER_RIFLE = gun(com.senne.imttech.weapons.GunType.RIFLE);
