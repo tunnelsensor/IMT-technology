@@ -54,6 +54,8 @@ public final class ZoneData extends SavedData {
         private final Set<UUID> trusted = new LinkedHashSet<>();
         /** Had de kern de laatste keer genoeg stroom voor zichzelf en de zone? */
         private boolean powered = true;
+        /** Hoofdstuk 149: heeft minstens een samengevoegde partner van deze kern wel stroom? (Afgeleid, niet bewaard.) */
+        private boolean partnerPowered;
         private List<ZoneBox> boxes = List.of();
         /** Hoofdstuk 149: de kernen die in deze kern zijn opgegaan (zelfde dimensie). Hun bereik telt bij het onze. */
         private List<BlockPos> partners = List.of();
@@ -134,7 +136,8 @@ public final class ZoneData extends SavedData {
          * genoeg stroom heeft. (De Biebia's Industries Tower is van niemand tot je hem hackt: die heeft dus nooit een zone.)
          */
         public boolean active() {
-            return owner != null && powered && hasBoxes();
+            // Een samengevoegde zone blijft staan zolang minstens een kern van de groep stroom heeft en er is.
+            return owner != null && (powered || partnerPowered) && hasBoxes();
         }
 
         /**
@@ -376,8 +379,25 @@ public final class ZoneData extends SavedData {
         Zone zone = zoneFor(core);
         if (zone.powered != powered) {
             zone.powered = powered;
+            refreshGroup(zone.host != null ? zone.host : zone.core.pos(), core.dimension());
             changed();
         }
+    }
+
+    /** Hoofdstuk 149: werkt bij of een host nog een partner met stroom heeft. */
+    private void refreshGroup(BlockPos hostPos, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim) {
+        Zone host = zones.get(GlobalPos.of(dim, hostPos));
+        if (host == null) {
+            return;
+        }
+        boolean any = false;
+        for (BlockPos partner : host.partners) {
+            Zone other = zones.get(GlobalPos.of(dim, partner));
+            if (other != null && other.powered) {
+                any = true;
+            }
+        }
+        host.partnerPowered = any;
     }
 
     /** Nieuwe kubussen voor de zone van deze kern (de kern heeft ze al passend gemaakt). */
@@ -398,6 +418,7 @@ public final class ZoneData extends SavedData {
         }
         hostZone.partners = List.copyOf(list);
         zoneFor(partner).host = host.pos();
+        refreshGroup(host.pos(), host.dimension());
         changed();
     }
 
@@ -414,6 +435,9 @@ public final class ZoneData extends SavedData {
             hostZone.partners = List.copyOf(list);
         }
         own.host = null;
+        if (hostZone != null) {
+            refreshGroup(hostZone.core.pos(), partner.dimension());
+        }
         changed();
     }
 
@@ -421,6 +445,37 @@ public final class ZoneData extends SavedData {
     public void forget(GlobalPos core) {
         // Hoofdstuk 149: een samengevoegde kern die wegvalt laat de rest los (een host zijn partners, een partner zijn host).
         Zone gone = zones.get(core);
+        if (gone != null && gone.host == null && !gone.partners.isEmpty()) {
+            // De host valt weg maar er zijn nog kernen in de groep: de zone gaat naar de eerste partner die er nog is,
+            // en verdwijnt pas als de laatste kern van de groep weg is.
+            Zone heir = null;
+            for (BlockPos partner : gone.partners) {
+                heir = zones.get(GlobalPos.of(core.dimension(), partner));
+                if (heir != null) {
+                    break;
+                }
+            }
+            if (heir != null) {
+                heir.owner = gone.owner;
+                heir.ownerName = gone.ownerName;
+                heir.trusted.clear();
+                heir.trusted.addAll(gone.trusted);
+                heir.setBoxes(gone.boxes);
+                List<BlockPos> rest = new ArrayList<>(gone.partners);
+                rest.remove(heir.core.pos());
+                heir.partners = List.copyOf(rest);
+                heir.host = null;
+                for (BlockPos other : rest) {
+                    Zone o = zones.get(GlobalPos.of(core.dimension(), other));
+                    if (o != null) {
+                        o.host = heir.core.pos();
+                    }
+                }
+                gone.partners = List.of();
+                refreshGroup(heir.core.pos(), core.dimension());
+            }
+        }
+        gone = zones.get(core);
         if (gone != null) {
             for (BlockPos partner : List.copyOf(gone.partners)) {
                 Zone other = zones.get(GlobalPos.of(core.dimension(), partner));
@@ -610,6 +665,11 @@ public final class ZoneData extends SavedData {
                 partnerList.add(BlockPos.of(packed));
             }
             zone.partners = List.copyOf(partnerList);
+        }
+        for (Zone zone : List.copyOf(data.zones.values())) {
+            if (zone.host == null && !zone.partners.isEmpty()) {
+                data.refreshGroup(zone.core.pos(), zone.core.dimension());
+            }
         }
         for (Tag element : tag.getList("AwayReports", Tag.TAG_COMPOUND)) {
             CompoundTag item = (CompoundTag) element;

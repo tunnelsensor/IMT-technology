@@ -121,4 +121,37 @@ public final class MergeGameTests {
         check(CoreNetworkData.get(level).find(far.ip()) != null, "Het IP van een geweigerde kern is weg");
         helper.succeed();
     }
+
+    /**
+     * De zone van samengevoegde kernen blijft staan zolang een kern van de groep er is en stroom heeft: valt de host weg,
+     * dan gaat de zone naar de partner; hij verdwijnt pas als de laatste kern weg is.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "computers")
+    public static void merged_zone_lives_until_the_last_core_is_gone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var zones = com.senne.imttech.security.zone.ZoneData.get(level);
+        BlockPos hostPos = helper.absolutePos(new BlockPos(5, 3, 5));
+        BlockPos partnerPos = helper.absolutePos(new BlockPos(12, 3, 5));
+        GlobalPos host = GlobalPos.of(level.dimension(), hostPos);
+        GlobalPos partner = GlobalPos.of(level.dimension(), partnerPos);
+        UUID owner = UUID.randomUUID();
+        zones.report(host, owner, "o", List.of());
+        zones.report(partner, owner, "o", List.of());
+        zones.setBoxes(host, List.of(ZoneBox.of(hostPos.offset(-2, -2, -2), hostPos.offset(9, 3, 3))));
+        zones.merge(host, partner);
+        check(zones.zone(host).active(), "De samengevoegde zone zou aan moeten staan");
+        zones.setPowered(host, false);
+        check(zones.zone(host).active(), "Een partner met stroom houdt de zone aan");
+        zones.setPowered(partner, false);
+        check(!zones.zone(host).active(), "Zonder stroom in de hele groep is de zone uit");
+        zones.setPowered(partner, true);
+        check(zones.zone(host).active(), "Stroom bij de partner zet de zone weer aan");
+        zones.forget(host);
+        var heir = zones.zone(partner);
+        check(heir != null && heir.hasBoxes() && heir.host() == null && heir.active() && owner.equals(heir.owner()),
+                "De zone hoort naar de partner te gaan als de host weg is");
+        zones.forget(partner);
+        check(zones.zone(partner) == null && zones.zone(host) == null, "Met de laatste kern is de zone weg");
+        helper.succeed();
+    }
 }

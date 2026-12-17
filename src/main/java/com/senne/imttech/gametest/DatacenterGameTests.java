@@ -410,6 +410,7 @@ public final class DatacenterGameTests {
     public static void datacenter_stolen_core_keeps_only_own_storage(GameTestHelper helper) {
         float coreMb = ImtConfig.Logic.CORE_STORAGE_MB;
         float blockMb = ImtConfig.Logic.BLOCK_MB;
+        float lineMb = ImtConfig.Logic.LOG_LINE_MB;
         ServerLevel level = helper.getLevel();
         Setup setup = datacenter(helper);
         SecurityCoreBlockEntity core = setup.core();
@@ -419,6 +420,7 @@ public final class DatacenterGameTests {
         try {
             ImtConfig.Logic.BLOCK_MB = 1.0f;
             ImtConfig.Logic.CORE_STORAGE_MB = sa + 0.5f; // alleen Alpha past op de kern zelf
+            ImtConfig.Logic.LOG_LINE_MB = 0f; // hier tellen alleen de diagrammen; de logs staan in de test hieronder
             var packed = core.pack(level);
             check(packed != null, "De kern kon niet worden ingepakt");
             var config = com.senne.imttech.security.PackedCores.get(level).take(packed.id());
@@ -427,7 +429,16 @@ public final class DatacenterGameTests {
             check(stored.program("Alpha") != null, "Wat op de kern zelf past, ging niet mee");
             check(stored.program("Beta") == null, "Wat alleen op de SSD's paste, ging toch mee met de dief");
             check(core.logic().program("Beta") != null, "Het datacenter zelf verloor zijn diagram");
+            // Hoofdstuk 151: de regels van het logboek gaan mee en nemen ook van die opslag in: dan past Alpha niet meer.
+            if (!core.log().entries().isEmpty()) {
+                ImtConfig.Logic.LOG_LINE_MB = 1.0f * (sa + 1);
+                var packed2 = core.pack(level);
+                var config2 = com.senne.imttech.security.PackedCores.get(level).take(packed2.id());
+                var stored2 = com.senne.imttech.logic.LogicStore.load(config2.getCompound("Core").getCompound("Logic"));
+                check(stored2.program("Alpha") == null, "De logs namen geen opslag in van de gestolen kern");
+            }
         } finally {
+            ImtConfig.Logic.LOG_LINE_MB = lineMb;
             ImtConfig.Logic.CORE_STORAGE_MB = coreMb;
             ImtConfig.Logic.BLOCK_MB = blockMb;
             LogicServer.forgetAll();

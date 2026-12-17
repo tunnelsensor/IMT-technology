@@ -850,7 +850,9 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         // Hoofdstuk 145: een kern die je meeneemt houdt alleen wat op de kern zelf past (zijn eigen opslag); de rest stond op de
         // SSD's van het datacenter en blijft daar.
         com.senne.imttech.logic.LogicStore carried = com.senne.imttech.logic.LogicStore.load(logic.save());
-        int room = com.senne.imttech.logic.LogicStats.blockCapacity(0);
+        // Hoofdstuk 151: de regels van het logboek (dat gaat mee) nemen ook van die 20 MB in.
+        int room = Math.max(0, com.senne.imttech.logic.LogicStats.blockCapacity(0)
+                - com.senne.imttech.logic.LogicStats.logBlocks(log().entries().size()));
         var kept = new java.util.ArrayList<com.senne.imttech.logic.program.LogicProgram>();
         int used = 0;
         for (var program : carried.programs()) {
