@@ -262,6 +262,12 @@ public final class DatacenterGameTests {
         check(LogicStats.maxRuns(1) >= 100 && LogicStats.blockCapacity(1) >= 10_000,
                 "Een latje zou minstens 100 diagrammen en een SSD minstens 10 000 blokjes moeten houden: " + LogicStats.maxRuns(1)
                         + " / " + LogicStats.blockCapacity(1));
+        // Hoofdstuk 145: de kern heeft 20 MB eigen opslag, ook zonder SSD; een SSD komt erbovenop.
+        int own = (int) Math.floor(ImtConfig.Logic.CORE_STORAGE_MB / ImtConfig.Logic.BLOCK_MB);
+        check(LogicStats.blockCapacity(0) == own && own > 0 && LogicStats.blockCapacity(1) > own
+                        && LogicStats.blockCapacity(2) - LogicStats.blockCapacity(1) == LogicStats.blockCapacity(1) - own,
+                "De kern zou zonder SSD " + own + " blokjes moeten houden en elke SSD er evenveel bij: " + LogicStats.blockCapacity(0)
+                        + " / " + LogicStats.blockCapacity(1));
         ServerLevel level = helper.getLevel();
         Setup setup = datacenter(helper);
         SecurityCoreBlockEntity core = setup.core();

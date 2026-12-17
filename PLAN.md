@@ -10880,10 +10880,10 @@ Jouw wens: "er mag niks onthouden worden op een security core, alles word op een
 
 Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang en diagrammen bij. De SSD's zijn nu opslag voor diagrammen en back-ups (hoofdstuk 9, 64 en 86).
 
-- [ ] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter.
-- [ ] **Al de rest op SSD**: haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
-- [ ] **Een SSD in een ander datacenter**: die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
-- [ ] **Een gestolen core**: de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
+- [x] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter. GEBOUWD (17 december): `ImtConfig.Logic.CORE_STORAGE_MB` (20), telt mee in `LogicStats.blockCapacity`, "Not enough storage" en de Monitor-tegel; zonder SSD kun je dus al diagrammen opslaan (draaien blijft CPU, RAM en SSD vragen).
+- [ ] **Al de rest op SSD** (OPEN: nu draaien alleen de diagrammen die passen, niets verdwijnt): haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
+- [ ] **Een SSD in een ander datacenter** (OPEN: SSD-items dragen nog geen data): die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
+- [ ] **Een gestolen core** (OPEN: een gemijnde kern houdt nu alles, zie geheugen "core keeps config"; vraag aan jou of dat veranderen mag): de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
 
 Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
 

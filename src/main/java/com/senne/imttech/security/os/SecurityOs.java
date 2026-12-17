@@ -1313,7 +1313,7 @@ public final class SecurityOs {
         if (used > stats.capacity() && !buildWorld) {
             notify(player, core, session, "Not enough storage: this needs "
                     + com.senne.imttech.logic.LogicStats.bytes(com.senne.imttech.logic.LogicStats.blocksMb(used))
-                    + ", your SSDs hold " + com.senne.imttech.logic.LogicStats.bytes(stats.ssdMb())
+                    + ", your core and SSDs hold " + com.senne.imttech.logic.LogicStats.bytes(stats.storageMb())
                     + ". Add an SSD to a server rack.", true);
             return;
         }
