@@ -423,6 +423,18 @@ public final class ImtConfig {
         /** Hoofdstuk 87: stroom per tick van de Electric Furnace zolang hij smelt (net zoveel als de Crusher). */
         @Tunable(value = "Grid energy per tick the Electric Furnace uses while it smelts", energy = true)
         public static float ELECTRIC_FURNACE = 40.0f;
+        /** Hoofdstuk 142: stroom per tick van de Pomp zolang hij water pompt. */
+        @Tunable(value = "Grid energy per tick the Pump uses while it pumps water", energy = true)
+        public static float PUMP = 20.0f;
+        /** Hoofdstuk 142, ronde 2: stroom per tick van de smelter zolang hij smelt. */
+        @Tunable(value = "Grid energy per tick the Smelter uses while it melts iron", energy = true)
+        public static float SMELTER = 60.0f;
+        /** Hoofdstuk 142, ronde 2: stroom per tick van een Pomp die vloeibaar ijzer door pijpen duwt. */
+        @Tunable(value = "Grid energy per tick a Pump uses while it pushes molten iron through pipes", energy = true)
+        public static float PIPE_PUMP = 20.0f;
+        /** Hoofdstuk 142: stroom per keer dat een Belt voorwerpen verplaatst. */
+        @Tunable(value = "Grid energy a Belt uses each time it moves items", energy = true)
+        public static float BELT = 5.0f;
         /**
          * Hoofdstuk 164: stroom per tick van ÉÉN Focus Laser zolang de machine aan staat (er staan er vier rond een Crystal
          * Cradle). Vier keer 100 is wat één warmtegenerator in een ring van lava opwekt (8 x 50): zo'n generator houdt de
@@ -1674,6 +1686,12 @@ public final class ImtConfig {
         /** Hoofdstuk 138: hooguit om de zoveel seconden waarschuwt I.M.T voor gemarkeerde regels van één kern. */
         @Tunable(value = "Seconds between two I.M.T warnings about flagged log lines of one core", min = 0, max = 600)
         public static float FLAG_ALERT_SECONDS = 10.0f;
+        /** Hoofdstuk 146: zoveel GB aan opnames bewaart één camera met een chip hooguit; de oudste vallen eraf. */
+        @Tunable(value = "How many GB of recordings one camera with a chip keeps, at most (the oldest go first)", min = 0, max = 1000)
+        public static float CAMERA_RECORDING_GB = 1.0f;
+        /** Hoofdstuk 146: zoveel MB neemt één opname (iemand loopt voor de camera) in. */
+        @Tunable(value = "How many MB one recording of a player in front of a camera takes", min = 1, max = 10000)
+        public static float RECORDING_MB = 50.0f;
         /** Hoofdstuk 138: zoveel nieuwe regels per seconde kijkt when logged: hooguit na (los van de andere triggers). */
         @Tunable(value = "How many new log lines per second when logged: looks at, at most", min = 1, max = 100)
         public static float LOGGED_PER_SECOND = 10.0f;
@@ -1978,6 +1996,57 @@ public final class ImtConfig {
          */
         @Tunable(value = "How many times faster than a normal furnace the Electric Furnace smelts (1 = just as fast)", min = 0.1, max = 20)
         public static float ELECTRIC_FURNACE_SPEED = 2.0f;
+    }
+
+    // =============================================================================================== Resources
+
+    @Section("Making raw materials: the Pump, the Sieve with its meshes and the Belt (chapter 142). The power they use is "
+            + "under [power]")
+    public static final class Resources {
+        private Resources() {}
+
+        /** Zoveel water (mB) duwt de Pomp per tick in een zeefblok. */
+        @Tunable(value = "Water the Pump pushes into a Sieve each tick (mB)", min = 1, max = 1000)
+        public static float PUMP_WATER_PER_TICK = 5.0f;
+        /** Zoveel water (mB) past er in een zeefblok. */
+        @Tunable(value = "Water a Sieve holds (mB)", min = 250, max = 32000)
+        public static float SIEVE_WATER_TANK = 1000.0f;
+        /** Zoveel water (mB) gaat er in één zand (jouw keten: van water krijg je zand). */
+        @Tunable(value = "Water a Sieve uses for one sand (mB)", min = 1, max = 32000)
+        public static float WATER_PER_SAND = 250.0f;
+        /** Zo lang zeeft het zeefblok één stuk (20 = 1 seconde). */
+        @Tunable(value = "How long a Sieve takes for one item (ticks)", min = 1)
+        public static float SIEVE_TICKS = 40.0f;
+        /** Uit zand: zoveel procent grind, ... */
+        @Tunable(value = "Sieving sand: chance of gravel (percent)", max = 100)
+        public static float SAND_GRAVEL_PERCENT = 60.0f;
+        /** ... zoveel procent vuursteen, en de rest is klei. */
+        @Tunable(value = "Sieving sand: chance of flint (percent); the rest is clay", max = 100)
+        public static float SAND_FLINT_PERCENT = 25.0f;
+        /** Kans op een ijzerklompje per grind (jouw getallen: level 1 = 1%, level 2 = 5%, level 3 = 10%). */
+        @Tunable(value = "Sieving gravel with a string mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_1 = 1.0f;
+        @Tunable(value = "Sieving gravel with an iron mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_2 = 5.0f;
+        @Tunable(value = "Sieving gravel with a diamond mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_3 = 10.0f;
+        /** Zoveel mB vloeibaar ijzer geeft één ijzerklompje in de smelter (een ingot is negen klompjes). */
+        @Tunable(value = "Molten iron one iron nugget gives in the Smelter (mB; an ingot is nine nuggets)", min = 1, max = 1000)
+        public static float MOLTEN_PER_NUGGET = 10.0f;
+        @Tunable(value = "Molten iron the Smelter holds (mB)", min = 90, max = 100000)
+        public static float SMELTER_TANK = 1440.0f;
+        @Tunable(value = "Ticks the Smelter takes to melt one iron nugget", min = 1)
+        public static float MELT_TICKS = 10.0f;
+        @Tunable(value = "Ticks molten iron cools in a Cast before it is an iron ingot", min = 1)
+        public static float CAST_TICKS = 60.0f;
+        @Tunable(value = "Molten iron that flows from the Smelter into casts each tick (mB)", min = 1, max = 1000)
+        public static float PIPE_FLOW_PER_TICK = 20.0f;
+        /** Een Belt verplaatst zoveel voorwerpen per keer, ... */
+        @Tunable(value = "Items a Belt moves each time", min = 1, max = 64)
+        public static float BELT_BATCH = 8.0f;
+        /** ... om de zoveel ticks. */
+        @Tunable(value = "Ticks between two moves of a Belt", min = 1)
+        public static float BELT_TICKS = 10.0f;
     }
 
     // =============================================================================================== Bypass
@@ -2306,6 +2375,9 @@ public final class ImtConfig {
         /** Stroom voor één blok plaatsen. */
         @Tunable(value = "Energy an RC Car uses to place one block", max = 100_000, energy = true)
         public static float PLACE_COST = 10.0f;
+        /** Stroom voor één gewas oogsten (hoofdstuk 141). */
+        @Tunable(value = "Energy a farming RC Car uses to harvest one crop", max = 100_000, energy = true)
+        public static float HARVEST_COST = 8.0f;
         /** Zo ver (blokken) reikt de RC Controller. */
         @Tunable(value = "How far the RC Controller reaches (blocks)", min = 4, max = 512)
         public static float CONTROL_RANGE = 64.0f;

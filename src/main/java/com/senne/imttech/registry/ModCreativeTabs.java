@@ -220,6 +220,17 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.COMPACTOR.get());
                 output.accept(ModItems.POLYMERIZER.get());
                 output.accept(ModItems.ELECTRIC_FURNACE.get());
+                output.accept(ModItems.PUMP.get());
+                output.accept(ModItems.SIEVE.get());
+                output.accept(ModItems.BELT.get());
+                output.accept(ModItems.MESH_STRING.get());
+                output.accept(ModItems.MESH_IRON.get());
+                output.accept(ModItems.MESH_DIAMOND.get());
+                output.accept(ModItems.SMELTER.get());
+                output.accept(ModItems.SMELTER_CASING.get());
+                output.accept(ModItems.PIPE.get());
+                output.accept(ModItems.CAST.get());
+                output.accept(com.senne.imttech.resources.MoltenIron.BUCKET.get());
                 output.accept(ModItems.CHARGING_STATION.get());
                 output.accept(ModItems.DRONE_DOCK.get());
                 output.accept(ModItems.LANDING_PAD.get());
@@ -262,6 +273,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.READER_RECEIVER.get());
                 output.accept(ModItems.HACKING_LAPTOP.get());
                 output.accept(ModItems.PHONE.get());
+                output.accept(ModItems.FACE_CHIP.get()); // hoofdstuk 146
+                output.accept(ModItems.AI_CHIP.get());
+                output.accept(ModItems.PHOTO_CAMERA.get());
+                output.accept(ModItems.PHOTO.get());
                 output.accept(ModItems.SD_CARD_8GB.get()); // hoofdstuk 130
                 output.accept(ModItems.SD_CARD_32GB.get());
                 output.accept(ModItems.SD_CARD_128GB.get());
@@ -295,6 +310,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.GUARD_DRONE.get());
                 // Hoofdstuk 108: de RC Car, zijn controller en zijn boorkoppen.
                 output.accept(ModItems.RC_CAR.get());
+                output.accept(ModItems.RC_CAR_STORAGE.get()); // hoofdstuk 141
+                output.accept(ModItems.RC_CAR_FARMING.get());
                 output.accept(ModItems.RC_CONTROLLER.get());
                 output.accept(ModItems.IRON_DRILL_HEAD.get());
                 output.accept(ModItems.STEEL_DRILL_HEAD.get());

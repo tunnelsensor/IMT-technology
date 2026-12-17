@@ -215,7 +215,8 @@ public final class BatteryGameTests {
             net.minecraft.world.level.block.Block block = entry.get();
             net.minecraft.world.level.block.state.BlockState state = block.defaultBlockState();
             String name = entry.getId().getPath();
-            if (state.getDestroySpeed(level, BlockPos.ZERO) < 0) {
+            // Een vloeistof (vloeibaar ijzer) breek je niet: die slaan we over, zoals lava.
+            if (state.getDestroySpeed(level, BlockPos.ZERO) < 0 || block instanceof net.minecraft.world.level.block.LiquidBlock) {
                 continue;
             }
             var lootKey = block.getLootTable();

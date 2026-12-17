@@ -48,6 +48,7 @@ public class ImtTechClient {
         modEventBus.addListener(ImtKeys::register);
         modEventBus.addListener(ImtTechClient::registerGuiLayers);
         modEventBus.addListener(ImtTechClient::registerScreens);
+        modEventBus.addListener(MoltenIronClient::register);
         modEventBus.addListener(ImtTechClient::registerEntityRenderers);
         modEventBus.addListener(ImtTechClient::registerLayerDefinitions);
         // De losse onderdelen van de wapens (hoofdstuk 35): granaten en geweren.

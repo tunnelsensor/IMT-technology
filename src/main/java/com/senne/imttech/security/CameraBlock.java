@@ -175,6 +175,73 @@ public class CameraBlock extends FaceAttachedHorizontalDirectionalBlock implemen
      * (hoofdstuk 93, jouw wens: "zorgen dat je cam kunt renamen door shift klik zoals bij een keycardreader"): het
      * naamscherm, als je mag (zie CameraNames). Met iets in je hand en sneak slaat Minecraft dit zelf over.
      */
+    /**
+     * Hoofdstuk 146: zoeken in de opnames. Rechtsklik met de foto van een speler: je ziet hoe vaak en wanneer die speler
+     * voor deze camera stond. Alleen als je de camera mag aanpassen (zie BaseTrust).
+     */
+    private static net.minecraft.world.ItemInteractionResult searchWithPhoto(net.minecraft.world.item.ItemStack stack,
+            Level level, BlockPos pos, Player player) {
+        if (!(level.getBlockEntity(pos) instanceof CameraBlockEntity camera)) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level instanceof ServerLevel && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            if (!BaseTrust.mayEdit(serverPlayer, camera)) {
+                return net.minecraft.world.ItemInteractionResult.FAIL;
+            }
+            net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            String subject = data == null ? "" : data.copyTag().getString("Subject");
+            if (subject.isEmpty()) {
+                serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.photo_blank"), true);
+                return net.minecraft.world.ItemInteractionResult.FAIL;
+            }
+            java.util.List<CameraBlockEntity.Recording> found = camera.search(subject);
+            if (found.isEmpty()) {
+                serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.search_none", subject), false);
+            } else {
+                long now = level.getGameTime();
+                long ago = (now - found.get(0).time()) / 20;
+                serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.search_found",
+                        subject, found.size(), ago), false);
+            }
+        }
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Hoofdstuk 146: een face chip in de camera (rechtsklik met de chip), als je hem mag aanpassen (zie BaseTrust). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(com.senne.imttech.registry.ModItems.PHOTO.get())) {
+            return searchWithPhoto(stack, level, pos, player);
+        }
+        boolean ai = stack.is(com.senne.imttech.registry.ModItems.AI_CHIP.get());
+        if (!ai && !stack.is(com.senne.imttech.registry.ModItems.FACE_CHIP.get())) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.getBlockEntity(pos) instanceof CameraBlockEntity camera) {
+            if (level instanceof ServerLevel && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                if (!BaseTrust.mayEdit(serverPlayer, camera)) {
+                    return net.minecraft.world.ItemInteractionResult.FAIL;
+                }
+                if (ai ? camera.hasAiChip() : camera.hasFaceChip()) {
+                    serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.chip_full"), true);
+                    return net.minecraft.world.ItemInteractionResult.FAIL;
+                }
+                if (ai) {
+                    camera.setAiChip(true);
+                } else {
+                    camera.setFaceChip(true);
+                }
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.chip_in"), true);
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isSecondaryUseActive()) {

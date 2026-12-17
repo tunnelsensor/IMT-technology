@@ -52,6 +52,56 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     private float pan;
     /** Graden omlaag (+) of omhoog (-) van zijn gewone kanteling. */
     private float tilt;
+    /** Hoofdstuk 146: zit er een face chip in? Dan meldt hij wie hij ziet aan when seen:. */
+    private boolean faceChip;
+    /** Hoofdstuk 146: zit er een AI chip in? Dan herkent hij zelf en start when recognized:. */
+    private boolean aiChip;
+    /** Hoofdstuk 146: de opnames, oudste eerst: wanneer (spelwereldtijd) en wie. Bewaard in het blok. */
+    public record Recording(long time, String player) {}
+    private final java.util.ArrayList<Recording> recordings = new java.util.ArrayList<>();
+
+    /** Zoveel opnames mag deze camera houden volgens [logic] cameraRecordingGb en recordingMb (altijd minstens 0). */
+    public static int maxRecordings() {
+        double gb = ImtConfig.Logic.CAMERA_RECORDING_GB;
+        double mb = Math.max(1, ImtConfig.Logic.RECORDING_MB);
+        return (int) Math.min(500, Math.max(0, Math.floor(gb * 1024 / mb)));
+    }
+
+    public java.util.List<Recording> recordings() {
+        return java.util.Collections.unmodifiableList(recordings);
+    }
+
+    /** Een opname erbij; de oudste vallen eraf als het maximum bereikt is. */
+    public void record(long time, String player) {
+        int max = maxRecordings();
+        if (max == 0) {
+            return;
+        }
+        recordings.add(new Recording(time, player));
+        while (recordings.size() > max) {
+            recordings.remove(0);
+        }
+        setChanged();
+    }
+
+    /** Zoeken in de opnames (hoofdstuk 146): alle opnames van deze speler, nieuwste eerst. */
+    public java.util.List<Recording> search(String player) {
+        java.util.List<Recording> found = new java.util.ArrayList<>();
+        for (int i = recordings.size() - 1; i >= 0; i--) {
+            if (recordings.get(i).player().equalsIgnoreCase(player)) {
+                found.add(recordings.get(i));
+            }
+        }
+        return found;
+    }
+
+    /** Zoveel MB aan opnames staat er nu. */
+    public double recordedMb() {
+        return recordings.size() * (double) Math.max(1, ImtConfig.Logic.RECORDING_MB);
+    }
+
+    /** Wanneer elke speler het laatst gemeld werd (alleen op de server, niet bewaard). */
+    private final java.util.Map<java.util.UUID, Long> lastSeen = new java.util.HashMap<>();
 
     public CameraBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SECURITY_CAMERA.get(), pos, state);
@@ -99,6 +149,25 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         owner = player.getUUID();
         ownerName = player.getGameProfile().getName();
         setChanged();
+    }
+
+    public boolean hasFaceChip() {
+        return faceChip;
+    }
+
+    public boolean hasAiChip() {
+        return aiChip;
+    }
+
+    public void setAiChip(boolean aiChip) {
+        this.aiChip = aiChip;
+        changed();
+    }
+
+    /** Een face chip erin (true) of eruit (false). */
+    public void setFaceChip(boolean faceChip) {
+        this.faceChip = faceChip;
+        changed();
     }
 
     public float pan() {
@@ -173,6 +242,65 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         if ((level.getGameTime() + pos.hashCode()) % 40 == 0) {
             updateOnline(level, pos, state);
         }
+        if ((faceChip || aiChip) && state.getValue(CameraBlock.ONLINE) && (level.getGameTime() + pos.hashCode()) % SEE_INTERVAL == 0) {
+            lookForPlayers(level, pos, state);
+        }
+    }
+
+    /** Zo vaak (ticks) kijkt een camera met een face chip om zich heen. */
+    public static final int SEE_INTERVAL = 10;
+    /** Zo ver (blokken) ziet hij een gezicht, en zo breed (graden, elke kant) is zijn blikveld. */
+    public static final double SEE_RANGE = 16;
+    public static final double SEE_HALF_ANGLE = 50;
+    /** Dezelfde speler meldt hij hooguit zo vaak (ticks). */
+    public static final int SEE_AGAIN = 100;
+
+    /**
+     * Hoofdstuk 146: ziet hij een speler (in zijn blikveld, op afstand, zonder muur ertussen)? Dan start when seen: bij de
+     * kern van zijn netwerk. Dezelfde speler meldt hij pas na {@link #SEE_AGAIN} ticks weer. Een speler die zich verbergt
+     * (onzichtbaar) of in creative/spectator zit, ziet hij niet.
+     */
+    private void lookForPlayers(ServerLevel level, BlockPos pos, BlockState state) {
+        SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, pos);
+        if (core == null) {
+            return;
+        }
+        boolean seenWanted = faceChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.SEEN);
+        boolean recognizedWanted = aiChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.RECOGNIZED);
+        // Een camera met een chip neemt altijd op, ook als er geen diagram luistert.
+        Vec3 eye = eye(pos, state);
+        Vec3 look = Vec3.directionFromRotation(pitch(), yaw());
+        long now = level.getGameTime();
+        lastSeen.values().removeIf(t -> now - t > SEE_AGAIN * 4L);
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.isInvisible() || player.distanceToSqr(eye) > SEE_RANGE * SEE_RANGE) {
+                continue;
+            }
+            Vec3 face = player.getEyePosition();
+            Vec3 toward = face.subtract(eye);
+            if (toward.lengthSqr() < 1.0e-4 || Math.toDegrees(Math.acos(Mth.clamp(look.dot(toward.normalize()), -1, 1))) > SEE_HALF_ANGLE) {
+                continue;
+            }
+            net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(eye, face,
+                    net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                continue;
+            }
+            Long last = lastSeen.get(player.getUUID());
+            if (last != null && now - last < SEE_AGAIN) {
+                continue;
+            }
+            lastSeen.put(player.getUUID(), now);
+            record(now, player.getGameProfile().getName());
+            String cameraName = name.isEmpty() ? "Camera" : name;
+            boolean trusted = BaseTrust.trustedHere(level, pos, player);
+            if (seenWanted) {
+                com.senne.imttech.logic.LogicRunner.seen(level, core, cameraName, player.getGameProfile().getName(), trusted);
+            }
+            if (recognizedWanted && !player.getInventory().contains(s -> s.is(com.senne.imttech.registry.ModItems.PHOTO.get()))) {
+                com.senne.imttech.logic.LogicRunner.recognized(level, core, cameraName, player.getGameProfile().getName(), trusted);
+            }
+        }
     }
 
     /**
@@ -214,6 +342,16 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         tag.putString("Name", name);
         tag.putFloat("Pan", pan);
         tag.putFloat("Tilt", tilt);
+        tag.putBoolean("FaceChip", faceChip);
+        tag.putBoolean("AiChip", aiChip);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (Recording r : recordings) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("T", r.time());
+            entry.putString("P", r.player());
+            list.add(entry);
+        }
+        tag.put("Recordings", list);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -226,6 +364,13 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         name = tag.getString("Name");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+        faceChip = tag.getBoolean("FaceChip");
+        aiChip = tag.getBoolean("AiChip");
+        recordings.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("Recordings", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) t;
+            recordings.add(new Recording(entry.getLong("T"), entry.getString("P")));
+        }
         pan = Mth.clamp(tag.getFloat("Pan"), -MAX_TURN, MAX_TURN);
         tilt = Mth.clamp(tag.getFloat("Tilt"), -MAX_TURN, MAX_TURN);
     }
@@ -253,6 +398,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
+        tag.remove("Recordings"); // de opnames zijn voor de server, niet voor je spel
         return tag;
     }
 

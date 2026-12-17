@@ -2366,6 +2366,15 @@ final class ShowcaseFeatures {
                 + "rugzak, met zijn programma, zijn cel, zijn boorkop, zijn arm en zijn kofferbak.",
                 RcCarTour.SHOW_FROM, 143, 15, RcCarTour::showcase);
 
+        add("Farming RC Car", "Hoofdstuk 141: de farming RC Car. Voor je staat Farmer (een RC Car met zijn RC Robot Arm) voor een rij van "
+                + "zes tarwe, om en om jong en volgroeid, met de basis van de auto's schuin achter je. Eerst zijn scherm "
+                + "(sneak + rechtsklik): onderaan staan nu ook de knoppen Program en Code. Code opent de editor met zijn eigen "
+                + "programma (def farm), dat je zonder server op de auto zelf schrijft, met Check en Save on car. Terug: de "
+                + "functie farm. Hij oogst met harvest() alleen de volgroeide tarwe (die zaait zich meteen opnieuw: de aren "
+                + "gaan terug naar de laagste stand), de jonge tarwe laat hij staan, en rijdt dan naar de volgende. Zijn "
+                + "kofferbak vult zich met tarwe.",
+                RcCarTour.FARM_FROM, 143, 15, RcCarTour::farmShowcase);
+
         add("Training", "Hoofdstuk 26: training zoals in een trainingskamp. In de werkplaats staat nu vooraan links een Training "
                 + "Start-blok, en achteraan een Training Goal-blok (een geblokte finishvlag) met links een Training End-blok (met "
                 + "een redstonelamp erop) en rechts een donkere Super Battle-robot (squad Wave 2). Links en rechts in het midden "
@@ -4593,6 +4602,28 @@ final class ShowcaseFeatures {
         BlockPos yard = VisualCheck.RAVEN_YARD;
         double yardX = yard.getX() + 0.5;
         double yardY = yard.getY() + 1;
+        add("Camera chips", "Hoofdstuk 146. Een bewakingscamera vlak voor je, en in je hotbar een Face Chip, een AI Chip, een "
+                + "Fototoestel en een Foto. Rechtsklik de camera met de Face Chip: hij meldt dan wie hij ziet (when seen:). "
+                + "Met een AI Chip herkent hij zelf (when recognized:). Met het Fototoestel maak je een foto van een speler; "
+                + "met een foto bij je herkent een AI-camera je niet. Rechtsklik een camera met de foto van een speler om in "
+                + "zijn opnames te zoeken. Let op: de camera hangt hier niet aan een kern, dus when seen: start niets; "
+                + "het gaat om het erin zetten van de chips.",
+                at(ShowcaseScene.START), 0, 0, s -> s
+                .onServer(5, player -> {
+                    net.minecraft.core.BlockPos at = player.blockPosition().relative(player.getDirection(), 3);
+                    player.serverLevel().setBlockAndUpdate(at, com.senne.imttech.registry.ModBlocks.SECURITY_CAMERA.get()
+                            .defaultBlockState()
+                            .setValue(com.senne.imttech.security.CameraBlock.FACE,
+                                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                            .setValue(com.senne.imttech.security.CameraBlock.FACING, player.getDirection().getOpposite()));
+                    player.getInventory().setItem(0, new ItemStack(ModItems.FACE_CHIP.get()));
+                    player.getInventory().setItem(1, new ItemStack(ModItems.AI_CHIP.get()));
+                    player.getInventory().setItem(2, new ItemStack(ModItems.PHOTO_CAMERA.get()));
+                    player.getInventory().setItem(3, new ItemStack(ModItems.PHOTO.get()));
+                    player.getInventory().selected = 0;
+                })
+                .pause(100));
+
         add("DLA soldiers with the new guns", "Hoofdstuk 103. DLA-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
                 + "een rij, van links naar rechts met een Glock 19 (met een demper), een MP5 (red dot), een AK-47 (greep), een "
                 + "AWP (de sluipschutter, altijd met zijn kijker) en een Remington 870. In rust dragen ze een lang wapen met twee "

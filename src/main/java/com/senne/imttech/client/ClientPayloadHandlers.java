@@ -348,6 +348,17 @@ public final class ClientPayloadHandlers {
         }
     }
 
+    /** Hoofdstuk 141: de eigen code van een RC Car: open het schrijfscherm, of werk het bij met wat het bewaren zei. */
+    public static void onRcCarCode(com.senne.imttech.network.RcCarCodePayload payload, IPayloadContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof com.senne.imttech.client.os.RcCarCodeScreen screen && screen.isFor(payload.entityId())) {
+            screen.update(payload);
+        } else if (payload.open() && mc.screen instanceof com.senne.imttech.client.car.RcCarScreen carScreen
+                && carScreen.isFor(payload.entityId())) {
+            mc.setScreen(new com.senne.imttech.client.os.RcCarCodeScreen(payload));
+        }
+    }
+
     /** Het scherm van een guard robot openen (sneak + rechtsklik, hoofdstuk 21). */
     public static void onRobotOpen(com.senne.imttech.network.RobotOpenPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();

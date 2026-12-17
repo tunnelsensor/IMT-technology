@@ -1517,11 +1517,20 @@ final class LogicApp {
                     HudStyle.WHITE, null));
             // Hoofdstuk 138: je logboek laten nakijken, en verdachte regels markeren. De uitleg past op twee regels.
             lines.add(header("WATCH YOUR LOG"));
+            lines.add(item("recognized", "when recognized:\n    if recognized.trusted:\n        on(\"Door\")\n    else:\n        on(\"Alarm\")\n", Op.RECOGNIZED));
+            lines.add(item("seen", "when seen:\n    if seen.trusted:\n        on(\"Door\")\n    else:\n        on(\"Alarm\")\n", Op.SEEN));
             lines.add(item("logged", "when logged:\n    if log.kind == \"login_fail\":\n        flag(\"Wrong password\")\n", Op.LOGGED));
             lines.add(item("device_offline", "when device_offline:\n    playtext(\"Device lost\", \"all\")\n", Op.DEVICE_OFFLINE));
             lines.add(item("flag(...)", "flag(\"Wrong password\")", Op.FLAG));
             lines.add(new HelpLine("if log.kind == \"trap\":", "if log.kind == \"trap\":\n    flag(\"Trap opened\")",
                     "log.kind: login_fail, login, trap, entry, device ...", HudStyle.WHITE, null));
+            // Hoofdstuk 148: een inbraak op een open kabel, en jouw lockdown: een poort van een switch uitzetten.
+            lines.add(header("LOCKDOWN"));
+            lines.add(item("network_intrusion", "when network_intrusion:\n    if intrusion.result == \"refused\":\n        port(\"Switch 1\", 3, false)\n        say(\"Intruder at the cable, port 3 is shut\")\n",
+                    Op.NETWORK_INTRUSION));
+            lines.add(item("port(...)", "port(\"Switch 1\", 3, false)", Op.PORT));
+            lines.add(new HelpLine("intrusion.result, .mac, .x/y/z", "intrusion.result",
+                    "refused, joined or copied; the MAC the laptop used; where the cable lies", HudStyle.WHITE, null));
         } else {
             // Wat een robot (of een drone, hoofdstuk 25) zelf kan (hoofdstuk 23).
             String self = kind == ProgramKind.DRONE ? "drone" : "robot";
@@ -1858,6 +1867,7 @@ final class LogicApp {
         lines.add(item("place() / place(\"...\")", "place()", Op.PLACE));
         lines.add(item("place_up()", "place_up()", Op.PLACE_UP));
         lines.add(item("place_down()", "place_down()", Op.PLACE_DOWN));
+        lines.add(item("harvest()", "harvest()", Op.HARVEST));
         lines.add(header("TRUNK AND CHESTS"));
         lines.add(item("collect()", "collect()", Op.COLLECT));
         lines.add(item("unload()", "unload()", Op.UNLOAD));

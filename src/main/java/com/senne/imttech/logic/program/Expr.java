@@ -214,7 +214,21 @@ public sealed interface Expr {
         LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED),
         // Na when device_offline: (hoofdstuk 151).
         DEVICE_NAME("device.name", Type.TEXT, "the name of the device that went offline", Op.DEVICE_OFFLINE),
-        DEVICE_STATUS("device.status", Type.TEXT, "why: no power, off (network) ...", Op.DEVICE_OFFLINE);
+        DEVICE_STATUS("device.status", Type.TEXT, "why: no power, off (network) ...", Op.DEVICE_OFFLINE),
+        // Na when seen: (hoofdstuk 146) de speler die een camera met een face chip zag.
+        SEEN_NAME("seen.name", Type.TEXT, "the name of the player the camera sees", Op.SEEN),
+        SEEN_TRUSTED("seen.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.SEEN),
+        SEEN_CAMERA("seen.camera", Type.TEXT, "the name of the camera that sees the player", Op.SEEN),
+        // Na when recognized: (hoofdstuk 146) de speler die een camera met een AI chip herkende.
+        RECOGNIZED_NAME("recognized.name", Type.TEXT, "the name of the player the AI camera recognized", Op.RECOGNIZED),
+        RECOGNIZED_TRUSTED("recognized.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.RECOGNIZED),
+        RECOGNIZED_CAMERA("recognized.camera", Type.TEXT, "the name of the AI camera", Op.RECOGNIZED),
+        // Na when network_intrusion (hoofdstuk 148): een laptop aan een kabel van je netwerk. Nooit wie het was.
+        INTRUSION_RESULT("intrusion.result", Type.TEXT, "how it went: refused (the MAC filter stopped it), joined or copied (it used the MAC of a device)", Op.NETWORK_INTRUSION),
+        INTRUSION_MAC("intrusion.mac", Type.TEXT, "the MAC address the laptop used", Op.NETWORK_INTRUSION),
+        INTRUSION_X("intrusion.x", Type.NUMBER, "where the cable lies: x", Op.NETWORK_INTRUSION),
+        INTRUSION_Y("intrusion.y", Type.NUMBER, "where the cable lies: y", Op.NETWORK_INTRUSION),
+        INTRUSION_Z("intrusion.z", Type.NUMBER, "where the cable lies: z", Op.NETWORK_INTRUSION);
 
         final String name;
         final Type type;

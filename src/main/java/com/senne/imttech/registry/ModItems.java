@@ -53,6 +53,13 @@ public final class ModItems {
                     .fireResistant());
 
     /** Onderdeel om de bril en het laadstation te craften. */
+    /** Hoofdstuk 146: de face chip. Zet hem in een bewakingscamera (rechtsklik): die meldt dan wie hij ziet (when seen:). */
+    /** Hoofdstuk 146: de AI chip (een camera die zelf herkent), het fototoestel en de foto waarmee je hem omzeilt. */
+    public static final DeferredItem<Item> AI_CHIP = ITEMS.registerSimpleItem("ai_chip");
+    public static final DeferredItem<com.senne.imttech.security.PhotoCameraItem> PHOTO_CAMERA = ITEMS.registerItem(
+            "photo_camera", com.senne.imttech.security.PhotoCameraItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PHOTO = ITEMS.registerSimpleItem("photo");
+    public static final DeferredItem<Item> FACE_CHIP = ITEMS.registerSimpleItem("face_chip");
     public static final DeferredItem<Item> COMPUTER_CHIP = ITEMS.registerSimpleItem("computer_chip",
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
@@ -284,6 +291,17 @@ public final class ModItems {
             ModBlocks.CRUSHER, new Item.Properties());
     public static final DeferredItem<BlockItem> COMPACTOR = ITEMS.registerSimpleBlockItem("compactor",
             ModBlocks.COMPACTOR, new Item.Properties());
+    /** Hoofdstuk 142: de Pomp, het zeefblok, de Belt en de drie zeefmeshes. */
+    public static final DeferredItem<BlockItem> PUMP = ITEMS.registerSimpleBlockItem("pump", ModBlocks.PUMP, new Item.Properties());
+    public static final DeferredItem<BlockItem> SIEVE = ITEMS.registerSimpleBlockItem("sieve", ModBlocks.SIEVE, new Item.Properties());
+    public static final DeferredItem<BlockItem> BELT = ITEMS.registerSimpleBlockItem("belt", ModBlocks.BELT, new Item.Properties());
+    public static final DeferredItem<BlockItem> SMELTER = ITEMS.registerSimpleBlockItem("smelter", ModBlocks.SMELTER, new Item.Properties());
+    public static final DeferredItem<BlockItem> SMELTER_CASING = ITEMS.registerSimpleBlockItem("smelter_casing", ModBlocks.SMELTER_CASING, new Item.Properties());
+    public static final DeferredItem<BlockItem> PIPE = ITEMS.registerSimpleBlockItem("pipe", ModBlocks.PIPE, new Item.Properties());
+    public static final DeferredItem<BlockItem> CAST = ITEMS.registerSimpleBlockItem("cast", ModBlocks.CAST, new Item.Properties());
+    public static final DeferredItem<Item> MESH_STRING = ITEMS.registerSimpleItem("mesh_string", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MESH_IRON = ITEMS.registerSimpleItem("mesh_iron", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MESH_DIAMOND = ITEMS.registerSimpleItem("mesh_diamond", new Item.Properties().stacksTo(16));
     /** Hoofdstuk 85: de Polymerizer (kool en water worden polymeer). */
     public static final DeferredItem<BlockItem> POLYMERIZER = ITEMS.registerSimpleBlockItem("polymerizer",
             ModBlocks.POLYMERIZER, new Item.Properties());
@@ -404,6 +422,23 @@ public final class ModItems {
     public static final DeferredItem<com.senne.imttech.car.RcCarItem> RC_CAR = ITEMS.registerItem(
             "rc_car", com.senne.imttech.car.RcCarItem::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /** Hoofdstuk 141: de farming RC Car (oogst gewassen) en de storage RC Car (werkt voor het opslagsysteem). */
+    public static final DeferredItem<com.senne.imttech.car.RcCarItem> RC_CAR_FARMING = ITEMS.registerItem(
+            "rc_car_farming", props -> new com.senne.imttech.car.RcCarItem(props, com.senne.imttech.car.RcKind.FARMING),
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<com.senne.imttech.car.RcCarItem> RC_CAR_STORAGE = ITEMS.registerItem(
+            "rc_car_storage", props -> new com.senne.imttech.car.RcCarItem(props, com.senne.imttech.car.RcKind.STORAGE),
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /** Het auto-item van deze soort. */
+    public static Item rcCar(com.senne.imttech.car.RcKind kind) {
+        return switch (kind) {
+            case FARMING -> RC_CAR_FARMING.get();
+            case STORAGE -> RC_CAR_STORAGE.get();
+            default -> RC_CAR.get();
+        };
+    }
 
     /** Hoofdstuk 108: de RC Controller: de functies van je RC Car van ver starten. */
     public static final DeferredItem<com.senne.imttech.car.RcControllerItem> RC_CONTROLLER = ITEMS.registerItem(

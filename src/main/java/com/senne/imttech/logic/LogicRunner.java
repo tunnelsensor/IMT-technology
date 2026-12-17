@@ -456,6 +456,58 @@ public final class LogicRunner {
     }
 
     /**
+     * Hoofdstuk 146: een camera met een face chip ziet een speler. Start {@code when seen:} met {@code seen.name},
+     * {@code seen.trusted} en {@code seen.camera}. De camera meldt dezelfde speler hooguit om de paar seconden (zie
+     * CameraBlockEntity); het diagram beslist zelf met if/else wie erdoor mag.
+     */
+    public static void seen(ServerLevel level, SecurityCoreBlockEntity core, String cameraName, String playerName,
+                            boolean trusted) {
+        trigger(level, core, Op.SEEN, cameraName, playerName, trusted);
+    }
+
+    /** Hoofdstuk 146: een camera met een AI chip herkent een speler: start {@code when recognized:}. */
+    public static void recognized(ServerLevel level, SecurityCoreBlockEntity core, String cameraName, String playerName,
+                                  boolean trusted) {
+        trigger(level, core, Op.RECOGNIZED, cameraName, playerName, trusted);
+    }
+
+    private static void trigger(ServerLevel level, SecurityCoreBlockEntity core, Op op, String cameraName, String playerName,
+                                boolean trusted) {
+        LogicServer.Stats stats = LogicServer.stats(level, core);
+        if (!stats.online()) {
+            return;
+        }
+        Runtime runtime = runtime(level, core);
+        long now = level.getGameTime();
+        Context context = new Context(op, cameraName, null, null, playerName, trusted, false, null, false, "", null,
+                List.of(), false, false, false, "", false, null, null);
+        for (LogicProgram program : runnable(core, stats)) {
+            if (program.kind() != com.senne.imttech.logic.program.ProgramKind.SERVER) {
+                continue;
+            }
+            for (LogicGraph.Node node : program.graph().nodes()) {
+                if (node.op == op) {
+                    enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
+                }
+            }
+        }
+    }
+
+    /** Heeft een diagram van deze kern een when seen:? (Anders hoeft een camera niet eens te kijken.) */
+    public static boolean listensToSeen(SecurityCoreBlockEntity core, Op op) {
+        for (LogicProgram program : core.logic().programs()) {
+            if (program.enabled() && program.kind() == com.senne.imttech.logic.program.ProgramKind.SERVER) {
+                for (LogicGraph.Node node : program.graph().nodes()) {
+                    if (node.op == op) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Hoofdstuk 151: elke seconde kijken welke apparaten hun stroom of netwerk kwijt zijn geraakt, en dan elk
      * when device_offline: starten ({@code device.name}, {@code device.status}). Alleen een apparaat dat eerst online was en
      * nu niet (en niet door jou uitgezet is) telt, en alleen als een diagram ernaar luistert.
@@ -824,6 +876,13 @@ public final class LogicRunner {
                     case "auth.code" -> core.authCode();
                     case "request.accepted" -> context.requestAccepted();
                     case "player.name" -> context.playerName();
+                    // Na when seen: (hoofdstuk 146): de speler die de camera zag.
+                    case "seen.name" -> context.trigger() == Op.SEEN ? context.playerName() : "";
+                    case "seen.trusted" -> context.trigger() == Op.SEEN && context.trusted();
+                    case "seen.camera" -> context.trigger() == Op.SEEN ? context.source() : "";
+                    case "recognized.name" -> context.trigger() == Op.RECOGNIZED ? context.playerName() : "";
+                    case "recognized.trusted" -> context.trigger() == Op.RECOGNIZED && context.trusted();
+                    case "recognized.camera" -> context.trigger() == Op.RECOGNIZED ? context.source() : "";
                     case "is_night" -> level.isNight();
                     case "is_day" -> !level.isNight();
                     // Na when message(...) (hoofdstuk 23): de robot die het stuurde.
@@ -843,6 +902,12 @@ public final class LogicRunner {
                     // Na when device_offline: (hoofdstuk 151).
                     case "device.name" -> context.trigger() == Op.DEVICE_OFFLINE ? context.source() : "";
                     case "device.status" -> context.trigger() == Op.DEVICE_OFFLINE ? context.code() : "";
+                    // Na when network_intrusion (hoofdstuk 148).
+                    case "intrusion.result" -> context.trigger() == Op.NETWORK_INTRUSION ? context.code() : "";
+                    case "intrusion.mac" -> context.trigger() == Op.NETWORK_INTRUSION ? context.source() : "";
+                    case "intrusion.x" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getX() : 0.0;
+                    case "intrusion.y" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getY() : 0.0;
+                    case "intrusion.z" -> context.trigger() == Op.NETWORK_INTRUSION && context.sourcePos() != null ? (double) context.sourcePos().getZ() : 0.0;
                     default -> false;
                 };
             }
@@ -950,6 +1015,7 @@ public final class LogicRunner {
             case FLAG -> flag(level, core, context.logEntry(), message(level, core, run, node));
             case ORDER -> order(level, core, runtime, run, node);
             case PLAYSOUND, PLAYTEXT -> speaker(level, core, runtime, run, node);
+            case PORT -> port(level, core, runtime, run, node);
             case ACTIVATE, DEACTIVATE -> {
                 String robot = deviceName(level, core, run, node);
                 BotLink.Result result = BotLink.switchOn(level, core, robot, node.op == Op.ACTIVATE);
@@ -1022,6 +1088,34 @@ public final class LogicRunner {
         if (problem != null) {
             report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + problem);
         }
+    }
+
+    /**
+     * Hoofdstuk 148: {@code port("Switch 1", 3, false)}, jouw lockdown: één poort van een Network Switch aan of uit. De waarden
+     * mogen berekend zijn. Lukt het niet (geen switch met die naam, een poort buiten 1 tot en met 6), dan een regel in het
+     * logboek.
+     */
+    private static void port(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, Run run, LogicGraph.Node node) {
+        List<Expr> exprs = ExprCache.values(node.expr);
+        if (exprs == null || exprs.size() != 3) {
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": "
+                    + (run.program.locked() ? LOCKED_PROBLEM : "port(" + node.expr + ") is not valid"));
+            return;
+        }
+        Expr.Facts facts = facts(level, core, run);
+        String name = Expr.text(ExprCache.eval(exprs.get(0), facts));
+        int number = (int) Math.round(toNumber(ExprCache.eval(exprs.get(1), facts)));
+        Object on = ExprCache.eval(exprs.get(2), facts);
+        String problem = com.senne.imttech.security.SecurityDevices.switchPortByName(level, core, name, number, Boolean.TRUE.equals(on));
+        if (problem != null) {
+            report(level, core, runtime, EventLog.Type.LOGIC, "\"" + run.program.name() + "\": " + problem);
+        }
+    }
+
+    /** Hoofdstuk 148: een lockdown werd gestart door een inbraak op de kabel (zie CableTaps). Geeft terug hoeveel when-blokken erop pasten. */
+    public static int networkIntrusion(ServerLevel level, SecurityCoreBlockEntity core, String mac, String result, BlockPos cable) {
+        return fire(level, core, Op.NETWORK_INTRUSION, "", new Context(Op.NETWORK_INTRUSION, mac, cable.immutable(), null, "",
+                false, false, null, false, result));
     }
 
     private static double toNumber(Object value) {
