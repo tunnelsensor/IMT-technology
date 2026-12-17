@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "pattern": [
+    "III",
+    "G G",
+    "III"
+  ],
+  "result": {
+    "id": "imttech:pipe",
+    "count": 6
+  }
+}

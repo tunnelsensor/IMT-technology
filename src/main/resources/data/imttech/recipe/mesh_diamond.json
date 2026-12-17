@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "imttech:mesh_iron"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    " D ",
+    "DMD",
+    " D "
+  ],
+  "result": {
+    "id": "imttech:mesh_diamond",
+    "count": 1
+  }
+}
