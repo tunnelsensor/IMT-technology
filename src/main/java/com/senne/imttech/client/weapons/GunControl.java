@@ -98,7 +98,8 @@ public final class GunControl {
      */
     public static boolean scoped(float partialTick) {
         // Hoofdstuk 103, stap 7: met een kijker erop (in de plaats van zijn eigen kijker) zie je het geweer gewoon nog.
-        return held == GunType.SNIPER && sight == null && aim(partialTick) > SCOPE_AT;
+        // Hoofdstuk 161: de Laser Sniper heeft geen ingebouwde kijker meer; alleen de Sniper Scope (een attachment) zoomt.
+        return false;
     }
 
     /**

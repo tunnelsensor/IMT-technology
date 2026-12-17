@@ -111,7 +111,7 @@ public final class GunRig {
             new Vector3f(8, 11, 0.9f), new Vector3f(8, 2.2f, 11.2f),
             new Vector3f(6.36f, 11.6f, 11.6f), 6.5f, true,
             new Vector3f(0.21f, -0.21f, -0.442f), 0.526f, 2.4f, 3, 1.6f, 0.06f, 7)
-            .addOns(new Vector3f(8, 13.0f, 9.5f), true, 1.0f, null);
+            .addOns(new Vector3f(8, 13.0f, 9.5f), true, 1.0f, new Vector3f(8, 9.0f, 3.0f)); // hoofdstuk 161: ook een greep onder de loop (geschat, nog te bekijken)
     private static final GunRig RIFLE = new GunRig(0.36f,
             new Vector3f(8, 7.2f, 11.3f), new Vector3f(8, 9.0f, -1.5f), new Vector3f(8, 14.65f, 6.8f),
             new Vector3f(8, 10.9f, -9.6f), new Vector3f(8, 6.0f, 5.5f),
@@ -129,7 +129,7 @@ public final class GunRig {
             new Vector3f(8, 10.8f, -6.7f), new Vector3f(8, 7.3f, 5.7f),
             new Vector3f(6.08f, 11.2f, 11.6f), 8.0f, false,
             new Vector3f(0.21f, -0.22f, -0.40f), 0.40f, 3.6f, 9, 4.0f, 0.08f, 10)
-            .addOns(new Vector3f(8, 13.25f, 7.0f), false, 1.0f, null);
+            .addOns(new Vector3f(8, 13.25f, 7.0f), false, 1.0f, new Vector3f(8, 8.75f, -4.3f)); // hoofdstuk 161 (geschat, nog te bekijken)
 
     public static GunRig of(GunType type) {
         return switch (type) {

@@ -465,16 +465,18 @@ public final class AttachmentGameTests {
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "attachments")
     public static void laser_guns_take_sights_and_grips_at_the_laser_workbench(GameTestHelper helper) {
         for (com.senne.imttech.weapons.GunType laser : com.senne.imttech.weapons.GunType.values()) {
-            boolean longGun = laser == com.senne.imttech.weapons.GunType.RIFLE || laser == com.senne.imttech.weapons.GunType.SNIPER;
-            check(Attachment.RED_DOT.fits(laser), "De Red Dot Sight hoort op de " + laser.id + " te passen");
-            check(Attachment.SNIPER_SCOPE.fits(laser) == (laser == com.senne.imttech.weapons.GunType.SNIPER),
-                    "De Sniper Scope hoort alleen op de Laser Sniper te passen (" + laser.id + ")");
-            check(Attachment.VERTICAL_GRIP.fits(laser) == longGun && Attachment.ANGLED_GRIP.fits(laser) == longGun,
-                    "De grips horen alleen onder de Laser Rifle en de Laser Sniper te passen (" + laser.id + ")");
-            check(!Attachment.SUPPRESSOR_9MM.fits(laser) && !Attachment.SUPPRESSOR_RIFLE.fits(laser) && !Attachment.BIPOD.fits(laser)
-                    && !Attachment.TUBE_EXTENSION.fits(laser), "Op een lasergeweer hoort geen demper, tweepoot of verlengbuis te passen");
-            check(com.senne.imttech.weapons.LaserSlot.SIGHT.fitsOn(laser) && com.senne.imttech.weapons.LaserSlot.UNDERBARREL.fitsOn(laser) == longGun,
+            // Hoofdstuk 161: kijkers, grips en tweepoot passen op elk lasergeweer; een demper of verlengbuis nog niet.
+            check(Attachment.RED_DOT.fits(laser) && Attachment.SNIPER_SCOPE.fits(laser) && Attachment.VERTICAL_GRIP.fits(laser)
+                    && Attachment.ANGLED_GRIP.fits(laser) && Attachment.BIPOD.fits(laser),
+                    "Een kijker, greep of tweepoot hoort op de " + laser.id + " te passen");
+            check(!Attachment.SUPPRESSOR_9MM.fits(laser) && !Attachment.SUPPRESSOR_RIFLE.fits(laser) && !Attachment.TUBE_EXTENSION.fits(laser),
+                    "Op een lasergeweer hoort nog geen demper of verlengbuis te passen");
+            check(com.senne.imttech.weapons.LaserSlot.SIGHT.fitsOn(laser) && com.senne.imttech.weapons.LaserSlot.UNDERBARREL.fitsOn(laser),
                     "De plekken op de Laser Workbench kloppen niet bij de " + laser.id);
+            check(laser != com.senne.imttech.weapons.GunType.SNIPER || laser.zoom == 1.0f, "De Laser Sniper heeft een ingebouwde kijker");
+            check(com.senne.imttech.weapons.LaserGunItem.complete(laser, GunMaterial.TITANIUM) != null
+                    && FirearmItem.attachments(com.senne.imttech.weapons.LaserGunItem.complete(laser, GunMaterial.TITANIUM)).list().isEmpty(),
+                    "Een nieuwe " + laser.id + " heeft al een attachment");
         }
         // De acht oude plekken houden hun nummer (dat sturen de knoppen van de tafel naar de server).
         for (com.senne.imttech.weapons.LaserPart part : com.senne.imttech.weapons.LaserPart.values()) {
@@ -496,7 +498,8 @@ public final class AttachmentGameTests {
         player.getInventory().setItem(6, new ItemStack(ModItems.attachment(Attachment.SUPPRESSOR_RIFLE)));
         check(!bench.install(player, 2), "Een kijker ging op een lege tafel");
         check(bench.putGun(player, 0), "De Laser Rifle ging niet op de tafel");
-        check(!bench.install(player, 1), "De Sniper Scope ging op een Laser Rifle");
+        check(bench.install(player, 1), "De Sniper Scope ging niet op een Laser Rifle");
+        check(bench.remove(player, com.senne.imttech.weapons.LaserSlot.SIGHT.ordinal()), "De Sniper Scope ging er niet af");
         check(!bench.install(player, 6), "Een demper ging op een lasergeweer");
         check(bench.install(player, 2), "De Red Dot Sight ging niet op de Laser Rifle");
         check(!bench.install(player, 3), "Er ging een tweede kijker op");

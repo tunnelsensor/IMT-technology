@@ -13,8 +13,8 @@ public enum GunType {
     PISTOL("laser_pistol", false, 1.25f),
     /** Het hoofdwapen: knop inhouden = automatisch. */
     RIFLE("laser_rifle", true, 1.4f),
-    /** Eén zware straal die heel ver gaat, met een vizier dat 4 keer inzoomt. */
-    SNIPER("laser_sniper", false, 4.0f),
+    /** Eén zware straal die heel ver gaat, met alleen zijn gewone vizier: inzoomen kan sinds hoofdstuk 161 alleen met de Sniper Scope. */
+    SNIPER("laser_sniper", false, 1.0f),
     /** Een waaier van stralen, sterk van dichtbij. */
     SHOTGUN("laser_shotgun", false, 1.2f);
 
