@@ -118,6 +118,9 @@ public final class ModItems {
     /** Hoofdstuk 34: de laserbrug (de brugplaten zelf hebben geen item: die horen bij de zender). */
     public static final DeferredItem<BlockItem> LASER_BRIDGE = ITEMS.registerSimpleBlockItem("laser_bridge",
             ModBlocks.LASER_BRIDGE);
+    /** Hoofdstuk 167: de vault door (de panelen hebben geen item: die zet de motor zelf neer). */
+    public static final DeferredItem<BlockItem> VAULT_DOOR = ITEMS.registerSimpleBlockItem("vault_door",
+            ModBlocks.VAULT_DOOR);
     public static final DeferredItem<BlockItem> DOME_GENERATOR = ITEMS.registerSimpleBlockItem("dome_generator",
             ModBlocks.DOME_GENERATOR);
     public static final DeferredItem<BlockItem> POWER_CABINET = ITEMS.registerSimpleBlockItem("power_cabinet",

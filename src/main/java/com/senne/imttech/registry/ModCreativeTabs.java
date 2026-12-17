@@ -261,6 +261,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.NETWORK_LEVER.get());
                 output.accept(ModItems.LASER_EMITTER.get());
                 output.accept(ModItems.LASER_BRIDGE.get());
+                output.accept(ModItems.VAULT_DOOR.get()); // hoofdstuk 167
                 output.accept(ModItems.DOME_GENERATOR.get());
                 output.accept(ModItems.SECURITY_CAMERA.get());
                 output.accept(ModItems.CAMERA_MONITOR.get());

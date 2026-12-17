@@ -330,6 +330,9 @@ public final class ImtConfig {
         /** Stroom per tick van één brugzender zolang zijn laserbrug er ligt (hoofdstuk 34). */
         @Tunable(value = "Energy per tick a laser bridge emitter uses while its bridge is out", energy = true)
         public static float LASER_BRIDGE_UPKEEP = 10.0f;
+        /** Stroom per tick van een OPEN vault door (hoofdstuk 167). Dicht kost hij niets; zonder stroom valt hij dicht. */
+        @Tunable(value = "Energy per tick an OPEN vault door uses (closed is free; without power it closes by itself)", energy = true)
+        public static float VAULT_DOOR_UPKEEP = 20.0f;
         /** Zoveel seconden moet het net stroom hebben voordat een laserbrug uitschuift (anders knippert hij). */
         @Tunable("A laser bridge only comes out when the grid has had power for this many seconds (so it doesn't flicker)")
         public static float LASER_BRIDGE_START_SECONDS = 5.0f;

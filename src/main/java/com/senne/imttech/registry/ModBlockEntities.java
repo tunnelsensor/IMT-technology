@@ -228,6 +228,12 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.shield.LaserBridgeBlockEntity::new,
                             java.util.Set.of(ModBlocks.LASER_BRIDGE.get()), null));
 
+    /** De vault door (hoofdstuk 167): de motor onthoudt van wie hij is. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.vault.VaultDoorBlockEntity>> VAULT_DOOR =
+            BLOCK_ENTITIES.register("vault_door",
+                    () -> new BlockEntityType<>(com.senne.imttech.vault.VaultDoorBlockEntity::new,
+                            java.util.Set.of(ModBlocks.VAULT_DOOR.get()), null));
+
     /** De Robot Assembler (hoofdstuk 21): zijn zes vakjes. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.robot.RobotAssemblerBlockEntity>> ROBOT_ASSEMBLER =
             BLOCK_ENTITIES.register("robot_assembler",

@@ -67,6 +67,8 @@
     "imttech:proximity_mine",
     "imttech:fingerprint_scanner",
     "imttech:eye_scanner",
-    "imttech:motion_sensor"
+    "imttech:motion_sensor",
+    "imttech:vault_door",
+    "imttech:vault_door_panel"
   ]
 }

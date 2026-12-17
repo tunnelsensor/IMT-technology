@@ -105,6 +105,9 @@ public final class Networks {
         if (block instanceof LaserBridgeBlock) {
             return "imt.imttech.laser_bridge.default_name";
         }
+        if (block instanceof com.senne.imttech.vault.VaultDoorBlock) {
+            return "imt.imttech.vault_door.default_name";
+        }
         if (block instanceof TurretBlock) {
             return "imt.imttech.turret.default_name";
         }
