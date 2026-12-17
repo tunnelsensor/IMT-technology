@@ -30,6 +30,9 @@ import net.minecraft.nbt.Tag;
 public final class EventLog {
     public static final int MAX_ENTRIES = 64;
 
+    /** Alleen voor tests (hoofdstuk 151): true/false dwingt automatische logs af, null = de config. */
+    public static volatile @org.jetbrains.annotations.Nullable Boolean automaticOverride;
+
     /** Soort regel: bepaalt het icoontje en de kleur in het Logs-venster. */
     public enum Type { ENTRY, SHOT, HACK, LOGIN_FAIL, LOGIN, TRAP, OWNER, DEVICE, SYSTEM, LOGIC, ALARM, HEAT, ZONE, TRAINING }
 
@@ -79,6 +82,16 @@ public final class EventLog {
 
     public void add(long time, Type type, String text) {
         append(new Entry(time, type, text));
+    }
+
+    /** Staat precies deze regel in het logboek? */
+    public boolean contains(Entry entry) {
+        for (Entry other : entries) {
+            if (other == entry) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Voegt een regel toe en geeft hem terug (hoofdstuk 138: zo kan when logged: precies deze regel markeren). */

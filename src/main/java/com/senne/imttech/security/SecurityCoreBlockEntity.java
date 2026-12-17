@@ -733,8 +733,14 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      * Geef hier nooit een speler of de naam van een kaart mee: een lezer weet niet wie de kaart vasthoudt (hoofdstuk 115).
      */
     public void logEvent(EventLog.Type type, String text, String device, java.util.List<String> groups) {
-        EventLog.Entry entry = log.append(new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text, "",
-                System.currentTimeMillis(), device == null ? "" : device, groups));
+        EventLog.Entry entry = new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text, "",
+                System.currentTimeMillis(), device == null ? "" : device, groups);
+        // Hoofdstuk 151: een regel die de kern zelf schreef, blijft alleen staan als automatische logs aan staan. Wat een
+        // diagram schrijft (LOGIC) en wat een alarm meldt (ALARM) altijd. De gametests houden ze aan (behalve als een test
+        // ze uitzet met EventLog.automatic), want zij kijken naar die regels.
+        if (automaticLogs() || type == EventLog.Type.LOGIC || type == EventLog.Type.ALARM) {
+            log.append(entry);
+        }
         setChanged();
         // Hoofdstuk 138: een diagram met when logged: kijkt de nieuwe regel na (en kan hem markeren).
         if (level instanceof ServerLevel server && !isRemoved()) {
@@ -742,6 +748,15 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
         // Een alarm in het logboek laat de Alarm Speakers NIET afgaan (hoofdstuk 128): die gaan alleen af als een script
         // ze op hun naam aanzet.
+    }
+
+    /** Hoofdstuk 151: schrijft de kern zijn eigen regels? (Config, of in de gametests tenzij een test het uitzet.) */
+    private boolean automaticLogs() {
+        if (EventLog.automaticOverride != null) {
+            return EventLog.automaticOverride;
+        }
+        return com.senne.imttech.config.ImtConfig.Logic.AUTOMATIC_LOGS
+                || level != null && level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer;
     }
 
     /** De kern is afgebroken: zijn IP is weer vrij. */

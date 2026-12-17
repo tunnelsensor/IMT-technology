@@ -1660,6 +1660,13 @@ public final class ImtConfig {
         @Tunable(value = "How many new log lines per second when logged: looks at, at most", min = 1, max = 100)
         public static float LOGGED_PER_SECOND = 10.0f;
         /**
+         * Hoofdstuk 151: schrijft de kern zelf regels in het logboek (login, hack, trap, ...)? Standaard niet: je schrijft zelf
+         * wat je wilt bewaren (log("...") of flag(...) in een when logged:). De events bestaan nog wel: when logged: ziet ze.
+         */
+        @Tunable("Does the security core write its own log lines (logins, hacks, traps ...)? "
+                + "Off: only lines your own diagrams write with log(...) or flag(...) are kept; when logged: still sees every event")
+        public static boolean AUTOMATIC_LOGS = false;
+        /**
          * Hoofdstuk 140 (jouw wens: "max 16 diagrams, haal dit maximum weg ... zoveel scripts als je wilt"): een server
          * houdt zoveel programma's als je opslag toelaat (elk blokje kost ruimte op je SSD's). Dit getal is alleen een
          * veiligheidsgrens die je in een gewoon spel nooit haalt: zo kan iets dat programma's blijft maken je wereld niet

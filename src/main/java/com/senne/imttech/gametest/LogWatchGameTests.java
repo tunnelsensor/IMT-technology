@@ -213,4 +213,27 @@ public final class LogWatchGameTests {
         check(refused, "when device_offline: hoort alleen in een serverdiagram");
         helper.succeed();
     }
+
+    /** Hoofdstuk 151: zonder automatische logs schrijft de kern zelf niets; een regel van een diagram of alarm wel. */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "security_os")
+    public static void automatic_logs_off_keeps_only_own_lines(GameTestHelper helper) {
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 3, 4), "al-owner");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        EventLog.automaticOverride = false;
+        try {
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password from 1.2.3.4");
+            core.logEvent(EventLog.Type.LOGIC, "my own line");
+            boolean autoKept = core.log().entries().stream().anyMatch(e -> e.type() == EventLog.Type.LOGIN_FAIL);
+            boolean ownKept = core.log().entries().stream().anyMatch(e -> e.text().equals("my own line"));
+            check(!autoKept, "Een automatische regel is toch bewaard");
+            check(ownKept, "Een regel van een diagram is niet bewaard");
+            EventLog.automaticOverride = true;
+            core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password again");
+            check(core.log().entries().stream().anyMatch(e -> e.text().equals("Wrong password again")),
+                    "Met automatische logs aan is de regel niet bewaard");
+        } finally {
+            EventLog.automaticOverride = null;
+        }
+        helper.succeed();
+    }
 }

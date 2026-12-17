@@ -527,7 +527,14 @@ public final class LogicRunner {
      * schrijft zelf geen regel in het logboek.
      */
     private static void flag(ServerLevel level, SecurityCoreBlockEntity core, EventLog.@Nullable Entry entry, String reason) {
-        if (entry == null || !core.log().flag(entry, reason)) {
+        if (entry == null) {
+            return;
+        }
+        // Hoofdstuk 151: zonder automatische logs staat de regel nog nergens; markeren bewaart hem.
+        if (!core.log().contains(entry)) {
+            core.log().append(entry);
+        }
+        if (!core.log().flag(entry, reason)) {
             return;
         }
         core.setChanged();
