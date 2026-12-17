@@ -54,6 +54,11 @@ public final class ModItems {
 
     /** Onderdeel om de bril en het laadstation te craften. */
     /** Hoofdstuk 146: de face chip. Zet hem in een bewakingscamera (rechtsklik): die meldt dan wie hij ziet (when seen:). */
+    /** Hoofdstuk 146: de AI chip (een camera die zelf herkent), het fototoestel en de foto waarmee je hem omzeilt. */
+    public static final DeferredItem<Item> AI_CHIP = ITEMS.registerSimpleItem("ai_chip");
+    public static final DeferredItem<com.senne.imttech.security.PhotoCameraItem> PHOTO_CAMERA = ITEMS.registerItem(
+            "photo_camera", com.senne.imttech.security.PhotoCameraItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PHOTO = ITEMS.registerSimpleItem("photo");
     public static final DeferredItem<Item> FACE_CHIP = ITEMS.registerSimpleItem("face_chip");
     public static final DeferredItem<Item> COMPUTER_CHIP = ITEMS.registerSimpleItem("computer_chip",
             new Item.Properties().rarity(Rarity.UNCOMMON));

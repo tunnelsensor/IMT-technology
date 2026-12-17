@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "imttech:face_chip"
+    },
+    {
+      "item": "imttech:computer_chip"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "imttech:ai_chip",
+    "count": 1
+  }
+}

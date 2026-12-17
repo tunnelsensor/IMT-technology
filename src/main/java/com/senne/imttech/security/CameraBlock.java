@@ -179,7 +179,8 @@ public class CameraBlock extends FaceAttachedHorizontalDirectionalBlock implemen
     @Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
             Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(com.senne.imttech.registry.ModItems.FACE_CHIP.get())) {
+        boolean ai = stack.is(com.senne.imttech.registry.ModItems.AI_CHIP.get());
+        if (!ai && !stack.is(com.senne.imttech.registry.ModItems.FACE_CHIP.get())) {
             return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.getBlockEntity(pos) instanceof CameraBlockEntity camera) {
@@ -187,11 +188,15 @@ public class CameraBlock extends FaceAttachedHorizontalDirectionalBlock implemen
                 if (!BaseTrust.mayEdit(serverPlayer, camera)) {
                     return net.minecraft.world.ItemInteractionResult.FAIL;
                 }
-                if (camera.hasFaceChip()) {
+                if (ai ? camera.hasAiChip() : camera.hasFaceChip()) {
                     serverPlayer.displayClientMessage(Component.translatable("security.imttech.camera.chip_full"), true);
                     return net.minecraft.world.ItemInteractionResult.FAIL;
                 }
-                camera.setFaceChip(true);
+                if (ai) {
+                    camera.setAiChip(true);
+                } else {
+                    camera.setFaceChip(true);
+                }
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }

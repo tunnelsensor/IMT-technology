@@ -54,6 +54,8 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     private float tilt;
     /** Hoofdstuk 146: zit er een face chip in? Dan meldt hij wie hij ziet aan when seen:. */
     private boolean faceChip;
+    /** Hoofdstuk 146: zit er een AI chip in? Dan herkent hij zelf en start when recognized:. */
+    private boolean aiChip;
     /** Wanneer elke speler het laatst gemeld werd (alleen op de server, niet bewaard). */
     private final java.util.Map<java.util.UUID, Long> lastSeen = new java.util.HashMap<>();
 
@@ -107,6 +109,15 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
 
     public boolean hasFaceChip() {
         return faceChip;
+    }
+
+    public boolean hasAiChip() {
+        return aiChip;
+    }
+
+    public void setAiChip(boolean aiChip) {
+        this.aiChip = aiChip;
+        changed();
     }
 
     /** Een face chip erin (true) of eruit (false). */
@@ -187,7 +198,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         if ((level.getGameTime() + pos.hashCode()) % 40 == 0) {
             updateOnline(level, pos, state);
         }
-        if (faceChip && state.getValue(CameraBlock.ONLINE) && (level.getGameTime() + pos.hashCode()) % SEE_INTERVAL == 0) {
+        if ((faceChip || aiChip) && state.getValue(CameraBlock.ONLINE) && (level.getGameTime() + pos.hashCode()) % SEE_INTERVAL == 0) {
             lookForPlayers(level, pos, state);
         }
     }
@@ -207,7 +218,12 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
      */
     private void lookForPlayers(ServerLevel level, BlockPos pos, BlockState state) {
         SecurityCoreBlockEntity core = SecurityCores.deviceCore(level, pos);
-        if (core == null || !com.senne.imttech.logic.LogicRunner.listensToSeen(core)) {
+        if (core == null) {
+            return;
+        }
+        boolean seenWanted = faceChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.SEEN);
+        boolean recognizedWanted = aiChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.RECOGNIZED);
+        if (!seenWanted && !recognizedWanted) {
             return;
         }
         Vec3 eye = eye(pos, state);
@@ -233,8 +249,14 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
                 continue;
             }
             lastSeen.put(player.getUUID(), now);
-            com.senne.imttech.logic.LogicRunner.seen(level, core, name.isEmpty() ? "Camera" : name,
-                    player.getGameProfile().getName(), BaseTrust.trustedHere(level, pos, player));
+            String cameraName = name.isEmpty() ? "Camera" : name;
+            boolean trusted = BaseTrust.trustedHere(level, pos, player);
+            if (seenWanted) {
+                com.senne.imttech.logic.LogicRunner.seen(level, core, cameraName, player.getGameProfile().getName(), trusted);
+            }
+            if (recognizedWanted && !player.getInventory().contains(s -> s.is(com.senne.imttech.registry.ModItems.PHOTO.get()))) {
+                com.senne.imttech.logic.LogicRunner.recognized(level, core, cameraName, player.getGameProfile().getName(), trusted);
+            }
         }
     }
 
@@ -278,6 +300,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         tag.putFloat("Pan", pan);
         tag.putFloat("Tilt", tilt);
         tag.putBoolean("FaceChip", faceChip);
+        tag.putBoolean("AiChip", aiChip);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -291,6 +314,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
         faceChip = tag.getBoolean("FaceChip");
+        aiChip = tag.getBoolean("AiChip");
         pan = Mth.clamp(tag.getFloat("Pan"), -MAX_TURN, MAX_TURN);
         tilt = Mth.clamp(tag.getFloat("Tilt"), -MAX_TURN, MAX_TURN);
     }

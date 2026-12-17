@@ -215,7 +215,11 @@ public sealed interface Expr {
         // Na when seen: (hoofdstuk 146) de speler die een camera met een face chip zag.
         SEEN_NAME("seen.name", Type.TEXT, "the name of the player the camera sees", Op.SEEN),
         SEEN_TRUSTED("seen.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.SEEN),
-        SEEN_CAMERA("seen.camera", Type.TEXT, "the name of the camera that sees the player", Op.SEEN);
+        SEEN_CAMERA("seen.camera", Type.TEXT, "the name of the camera that sees the player", Op.SEEN),
+        // Na when recognized: (hoofdstuk 146) de speler die een camera met een AI chip herkende.
+        RECOGNIZED_NAME("recognized.name", Type.TEXT, "the name of the player the AI camera recognized", Op.RECOGNIZED),
+        RECOGNIZED_TRUSTED("recognized.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.RECOGNIZED),
+        RECOGNIZED_CAMERA("recognized.camera", Type.TEXT, "the name of the AI camera", Op.RECOGNIZED);
 
         final String name;
         final Type type;

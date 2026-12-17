@@ -51,4 +51,17 @@ public final class FaceChipGameTests {
         check(oldName == null, "Een oud diagram met een naam seen werkt niet meer: " + oldName);
         helper.succeed();
     }
+
+    /** Check: when recognized: (AI chip) werkt zoals when seen:, met eigen recognized.*-gegevens. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "security_os")
+    public static void recognized_language(GameTestHelper helper) {
+        String ok = problem("when recognized:\n    if recognized.trusted:\n        on(\"Door\")\n    else:\n        on(\"Alarm\")\n",
+                ProgramKind.SERVER);
+        check(ok == null, "Een geldige when recognized: werd geweigerd: " + ok);
+        check(problem("when recognized:\n    on(\"Door\")\n", ProgramKind.ROBOT) != null,
+                "when recognized: werd in een robotprogramma aangenomen");
+        check(problem("when seen:\n    if recognized.trusted:\n        on(\"Door\")\n", ProgramKind.SERVER) != null,
+                "recognized.trusted werd na when seen: aangenomen");
+        helper.succeed();
+    }
 }
