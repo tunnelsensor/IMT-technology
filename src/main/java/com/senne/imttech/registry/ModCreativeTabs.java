@@ -257,6 +257,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.READER_RECEIVER.get());
                 output.accept(ModItems.HACKING_LAPTOP.get());
                 output.accept(ModItems.PHONE.get());
+                output.accept(ModItems.FACE_CHIP.get()); // hoofdstuk 146
                 output.accept(ModItems.SD_CARD_8GB.get()); // hoofdstuk 130
                 output.accept(ModItems.SD_CARD_32GB.get());
                 output.accept(ModItems.SD_CARD_128GB.get());
