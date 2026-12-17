@@ -1967,7 +1967,7 @@ public final class ImtConfig {
         // het oude niveau 5 (jouw keuze): daarom één getal per instelling in plaats van een rijtje van vijf.
         /** Hoeveel seconden je krijgt. */
         @Tunable(value = "Seconds you get to rewire a keycard reader", min = 10, max = 600)
-        public static float CIRCUIT_SECONDS = 40.0f;
+        public static float CIRCUIT_SECONDS = 30.0f;
         /** Hoe breed het raster is... */
         @Tunable(value = "Circuit width (columns)", min = 2, max = 12)
         public static float CIRCUIT_COLUMNS = 8.0f;
@@ -1976,20 +1976,20 @@ public final class ImtConfig {
         public static float CIRCUIT_ROWS = 6.0f;
         /** ...en hoeveel ALARM-punten erlangs zitten. */
         @Tunable(value = "ALARM points along the circuit", max = 10)
-        public static float CIRCUIT_ALARMS = 3.0f;
+        public static float CIRCUIT_ALARMS = 4.0f;
         /** Zo lang mag het signaal ALARM raken voordat het alarm afgaat (20 = 1 seconde). */
         @Tunable("How long the signal may touch ALARM before the alarm goes off (ticks)")
-        public static float ALARM_GRACE_TICKS = 20.0f;
+        public static float ALARM_GRACE_TICKS = 15.0f;
 
         // ------------------------------------------------------------------------- Vingerafdrukken (codepaneel)
         /** Pogingen om de volgorde te vinden: de lengte van de code plus zoveel. */
         @Tunable("Tries to find the order of a code panel's digits: the code length plus this many")
-        public static float ORDER_EXTRA_TRIES = 2.0f;
+        public static float ORDER_EXTRA_TRIES = 1.0f;
 
         // ------------------------------------------------------------------------- Na een mislukte hack
         /** Zo lang negeert die lezer of dat paneel de hacker. */
         @Tunable("After a failed hack, that reader or panel ignores the hacker for this long (seconds)")
-        public static float LOCKOUT_SECONDS = 60.0f;
+        public static float LOCKOUT_SECONDS = 120.0f;
 
         // ------------------------------------------------------------------------- Draden knippen (laserzender, hoofdstuk 33)
         // Jouw keuze: hoe groter de laserpoort, hoe meer draden (het aantal zenders plus 3) en hoe meer tijd.

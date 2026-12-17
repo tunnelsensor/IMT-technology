@@ -2933,6 +2933,45 @@ final class ShowcaseFeatures {
         addLaserParts();
         addBigUpdate();
         addGas();
+        addScanners();
+    }
+
+    /**
+     * Hoofdstuk 144: een vingerscanner, een oogscanner, een bewegingssensor en een Proximity Mine op een muur en de grond, met de
+     * Card Skimmer en de nagemaakte afdruk en het nagemaakte oog in je hotbar.
+     */
+    private static void addScanners() {
+        add("Scanners, skimmer, motion sensor and mine", "Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
+                + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
+                + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
+                + "op de melding boven je hotbar). In je hotbar: Card Skimmer, Fake Fingerprint en Fake Eye (rechtsklik op een speler om te "
+                + "kopiëren). Loop je op de mine af (rechts van je): hij is scherp en gaat af.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos base = player.blockPosition().offset(0, 0, -4);
+                    for (int x = -3; x <= 3; x++) {
+                        for (int y = 0; y <= 3; y++) {
+                            level.setBlockAndUpdate(base.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                        }
+                    }
+                    Direction face = Direction.SOUTH;
+                    var props = new java.util.function.Function<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>() {
+                        @Override
+                        public net.minecraft.world.level.block.state.BlockState apply(net.minecraft.world.level.block.Block block) {
+                            return block.defaultBlockState().setValue(com.senne.imttech.logic.InputDeviceBlock.FACING, face);
+                        }
+                    };
+                    level.setBlockAndUpdate(base.offset(-2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER.get()));
+                    level.setBlockAndUpdate(base.offset(0, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get()));
+                    level.setBlockAndUpdate(base.offset(2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR.get()));
+                    level.setBlockAndUpdate(base.offset(3, 0, 2), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(3, 1, 2), com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get()));
+                })
+                .pause(200));
     }
 
     /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */

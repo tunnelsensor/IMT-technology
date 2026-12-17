@@ -1,0 +1,7 @@
+{
+  "parent": "imttech:block/keycard_reader_base",
+  "textures": {
+    "front": "imttech:block/motion_sensor_ok",
+    "side": "imttech:block/keycard_reader_side"
+  }
+}
