@@ -156,7 +156,8 @@ public final class ModBlockEntities {
                                     ModBlocks.NETWORK_BUTTON.get(), ModBlocks.NETWORK_LEVER.get(),
                                     ModBlocks.AUTH_CONSOLE.get(),
                                     com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER.get(),
-                                    com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get()), null));
+                                    com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get(),
+                                    com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR.get()), null));
 
     /** De laptop op een kern: van wie hij is, en wat er al getypt is (de voortgang van de hack). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.security.HackingLaptopBlockEntity>> HACKING_LAPTOP =

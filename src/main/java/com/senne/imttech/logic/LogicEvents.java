@@ -40,6 +40,7 @@ public final class LogicEvents {
                 || com.senne.imttech.lan.DevicePower.dead(level, reader, player)) {
             return;
         }
+        com.senne.imttech.scanner.Skim.capture(level, reader, card);
         List<Listener> listeners = listenersFor(level, reader, player);
         if (listeners.isEmpty()) {
             return;

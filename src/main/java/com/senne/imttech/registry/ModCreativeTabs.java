@@ -303,7 +303,9 @@ public final class ModCreativeTabs {
                 output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER_ITEM.get());
                 output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER_ITEM.get());
                 output.accept(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR_ITEM.get());
                 output.accept(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get());
+                output.accept(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get());
                 output.accept(com.senne.imttech.storage.StorageRegistry.CHARGING_PAD_ITEM.get());
                 output.accept(ModItems.SOLDERING_IRON.get());
                 output.accept(ModItems.ROBOT_AMMO.get());

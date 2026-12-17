@@ -35,6 +35,9 @@ public final class ScannerRegistry {
     public static final DeferredBlock<ScannerBlock> EYE_SCANNER = BLOCKS.registerBlock("eye_scanner",
             p -> new ScannerBlock(p, true), props());
 
+    public static final DeferredBlock<MotionSensorBlock> MOTION_SENSOR = BLOCKS.registerBlock("motion_sensor",
+            MotionSensorBlock::new, props());
+
     private static DeferredItem<BlockItem> blockItem(String name, DeferredBlock<? extends net.minecraft.world.level.block.Block> block) {
         return ITEMS.registerItem(name, properties -> new BlockItem(block.get(), properties) {
             @Override
@@ -46,10 +49,14 @@ public final class ScannerRegistry {
 
     public static final DeferredItem<BlockItem> FINGERPRINT_SCANNER_ITEM = blockItem("fingerprint_scanner", FINGERPRINT_SCANNER);
     public static final DeferredItem<BlockItem> EYE_SCANNER_ITEM = blockItem("eye_scanner", EYE_SCANNER);
+    public static final DeferredItem<BlockItem> MOTION_SENSOR_ITEM = blockItem("motion_sensor", MOTION_SENSOR);
     public static final DeferredItem<ScanCopyItem> FINGERPRINT_COPY = ITEMS.registerItem("fingerprint_copy",
             p -> new ScanCopyItem(p, false), new Item.Properties());
     public static final DeferredItem<ScanCopyItem> EYE_COPY = ITEMS.registerItem("eye_copy",
             p -> new ScanCopyItem(p, true), new Item.Properties());
+
+    public static final DeferredItem<CardSkimmerItem> CARD_SKIMMER = ITEMS.registerItem("card_skimmer",
+            CardSkimmerItem::new, new Item.Properties());
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
