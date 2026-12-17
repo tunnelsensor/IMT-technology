@@ -469,8 +469,10 @@ public final class AttachmentGameTests {
             check(Attachment.RED_DOT.fits(laser) && Attachment.SNIPER_SCOPE.fits(laser) && Attachment.VERTICAL_GRIP.fits(laser)
                     && Attachment.ANGLED_GRIP.fits(laser) && Attachment.BIPOD.fits(laser),
                     "Een kijker, greep of tweepoot hoort op de " + laser.id + " te passen");
-            check(!Attachment.SUPPRESSOR_9MM.fits(laser) && !Attachment.SUPPRESSOR_RIFLE.fits(laser) && !Attachment.TUBE_EXTENSION.fits(laser),
-                    "Op een lasergeweer hoort nog geen demper of verlengbuis te passen");
+            check(Attachment.SUPPRESSOR_9MM.fits(laser) && Attachment.SUPPRESSOR_RIFLE.fits(laser) && Attachment.SUPPRESSOR_SHOTGUN.fits(laser)
+                    && Attachment.TUBE_EXTENSION.fits(laser), "Een demper of verlengbuis hoort op de " + laser.id + " te passen");
+            check(com.senne.imttech.weapons.LaserSlot.MUZZLE.fitsOn(laser) && com.senne.imttech.weapons.LaserSlot.TUBE.fitsOn(laser),
+                    "De plekken voor een demper en een verlengbuis ontbreken op de " + laser.id);
             check(com.senne.imttech.weapons.LaserSlot.SIGHT.fitsOn(laser) && com.senne.imttech.weapons.LaserSlot.UNDERBARREL.fitsOn(laser),
                     "De plekken op de Laser Workbench kloppen niet bij de " + laser.id);
             check(laser != com.senne.imttech.weapons.GunType.SNIPER || laser.zoom == 1.0f, "De Laser Sniper heeft een ingebouwde kijker");
@@ -500,7 +502,8 @@ public final class AttachmentGameTests {
         check(bench.putGun(player, 0), "De Laser Rifle ging niet op de tafel");
         check(bench.install(player, 1), "De Sniper Scope ging niet op een Laser Rifle");
         check(bench.remove(player, com.senne.imttech.weapons.LaserSlot.SIGHT.ordinal()), "De Sniper Scope ging er niet af");
-        check(!bench.install(player, 6), "Een demper ging op een lasergeweer");
+        check(bench.install(player, 6), "Een demper ging niet op een lasergeweer");
+        check(FirearmItem.suppressed(bench.gun()), "Een geweer met een demper is niet gedempt");
         check(bench.install(player, 2), "De Red Dot Sight ging niet op de Laser Rifle");
         check(!bench.install(player, 3), "Er ging een tweede kijker op");
         check(bench.install(player, 4), "De Vertical Grip ging niet onder de Laser Rifle");

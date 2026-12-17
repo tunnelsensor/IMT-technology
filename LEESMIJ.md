@@ -3618,8 +3618,8 @@ plaats van 15), het **MP5 Extended Magazine** (40 in plaats van 30), het **AK-47
 (geen demper en geen lang magazijn). Het zijn dezelfde items; je zet ze er op de **Laser Workbench** op en af, zoals op
 de Gunsmith Table (maken doe je ze op de Gunsmith Table).
 - **Wat past waar** (sinds hoofdstuk 161): de **Red Dot Sight**, de **Sniper Scope**, de **Vertical Grip**, de **Angled
-  Grip** en de **Bipod** passen op alle vier (Laser Pistol, Rifle, Sniper en Shotgun). De demper en de verlengbuis hebben
-  nog geen plek op de Laser Workbench. Een lasergeweer heeft bij het maken nooit een attachment.
+  Grip** en de **Bipod** passen op alle vier (Laser Pistol, Rifle, Sniper en Shotgun), en ook de **demper** (op de loop: stiller
+  schot, geen lichtflits) en de **Tube Extension** (alleen als model: een lasergeweer heeft geen buismagazijn). Een lasergeweer heeft bij het maken nooit een attachment.
 - **Een kijker komt in de plaats van het eigen vizier** van het geweer: het gouden raampje van de rifle, de vizierrail
   van de shotgun, de kijker van de sniper. Het onderdeel Optics blijft in het geweer zitten en telt gewoon mee; je ziet
   alleen zijn behuizing niet meer. Haal je de kijker eraf, dan staat het eigen vizier er weer.

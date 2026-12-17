@@ -77,12 +77,8 @@ public enum Attachment {
      * onder de loop van de shotgun zit zijn pomp).
      */
     public boolean fits(com.senne.imttech.weapons.GunType laser) {
-        // Hoofdstuk 161: de kijkers, de grips en de tweepoot passen op elk lasergeweer. De demper en de verlengbuis hebben
-        // nog geen plek op de Laser Workbench (zie PLAN 161).
-        return switch (this) {
-            case RED_DOT, SNIPER_SCOPE, VERTICAL_GRIP, ANGLED_GRIP, BIPOD -> true;
-            default -> false;
-        };
+        // Hoofdstuk 161: elk attachment past op elk lasergeweer.
+        return true;
     }
 
     /** Past er op deze plek van dit lasergeweer iets? (Dan staat de plek op de Laser Workbench.) */

@@ -154,6 +154,14 @@ public class LaserWorkbenchScreen extends PartsTableScreen<LaserSlot> {
             Vector3f mount = rig.sightMount;
             return new AABB(mount.x - 1.2, mount.y, mount.z - 1.9, mount.x + 1.2, mount.y + 2.5, mount.z + 1.9);
         }
+        if (slot.attachment == AttachmentSlot.MUZZLE) {
+            Vector3f m = rig.muzzleMount();
+            return new AABB(m.x - 1.5, m.y - 1.5, m.z - 15.5, m.x + 1.5, m.y + 1.5, m.z);
+        }
+        if (slot.attachment == AttachmentSlot.TUBE) {
+            Vector3f t = rig.tubeMount();
+            return new AABB(t.x - 1.1, t.y - 1.1, t.z - 11.0, t.x + 1.1, t.y + 1.1, t.z + 0.9);
+        }
         if (slot.attachment != null) {
             // Onder de loop: een vak van de grootte van een rechte greep.
             Vector3f mount = rig.underMount == null ? rig.support : rig.underMount;
@@ -166,6 +174,12 @@ public class LaserWorkbenchScreen extends PartsTableScreen<LaserSlot> {
     protected Vector3f exploded(ItemStack gun, LaserSlot slot) {
         if (slot.attachment == AttachmentSlot.SIGHT) {
             return new Vector3f(0, 6.5f, 0);
+        }
+        if (slot.attachment == AttachmentSlot.MUZZLE) {
+            return new Vector3f(0, 0, -6.0f);
+        }
+        if (slot.attachment == AttachmentSlot.TUBE) {
+            return new Vector3f(0, -4.0f, -4.0f);
         }
         if (slot.attachment != null) {
             return new Vector3f(0, -3.0f, 0);

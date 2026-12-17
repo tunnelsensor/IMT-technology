@@ -55,6 +55,15 @@ public final class GunRig {
     public float scopeScale = 1.0f;
     public @org.jetbrains.annotations.Nullable Vector3f underMount;
 
+    /** Hoofdstuk 161: waar een demper op de loop zit (de monding) en een verlengbuis eronder (geschat, nog te bekijken). */
+    public Vector3f muzzleMount() {
+        return new Vector3f(muzzle);
+    }
+
+    public Vector3f tubeMount() {
+        return new Vector3f(muzzle).add(0, -2.2f, 0);
+    }
+
     private GunRig addOns(Vector3f sightMount, boolean onSlide, float scopeScale, @org.jetbrains.annotations.Nullable Vector3f underMount) {
         this.sightMount = sightMount;
         this.sightOnSlide = onSlide;
