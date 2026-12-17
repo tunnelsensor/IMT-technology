@@ -293,6 +293,9 @@ public final class LogicRunner {
         /** Hoofdstuk 138: de eigen grens van when logged: (los van de andere triggers). */
         long loggedWindowStart;
         int loggedWindowCount;
+        /** Hoofdstuk 151: per apparaat ("soort x y z") of het online was bij de laatste meting, voor when device_offline:. */
+        final Map<String, Boolean> deviceOnline = new HashMap<>();
+        long deviceCheck;
     }
 
     /**
@@ -450,6 +453,55 @@ public final class LogicRunner {
                 enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
             }
         }
+    }
+
+    /**
+     * Hoofdstuk 151: elke seconde kijken welke apparaten hun stroom of netwerk kwijt zijn geraakt, en dan elk
+     * when device_offline: starten ({@code device.name}, {@code device.status}). Alleen een apparaat dat eerst online was en
+     * nu niet (en niet door jou uitgezet is) telt, en alleen als een diagram ernaar luistert.
+     */
+    private static void deviceWatch(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime,
+                                    LogicServer.Stats stats, long now) {
+        if (now < runtime.deviceCheck) {
+            return;
+        }
+        runtime.deviceCheck = now + 20;
+        List<LogicGraph.Node> listeners = new ArrayList<>();
+        List<LogicProgram> owners = new ArrayList<>();
+        for (LogicProgram program : runnable(core, stats)) {
+            for (LogicGraph.Node node : program.graph().nodes()) {
+                if (node.op == Op.DEVICE_OFFLINE) {
+                    listeners.add(node);
+                    owners.add(program);
+                }
+            }
+        }
+        if (listeners.isEmpty()) {
+            runtime.deviceOnline.clear();
+            return;
+        }
+        Set<String> seen = new HashSet<>();
+        for (net.minecraft.nbt.Tag tag : com.senne.imttech.security.SecurityDevices.snapshot(level, core)) {
+            if (!(tag instanceof net.minecraft.nbt.CompoundTag device) || !device.contains("st")) {
+                continue;
+            }
+            String key = device.getString("k") + " " + device.getInt("x") + " " + device.getInt("y") + " " + device.getInt("z");
+            String status = device.getString("st");
+            boolean online = !status.contains("no power") && !status.contains("network") && !status.contains("offline");
+            seen.add(key);
+            Boolean before = runtime.deviceOnline.put(key, online);
+            if (before == null || !before || online) {
+                continue;
+            }
+            BlockPos at = new BlockPos(device.getInt("x"), device.getInt("y"), device.getInt("z"));
+            Context context = new Context(Op.DEVICE_OFFLINE, device.getString("name"), at, null, "", false, false, null, false,
+                    status, null, List.of(), false, false, false, "", false, null);
+            for (int i = 0; i < listeners.size(); i++) {
+                enqueue(level, core, runtime, newRun(core, runtime, owners.get(i), listeners.get(i).next, context,
+                        now + stats.reactionTicks()));
+            }
+        }
+        runtime.deviceOnline.keySet().retainAll(seen);
     }
 
     /** Heeft een diagram van deze kern een when logged:? (Anders hoeven we niet eens naar de server te kijken.) */
@@ -631,6 +683,7 @@ public final class LogicRunner {
         runtime.wasOnline = true;
         dropStale(core, runtime);
         timers(level, core, runtime, stats, now);
+        deviceWatch(level, core, runtime, stats, now);
         // Uit de rij: zoveel als het RAM toelaat, als hun reactietijd voorbij is.
         while (!runtime.queue.isEmpty() && runtime.running.size() < stats.maxRuns() && runtime.queue.peekFirst().startAt <= now) {
             Run run = runtime.queue.removeFirst();
@@ -780,6 +833,9 @@ public final class LogicRunner {
                     // Na when logged: (hoofdstuk 138): de nieuwe regel en zijn soort ("login_fail", "trap", ...).
                     case "log.text" -> context.trigger() == Op.LOGGED ? context.source() : "";
                     case "log.kind" -> context.trigger() == Op.LOGGED ? context.code() : "";
+                    // Na when device_offline: (hoofdstuk 151).
+                    case "device.name" -> context.trigger() == Op.DEVICE_OFFLINE ? context.source() : "";
+                    case "device.status" -> context.trigger() == Op.DEVICE_OFFLINE ? context.code() : "";
                     default -> false;
                 };
             }

@@ -1518,6 +1518,7 @@ final class LogicApp {
             // Hoofdstuk 138: je logboek laten nakijken, en verdachte regels markeren. De uitleg past op twee regels.
             lines.add(header("WATCH YOUR LOG"));
             lines.add(item("logged", "when logged:\n    if log.kind == \"login_fail\":\n        flag(\"Wrong password\")\n", Op.LOGGED));
+            lines.add(item("device_offline", "when device_offline:\n    playtext(\"Device lost\", \"all\")\n", Op.DEVICE_OFFLINE));
             lines.add(item("flag(...)", "flag(\"Wrong password\")", Op.FLAG));
             lines.add(new HelpLine("if log.kind == \"trap\":", "if log.kind == \"trap\":\n    flag(\"Trap opened\")",
                     "log.kind: login_fail, login, trap, entry, device ...", HudStyle.WHITE, null));

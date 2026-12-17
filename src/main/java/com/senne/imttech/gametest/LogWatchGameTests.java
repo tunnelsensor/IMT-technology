@@ -198,4 +198,19 @@ public final class LogWatchGameTests {
                 })
                 .thenSucceed();
     }
+
+    /** Hoofdstuk 151: when device_offline: kent device.name en device.status, en werkt alleen in een serverdiagram. */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "security_os")
+    public static void device_offline_trigger_parses(GameTestHelper helper) {
+        String code = "when device_offline:\n    if device.name == \"Door\":\n        wait(1)\n";
+        ScriptParser.parse(code, ProgramKind.SERVER, Library.EMPTY);
+        boolean refused = false;
+        try {
+            ScriptParser.parse(code, ProgramKind.ROBOT, Library.EMPTY);
+        } catch (LogicException e) {
+            refused = true;
+        }
+        check(refused, "when device_offline: hoort alleen in een serverdiagram");
+        helper.succeed();
+    }
 }
