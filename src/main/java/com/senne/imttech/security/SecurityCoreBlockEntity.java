@@ -784,6 +784,24 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
         CompoundTag own = new CompoundTag();
         saveConfig(own);
+        // Hoofdstuk 145: een kern die je meeneemt houdt alleen wat op de kern zelf past (zijn eigen opslag); de rest stond op de
+        // SSD's van het datacenter en blijft daar.
+        com.senne.imttech.logic.LogicStore carried = com.senne.imttech.logic.LogicStore.load(logic.save());
+        int room = com.senne.imttech.logic.LogicStats.blockCapacity(0);
+        var kept = new java.util.ArrayList<com.senne.imttech.logic.program.LogicProgram>();
+        int used = 0;
+        for (var program : carried.programs()) {
+            if (used + program.graph().size() <= room) {
+                used += program.graph().size();
+                kept.add(program);
+            }
+        }
+        for (var program : java.util.List.copyOf(carried.programs())) {
+            if (!kept.contains(program)) {
+                carried.remove(program.name());
+            }
+        }
+        own.put("Logic", carried.save());
         CompoundTag config = new CompoundTag();
         config.put("Core", own);
         config.put("World", worldSnapshot != null ? worldSnapshot : worldData(level));

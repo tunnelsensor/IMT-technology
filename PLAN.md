@@ -10883,7 +10883,7 @@ Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang
 - [x] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter. GEBOUWD (17 december): `ImtConfig.Logic.CORE_STORAGE_MB` (20), telt mee in `LogicStats.blockCapacity`, "Not enough storage" en de Monitor-tegel; zonder SSD kun je dus al diagrammen opslaan (draaien blijft CPU, RAM en SSD vragen).
 - [ ] **Al de rest op SSD** (OPEN: nu draaien alleen de diagrammen die passen, niets verdwijnt): haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
 - [ ] **Een SSD in een ander datacenter** (OPEN: SSD-items dragen nog geen data): die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
-- [ ] **Een gestolen core** (OPEN: een gemijnde kern houdt nu alles, zie geheugen "core keeps config"; vraag aan jou of dat veranderen mag): de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
+- [x] **Een gestolen core**: GEBOUWD (17 december): een meegenomen kern (`pack`) houdt alleen de programma's die in zijn eigen 20 MB passen (van boven naar beneden); de rest bleef op de SSD's. Eigenaar en instellingen blijven. Niet gebouwd: je beschermde zone verdwijnt niet.
 
 Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
 
