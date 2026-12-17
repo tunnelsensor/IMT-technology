@@ -10851,14 +10851,14 @@ Onderzoek (20 november, met een webzoekopdracht; niet in het spel gecontroleerd)
 
 Mijn invulling: per zeef haal je maar een klein beetje eruit; door veel grind te zeven en grote fabrieken te bouwen krijg je veel ijzer. Met level 3 is dat gemiddeld 1 nugget per 10 grind; de "1 tot 5 per 10" van eerder vervalt.
 
-### 143. Telefoon en laptop in de Nether en het End (19 november)
+### 143. Telefoon en laptop in de Nether en het End (19 november) ✅ GEBOUWD (17 december)
 
 Jouw wens: "een manier om multi dimention je gsm en laptop en zo te kunnen gebruiken". Jouw antwoord: laptop en telefoon moeten verbindingen kunnen maken in de Nether en het End, zodat je mensen kunt autoriseren terwijl je in de Nether bent en zij bij je basis.
 
 Huidige stand: de Hacking Laptop maakt nu alleen verbinding in dezelfde dimensie (hoofdstuk 40); een kern in een andere dimensie antwoordt niet ("That system is in another dimension"). De I.M.T Phone (hoofdstuk 50) heeft dezelfde grens; nog te controleren.
 
-- [ ] **Laptop en telefoon in de Nether en het End**: verbinden en autoriseren, ook als je in een andere dimensie bent dan je basis.
-- [ ] **De satelliet blijft uit in de Nether en het End**: jouw antwoord: "ja de satelie blijft uit de nether en ent". Dat blijft zoals hoofdstuk 107 het heeft.
+- [x] **Laptop en telefoon in de Nether en het End**: verbinden en autoriseren, ook als je in een andere dimensie bent dan je basis. Mijn invulling: net als de bril (hoofdstuk 158) heb je daarvoor een **Interdimensional Transmitter met stroom** bij de kern nodig; zonder die staat er "no route ... another dimension and has no powered Interdimensional Transmitter". De sessie onthoudt de wereld van de kern (niet die van jou), dus de desktop en de telefoon werken op de kern in de andere dimensie. Op afstand inloggen op een Computer (privé-IP) blijft binnen één dimensie. Test: `a_forward_to_another_dimension_needs_two_transmitters`.
+- [x] **De satelliet blijft uit in de Nether en het End**: jouw antwoord: "ja de satelie blijft uit de nether en ent". Dat blijft zoals hoofdstuk 107 het heeft.
 
 ### 144. Vingerscanner, oogscanner, proximity mines, en kopiëren van lezers (19 november)
 

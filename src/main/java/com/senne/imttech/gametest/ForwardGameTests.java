@@ -555,6 +555,9 @@ public final class ForwardGameTests {
                         com.senne.imttech.redstone.ImtRedstone.handleAction(bob, com.senne.imttech.network.RelayActionPayload.switchNamed(
                                 "Portal door", com.senne.imttech.redstone.ImtRedstone.Op.ON));
                         check(on(helper, door), "Bob's bril schakelde het relais niet via zijn kern in de Nether" + said());
+                        // Hoofdstuk 143: de laptop en de telefoon bereiken die kern in de Nether ook (verbinden, wachtwoord, en klaar).
+                        check(SecurityOs.connect(bob, away.ip(), PASSWORD, message -> { }) == away,
+                                "Bob's laptop kwam niet bij zijn kern in de Nether, terwijl die een transmitter met stroom heeft");
                         // Geen stroom meer op de transmitter in de Nether.
                         nether.setBlockAndUpdate(awayTx.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                         ((com.senne.imttech.lan.TransmitterBlockEntity) nether.getBlockEntity(awayTx)).updateOnline(nether);
@@ -565,6 +568,10 @@ public final class ForwardGameTests {
                         check(com.senne.imttech.security.net.Networks.forwardState(server, home.systemId(), key, forward)
                                 == com.senne.imttech.security.net.Networks.ForwardState.NO_TRANSMITTER,
                                 "Zonder stroom op de transmitter in de Nether werkt de forward nog");
+                        String[] answer = {""};
+                        check(SecurityOs.connect(bob, away.ip(), PASSWORD, message -> answer[0] = message) == null
+                                        && answer[0].contains("Transmitter"),
+                                "Zonder stroom op de transmitter in de Nether komt Bob's laptop er toch bij: " + answer[0]);
                     } finally {
                         SecurityOs.close(alice);
                         for (BlockPos pos : List.of(awayTx.below(), awayTx, spot, spot.below())) {
