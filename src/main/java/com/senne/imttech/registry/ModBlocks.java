@@ -391,6 +391,36 @@ public final class ModBlocks {
                     .strength(2.0f, 4.0f)
                     .sound(SoundType.METAL));
 
+    /** Hoofdstuk 142, ronde 2: smelter (met zijn casings), pijp en gietvorm. */
+    public static final DeferredBlock<com.senne.imttech.resources.SmelterBlock> SMELTER = BLOCKS.registerBlock(
+            "smelter", com.senne.imttech.resources.SmelterBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+    public static final DeferredBlock<com.senne.imttech.resources.SmelterCasingBlock> SMELTER_CASING = BLOCKS.registerBlock(
+            "smelter_casing", com.senne.imttech.resources.SmelterCasingBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+    public static final DeferredBlock<com.senne.imttech.resources.PipeBlock> PIPE = BLOCKS.registerBlock(
+            "pipe", com.senne.imttech.resources.PipeBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 4.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+    public static final DeferredBlock<com.senne.imttech.resources.CastBlock> CAST = BLOCKS.registerBlock(
+            "cast", com.senne.imttech.resources.CastBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 4.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     /**
      * De Electric Furnace (hoofdstuk 87): smelt alles wat een oven smelt, op netstroom in plaats van brandstof. Net zo sterk
      * als de Crusher; terwijl hij werkt geeft hij licht, zoals een brandende oven.

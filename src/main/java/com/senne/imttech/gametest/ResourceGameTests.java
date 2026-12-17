@@ -114,4 +114,67 @@ public final class ResourceGameTests {
         helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL),
                 "Met stroom had het grind in het zeefblok moeten liggen"));
     }
+
+    /** Een smelter met zijn kubus van casings, midden op (6,4,6), voorkant naar het zuiden (zijn gietvorm komt op z = 8). */
+    private static com.senne.imttech.resources.SmelterBlockEntity smelter(GameTestHelper helper, boolean complete) {
+        BlockPos center = new BlockPos(6, 4, 6);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dy != 0 || dz != 0) {
+                        helper.setBlock(center.offset(dx, dy, dz), ModBlocks.SMELTER_CASING.get());
+                    }
+                }
+            }
+        }
+        BlockPos front = center.south();
+        helper.setBlock(front, ModBlocks.SMELTER.get().defaultBlockState()
+                .setValue(com.senne.imttech.resources.SmelterBlock.FACING, Direction.SOUTH));
+        if (!complete) {
+            helper.setBlock(center.north(), Blocks.AIR);
+        }
+        power(helper, center.east(2));
+        return (com.senne.imttech.resources.SmelterBlockEntity) helper.getBlockEntity(front);
+    }
+
+    /** Negen ijzerklompjes in de smelter worden vloeibaar ijzer, door een gietvorm tegen hem aan een ingot. */
+    @GameTest(template = ARENA, timeoutTicks = 600, batch = "resources")
+    public static void smelter_makes_an_ingot_in_a_cast(GameTestHelper helper) {
+        var smelter = smelter(helper, true);
+        BlockPos cast = new BlockPos(6, 4, 8);
+        helper.setBlock(cast, ModBlocks.CAST.get());
+        var castEntity = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(cast);
+        check(smelter.handler().insertItem(0, new ItemStack(Items.IRON_NUGGET, 9), false).isEmpty(), "Klompjes moeten erin");
+        check(smelter.handler().insertItem(0, new ItemStack(Items.GOLD_NUGGET), true).getCount() == 1, "Alleen ijzer");
+        helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "De gietvorm had een ingot moeten geven"));
+    }
+
+    /** Zonder complete kubus smelt hij niet. */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "resources")
+    public static void smelter_needs_the_full_cube(GameTestHelper helper) {
+        var smelter = smelter(helper, false);
+        smelter.handler().insertItem(0, new ItemStack(Items.IRON_NUGGET, 9), false);
+        helper.runAfterDelay(120, () -> {
+            check(smelter.molten() == 0 && smelter.buffer().getCount() == 9, "Een onvolledige kubus mag niet smelten");
+            helper.succeed();
+        });
+    }
+
+    /** Door pijpen stroomt het ijzer alleen als er een Pomp met stroom tegen het pijpennet staat. */
+    @GameTest(template = ARENA, timeoutTicks = 700, batch = "resources")
+    public static void pipes_need_a_pump_to_flow(GameTestHelper helper) {
+        var smelter = smelter(helper, true);
+        helper.setBlock(new BlockPos(6, 4, 8), ModBlocks.PIPE.get());
+        helper.setBlock(new BlockPos(6, 4, 9), ModBlocks.PIPE.get());
+        BlockPos cast = new BlockPos(6, 4, 10);
+        helper.setBlock(cast, ModBlocks.CAST.get());
+        var castEntity = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(cast);
+        smelter.setMolten(90);
+        helper.runAfterDelay(80, () -> {
+            check(castEntity.molten() == 0 && smelter.molten() == 90, "Zonder pomp mag er niets stromen");
+            power(helper, new BlockPos(5, 4, 9).west());
+            helper.setBlock(new BlockPos(5, 4, 9), ModBlocks.PUMP.get());
+        });
+        helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "Met een pomp had er een ingot moeten komen"));
+    }
 }

@@ -62,6 +62,16 @@ public final class ResourceScenes {
         s.text(110, aboveBelt.add(0, 0.4, 0), Side.RIGHT,
                 "A *Belt* needs power. It carries items from the chest behind it into the Sieve in front of it.");
         s.idle(115);
+
+        s.chapter("Molten iron");
+        s.text(130, HowToSceneBuilder.top(belt).add(0, 0.8, 0), Side.RIGHT,
+                "Iron nuggets go into the *Smelter*: a cube of 25 *Smelter Casings* with the Smelter in the middle of one side."
+                        + " It melts them on power.");
+        s.idle(135);
+        s.text(130, HowToSceneBuilder.top(belt).add(0, 0.8, 0), Side.RIGHT,
+                "Molten iron runs through *Pipes* (a *Pump* against the pipes makes it flow) into a *Cast*."
+                        + " Nine nuggets cool into an iron ingot.");
+        s.idle(135);
         return List.of(s.build());
     }
 }

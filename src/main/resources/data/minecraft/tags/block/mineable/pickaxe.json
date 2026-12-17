@@ -59,6 +59,10 @@
     "imttech:crystal_cradle",
     "imttech:focus_laser",
     "imttech:pump",
-    "imttech:belt"
+    "imttech:belt",
+    "imttech:smelter",
+    "imttech:smelter_casing",
+    "imttech:pipe",
+    "imttech:cast"
   ]
 }

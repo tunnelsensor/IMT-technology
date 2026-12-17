@@ -130,6 +130,10 @@ public class ImtTech {
                             ? new net.neoforged.neoforge.items.wrapper.InvWrapper(sieve)
                             : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(sieve, side));
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.handler());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.CAST.get(), (cast, side) -> cast.handler());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                     ModBlockEntities.BELT.get(), (belt, side) -> belt.handler());
         });
         // Hoofdstuk 87: de Electric Furnace. Trechters en buizen zoals bij een oven: erin van boven of opzij, het resultaat

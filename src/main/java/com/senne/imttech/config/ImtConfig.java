@@ -416,6 +416,12 @@ public final class ImtConfig {
         /** Hoofdstuk 142: stroom per tick van de Pomp zolang hij water pompt. */
         @Tunable(value = "Grid energy per tick the Pump uses while it pumps water", energy = true)
         public static float PUMP = 20.0f;
+        /** Hoofdstuk 142, ronde 2: stroom per tick van de smelter zolang hij smelt. */
+        @Tunable(value = "Grid energy per tick the Smelter uses while it melts iron", energy = true)
+        public static float SMELTER = 60.0f;
+        /** Hoofdstuk 142, ronde 2: stroom per tick van een Pomp die vloeibaar ijzer door pijpen duwt. */
+        @Tunable(value = "Grid energy per tick a Pump uses while it pushes molten iron through pipes", energy = true)
+        public static float PIPE_PUMP = 20.0f;
         /** Hoofdstuk 142: stroom per keer dat een Belt voorwerpen verplaatst. */
         @Tunable(value = "Grid energy a Belt uses each time it moves items", energy = true)
         public static float BELT = 5.0f;
@@ -1990,6 +1996,17 @@ public final class ImtConfig {
         public static float NUGGET_PERCENT_2 = 5.0f;
         @Tunable(value = "Sieving gravel with a diamond mesh: chance of an iron nugget (percent)", max = 100)
         public static float NUGGET_PERCENT_3 = 10.0f;
+        /** Zoveel mB vloeibaar ijzer geeft één ijzerklompje in de smelter (een ingot is negen klompjes). */
+        @Tunable(value = "Molten iron one iron nugget gives in the Smelter (mB; an ingot is nine nuggets)", min = 1, max = 1000)
+        public static float MOLTEN_PER_NUGGET = 10.0f;
+        @Tunable(value = "Molten iron the Smelter holds (mB)", min = 90, max = 100000)
+        public static float SMELTER_TANK = 1440.0f;
+        @Tunable(value = "Ticks the Smelter takes to melt one iron nugget", min = 1)
+        public static float MELT_TICKS = 10.0f;
+        @Tunable(value = "Ticks molten iron cools in a Cast before it is an iron ingot", min = 1)
+        public static float CAST_TICKS = 60.0f;
+        @Tunable(value = "Molten iron that flows from the Smelter into casts each tick (mB)", min = 1, max = 1000)
+        public static float PIPE_FLOW_PER_TICK = 20.0f;
         /** Een Belt verplaatst zoveel voorwerpen per keer, ... */
         @Tunable(value = "Items a Belt moves each time", min = 1, max = 64)
         public static float BELT_BATCH = 8.0f;

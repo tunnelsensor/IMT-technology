@@ -221,6 +221,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MESH_STRING.get());
                 output.accept(ModItems.MESH_IRON.get());
                 output.accept(ModItems.MESH_DIAMOND.get());
+                output.accept(ModItems.SMELTER.get());
+                output.accept(ModItems.SMELTER_CASING.get());
+                output.accept(ModItems.PIPE.get());
+                output.accept(ModItems.CAST.get());
                 output.accept(ModItems.CHARGING_STATION.get());
                 output.accept(ModItems.DRONE_DOCK.get());
                 output.accept(ModItems.LANDING_PAD.get());

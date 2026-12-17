@@ -129,6 +129,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("sieve",
                     () -> new BlockEntityType<>(com.senne.imttech.resources.SieveBlockEntity::new,
                             java.util.Set.of(ModBlocks.SIEVE.get()), null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.resources.SmelterBlockEntity>> SMELTER =
+            BLOCK_ENTITIES.register("smelter",
+                    () -> new BlockEntityType<>(com.senne.imttech.resources.SmelterBlockEntity::new,
+                            java.util.Set.of(ModBlocks.SMELTER.get()), null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.resources.CastBlockEntity>> CAST =
+            BLOCK_ENTITIES.register("cast",
+                    () -> new BlockEntityType<>(com.senne.imttech.resources.CastBlockEntity::new,
+                            java.util.Set.of(ModBlocks.CAST.get()), null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.resources.BeltBlockEntity>> BELT =
             BLOCK_ENTITIES.register("belt",
                     () -> new BlockEntityType<>(com.senne.imttech.resources.BeltBlockEntity::new,

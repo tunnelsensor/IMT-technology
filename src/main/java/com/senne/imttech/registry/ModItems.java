@@ -288,6 +288,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PUMP = ITEMS.registerSimpleBlockItem("pump", ModBlocks.PUMP, new Item.Properties());
     public static final DeferredItem<BlockItem> SIEVE = ITEMS.registerSimpleBlockItem("sieve", ModBlocks.SIEVE, new Item.Properties());
     public static final DeferredItem<BlockItem> BELT = ITEMS.registerSimpleBlockItem("belt", ModBlocks.BELT, new Item.Properties());
+    public static final DeferredItem<BlockItem> SMELTER = ITEMS.registerSimpleBlockItem("smelter", ModBlocks.SMELTER, new Item.Properties());
+    public static final DeferredItem<BlockItem> SMELTER_CASING = ITEMS.registerSimpleBlockItem("smelter_casing", ModBlocks.SMELTER_CASING, new Item.Properties());
+    public static final DeferredItem<BlockItem> PIPE = ITEMS.registerSimpleBlockItem("pipe", ModBlocks.PIPE, new Item.Properties());
+    public static final DeferredItem<BlockItem> CAST = ITEMS.registerSimpleBlockItem("cast", ModBlocks.CAST, new Item.Properties());
     public static final DeferredItem<Item> MESH_STRING = ITEMS.registerSimpleItem("mesh_string", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MESH_IRON = ITEMS.registerSimpleItem("mesh_iron", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MESH_DIAMOND = ITEMS.registerSimpleItem("mesh_diamond", new Item.Properties().stacksTo(16));
