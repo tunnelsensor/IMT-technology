@@ -54,6 +54,20 @@ public final class LaserGunModels {
             com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.underMount, under, light);
             pose.popPose();
         }
+        com.senne.imttech.guns.Attachment muzzle = com.senne.imttech.guns.FirearmItem.attachment(gun, com.senne.imttech.guns.AttachmentSlot.MUZZLE);
+        if (muzzle != null && skipSlot != com.senne.imttech.guns.AttachmentSlot.MUZZLE) {
+            pose.pushPose();
+            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.muzzleMount(), muzzle, light);
+            pose.popPose();
+        }
+        com.senne.imttech.guns.Attachment tube = com.senne.imttech.guns.FirearmItem.attachment(gun, com.senne.imttech.guns.AttachmentSlot.TUBE);
+        if (tube != null && skipSlot != com.senne.imttech.guns.AttachmentSlot.TUBE) {
+            pose.pushPose();
+            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            com.senne.imttech.client.guns.AddOns.renderUnder(pose, buffers, rig.tubeMount(), tube, light);
+            pose.popPose();
+        }
         LaserParts parts = LaserGunItem.parts(gun);
         for (LaserPart part : LaserPart.wearing()) {
             PartState state = parts.get(part);

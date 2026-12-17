@@ -2366,6 +2366,15 @@ final class ShowcaseFeatures {
                 + "rugzak, met zijn programma, zijn cel, zijn boorkop, zijn arm en zijn kofferbak.",
                 RcCarTour.SHOW_FROM, 143, 15, RcCarTour::showcase);
 
+        add("Farming RC Car", "Hoofdstuk 141: de farming RC Car. Voor je staat Farmer (een RC Car met zijn RC Robot Arm) voor een rij van "
+                + "zes tarwe, om en om jong en volgroeid, met de basis van de auto's schuin achter je. Eerst zijn scherm "
+                + "(sneak + rechtsklik): onderaan staan nu ook de knoppen Program en Code. Code opent de editor met zijn eigen "
+                + "programma (def farm), dat je zonder server op de auto zelf schrijft, met Check en Save on car. Terug: de "
+                + "functie farm. Hij oogst met harvest() alleen de volgroeide tarwe (die zaait zich meteen opnieuw: de aren "
+                + "gaan terug naar de laagste stand), de jonge tarwe laat hij staan, en rijdt dan naar de volgende. Zijn "
+                + "kofferbak vult zich met tarwe.",
+                RcCarTour.FARM_FROM, 143, 15, RcCarTour::farmShowcase);
+
         add("Training", "Hoofdstuk 26: training zoals in een trainingskamp. In de werkplaats staat nu vooraan links een Training "
                 + "Start-blok, en achteraan een Training Goal-blok (een geblokte finishvlag) met links een Training End-blok (met "
                 + "een redstonelamp erop) en rechts een donkere Super Battle-robot (squad Wave 2). Links en rechts in het midden "
