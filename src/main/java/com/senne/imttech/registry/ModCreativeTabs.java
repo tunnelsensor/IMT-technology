@@ -225,6 +225,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SMELTER_CASING.get());
                 output.accept(ModItems.PIPE.get());
                 output.accept(ModItems.CAST.get());
+                output.accept(com.senne.imttech.resources.MoltenIron.BUCKET.get());
                 output.accept(ModItems.CHARGING_STATION.get());
                 output.accept(ModItems.DRONE_DOCK.get());
                 output.accept(ModItems.LANDING_PAD.get());

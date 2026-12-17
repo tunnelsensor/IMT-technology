@@ -194,4 +194,23 @@ public final class ResourceGameTests {
         });
         helper.succeedWhen(() -> check(tank.waterAmount() > 0, "Met stroom had er water in de tank moeten komen"));
     }
+
+    /** Het vloeibare ijzer is een echte vloeistof: de smelter laat het eruit, een gietvorm neemt het aan, ander water niet. */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "resources")
+    public static void molten_iron_is_a_real_fluid(GameTestHelper helper) {
+        var smelter = smelter(helper, true);
+        smelter.setMolten(100);
+        BlockPos cast = new BlockPos(6, 4, 8);
+        helper.setBlock(cast, ModBlocks.CAST.get());
+        var castEntity = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(cast);
+        var iron = com.senne.imttech.resources.MoltenIron.SOURCE.get();
+        var drained = smelter.fluids().drain(40, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        check(drained.getFluid() == iron && drained.getAmount() == 40 && smelter.molten() == 60, "De smelter had 40 mB moeten afgeven");
+        check(castEntity.fluids().fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 50),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) == 0, "Water mag niet in een gietvorm");
+        check(castEntity.fluids().fill(new net.neoforged.neoforge.fluids.FluidStack(iron, 500),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) == com.senne.imttech.resources.Molten.perIngot(),
+                "Een gietvorm neemt precies één ingot aan");
+        helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "Er had een ingot moeten komen"));
+    }
 }

@@ -82,6 +82,58 @@ public class SmelterBlockEntity extends BlockEntity {
         }
     };
 
+    /** Voor buizen van andere mods: het vloeibare ijzer kan eruit (niet erin). */
+    private final net.neoforged.neoforge.fluids.capability.IFluidHandler fluids = new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+            return molten <= 0 ? net.neoforged.neoforge.fluids.FluidStack.EMPTY
+                    : new net.neoforged.neoforge.fluids.FluidStack(MoltenIron.SOURCE.get(), molten);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return Molten.smelterTank();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+            return false;
+        }
+
+        @Override
+        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return 0;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return resource.getFluid() == MoltenIron.SOURCE.get() ? drain(resource.getAmount(), action)
+                    : net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            int moved = Math.min(maxDrain, molten);
+            if (moved <= 0) {
+                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            }
+            if (action.execute()) {
+                molten -= moved;
+                setChanged();
+            }
+            return new net.neoforged.neoforge.fluids.FluidStack(MoltenIron.SOURCE.get(), moved);
+        }
+    };
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler fluids() {
+        return fluids;
+    }
+
     public SmelterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMELTER.get(), pos, state);
     }

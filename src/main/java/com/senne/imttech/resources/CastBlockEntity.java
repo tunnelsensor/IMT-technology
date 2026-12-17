@@ -58,6 +58,57 @@ public class CastBlockEntity extends BlockEntity {
         }
     };
 
+    /** Voor buizen van andere mods: er kan vloeibaar ijzer in (niet uit). */
+    private final net.neoforged.neoforge.fluids.capability.IFluidHandler fluids = new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+            return molten <= 0 ? net.neoforged.neoforge.fluids.FluidStack.EMPTY
+                    : new net.neoforged.neoforge.fluids.FluidStack(MoltenIron.SOURCE.get(), molten);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return Molten.perIngot();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+            return stack.getFluid() == MoltenIron.SOURCE.get();
+        }
+
+        @Override
+        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            if (resource.getFluid() != MoltenIron.SOURCE.get() || !ingot.isEmpty() || cooling > 0) {
+                return 0;
+            }
+            int moved = Math.max(0, Math.min(resource.getAmount(), Molten.perIngot() - molten));
+            if (moved > 0 && action.execute()) {
+                molten += moved;
+                setChanged();
+            }
+            return moved;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+    };
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler fluids() {
+        return fluids;
+    }
+
     public CastBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CAST.get(), pos, state);
     }

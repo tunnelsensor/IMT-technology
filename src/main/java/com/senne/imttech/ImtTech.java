@@ -71,6 +71,7 @@ public class ImtTech {
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
+        com.senne.imttech.resources.MoltenIron.register(modEventBus);
         // Moet vóór de items: de I.M.T-bril is een stuk armor en zoekt dit materiaal op.
         ModArmorMaterials.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
@@ -133,6 +134,10 @@ public class ImtTech {
                     ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.handler());
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                     ModBlockEntities.CAST.get(), (cast, side) -> cast.handler());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.fluids());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    ModBlockEntities.CAST.get(), (cast, side) -> cast.fluids());
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                     ModBlockEntities.BELT.get(), (belt, side) -> belt.handler());
         });

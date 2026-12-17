@@ -143,7 +143,8 @@ public final class HowToTopics {
             // Hoofdstuk 142: de grondstoffenketen, ronde 1 (pomp, zeefblok met mesh, belt).
             topic("sieve_chain", "power", "Sieve chain", com.senne.imttech.howto.scenes.ResourceScenes::sieveChain, ModItems.PUMP,
                     ModItems.SIEVE, ModItems.BELT, ModItems.MESH_STRING, ModItems.MESH_IRON, ModItems.MESH_DIAMOND, ModItems.SMELTER,
-                    ModItems.SMELTER_CASING, ModItems.PIPE, ModItems.CAST),
+                    ModItems.SMELTER_CASING, ModItems.PIPE, ModItems.CAST,
+                    com.senne.imttech.resources.MoltenIron.BUCKET),
             // Hoofdstuk 87: de Electric Furnace (smelten op netstroom).
             topic("electric_furnace", "power", "Electric Furnace", PowerScenes::electricFurnace, ModItems.ELECTRIC_FURNACE),
             topic("power_cables", "power", "Power cables", PowerScenes::cables, ModItems.CABLE),
