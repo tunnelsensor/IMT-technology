@@ -177,4 +177,21 @@ public final class ResourceGameTests {
         });
         helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "Met een pomp had er een ingot moeten komen"));
     }
+
+    /** Een Pomp op water duwt het door pijpen in de watertank van een Polymerizer (alleen met stroom). */
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "resources")
+    public static void pump_pushes_water_through_pipes_into_a_tank(GameTestHelper helper) {
+        BlockPos pump = new BlockPos(6, 3, 6);
+        helper.setBlock(pump.below(), Blocks.WATER);
+        helper.setBlock(pump.east(), ModBlocks.PIPE.get());
+        helper.setBlock(pump.east(2), ModBlocks.PIPE.get());
+        helper.setBlock(pump.east(3), ModBlocks.POLYMERIZER.get());
+        helper.setBlock(pump, ModBlocks.PUMP.get());
+        var tank = (com.senne.imttech.plastic.PolymerizerBlockEntity) helper.getBlockEntity(pump.east(3));
+        helper.runAfterDelay(40, () -> {
+            check(tank.waterAmount() == 0, "Zonder stroom mag er geen water komen");
+            power(helper, pump.west());
+        });
+        helper.succeedWhen(() -> check(tank.waterAmount() > 0, "Met stroom had er water in de tank moeten komen"));
+    }
 }
