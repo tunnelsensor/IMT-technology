@@ -10951,7 +10951,10 @@ Mijn invullingen (zeg het als je iets anders wil):
 
 - [x] **Weer ontkoppelen** (stap 2): in het Merge-scherm de knop *Unmerge all*. Elke partner krijgt zijn oude IP terug (als dat nog vrij is) en de kubussen die dichter bij hem liggen dan bij de host; vertrouwde spelers en bestanden blijven bij de host. Test `unmerging_gives_each_core_its_ip_and_zone_back`.
 
-Nog open (zeg als je het wil): apparaten, diagrammen en keycards van de partner echt onder de host zetten (nu blijven ze bij de partner), een showcase-onderdeel en een How it works-animatie (die kan ik pas goed maken als ik het in het spel kan bekijken).
+- [x] **Keycards van de partner werken ook bij de host** (`CoreMerges.partnerAccepts`, haak in `LogicStore.isValid`). Getest in `merging_two_touching_cores_makes_them_one`.
+- [x] **Showcase**: onderdeel "Merge cores" (samenvoegen, melding, en weer ontkoppelen). Nog niet in het spel bekeken.
+
+Nog open: apparaten en diagrammen van de partner echt onder de host zetten (nu blijven ze bij de partner werken, en komen niet in de Devices van de host), en een How it works-animatie (nog nooit in het spel bekeken, dus ook de Merge-knop en het scherm niet).
 ### 150. Een powerbank om de bril onderweg op te laden (19 november)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).

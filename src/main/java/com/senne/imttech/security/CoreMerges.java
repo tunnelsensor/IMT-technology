@@ -119,6 +119,20 @@ public final class CoreMerges {
         return doMerge(level, host, partner, player.getGameProfile().getName());
     }
 
+    /** Hoofdstuk 149: is deze kaart geldig bij een kern die in {@code host} is opgegaan? Dan werkt hij ook bij de host. */
+    public static boolean partnerAccepts(SecurityCoreBlockEntity host, com.senne.imttech.logic.KeycardData data) {
+        if (!(host.getLevel() instanceof ServerLevel level)) {
+            return false;
+        }
+        for (BlockPos pos : partnersOf(level, host.getBlockPos())) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SecurityCoreBlockEntity partner
+                    && partner.logic().isValid(partner, data)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Het eigenlijke samenvoegen, na alle controles (ook voor de tests). */
     static Result doMerge(ServerLevel level, SecurityCoreBlockEntity host, SecurityCoreBlockEntity partner, String who) {
         GlobalPos hostAt = GlobalPos.of(level.dimension(), host.getBlockPos());

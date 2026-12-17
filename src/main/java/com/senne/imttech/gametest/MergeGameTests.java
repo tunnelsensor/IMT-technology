@@ -75,6 +75,8 @@ public final class MergeGameTests {
                 Math.min(20, partner.hostname().length())) + "/notes.txt") != null, "Het bestand van de partner staat niet bij de host");
         // Een keycard van de partner werkt nog bij de partner (zijn vaste nummer verandert niet).
         check(partner.logic().isValid(partner, partnerCard), "Een keycard van de partner werkt niet meer");
+        // En een keycard van de partner werkt nu ook bij de host.
+        check(host.logic().isValid(host, partnerCard), "Een keycard van de partner werkt niet bij de host");
         // Opnieuw laden geeft de partner zijn IP niet terug.
         partner.ensureSystem(level);
         check(CoreNetworkData.get(level).ipOf(partnerAt) == null, "De partner kreeg zijn IP terug na ensureSystem");
