@@ -10881,8 +10881,8 @@ Jouw wens: "er mag niks onthouden worden op een security core, alles word op een
 Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang en diagrammen bij. De SSD's zijn nu opslag voor diagrammen en back-ups (hoofdstuk 9, 64 en 86).
 
 - [x] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter. GEBOUWD (17 december): `ImtConfig.Logic.CORE_STORAGE_MB` (20), telt mee in `LogicStats.blockCapacity`, "Not enough storage" en de Monitor-tegel; zonder SSD kun je dus al diagrammen opslaan (draaien blijft CPU, RAM en SSD vragen).
-- [ ] **Al de rest op SSD** (OPEN: nu draaien alleen de diagrammen die passen, niets verdwijnt): haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
-- [ ] **Een SSD in een ander datacenter** (OPEN: SSD-items dragen nog geen data): die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
+- [x] **Al de rest op SSD**: GEBOUWD (17 december): haal je een SSD uit een rack dat meedraait (`ServerRackBlockEntity.ssdTaken`), dan gaan de diagrammen die daarna niet meer passen (van onderen af) mee op die SSD (component `ssd_data`) en verdwijnen uit de kern. Stroom uit of een rack zonder verbinding laat niets verdwijnen. Waypoints van brillen blijven nog gewoon bestaan (niet aangepast).
+- [x] **Een SSD in een ander datacenter**: GEBOUWD (17 december): een SSD met `ssd_data` in een rack met stroom geeft zijn diagrammen aan die kern (uit, bij een dubbele naam met een nummer erachter), zolang ze passen; de rest blijft op de SSD. Test `datacenter_ssd_takes_programs_along`.
 - [x] **Een gestolen core**: GEBOUWD (17 december): een meegenomen kern (`pack`) houdt alleen de programma's die in zijn eigen 20 MB passen (van boven naar beneden); de rest bleef op de SSD's. Eigenaar en instellingen blijven. Niet gebouwd: je beschermde zone verdwijnt niet.
 
 Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
