@@ -186,6 +186,9 @@ public final class HowToTopics {
             // Hoofdstuk 158: één netwerk per kern, IP forwarding (de app Forward) en de Interdimensional Transmitter.
             topic("forwarding", "security", "Forwarding and transmitters", com.senne.imttech.howto.scenes.ForwardScenes::forwarding,
                     ModItems.INTERDIMENSIONAL_TRANSMITTER),
+            // Hoofdstuk 146: de face chip, de AI chip, het fototoestel en de foto.
+            topic("camera_chips", "security", "Camera chips", SecurityItemScenes::cameraChips, ModItems.FACE_CHIP, ModItems.AI_CHIP,
+                    ModItems.PHOTO_CAMERA, ModItems.PHOTO),
             // Hoofdstuk 130: de SD-kaarten (programma's en bestanden doorgeven of verkopen, open of op slot).
             topic("sd_card", "security", "SD Card", SecurityItemScenes::sdCard, ModItems.SD_CARD_8GB, ModItems.SD_CARD_32GB,
                     ModItems.SD_CARD_128GB),
@@ -257,8 +260,7 @@ public final class HowToTopics {
         return Set.of(ModItems.COMPUTER_CHIP.get(), ModItems.RAVEN_CIRCUIT.get(), ModItems.STEEL_BLEND.get(),
                 ModItems.STEEL_INGOT.get(), ModItems.TITANIUM_BLEND.get(), ModItems.TITANIUM_INGOT.get(),
                 ModItems.GUARD_ROBOT_SPAWN_EGG.get(), ModItems.RAVEN_SOLDIER_SPAWN_EGG.get(), ModItems.RAVEN_TURRET.get(),
-                ModItems.SPAWN_BLOCK.get(), ModItems.FACE_CHIP.get(),
-                ModItems.AI_CHIP.get(), ModItems.PHOTO_CAMERA.get(), ModItems.PHOTO.get());
+                ModItems.SPAWN_BLOCK.get());
     }
 
     private static @Nullable Map<Item, List<HowToTopic>> byItem;

@@ -101,4 +101,57 @@ public final class FaceChipGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * Check met een echt diagram: een camera met een face chip, aan een kern met een server, ziet een speler die voor hem
+     * staat. Dan start {@code when seen:} (met {@code seen.name}), en de opname staat in de camera. Een camera zonder chip
+     * ziet niemand.
+     */
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "lan")
+    public static void camera_sees_a_player(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var owner = ImtTechGameTests.makeSurvivalOwner(helper, new net.minecraft.core.BlockPos(8, 3, 7), "lan-seen-owner");
+        var core = ImtTechGameTests.placeCore(helper, new net.minecraft.core.BlockPos(2, 3, 2), owner);
+        net.minecraft.core.BlockPos rack = new net.minecraft.core.BlockPos(2, 3, 3);
+        ImtTechGameTests.placeServer(helper, rack, core);
+        for (int x = 3; x <= 8; x++) {
+            com.senne.imttech.energy.Cables.add(com.senne.imttech.energy.CableKind.POE, level,
+                    helper.absolutePos(new net.minecraft.core.BlockPos(x, 3, 2)));
+        }
+        net.minecraft.core.BlockPos camPos = new net.minecraft.core.BlockPos(8, 4, 2);
+        helper.setBlock(camPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(camPos, com.senne.imttech.registry.ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+                .setValue(com.senne.imttech.security.CameraBlock.FACE,
+                        net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                .setValue(com.senne.imttech.security.CameraBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        var camera = (com.senne.imttech.security.CameraBlockEntity) helper.getBlockEntity(camPos);
+        camera.updateOnline(level, helper.absolutePos(camPos), level.getBlockState(helper.absolutePos(camPos)));
+        camera.setFaceChip(true);
+        net.minecraft.core.BlockPos coreAbs = helper.absolutePos(new net.minecraft.core.BlockPos(2, 3, 2));
+        helper.runAfterDelay(2, () -> {
+            ImtTechGameTests.startServer(helper, rack, core);
+            com.senne.imttech.security.os.SecurityOs.open(owner, coreAbs);
+            String code = "when seen:\n    log(\"saw \" + seen.name)\n";
+            net.minecraft.nbt.CompoundTag args = new net.minecraft.nbt.CompoundTag();
+            args.putString("old", "");
+            args.putString("name", "Watch");
+            args.put("graph", com.senne.imttech.logic.program.GraphConverter.toGraph(ScriptParser.parse(code), null).save());
+            args.putString("source", code);
+            com.senne.imttech.security.os.SecurityOs.handleAction(owner,
+                    new com.senne.imttech.network.OsActionPayload(coreAbs, "logic_save", args));
+            check(core.logic().program("Watch") != null, "Het diagram met when seen: werd niet bewaard");
+        });
+        helper.runAfterDelay(250, () -> {
+            boolean logged = false;
+            for (var entry : core.log().entries()) {
+                if (entry.text().equals("saw lan-seen-owner")) {
+                    logged = true;
+                }
+            }
+            check(logged, "when seen: startte niet voor de speler voor de camera. Opnames: " + camera.recordings().size()
+                    + ", online: " + level.getBlockState(helper.absolutePos(camPos)).getValue(com.senne.imttech.security.CameraBlock.ONLINE));
+            check(!camera.search("lan-seen-owner").isEmpty(), "De camera nam de speler niet op");
+            helper.succeed();
+        });
+    }
 }
