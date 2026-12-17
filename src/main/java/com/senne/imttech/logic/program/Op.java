@@ -68,6 +68,13 @@ public enum Op {
      */
     LOGGED(Kind.TRIGGER, "logged", Arg.NONE, Arg.NONE, "A new line in the log: log.text, log.kind. flag(...) marks it"),
     /**
+     * {@code when seen:} (hoofdstuk 146): een bewakingscamera met een face chip ziet een speler ({@code seen.name},
+     * {@code seen.trusted}, {@code seen.camera}). Het diagram beslist zelf met if/else wie erdoor mag.
+     */
+    SEEN(Kind.TRIGGER, "seen", Arg.NONE, Arg.NONE, "A camera with a face chip sees a player: seen.name, seen.trusted, seen.camera"),
+    /** {@code when recognized:} (hoofdstuk 146): een camera met een AI chip herkent zelf een speler (recognized.name, .trusted, .camera). */
+    RECOGNIZED(Kind.TRIGGER, "recognized", Arg.NONE, Arg.NONE, "A camera with an AI chip recognizes a player: recognized.name, recognized.trusted, recognized.camera"),
+    /**
      * {@code when network_intrusion:} (hoofdstuk 148): iemand hangt een Hacking Laptop aan een open netwerk- of PoE-kabel van
      * dit netwerk. {@code intrusion.result} zegt hoe het afliep ("refused": het MAC-filter hield hem tegen, "joined", of
      * "copied": hij kwam binnen met het nagemaakte MAC van een apparaat), {@code intrusion.mac} wat zijn MAC-adres was en
@@ -529,7 +536,7 @@ public enum Op {
             case KEYCARD, CODEPANEL, BUTTON, LEVER, REQUEST, TURNED_ON, TURNED_OFF, ACCEPT, DENY, MESSAGE,
                  TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED, SQUAD_DOWN -> kind == ProgramKind.SERVER;
             // Hoofdstuk 138: het logboek nakijken doet de server.
-            case LOGGED, FLAG -> kind == ProgramKind.SERVER;
+            case LOGGED, FLAG, SEEN, RECOGNIZED -> kind == ProgramKind.SERVER;
             // Hoofdstuk 148: een inbraak op het netwerk en de poorten van een switch horen bij je server.
             case NETWORK_INTRUSION, PORT -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
@@ -564,7 +571,7 @@ public enum Op {
         return switch (this) {
             // Hoofdstuk 138: logged en flag ook niet (een oud programma mag een naam flag of een def flag() hebben).
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
-            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT -> false;
+            case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, SEEN, RECOGNIZED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT -> false;
             default -> true;
         };
     }

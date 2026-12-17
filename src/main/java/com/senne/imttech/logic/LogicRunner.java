@@ -452,6 +452,58 @@ public final class LogicRunner {
         }
     }
 
+    /**
+     * Hoofdstuk 146: een camera met een face chip ziet een speler. Start {@code when seen:} met {@code seen.name},
+     * {@code seen.trusted} en {@code seen.camera}. De camera meldt dezelfde speler hooguit om de paar seconden (zie
+     * CameraBlockEntity); het diagram beslist zelf met if/else wie erdoor mag.
+     */
+    public static void seen(ServerLevel level, SecurityCoreBlockEntity core, String cameraName, String playerName,
+                            boolean trusted) {
+        trigger(level, core, Op.SEEN, cameraName, playerName, trusted);
+    }
+
+    /** Hoofdstuk 146: een camera met een AI chip herkent een speler: start {@code when recognized:}. */
+    public static void recognized(ServerLevel level, SecurityCoreBlockEntity core, String cameraName, String playerName,
+                                  boolean trusted) {
+        trigger(level, core, Op.RECOGNIZED, cameraName, playerName, trusted);
+    }
+
+    private static void trigger(ServerLevel level, SecurityCoreBlockEntity core, Op op, String cameraName, String playerName,
+                                boolean trusted) {
+        LogicServer.Stats stats = LogicServer.stats(level, core);
+        if (!stats.online()) {
+            return;
+        }
+        Runtime runtime = runtime(level, core);
+        long now = level.getGameTime();
+        Context context = new Context(op, cameraName, null, null, playerName, trusted, false, null, false, "", null,
+                List.of(), false, false, false, "", false, null, null);
+        for (LogicProgram program : runnable(core, stats)) {
+            if (program.kind() != com.senne.imttech.logic.program.ProgramKind.SERVER) {
+                continue;
+            }
+            for (LogicGraph.Node node : program.graph().nodes()) {
+                if (node.op == op) {
+                    enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
+                }
+            }
+        }
+    }
+
+    /** Heeft een diagram van deze kern een when seen:? (Anders hoeft een camera niet eens te kijken.) */
+    public static boolean listensToSeen(SecurityCoreBlockEntity core, Op op) {
+        for (LogicProgram program : core.logic().programs()) {
+            if (program.enabled() && program.kind() == com.senne.imttech.logic.program.ProgramKind.SERVER) {
+                for (LogicGraph.Node node : program.graph().nodes()) {
+                    if (node.op == op) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** Heeft een diagram van deze kern een when logged:? (Anders hoeven we niet eens naar de server te kijken.) */
     private static boolean listensToLog(SecurityCoreBlockEntity core) {
         for (LogicProgram program : core.logic().programs()) {
@@ -764,6 +816,13 @@ public final class LogicRunner {
                     case "auth.code" -> core.authCode();
                     case "request.accepted" -> context.requestAccepted();
                     case "player.name" -> context.playerName();
+                    // Na when seen: (hoofdstuk 146): de speler die de camera zag.
+                    case "seen.name" -> context.trigger() == Op.SEEN ? context.playerName() : "";
+                    case "seen.trusted" -> context.trigger() == Op.SEEN && context.trusted();
+                    case "seen.camera" -> context.trigger() == Op.SEEN ? context.source() : "";
+                    case "recognized.name" -> context.trigger() == Op.RECOGNIZED ? context.playerName() : "";
+                    case "recognized.trusted" -> context.trigger() == Op.RECOGNIZED && context.trusted();
+                    case "recognized.camera" -> context.trigger() == Op.RECOGNIZED ? context.source() : "";
                     case "is_night" -> level.isNight();
                     case "is_day" -> !level.isNight();
                     // Na when message(...) (hoofdstuk 23): de robot die het stuurde.

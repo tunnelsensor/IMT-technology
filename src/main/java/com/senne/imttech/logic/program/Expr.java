@@ -212,6 +212,14 @@ public sealed interface Expr {
         // Na when logged: (hoofdstuk 138) de nieuwe regel in je logboek.
         LOG_TEXT("log.text", Type.TEXT, "the text of the new log line", Op.LOGGED),
         LOG_KIND("log.kind", Type.TEXT, "its kind: login_fail, login, trap, entry, device ...", Op.LOGGED),
+        // Na when seen: (hoofdstuk 146) de speler die een camera met een face chip zag.
+        SEEN_NAME("seen.name", Type.TEXT, "the name of the player the camera sees", Op.SEEN),
+        SEEN_TRUSTED("seen.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.SEEN),
+        SEEN_CAMERA("seen.camera", Type.TEXT, "the name of the camera that sees the player", Op.SEEN),
+        // Na when recognized: (hoofdstuk 146) de speler die een camera met een AI chip herkende.
+        RECOGNIZED_NAME("recognized.name", Type.TEXT, "the name of the player the AI camera recognized", Op.RECOGNIZED),
+        RECOGNIZED_TRUSTED("recognized.trusted", Type.BOOL, "true if that player is trusted where the camera hangs", Op.RECOGNIZED),
+        RECOGNIZED_CAMERA("recognized.camera", Type.TEXT, "the name of the AI camera", Op.RECOGNIZED),
         // Na when network_intrusion (hoofdstuk 148): een laptop aan een kabel van je netwerk. Nooit wie het was.
         INTRUSION_RESULT("intrusion.result", Type.TEXT, "how it went: refused (the MAC filter stopped it), joined or copied (it used the MAC of a device)", Op.NETWORK_INTRUSION),
         INTRUSION_MAC("intrusion.mac", Type.TEXT, "the MAC address the laptop used", Op.NETWORK_INTRUSION),

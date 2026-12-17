@@ -4602,6 +4602,28 @@ final class ShowcaseFeatures {
         BlockPos yard = VisualCheck.RAVEN_YARD;
         double yardX = yard.getX() + 0.5;
         double yardY = yard.getY() + 1;
+        add("Camera chips", "Hoofdstuk 146. Een bewakingscamera vlak voor je, en in je hotbar een Face Chip, een AI Chip, een "
+                + "Fototoestel en een Foto. Rechtsklik de camera met de Face Chip: hij meldt dan wie hij ziet (when seen:). "
+                + "Met een AI Chip herkent hij zelf (when recognized:). Met het Fototoestel maak je een foto van een speler; "
+                + "met een foto bij je herkent een AI-camera je niet. Rechtsklik een camera met de foto van een speler om in "
+                + "zijn opnames te zoeken. Let op: de camera hangt hier niet aan een kern, dus when seen: start niets; "
+                + "het gaat om het erin zetten van de chips.",
+                at(ShowcaseScene.START), 0, 0, s -> s
+                .onServer(5, player -> {
+                    net.minecraft.core.BlockPos at = player.blockPosition().relative(player.getDirection(), 3);
+                    player.serverLevel().setBlockAndUpdate(at, com.senne.imttech.registry.ModBlocks.SECURITY_CAMERA.get()
+                            .defaultBlockState()
+                            .setValue(com.senne.imttech.security.CameraBlock.FACE,
+                                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                            .setValue(com.senne.imttech.security.CameraBlock.FACING, player.getDirection().getOpposite()));
+                    player.getInventory().setItem(0, new ItemStack(ModItems.FACE_CHIP.get()));
+                    player.getInventory().setItem(1, new ItemStack(ModItems.AI_CHIP.get()));
+                    player.getInventory().setItem(2, new ItemStack(ModItems.PHOTO_CAMERA.get()));
+                    player.getInventory().setItem(3, new ItemStack(ModItems.PHOTO.get()));
+                    player.getInventory().selected = 0;
+                })
+                .pause(100));
+
         add("DLA soldiers with the new guns", "Hoofdstuk 103. DLA-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
                 + "een rij, van links naar rechts met een Glock 19 (met een demper), een MP5 (red dot), een AK-47 (greep), een "
                 + "AWP (de sluipschutter, altijd met zijn kijker) en een Remington 870. In rust dragen ze een lang wapen met twee "

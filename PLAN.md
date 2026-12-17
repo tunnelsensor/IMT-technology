@@ -10915,13 +10915,13 @@ Mijn uitleg, met jouw correcties (28 nov):
 
 Huidige stand: camera's houden nu geen opnames bij. Face recognition zit nu in de robot-modules (hoofdstuk 22).
 
-- [ ] **Opnames**: per camera, op je SSD, met een instelbaar maximum in GB. Terugkijken op de security core of op de camera-monitors.
-- [ ] **Face chip voor bewakingscamera's**: zoals de face chip van de robot, maar op een camera. Een script-trigger die afgaat als de camera iemand ziet (mijn invulling: `when seen:`). Het script beslist met if/else op `player` of `trusted`.
-- [ ] **Zoeken in de opnames**: met de face chip zoek je in de opnames naar een speler.
-- [ ] **AI chip**: een nieuwe chip die je combineert met een camera. Hij herkent zelf en kan zelf een script-commando sturen (mijn invulling: `when recognized:`). De robot heeft er niets mee te maken.
-- [ ] **AI-camera**: een camera met de AI chip erin.
-- [ ] **Fototoestel**: maakt een foto van een speler. Met die foto kun je de AI-camera omzeilen; dat is het tegenwicht.
-- [ ] **Robots**: houden hun scan chip en face chip zoals nu.
+- [~] **Opnames**: per camera, met een instelbaar maximum in GB (hoofdstuk 146: staan nu in het camerablok; de SSD-opslag volgt na hoofdstuk 145; terugkijken kan nog niet op een scherm). Per camera, op je SSD, met een instelbaar maximum in GB. Terugkijken op de security core of op de camera-monitors.
+- [x] **Face chip voor bewakingscamera's**: zoals de face chip van de robot, maar op een camera. Een script-trigger die afgaat als de camera iemand ziet (mijn invulling: `when seen:`). Het script beslist met if/else op `player` of `trusted`.
+- [x] **Zoeken in de opnames** (met de Foto van een speler): met de face chip zoek je in de opnames naar een speler.
+- [x] **AI chip**: een nieuwe chip die je combineert met een camera. Hij herkent zelf en kan zelf een script-commando sturen (mijn invulling: `when recognized:`). De robot heeft er niets mee te maken.
+- [x] **AI-camera**: een camera met de AI chip erin.
+- [x] **Fototoestel**: maakt een foto van een speler. Met die foto kun je de AI-camera omzeilen; dat is het tegenwicht.
+- [x] **Robots**: houden hun scan chip en face chip zoals nu.
 
 ### 147. Het publieke IP van de core, een privaat IP per apparaat, en wie het IP mag veranderen (19 november)
 

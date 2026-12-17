@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "imttech:computer_chip" },
+    { "item": "minecraft:ender_eye" }
+  ],
+  "result": {
+    "id": "imttech:face_chip",
+    "count": 1
+  }
+}
