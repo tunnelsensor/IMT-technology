@@ -166,7 +166,7 @@ public final class HowToTopics {
             // ------------------------------------------------------------ Security
             topic("security_core", "security", "Security Core", SecurityScenes::core, ModItems.SECURITY_CORE),
             topic("computer", "security", "Computer and monitor", SecurityItemScenes::computer, ModItems.COMPUTER, ModItems.MONITOR),
-            topic("zones", "security", "Protected zones", DefenceScenes::zones, ModItems.ZONE_MARKER),
+            topic("zones", "security", "Protected zones", scenes(DefenceScenes::zones, com.senne.imttech.howto.scenes.MergeScenes::merging), ModItems.ZONE_MARKER),
             topic("block_reinforcer", "security", "Block Reinforcer", SecurityItemScenes::reinforcer, ModItems.BLOCK_REINFORCER,
                     ModItems.REINFORCEMENT_PLATE),
             topic("handcuffs", "security", "Handcuffs", SecurityItemScenes::handcuffs, ModItems.HANDCUFFS, ModItems.HANDCUFF_KEY),

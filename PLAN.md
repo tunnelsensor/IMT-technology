@@ -10954,7 +10954,9 @@ Mijn invullingen (zeg het als je iets anders wil):
 - [x] **Keycards van de partner werken ook bij de host** (`CoreMerges.partnerAccepts`, haak in `LogicStore.isValid`). Getest in `merging_two_touching_cores_makes_them_one`.
 - [x] **Showcase**: onderdeel "Merge cores" (samenvoegen, melding, en weer ontkoppelen). Nog niet in het spel bekeken.
 
-Nog open: apparaten en diagrammen van de partner echt onder de host zetten (nu blijven ze bij de partner werken, en komen niet in de Devices van de host), en een How it works-animatie (nog nooit in het spel bekeken, dus ook de Merge-knop en het scherm niet).
+- [x] **How it works**: een tweede animatie "Merging cores" bij het onderwerp *Protected zones* (`howto/scenes/MergeScenes.java`). Nog niet in het spel bekeken.
+
+Nog open: de Merge-knop, het scherm, het showcase-onderdeel en de animatie zijn nog nooit in het spel bekeken. En de vraag over de apparaten hieronder (zie Open vragen: "Samengevoegde cores: apparaten en diagrammen").
 ### 150. Een powerbank om de bril onderweg op te laden (19 november)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
@@ -11980,6 +11982,10 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 
 ## Open vragen
 
+- [ ] **Samengevoegde cores: apparaten en diagrammen (149)**
+      Nu: na het samenvoegen blijven de apparaten, keycards en diagrammen van de partner bij de partner werken; in de Devices van de host staan ze niet. Keycards van de partner werken wel bij de host.
+      Waarom niet verhuisd: een diagram zoekt zijn apparaten op naam in het boek van zijn eigen kern. Verhuis ik de apparaten naar de host, dan breken de diagrammen van de partner, tenzij die mee verhuizen (en dan kunnen namen botsen).
+      Vraag: wil je dat bij het samenvoegen ook de apparaten én de diagrammen van de partner naar de host gaan? Mijn voorstel: ja, met een nummer erachter als een naam al bestaat (bv. `gate 2`), en bij het ontkoppelen gaat alles weer terug.
 - [x] **Moeten de getallen uit `ImtBalance.java` naar een configbestand?** Ja, per wereld
       (jouw keuze op 26 september) — `d26a25e`
       120 getallen staan nu in `config/imttech-balance.toml` (kosten, schade, bereik,
