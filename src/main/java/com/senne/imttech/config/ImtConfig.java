@@ -413,6 +413,12 @@ public final class ImtConfig {
         /** Hoofdstuk 87: stroom per tick van de Electric Furnace zolang hij smelt (net zoveel als de Crusher). */
         @Tunable(value = "Grid energy per tick the Electric Furnace uses while it smelts", energy = true)
         public static float ELECTRIC_FURNACE = 40.0f;
+        /** Hoofdstuk 142: stroom per tick van de Pomp zolang hij water pompt. */
+        @Tunable(value = "Grid energy per tick the Pump uses while it pumps water", energy = true)
+        public static float PUMP = 20.0f;
+        /** Hoofdstuk 142: stroom per keer dat een Belt voorwerpen verplaatst. */
+        @Tunable(value = "Grid energy a Belt uses each time it moves items", energy = true)
+        public static float BELT = 5.0f;
         /**
          * Hoofdstuk 164: stroom per tick van ÉÉN Focus Laser zolang de machine aan staat (er staan er vier rond een Crystal
          * Cradle). Vier keer 100 is wat één warmtegenerator in een ring van lava opwekt (8 x 50): zo'n generator houdt de
@@ -1950,6 +1956,46 @@ public final class ImtConfig {
          */
         @Tunable(value = "How many times faster than a normal furnace the Electric Furnace smelts (1 = just as fast)", min = 0.1, max = 20)
         public static float ELECTRIC_FURNACE_SPEED = 2.0f;
+    }
+
+    // =============================================================================================== Resources
+
+    @Section("Making raw materials: the Pump, the Sieve with its meshes and the Belt (chapter 142). The power they use is "
+            + "under [power]")
+    public static final class Resources {
+        private Resources() {}
+
+        /** Zoveel water (mB) duwt de Pomp per tick in een zeefblok. */
+        @Tunable(value = "Water the Pump pushes into a Sieve each tick (mB)", min = 1, max = 1000)
+        public static float PUMP_WATER_PER_TICK = 5.0f;
+        /** Zoveel water (mB) past er in een zeefblok. */
+        @Tunable(value = "Water a Sieve holds (mB)", min = 250, max = 32000)
+        public static float SIEVE_WATER_TANK = 1000.0f;
+        /** Zoveel water (mB) gaat er in één zand (jouw keten: van water krijg je zand). */
+        @Tunable(value = "Water a Sieve uses for one sand (mB)", min = 1, max = 32000)
+        public static float WATER_PER_SAND = 250.0f;
+        /** Zo lang zeeft het zeefblok één stuk (20 = 1 seconde). */
+        @Tunable(value = "How long a Sieve takes for one item (ticks)", min = 1)
+        public static float SIEVE_TICKS = 40.0f;
+        /** Uit zand: zoveel procent grind, ... */
+        @Tunable(value = "Sieving sand: chance of gravel (percent)", max = 100)
+        public static float SAND_GRAVEL_PERCENT = 60.0f;
+        /** ... zoveel procent vuursteen, en de rest is klei. */
+        @Tunable(value = "Sieving sand: chance of flint (percent); the rest is clay", max = 100)
+        public static float SAND_FLINT_PERCENT = 25.0f;
+        /** Kans op een ijzerklompje per grind (jouw getallen: level 1 = 1%, level 2 = 5%, level 3 = 10%). */
+        @Tunable(value = "Sieving gravel with a string mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_1 = 1.0f;
+        @Tunable(value = "Sieving gravel with an iron mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_2 = 5.0f;
+        @Tunable(value = "Sieving gravel with a diamond mesh: chance of an iron nugget (percent)", max = 100)
+        public static float NUGGET_PERCENT_3 = 10.0f;
+        /** Een Belt verplaatst zoveel voorwerpen per keer, ... */
+        @Tunable(value = "Items a Belt moves each time", min = 1, max = 64)
+        public static float BELT_BATCH = 8.0f;
+        /** ... om de zoveel ticks. */
+        @Tunable(value = "Ticks between two moves of a Belt", min = 1)
+        public static float BELT_TICKS = 10.0f;
     }
 
     // =============================================================================================== Bypass

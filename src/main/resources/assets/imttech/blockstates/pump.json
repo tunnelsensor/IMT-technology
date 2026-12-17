@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "imttech:block/pump"
+    },
+    "facing=east": {
+      "model": "imttech:block/pump",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "imttech:block/pump",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "imttech:block/pump",
+      "y": 270
+    }
+  }
+}

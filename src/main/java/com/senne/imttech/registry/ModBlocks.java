@@ -370,6 +370,27 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /** Hoofdstuk 142: de Pomp, het zeefblok en de Belt (de eerste stappen van de grondstoffenketen). */
+    public static final DeferredBlock<com.senne.imttech.resources.PumpBlock> PUMP = BLOCKS.registerBlock(
+            "pump", com.senne.imttech.resources.PumpBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+    public static final DeferredBlock<com.senne.imttech.resources.SieveBlock> SIEVE = BLOCKS.registerBlock(
+            "sieve", com.senne.imttech.resources.SieveBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0f, 3.0f)
+                    .sound(SoundType.WOOD));
+    public static final DeferredBlock<com.senne.imttech.resources.BeltBlock> BELT = BLOCKS.registerBlock(
+            "belt", com.senne.imttech.resources.BeltBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 4.0f)
+                    .sound(SoundType.METAL));
+
     /**
      * De Electric Furnace (hoofdstuk 87): smelt alles wat een oven smelt, op netstroom in plaats van brandstof. Net zo sterk
      * als de Crusher; terwijl hij werkt geeft hij licht, zoals een brandende oven.

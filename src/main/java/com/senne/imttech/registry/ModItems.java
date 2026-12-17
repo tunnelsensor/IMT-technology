@@ -284,6 +284,13 @@ public final class ModItems {
             ModBlocks.CRUSHER, new Item.Properties());
     public static final DeferredItem<BlockItem> COMPACTOR = ITEMS.registerSimpleBlockItem("compactor",
             ModBlocks.COMPACTOR, new Item.Properties());
+    /** Hoofdstuk 142: de Pomp, het zeefblok, de Belt en de drie zeefmeshes. */
+    public static final DeferredItem<BlockItem> PUMP = ITEMS.registerSimpleBlockItem("pump", ModBlocks.PUMP, new Item.Properties());
+    public static final DeferredItem<BlockItem> SIEVE = ITEMS.registerSimpleBlockItem("sieve", ModBlocks.SIEVE, new Item.Properties());
+    public static final DeferredItem<BlockItem> BELT = ITEMS.registerSimpleBlockItem("belt", ModBlocks.BELT, new Item.Properties());
+    public static final DeferredItem<Item> MESH_STRING = ITEMS.registerSimpleItem("mesh_string", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MESH_IRON = ITEMS.registerSimpleItem("mesh_iron", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MESH_DIAMOND = ITEMS.registerSimpleItem("mesh_diamond", new Item.Properties().stacksTo(16));
     /** Hoofdstuk 85: de Polymerizer (kool en water worden polymeer). */
     public static final DeferredItem<BlockItem> POLYMERIZER = ITEMS.registerSimpleBlockItem("polymerizer",
             ModBlocks.POLYMERIZER, new Item.Properties());

@@ -123,6 +123,15 @@ public class ImtTech {
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                     ModBlockEntities.POLYMERIZER.get(), (machine, side) -> machine.water());
         });
+        // Hoofdstuk 142: trechters en belts op het zeefblok (zand en grind erin, alles uit de uitvakjes), en op de Belt.
+        modEventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.SIEVE.get(), (sieve, side) -> side == null
+                            ? new net.neoforged.neoforge.items.wrapper.InvWrapper(sieve)
+                            : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(sieve, side));
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    ModBlockEntities.BELT.get(), (belt, side) -> belt.handler());
+        });
         // Hoofdstuk 87: de Electric Furnace. Trechters en buizen zoals bij een oven: erin van boven of opzij, het resultaat
         // eruit van onder.
         modEventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) ->

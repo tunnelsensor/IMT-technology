@@ -57,6 +57,8 @@
     "imttech:chest_sensor",
     "imttech:charging_pad",
     "imttech:crystal_cradle",
-    "imttech:focus_laser"
+    "imttech:focus_laser",
+    "imttech:pump",
+    "imttech:belt"
   ]
 }

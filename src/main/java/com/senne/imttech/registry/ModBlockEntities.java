@@ -124,6 +124,16 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.plastic.PolymerizerBlockEntity::new,
                             java.util.Set.of(ModBlocks.POLYMERIZER.get()), null));
 
+    /** Hoofdstuk 142: het zeefblok en de Belt hebben een binnenkant. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.resources.SieveBlockEntity>> SIEVE =
+            BLOCK_ENTITIES.register("sieve",
+                    () -> new BlockEntityType<>(com.senne.imttech.resources.SieveBlockEntity::new,
+                            java.util.Set.of(ModBlocks.SIEVE.get()), null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.resources.BeltBlockEntity>> BELT =
+            BLOCK_ENTITIES.register("belt",
+                    () -> new BlockEntityType<>(com.senne.imttech.resources.BeltBlockEntity::new,
+                            java.util.Set.of(ModBlocks.BELT.get()), null));
+
     /** De binnenkant van de Electric Furnace (hoofdstuk 87): zijn twee vakjes, hoe ver hij is en de opgespaarde ervaring. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.furnace.ElectricFurnaceBlockEntity>> ELECTRIC_FURNACE =
             BLOCK_ENTITIES.register("electric_furnace",

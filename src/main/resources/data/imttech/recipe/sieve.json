@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "id": "imttech:sieve",
+    "count": 1
+  }
+}

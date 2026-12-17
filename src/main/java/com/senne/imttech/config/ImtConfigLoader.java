@@ -68,6 +68,7 @@ public final class ImtConfigLoader {
             ImtConfig.Breach.class,
             ImtConfig.Repair.class,
             ImtConfig.Materials.class,
+            ImtConfig.Resources.class,
             ImtConfig.Bypass.class,
             ImtConfig.Handcuffs.class,
             ImtConfig.Lights.class,

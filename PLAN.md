@@ -10824,7 +10824,9 @@ Huidige stand: de RC Car mijnt, bouwt, haalt en bergt op (hoofdstuk 108, 113, 11
 
 Mijn invulling: de server-download komt niet in deze ronde, omdat jij zei dat dat in de eerste plaats niet hoeft.
 
-### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november)
+### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november) - RONDE 1 GEBOUWD (versie 2.35)
+
+**Ronde 1 gebouwd (17 december, versie 2.35):** Pomp (stap 1), zeefblok met drie meshes (stap 2, 4 en 6) en Belt (stap 3, 5 en 7). Zeefblok: één rij vakjes (zand/grind, mesh, 7 uitvakjes), geen stroom nodig; van water komt zand, uit zand grind/vuursteen/klei (60/25/15%), uit grind een ijzerklompje met 1/5/10% voor mesh level 1/2/3. Pomp staat op water, voorkant naar het zeefblok. Belt: platte band, haalt tot 8 voorwerpen per 10 ticks uit wat erachter staat naar wat ervoor staat, kost stroom per keer. Alles staat in de config bij [resources] en [power]. Mijn invullingen: meshes van touw, ijzer en diamant (level 1 tot 3); zand-uitkomst 60/25/15; de eigen texturen zijn voorlopig simpel. Nog open (ronde 2): smelter (multiblock), pipe en cast.
 
 Jouw wens: "een manier om resources (coal, iron... te automaten)". Jouw antwoorden zetten de keten vast, met een grote fabriek als doel: "je moet dus als speler een grote fabriek maken om een deftig aantal ijzer te hebben."
 
