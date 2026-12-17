@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "M": {
+      "item": "imttech:power_bank_medium"
+    }
+  },
+  "pattern": [
+    "DRD",
+    "RMR",
+    "DRD"
+  ],
+  "result": {
+    "id": "imttech:power_bank_large",
+    "count": 1
+  }
+}

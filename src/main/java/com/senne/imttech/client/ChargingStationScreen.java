@@ -1,5 +1,6 @@
 package com.senne.imttech.client;
 
+import com.senne.imttech.weapons.PowerBankItem;
 import com.senne.imttech.client.hud.HudStyle;
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.config.NumberStyle;
@@ -77,6 +78,11 @@ public class ChargingStationScreen extends AbstractContainerScreen<ChargingStati
             }
             small(g, numbers, textX, ChargingStationMenu.GLASSES_Y + 2, HudStyle.argb(230, HudStyle.WHITE));
             HudStyle.bar(g, textX, ChargingStationMenu.GLASSES_Y + 11, 60, 3, ImtData.getEnergyFraction(glasses), HudStyle.CYAN);
+        } else if (glasses.getItem() instanceof com.senne.imttech.weapons.PowerBankItem bank) {
+            String numbers = NumberStyle.SHORT.format(PowerBankItem.energy(glasses)) + " / " + NumberStyle.SHORT.format(bank.capacity());
+            small(g, numbers, textX, ChargingStationMenu.GLASSES_Y + 2, HudStyle.argb(230, HudStyle.WHITE));
+            HudStyle.bar(g, textX, ChargingStationMenu.GLASSES_Y + 11, 60, 3,
+                    PowerBankItem.energy(glasses) / (float) bank.capacity(), HudStyle.CYAN);
         } else if (glasses.getItem() instanceof com.senne.imttech.weapons.EnergyCellItem) {
             small(g, glasses.getHoverName().getString(), textX, ChargingStationMenu.GLASSES_Y + 2, HudStyle.argb(230, HudStyle.WHITE));
         }

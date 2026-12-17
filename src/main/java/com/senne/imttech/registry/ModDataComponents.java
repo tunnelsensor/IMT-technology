@@ -223,6 +223,12 @@ public final class ModDataComponents {
                     .persistent(Codec.FLOAT)
                     .networkSynchronized(ByteBufCodecs.FLOAT));
 
+    /** Hoofdstuk 150: hoeveel FE er in een powerbank zit. Geen = leeg. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POWERBANK_ENERGY =
+            COMPONENTS.registerComponentType("powerbank_energy", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Hoofdstuk 35: hoe vol de energiecel in een lasergeweer is (0 tot 100). Geen = er zit geen cel in. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> GUN_CELL =
             COMPONENTS.registerComponentType("gun_cell", builder -> builder

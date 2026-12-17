@@ -116,6 +116,11 @@ public final class ModCreativeTabs {
                 }
                 output.accept(ModItems.ION_BLASTER.get());
                 output.accept(ModItems.ENERGY_CELL.get());
+                for (var bank : new com.senne.imttech.weapons.PowerBankItem[]{ModItems.POWER_BANK_SMALL.get(),
+                        ModItems.POWER_BANK_MEDIUM.get(), ModItems.POWER_BANK_LARGE.get()}) {
+                    output.accept(bank);
+                    output.accept(bank.full());
+                }
                 output.accept(com.senne.imttech.weapons.EnergyCellItem.withCharge(com.senne.imttech.weapons.EnergyCellItem.FULL));
                 output.accept(ModItems.EMP_GRENADE.get());
                 output.accept(ModItems.STICKY_EMP_GRENADE.get());

@@ -272,6 +272,16 @@ public final class ImtConfig {
         /** Hoeveel energie het station per tick in de bril stopt. */
         @Tunable(value = "Energy per tick a charging station puts into the glasses", energy = true)
         public static float STATION_CHARGE_RATE = 500.0f;
+        /** Hoofdstuk 150: de drie powerbanks (kleine, middelste en grote), in FE. */
+        @Tunable(value = "Energy a small power bank stores", min = 1, max = 100_000_000, energy = true)
+        public static float POWERBANK_SMALL = 100_000.0f;
+        @Tunable(value = "Energy a medium power bank stores", min = 1, max = 100_000_000, energy = true)
+        public static float POWERBANK_MEDIUM = 250_000.0f;
+        @Tunable(value = "Energy a large power bank stores", min = 1, max = 100_000_000, energy = true)
+        public static float POWERBANK_LARGE = 400_000.0f;
+        /** Hoeveel een powerbank in je inventaris de bril per seconde bijvult. */
+        @Tunable(value = "Energy per second a power bank in your inventory puts into your worn glasses", energy = true)
+        public static float POWERBANK_RATE = 2_000.0f;
         /** Hoeveel het station per tick uit het net mag halen om de bril te laden (ruim meer dan één paneel maakt). */
         @Tunable(value = "Energy per tick a charging station draws from the grid to charge the glasses", energy = true)
         public static float STATION_GRID_RATE = 200.0f;

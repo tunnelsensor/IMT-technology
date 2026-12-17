@@ -1,0 +1,74 @@
+package com.senne.imttech.gametest;
+
+import com.senne.imttech.ImtTech;
+import com.senne.imttech.imt.ImtData;
+import com.senne.imttech.registry.ModBlocks;
+import com.senne.imttech.registry.ModItems;
+import com.senne.imttech.station.ChargingStationBlockEntity;
+import com.senne.imttech.weapons.PowerBankItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Tests voor de powerbank (hoofdstuk 150): drie maten, bril bijvullen vanuit je inventaris, opladen in het station. */
+@GameTestHolder(ImtTech.MODID)
+@PrefixGameTestTemplate(false)
+public final class PowerBankGameTests {
+    private PowerBankGameTests() {}
+
+    private static void check(boolean ok, String message) {
+        if (!ok) {
+            throw new GameTestAssertException(message);
+        }
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "powerbank")
+    public static void power_bank_sizes(GameTestHelper helper) {
+        check(ModItems.POWER_BANK_SMALL.get().capacity() == 100_000, "Klein moet 100k zijn");
+        check(ModItems.POWER_BANK_MEDIUM.get().capacity() == 250_000, "Middel moet 250k zijn");
+        check(ModItems.POWER_BANK_LARGE.get().capacity() == 400_000, "Groot moet 400k zijn");
+        ItemStack full = ModItems.POWER_BANK_LARGE.get().full();
+        check(PowerBankItem.energy(full) == 400_000 && PowerBankItem.missing(full) == 0, "Een volle powerbank is vol");
+        helper.succeed();
+    }
+
+    /** Een powerbank in je inventaris vult de gedragen bril bij, en loopt daarbij leeg. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "powerbank")
+    public static void power_bank_tops_up_glasses(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack glasses = new ItemStack(ModItems.IMT_GLASSES.get());
+        ImtData.setEnergy(glasses, 1000);
+        player.getInventory().add(ModItems.POWER_BANK_SMALL.get().full());
+        ItemStack bank = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(
+                new ItemStack(ModItems.POWER_BANK_SMALL.get())));
+        int moved = PowerBankItem.topUp(player, glasses);
+        check(moved > 0, "De powerbank gaf niets");
+        check(ImtData.getEnergy(glasses) == 1000 + moved, "De bril kreeg " + moved + " maar staat op " + ImtData.getEnergy(glasses));
+        check(PowerBankItem.energy(bank) == 100_000 - moved, "De powerbank is niet leger geworden");
+        // Een lege powerbank geeft niets.
+        PowerBankItem.setEnergy(bank, 0);
+        check(PowerBankItem.topUp(player, glasses) == 0, "Een lege powerbank gaf toch stroom");
+        helper.succeed();
+    }
+
+    /** Een powerbank in het vak van het Charging Station wordt opgeladen met de stroom van het station. */
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "powerbank")
+    public static void power_bank_charges_in_station(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CHARGING_STATION.get());
+        ChargingStationBlockEntity station = (ChargingStationBlockEntity) helper.getBlockEntity(pos);
+        ItemStack bank = new ItemStack(ModItems.POWER_BANK_SMALL.get());
+        check(station.canPlaceItem(ChargingStationBlockEntity.SLOT_GLASSES, bank), "Een powerbank hoort in het station te passen");
+        station.setItem(ChargingStationBlockEntity.SLOT_GLASSES, bank);
+        station.fill(5_000);
+        helper.runAfterDelay(5, () -> {
+            check(PowerBankItem.energy(bank) > 0, "De powerbank is niet opgeladen");
+            helper.succeed();
+        });
+    }
+}

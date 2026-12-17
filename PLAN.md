@@ -22,7 +22,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 745 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 748 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -10942,17 +10942,21 @@ Huidige stand: het bereik van je zone is het bereik van je kern (hoofdstuk 117).
 - [ ] **Samenvoegen met `connect`**: je geeft het IP van de andere core. Daarna is alles één: IP, wachtwoord en data.
 - [ ] **De zones moeten aan elkaar liggen**: pas dan worden ze één zone. Een zone die 1000 blokken verder ligt, kan niet samen met de jouwe.
 
-### 150. Een powerbank om de bril onderweg op te laden (19 november)
+### 150. Een powerbank om de bril onderweg op te laden (19 november) ✅ GEBOUWD (17 december, versie 2.35)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
 
 Huidige stand: de bril laadt bij het laadstation (hoofdstuk 83 en 84) en bij het landingsplatform (straks: HomeChargingPad). Onderweg kan het niet.
 
-- [ ] **Powerbank om mee te nemen**: een item dat je op pad bij je hebt, waarmee je de bril oplaadt.
-- [ ] **Drie maten**: 100k FE, 250k FE en 400k FE. Wat ze kosten, en hoe snel ze de bril vullen: bij de bouw. Mijn invulling: hoe groter de maat, hoe duurder.
-- [ ] **Opladen bij een charging station**: je laadt de powerbank weer op bij een charging station.
+- [x] **Powerbank om mee te nemen**: een item dat je op pad bij je hebt, waarmee je de bril oplaadt.
+- [x] **Drie maten**: 100k FE, 250k FE en 400k FE. Wat ze kosten, en hoe snel ze de bril vullen: bij de bouw. Mijn invulling: hoe groter de maat, hoe duurder.
+- [x] **Opladen bij een charging station**: je laadt de powerbank weer op bij een charging station.
 
 Mijn invulling: de powerbank is een item in je inventaris.
+
+Gebouwd: `PowerBankItem` (klein 100k, middel 250k, groot 400k FE; getallen in `ImtConfig.Power`). Een powerbank met stroom
+in je inventaris vult je gedragen bril elke seconde bij (2000 FE/s, ook een lege bril); opladen in het vak van het
+Charging Station. Recepten: klein uit een energiecel, middel uit klein + goud, groot uit middel + diamant.
 
 ### 151. Logs: niets wordt meer vanzelf gelogd, en de trigger when device offline (19 november)
 

@@ -248,6 +248,10 @@ public final class ImtServer {
             energy = Math.max(0, energy - drain);
             ImtData.setEnergy(glasses, energy);
         }
+        // Hoofdstuk 150: een powerbank in je inventaris vult de bril bij (ook een lege bril komt zo weer tot leven).
+        if (com.senne.imttech.weapons.PowerBankItem.topUp(player, glasses) > 0) {
+            energy = ImtData.getExactEnergy(glasses);
+        }
 
         // Batterij leeg: dat zegt je spel zelf, met het uitvalbeeld, als laatste zin (hoofdstuk 96, zie
         // ImtClientEvents.trackBattery). Vanaf dan zegt de server niets meer (zie send).
