@@ -252,6 +252,25 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
         return problem;
     }
 
+    /**
+     * Hoofdstuk 141: eigen code die je op de auto zelf schreef (zonder server). Klopt hij, dan is het geen kopie van een RC
+     * program meer: zijn programmanaam en server zijn weg. Een auto met een programma op slot neemt niets aan.
+     */
+    public @Nullable String writeCode(String code) {
+        if (programLocked) {
+            return "its program is locked: nobody can read or change it";
+        }
+        if (code.length() > LogicProgram.MAX_SOURCE) {
+            return "this code is too long for a car (at most " + LogicProgram.MAX_SOURCE + " characters)";
+        }
+        String problem = setSource(code);
+        if (problem == null) {
+            entityData.set(PROGRAM_NAME, "");
+            programServer = "";
+        }
+        return problem;
+    }
+
     /** Hoofdstuk 130: is zijn RC program op slot (dan krijgt niemands spel zijn code)? */
     public boolean programLocked() {
         return programLocked;

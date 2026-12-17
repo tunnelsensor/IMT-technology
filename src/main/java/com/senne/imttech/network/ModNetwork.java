@@ -371,6 +371,9 @@ public final class ModNetwork {
         // Hoofdstuk 119: de RC programs op de server, voor de knop Program op het scherm van een RC Car.
         registrar.playToClient(RcCarProgramsPayload.TYPE, RcCarProgramsPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onRcCarPrograms(payload, context));
+        // Hoofdstuk 141: de eigen code van een RC Car, om op de auto zelf te schrijven.
+        registrar.playToClient(RcCarCodePayload.TYPE, RcCarCodePayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandlers.onRcCarCode(payload, context));
         registrar.playToClient(InputNameOpenPayload.TYPE, InputNameOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onInputNameOpen(payload, context));
         // Camerabeelden van overal (hoofdstuk 94): de wereld rond de camera's die je bekijkt, en wie daar rondloopt.

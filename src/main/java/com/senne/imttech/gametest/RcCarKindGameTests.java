@@ -104,4 +104,27 @@ public final class RcCarKindGameTests {
             helper.assertBlockPresent(Blocks.SUGAR_CANE, d.north()); // het onderste blok blijft staan
         });
     }
+
+    /** Eigen code op de auto zelf: bewaard zonder server, een kopie van een RC program wordt eigen code, fouten laten het oude staan. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void rc_car_keeps_its_own_code(GameTestHelper helper) {
+        RcCarEntity car = car(helper, new BlockPos(5, 2, 5), RcKind.MINING, "");
+        check(car.loadProgram("Digger", "def dig():\n    mine()\n", "some-server") == null, "Een kopie van een RC program laadde niet");
+        check(car.programName().equals("Digger"), "De auto kent zijn programma niet");
+        String problem = car.writeCode("def dig():\n    mine(\n");
+        check(problem != null && car.source().contains("mine()"), "Code met een fout verving de oude: " + problem);
+        check(car.programName().equals("Digger"), "Een mislukt bewaren haalde de programmanaam weg");
+        check(car.writeCode("def own():\n    forward(2)\n") == null, "Goede eigen code werd niet bewaard");
+        check(car.source().contains("forward(2)") && car.programName().isEmpty() && car.programServer().isEmpty(),
+                "Eigen code is nog een kopie van een RC program");
+        check(car.functions().contains("own"), "De functie own is niet bij de auto bekend");
+        RcCarEntity again = ModEntities.RC_CAR.get().create(helper.getLevel());
+        again.applyData(car.toData());
+        check(again.source().contains("forward(2)"), "Eigen code ging niet mee in het item");
+        var payload = new com.senne.imttech.network.RcCarCodePayload(1, "x", false, true, car.source(), false, "", "Saved", false);
+        var buffer = io.netty.buffer.Unpooled.buffer();
+        com.senne.imttech.network.RcCarCodePayload.STREAM_CODEC.encode(buffer, payload);
+        check(com.senne.imttech.network.RcCarCodePayload.STREAM_CODEC.decode(buffer).equals(payload), "Het bericht kwam anders aan");
+        helper.succeed();
+    }
 }

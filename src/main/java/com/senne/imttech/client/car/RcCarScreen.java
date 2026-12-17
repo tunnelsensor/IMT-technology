@@ -56,7 +56,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code controlRange} blokken (64); verder weg staat er NO SIGNAL. Oppakken en de cel eruit kan alleen van dichtbij.
  */
 public class RcCarScreen extends Screen {
-    private static final int PANEL_W = 330;
+    private static final int PANEL_W = 372;
     /** Zo hoog is het paneel: het past in een venster van 240 pixels hoog (GUI-schaal 3 op 1280 x 720). */
     private static final int PANEL_H = 234;
     /** Zoveel pixels tussen twee regels bovenaan, en tussen twee knoppen in de lijsten. */
@@ -198,6 +198,9 @@ public class RcCarScreen extends Screen {
                 .bounds(x + 92, footerY(), 58, 20).build());
         cellButton = addRenderableWidget(Button.builder(Component.literal("Cell out"), b -> send(RcCarActionPayload.Op.CELL_OUT, ""))
                 .bounds(x + 154, footerY(), 54, 20).build());
+        // Hoofdstuk 141: schrijf zijn code op de auto zelf, zonder server.
+        addRenderableWidget(Button.builder(Component.literal("Code"), b -> send(RcCarActionPayload.Op.CODE, ""))
+                .bounds(x + 268, footerY(), 40, 20).build());
         pickUpButton = addRenderableWidget(Button.builder(Component.literal("Pick up"), b -> {
             send(RcCarActionPayload.Op.PICK_UP, "");
             onClose();
