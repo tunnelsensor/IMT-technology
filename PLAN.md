@@ -10973,7 +10973,7 @@ Mijn invullingen (zeg het als je iets anders wil):
 - [x] **How it works**: een tweede animatie "Merging cores" bij het onderwerp *Protected zones* (`howto/scenes/MergeScenes.java`). Nog niet in het spel bekeken.
 
 Nog open: de Merge-knop, het scherm, het showcase-onderdeel en de animatie zijn nog nooit in het spel bekeken. En de vraag over de apparaten hieronder (zie Open vragen: "Samengevoegde cores: apparaten en diagrammen").
-### 150. Een powerbank om de bril onderweg op te laden (19 november) ✅ GEBOUWD (17 december, versie 2.40)
+### 150. Een powerbank om de bril onderweg op te laden (19 november) ✅ GEBOUWD (17 december, versie 2.41)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
 
