@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -230,7 +231,64 @@ public final class CarScenes {
                         + " with the blocks in it. *Pick up* on its screen puts the car in your inventory, with its program, its"
                         + " cell, its drill head, its arm and its trunk.");
         s.idle(140);
-        return List.of(s.build());
+        return List.of(s.build(), farming());
+    }
+
+    /**
+     * Hoofdstuk 141: de farming RC Car. Een rij tarwe waarvan alleen het volgroeide stuk wordt geoogst (en zich opnieuw zaait),
+     * en suikerriet waarvan de voet blijft staan.
+     */
+    private static HowToScene farming() {
+        HowToSceneBuilder s = new HowToSceneBuilder("rc_car_farming", "Farming RC Car").plate(8, 4).height(4);
+        var type = ModEntities.RC_CAR.get();
+        CompoundTag farm = car(100, false, DrillHead.IRON, true);
+        farm.putString("Kind", "farming");
+        Vec3 start = new Vec3(1.5, 1, 2.5);
+        s.idle(6);
+        s.chapter("A car that farms");
+        s.actor("car", type, 120, 0, EAST, farm, start);
+        s.text(115, start.add(0, 0.9, 0), Side.RIGHT,
+                "The *Farming RC Car* comes with an *RC Robot Arm* and harvests crops with *harvest()*: wheat, carrots,"
+                        + " potatoes, beetroot, nether wart, cocoa, sweet berries, sugar cane, cactus, bamboo, kelp, melons and"
+                        + " pumpkins. The *Mining RC Car* drills and the *Storage RC Car* works for your storage system.");
+        s.idle(122);
+
+        s.chapter("Only grown crops");
+        for (int x = 3; x <= 6; x++) {
+            s.place(new BlockPos(x, 0, 2), Blocks.FARMLAND.defaultBlockState());
+            s.place(new BlockPos(x, 1, 2), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, x < 5 ? 3 : 7));
+        }
+        s.actor("car", type, 30, 0, EAST, farm, start);
+        s.idle(30);
+        s.text(150, new Vec3(4.5, 3.0, 1.5), Side.RIGHT,
+                "*harvest()* first checks whether the crop in front is *fully grown*. A young one stays (*car.blocked* turns"
+                        + " true, so your program can wait); a grown one is harvested and *sown again*.");
+        Vec3 at = new Vec3(2.5, 1, 2.5);
+        s.actor("car", type, 8, 8, EAST, farm, start, at);
+        s.idle(8);
+        for (int x = 3; x <= 6; x++) {
+            s.actor("car", type, 30, 0, EAST, farm, at);
+            s.idle(30);
+            if (x >= 5) {
+                s.sound(SoundEvents.CROP_BREAK, 0.6f, 1.0f);
+                s.change(new BlockPos(x, 1, 2), Blocks.WHEAT.defaultBlockState());
+            }
+            Vec3 next = at.add(1, 0, 0);
+            if (x < 6) {
+                s.actor("car", type, 8, 8, EAST, farm, at, next);
+                s.idle(8);
+                at = next;
+            }
+        }
+        s.idle(40);
+
+        s.chapter("Tall plants");
+        s.actor("car", type, 150, 0, EAST, farm, at);
+        s.text(140, at.add(0, 1.6, 0), Side.LEFT,
+                "*Sugar cane*, *cactus*, *bamboo* and *kelp* grow tall: *harvest()* cuts them but leaves the *bottom block*"
+                        + " standing, so they grow back. Raise the arm with *arm_up()* to cut higher up.");
+        s.idle(150);
+        return s.build();
     }
 
     /**

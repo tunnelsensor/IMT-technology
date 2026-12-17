@@ -10816,13 +10816,15 @@ Jouw wensen: "rc car gebruiken voor te farmen", de tabs ("twee nieuwe tabs voor 
 
 Huidige stand: de RC Car mijnt, bouwt, haalt en bergt op (hoofdstuk 108, 113, 118 en 121). Zijn programma staat op de server (hoofdstuk 119).
 
-- [ ] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
-- [ ] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
-- [ ] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
-- [ ] **Welke gewassen precies**: zie Open vragen.
-- [ ] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
+- [x] **Drie soorten RC Car, drie tabs**: de **farming RC Car** (eerste tab), de **mining RC Car** (drill en arm, zoals nu; tweede tab) en de **storage RC Car** (storage-arm, zoals nu; derde tab). Elk heeft een eigen naam en een eigen recept.
+- [x] **Farming RC Car: alle gewassen, met een arm**: jouw wens: "de farming rc car zou elk gewas moeten kunnen oogsten, denk aan de simpele zoals carrots en wheat maar ook de moeilijkere zoals sugarcane en kelp, er moet ook weer een arm zijn omdat je voor sugarcane of kelp hoger/lager moet dan de rc car zelf." Dat vervangt mijn eerdere lezing (geen arm, wel een harvester). Met de arm komt er ook een harvester; waar die zit, bepalen we bij de bouw.
+- [x] **Alleen volledig gegroeide gewassen oogsten**: jouw antwoord: "je moet bij farming checken if volediggegroeid dan oogsten, je kunt dus niet rijpe dingen ook oogsten." De RC Car controleert eerst of een gewas volledig gegroeid is, en oogst pas dan.
+- [x] **Welke gewassen precies**: zie Open vragen.
+- [x] **Programma's op de auto zelf, zonder server**: je zet programma's op de RC Car zelf. Programma's van de server halen kan ook, maar dat hoeft niet eerst; het is er voor als je veel soorten programma's op een auto wilt zetten.
 
 Mijn invulling: de server-download komt niet in deze ronde, omdat jij zei dat dat in de eerste plaats niet hoeft.
+
+Gebouwd op 17 december in een eigen kopie (branch `feature/rc-141`, versie 2.34, protocol 63), stap 1 en 2: `car/RcKind` (mining, storage, farming), drie items (`rc_car`, `rc_car_storage`, `rc_car_farming`, de laatste twee met arm en eigen recept), de soort zit in het item en in de auto, en `harvest()` (`CarWork.harvest`): oogst alleen volgroeide gewassen vóór de auto (tarwe, wortels, aardappel, biet, nether wart, cacao: zaait zich opnieuw; bessen: struik blijft; suikerriet, cactus, bamboe, kelp: onderste blok blijft; meloen en pompoen), alleen een farming auto. Mijn invullingen: de "tabs" zijn de drie items (in het tabblad Robots), niet drie aparte creative-tabbladen; een mining auto kan nog steeds alles wat hij kon. Twee nieuwe tests. Stap 3 (programma's op de auto zelf): de knop Code op het scherm van de auto opent `client/os/RcCarCodeScreen` (een editor, Check en Save on car); de server bewaart via `RcCarEntity.writeCode` (fout = oude code blijft, kopie van een RC program wordt eigen code, op slot kan niet), bericht `RcCarCodePayload`. Een derde test. Ook af (17 december): de showcase-functie "Farming RC Car" (`RcCarTour.farmShowcase`), een tweede animatie in het onderwerp RC Car van How it works (`CarScenes.farming`) en een stuk in LEESMIJ. Hoofdstuk 141 is hiermee af; niet met screenshots bekeken (`gradlew runVisualCheck -Ponly=howtopics:car` en `python tools/showcase.py` doen dat).
 
 ### 142. Grondstoffen maken: van water naar vloeibaar ijzer (19 november)
 
@@ -10866,13 +10868,23 @@ Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanne
 
 Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
 
-- [ ] **Vingerscanner en oogscanner: op de speler**: ze controleren een specifieke speler (`if player`). Je kunt een vingerafdruk of oog namaken om ze toch te hacken. Dat is iets moeilijker dan de basis hacking kit. Jouw wens: de basis hacking kit wordt ook moeilijker.
-- [ ] **Keycard-signaal kopiëren**: je kunt het signaal van een keycard kopiëren en zo zelf een keycard maken.
+- [x] **Vingerscanner en oogscanner: op de speler** (gebouwd, 17 december): ze controleren een specifieke speler (`if player`). Je kunt een vingerafdruk of oog namaken om ze toch te hacken. Dat is iets moeilijker dan de basis hacking kit. Jouw wens: de basis hacking kit wordt ook moeilijker.
+- [x] **Keycard-signaal kopiëren** (gebouwd, 17 december): je kunt het signaal van een keycard kopiëren en zo zelf een keycard maken.
 - [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
-- [ ] **Proximity mines: je kiest wie er ontploft**: per mine stel je in door wie hij ontploft.
-- [ ] **Beweginssensor (nieuw idee)**: een beweginssensor die merkt dat er iets beweegt, samen met de AI-camera uit hoofdstuk 146, die kan zien of het een speler is en wie. Nog niet uitgewerkt.
+- [x] **Proximity mines: je kiest wie er ontploft** (gebouwd, 17 december): per mine stel je in door wie hij ontploft.
+- [x] **Beweginssensor (nieuw idee)** (gebouwd, 17 december, zie Motion Sensor hieronder): een beweginssensor die merkt dat er iets beweegt, samen met de AI-camera uit hoofdstuk 146, die kan zien of het een speler is en wie. Nog niet uitgewerkt.
 
 Mijn invulling: de details van de kopieer-items en de scanners bepalen we bij de bouw.
+
+Gebouwd (17 december, mijn invullingen):
+- **Proximity Mine** (pakket `mine`): een platte schijf op de grond, recept = Frag Grenade + stenen drukplaat. Eerst 3 seconden onschuldig, daarna gaat hij af als een frag (`Blast.frag`) voor wie binnen 1,5 blok staat en past bij de stand. Sneak + lege hand wisselt de stand (alleen wie hem neerzette of in de basis vertrouwd is): vreemden (standaard: niet jij en niet wie in de basis vertrouwd is), iedereen behalve jij, iedereen, alleen jij.
+- **Fingerprint Scanner en Eye Scanner** (pakket `scanner`): een keycardlezer die een speler herkent. Lege hand = scan jezelf; de eerste scan door wie hem mag instellen schrijft hem in; een Name Tag met een naam schrijft die persoon in of uit. Je diagram gebruikt gewoon `when keycard("naam")` en `card.valid`; in het logboek staat wel wie de scanner dacht te zien.
+- **Fake Fingerprint / Fake Eye**: rechtsklik op een speler om hem te kopiëren, daarna op een scanner van dezelfde soort: die denkt dat jij hem bent. 3 keer te gebruiken; een oog alleen van iemand die jou aankijkt.
+- **Card Skimmer**: rechtsklik op een lezer = hij luistert en onthoudt de eerstvolgende echte kaart die daar gelezen wordt; rechtsklik in de lucht maakt een kopie (zelfde nummer, werkt tot de echte kaart geblokkeerd wordt). Niet op een scanner.
+- **Basis hacking kit moeilijker** (jouw wens): circuit 30 seconden (was 40), 4 ALARM-punten (was 3), alarm-uitstel 15 ticks (was 20), 1 extra poging bij de code (was 2), 120 seconden buitengesloten na een mislukte hack (was 60). Alles in `[bypass]` in de config.
+- Een scanner heeft geen eigen minigame: de Bypass Kit en de Remote werken erop zoals op elke lezer (mijn invulling: een scanner kraken is dus even moeilijk als een lezer).
+- **Motion Sensor** (de beweginssensor): een lezer die niemand aanraakt. Elke halve seconde ziet hij wie binnen 8 blokken beweegt (niet door muren, niet als je sluipt); je diagram krijgt `when keycard("naam")` met `card.valid` = die speler is vertrouwd in deze basis, dus een vreemde is ongeldig en daar zet je een alarm op. Mijn invulling: de herkenning (speler of niet, en wie) zit er al in doordat hij de naam van de speler kent; een eigen AI-camera (hoofdstuk 146) is er niet voor nodig.
+
 
 ### 145. De security core: 20 MB eigen opslag, de rest op SSD's (19 november)
 
@@ -10880,10 +10892,10 @@ Jouw wens: "er mag niks onthouden worden op een security core, alles word op een
 
 Huidige stand: de core houdt nu zelf zijn logboek, sleutelkaarten, zone, toegang en diagrammen bij. De SSD's zijn nu opslag voor diagrammen en back-ups (hoofdstuk 9, 64 en 86).
 
-- [ ] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter.
-- [ ] **Al de rest op SSD**: haal je een SSD eruit, dan verdwijnt het deel dat erop stond uit je core, en werken sommige dingen niet meer (bijvoorbeeld waypoints).
-- [ ] **Een SSD in een ander datacenter**: die persoon krijgt de data die erop staat (bijvoorbeeld waypoints).
-- [ ] **Een gestolen core**: de dief krijgt alleen wat op die core zelf staat (de 20 MB). Alles op het datacenter blijft daar. Je kunt je core vervangen; je beschermde zone verdwijnt dan wel.
+- [x] **20 MB eigen opslag in de core**: genoeg om een beetje te programmeren zonder datacenter. GEBOUWD (17 december): `ImtConfig.Logic.CORE_STORAGE_MB` (20), telt mee in `LogicStats.blockCapacity`, "Not enough storage" en de Monitor-tegel; zonder SSD kun je dus al diagrammen opslaan (draaien blijft CPU, RAM en SSD vragen).
+- [x] **Al de rest op SSD**: GEBOUWD (17 december): haal je een SSD uit een rack dat meedraait (`ServerRackBlockEntity.ssdTaken`), dan gaan de diagrammen die daarna niet meer passen (van onderen af) mee op die SSD (component `ssd_data`) en verdwijnen uit de kern. Stroom uit of een rack zonder verbinding laat niets verdwijnen. Waypoints van brillen blijven nog gewoon bestaan (niet aangepast).
+- [x] **Een SSD in een ander datacenter**: GEBOUWD (17 december): een SSD met `ssd_data` in een rack met stroom geeft zijn diagrammen aan die kern (uit, bij een dubbele naam met een nummer erachter), zolang ze passen; de rest blijft op de SSD. Test `datacenter_ssd_takes_programs_along`.
+- [x] **Een gestolen core**: GEBOUWD (17 december): een meegenomen kern (`pack`) houdt alleen de programma's die in zijn eigen 20 MB passen (van boven naar beneden); de rest bleef op de SSD's. Eigenaar en instellingen blijven. Niet gebouwd: je beschermde zone verdwijnt niet.
 
 Mijn invulling: welke data op de core staat en welke op de SSD, bepalen we bij de bouw.
 
@@ -10913,10 +10925,10 @@ Jouw wens eerst: "er moet een public en private ip zijn". Jouw antwoord verander
 
 Huidige stand: elke kern heeft één IP. Je logt er met de laptop op in (hoofdstuk 40 en 123). De router (hoofdstuk 112) maakt een draadloos netwerk binnen de basis.
 
-- [ ] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden.
-- [ ] **Privaat IP = het IP van elk apparaat**: louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
-- [ ] **Wie het IP mag veranderen**: iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
-- [ ] **Device-tab**: het IP en het MAC-adres van elk apparaat staan overzichtelijk in de device-tab (zie hoofdstuk 148).
+- [x] **Publiek IP = het IP van de core**: dat gebruik je om via een laptop te verbinden. (Al gebouwd in hoofdstuk 158.)
+- [x] **Privaat IP = het IP van elk apparaat** (GEBOUWD 17 december: 172.16.x.y, van de plek afgeleid, zie DeviceAddresses): louter informatief ("omdat het kan"); je hebt het niet nodig. Al gebouwd (hoofdstuk 163, jouw antwoord van 1 december: "elke pc krijgt zijn eigen IP, dat past goed bij het hoofdstuk over public en private ip"): een Computer heeft een eigen private IP (192.168.x.y, in het register van de kernen, nooit gelijk aan een ander IP). Met de laptop log je erop in met het publieke IP van de kern + het private IP van de pc + zijn code (jouw wens: "dat je het public ip van de core moet gebruiken + private + password van die desktop"). Een pc is dus het ene apparaat waarvan je het private IP wel gebruikt. Voor de andere apparaten kan dit hoofdstuk hetzelfde register en dezelfde vorm gebruiken.
+- [x] **Wie het IP mag veranderen** (al zo, hoofdstuk 158: Settings > Change IP): iedereen die op de core komt: door te hacken, met het wachtwoord, of met een remote sessie met wachtwoord.
+- [x] **Device-tab** (GEBOUWD 17 december): hou je de muis op een rij in Devices, dan zie je zijn privaat IP en MAC-adres.
 
 Mijn invulling: de router verandert het IP niet (nog te bevestigen).
 
@@ -10926,22 +10938,37 @@ Jouw wens: "zorg dat een open netwerk of poe kabel ook een zwakke plek is, je ku
 
 Huidige stand: een switch heeft poorten die je aan en uit zet (hoofdstuk 38). Een diagram kan dat nog niet.
 
-- [ ] **Unieke MAC per apparaat**: elk apparaat krijgt er een (jouw antwoord: "elke decice krijgt nu een uniek MAC adres"; in de code nog te controleren).
-- [ ] **Toegestane MAC-adressen**: je zegt welke MAC-adressen op het netwerk mogen. Een MAC die niet op de lijst staat, krijgt geen toegang.
-- [ ] **MAC spoofing**: een aanvaller kan een MAC nabootsen en zo toch binnenkomen. Hoe moeilijk dat is, bepalen we bij de bouw.
-- [ ] **Een open kabel aanklikken met een hacking laptop**: zo probeer je toegang tot het netwerk. De MAC-lijst moet dat tegenhouden.
-- [ ] **Lockdown is helemaal zelf te programmeren**: wat er bij een lockdown gebeurt, bepaalt de speler met zijn eigen diagram. Een van de keuzes is een switch-poort uitzetten.
-- [ ] **Zichtbaar in de device-tab**: het IP en het MAC-adres van een apparaat staan overzichtelijk in de device-tab (hoofdstuk 147).
+- [x] **Unieke MAC per apparaat** (GEBOUWD 17 december): van wereld + plek afgeleid (02:xx:xx:xx:xx:xx), dus uniek en nooit veranderend.
+- [x] **Toegestane MAC-adressen** (GEBOUWD 17 december): in Devices de knop MAC filter. Aan = elk apparaat dat nu aan het netwerk hangt komt op de lijst; Allow new zet later toegevoegde apparaten erbij. Een apparaat dat er niet op staat, telt als "geen netwerk" (LanGrid.coreOf) en heet in Devices "blocked (MAC)". Mijn invulling: een nieuwe eigenaar begint zonder filter.
+- [x] **MAC spoofing** (GEBOUWD 17 december, CableTaps): met de laptop op een kabel lees je de MAC-adressen mee; shift + rechtsklik kopieert er een. Mijn invulling: het lukt altijd, maar het staat in het logboek van de kern en de eigenaar krijgt een bericht.
+- [x] **Een open kabel aanklikken met een hacking laptop** (GEBOUWD): kijk naar een netwerk- of PoE-kabel en rechtsklik in de lucht. Zonder filter, of met je MAC op de lijst, krijg je het publieke IP van de kern (niet het wachtwoord); anders is de poort dicht.
+- [x] **Lockdown is helemaal zelf te programmeren** (GEBOUWD 17 december): de trigger `when network_intrusion:` (intrusion.result = refused, joined of copied; intrusion.mac; intrusion.x/y/z; nooit wie het was) en de actie `port("Switch 1", 3, false)` (poort 1 voor, 2 achter, 3 rechts, 4 links, 5 boven, 6 onder, zoals in Devices). Een voorbeeld staat in Logic onder LOCKDOWN. Test: intrusion_trigger_shuts_a_switch_port.
+- [x] **Zichtbaar in de device-tab** (GEBOUWD): zie hoofdstuk 147.
 
-### 149. Security cores samenvoegen (19 november)
+### 149. Security cores samenvoegen (19 november) ✅ stap 1 gebouwd (17 december)
 
 Jouw wens: "mergable securitycores for bigger bases/range". Jouw antwoord: je voegt twee cores samen met `connect` en het IP van de andere core. Dan wordt alles één: IP, wachtwoord en data. De zones moeten tegen elkaar liggen om één te worden; een zone die 1000 blokken verder ligt, kun je niet samenvoegen.
 
 Huidige stand: het bereik van je zone is het bereik van je kern (hoofdstuk 117).
 
-- [ ] **Samenvoegen met `connect`**: je geeft het IP van de andere core. Daarna is alles één: IP, wachtwoord en data.
-- [ ] **De zones moeten aan elkaar liggen**: pas dan worden ze één zone. Een zone die 1000 blokken verder ligt, kan niet samen met de jouwe.
+- [x] **Samenvoegen met het IP van de andere core**: in Settings op de desktop, naast de SSH-poort, de knop **Merge...**. Je typt het IP en het wachtwoord van de andere kern; daarna is alles één: het IP en wachtwoord van de kern waar je op zit. Code: `security/CoreMerges.java`, de zone-gegevens in `ZoneData` (host en partners per kern, bewaard met de zones), het scherm `client/os/MergeCoresScreen`.
+- [x] **De zones moeten aan elkaar liggen**: een kubus van de ene zone moet minstens tegen een kubus van de andere liggen. Een zone die verder weg ligt, kan niet. Dan gaan de kubussen van de partner naar de zone van de host, en het bereik (`ZONE_RANGE`) wordt de kleinste kubus om het bereik van beide kernen heen.
+- [x] **Tests**: `MergeGameTests` (samenvoegen werkt; geweigerd bij zones die niet raken, een fout wachtwoord, dezelfde kern, een andere eigenaar).
 
+Mijn invullingen (zeg het als je iets anders wil):
+- De kern waar je op zit (de host) blijft; de andere (de partner) gaat erin op. Het IP van de partner is vrij en zijn eigen desktop is dicht ("merged into another core").
+- Allebei dezelfde eigenaar, en je moet het wachtwoord van de partner kennen: samenvoegen is geen manier om iemands basis over te nemen. Alleen de eigenaar, en alleen bij de kern zelf.
+- Data: de vertrouwde spelers van de partner worden ook door de host vertrouwd, en zijn bestanden komen in de map `/merged-naam` op de host. Keycards, apparaten en diagrammen van de partner blijven gewoon bij de partner werken (ze hangen aan zijn vaste nummer en zijn kabels).
+- Valt een van de twee weg (afgebroken of ingepakt), dan zijn ze weer los: de partner krijgt weer een eigen IP, de samengevoegde zone blijft bij de host.
+
+- [x] **Weer ontkoppelen** (stap 2): in het Merge-scherm de knop *Unmerge all*. Elke partner krijgt zijn oude IP terug (als dat nog vrij is) en de kubussen die dichter bij hem liggen dan bij de host; vertrouwde spelers en bestanden blijven bij de host. Test `unmerging_gives_each_core_its_ip_and_zone_back`.
+
+- [x] **Keycards van de partner werken ook bij de host** (`CoreMerges.partnerAccepts`, haak in `LogicStore.isValid`). Getest in `merging_two_touching_cores_makes_them_one`.
+- [x] **Showcase**: onderdeel "Merge cores" (samenvoegen, melding, en weer ontkoppelen). Nog niet in het spel bekeken.
+
+- [x] **How it works**: een tweede animatie "Merging cores" bij het onderwerp *Protected zones* (`howto/scenes/MergeScenes.java`). Nog niet in het spel bekeken.
+
+Nog open: de Merge-knop, het scherm, het showcase-onderdeel en de animatie zijn nog nooit in het spel bekeken. En de vraag over de apparaten hieronder (zie Open vragen: "Samengevoegde cores: apparaten en diagrammen").
 ### 150. Een powerbank om de bril onderweg op te laden (19 november)
 
 Jouw wens: "A way to charge i.m.t glasses whilst exploring", en: "ik wil dat je voor het opladen onderwag een powerbank moet kunnen meenemen, 3 grotes: 100kFE 250kFE 400kFE". Jouw antwoord: een powerbank die je meeneemt, in drie maten. Opladen: "de powerbank laat je bij een charing station" (jouw spelling; het is een charging station).
@@ -11174,14 +11201,16 @@ Jouw verduidelijking (27 november): een lasergeweer heeft bij het maken geen att
 - De Sniper Scope kan er als attachment op (1x tot 10x met het scrollwiel), en de red dot en de grips ook, maar alleen op de plekken die `Attachment.fits(GunType)` toestaat: de red dot op alle vier, de Sniper Scope op de Laser Sniper, de grips op de Laser Rifle en de Laser Sniper.
 - De Laser Workbench heeft twee plekken voor een attachment: SIGHT en UNDERBARREL (`LaserSlot`). De demper, de verlengbuis en de tweepoot passen er niet op.
 
-- [ ] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
-- [ ] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
-- [ ] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
-- [ ] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
+- [x] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
+- [x] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
+- [x] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
+- [x] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
 - [ ] **Showcase, How it works en LEESMIJ**: de teksten over attachments op lasergeweren kloppen weer; de Sniper Scope is een attachment, geen ingebouwd onderdeel. De sectie "Attachments op de lasergeweren" in LEESMIJ.md wordt aangepast.
 - [ ] **Protocol**: de tafel krijgt nieuwe plekken, dus iedereen op de server heeft deze versie nodig. Of het protocol omhoog gaat (nu 56), beslist de codesessie met de peer, zoals bij hoofdstuk 140.
 
 Mijn invullingen (zeg het als je iets anders wil): de demper, de tweepoot en de verlengbuis mogen op alle vier (zoals jij zei); er gaat geen attachment mee bij het maken; geen versie-bump als het alleen een aanpassing is.
+
+Gebouwd op 17 december in een eigen kopie (branch `feature/laser-attach-161`, geen versie-bump): de Laser Sniper zoomt niet meer zonder Sniper Scope (`GunType.SNIPER` zoom 1, `GunControl.scoped` altijd false), `Attachment.fits(GunType)` is waar voor red dot, Sniper Scope, beide grips en de tweepoot op alle vier de lasergeweren; het pistool en de shotgun kregen een (geschatte) plek voor een greep (`GunRig`). Ook af (17 december): de plekken MUZZLE en TUBE op de Laser Workbench (`LaserSlot`, achteraan), een demper dempt het schot voor bewakers (`noiseFactor`) en haalt de lichtflits weg, de verlengbuis is alleen een model. De plaatsen van demper, verlengbuis en greep (`GunRig.muzzleMount`/`tubeMount`, `underMount` van pistool en shotgun) zijn geschat en nog niet in het spel bekeken. Protocol niet verhoogd (de tafel heeft twee plekken meer: beslis dat bij het samenvoegen). Showcase- en How it works-teksten over de ingebouwde kijker niet doorgelopen.
 
 Nog niet gebouwd, behalve de categorie (4 december): coderen deed geen andere sessie. Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
 
@@ -11967,6 +11996,10 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 
 ## Open vragen
 
+- [ ] **Samengevoegde cores: apparaten en diagrammen (149)**
+      Nu: na het samenvoegen blijven de apparaten, keycards en diagrammen van de partner bij de partner werken; in de Devices van de host staan ze niet. Keycards van de partner werken wel bij de host.
+      Waarom niet verhuisd: een diagram zoekt zijn apparaten op naam in het boek van zijn eigen kern. Verhuis ik de apparaten naar de host, dan breken de diagrammen van de partner, tenzij die mee verhuizen (en dan kunnen namen botsen).
+      Vraag: wil je dat bij het samenvoegen ook de apparaten én de diagrammen van de partner naar de host gaan? Mijn voorstel: ja, met een nummer erachter als een naam al bestaat (bv. `gate 2`), en bij het ontkoppelen gaat alles weer terug.
 - [x] **Moeten de getallen uit `ImtBalance.java` naar een configbestand?** Ja, per wereld
       (jouw keuze op 26 september) — `d26a25e`
       120 getallen staan nu in `config/imttech-balance.toml` (kosten, schade, bereik,

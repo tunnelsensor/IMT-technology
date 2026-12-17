@@ -252,6 +252,25 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
         return problem;
     }
 
+    /**
+     * Hoofdstuk 141: eigen code die je op de auto zelf schreef (zonder server). Klopt hij, dan is het geen kopie van een RC
+     * program meer: zijn programmanaam en server zijn weg. Een auto met een programma op slot neemt niets aan.
+     */
+    public @Nullable String writeCode(String code) {
+        if (programLocked) {
+            return "its program is locked: nobody can read or change it";
+        }
+        if (code.length() > LogicProgram.MAX_SOURCE) {
+            return "this code is too long for a car (at most " + LogicProgram.MAX_SOURCE + " characters)";
+        }
+        String problem = setSource(code);
+        if (problem == null) {
+            entityData.set(PROGRAM_NAME, "");
+            programServer = "";
+        }
+        return problem;
+    }
+
     /** Hoofdstuk 130: is zijn RC program op slot (dan krijgt niemands spel zijn code)? */
     public boolean programLocked() {
         return programLocked;
@@ -443,6 +462,17 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
     }
 
     /** Een arm erop, of eraf. Eraf: de boor zakt terug naar zijn neus. */
+    /** Hoofdstuk 141: welke soort auto (mining, storage of farming). Alleen de server heeft dit nodig. */
+    private RcKind kind = RcKind.MINING;
+
+    public RcKind kind() {
+        return kind;
+    }
+
+    public void setKind(RcKind kind) {
+        this.kind = kind;
+    }
+
     public void setRobotArm(boolean robotArm) {
         entityData.set(ROBOT_ARM, robotArm);
         if (!robotArm) {
@@ -498,6 +528,7 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
     public void applyData(RcCarData data) {
         setCustomName(data.name().isEmpty() ? null : Component.literal(data.name()));
         setRobotArm(data.robotArm());
+        kind = data.kind();
         entityData.set(PROGRAM_NAME, data.program());
         programServer = data.programServer();
         source = limited(com.senne.imttech.logic.program.CodeUpgrade.source(data.source())); // een item van vóór hoofdstuk 114 (zie readAdditionalSaveData)
@@ -531,7 +562,7 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
                 ? com.senne.imttech.logic.LockedPrograms.storeCode(server, source) : "";
         return new RcCarData(hasCustomName() ? getCustomName().getString() : "", ref.isEmpty() ? source : "",
                 java.util.Optional.of(link), cell.isEmpty() ? RcCarData.NO_CELL : EnergyCellItem.charge(cell),
-                ItemContainerContents.fromItems(trunk.getItems()), drill(), hasRobotArm(), programName(), programServer, ref);
+                ItemContainerContents.fromItems(trunk.getItems()), drill(), hasRobotArm(), programName(), programServer, ref, kind);
     }
 
     /** Het item waarin hij verandert als je hem oppakt (met alles erin). */
@@ -883,6 +914,7 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
         tag.putByte("Facing", (byte) body.facing().get2DDataValue());
         tag.putString("DrillHead", drill().getSerializedName());
         tag.putBoolean("RobotArm", hasRobotArm());
+        tag.putString("Kind", kind.getSerializedName());
         tag.putByte("Arm", (byte) arm());
         if (station != null) {
             net.minecraft.core.GlobalPos.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, station)
@@ -913,6 +945,7 @@ public class RcCarEntity extends Mob implements BaseTrust.Placed, EmpTarget {
         // nieuwe auto heeft geen arm. (Gevonden door de review: anders gaf Arm off daar een gratis arm.)
         setRobotArm(tag.contains("RobotArm") ? tag.getBoolean("RobotArm") : tag.hasUUID("Link"));
         setArm(tag.getByte("Arm"));
+        kind = RcKind.byId(tag.getString("Kind")); // een auto van vóór hoofdstuk 141 is een mining auto
         armShown = arm(); // net geladen (of een auto in een animatie van How it works): de arm staat er meteen
         armShownO = armShown;
         station = tag.contains("Station") ? net.minecraft.core.GlobalPos.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,

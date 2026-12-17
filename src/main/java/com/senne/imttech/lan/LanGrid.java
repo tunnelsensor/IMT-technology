@@ -135,11 +135,23 @@ public final class LanGrid {
      * aan hangt. (Ook als er geen kabel nodig is: dit kijkt alleen naar de kabels; zie SecurityCores.deviceCore.)
      */
     public static @Nullable SecurityCoreBlockEntity coreOf(Level level, BlockPos device) {
+        SecurityCoreBlockEntity entity = coreIgnoringFilter(level, device);
+        // Hoofdstuk 148: staat er een MAC-filter aan en staat dit apparaat er niet op, dan krijgt het geen toegang.
+        return entity == null || blockedByFilter(level, entity, device) ? null : entity;
+    }
+
+    /** Hoofdstuk 148: de kern aan het eind van deze kabel of dit apparaat, ook als zijn MAC-filter het apparaat tegenhoudt (voor de laptop op een kabel). */
+    public static @Nullable SecurityCoreBlockEntity coreIgnoringFilter(Level level, BlockPos device) {
         BlockPos core = corePosOf(level, device);
         if (core == null || !level.isLoaded(core)) {
             return null;
         }
         return level.getBlockEntity(core) instanceof SecurityCoreBlockEntity entity ? entity : null;
+    }
+
+    /** Hoofdstuk 148: houdt het MAC-filter van deze kern dit apparaat buiten? */
+    public static boolean blockedByFilter(Level level, SecurityCoreBlockEntity core, BlockPos device) {
+        return core.macFilter() && !core.allowsMac(com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), device));
     }
 
     /**
@@ -179,7 +191,10 @@ public final class LanGrid {
      * "geen netwerk" te hebben als alleen het stuk wereld van zijn kern niet geladen was.)
      */
     public static boolean reachesCore(Level level, BlockPos device) {
-        return link(level, device).core() != null;
+        BlockPos core = link(level, device).core();
+        // Hoofdstuk 148: een apparaat dat het MAC-filter tegenhoudt, bereikt zijn kern niet (is die kern niet geladen, dan weten we het niet).
+        return core != null && (!level.isLoaded(core) || !(level.getBlockEntity(core) instanceof SecurityCoreBlockEntity entity)
+                || !blockedByFilter(level, entity, device));
     }
 
     /**

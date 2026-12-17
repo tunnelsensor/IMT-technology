@@ -6192,6 +6192,36 @@ public final class VisualCheck {
         if (ONLY.contains("howtopics:weapons")) {
             HowToTour.weaponPicturesAlone(t, ONLY);
         }
+        // --- Hoofdstuk 144 (-Ponly=scanners): een muur met de Fingerprint Scanner, de Eye Scanner en de Motion Sensor, de
+        // Proximity Mine op de grond (voor wie hij afgaat staat in de melding), en de vier nieuwe items in je hand.
+        if (want("scanners")) {
+            BlockPos y = new BlockPos(-240, -60, -380);
+            t.onServer(0, player -> {
+                ServerLevel level = player.serverLevel();
+                for (int x = -3; x <= 3; x++) {
+                    for (int h = 0; h <= 3; h++) {
+                        level.setBlockAndUpdate(y.offset(x, h, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                }
+                var face = net.minecraft.core.Direction.SOUTH;
+                level.setBlockAndUpdate(y.offset(-2, 1, 1), com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER.get()
+                        .defaultBlockState().setValue(com.senne.imttech.logic.InputDeviceBlock.FACING, face));
+                level.setBlockAndUpdate(y.offset(0, 1, 1), com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get()
+                        .defaultBlockState().setValue(com.senne.imttech.logic.InputDeviceBlock.FACING, face));
+                level.setBlockAndUpdate(y.offset(2, 1, 1), com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR.get()
+                        .defaultBlockState().setValue(com.senne.imttech.logic.InputDeviceBlock.FACING, face));
+                level.setBlockAndUpdate(y.offset(0, 0, 4), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(y.offset(0, 1, 4), com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE.get().defaultBlockState());
+            });
+            t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
+            t.stand(10, y.getX() + 0.5, y.getY(), y.getZ() + 7.5, 180, 25);
+            t.shot(40, "sc01_wall_and_mine");
+            t.stand(5, y.getX() + 0.5, y.getY(), y.getZ() + 3.5, 180, 10);
+            t.shot(30, "sc02_devices_closeup");
+            t.stand(5, y.getX() + 0.5, y.getY(), y.getZ() + 6.5, 180, 60);
+            t.shot(30, "sc03_mine_closeup");
+            t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
+        }
         if (want("howto")) {
             HowToTour.tour(t);
         }

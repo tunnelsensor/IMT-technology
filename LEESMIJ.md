@@ -2100,6 +2100,22 @@ weet niet wie de kaart vasthoudt). Op een server kan zakkenrollen uit:
 hetzelfde bestand onder `[bypass]`, net als het aantal draden en de tijd van een laserzender, hoe lang
 hij op slot gaat, de schok en hoeveel chips herstellen kost.
 
+### Scanners, skimmer, bewegingssensor en de Proximity Mine (hoofdstuk 144)
+
+**Proximity Mine.** Een platte schijf die je op de grond legt (recept: een Frag Grenade en een stenen drukplaat). Na 3 seconden is hij scherp en gaat hij af als een frag voor wie binnen 1,5 blok komt. Voor wie, stel je in met sneak + rechtsklik met een lege hand (alleen wie hem neerzette of in de basis vertrouwd is): vreemden (de standaard: niet jij en niet wie in de basis vertrouwd is), iedereen behalve jij, iedereen, of alleen jij.
+
+**Vingerscanner en oogscanner.** Een lezer die een speler herkent in plaats van een kaart. Raak hem aan met een lege hand. De eerste scan door wie hem mag instellen schrijft die persoon in; daarna schrijf je iemand in of uit met een Name Tag met zijn naam erop (rechtsklik op de scanner). In je diagram is het een kaart: `when keycard("Lab scanner")` en dan `if card.valid` (de scanner kent je). In het logboek staat wie de scanner dacht te zien. Alles wat bij een lezer kan (een naam geven, stroom, EMP, de Bypass Kit) werkt ook op een scanner.
+
+**Nagemaakte afdruk en oog.** Rechtsklik met een Fake Fingerprint of Fake Eye op een speler om hem te kopiëren (een oog alleen van iemand die jou aankijkt). Gebruik hem daarna op een scanner van dezelfde soort: die denkt dat jij die speler bent. Drie keer te gebruiken.
+
+**Card Skimmer.** Rechtsklik op een keycardlezer: hij luistert en onthoudt de eerstvolgende kaart die daar gelezen wordt. Rechtsklik daarna in de lucht voor een kopie met hetzelfde nummer; die werkt tot de echte kaart geblokkeerd wordt (app Keycards). Na een herstart van de server luistert hij niet meer.
+
+**Motion Sensor.** Een lezer die niemand aanraakt. Hij ziet wie er binnen 8 blokken beweegt (niet door muren, niet als je sluipt). Je diagram krijgt `when keycard("naam")`, met `card.valid` als die speler in deze basis vertrouwd is. Een vreemde is dus ongeldig: zet er een alarm op.
+
+**Moeilijker inbreken.** De basis hacking kit is zwaarder gemaakt: 30 seconden voor het circuit (was 40), 4 ALARM-punten (was 3), minder uitstel bij het alarm, 1 extra poging bij de code (was 2) en 120 seconden buitengesloten na een mislukte hack (was 60). Alles staat onder `[bypass]` in `imttech.toml`.
+
+Zie ook de animaties in How it works (W op een item): Scanners, skimmer and motion sensor, en Proximity Mine.
+
 ### Handboeien: iemand vangen en meenemen
 Met **Handcuffs** (vier ijzer en een ketting) neem je een speler, een Raven-soldaat of een guard robot
 gevangen:
@@ -2665,6 +2681,30 @@ De koppeling blijft als je de auto oppakt en ergens anders neerzet.
   `placeCost`, `controlRange`, `collectRange`, en `mayChangeBlocks` (zet dat op `false` op een server waar spelers zelf
   moeten mijnen: de auto's rijden dan alleen nog). Sinds versie 2.15 ook `armCost`, `chestCost`, `padRate` (de Charging
   Pad) en `mayUseChests` (zet dat op `false` en geen auto opent nog een kist).
+
+### Drie soorten RC Car en programma's op de auto zelf (sinds versie 2.34)
+Er zijn nu **drie soorten RC Car**, alle drie op het tabblad **Robots**:
+- De **RC Car** (mining) is de auto van hierboven: boor en arm.
+- De **Storage RC Car** werkt voor het opslagsysteem (hieronder). Recept: zoals de RC Car, met een **RC Robot Arm** in
+  plaats van de boorkop. Hij komt met zijn arm.
+- De **Farming RC Car** oogst gewassen. Recept: zoals de RC Car, met een **ijzeren schoffel** in plaats van de boorkop. Hij
+  komt ook met zijn arm.
+
+De soort gaat mee in het item: oppakken en weer neerzetten verandert hem niet. Een auto van voor versie 2.34 is een
+mining auto.
+
+**Oogsten met `harvest()`.** Alleen een farming auto kent `harvest()`: hij oogst het gewas vóór hem, op de hoogte van zijn
+arm, en alleen als het **volgroeid** is. Een jong gewas blijft staan en `car.blocked` wordt waar (je programma kan dan
+wachten of verder rijden). Wat kan: tarwe, wortels, aardappels, bieten, nether wart en cacao (die zaaien zich meteen
+opnieuw), zoete bessen (de struik blijft), suikerriet, cactus, bamboe en kelp (hun onderste blok blijft staan, zodat ze
+terug groeien; met `arm_up()` snijd je hoger) en meloenen en pompoenen. Een oogst kost `harvestCost` energie (`[rcCar]` in
+`imttech.toml`). Wat hij oogst, gaat in zijn kofferbak.
+
+**Een programma op de auto zelf.** Op het scherm van de auto staat naast **Program** een knop **Code**: een editor voor het
+programma van de auto zelf, zonder Security Core of server. **Check** zoekt fouten, **Save on car** zet de code op de auto
+(de server controleert hem nog eens; een fout laat de oude code staan). Was het programma een kopie van een RC program van
+je server, dan is het daarna eigen code. Een programma op slot (van een SD-kaart) kun je niet lezen of veranderen. Programma's
+van de server laden met **Program** kan nog steeds.
 
 ### Het opslagsysteem: de Storage Interface, Chest Sensors en de RC-Charger (sinds 14 november)
 Je bestelt een voorwerp op een scherm, en een **RC Car** haalt het uit je kistenkamer: met het programma dat **jij**
@@ -3617,17 +3657,16 @@ plaats van 15), het **MP5 Extended Magazine** (40 in plaats van 30), het **AK-47
 **Attachments op de lasergeweren** (versie 2.7). Jouw keuze: "red dot, sniperkijker en grips" ook op de lasergeweren
 (geen demper en geen lang magazijn). Het zijn dezelfde items; je zet ze er op de **Laser Workbench** op en af, zoals op
 de Gunsmith Table (maken doe je ze op de Gunsmith Table).
-- **Wat past waar**: de **Red Dot Sight** op alle vier (Laser Pistol, Rifle, Sniper en Shotgun); de **Sniper Scope**
-  alleen op de **Laser Sniper** (voor de andere is hij langer dan het geweer); de **Vertical Grip** en de **Angled
-  Grip** onder de **Laser Rifle** en de **Laser Sniper** (het pistool heeft geen handbeschermer, en onder de loop van
-  de shotgun zit zijn pomp).
+- **Wat past waar** (sinds hoofdstuk 161): de **Red Dot Sight**, de **Sniper Scope**, de **Vertical Grip**, de **Angled
+  Grip** en de **Bipod** passen op alle vier (Laser Pistol, Rifle, Sniper en Shotgun), en ook de **demper** (op de loop: stiller
+  schot, geen lichtflits) en de **Tube Extension** (alleen als model: een lasergeweer heeft geen buismagazijn). Een lasergeweer heeft bij het maken nooit een attachment.
 - **Een kijker komt in de plaats van het eigen vizier** van het geweer: het gouden raampje van de rifle, de vizierrail
   van de shotgun, de kijker van de sniper. Het onderdeel Optics blijft in het geweer zitten en telt gewoon mee; je ziet
   alleen zijn behuizing niet meer. Haal je de kijker eraf, dan staat het eigen vizier er weer.
 - **De Laser Sniper met de Sniper Scope**: je kijkt nu door de kijker zoals bij de AWP: de ring met het dradenkruis, het
   hele beeld zoomt in van **1x tot 10x** (scrollen terwijl je richt; rechtsonder "ZOOM 4.0x"), en je ziet je geweer nog
-  (jouw keuze: "geen zwart beeld"). Zonder Sniper Scope heeft de Laser Sniper nog zijn oude kijker van 4x met het zwarte
-  beeld. Met een Red Dot Sight erop zoomt hij maar een beetje (zijn eigen kijker zit er dan niet op).
+  (jouw keuze: "geen zwart beeld"). Zonder Sniper Scope heeft de Laser Sniper alleen zijn gewone vizier: geen inzoomen en geen zwart
+  beeld (sinds hoofdstuk 161). Met een Red Dot Sight erop zoomt hij maar een beetje (zijn eigen kijker zit er dan niet op).
 - **Wat ze doen** is hetzelfde als op een vuurwapen: de red dot sneller en preciezer richten, de kijker preciezer maar
   trager, de rechte greep minder terugslag, de schuine greep sneller richten en trekken (dezelfde getallen onder
   `[guns]`).

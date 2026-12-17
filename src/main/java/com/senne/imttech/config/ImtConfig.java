@@ -1636,6 +1636,14 @@ public final class ImtConfig {
         /** Zoveel GB zit er op één RAM-latje. */
         @Tunable(value = "How many GB one RAM stick holds", min = 0.001)
         public static float RAM_STICK_GB = 8.0f;
+        /**
+         * Hoofdstuk 145 (jouw wens: "er mag niks onthouden worden op een security core, alles word op een ssd bewaard"):
+         * de kern zelf heeft 20 MB eigen opslag, genoeg om al een beetje te programmeren zonder datacenter. Al de rest
+         * staat op SSD's. Een gestolen kern neemt alleen dit deel mee, niet je SSD's.
+         */
+        @Tunable(value = "How many MB of storage the security core has itself, without any SSD (enough to program a little "
+                + "without a datacenter). Everything beyond that lives on SSDs", min = 0)
+        public static float CORE_STORAGE_MB = 20.0f;
         /** Zoveel GB past er op één SSD (1000 = 1 TB): alleen opslag, een SSD maakt niets sneller. */
         @Tunable(value = "How many GB one SSD holds (1000 = 1 TB). SSDs only store your diagrams and backups: they don't "
                 + "make anything faster", min = 0.001)
@@ -1973,7 +1981,7 @@ public final class ImtConfig {
         // het oude niveau 5 (jouw keuze): daarom één getal per instelling in plaats van een rijtje van vijf.
         /** Hoeveel seconden je krijgt. */
         @Tunable(value = "Seconds you get to rewire a keycard reader", min = 10, max = 600)
-        public static float CIRCUIT_SECONDS = 40.0f;
+        public static float CIRCUIT_SECONDS = 30.0f;
         /** Hoe breed het raster is... */
         @Tunable(value = "Circuit width (columns)", min = 2, max = 12)
         public static float CIRCUIT_COLUMNS = 8.0f;
@@ -1982,20 +1990,20 @@ public final class ImtConfig {
         public static float CIRCUIT_ROWS = 6.0f;
         /** ...en hoeveel ALARM-punten erlangs zitten. */
         @Tunable(value = "ALARM points along the circuit", max = 10)
-        public static float CIRCUIT_ALARMS = 3.0f;
+        public static float CIRCUIT_ALARMS = 4.0f;
         /** Zo lang mag het signaal ALARM raken voordat het alarm afgaat (20 = 1 seconde). */
         @Tunable("How long the signal may touch ALARM before the alarm goes off (ticks)")
-        public static float ALARM_GRACE_TICKS = 20.0f;
+        public static float ALARM_GRACE_TICKS = 15.0f;
 
         // ------------------------------------------------------------------------- Vingerafdrukken (codepaneel)
         /** Pogingen om de volgorde te vinden: de lengte van de code plus zoveel. */
         @Tunable("Tries to find the order of a code panel's digits: the code length plus this many")
-        public static float ORDER_EXTRA_TRIES = 2.0f;
+        public static float ORDER_EXTRA_TRIES = 1.0f;
 
         // ------------------------------------------------------------------------- Na een mislukte hack
         /** Zo lang negeert die lezer of dat paneel de hacker. */
         @Tunable("After a failed hack, that reader or panel ignores the hacker for this long (seconds)")
-        public static float LOCKOUT_SECONDS = 60.0f;
+        public static float LOCKOUT_SECONDS = 120.0f;
 
         // ------------------------------------------------------------------------- Draden knippen (laserzender, hoofdstuk 33)
         // Jouw keuze: hoe groter de laserpoort, hoe meer draden (het aantal zenders plus 3) en hoe meer tijd.
@@ -2284,6 +2292,9 @@ public final class ImtConfig {
         /** Stroom voor één blok plaatsen. */
         @Tunable(value = "Energy an RC Car uses to place one block", max = 100_000, energy = true)
         public static float PLACE_COST = 10.0f;
+        /** Stroom voor één gewas oogsten (hoofdstuk 141). */
+        @Tunable(value = "Energy a farming RC Car uses to harvest one crop", max = 100_000, energy = true)
+        public static float HARVEST_COST = 8.0f;
         /** Zo ver (blokken) reikt de RC Controller. */
         @Tunable(value = "How far the RC Controller reaches (blocks)", min = 4, max = 512)
         public static float CONTROL_RANGE = 64.0f;

@@ -169,8 +169,12 @@ public final class LogicStore {
      * SecurityCoreBlockEntity.wroteCard): een kaart werkt nog als de kern een ander IP krijgt.
      */
     public boolean isValid(com.senne.imttech.security.SecurityCoreBlockEntity core, @Nullable KeycardData data) {
-        if (data == null || !core.wroteCard(data)) {
+        if (data == null) {
             return false;
+        }
+        if (!core.wroteCard(data)) {
+            // Hoofdstuk 149: een kaart van een kern die in deze is opgegaan, werkt ook hier.
+            return com.senne.imttech.security.CoreMerges.partnerAccepts(core, data);
         }
         Card card = cards.get(data.number());
         return card != null && !card.blocked();
