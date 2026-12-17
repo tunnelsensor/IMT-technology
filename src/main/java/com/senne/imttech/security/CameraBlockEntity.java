@@ -56,6 +56,50 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     private boolean faceChip;
     /** Hoofdstuk 146: zit er een AI chip in? Dan herkent hij zelf en start when recognized:. */
     private boolean aiChip;
+    /** Hoofdstuk 146: de opnames, oudste eerst: wanneer (spelwereldtijd) en wie. Bewaard in het blok. */
+    public record Recording(long time, String player) {}
+    private final java.util.ArrayList<Recording> recordings = new java.util.ArrayList<>();
+
+    /** Zoveel opnames mag deze camera houden volgens [logic] cameraRecordingGb en recordingMb (altijd minstens 0). */
+    public static int maxRecordings() {
+        double gb = ImtConfig.Logic.CAMERA_RECORDING_GB;
+        double mb = Math.max(1, ImtConfig.Logic.RECORDING_MB);
+        return (int) Math.min(500, Math.max(0, Math.floor(gb * 1024 / mb)));
+    }
+
+    public java.util.List<Recording> recordings() {
+        return java.util.Collections.unmodifiableList(recordings);
+    }
+
+    /** Een opname erbij; de oudste vallen eraf als het maximum bereikt is. */
+    public void record(long time, String player) {
+        int max = maxRecordings();
+        if (max == 0) {
+            return;
+        }
+        recordings.add(new Recording(time, player));
+        while (recordings.size() > max) {
+            recordings.remove(0);
+        }
+        setChanged();
+    }
+
+    /** Zoeken in de opnames (hoofdstuk 146): alle opnames van deze speler, nieuwste eerst. */
+    public java.util.List<Recording> search(String player) {
+        java.util.List<Recording> found = new java.util.ArrayList<>();
+        for (int i = recordings.size() - 1; i >= 0; i--) {
+            if (recordings.get(i).player().equalsIgnoreCase(player)) {
+                found.add(recordings.get(i));
+            }
+        }
+        return found;
+    }
+
+    /** Zoveel MB aan opnames staat er nu. */
+    public double recordedMb() {
+        return recordings.size() * (double) Math.max(1, ImtConfig.Logic.RECORDING_MB);
+    }
+
     /** Wanneer elke speler het laatst gemeld werd (alleen op de server, niet bewaard). */
     private final java.util.Map<java.util.UUID, Long> lastSeen = new java.util.HashMap<>();
 
@@ -223,9 +267,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         }
         boolean seenWanted = faceChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.SEEN);
         boolean recognizedWanted = aiChip && com.senne.imttech.logic.LogicRunner.listensToSeen(core, com.senne.imttech.logic.program.Op.RECOGNIZED);
-        if (!seenWanted && !recognizedWanted) {
-            return;
-        }
+        // Een camera met een chip neemt altijd op, ook als er geen diagram luistert.
         Vec3 eye = eye(pos, state);
         Vec3 look = Vec3.directionFromRotation(pitch(), yaw());
         long now = level.getGameTime();
@@ -249,6 +291,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
                 continue;
             }
             lastSeen.put(player.getUUID(), now);
+            record(now, player.getGameProfile().getName());
             String cameraName = name.isEmpty() ? "Camera" : name;
             boolean trusted = BaseTrust.trustedHere(level, pos, player);
             if (seenWanted) {
@@ -301,6 +344,14 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         tag.putFloat("Tilt", tilt);
         tag.putBoolean("FaceChip", faceChip);
         tag.putBoolean("AiChip", aiChip);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (Recording r : recordings) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("T", r.time());
+            entry.putString("P", r.player());
+            list.add(entry);
+        }
+        tag.put("Recordings", list);
         if (owner != null) {
             tag.putUUID("Owner", owner);
         }
@@ -315,6 +366,11 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
         ownerName = tag.getString("OwnerName");
         faceChip = tag.getBoolean("FaceChip");
         aiChip = tag.getBoolean("AiChip");
+        recordings.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("Recordings", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) t;
+            recordings.add(new Recording(entry.getLong("T"), entry.getString("P")));
+        }
         pan = Mth.clamp(tag.getFloat("Pan"), -MAX_TURN, MAX_TURN);
         tilt = Mth.clamp(tag.getFloat("Tilt"), -MAX_TURN, MAX_TURN);
     }
@@ -342,6 +398,7 @@ public class CameraBlockEntity extends BlockEntity implements BaseTrust.Placed, 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
+        tag.remove("Recordings"); // de opnames zijn voor de server, niet voor je spel
         return tag;
     }
 

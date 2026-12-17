@@ -27,6 +27,10 @@ public class PhotoCameraItem extends Item {
             ItemStack photo = new ItemStack(ModItems.PHOTO.get());
             photo.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.translatable("item.imttech.photo.of", subject.getGameProfile().getName()));
+            net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+            data.putString("Subject", subject.getGameProfile().getName());
+            photo.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(data));
             if (!user.getInventory().add(photo)) {
                 user.drop(photo, false);
             }

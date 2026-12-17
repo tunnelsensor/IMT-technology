@@ -1656,6 +1656,12 @@ public final class ImtConfig {
         /** Hoofdstuk 138: hooguit om de zoveel seconden waarschuwt I.M.T voor gemarkeerde regels van één kern. */
         @Tunable(value = "Seconds between two I.M.T warnings about flagged log lines of one core", min = 0, max = 600)
         public static float FLAG_ALERT_SECONDS = 10.0f;
+        /** Hoofdstuk 146: zoveel GB aan opnames bewaart één camera met een chip hooguit; de oudste vallen eraf. */
+        @Tunable(value = "How many GB of recordings one camera with a chip keeps, at most (the oldest go first)", min = 0, max = 1000)
+        public static float CAMERA_RECORDING_GB = 1.0f;
+        /** Hoofdstuk 146: zoveel MB neemt één opname (iemand loopt voor de camera) in. */
+        @Tunable(value = "How many MB one recording of a player in front of a camera takes", min = 1, max = 10000)
+        public static float RECORDING_MB = 50.0f;
         /** Hoofdstuk 138: zoveel nieuwe regels per seconde kijkt when logged: hooguit na (los van de andere triggers). */
         @Tunable(value = "How many new log lines per second when logged: looks at, at most", min = 1, max = 100)
         public static float LOGGED_PER_SECOND = 10.0f;

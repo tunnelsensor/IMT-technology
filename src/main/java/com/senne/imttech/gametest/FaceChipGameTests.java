@@ -64,4 +64,41 @@ public final class FaceChipGameTests {
                 "recognized.trusted werd na when seen: aangenomen");
         helper.succeed();
     }
+
+    /**
+     * Check: een camera houdt zijn opnames bij (hoofdstuk 146): de oudste vallen eraf bij het maximum, zoeken op naam vindt de
+     * nieuwste eerst, en alles blijft staan na bewaren en laden.
+     */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "security_os")
+    public static void camera_recordings(GameTestHelper helper) {
+        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(1, 1, 1);
+        helper.setBlock(pos, com.senne.imttech.registry.ModBlocks.SECURITY_CAMERA.get().defaultBlockState());
+        com.senne.imttech.security.CameraBlockEntity camera = (com.senne.imttech.security.CameraBlockEntity) helper.getBlockEntity(pos);
+        float oldGb = com.senne.imttech.config.ImtConfig.Logic.CAMERA_RECORDING_GB;
+        float oldMb = com.senne.imttech.config.ImtConfig.Logic.RECORDING_MB;
+        try {
+            com.senne.imttech.config.ImtConfig.Logic.CAMERA_RECORDING_GB = 1.0f;
+            com.senne.imttech.config.ImtConfig.Logic.RECORDING_MB = 512.0f; // 2 opnames passen
+            check(com.senne.imttech.security.CameraBlockEntity.maxRecordings() == 2,
+                    "1 GB bij 512 MB per opname moest 2 opnames geven: " + com.senne.imttech.security.CameraBlockEntity.maxRecordings());
+            camera.record(100, "Alex");
+            camera.record(200, "Steve");
+            camera.record(300, "Alex");
+            check(camera.recordings().size() == 2, "Het maximum werd niet bewaakt: " + camera.recordings().size());
+            check(camera.recordings().get(0).player().equals("Steve"), "De oudste opname viel niet af");
+            check(camera.search("alex").size() == 1 && camera.search("ALEX").get(0).time() == 300,
+                    "Zoeken op naam vond de opname niet");
+            check(camera.search("Herobrine").isEmpty(), "Zoeken vond een speler die nooit voor de camera stond");
+            var tag = camera.saveWithFullMetadata(helper.getLevel().registryAccess());
+            check(tag.getList("Recordings", 10).size() == 2, "De opnames werden niet bewaard");
+            check(!camera.getUpdateTag(helper.getLevel().registryAccess()).contains("Recordings"),
+                    "De opnames gaan mee naar het spel van de speler");
+            com.senne.imttech.config.ImtConfig.Logic.CAMERA_RECORDING_GB = 0.0f;
+            check(com.senne.imttech.security.CameraBlockEntity.maxRecordings() == 0, "0 GB moest geen opnames geven");
+        } finally {
+            com.senne.imttech.config.ImtConfig.Logic.CAMERA_RECORDING_GB = oldGb;
+            com.senne.imttech.config.ImtConfig.Logic.RECORDING_MB = oldMb;
+        }
+        helper.succeed();
+    }
 }
