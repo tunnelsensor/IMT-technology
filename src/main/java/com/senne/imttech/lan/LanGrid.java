@@ -135,15 +135,18 @@ public final class LanGrid {
      * aan hangt. (Ook als er geen kabel nodig is: dit kijkt alleen naar de kabels; zie SecurityCores.deviceCore.)
      */
     public static @Nullable SecurityCoreBlockEntity coreOf(Level level, BlockPos device) {
+        SecurityCoreBlockEntity entity = coreIgnoringFilter(level, device);
+        // Hoofdstuk 148: staat er een MAC-filter aan en staat dit apparaat er niet op, dan krijgt het geen toegang.
+        return entity == null || blockedByFilter(level, entity, device) ? null : entity;
+    }
+
+    /** Hoofdstuk 148: de kern aan het eind van deze kabel of dit apparaat, ook als zijn MAC-filter het apparaat tegenhoudt (voor de laptop op een kabel). */
+    public static @Nullable SecurityCoreBlockEntity coreIgnoringFilter(Level level, BlockPos device) {
         BlockPos core = corePosOf(level, device);
         if (core == null || !level.isLoaded(core)) {
             return null;
         }
-        if (!(level.getBlockEntity(core) instanceof SecurityCoreBlockEntity entity)) {
-            return null;
-        }
-        // Hoofdstuk 148: staat er een MAC-filter aan en staat dit apparaat er niet op, dan krijgt het geen toegang.
-        return blockedByFilter(level, entity, device) ? null : entity;
+        return level.getBlockEntity(core) instanceof SecurityCoreBlockEntity entity ? entity : null;
     }
 
     /** Hoofdstuk 148: houdt het MAC-filter van deze kern dit apparaat buiten? */

@@ -46,7 +46,10 @@ public class HackingLaptopItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            com.senne.imttech.security.os.SecurityOs.promptLogin(serverPlayer, stack);
+            // Hoofdstuk 148: kijk je naar een netwerk- of PoE-kabel, dan hang je de laptop daar aan (zie CableTaps).
+            if (!com.senne.imttech.lan.CableTaps.use(serverPlayer, stack)) {
+                com.senne.imttech.security.os.SecurityOs.promptLogin(serverPlayer, stack);
+            }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -56,6 +59,7 @@ public class HackingLaptopItem extends Item {
         tooltip.add(Component.translatable("tooltip.imttech.hacking_laptop").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.imttech.hacking_laptop.use").withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("tooltip.imttech.hacking_laptop.ssh").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable("tooltip.imttech.hacking_laptop.tap").withStyle(ChatFormatting.DARK_AQUA));
         String lastIp = stack.get(com.senne.imttech.registry.ModDataComponents.LAST_IP.get());
         if (lastIp != null && !lastIp.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.imttech.hacking_laptop.last_ip", lastIp).withStyle(ChatFormatting.GRAY));

@@ -2444,4 +2444,46 @@ public final class NetworkGameTests {
         check(coreOf(helper, other) == core, "Zonder filter hoort een lezer niet bij de kern");
         helper.succeed();
     }
+
+    /**
+     * Hoofdstuk 148: met de Hacking Laptop op een open netwerkkabel. Zonder filter kom je binnen en krijg je het publieke IP;
+     * met een filter waar je niet op staat, is de poort dicht maar lees je de MAC-adressen mee; met shift kopieer je er een
+     * (spoofing), en staat dat adres op de lijst, dan kom je er wel in.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "lan")
+    public static void laptop_taps_an_open_cable_and_can_spoof_a_mac(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(12, 4, 8), "lan-tap");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos reader = new BlockPos(12, 3, 3);
+        helper.setBlock(reader, ModBlocks.KEYCARD_READER.get());
+        helper.setBlock(new BlockPos(12, 2, 2), Blocks.STONE);
+        line(helper, CableKind.NETWORK, new BlockPos(2, 3, 3), new BlockPos(12, 3, 3));
+        line(helper, CableKind.NETWORK, new BlockPos(12, 3, 2), new BlockPos(12, 3, 2));
+        ZoneGameTests.lookDownAt(helper, owner, new BlockPos(12, 2, 2));
+        ItemStack laptop = new ItemStack(ModItems.HACKING_LAPTOP.get());
+        String readerMac = com.senne.imttech.security.net.DeviceAddresses.mac(level.dimension(), helper.absolutePos(reader));
+        check(com.senne.imttech.lan.CableTaps.use(owner, laptop), "De laptop deed niets op een netwerkkabel");
+        check(core.ip().equals(laptop.get(com.senne.imttech.registry.ModDataComponents.LAST_IP.get())),
+                "Zonder filter kreeg de laptop het IP van de kern niet");
+        check(com.senne.imttech.lan.CableTaps.sniffedBy(laptop).contains(readerMac), "De laptop las het MAC van de lezer niet mee");
+        laptop.remove(com.senne.imttech.registry.ModDataComponents.LAST_IP.get());
+        // Filter aan, niemand op de lijst: de poort is dicht.
+        core.setMacFilter(true);
+        check(com.senne.imttech.lan.CableTaps.use(owner, laptop), "De laptop deed niets op een kabel met filter");
+        check(laptop.get(com.senne.imttech.registry.ModDataComponents.LAST_IP.get()) == null,
+                "De laptop kwam binnen terwijl zijn MAC niet op de lijst staat");
+        // Shift: hij bootst het MAC van de lezer na. Dat adres staat niet op de lijst: nog dicht. Op de lijst: open.
+        owner.setShiftKeyDown(true);
+        for (int i = 0; i < 20 && !com.senne.imttech.lan.CableTaps.laptopMac(owner, laptop).equals(readerMac); i++) {
+            com.senne.imttech.lan.CableTaps.use(owner, laptop); // elke shift-klik is het volgende MAC dat hij meelas
+        }
+        owner.setShiftKeyDown(false);
+        check(com.senne.imttech.lan.CableTaps.laptopMac(owner, laptop).equals(readerMac), "De laptop bootst het MAC niet na");
+        core.allowMac(readerMac, true);
+        com.senne.imttech.lan.CableTaps.use(owner, laptop);
+        check(core.ip().equals(laptop.get(com.senne.imttech.registry.ModDataComponents.LAST_IP.get())),
+                "Met een nagemaakt MAC dat op de lijst staat kwam de laptop er niet in");
+        helper.succeed();
+    }
 }
