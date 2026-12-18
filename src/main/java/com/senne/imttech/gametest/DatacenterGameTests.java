@@ -432,6 +432,78 @@ public final class DatacenterGameTests {
     }
 
     /**
+     * Waypoints van brillen reizen mee met een SSD die uit het rack gaat (jouw wens, 18 dec): past alles niet meer, dan gaan de
+     * waypoints van de online speler van achteren af mee; de SSD terug in het rack geeft ze weer terug.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "datacenter")
+    public static void datacenter_ssd_takes_glasses_waypoints_along(GameTestHelper helper) {
+        float coreMb = ImtConfig.Logic.CORE_STORAGE_MB;
+        float ssdGb = ImtConfig.Logic.SSD_GB;
+        float blockMb = ImtConfig.Logic.BLOCK_MB;
+        float waypointMb = ImtConfig.Uplink.WAYPOINT_MB;
+        float logMb = ImtConfig.Logic.LOG_LINE_MB;
+        ServerLevel level = helper.getLevel();
+        Setup setup = datacenter(helper);
+        SecurityCoreBlockEntity core = setup.core();
+        BlockPos bPos = setup.rack().east();
+        helper.setBlock(bPos, ModBlocks.SERVER_RACK.get());
+        ServerRackBlockEntity second = (ServerRackBlockEntity) helper.getBlockEntity(bPos);
+        second.insert(new ItemStack(ModItems.SERVER_SSD.get()));
+        helper.runAfterDelay(3, () -> {
+            try {
+                // Elke SSD is 3 MB groot, een waypoint neemt 2 MB: samen 6 MB, 3 waypoints (6 MB) passen dus niet op één SSD.
+                ImtConfig.Logic.CORE_STORAGE_MB = 0.0f;
+                ImtConfig.Logic.BLOCK_MB = 1.0f;
+                ImtConfig.Logic.SSD_GB = 3.0f / 1000.0f;
+                ImtConfig.Uplink.WAYPOINT_MB = 2.0f;
+                ImtConfig.Logic.LOG_LINE_MB = 0.0f;
+                com.senne.imttech.logic.DatacenterGlasses.overrideRequired(true);
+                ImtTechGameTests.startServer(helper, setup.rack(), core);
+                ImtTechGameTests.startServer(helper, bPos, core);
+                settle(level, core, 1);
+                ServerPlayer player = setup.owner();
+                core.ensureSystem(level);
+                core.setPassword("waypoints", level.random);
+                com.senne.imttech.logic.GlassesUplink.connect(player, core.ip(), "waypoints");
+                java.util.List<com.senne.imttech.nav.Waypoint> points = new java.util.ArrayList<>();
+                for (int i = 0; i < 3; i++) {
+                    points.add(new com.senne.imttech.nav.Waypoint("P" + i, level.dimension(), player.blockPosition(),
+                            com.senne.imttech.nav.Waypoint.COLORS[0]));
+                }
+                player.setData(com.senne.imttech.registry.ModAttachments.WAYPOINTS,
+                        new com.senne.imttech.nav.ImtWaypoints(points, 2));
+                com.senne.imttech.logic.DatacenterGlasses.rememberNow(player);
+                settle(level, core, 1);
+                ItemStack taken = ItemStack.EMPTY;
+                for (int slot = 0; slot < second.parts().getContainerSize() && taken.isEmpty(); slot++) {
+                    if (second.parts().getItem(slot).is(ModItems.SERVER_SSD.get())) {
+                        taken = second.parts().removeItem(slot, 1);
+                    }
+                }
+                var data = taken.get(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get());
+                check(data != null && data.getList("Waypoints", 10).size() == 1, "De SSD zou waypoints moeten meenemen: " + data);
+                int left = player.getData(com.senne.imttech.registry.ModAttachments.WAYPOINTS).waypoints().size();
+                check(left == 1, "Op 3 MB (1 SSD) past 1 waypoint van 2 MB; de speler houdt er " + left);
+                check(player.getData(com.senne.imttech.registry.ModAttachments.WAYPOINTS).active()
+                        == com.senne.imttech.nav.ImtWaypoints.NONE, "Het actieve waypoint ging mee, dus hoort op niets te staan");
+                check(second.insert(taken), "De SSD zou weer in het rack moeten passen");
+                second.update(level, helper.absolutePos(bPos), level.getBlockState(helper.absolutePos(bPos)));
+                var back = player.getData(com.senne.imttech.registry.ModAttachments.WAYPOINTS).waypoints();
+                check(back.size() == 3 && back.get(2).name().equals("P2"), "De waypoints zouden terug moeten zijn: " + back);
+                helper.succeed();
+            } finally {
+                ImtConfig.Logic.CORE_STORAGE_MB = coreMb;
+                ImtConfig.Logic.SSD_GB = ssdGb;
+                ImtConfig.Logic.BLOCK_MB = blockMb;
+                ImtConfig.Uplink.WAYPOINT_MB = waypointMb;
+                ImtConfig.Logic.LOG_LINE_MB = logMb;
+                com.senne.imttech.logic.DatacenterGlasses.overrideRequired(null);
+                LogicServer.forgetAll();
+            }
+        });
+    }
+
+    /**
      * Hoofdstuk 145: een gestolen (gemijnde) kern. De dief krijgt alleen de diagrammen die in de eigen opslag van de kern
      * passen; de rest stond op de SSD's van het datacenter en blijft daar. Eigenaar en instellingen blijven.
      */

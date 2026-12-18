@@ -7,6 +7,7 @@ import com.senne.imttech.security.SecurityCoreBlockEntity;
 import com.senne.imttech.security.SecurityCores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -191,16 +192,33 @@ public class ServerRackBlockEntity extends BlockEntity implements com.senne.imtt
             moved.add(program.save());
             core.logic().remove(program.name());
         }
-        if (moved.isEmpty()) {
+        // Past er daarna nog niet alles, dan gaan ook de waypoints van brillen mee (van spelers die online zijn).
+        net.minecraft.server.MinecraftServer server = serverLevel.getServer();
+        GlobalPos datacenter = GlobalPos.of(serverLevel.dimension(), core.getBlockPos());
+        double over = usedMb(server, core, datacenter) - LogicStats.blocksMb(capacity);
+        net.minecraft.nbt.ListTag waypoints = DatacenterGlasses.takeWaypoints(server, datacenter, over);
+        if (moved.isEmpty() && waypoints.isEmpty()) {
             return;
         }
         CompoundTag data = new CompoundTag();
-        data.put("Programs", moved);
+        if (!moved.isEmpty()) {
+            data.put("Programs", moved);
+        }
+        if (!waypoints.isEmpty()) {
+            data.put("Waypoints", waypoints);
+        }
         taken.set(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get(), data);
         core.setChanged();
         core.logEvent(com.senne.imttech.security.os.EventLog.Type.ALARM, "An SSD was taken out: " + moved.size()
-                + " program" + (moved.size() == 1 ? "" : "s") + " left with it");
+                + " program" + (moved.size() == 1 ? "" : "s") + (waypoints.isEmpty() ? "" : " and glasses waypoints")
+                + " left with it");
         LogicServer.forgetAll();
+    }
+
+    /** Zoveel MB staat er op de SSD's van deze kern: diagrammen, logboek, backups van anderen en waypoints van brillen. */
+    private static double usedMb(net.minecraft.server.MinecraftServer server, SecurityCoreBlockEntity core, GlobalPos datacenter) {
+        return LogicStats.blocksMb(core.logic().blocks() + LogicStats.logBlocks(core.log().entries().size())
+                + Datacenters.get(server).storedAt(datacenter)) + DatacenterGlasses.storedMb(server, datacenter);
     }
 
     /**
@@ -231,15 +249,29 @@ public class ServerRackBlockEntity extends BlockEntity implements com.senne.imtt
                         false, program.graph(), program.source(), program.kind()));
                 added++;
             }
-            if (added > 0) {
+            // De waypoints van brillen gaan terug naar hun speler (online, bril op dit datacenter, plaats genoeg).
+            net.minecraft.nbt.ListTag savedWaypoints = data.getList("Waypoints", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            net.minecraft.nbt.ListTag leftWaypoints = savedWaypoints;
+            if (!savedWaypoints.isEmpty()) {
+                GlobalPos datacenter = GlobalPos.of(level.dimension(), core.getBlockPos());
+                double free = LogicStats.blocksMb(capacity) - usedMb(level.getServer(), core, datacenter);
+                leftWaypoints = DatacenterGlasses.returnWaypoints(level.getServer(), datacenter, savedWaypoints.copy(), free);
+            }
+            boolean waypointsBack = leftWaypoints.size() != savedWaypoints.size() || !leftWaypoints.equals(savedWaypoints);
+            if (added > 0 || waypointsBack) {
                 core.setChanged();
-                core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, added + " program" + (added == 1 ? "" : "s")
-                        + " came in on an SSD");
-                if (left.isEmpty()) {
+                core.logEvent(com.senne.imttech.security.os.EventLog.Type.DEVICE, (added > 0 ? added + " program"
+                        + (added == 1 ? "" : "s") : "glasses waypoints") + " came in on an SSD");
+                if (left.isEmpty() && leftWaypoints.isEmpty()) {
                     stack.remove(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get());
                 } else {
                     CompoundTag rest = new CompoundTag();
-                    rest.put("Programs", left);
+                    if (!left.isEmpty()) {
+                        rest.put("Programs", left);
+                    }
+                    if (!leftWaypoints.isEmpty()) {
+                        rest.put("Waypoints", leftWaypoints);
+                    }
                     stack.set(com.senne.imttech.registry.ModDataComponents.SSD_DATA.get(), rest);
                 }
                 setChanged();

@@ -472,7 +472,7 @@ public final class DatacenterGlasses {
      * ook als die speler niet online is. (Gevonden door de nalezing: wie je eraf gooide, bleef anders in de app Monitor
      * staan, en zijn waypoints bleven op je SSD's tellen tot hij weer inlogde.)
      */
-    private static boolean storesOn(MinecraftServer server, Datacenters.GlassesData data, GlobalPos datacenter) {
+    static boolean storesOn(MinecraftServer server, Datacenters.GlassesData data, GlobalPos datacenter) {
         if (data.ip().isEmpty() || data.stamp().isEmpty() || !datacenter.equals(CoreNetworkData.get(server).find(data.ip()))) {
             return false;
         }
@@ -675,6 +675,95 @@ public final class DatacenterGlasses {
         double used = LogicStats.blocksMb(serving.summary().ownBlocks() + datacenters.storedAt(serving.pos()))
                 + storedMb(server, serving.pos(), player) + glassesMb;
         return LogicStats.blocksMb(serving.summary().capacity()) - used;
+    }
+
+    // ================================================================ Mee op een SSD
+
+    /**
+     * Een SSD is uit een rack gehaald en de opslag is te klein geworden: de waypoints van brillen die op dit datacenter
+     * bewaren gaan mee op die SSD (van achteren af, tot het weer past). Alleen van spelers die online zijn: van iemand die
+     * weg is, kunnen we zijn waypoints niet pakken (die blijven staan). Geeft per speler wat meeging: {Player, Points}.
+     */
+    public static net.minecraft.nbt.ListTag takeWaypoints(MinecraftServer server, GlobalPos datacenter, double overMb) {
+        net.minecraft.nbt.ListTag taken = new net.minecraft.nbt.ListTag();
+        double each = Math.max(0.0, ImtConfig.Uplink.WAYPOINT_MB);
+        if (each <= 0 || overMb <= 0 || !required()) {
+            return taken;
+        }
+        for (Map.Entry<UUID, Datacenters.GlassesData> entry : Datacenters.get(server).glassesData().entrySet()) {
+            if (overMb <= 1.0e-6) {
+                break;
+            }
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            if (player == null || !storesOn(server, entry.getValue(), datacenter)) {
+                continue;
+            }
+            var all = player.getData(com.senne.imttech.registry.ModAttachments.WAYPOINTS);
+            int count = Math.min(all.waypoints().size(), (int) Math.ceil(overMb / each - 1.0e-9));
+            if (count <= 0) {
+                continue;
+            }
+            int keep = all.waypoints().size() - count;
+            net.minecraft.nbt.ListTag points = new net.minecraft.nbt.ListTag();
+            for (var waypoint : all.waypoints().subList(keep, all.waypoints().size())) {
+                com.senne.imttech.nav.Waypoint.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, waypoint)
+                        .result().ifPresent(points::add);
+            }
+            int active = all.active() >= keep ? com.senne.imttech.nav.ImtWaypoints.NONE : all.active();
+            player.setData(com.senne.imttech.registry.ModAttachments.WAYPOINTS,
+                    new com.senne.imttech.nav.ImtWaypoints(new java.util.ArrayList<>(all.waypoints().subList(0, keep)), active));
+            remember(player, keep);
+            overMb -= count * each;
+            net.minecraft.nbt.CompoundTag item = new net.minecraft.nbt.CompoundTag();
+            item.putUUID("Player", entry.getKey());
+            item.put("Points", points);
+            taken.add(item);
+            ImtServer.send(player, Component.literal(count + " waypoint" + (count == 1 ? "" : "s")
+                    + " left with an SSD that was taken out"), ImtMessagePayload.Level.WARNING);
+        }
+        return taken;
+    }
+
+    /**
+     * Een SSD met waypoints komt in een rack met stroom: de waypoints gaan terug naar hun speler als die online is, zijn bril
+     * op dit datacenter bewaart en er nog plaats is ({@code freeMb}). De rest blijft op de SSD; dit geeft die rest terug.
+     */
+    public static net.minecraft.nbt.ListTag returnWaypoints(MinecraftServer server, GlobalPos datacenter,
+                                                            net.minecraft.nbt.ListTag saved, double freeMb) {
+        net.minecraft.nbt.ListTag left = new net.minecraft.nbt.ListTag();
+        double each = Math.max(0.0, ImtConfig.Uplink.WAYPOINT_MB);
+        for (net.minecraft.nbt.Tag element : saved) {
+            net.minecraft.nbt.CompoundTag item = (net.minecraft.nbt.CompoundTag) element;
+            UUID id = item.getUUID("Player");
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            Datacenters.GlassesData data = Datacenters.get(server).glassesData().get(id);
+            net.minecraft.nbt.ListTag rest = new net.minecraft.nbt.ListTag();
+            if (player == null || data == null || !storesOn(server, data, datacenter)) {
+                left.add(item);
+                continue;
+            }
+            var now = player.getData(com.senne.imttech.registry.ModAttachments.WAYPOINTS);
+            java.util.List<com.senne.imttech.nav.Waypoint> list = new java.util.ArrayList<>(now.waypoints());
+            for (net.minecraft.nbt.Tag point : item.getList("Points", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                var waypoint = com.senne.imttech.nav.Waypoint.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, point).result();
+                if (waypoint.isPresent() && list.size() < 64 && each <= freeMb + 1.0e-6) {
+                    list.add(waypoint.get());
+                    freeMb -= each;
+                } else {
+                    rest.add(point);
+                }
+            }
+            if (list.size() != now.waypoints().size()) {
+                player.setData(com.senne.imttech.registry.ModAttachments.WAYPOINTS,
+                        new com.senne.imttech.nav.ImtWaypoints(list, now.active()));
+                remember(player, list.size());
+            }
+            if (!rest.isEmpty()) {
+                item.put("Points", rest);
+                left.add(item);
+            }
+        }
+        return left;
     }
 
     // ================================================================ Voor de HUD
