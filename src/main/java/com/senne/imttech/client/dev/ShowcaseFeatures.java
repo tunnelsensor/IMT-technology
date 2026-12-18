@@ -3040,6 +3040,7 @@ final class ShowcaseFeatures {
         }
     }
 
+    // ---------------------------------------------------------------- Nieuwe blokken en items (18 december)
     /** 18 december: de Vault Door, de Relay Piston, de Power Bank, de Smelter en de Interdimensional Transmitter. */
     private static void addNewBlocks() {
         add("Vault door", "Hoofdstuk 167. Een sterke deur zonder redstone: een motorblok links met rechts ervan een deur van 3 breed "
