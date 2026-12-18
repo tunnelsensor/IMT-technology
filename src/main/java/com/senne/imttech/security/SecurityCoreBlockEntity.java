@@ -183,6 +183,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private boolean blueprint;
     /** De groepen van zijn apparaten uit het kamerbestand (groep -> de groep waar hij in zit, "" = bovenaan), of null. */
     private @Nullable CompoundTag blueprintGroups;
+    /** De kubussen van de zone uit het kamerbestand, als afstand tot deze kern (6 getallen per kubus), of null. */
+    private @Nullable net.minecraft.nbt.ListTag blueprintZone;
+    /** Waar de kern naar keek toen de zone werd opgeslagen (het gebouw kan later gedraaid staan). */
+    private String blueprintFacing = "north";
 
     /**
      * Wat deze kern meegeeft aan een kamerbestand (de bouwwereld, {@code /bw save}): zijn programma's en keycardgroepen, zijn
@@ -228,6 +232,21 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             groups = blueprintGroups.copy(); // nog niet aangezet: wat hij zelf meebracht
         }
         tag.put("NetGroups", groups);
+        // De zone gaat mee als afstand tot de kern, zodat hij op elke plek weer om het gebouw ligt.
+        net.minecraft.nbt.ListTag zoneRel = new net.minecraft.nbt.ListTag();
+        if (systemId == null && blueprintZone != null) {
+            zoneRel = blueprintZone.copy();
+        } else {
+            for (ZoneBox box : zoneBoxes()) {
+                zoneRel.add(new net.minecraft.nbt.IntArrayTag(new int[] {
+                        box.min().getX() - worldPosition.getX(), box.min().getY() - worldPosition.getY(),
+                        box.min().getZ() - worldPosition.getZ(), box.max().getX() - worldPosition.getX(),
+                        box.max().getY() - worldPosition.getY(), box.max().getZ() - worldPosition.getZ()}));
+            }
+        }
+        tag.put("ZoneRel", zoneRel);
+        tag.putString("ZoneFacing", systemId == null && blueprintZone != null ? blueprintFacing
+                : getBlockState().getValue(SecurityCoreBlock.FACING).getName());
         return tag;
     }
 
@@ -248,6 +267,37 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             }
         }
         books.setTree(systemId, tree);
+    }
+
+    /** De zone uit het kamerbestand om deze kern heen zetten (een kubus die een ander in de weg zit, valt weg). */
+    private void installBlueprintZone(ServerLevel level) {
+        if (blueprintZone == null || blueprintZone.isEmpty()) {
+            return;
+        }
+        // Een gebouw dat in de wereld gedraaid neerkomt, draait de kern mee: de zone draait met dezelfde kwartslagen.
+        net.minecraft.core.Direction from = net.minecraft.core.Direction.byName(blueprintFacing);
+        net.minecraft.world.level.block.Rotation turn = net.minecraft.world.level.block.Rotation.NONE;
+        for (net.minecraft.world.level.block.Rotation r : net.minecraft.world.level.block.Rotation.values()) {
+            if (from != null && r.rotate(from) == getBlockState().getValue(SecurityCoreBlock.FACING)) {
+                turn = r;
+            }
+        }
+        List<ZoneBox> boxes = new java.util.ArrayList<>();
+        for (Tag element : blueprintZone) {
+            int[] n = ((net.minecraft.nbt.IntArrayTag) element).getAsIntArray();
+            if (n.length != 6) {
+                continue;
+            }
+            ZoneBox box = new ZoneBox(worldPosition.offset(new BlockPos(n[0], n[1], n[2]).rotate(turn)),
+                    worldPosition.offset(new BlockPos(n[3], n[4], n[5]).rotate(turn)));
+            ZoneBox fitted = box.clamp(zoneLow(), zoneHigh());
+            if (fitted != null && !zoneBoxBlocked(fitted)) {
+                boxes.add(fitted);
+            }
+        }
+        if (!boxes.isEmpty()) {
+            setZoneBoxes(boxes);
+        }
     }
 
     public SecurityCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -377,8 +427,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
                 fs.write("/etc/hostname", hostname);
             }
             installBlueprintGroups(level);
+            installBlueprintZone(level);
             blueprint = false;
             blueprintGroups = null;
+            blueprintZone = null;
             log.add(level.getGameTime(), EventLog.Type.SYSTEM, hostname + " online at " + ip);
             setChanged();
             return;
@@ -1361,6 +1413,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             if (blueprintGroups != null) {
                 tag.put("NetGroups", blueprintGroups.copy());
             }
+            if (blueprintZone != null) {
+                tag.put("ZoneRel", blueprintZone.copy());
+                tag.putString("ZoneFacing", blueprintFacing);
+            }
         }
     }
 
@@ -1513,6 +1569,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         sdCardBy = tag.hasUUID("SdCardBy") ? tag.getUUID("SdCardBy") : null;
         blueprint = tag.getBoolean("Blueprint");
         blueprintGroups = tag.contains("NetGroups", Tag.TAG_COMPOUND) ? tag.getCompound("NetGroups").copy() : null;
+        blueprintZone = tag.contains("ZoneRel", Tag.TAG_LIST) ? tag.getList("ZoneRel", Tag.TAG_INT_ARRAY).copy() : null;
+        blueprintFacing = tag.contains("ZoneFacing") ? tag.getString("ZoneFacing") : "north";
     }
 
     // ================================================================ De SD-kaart (hoofdstuk 130)

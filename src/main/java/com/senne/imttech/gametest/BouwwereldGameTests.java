@@ -180,6 +180,38 @@ public final class BouwwereldGameTests {
         helper.succeed();
     }
 
+    /** De zone van een kern uit de bouwwereld komt mee naar het nieuwe gebouw, ook als dat gedraaid staat. */
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "rooms")
+    public static void a_core_from_a_room_file_brings_its_zone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos first = new BlockPos(1, 2, 1);
+        BlockPos second = new BlockPos(9, 2, 1);
+        helper.setBlock(first, ModBlocks.SECURITY_CORE.get());
+        SecurityCoreBlockEntity source = (SecurityCoreBlockEntity) helper.getBlockEntity(first);
+        source.ensureSystem(level);
+        BlockPos at = helper.absolutePos(first);
+        source.setZoneBoxes(java.util.List.of(new com.senne.imttech.security.zone.ZoneBox(at.offset(-1, 0, -3), at.offset(2, 3, 0))));
+        helper.assertTrue(source.zoneBoxes().size() == 1, "De bronzone kwam er niet");
+        CompoundTag blueprint = source.saveBlueprint(level);
+
+        // Het nieuwe gebouw staat een kwartslag gedraaid: de kern kijkt dan een andere kant op.
+        helper.setBlock(second, ModBlocks.SECURITY_CORE.get().defaultBlockState()
+                .setValue(com.senne.imttech.security.SecurityCoreBlock.FACING, net.minecraft.core.Direction.EAST));
+        SecurityCoreBlockEntity copy = (SecurityCoreBlockEntity) helper.getBlockEntity(second);
+        copy.loadWithComponents(blueprint, level.registryAccess());
+        copy.ensureSystem(level);
+        BlockPos to = helper.absolutePos(second);
+        com.senne.imttech.security.zone.ZoneBox expected = new com.senne.imttech.security.zone.ZoneBox(
+                to.offset(new BlockPos(-1, 0, -3).rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90)),
+                to.offset(new BlockPos(2, 3, 0).rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90)));
+        helper.assertTrue(copy.zoneBoxes().equals(java.util.List.of(expected)),
+                "De zone van de kopie klopt niet: " + copy.zoneBoxes() + " in plaats van " + expected);
+
+        helper.setBlock(first, Blocks.AIR);
+        helper.setBlock(second, Blocks.AIR);
+        helper.succeed();
+    }
+
     /** Stap 5: de route van een spawnblok draait mee met het gebouw (het blok onthoudt naar waar het keek toen je hem schreef). */
     @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
     public static void a_spawn_block_route_turns_with_the_building(GameTestHelper helper) {
