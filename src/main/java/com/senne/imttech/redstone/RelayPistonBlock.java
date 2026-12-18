@@ -93,6 +93,11 @@ public class RelayPistonBlock extends PistonBaseBlock implements ImtSwitchable, 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         // Niet kijken of er redstone op staat (de basis doet dat wel).
+        // Is hij zelf verschoven door een andere zuiger? Op zijn oude plek is hij uit het netwerkboek gehaald (onRemove);
+        // op de nieuwe zet hij zich er weer in, anders verdwijnt hij uit je netwerk (en je bril) zodra hij bewoog.
+        if (movedByPiston && level instanceof ServerLevel serverLevel && !state.is(oldState.getBlock())) {
+            com.senne.imttech.security.net.Networks.register(serverLevel, pos, List.of(pos.immutable()), null);
+        }
     }
 
     /**
