@@ -86,7 +86,7 @@ final class MonitorApp {
         // Elke tegel: rechtsboven hoeveel procent er nu in gebruik is, eronder hoeveel er in totaal is (hoofdstuk 64).
         // CPU: hoe hard de CPU's en GPU's werken voor je diagrammen, van hoeveel chips.
         tile(g, font, x, y, tileW, "CPU", server.getInt("cpuUse") + "%", CPU, server.getIntArray("hCpu"), 100,
-                "core " + server.getInt("coreCpu") + " + " + server.getInt("cpu") + " CPU, " + server.getInt("gpu") + " GPU");
+                (server.getInt("coreCpu") + server.getInt("cpu")) + " CPU, " + server.getInt("gpu") + " GPU");
         x += tileW + GAP;
         // Het brein van I.M.T: hoe hard het hier werkt, van hoeveel breinkracht.
         tile(g, font, x, y, tileW, "BRAIN", server.getInt("brainUse") + "%", BRAIN, server.getIntArray("hBrain"), 100,
@@ -476,7 +476,7 @@ final class MonitorApp {
      */
     private static void renderSide(GuiGraphics g, Font font, int x, int y, int w, CompoundTag server, boolean online) {
         g.drawString(font, "SERVER", x, y, HudStyle.argb(255, HudStyle.CYAN), false);
-        int cpus = server.getInt("cpu");
+        int cpus = server.getInt("coreCpu") + server.getInt("cpu");
         int gpus = server.getInt("gpu");
         // Hoofdstuk 86: hoeveel apparaten je diagrammen gebruiken, van hoeveel de CPU's en GPU's aankunnen zonder trager te
         // worden (10 per CPU, 5 per GPU). Te veel: oranje.
