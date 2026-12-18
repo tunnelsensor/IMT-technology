@@ -1482,6 +1482,90 @@ final class ShowcaseFeatures {
                     .pause(70);
         });
 
+        add("Waypoints on the SSD", "Hoofdstuk 145 en 18 december. Het tweede datacenter (dev-vault) met twee SSD's in zijn rack; jouw bril is "
+                + "ermee verbonden en bewaart drie waypoints op die SSD's (elk waypoint is hier bijna de helft van een SSD). Eerst je "
+                + "lijst met waypoints (scherm Navigation): alle drie. Dan haal je een SSD uit het rack: de opslag past niet meer, dus "
+                + "er gaan waypoints mee op die SSD (van achteren af), de kern zegt het in het logboek en jij krijgt een melding. "
+                + "Je lijst is nu korter. Zet je de SSD terug in het rack (met stroom), dan staan de waypoints er weer.",
+                GameType.SURVIVAL, Vec3.atBottomCenterOf(DATACENTER_VAULT.offset(3, 0, 4)), 180, 20, s -> {
+            BlockPos rackPos = DATACENTER_VAULT.offset(4, 0, 0); // het tweede rack, met de tweede SSD
+            s.onServer(0, ShowcaseFeatures::buildDatacenter)
+                    .onServer(30, ShowcaseFeatures::connectDatacenters)
+                    .onServer(10, player -> {
+                        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+                        com.senne.imttech.logic.DatacenterGlasses.overrideRequired(true);
+                        // Een rack heeft maar één plek voor een SSD: een tweede rack ernaast geeft de tweede.
+                        level.setBlockAndUpdate(rackPos, ModBlocks.SERVER_RACK.get().defaultBlockState());
+                        level.setBlockAndUpdate(rackPos.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+                        if (level.getBlockEntity(rackPos.below()) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+                            charger.fill(300_000);
+                        }
+                        if (level.getBlockEntity(rackPos) instanceof com.senne.imttech.logic.ServerRackBlockEntity second) {
+                            second.insert(new ItemStack(ModItems.SERVER_SSD.get()));
+                            com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.SecurityCores.coreAt(level, rackPos);
+                            if (core != null) {
+                                com.senne.imttech.security.SecurityDevices.forget(level, core);
+                            }
+                            com.senne.imttech.logic.LogicServer.forgetAll();
+                            second.update(level, rackPos, level.getBlockState(rackPos));
+                        }
+                        // Een waypoint neemt hier 40% van een SSD: drie passen op twee SSD's, niet op één.
+                        com.senne.imttech.config.ImtConfig.Uplink.WAYPOINT_MB =
+                                (float) (com.senne.imttech.logic.LogicStats.ssdMb() * 0.4);
+                        if (level.getBlockEntity(DATACENTER_VAULT) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                            com.senne.imttech.logic.GlassesUplink.connect(player, core.ip(), "bitech1");
+                        }
+                        java.util.List<com.senne.imttech.nav.Waypoint> points = new java.util.ArrayList<>();
+                        String[] names = {"Home", "Mine", "Base"};
+                        for (int i = 0; i < names.length; i++) {
+                            points.add(new com.senne.imttech.nav.Waypoint(names[i], level.dimension(),
+                                    player.blockPosition().offset(i * 12 - 12, 0, -10), com.senne.imttech.nav.Waypoint.COLORS[i]));
+                        }
+                        player.setData(com.senne.imttech.registry.ModAttachments.WAYPOINTS, new com.senne.imttech.nav.ImtWaypoints(points, 0));
+                        com.senne.imttech.logic.DatacenterGlasses.rememberNow(player);
+                    })
+                    .pause(60)
+                    .open(10, NavigationScreen::new)
+                    .pause(60)
+                    .close(0)
+                    // Een SSD eruit: er gaan waypoints mee.
+                    .onServer(0, player -> {
+                        if (player.serverLevel().getBlockEntity(rackPos) instanceof com.senne.imttech.logic.ServerRackBlockEntity rack) {
+                            for (int slot = rack.parts().getContainerSize() - 1; slot >= 0; slot--) {
+                                if (rack.parts().getItem(slot).is(ModItems.SERVER_SSD.get())) {
+                                    player.getInventory().add(rack.parts().removeItem(slot, 1));
+                                    break;
+                                }
+                            }
+                        }
+                    })
+                    .pause(40)
+                    .open(10, NavigationScreen::new)
+                    .pause(60)
+                    .close(0)
+                    // De SSD terug: de waypoints ook.
+                    .onServer(0, player -> {
+                        if (player.serverLevel().getBlockEntity(rackPos) instanceof com.senne.imttech.logic.ServerRackBlockEntity rack) {
+                            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                                ItemStack stack = player.getInventory().getItem(i);
+                                if (stack.is(ModItems.SERVER_SSD.get()) && rack.insert(stack.copyWithCount(1))) {
+                                    player.getInventory().removeItem(i, 1);
+                                    break;
+                                }
+                            }
+                            rack.update(player.serverLevel(), rackPos, player.serverLevel().getBlockState(rackPos));
+                        }
+                    })
+                    .pause(40)
+                    .open(10, NavigationScreen::new)
+                    .pause(60)
+                    .close(0)
+                    .onServer(0, player -> {
+                        com.senne.imttech.logic.DatacenterGlasses.overrideRequired(null);
+                        com.senne.imttech.config.ImtConfig.Uplink.WAYPOINT_MB = 250.0f;
+                    });
+        });
+
         add("Protected zones", "Hoofdstuk 10: zones (in survival). Een L-vormige basis met een torentje; de kern binnen "
                 + "is van jou. Je ziet de blauwe rand: twee kubussen (waar ze tegen elkaar liggen, geen wand), met een "
                 + "raster op elke blokrand. Dan de Zone Marker in je hand: een oranje doos (een schuurtje aan de "
