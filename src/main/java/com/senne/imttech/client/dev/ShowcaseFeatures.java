@@ -2989,6 +2989,7 @@ final class ShowcaseFeatures {
         addBigUpdate();
         addGas();
         addScanners();
+        addNewBlocks();
     }
 
     /**
@@ -3025,6 +3026,145 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get()));
                     player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_COPY.get()));
                     player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.EYE_COPY.get()));
+                })
+                .pause(200));
+    }
+
+    /** Een hittegenerator met stroom op deze plek (de showcase gebruikt hem als stopcontact). */
+    private static void powerAt(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+        if (level.getBlockEntity(pos) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+            charger.fill(200_000);
+        }
+    }
+
+    /** 18 december: de Vault Door, de Relay Piston, de Power Bank, de Smelter en de Interdimensional Transmitter. */
+    private static void addNewBlocks() {
+        add("Vault door", "Hoofdstuk 167. Een sterke deur zonder redstone: een motorblok links met rechts ervan een deur van 3 breed "
+                + "en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). Onder de motor een "
+                + "hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Vault door\" in de bril, de stem of een "
+                + "diagram): de panelen verdwijnen; dan gaat hij weer dicht.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos motor = player.blockPosition().offset(-2, 0, -4);
+                    for (int x = -2; x <= 6; x++) {
+                        for (int y = -1; y <= 4; y++) {
+                            level.setBlockAndUpdate(motor.offset(x, y, 0), y < 0 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                    for (int y = 0; y <= 3; y++) {
+                        level.setBlockAndUpdate(motor.offset(-1, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                        level.setBlockAndUpdate(motor.offset(4, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                    for (int x = 1; x <= 3; x++) {
+                        level.setBlockAndUpdate(motor.offset(x, 2, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                        level.setBlockAndUpdate(motor.offset(x, 3, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                    level.setBlockAndUpdate(motor, ModBlocks.VAULT_DOOR.get().defaultBlockState()
+                            .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, Direction.SOUTH));
+                    powerAt(level, motor.below());
+                    com.senne.imttech.vault.VaultDoorBlock.resize(level, motor, level.getBlockState(motor), 3, 2);
+                    player.getInventory().add(new ItemStack(ModItems.VAULT_DOOR.get()));
+                })
+                .pause(80)
+                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
+                        player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.ON, 0))
+                .pause(100)
+                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
+                        player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0))
+                .pause(80));
+
+        add("Relay Piston", "Hoofdstuk 166. Twee zuigers van I.M.T (een gewone en een plakkerige) die geen redstone willen maar "
+                + "relais-commando's: voor elke staat een stenen blok. Na een paar seconden gaat de gewone aan (de steen schuift "
+                + "een blok op), dan de plakkerige, die zijn blok terugtrekt. Dan beide uit. Ze lijken op een zuiger met een blauw "
+                + "randje.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos base = player.blockPosition().offset(0, 0, -4);
+                    for (int x = -4; x <= 4; x++) {
+                        level.setBlockAndUpdate(base.offset(x, -1, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                    level.setBlockAndUpdate(base.offset(-2, 0, 0), ModBlocks.RELAY_PISTON.get().defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP));
+                    level.setBlockAndUpdate(base.offset(-2, 1, 0), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(2, 0, 0), ModBlocks.RELAY_STICKY_PISTON.get().defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP));
+                    level.setBlockAndUpdate(base.offset(2, 1, 0), Blocks.OAK_PLANKS.defaultBlockState());
+                })
+                .pause(60)
+                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
+                        player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.ON, 0))
+                .pause(60)
+                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
+                        player.blockPosition().offset(2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.ON, 0))
+                .pause(60)
+                .onServer(0, player -> {
+                    com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(), player.blockPosition().offset(2, 0, -4), -1,
+                            com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0);
+                    com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(), player.blockPosition().offset(-2, 0, -4), -1,
+                            com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0);
+                })
+                .pause(80));
+
+        add("Power banks", "Hoofdstuk 150. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
+                + "onder de items), en je bril staat bijna leeg. Elke seconde stroomt er stroom uit de powerbanks in je bril: kijk "
+                + "naar de energiebalk links boven in je HUD die oploopt, en naar de balkjes van de banken die leeglopen.",
+                at(ShowcaseScene.START), 180, 0, s -> s
+                .onServer(0, player -> {
+                    for (var bank : new com.senne.imttech.weapons.PowerBankItem[] {ModItems.POWER_BANK_SMALL.get(),
+                            ModItems.POWER_BANK_MEDIUM.get(), ModItems.POWER_BANK_LARGE.get()}) {
+                        player.getInventory().add(bank.full());
+                    }
+                    ItemStack glasses = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+                    if (!glasses.isEmpty() && com.senne.imttech.imt.ImtData.getExactEnergy(glasses) > 0) {
+                        com.senne.imttech.imt.ImtData.addEnergy(glasses, (int) -com.senne.imttech.imt.ImtData.getExactEnergy(glasses) + 50);
+                    }
+                })
+                .pause(300));
+
+        add("Smelter and cast", "Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
+                + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
+                + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
+                at(ShowcaseScene.START), 180, 15, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos center = player.blockPosition().offset(0, 1, -6);
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            for (int dz = -1; dz <= 1; dz++) {
+                                if (dx != 0 || dy != 0 || dz != 0) {
+                                    level.setBlockAndUpdate(center.offset(dx, dy, dz), ModBlocks.SMELTER_CASING.get().defaultBlockState());
+                                }
+                            }
+                        }
+                    }
+                    BlockPos front = center.south();
+                    level.setBlockAndUpdate(front, ModBlocks.SMELTER.get().defaultBlockState()
+                            .setValue(com.senne.imttech.resources.SmelterBlock.FACING, Direction.SOUTH));
+                    level.setBlockAndUpdate(front.south(), ModBlocks.CAST.get().defaultBlockState());
+                    powerAt(level, center.east(2));
+                    if (level.getBlockEntity(front) instanceof com.senne.imttech.resources.SmelterBlockEntity smelter) {
+                        smelter.handler().insertItem(0, new ItemStack(Items.IRON_NUGGET, 9), false);
+                    }
+                    player.getInventory().add(new ItemStack(ModItems.SMELTER.get()));
+                    player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
+                })
+                .pause(400));
+
+        add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter met stroom van een hittegenerator "
+                + "onder hem, en een Hacking Laptop en I.M.T Phone in je hotbar. Het blok laat een laptop of telefoon een kern in een "
+                + "andere dimensie bereiken (zet er een in de Nether en een in de Overworld). Hier zie je hoe hij eruitziet; "
+                + "rechtsklik erop voor zijn scherm.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlockAndUpdate(at, ModBlocks.INTERDIMENSIONAL_TRANSMITTER.get().defaultBlockState());
+                    powerAt(level, at.east(2));
+                    player.getInventory().add(new ItemStack(ModItems.INTERDIMENSIONAL_TRANSMITTER.get()));
                 })
                 .pause(200));
     }
