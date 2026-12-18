@@ -3263,20 +3263,43 @@ final class ShowcaseFeatures {
                 })
                 .pause(400));
 
-        add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter met stroom van een hittegenerator "
-                + "onder hem, en een Hacking Laptop en I.M.T Phone in je hotbar. Het blok laat een laptop of telefoon een kern in een "
-                + "andere dimensie bereiken (zet er een in de Nether en een in de Overworld). Hier zie je hoe hij eruitziet; "
-                + "rechtsklik erop voor zijn scherm.",
-                at(ShowcaseScene.START), 180, 10, s -> s
-                .onServer(0, player -> {
-                    ServerLevel level = player.serverLevel();
-                    BlockPos at = player.blockPosition().offset(0, 0, -3);
-                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
-                    level.setBlockAndUpdate(at, ModBlocks.INTERDIMENSIONAL_TRANSMITTER.get().defaultBlockState());
-                    powerAt(level, at.east(2));
-                    player.getInventory().add(new ItemStack(ModItems.INTERDIMENSIONAL_TRANSMITTER.get()));
-                })
-                .pause(200));
+        add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter op een steenvloer, in je hotbar een Hacking Laptop en "
+                + "een I.M.T Phone. Zo'n blok laat een laptop, telefoon of forward een kern in een andere dimensie bereiken: je "
+                + "hebt er een nodig bij de kern (zijn dimensie) en een bij jou (in jouw dimensie), allebei met stroom. Eerst "
+                + "staat hij zonder stroom: dood, geen lampje. Dan komt er een hittegenerator onder (hij betaalt altijd stroom, "
+                + "ook als het netwerk-onderdeel uit staat) en na een paar seconden springt hij online en licht hij op. Haal je de "
+                + "stroom weer weg, dan gaat hij uit en is de verbinding met de andere dimensies weg. (Dat laatste, een laptop "
+                + "die echt een kern in de Nether bereikt, zie je in How it works bij Forward.)",
+                at(ShowcaseScene.START), 180, 10, s -> {
+            BlockPos[] at = new BlockPos[1];
+            s.onServer(0, player -> {
+                        ServerLevel level = player.serverLevel();
+                        at[0] = player.blockPosition().offset(0, 0, -3);
+                        level.setBlockAndUpdate(at[0].below(), Blocks.STONE_BRICKS.defaultBlockState());
+                        level.setBlockAndUpdate(at[0], ModBlocks.INTERDIMENSIONAL_TRANSMITTER.get().defaultBlockState());
+                        player.getInventory().add(new ItemStack(ModItems.INTERDIMENSIONAL_TRANSMITTER.get()));
+                        player.getInventory().add(new ItemStack(ModItems.HACKING_LAPTOP.get()));
+                    })
+                    .pause(80)
+                    // Stroom ernaast: hij springt online.
+                    .onServer(0, player -> {
+                        ServerLevel level = player.serverLevel();
+                        powerAt(level, at[0].below());
+                        if (level.getBlockEntity(at[0]) instanceof com.senne.imttech.lan.TransmitterBlockEntity tx) {
+                            tx.updateOnline(level);
+                        }
+                    })
+                    .pause(100)
+                    // De stroom weg: weer uit.
+                    .onServer(0, player -> {
+                        ServerLevel level = player.serverLevel();
+                        level.setBlockAndUpdate(at[0].below(), Blocks.STONE_BRICKS.defaultBlockState());
+                        if (level.getBlockEntity(at[0]) instanceof com.senne.imttech.lan.TransmitterBlockEntity tx) {
+                            tx.updateOnline(level);
+                        }
+                    })
+                    .pause(100);
+        });
     }
 
     /** 18 december: de Pump, het zeefblok (Sieve) en de Belt van hoofdstuk 142. */
