@@ -2486,4 +2486,65 @@ public final class NetworkGameTests {
                 "Met een nagemaakt MAC dat op de lijst staat kwam de laptop er niet in");
         helper.succeed();
     }
+
+    // ================================================================ Relay piston en het netwerk
+
+    private static net.minecraft.world.level.block.state.BlockState relayPiston(net.minecraft.core.Direction facing) {
+        return ModBlocks.RELAY_PISTON.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, facing);
+    }
+
+    /** Een relay piston luistert alleen als hij een weg naar een kern heeft: eerst niet, met een netwerkkabel wel. */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "lan")
+    public static void relay_piston_needs_a_network(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 3, 5), "lan-piston");
+        ForwardGameTests.poweredCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos pistonPos = new BlockPos(8, 3, 2);
+        helper.setBlock(pistonPos, relayPiston(net.minecraft.core.Direction.EAST));
+        BlockPos abs = helper.absolutePos(pistonPos);
+        check(!ImtRedstone.switchAt(level, abs, -1, ImtRedstone.Op.ON, 20), "Een relay piston zonder netwerk luisterde toch");
+        check(!helper.getBlockState(pistonPos).getValue(com.senne.imttech.redstone.RelayPistonBlock.ON),
+                "Een relay piston zonder netwerk ging toch aan");
+        line(helper, CableKind.NETWORK, new BlockPos(3, 3, 2), new BlockPos(7, 3, 2));
+        check(ImtRedstone.switchAt(level, abs, -1, ImtRedstone.Op.ON, 20), "Met een netwerkkabel luistert de relay piston niet");
+        check(helper.getBlockState(pistonPos).getValue(com.senne.imttech.redstone.RelayPistonBlock.ON),
+                "Met een netwerkkabel ging de relay piston niet aan");
+        Cables.remove(CableKind.NETWORK, level, helper.absolutePos(new BlockPos(5, 3, 2)));
+        check(!ImtRedstone.switchAt(level, abs, -1, ImtRedstone.Op.OFF, 20), "Na het doorknippen luisterde de relay piston nog");
+        helper.succeed();
+    }
+
+    /** Een relay piston die door een andere zuiger wordt weggeduwd, blijft in het netwerkboek van de kern staan. */
+    @GameTest(template = ARENA, timeoutTicks = 80, batch = "lan")
+    public static void relay_piston_stays_on_the_network_when_pushed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 3, 8), "lan-piston-push");
+        SecurityCoreBlockEntity core = ForwardGameTests.poweredCore(helper, new BlockPos(2, 3, 2), owner);
+        // Zonder kabel: een Access Point (draadloos aan de kern) geeft hem zijn netwerk.
+        BlockPos router = router(helper, new BlockPos(8, 3, 9));
+        BlockPos from = new BlockPos(4, 3, 6);
+        BlockPos to = new BlockPos(4, 3, 7);
+        helper.setBlock(from, relayPiston(net.minecraft.core.Direction.EAST));
+        BlockPos fromAbs = helper.absolutePos(from);
+        BlockPos toAbs = helper.absolutePos(to);
+        check(Routers.link(level, router, core.getBlockPos()) && Routers.link(level, router, fromAbs),
+                "Het Access Point verbond de kern en de relay piston niet");
+        ImtRedstone.register(owner, fromAbs);
+        check(com.senne.imttech.security.net.Networks.entryOf(level, List.of(fromAbs)) != null,
+                "De relay piston kwam niet in het netwerk van de kern");
+        // Een gewone zuiger duwt hem een blok op, met een redstoneblok ernaast.
+        helper.setBlock(new BlockPos(4, 3, 5), Blocks.PISTON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        helper.setBlock(new BlockPos(5, 3, 5), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(30, () -> {
+            check(helper.getBlockState(to).getBlock() instanceof com.senne.imttech.redstone.RelayPistonBlock,
+                    "De zuiger duwde de relay piston niet op");
+            check(com.senne.imttech.security.net.Networks.entryOf(level, List.of(toAbs)) != null,
+                    "De relay piston verdween uit het netwerk toen hij verschoven werd");
+            check(com.senne.imttech.security.net.Networks.entryOf(level, List.of(fromAbs)) == null,
+                    "Zijn oude plek staat nog in het netwerkboek");
+            helper.succeed();
+        });
+    }
 }

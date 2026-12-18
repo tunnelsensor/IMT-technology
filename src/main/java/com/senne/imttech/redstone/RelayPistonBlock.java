@@ -96,6 +96,8 @@ public class RelayPistonBlock extends PistonBaseBlock implements ImtSwitchable, 
         // Is hij zelf verschoven door een andere zuiger? Op zijn oude plek is hij uit het netwerkboek gehaald (onRemove);
         // op de nieuwe zet hij zich er weer in, anders verdwijnt hij uit je netwerk (en je bril) zodra hij bewoog.
         if (movedByPiston && level instanceof ServerLevel serverLevel && !state.is(oldState.getBlock())) {
+            // Eerst weer aan een Access Point in de buurt (de oude verbinding hoorde bij de oude plek), dan in het boek.
+            com.senne.imttech.lan.Routers.autoJoin(serverLevel, pos, null);
             com.senne.imttech.security.net.Networks.register(serverLevel, pos, List.of(pos.immutable()), null);
         }
     }
