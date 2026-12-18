@@ -95,9 +95,39 @@ public final class LogicStats {
         return Math.max(0.0, Math.min(1.0, ramSticks * ramStickMb() / ramNeed));
     }
 
-    /** Zoveel diagrammen kunnen tegelijk bezig zijn met zoveel RAM-latjes (een bezig diagram neemt RUN_MB in). */
+    /** Voor de tests: de CPU en het RAM van de kern zelf aan (true) of uit (false), of null = vanzelf. */
+    private static @Nullable Boolean coreHardwareOverride;
+
+    /**
+     * Heeft de kern zelf een CPU en RAM? Altijd, behalve in de automatische tests ({@code gradlew runGameTestServer}): daar
+     * staan ze uit, zodat de vele tests die een server zonder racks als "offline" gebruiken hetzelfde blijven; de tests
+     * van de kern zelf zetten ze aan met {@link #overrideCoreHardware}.
+     */
+    private static boolean coreHardware() {
+        Boolean forced = coreHardwareOverride;
+        return forced != null ? forced : !(ServerLifecycleHooks.getCurrentServer() instanceof GameTestServer);
+    }
+
+    /** Alleen voor de tests: de CPU en het RAM van de kern aan (true), uit (false), of met null weer vanzelf. */
+    public static void overrideCoreHardware(@Nullable Boolean on) {
+        coreHardwareOverride = on;
+        LogicServer.forgetAll();
+    }
+
+    /** Zoveel CPU's heeft de kern zelf (hele getallen): daardoor werken diagrammen ook zonder serverracks. */
+    public static int coreCpus() {
+        return coreHardware() ? Math.max(0, Math.round(ImtConfig.Logic.CORE_CPUS)) : 0;
+    }
+
+    /** Zoveel MB RAM heeft de kern zelf, naast de latjes in de racks. */
+    public static double coreRamMb() {
+        return coreHardware() ? Math.max(0.0, ImtConfig.Logic.CORE_RAM_MB) : 0.0;
+    }
+
+    /** Zoveel diagrammen kunnen tegelijk bezig zijn met het RAM van de kern en zoveel latjes (een bezig diagram neemt RUN_MB in). */
     public static int maxRuns(int ramSticks) {
-        return (int) Math.min(Integer.MAX_VALUE, Math.floor(ramSticks * ramStickMb() / Math.max(0.001, ImtConfig.Logic.RUN_MB)));
+        return (int) Math.min(Integer.MAX_VALUE,
+                Math.floor((coreRamMb() + ramSticks * ramStickMb()) / Math.max(0.001, ImtConfig.Logic.RUN_MB)));
     }
 
     /** Zoveel MB eigen opslag heeft de kern zelf (hoofdstuk 145), zonder SSD. */

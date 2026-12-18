@@ -132,14 +132,14 @@ public final class DatacenterGameTests {
             rack.insert(new ItemStack(ModItems.SERVER_CPU.get()));
             LogicServer.Stats both = LogicServer.stats(level, setup.core());
             double fedBoth = LogicStats.fed(2, 1);
-            check(Math.abs(both.logicPower() - 1.5 * fedBoth) < 1.0e-9 && Math.abs(both.brainPower() - 3.0 * fedBoth) < 1.0e-9,
+            check(Math.abs(both.logicPower() - (LogicStats.coreCpus() + 1.5 * fedBoth)) < 1.0e-9 && Math.abs(both.brainPower() - 3.0 * fedBoth) < 1.0e-9,
                     "CPU + GPU zou 1.5 Logic en 3 brein moeten zijn (maal " + fedBoth + " voor het RAM): " + both.logicPower()
                             + " / " + both.brainPower());
             // In de automatische tests wacht een diagram hooguit TEST_LOGIC_MAX_DELAY_TICKS (zie LogicStats.logicMaxDelayTicks).
             check(both.reactionTicks() <= LogicStats.TEST_LOGIC_MAX_DELAY_TICKS
                             && LogicStats.reactionTicks(1, 99) == LogicStats.TEST_LOGIC_MAX_DELAY_TICKS,
                     "In de tests zou een server snel moeten reageren: " + both.reactionTicks());
-            // Geen CPU en geen GPU: de server zegt wat er mist.
+            // Geen CPU en geen GPU in de racks (en in de tests geen CPU in de kern zelf): de server zegt wat er mist.
             rack.parts().setItem(0, ItemStack.EMPTY);
             rack.parts().setItem(1, ItemStack.EMPTY);
             LogicServer.Stats none = LogicServer.stats(level, setup.core());
@@ -147,6 +147,35 @@ public final class DatacenterGameTests {
                     "Zonder CPU of GPU zou de server dat moeten zeggen, niet: " + none.problem());
             helper.succeed();
         });
+    }
+
+    /**
+     * De kern heeft zelf een CPU, RAM en opslag: zonder één serverrack draaien de diagrammen, het zegt Online en de
+     * Monitor ziet de eigen hardware van de kern. Het brein van I.M.T heeft er niets aan (dat vraagt echte racks).
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "datacenter")
+    public static void datacenter_core_runs_without_racks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(5, 3, 5));
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        LogicStats.overrideCoreHardware(true);
+        try {
+            LogicServer.Stats stats = LogicServer.stats(level, core);
+            check(stats.racks() == 0 && stats.online() && stats.problem() == null,
+                    "Zonder racks zou de kern zelf moeten draaien: " + stats.problem());
+            check(Math.abs(stats.logicPower() - LogicStats.coreCpus()) < 1.0e-9 && stats.coreCpus() >= 1
+                            && stats.ramMb() == LogicStats.coreRamMb() && stats.ramMb() > 0 && stats.maxRuns() >= 1,
+                    "De kern zelf zou een CPU en RAM moeten hebben: " + stats.logicPower() + " / " + stats.ramMb());
+            check(stats.storageMb() == LogicStats.coreMb() && stats.brainPower() == 0.0 && stats.brainDelayTicks() == -1,
+                    "Opslag van de kern zelf, maar geen brein zonder racks: " + stats.storageMb() + " / " + stats.brainPower());
+            CompoundTag snapshot = LogicServer.snapshot(level, core);
+            check(snapshot.getInt("coreCpu") == LogicStats.coreCpus() && snapshot.getDouble("coreRamMb") == LogicStats.coreRamMb()
+                            && snapshot.getDouble("coreStorageMb") == LogicStats.coreMb() && snapshot.getBoolean("online"),
+                    "De Monitor zou de hardware van de kern moeten zien: " + snapshot);
+            helper.succeed();
+        } finally {
+            LogicStats.overrideCoreHardware(null);
+        }
     }
 
     /**

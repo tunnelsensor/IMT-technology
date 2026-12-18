@@ -54,32 +54,36 @@ public final class LogicServer {
     public record Stats(int racks, int cpus, int gpus, int ram, int ssd, int fans, boolean coreOnline,
                         Set<BlockPos> cluster, long time, double temperature, int devices, int revision,
                         int logBlocks) {
-        /** Draait de server? (De kern heeft stroom, en er is minstens één CPU, RAM en SSD.) */
+        /**
+         * Draait de server? De kern heeft zelf een CPU, RAM en opslag (zie LogicStats.coreCpus), dus met stroom werken de
+         * diagrammen ook zonder serverracks; racks voegen er kracht, RAM en opslag aan toe.
+         */
         public boolean online() {
             return problem() == null;
         }
 
         /** Waarom hij niet draait (in het Engels: je ziet het in het spel), of null. */
         public @Nullable String problem() {
-            if (racks == 0) {
-                return "No server racks in this network";
-            }
             if (!coreOnline) {
                 return "The security core has no power";
             }
-            if (cpus == 0 && gpus == 0 && ram == 0 && ssd == 0 && fans == 0) {
-                return "The server racks are empty or have no power";
-            }
-            if (cpus == 0 && gpus == 0) {
+            if (coreCpus() + cpus + gpus == 0) {
                 return "The server needs a CPU or GPU";
             }
-            if (ram == 0) {
+            if (coreRamMb() + ram == 0) {
                 return "The server needs RAM";
             }
-            if (ssd == 0) {
-                return "The server needs an SSD";
-            }
             return null;
+        }
+
+        /** De CPU('s) van de kern zelf. */
+        public int coreCpus() {
+            return LogicStats.coreCpus();
+        }
+
+        /** Het RAM van de kern zelf (MB). */
+        public double coreRamMb() {
+            return LogicStats.coreRamMb();
         }
 
         /** CPU's en GPU's samen (zij hebben het RAM nodig). */
@@ -95,9 +99,13 @@ public final class LogicServer {
             return LogicStats.fed(processors(), ram);
         }
 
-        /** Rekenkracht voor Logic (je diagrammen): een CPU telt 1, een GPU ½, maal wat het geheugen voedt. */
+        /**
+         * Rekenkracht voor Logic (je diagrammen): de CPU van de kern zelf (die heeft zijn eigen RAM), plus een CPU in een rack 1
+         * en een GPU ½, maal wat het geheugen voedt.
+         */
         public double logicPower() {
-            return (cpus * LogicStats.logicPower(ServerPartItem.Kind.CPU) + gpus * LogicStats.logicPower(ServerPartItem.Kind.GPU))
+            return coreCpus() * LogicStats.logicPower(ServerPartItem.Kind.CPU)
+                    + (cpus * LogicStats.logicPower(ServerPartItem.Kind.CPU) + gpus * LogicStats.logicPower(ServerPartItem.Kind.GPU))
                     * fed();
         }
 
@@ -107,8 +115,13 @@ public final class LogicServer {
                     * fed();
         }
 
-        /** Zoveel MB RAM heeft de server (alle latjes in racks die meedraaien). */
+        /** Zoveel MB RAM heeft de server: dat van de kern zelf plus alle latjes in racks die meedraaien. */
         public double ramMb() {
+            return coreRamMb() + rackRamMb();
+        }
+
+        /** Zoveel MB RAM zit er in de racks (alleen dit voedt de CPU's en GPU's in de racks). */
+        public double rackRamMb() {
             return ram * LogicStats.ramStickMb();
         }
 
@@ -285,6 +298,10 @@ public final class LogicServer {
         tag.putInt("ram", stats.ram());
         tag.putInt("ssd", stats.ssd());
         tag.putInt("fan", stats.fans());
+        // De kern zelf heeft ook een CPU, RAM en opslag (zie LogicStats.coreCpus): zo werken diagrammen zonder racks.
+        tag.putInt("coreCpu", stats.coreCpus());
+        tag.putDouble("coreRamMb", stats.coreRamMb());
+        tag.putDouble("coreStorageMb", LogicStats.coreMb());
         tag.putBoolean("online", stats.online());
         String problem = stats.problem();
         if (problem != null) {

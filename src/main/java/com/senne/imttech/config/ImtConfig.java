@@ -1669,6 +1669,14 @@ public final class ImtConfig {
         @Tunable(value = "How many MB of storage the security core has itself, without any SSD (enough to program a little "
                 + "without a datacenter). Everything beyond that lives on SSDs", min = 0)
         public static float CORE_STORAGE_MB = 20.0f;
+        /** De kern heeft zelf een CPU: diagrammen werken ook zonder serverracks (die komen er dan bovenop). */
+        @Tunable(value = "How many CPUs the security core has itself, so diagrams work without any server rack (rack CPUs "
+                + "come on top). 0 = the core can't run diagrams alone", min = 0, max = 16)
+        public static float CORE_CPUS = 1.0f;
+        /** De kern heeft zelf RAM (MB): genoeg voor een paar diagrammen tegelijk zonder racks. */
+        @Tunable(value = "How many MB of RAM the security core has itself (a busy diagram takes runMb of it). RAM sticks in "
+                + "racks come on top", min = 0)
+        public static float CORE_RAM_MB = 1000.0f;
         /** Zoveel GB past er op één SSD (1000 = 1 TB): alleen opslag, een SSD maakt niets sneller. */
         @Tunable(value = "How many GB one SSD holds (1000 = 1 TB). SSDs only store your diagrams and backups: they don't "
                 + "make anything faster", min = 0.001)

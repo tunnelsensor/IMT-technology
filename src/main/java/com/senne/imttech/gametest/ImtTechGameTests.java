@@ -1393,16 +1393,16 @@ public final class ImtTechGameTests {
                 throw new GameTestAssertException("De server telt verkeerd: " + stats);
             }
             // Twee CPU's met één latje RAM (hoofdstuk 64: is dat te weinig voor twee CPU's, dan draaien ze naar verhouding).
-            int expected = LogicStats.reactionTicks(2.0 * LogicStats.logicPower(com.senne.imttech.logic.ServerPartItem.Kind.CPU)
+            int expected = LogicStats.reactionTicks(LogicStats.coreCpus() + 2.0 * LogicStats.logicPower(com.senne.imttech.logic.ServerPartItem.Kind.CPU)
                     * LogicStats.fed(2, 1), stats.devices());
             if (stats.reactionTicks() != expected || stats.maxRuns() != LogicStats.maxRuns(1)) {
                 throw new GameTestAssertException("Reageren of tegelijk klopt niet: " + stats.reactionTicks() + " ticks, " + stats.maxRuns() + " tegelijk");
             }
-            // Zonder SSD draait hij niet, en zegt hij waarom (de SSD zit in het rechter vakje van de middelste rij).
+            // Zonder SSD draait hij gewoon door: de kern heeft zelf opslag (de SSD zit in het rechter vakje van de middelste rij).
             topRack.parts().setItem(3, ItemStack.EMPTY);
             var without = com.senne.imttech.logic.LogicServer.stats(level, core);
-            if (without.online() || !"The server needs an SSD".equals(without.problem())) {
-                throw new GameTestAssertException("Zonder SSD zou de server niet moeten draaien: " + without.problem());
+            if (!without.online() || without.ssd() != 0) {
+                throw new GameTestAssertException("Zonder SSD zou de server op de opslag van de kern moeten draaien: " + without.problem());
             }
             helper.succeed();
         });

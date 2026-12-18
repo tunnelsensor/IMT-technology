@@ -79,14 +79,6 @@ final class MonitorApp {
 
     void render(GuiGraphics g, Font font, SecurityOsScreen.Area a, int mx, int my, float partialTick) {
         CompoundTag server = server();
-        if (server.getInt("racks") == 0) {
-            g.drawString(font, "No datacenter yet.", a.x(), a.y() + 2, HudStyle.argb(255, HudStyle.WHITE), false);
-            g.drawString(font, "Place server racks near this core and click a CPU or GPU,", a.x(), a.y() + 16,
-                    HudStyle.argb(255, OsDraw.GREY), false);
-            g.drawString(font, "RAM, an SSD and a fan into their bays.", a.x(), a.y() + 27, HudStyle.argb(255, OsDraw.GREY), false);
-            listRows = 0;
-            return;
-        }
         boolean online = server.getBoolean("online");
         int tileW = (a.w() - 4 * GAP) / 5;
         int x = a.x();
@@ -94,7 +86,7 @@ final class MonitorApp {
         // Elke tegel: rechtsboven hoeveel procent er nu in gebruik is, eronder hoeveel er in totaal is (hoofdstuk 64).
         // CPU: hoe hard de CPU's en GPU's werken voor je diagrammen, van hoeveel chips.
         tile(g, font, x, y, tileW, "CPU", server.getInt("cpuUse") + "%", CPU, server.getIntArray("hCpu"), 100,
-                server.getInt("cpu") + " CPU, " + server.getInt("gpu") + " GPU");
+                "core " + server.getInt("coreCpu") + " + " + server.getInt("cpu") + " CPU, " + server.getInt("gpu") + " GPU");
         x += tileW + GAP;
         // Het brein van I.M.T: hoe hard het hier werkt, van hoeveel breinkracht.
         tile(g, font, x, y, tileW, "BRAIN", server.getInt("brainUse") + "%", BRAIN, server.getIntArray("hBrain"), 100,
@@ -499,8 +491,9 @@ final class MonitorApp {
         // Wat de CPU's en GPU's aan RAM nodig hebben om op volle snelheid te draaien (per 10: 64 GB). Een SSD is alleen opslag.
         memoryNeed(g, font, x, y + 21, w, "RAM", server.getDouble("ramMb"), server.getDouble("ramNeedMb"));
         double ssd = server.getDouble("ssdMb");
-        small(g, font, ssd <= 0 ? "No SSD: only the core's own " + LogicStats.bytes(LogicStats.coreMb()) : "SSD " + LogicStats.bytes(ssd) + ": only storage", x, y + 30,
-                HudStyle.argb(255, ssd <= 0 ? HudStyle.ORANGE : OsDraw.GREY));
+        small(g, font, "Core: " + server.getInt("coreCpu") + " CPU, " + LogicStats.bytes(server.getDouble("coreRamMb")) + " RAM, "
+                + LogicStats.bytes(server.getDouble("coreStorageMb")) + (ssd <= 0 ? "" : " + SSD " + LogicStats.bytes(ssd)), x, y + 30,
+                HudStyle.argb(255, OsDraw.GREY));
         int delay = server.getInt("brainDelay");
         double fed = server.getDouble("fed");
         // Hoofdstuk 86: kort gehouden, zodat het in de breedte past (hoeveel trager staat op de regel van de apparaten).
