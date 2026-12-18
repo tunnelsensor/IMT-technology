@@ -3043,6 +3043,29 @@ final class ShowcaseFeatures {
     // ---------------------------------------------------------------- Nieuwe blokken en items (18 december)
     /** 18 december: de Vault Door, de Relay Piston, de Power Bank, de Smelter en de Interdimensional Transmitter. */
     private static void addNewBlocks() {
+        add("Security core without racks", "Hoofdstuk 175. De kern heeft zelf een CPU, 1 GB RAM en 20 MB opslag: zonder een enkel "
+                + "serverrack draait hij al als server, dus diagrammen werken meteen. In de app Monitor staat Core: 1 CPU, 1 GB RAM, "
+                + "20 MB; racks komen er bovenop. Het brein van I.M.T en de bril hebben nog altijd echte racks nodig.",
+                at(ShowcaseScene.START), 150, 10, s -> {
+            s.onServer(0, player -> {
+                ServerLevel level = player.serverLevel();
+                BlockPos core = player.blockPosition().offset(0, 0, -4);
+                powerAt(level, core.below());
+                level.setBlockAndUpdate(core, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+                if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                    be.setOwner(player);
+                    be.resetAccessForNewOwner();
+                    be.ensureSystem(level);
+                    be.setPassword("abcd12", level.random);
+                }
+                com.senne.imttech.security.os.SecurityOs.open(player, core);
+            })
+                    .pause(60)
+                    .step(0, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.MONITOR)))
+                    .pause(70)
+                    .close(20);
+        });
+
         add("Vault door", "Hoofdstuk 167. Een sterke deur zonder redstone: een motorblok links met rechts ervan een deur van 3 breed "
                 + "en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). Onder de motor een "
                 + "hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Vault door\" in de bril, de stem of een "

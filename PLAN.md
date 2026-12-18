@@ -11394,6 +11394,11 @@ Stappen:
   - **174, de Bypass Kit op een computer en een gsm**: op een computer hetzelfde timingspel; gelukt = 10 minuten op die pc. Een gsm: houd de gestolen gsm in je andere hand en gebruik de kit in de lucht; gelukt = de gsm gaat open zonder PIN, mislukt = de gsm zit op slot (zoals na te veel foute PINs).
   - Een test: een gekraakte pc laat de hacker binnen, alleen hem, en alleen zolang het mag.
   - Nog niet: een How it works-onderwerp per nieuwe hack, en een test van het timingspel zelf. Mijn invulling: 174 gebruikt hetzelfde timingspel als 173 (een eigen spel per apparaat kan later).
+- [x] Hoofdstuk 175: de kern heeft zelf een CPU, RAM en opslag (18 december, versie 2.44):
+  - De kern heeft standaard 1 CPU (`coreCpus`), 1000 MB RAM (`coreRamMb`) en de 20 MB opslag van hoofdstuk 145. Een server draait zodra de kern stroom heeft: geen rack, CPU, RAM of SSD meer nodig, dus diagrammen werken zonder server. Racks komen er bovenop.
+  - De CPU van de kern heeft zijn eigen RAM (de 64 GB per 10 geldt alleen voor chips in racks). Het brein van I.M.T en de bril tellen alleen racks: daar blijft een echt datacenter nodig.
+  - De app Monitor toont altijd de tegels, met "Core: 1 CPU, 1 GB RAM, 20 MB + SSD ..." en het totaal aantal CPU's.
+  - Tests: in de gametests staat de kernhardware standaard uit (`LogicStats.overrideCoreHardware`), zodat "geen server = offline" in de oude tests blijft kloppen; nieuwe test `datacenter_core_runs_without_racks`. Showcase: "Security core without racks".
 - [ ] Opruimen: de oude bunker uit de bouwwereld, de tests op de nieuwe bunker.
 
 **Tweede ronde (5 tot 11 december, versie 2.32)**, jouw feedback in 13 punten:
