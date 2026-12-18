@@ -160,7 +160,7 @@ public final class InteriorScenes {
         s.idle(14);
         s.outline(90, router, router, HowToSceneBuilder.CYAN);
         s.text(110, HowToSceneBuilder.top(router), Side.RIGHT,
-                "A relay you place now only listens from a distance when it is on the network: put a *Router* nearby, or lay a"
+                "A relay you place now only listens from a distance when it is on the network: put an *Access Point* nearby, or lay a"
                         + " network cable to it. No power needed. Its own Pulse button always works.");
         s.idle(115);
         return List.of(s.build());

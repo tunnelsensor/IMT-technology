@@ -565,6 +565,11 @@ public final class ImtRedstone {
         if (!local && channel < 0 && offline(level, pos)) {
             return false; // een relais zonder netwerk (hoofdstuk 112)
         }
+        // Een relay piston hoort alleen bij je netwerk als hij een weg naar een kern heeft: een netwerkkabel of een Access Point.
+        if (!local && channel < 0 && level.getBlockState(pos).getBlock() instanceof RelayPistonBlock
+                && com.senne.imttech.lan.LanGrid.required() && !com.senne.imttech.lan.LanGrid.reachesCore(level, pos)) {
+            return false;
+        }
         boolean wanted = switch (op) {
             case ON, PULSE -> true;
             case OFF -> false;

@@ -86,7 +86,7 @@ public final class StorageScenes {
         s.signal(16, HowToSceneBuilder.CYAN, new Vec3(3.5, 4.2, 1.5), new Vec3(1.5, 2.2, 1.5));
         s.text(140, new Vec3(3.5, 4.4, 1.5), Side.RIGHT,
                 "Stick a *Chest Sensor* on a chest, barrel or hopper: the interface sees it *live*, over a network cable or a"
-                        + " *Router*. It needs no power. Chests without a sensor it learns when a car *looks inside*.");
+                        + " *Access Point*. It needs no power. Chests without a sensor it learns when a car *looks inside*.");
         s.idle(145);
 
         // Het echte scherm (het plaatje maakt de rondleiding).

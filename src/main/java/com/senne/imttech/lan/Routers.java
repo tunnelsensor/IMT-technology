@@ -345,6 +345,11 @@ public final class Routers {
             by.displayClientMessage(Component.translatable("message.imttech.relay.no_network", Math.round(range()))
                     .withStyle(ChatFormatting.GOLD), true);
         }
+        if (router == null && state.getBlock() instanceof com.senne.imttech.redstone.RelayPistonBlock
+                && LanGrid.required() && !LanGrid.reachesCore(level, pos)) {
+            by.displayClientMessage(Component.translatable("message.imttech.relay_piston.no_network", Math.round(range()))
+                    .withStyle(ChatFormatting.GOLD), true);
+        }
     }
 
     /**
@@ -447,13 +452,13 @@ public final class Routers {
 
     // ================================================================ Namen
 
-    /** De naam van de router op deze plek ("Router 1"), of "Router" als hij er geen heeft. */
+    /** De naam van de router op deze plek ("Access Point 1"), of "Access Point" als hij er geen heeft. */
     public static String name(ServerLevel level, BlockPos router) {
         return level.getBlockEntity(router) instanceof RouterBlockEntity entity && !entity.name().isEmpty()
-                ? entity.name() : "Router";
+                ? entity.name() : "Access Point";
     }
 
-    /** "Router 1", "Router 2", ...: het eerste nummer dat geen geladen router van deze wereld al heeft. */
+    /** "Access Point 1", "Access Point 2", ...: het eerste nummer dat geen geladen router van deze wereld al heeft. */
     static String freeName(ServerLevel level, BlockPos pos) {
         Set<String> used = new HashSet<>();
         for (BlockPos other : RouterLinks.get(level).routers()) {
@@ -462,10 +467,10 @@ public final class Routers {
             }
         }
         int number = 1;
-        while (used.contains("Router " + number)) {
+        while (used.contains("Access Point " + number)) {
             number++;
         }
-        return "Router " + number;
+        return "Access Point " + number;
     }
 
     /**

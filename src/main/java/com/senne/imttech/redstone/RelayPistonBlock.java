@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  * Staat er iets in de weg dat niet duwbaar is, of zijn er te veel blokken, dan blijft hij gewoon staan en zegt hij "nee"
  * (de stand verandert niet, een script ziet dat aan zijn {@code is_on}).
  */
-public class RelayPistonBlock extends PistonBaseBlock implements ImtSwitchable {
+public class RelayPistonBlock extends PistonBaseBlock implements ImtSwitchable, com.senne.imttech.lan.NetworkConnectable {
     public static final MapCodec<RelayPistonBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
             .group(Codec.BOOL.fieldOf("sticky").forGetter(block -> block.sticky), propertiesCodec())
             .apply(instance, RelayPistonBlock::new));

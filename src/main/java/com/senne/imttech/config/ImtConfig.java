@@ -394,8 +394,8 @@ public final class ImtConfig {
          * router zonder stroom niets door. De instelling heet nu {@code routerDraw} (was {@code routerUpkeep}): in elk
          * bestaand configbestand stond die 30, en een waarde in het bestand wint van het getal hier.
          */
-        @Tunable(value = "Grid energy a Router uses every two seconds (0 = none: it runs on its own battery; "
-                + "above 0, a Router without power passes nothing)", energy = true)
+        @Tunable(value = "Grid energy an Access Point uses every two seconds (0 = none: it runs on its own battery; "
+                + "above 0, an Access Point without power passes nothing)", energy = true)
         public static float ROUTER_DRAW = 0.0f;
         /** Stroom die een netwerkknop elke twee seconden haalt (zonder: de server hoort hem niet). */
         @Tunable(value = "Grid energy a network button uses every two seconds (without it, the server does not hear it)", energy = true)
@@ -1517,15 +1517,15 @@ public final class ImtConfig {
          * Hoofdstuk 112 (jouw wens: "een router: hier kun je elk ding draadloos tot op 32 blokken op connecten"): zo ver
          * (blokken, in een rechte lijn, ook door muren) reikt een Router.
          */
-        @Tunable(value = "How far (blocks, in a straight line, also through walls) a Router reaches: a device this close can "
+        @Tunable(value = "How far (blocks, in a straight line, also through walls) an Access Point reaches: a device this close can "
                 + "be linked to it without a network cable", min = 4, max = 128)
         public static float ROUTER_RANGE = 32.0f;
 
         /**
-         * Hoeveel apparaten één Router draadloos kan hebben (jouw wens: "elke router kan max 10 devices"). Een andere Router
+         * Hoeveel apparaten één Access Point draadloos kan hebben (jouw wens: "elke router kan max 10 devices"). Een andere Access Point
          * waar hij mee verbonden is, telt als één ervan: "dan is het één router + negen andere devices".
          */
-        @Tunable(value = "How many devices one Router can link. Another Router it is linked to counts as one of them", min = 1,
+        @Tunable(value = "How many devices one Access Point can link. Another Access Point it is linked to counts as one of them", min = 1,
                 max = 64)
         public static float ROUTER_DEVICES = 10.0f;
 
@@ -1534,7 +1534,7 @@ public final class ImtConfig {
          * als het aan een netwerk hangt (een netwerkkabel, of een Router). Relais die er al stonden, blijven werken zoals
          * vroeger, tenzij je dit aanzet: dan hebben ook die een netwerk nodig.
          */
-        @Tunable("Do relays that were placed before the Router update also need a network (a network cable or a Router) to be "
+        @Tunable("Do relays that were placed before the Access Point update also need a network (a network cable or an Access Point) to be "
                 + "switched from a distance? false = those old relays keep working without one. Relays placed from now on "
                 + "always need a network (unless required is false)")
         public static boolean OLD_RELAYS_NEED_NETWORK = false;

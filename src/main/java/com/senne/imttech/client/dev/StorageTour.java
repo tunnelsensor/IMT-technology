@@ -213,7 +213,7 @@ final class StorageTour {
         level.setBlockAndUpdate(ROUTER, ModBlocks.ROUTER.get().defaultBlockState().setValue(RouterBlock.FACING, Direction.SOUTH));
         if (level.getBlockEntity(ROUTER) instanceof RouterBlockEntity router) {
             router.setOwner(player);
-            router.setName("Storage router");
+            router.setName("Storage access point");
             router.updateOnline(level);
         }
         links.addRouter(ROUTER);

@@ -2819,7 +2819,7 @@ final class ShowcaseFeatures {
                 + "Interface (een stalen kast met een scherm) met de gele auto Porter ervoor op een RC-Charger, en rechts een "
                 + "gang langs vier stapels tonnen van drie hoog. Boven op twee stapels zit een Chest Sensor (een zwart kastje met "
                 + "een blauw lensje): de ene hangt met een witte netwerkkabel aan de interface, de andere draadloos aan de "
-                + "Router rechts. Eerst het scherm van de interface (rechtsklik): bovenaan Main storage en de tabbladen Order, "
+                + "Access Point rechts. Eerst het scherm van de interface (rechtsklik): bovenaan Main storage en de tabbladen Order, "
                 + "Store en Cars; links wat er in de opslag zit (twaalf soorten, elk met een aantal), rechts ORDERS. Je kiest "
                 + "het ijzer: rechts staat Iron Ingot, In storage: 40, het aantal 12 en de knop Order. Na Order staat de "
                 + "bestelling onder ORDERS (eerst waiting, dan 0/12). Het scherm gaat dicht en je kijkt van schuin boven: "
@@ -2831,17 +2831,17 @@ final class ShowcaseFeatures {
                 + "twee bestellingen bij (met een > ervoor). Porter haalt eerst de stenen bij de interface en legt ze in de ton "
                 + "waar al cobblestone ligt, dan de diamanten bij de diamanten. Tot slot het scherm: alles done, de vakjes leeg.",
                 StorageTour.SHOW_FROM, 180, 15, StorageTour::showcase);
-        add("Router", "Hoofdstuk 112: de Router, het netwerk zonder kabel naar elk apparaat. Links staat een Security Core met "
-                + "één groene PoE-kabel naar een plat zwart kastje met twee antennes en vier lampjes: Router 1. Daaromheen staan, "
+        add("Access Point", "Hoofdstuk 112: het Access Point, het netwerk zonder kabel naar elk apparaat. Links staat een Security Core met "
+                + "één groene PoE-kabel naar een plat zwart kastje met twee antennes en vier lampjes: Access Point 1. Daaromheen staan, "
                 + "zonder kabels, een relais met een lamp (Front door), een camera en een keycardlezer op een pilaar (Lab door); "
-                + "verderop staat Router 2 met nog een relais en een lamp (Garden light). Eerst het scherm van Router 1 "
+                + "verderop staat Access Point 2 met nog een relais en een lamp (Garden light). Eerst het scherm van Access Point 1 "
                 + "(rechtsklik): bovenaan online, 5 / 10 linked, reaches 32 blocks en 'Security Core in this network'; onder "
-                + "LINKED de kern, het relais, de camera, de lezer en Router 2, elk met hun afstand en een knop Unlink; onder "
+                + "LINKED de kern, het relais, de camera, de lezer en Access Point 2, elk met hun afstand en een knop Unlink; onder "
                 + "IN RANGE wat er nog in de buurt staat. Je klikt op de regel van het relais: het scherm gaat dicht en er "
-                + "lopen vonkjes van het relais naar de router. Dan schakelt het relais: de lamp gaat aan en weer uit. Daarna "
-                + "valt de stroom van de router weg (zijn lampjes gaan uit): het relais krijgt een opdracht maar de lamp "
-                + "blijft uit. Met de stroom terug gaat de lamp wel aan. Tot slot het scherm van Router 2 (1 van zijn plekken "
-                + "is Router 1), en van boven gaat ook de lamp bij Router 2 aan: twee sprongen door de lucht naar de kern.",
+                + "lopen vonkjes van het relais naar het access point. Dan schakelt het relais: de lamp gaat aan en weer uit. Daarna "
+                + "valt de stroom van het access point weg (zijn lampjes gaan uit): het relais krijgt een opdracht maar de lamp "
+                + "blijft uit. Met de stroom terug gaat de lamp wel aan. Tot slot het scherm van Access Point 2 (1 van zijn plekken "
+                + "is Access Point 1), en van boven gaat ook de lamp bij Access Point 2 aan: twee sprongen door de lucht naar de kern.",
                 RouterTour.SHOW_FROM, 180, 20, RouterTour::showcase);
 
         add("Speaker", "Hoofdstuk 126 en 136: de Speaker. Links een Security Core met een groene PoE-kabel naar twee "

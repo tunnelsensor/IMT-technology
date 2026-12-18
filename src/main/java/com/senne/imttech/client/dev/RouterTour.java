@@ -46,7 +46,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *   zijn tooltip. Screenshots rt01 tot rt11.</li>
  *   <li>{@code gradlew runVisualCheck -Ponly=howtopics:router}: het plaatje van het echte scherm voor de animatie van How
  *   it works ({@code router_screen}); dat komt in de mod zelf te staan.</li>
- *   <li>De showcase-functie "Router" (zie ShowcaseFeatures): {@link #showcase}.</li>
+ *   <li>De showcase-functie "Access Point" (zie ShowcaseFeatures): {@link #showcase}.</li>
  * </ul>
  */
 final class RouterTour {
@@ -106,9 +106,9 @@ final class RouterTour {
     }
 
     /**
-     * Zet het toneel klaar. De kern (van jou) met een generator ernaast en een PoE-kabel naar "Router 1"; daaromheen, zonder
+     * Zet het toneel klaar. De kern (van jou) met een generator ernaast en een PoE-kabel naar "Access Point 1"; daaromheen, zonder
      * kabels: het relais "Front door" met een lamp, een camera met een eigen generator, en de lezer "Lab door" op een
-     * pilaar. Verderop "Router 2" (draadloos aan Router 1) met het relais "Garden light". En links een los relais
+     * pilaar. Verderop "Access Point 2" (draadloos aan Access Point 1) met het relais "Garden light". En links een los relais
      * ("Shed light"): te ver van elke router, dus zonder netwerk.
      */
     private static void stage(ServerPlayer player) {
@@ -154,10 +154,10 @@ final class RouterTour {
         relay(player, FAR_RELAY, "Garden light");
         level.setBlockAndUpdate(FAR_RELAY.east(), Blocks.REDSTONE_LAMP.defaultBlockState());
         // De routers: eerst de eerste (aan de PoE-kabel), dan de tweede (die zoekt zelf de eerste).
-        router(player, ROUTER, "Router 1", null);
+        router(player, ROUTER, "Access Point 1", null);
         links.addRouter(ROUTER);
         Routers.autoLink(level, ROUTER, player);
-        router(player, SECOND, "Router 2", SECOND.west());
+        router(player, SECOND, "Access Point 2", SECOND.west());
         links.addRouter(SECOND);
         // De tweede router hangt aan de eerste, en pakt het relais dat bij hem in de buurt staat.
         Routers.link(level, SECOND, ROUTER);
@@ -329,7 +329,7 @@ final class RouterTour {
     static final Vec3 SHOW_FROM = Vec3.atBottomCenterOf(YARD.offset(4, 0, 7));
 
     /**
-     * De showcase-functie "Router": het toneel (een kern met één kabel naar een router, en apparaten zonder kabels), het
+     * De showcase-functie "Access Point": het toneel (een kern met één kabel naar een router, en apparaten zonder kabels), het
      * scherm van de router, vonkjes van het relais naar de router, het relais schakelt (de lamp), de router zonder zijn kabel
      * (het relais luistert niet meer) en weer met, en de tweede router die aan de eerste hangt.
      */

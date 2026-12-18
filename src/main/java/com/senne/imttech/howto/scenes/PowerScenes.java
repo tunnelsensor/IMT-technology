@@ -538,7 +538,7 @@ public final class PowerScenes {
     }
 
     /**
-     * De Router (jouw wens van 14 november: "een router: hier kun je elk ding draadloos tot op 32 blokken op connecten ...
+     * De Access Point (jouw wens van 14 november: "een router: hier kun je elk ding draadloos tot op 32 blokken op connecten ...
      * elke router kan max 10 devices en kan ook verbinden met andere routers"). Zes hoofdstukjes: de router aan de kern
      * (één PoE-kabel), apparaten die zichzelf verbinden, tien plekken en een router aan een router, relais die nu een
      * netwerk nodig hebben, een EMP-puls legt hem even plat, en zijn scherm.
@@ -548,7 +548,7 @@ public final class PowerScenes {
      * lampjes blijven dan branden, net als in het spel (alleen het net erachter valt weg).
      */
     public static List<HowToScene> router() {
-        HowToSceneBuilder s = new HowToSceneBuilder("router", "Router").plate(8, 6);
+        HowToSceneBuilder s = new HowToSceneBuilder("router", "Access Point").plate(8, 6);
         BlockPos core = new BlockPos(1, 1, 2);
         BlockPos gen = new BlockPos(0, 1, 2);
         BlockPos router = new BlockPos(3, 1, 2);
@@ -579,7 +579,7 @@ public final class PowerScenes {
         s.change(router, routerBlock(true));
         s.outline(80, router, router, HowToSceneBuilder.CYAN);
         s.text(100, HowToSceneBuilder.top(router), Side.RIGHT,
-                "A *Router* hangs on your network with one cable. It needs no power: it runs on its own battery. What it"
+                "An *Access Point* hangs on your network with one cable. It needs no power: it runs on its own battery. What it"
                         + " links needs no network cable anymore.");
         s.idle(105);
 
@@ -598,7 +598,7 @@ public final class PowerScenes {
         s.idle(14);
         s.change(camera, SecurityScenes.camera(Direction.WEST));
         s.text(110, new Vec3(5.5, 2.4, 2.5), Side.RIGHT,
-                "Place a device within *%s blocks* of a Router and it links by itself, through walls too. A new Router picks"
+                "Place a device within *%s blocks* of an Access Point and it links by itself, through walls too. A new Access Point picks"
                         + " up the loose devices around it. A camera or gate still needs its own power.", range);
         s.idle(115);
 
@@ -609,7 +609,7 @@ public final class PowerScenes {
         s.idle(16);
         s.outline(90, second, second, HowToSceneBuilder.CYAN);
         s.text(110, HowToSceneBuilder.top(second), Side.LEFT,
-                "One Router links *%s* devices. Need more, or more reach? A Router can hang on another Router: that link takes"
+                "One Access Point links *%s* devices. Need more, or more reach? An Access Point can hang on another Access Point: that link takes"
                         + " one place on both, and this one needs no cable at all.", places);
         s.idle(115);
 
@@ -629,7 +629,7 @@ public final class PowerScenes {
         s.change(relay, InteriorScenes.relay(true));
         s.change(lamp, InteriorScenes.lamp(true));
         s.text(115, HowToSceneBuilder.top(relay), Side.LEFT,
-                "A relay you place now only listens to your glasses and diagrams when it is on the network: a Router, or a"
+                "A relay you place now only listens to your glasses and diagrams when it is on the network: an Access Point, or a"
                         + " network cable. It still needs no power. Relays that already stood there keep working.");
         s.idle(120);
 
@@ -638,7 +638,7 @@ public final class PowerScenes {
         s.sound(SoundEvents.STONE_BUTTON_CLICK_OFF, 0.4f, 1.4f);
         s.outline(70, router, router, HowToSceneBuilder.RED);
         s.text(95, HowToSceneBuilder.top(router), Side.RIGHT,
-                "Only an *EMP* pulse stops a Router: for as long as it lasts, everything that only hangs on it drops off the"
+                "Only an *EMP* pulse stops an Access Point: for as long as it lasts, everything that only hangs on it drops off the"
                         + " network.");
         s.idle(80);
         s.change(camera, SecurityScenes.camera(Direction.WEST));
@@ -647,13 +647,13 @@ public final class PowerScenes {
         s.chapter("Its screen");
         Vec3 front = HowToSceneBuilder.face(router, Direction.SOUTH).subtract(0, 0.35, 0);
         s.text(70, HowToSceneBuilder.top(router), Side.RIGHT,
-                "Right-click your Router to open its screen. Only you can, and who you trust in your base.");
+                "Right-click your Access Point to open its screen. Only you can, and who you trust in your base.");
         s.rightClick(front, ItemStack.EMPTY);
         s.idle(60);
         // Het echte scherm (het plaatje maakt de rondleiding: -Ponly=howtopics:router).
         s.picture(170, "router_screen", 300, 226,
                 s.arrow(0.84f, 0.06f, "*online*: it works"),
-                s.arrow(0.10f, 0.22f, "What hangs on this Router (at most %s)", places),
+                s.arrow(0.10f, 0.22f, "What hangs on this Access Point (at most %s)", places),
                 s.arrow(0.86f, 0.29f, "*Unlink* frees a place"),
                 s.arrow(0.12f, 0.57f, "Your devices in range that are not linked here"),
                 s.arrow(0.86f, 0.645f, "*Link* by hand"),
