@@ -2990,6 +2990,8 @@ final class ShowcaseFeatures {
         addGas();
         addScanners();
         addNewBlocks();
+        addResources();
+        addRest();
     }
 
     /**
@@ -3167,6 +3169,166 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.INTERDIMENSIONAL_TRANSMITTER.get()));
                 })
                 .pause(200));
+    }
+
+    /** 18 december: de Pump, het zeefblok (Sieve) en de Belt van hoofdstuk 142. */
+    private static void addResources() {
+        add("Pump and sieve", "Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
+                + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
+                + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
+                + "voor zijn scherm). In je hotbar: de meshes (touw, ijzer, diamant: hoe beter het mesh, hoe meer kans op de "
+                + "zeldzame dingen).",
+                at(ShowcaseScene.START), 180, 20, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos pump = player.blockPosition().offset(0, 0, -4);
+                    level.setBlockAndUpdate(pump.below(), Blocks.WATER.defaultBlockState());
+                    powerAt(level, pump.west());
+                    level.setBlockAndUpdate(pump, ModBlocks.PUMP.get().defaultBlockState()
+                            .setValue(com.senne.imttech.resources.PumpBlock.FACING, Direction.EAST));
+                    level.setBlockAndUpdate(pump.east(), ModBlocks.SIEVE.get().defaultBlockState());
+                    if (level.getBlockEntity(pump.east()) instanceof com.senne.imttech.resources.SieveBlockEntity sieve) {
+                        sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.SLOT_MESH, new ItemStack(ModItems.MESH_STRING.get()));
+                    }
+                    player.getInventory().add(new ItemStack(ModItems.PUMP.get()));
+                    player.getInventory().add(new ItemStack(ModItems.SIEVE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.MESH_STRING.get()));
+                    player.getInventory().add(new ItemStack(ModItems.MESH_DIAMOND.get()));
+                })
+                .pause(400));
+
+        add("Belt", "Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
+                + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
+                + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
+                at(ShowcaseScene.START), 180, 20, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos belt = player.blockPosition().offset(0, 0, -4);
+                    level.setBlockAndUpdate(belt.west(), Blocks.CHEST.defaultBlockState());
+                    if (level.getBlockEntity(belt.west()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                        chest.setItem(0, new ItemStack(Items.GRAVEL, 32));
+                    }
+                    level.setBlockAndUpdate(belt.east(), ModBlocks.SIEVE.get().defaultBlockState());
+                    if (level.getBlockEntity(belt.east()) instanceof com.senne.imttech.resources.SieveBlockEntity sieve) {
+                        sieve.setItem(com.senne.imttech.resources.SieveBlockEntity.SLOT_MESH, new ItemStack(ModItems.MESH_DIAMOND.get()));
+                    }
+                    level.setBlockAndUpdate(belt, ModBlocks.BELT.get().defaultBlockState()
+                            .setValue(com.senne.imttech.resources.BeltBlock.FACING, Direction.EAST));
+                    powerAt(level, belt.north());
+                    player.getInventory().add(new ItemStack(ModItems.BELT.get()));
+                })
+                .pause(400));
+    }
+
+    /** 18 december: alles wat nog geen showcase-onderdeel had (wapens, zakken, munitie, readers, Raven, upgrades, materialen, lasermuur). */
+    private static void addRest() {
+        add("Laser guns and suit modules", "Hoofdstuk 35/55. In je hotbar de vier lasergeweren (Laser Pistol, Rifle, Shotgun en Sniper) en de pakmodules Laser Cannon Capacitor, Armor Plating, Rocket Warhead en Rocket Magazine. Pak elk geweer in je hand: let op het model, de tooltip en het geluid van een schot; de modules zijn voor de Suit Workbench.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.LASER_PISTOL.get()));
+                    player.getInventory().add(new ItemStack(ModItems.LASER_RIFLE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.LASER_SHOTGUN.get()));
+                    player.getInventory().add(new ItemStack(ModItems.LASER_SNIPER.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.registry.ModItems.LASER_CANNON_CAPACITOR.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.registry.ModItems.ARMOR_PLATING.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.registry.ModItems.ROCKET_WARHEAD.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.registry.ModItems.ROCKET_MAGAZINE.get()));
+                })
+                .pause(160));
+
+        add("Patrol pack, MOLLE pouches and ammo box", "Hoofdstuk 67/109. Een Patrol Pack met vier MOLLE-zakken (magazijn, granaat, dump en utility) in je hotbar en een Ammo Box voor je neus. Trek de rugzak aan en klik de zakken erop; kijk hoe de box zijn munitie sorteert.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(0, 0, 0), ModBlocks.AMMO_BOX.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.PATROL_PACK.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.MOLLE_MAG_POUCH.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.MOLLE_GRENADE_POUCH.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.DUMP_POUCH.get()));
+                    player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.UTILITY_POUCH.get()));
+                })
+                .pause(160));
+
+        add("Magazines and ammunition", "Hoofdstuk 103. De magazijnen van de Glock 19, MP5, AK-47 en AWP, hagelpatronen (12G) en munitie voor een robot in je hotbar. Kijk naar de tooltips en hoe elk magazijn eruitziet in je hand.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.GLOCK_19_MAGAZINE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.MP5_MAGAZINE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.AK_47_MAGAZINE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.AWP_MAGAZINE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.ROUND_12G.get()));
+                    player.getInventory().add(new ItemStack(ModItems.ROBOT_AMMO.get()));
+                })
+                .pause(160));
+
+        add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.READER_RECEIVER.get()));
+                    player.getInventory().add(new ItemStack(ModItems.READER_REMOTE.get()));
+                })
+                .pause(160));
+
+        add("Raven turret and Raven spawn eggs", "Hoofdstuk 54. Een Raven Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een Raven Circuit en de spawn eggs van de Raven-soldaat en de bewakingsrobot in je hotbar.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(0, 0, 0), ModBlocks.RAVEN_TURRET.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.RAVEN_CIRCUIT.get()));
+                    player.getInventory().add(new ItemStack(ModItems.RAVEN_SOLDIER_SPAWN_EGG.get()));
+                    player.getInventory().add(new ItemStack(ModItems.GUARD_ROBOT_SPAWN_EGG.get()));
+                })
+                .pause(160));
+
+        add("Upgrades and the 128 GB SD card", "Hoofdstuk 130. De Scanner Upgrade, de Drone Upgrade en een SD-kaart van 128 GB in je hotbar. Kijk naar de tooltips van de upgrades en hoeveel de kaart kan bewaren.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.SCANNER_UPGRADE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.DRONE_UPGRADE.get()));
+                    player.getInventory().add(new ItemStack(ModItems.SD_CARD_128GB.get()));
+                })
+                .pause(160));
+
+        add("Steel, titanium, drill heads and iron mesh", "Hoofdstuk 142. Staal- en titaniummengsel, de stalen en titanium boorkoppen van de RC Car en een ijzeren mesh voor de Sieve in je hotbar. Kijk naar de tooltips: welke kop welk blok aankan.",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.STEEL_BLEND.get()));
+                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_BLEND.get()));
+                    player.getInventory().add(new ItemStack(ModItems.STEEL_DRILL_HEAD.get()));
+                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_DRILL_HEAD.get()));
+                    player.getInventory().add(new ItemStack(ModItems.MESH_IRON.get()));
+                })
+                .pause(160));
+
+        add("Laser wall and laser bridge plate", "Hoofdstuk 34. Een Laser Wall en een Laser Bridge Plate naast elkaar op de grond (ze hebben een laserzender en stroom nodig om echt te werken; dit is hoe ze eruitzien en aanvoelen).",
+                at(ShowcaseScene.START), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(-1, 0, 0), ModBlocks.LASER_WALL.get().defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(1, 0, 0), ModBlocks.LASER_BRIDGE_PLATE.get().defaultBlockState());
+                })
+                .pause(160));
     }
 
     /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */
