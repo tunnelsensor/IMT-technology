@@ -37,7 +37,7 @@ public final class PowerBankGameTests {
         helper.succeed();
     }
 
-    /** Een powerbank in je inventaris vult de gedragen bril bij, en loopt daarbij leeg. */
+    /** Een ingestoken powerbank vult de gedragen bril bij, en loopt daarbij leeg; zonder draad doet hij niets. */
     @GameTest(template = "empty", timeoutTicks = 20, batch = "powerbank")
     public static void power_bank_tops_up_glasses(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -51,6 +51,9 @@ public final class PowerBankGameTests {
             }
         }
         check(!bank.isEmpty(), "De powerbank zit niet in de inventaris");
+        // Hoofdstuk 177: zolang de draad er niet in zit, laadt hij niets.
+        check(PowerBankItem.topUp(player, glasses) == 0, "Een powerbank zonder draad in de bril gaf toch stroom");
+        PowerBankItem.setPlugged(bank, true);
         int moved = PowerBankItem.topUp(player, glasses);
         check(moved > 0, "De powerbank gaf niets");
         check(ImtData.getEnergy(glasses) == 1000 + moved, "De bril kreeg " + moved + " maar staat op " + ImtData.getEnergy(glasses));
@@ -58,6 +61,7 @@ public final class PowerBankGameTests {
         // Een lege powerbank geeft niets.
         PowerBankItem.setEnergy(bank, 0);
         check(PowerBankItem.topUp(player, glasses) == 0, "Een lege powerbank gaf toch stroom");
+        check(!PowerBankItem.plugged(bank), "Een lege powerbank trok zijn draad er niet uit");
         helper.succeed();
     }
 

@@ -210,7 +210,8 @@ public final class ImtData {
      */
     public static boolean isBatteryDead(Player player) {
         ItemStack glasses = getWornGlasses(player);
-        return !glasses.isEmpty() && isAuthorized(glasses, player) && getEnergy(glasses) <= 0;
+        return !glasses.isEmpty() && isAuthorized(glasses, player)
+                && (getEnergy(glasses) <= 0 || com.senne.imttech.weapons.PowerBankItem.charging(player));
     }
 
     public static boolean isOperational(Player player) {

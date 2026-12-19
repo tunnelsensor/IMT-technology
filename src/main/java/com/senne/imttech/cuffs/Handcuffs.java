@@ -331,7 +331,6 @@ public final class Handcuffs {
         slow(living);
         int needed = struggleTicks();
         if (living instanceof ServerPlayer player) {
-            player.setSprinting(false);
             if (player.containerMenu != player.inventoryMenu) {
                 player.closeContainer(); // geen kisten: hij gaat meteen weer dicht
             }

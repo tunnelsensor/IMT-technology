@@ -5,7 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -33,6 +36,48 @@ public class SieveBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    /**
+     * Showcase 155 (jouw notitie: "je kunt geen filter rechtsklikken"): een mesh in je hand gaat met rechtsklik in het
+     * meshvakje (een mesh die er al in zit, krijg je terug); zand of grind gaat in het invoervakje. Zonder iets
+     * bruikbaars in je hand opent het scherm gewoon.
+     */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof SieveBlockEntity sieve)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (SieveMeshes.level(stack) > 0) {
+            if (!level.isClientSide) {
+                ItemStack old = sieve.getItem(SieveBlockEntity.SLOT_MESH);
+                sieve.setItem(SieveBlockEntity.SLOT_MESH, stack.copyWithCount(1));
+                stack.shrink(player.getAbilities().instabuild ? 0 : 1);
+                if (!old.isEmpty() && !player.getInventory().add(old)) {
+                    player.drop(old, false);
+                }
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.0f);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (SieveBlockEntity.isSievable(stack)) {
+            if (!level.isClientSide) {
+                ItemStack in = sieve.getItem(SieveBlockEntity.SLOT_IN);
+                if (in.isEmpty()) {
+                    sieve.setItem(SieveBlockEntity.SLOT_IN, stack.copyWithCount(stack.getCount()));
+                    stack.shrink(stack.getCount());
+                } else if (ItemStack.isSameItemSameComponents(in, stack)) {
+                    int move = Math.min(stack.getCount(), in.getMaxStackSize() - in.getCount());
+                    in.grow(move);
+                    stack.shrink(move);
+                    sieve.setChanged();
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override

@@ -159,7 +159,7 @@ public final class ImtServer {
 
         // Verkenningsdrone kwijt (neergeschoten, bril af...)? Dan terug naar je lichaam. Hoofdstuk 96: ook als de batterij
         // leeg is, want dan is de bril uit (je keek anders zonder HUD door de drone, en kon niet meer terug).
-        boolean batteryDead = wearing && ImtData.getEnergy(glasses) <= 0;
+        boolean batteryDead = wearing && (ImtData.getEnergy(glasses) <= 0 || com.senne.imttech.weapons.PowerBankItem.charging(player));
         if (state.scoutId != null && (!wearing || !ImtData.isAuthorized(glasses, player) || getScout(player, state) == null
                 || batteryDead)) {
             endScout(player, "imt.imttech.msg.scout_lost", ImtMessagePayload.Level.WARNING);
@@ -231,6 +231,7 @@ public final class ImtServer {
     /** Eén keer per seconde: energie verbruiken, waarschuwingen, nachtzicht, drones. */
     private static void secondTick(ServerPlayer player, ItemStack glasses, PlayerState state) {
         double drain = ImtConfig.Glasses.DRAIN_HUD;
+        boolean charging = com.senne.imttech.weapons.PowerBankItem.charging(player); // hoofdstuk 177: de bril is uit, dus geen verbruik
         for (ImtFeature feature : ImtFeature.values()) {
             if (ImtData.isEnabled(glasses, feature)) {
                 drain += feature.drainPerSecond();
@@ -244,7 +245,7 @@ public final class ImtServer {
         }
 
         double energy = ImtData.getExactEnergy(glasses);
-        if (energy > 0) {
+        if (energy > 0 && !charging) {
             energy = Math.max(0, energy - drain);
             ImtData.setEnergy(glasses, energy);
         }
@@ -348,7 +349,7 @@ public final class ImtServer {
         }
         // Hoofdstuk 96: een lege bril is uit. Hij doet niets en zegt niets (ook geen "Not enough energy"); je spel stuurt dan
         // zelf al niets meer, dit is het vangnet. Alleen "het brein is klaar met nadenken" komt nog door.
-        if (ImtData.getEnergy(glasses) <= 0 && action != ImtAction.BRAIN_DONE) {
+        if ((ImtData.getEnergy(glasses) <= 0 || com.senne.imttech.weapons.PowerBankItem.charging(player)) && action != ImtAction.BRAIN_DONE) {
             return;
         }
         // Na een EMP-granaat (hoofdstuk 35) start de bril opnieuw op: tot dan doet hij niets.

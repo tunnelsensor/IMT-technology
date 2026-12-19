@@ -54,6 +54,14 @@ public class MotionSensorBlock extends KeycardReaderBlock {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random); // het lampje weer uit
         level.scheduleTick(pos, this, 10);
+        // Zonder stroom is hij dood; zonder netwerk of draaiende server hoort niemand iets (geen gepiep elke halve seconde).
+        if (!com.senne.imttech.lan.DevicePower.hasPower(level, pos)) {
+            return;
+        }
+        com.senne.imttech.security.SecurityCoreBlockEntity core = com.senne.imttech.security.SecurityCores.deviceCore(level, pos);
+        if (core == null || !com.senne.imttech.logic.LogicServer.stats(level, core).online()) {
+            return;
+        }
         Vec3 eye = Vec3.atCenterOf(pos);
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(RANGE))) {
             Vec3 now = player.position();

@@ -237,6 +237,12 @@ public final class ModDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Hoofdstuk 177: zit de draad van deze powerbank in je bril? Geen = nee. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> POWERBANK_PLUGGED =
+            COMPONENTS.registerComponentType("powerbank_plugged", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Hoofdstuk 35: hoe vol de energiecel in een lasergeweer is (0 tot 100). Geen = er zit geen cel in. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> GUN_CELL =
             COMPONENTS.registerComponentType("gun_cell", builder -> builder

@@ -56,9 +56,10 @@ public final class ImtClientEvents {
         boolean wasWearing = ImtClientState.wearing;
         ImtClientState.wearing = !glasses.isEmpty();
         ImtClientState.authorized = ImtClientState.wearing && ImtData.isAuthorized(glasses, player);
-        ImtClientState.operational = ImtClientState.authorized && ImtData.getEnergy(glasses) > 0
+        boolean charging = ImtClientState.authorized && com.senne.imttech.weapons.PowerBankItem.charging(player); // hoofdstuk 177
+        ImtClientState.operational = ImtClientState.authorized && ImtData.getEnergy(glasses) > 0 && !charging
                 && !com.senne.imttech.weapons.Emp.isJammed(player);
-        trackBattery(ImtClientState.authorized && ImtData.getEnergy(glasses) <= 0, wasWearing);
+        trackBattery(ImtClientState.authorized && ImtData.getEnergy(glasses) <= 0, charging, wasWearing);
         // Hoofdstuk 139: meten wat er echt uit de batterij gaat (ook het vliegen), voor de tijd op het tabblad Systemen.
         com.senne.imttech.client.hud.PowerReadout.tick(glasses, mc.isPaused());
 
@@ -141,8 +142,22 @@ public final class ImtClientEvents {
      * @param dead       je eigen bril, met een lege batterij
      * @param wasWearing droeg je hem de tick hiervoor al?
      */
-    private static void trackBattery(boolean dead, boolean wasWearing) {
+    private static void trackBattery(boolean dead, boolean charging, boolean wasWearing) {
         long now = Util.getMillis();
+        // Hoofdstuk 177: aan een powerbank laden = de bril is uit, zonder laatste zin of uitvalbeeld.
+        if (charging && !dead) {
+            if (!ImtClientState.batteryDead) {
+                ImtClientState.NOTIFICATIONS.clear();
+                Minecraft mc = Minecraft.getInstance();
+                if (wasWearing && isGlassesScreen(mc.screen)) {
+                    mc.setScreen(null);
+                }
+            }
+            ImtClientState.lastWordsStartMillis = 0;
+            ImtClientState.shutdownStartMillis = 0;
+            ImtClientState.batteryDead = true;
+            return;
+        }
         if (dead && !ImtClientState.batteryDead) {
             ImtClientState.NOTIFICATIONS.clear();
             ImtClientState.shutdownStartMillis = 0;

@@ -66,8 +66,11 @@ public final class ModNetwork {
      * 60 (hoofdstuk 171): een keycardlezer kraak je ook op het blok zelf. Het scherm stuurt elke draai (rot), de server
      * stuurt het circuit en of de lezer gekraakt is mee in de blokupdate van de lezer, en er zijn twee nieuwe items (de
      * Reader Remote en de Reader Receiver, met hun gegevens).
+     *
+     * 64 (hoofdstuk 177): een powerbank steek je in je bril via een scherm (PowerBankOpenPayload, PowerBankPlugPayload).
+     * Een oudere versie zou de powerbank niet kunnen insteken en dus niet kunnen laden.
      */
-    private static final String PROTOCOL_VERSION = "63";
+    private static final String PROTOCOL_VERSION = "64";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -524,6 +527,14 @@ public final class ModNetwork {
         registrar.playToServer(BatteryRequestPayload.TYPE, BatteryRequestPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.senne.imttech.battery.Batteries.refresh(player, payload.pos());
+            }
+        });
+        // Hoofdstuk 177: de powerbank in je bril steken (het scherm openen, en de draad insteken of eruit halen).
+        registrar.playToClient(PowerBankOpenPayload.TYPE, PowerBankOpenPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandlers.onPowerBankOpen(payload, context));
+        registrar.playToServer(PowerBankPlugPayload.TYPE, PowerBankPlugPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.senne.imttech.weapons.PowerBankItem.plug(player, payload.slot(), payload.plugged());
             }
         });
         // Hoofdstuk 66: zo wil deze speler grote getallen zien (5 000, 5.000, 5k...), ook in meldingen van de server.

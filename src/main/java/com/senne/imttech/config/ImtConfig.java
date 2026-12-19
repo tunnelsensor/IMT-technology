@@ -1945,9 +1945,9 @@ public final class ImtConfig {
         @Tunable(value = "How long a handcuffed player must hold sneak to struggle free (seconds); a DLA soldier nobody "
                 + "holds wriggles free after the same time", min = 1, max = 3600)
         public static float STRUGGLE_SECONDS = 30.0f;
-        /** Hoe snel een geboeide nog loopt (0.5 = half zo snel). */
-        @Tunable(value = "How fast a handcuffed player still walks (0.5 = half speed)", min = 0.05, max = 1)
-        public static float SLOW = 0.5f;
+        /** Hoe snel een geboeide nog loopt (1 = gewoon: de boeien nemen alleen je handen, 0.5 = half zo snel). */
+        @Tunable(value = "How fast a handcuffed player still walks (1 = normal: the cuffs only take the hands; 0.5 = half speed)", min = 0.05, max = 1)
+        public static float SLOW = 1.0f;
         /** Zo ver achter je staat wie je vasthoudt (jouw wens van 4 november: geen lijn, maar echt vast). */
         @Tunable(value = "How far in front of you a handcuffed person is held (blocks); they stay there, facing forward, while you walk and turn",
                 min = 0.5, max = 8)

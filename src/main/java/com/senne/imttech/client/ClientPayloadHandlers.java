@@ -453,6 +453,14 @@ public final class ClientPayloadHandlers {
         com.senne.imttech.client.repair.ReinforcedRenderer.set(payload.blocks());
     }
 
+    /** Hoofdstuk 177: het scherm om je powerbank in je bril te steken. */
+    public static void onPowerBankOpen(com.senne.imttech.network.PowerBankOpenPayload payload, IPayloadContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            mc.setScreen(new PowerBankScreen(payload.slot()));
+        }
+    }
+
     /** Hoofdstuk 47: het scherm van de Power Battery openen, of de cijfers van een open scherm verversen. */
     public static void onBatteryStats(com.senne.imttech.network.BatteryStatsPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
