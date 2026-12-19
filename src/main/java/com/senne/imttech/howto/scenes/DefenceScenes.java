@@ -427,54 +427,76 @@ public final class DefenceScenes {
 
     // ================================================================ De vault door
 
-    static BlockState vaultMotor(boolean open) {
+    static BlockState securityDoorBlock(Direction toGap, boolean open) {
         return ModBlocks.VAULT_DOOR.get().defaultBlockState()
-                .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, Direction.SOUTH)
-                .setValue(com.senne.imttech.vault.VaultDoorBlock.OPEN, open)
-                .setValue(com.senne.imttech.vault.VaultDoorBlock.WIDTH, 2)
-                .setValue(com.senne.imttech.vault.VaultDoorBlock.HEIGHT, 2);
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, toGap)
+                .setValue(com.senne.imttech.vault.VaultDoorBlock.OPEN, open);
     }
 
-    /** De vault door: een motor naast het gat, 1x1 tot 4x4 panelen, open op zijn naam, en dicht zonder stroom. */
+    /**
+     * De security door (hoofdstuk 179): een deurblok links en een rechts van het gat, die naar elkaar kijken zoals de
+     * zenders van een laserpoort. Elk blok schuift een dun blad van zijn kant tot het midden; het gat kan 1 tot 20 blokken
+     * breed zijn, per rij gebouwd.
+     */
     public static List<HowToScene> vaultDoor() {
-        HowToSceneBuilder s = new HowToSceneBuilder("vault_door", "The vault door").plate(8, 4).height(4);
+        HowToSceneBuilder s = new HowToSceneBuilder("vault_door", "The security door").plate(8, 4).height(4);
         s.idle(8);
         s.chapter("A door without redstone");
-        BlockPos motor = new BlockPos(1, 1, 2);
+        BlockPos left1 = new BlockPos(1, 1, 2);
+        BlockPos left2 = new BlockPos(1, 2, 2);
+        BlockPos right1 = new BlockPos(6, 1, 2);
+        BlockPos right2 = new BlockPos(6, 2, 2);
         Map<BlockPos, BlockState> wall = HowToSceneBuilder.box(new BlockPos(0, 1, 2), new BlockPos(7, 4, 2),
-                pos -> pos.getX() >= 2 && pos.getX() <= 3 && pos.getY() <= 2 ? null : Blocks.STONE_BRICKS.defaultBlockState());
-        wall.remove(motor);
+                pos -> pos.getX() >= 2 && pos.getX() <= 5 && pos.getY() <= 2 ? null : Blocks.STONE_BRICKS.defaultBlockState());
+        wall.remove(left1);
+        wall.remove(left2);
+        wall.remove(right1);
+        wall.remove(right2);
         s.place(wall, HowToSceneBuilder.DROP);
         s.idle(8);
-        s.place(motor, vaultMotor(false));
+        s.place(left1, securityDoorBlock(Direction.EAST, false));
+        s.place(left2, securityDoorBlock(Direction.EAST, false));
+        s.idle(4);
+        s.place(right1, securityDoorBlock(Direction.WEST, false));
+        s.place(right2, securityDoorBlock(Direction.WEST, false));
         s.idle(4);
         s.place(new BlockPos(1, 1, 1), SecurityScenes.heat(Direction.WEST));
         s.idle(6);
-        Map<BlockPos, BlockState> panels = HowToSceneBuilder.box(new BlockPos(2, 1, 2), new BlockPos(3, 2, 2),
+        Map<BlockPos, BlockState> leaves = HowToSceneBuilder.box(new BlockPos(2, 1, 2), new BlockPos(5, 2, 2),
                 pos -> ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState());
-        s.place(panels, HowToSceneBuilder.DROP);
+        s.place(leaves, HowToSceneBuilder.DROP);
         s.text(95, HowToSceneBuilder.top(new BlockPos(3, 2, 2)), Side.RIGHT,
-                "Put the *Vault Door* motor next to the doorway, facing you. The door fills the gap to your right, 1x1 up to"
-                        + " 4x4. Sneak + right-click (empty hand) picks the size.");
+                "Build it like a laser gate: a *Security Door* block on each side of the gap, facing each other. Every row is"
+                        + " its own pair, up to 20 blocks apart.");
+        s.idle(100);
+        s.text(95, HowToSceneBuilder.top(new BlockPos(3, 2, 2)), Side.RIGHT,
+                "Each block slides a thin leaf from its side to the middle, so the door closes in the centre.");
         s.idle(100);
 
         s.chapter("Open and close");
-        s.change(motor, vaultMotor(true));
+        s.change(left1, securityDoorBlock(Direction.EAST, true));
+        s.change(left2, securityDoorBlock(Direction.EAST, true));
+        s.change(right1, securityDoorBlock(Direction.WEST, true));
+        s.change(right2, securityDoorBlock(Direction.WEST, true));
         s.sound(net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, 0.6f, 0.5f);
-        s.clear(new BlockPos(2, 1, 2), new BlockPos(2, 2, 2), new BlockPos(3, 1, 2), new BlockPos(3, 2, 2));
+        s.clear(new BlockPos(2, 1, 2), new BlockPos(3, 1, 2), new BlockPos(4, 1, 2), new BlockPos(5, 1, 2),
+                new BlockPos(2, 2, 2), new BlockPos(3, 2, 2), new BlockPos(4, 2, 2), new BlockPos(5, 2, 2));
         s.text(95, HowToSceneBuilder.top(new BlockPos(3, 2, 2)), Side.RIGHT,
-                "Open and close it by name (\"Vault door 1\"): with your glasses, a diagram, a keycard reader or button in a"
+                "Open and close it by name (\"Security door 1\"): with your glasses, a diagram, a keycard reader or button in a"
                         + " diagram, or the desktop.");
         s.idle(100);
 
         s.chapter("Power");
-        s.text(95, HowToSceneBuilder.top(motor), Side.LEFT,
-                "An open door uses power. When the power is gone it shuts by itself, and it won't open without power. Closed"
-                        + " costs nothing.");
+        s.text(95, HowToSceneBuilder.top(left2), Side.LEFT,
+                "An open door uses power for every block. When the power is gone it shuts by itself, and it won't open without"
+                        + " power. Closed costs nothing.");
         s.idle(30);
-        s.change(motor, vaultMotor(false));
+        s.change(left1, securityDoorBlock(Direction.EAST, false));
+        s.change(left2, securityDoorBlock(Direction.EAST, false));
+        s.change(right1, securityDoorBlock(Direction.WEST, false));
+        s.change(right2, securityDoorBlock(Direction.WEST, false));
         s.sound(net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 0.6f, 0.5f);
-        s.place(panels, HowToSceneBuilder.DROP);
+        s.place(leaves, HowToSceneBuilder.DROP);
         s.idle(70);
         return List.of(s.build());
     }

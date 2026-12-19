@@ -63,6 +63,20 @@ public final class ResourceScenes {
                 "A *Belt* needs power. It carries items from the chest behind it into the Sieve in front of it.");
         s.idle(115);
 
+        s.chapter("Slopes and bends");
+        BlockPos upper = new BlockPos(5, 3, 2);
+        s.place(upper, ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, Direction.WEST));
+        s.idle(8);
+        s.text(110, HowToSceneBuilder.top(upper).add(0, 0.4, 0), Side.RIGHT,
+                "Belts bend and climb by themselves: a Belt fed from the side makes a *bend*, and a Belt next to one a block"
+                        + " higher becomes a *slope* up (or down).");
+        s.idle(115);
+        s.chapter("Screens");
+        s.text(110, HowToSceneBuilder.top(sieve).add(0, 0.6, 0), Side.RIGHT,
+                "Right-click the *Sieve*, the *Smelter* or the *Cast*: a screen shows the slots, a gauge with the water or molten"
+                        + " iron, and what the machine is doing or waiting for.");
+        s.idle(115);
+
         s.chapter("Molten iron");
         s.text(130, HowToSceneBuilder.top(belt).add(0, 0.8, 0), Side.RIGHT,
                 "Iron nuggets go into the *Smelter*: a cube of 25 *Smelter Casings* with the Smelter in the middle of one side."
