@@ -111,21 +111,49 @@ def read_contents():
     Leest de functies uit ShowcaseFeatures.java: elke add("Titel", ...) is een functie, en een
     kopje "// ------ Naam" erboven zegt bij welk deel hij hoort. Geeft een lijst van
     (deel, titel), in de volgorde van de showcase (dus functie 1 is de eerste).
+
+    De volgorde is die van build(): onderaan roept build() hulpmethodes aan (addBattery(),
+    addNewBlocks(), ...), en hun functies komen op die plek in de lijst, niet waar de methode
+    in het bestand staat. Anders kloppen de nummers niet met die van het spel.
     """
-    contents = []
-    section = "Overig"
     try:
         lines = FEATURES_JAVA.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return contents
+        return []
+    # Knip het bestand in methodes (4 spaties ingesprongen) en onthoud het kopje erboven.
+    methods = {}
+    section = "Overig"
+    current = None
     for line in lines:
         heading = re.match(r"\s*// -{10,}\s*(.+?)\s*$", line)
         if heading:
             section = heading.group(1)
-            continue
-        feature = re.match(r'\s*add\("((?:[^"\\]|\\.)*)"', line)
-        if feature:
-            contents.append((section, feature.group(1).replace('\\"', '"')))
+        decl = re.match(r"    (?:private |public )?static \w+ (\w+)\(.*\)\s*(?:throws \w+\s*)?\{\s*$", line)
+        if decl:
+            current = decl.group(1)
+            methods[current] = {"start": section, "lines": []}
+        elif current:
+            methods[current]["lines"].append(line)
+
+    contents = []
+
+    def walk(name, depth=0):
+        section = methods[name]["start"]
+        for line in methods[name]["lines"]:
+            heading = re.match(r"\s*// -{10,}\s*(.+?)\s*$", line)
+            if heading:
+                section = heading.group(1)
+                continue
+            feature = re.match(r'\s*add\("((?:[^"\\]|\\.)*)"', line)
+            if feature:
+                contents.append((section, feature.group(1).replace('\\"', '"')))
+                continue
+            call = re.match(r"\s*(\w+)\(\);\s*$", line)
+            if call and call.group(1) in methods and call.group(1) != name and depth < 5:
+                walk(call.group(1), depth + 1)
+
+    if "build" in methods:
+        walk("build")
     return contents
 
 
