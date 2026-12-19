@@ -135,6 +135,9 @@ public final class Networks {
         if (state.getBlock() instanceof LaserBridgeBlock) {
             return LaserBridgeBlock.group(level, pos);
         }
+        if (state.getBlock() instanceof com.senne.imttech.vault.VaultDoorBlock) {
+            return com.senne.imttech.vault.VaultDoorBlock.group(level, pos);
+        }
         return List.of(pos.immutable());
     }
 

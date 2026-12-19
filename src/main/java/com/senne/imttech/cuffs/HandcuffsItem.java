@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * De handboeien (hoofdstuk 48). Rechtsklik op een speler, een Raven-soldaat of een guard robot en houd de knop
  * ongeveer twee seconden vast ({@code [handcuffs] holdSeconds}): dan gaan de boeien om, en jij houdt hem vast. Is hij
  * weerloos (verblind door een flashbang, in slaap, bijna dood, een robot die neerligt), dan gaat het meteen. Rechtsklik
- * op wie al geboeid is: loslaten of weer vastpakken (zie {@link Handcuffs#toggleHold}). Eén paar boeien per persoon;
+ * op wie al geboeid is: niets (sinds hoofdstuk 180 houd je niemand meer vast). Eén paar boeien per persoon;
  * met de sleutel krijg je ze terug, losworstelen breekt ze.
  */
 public class HandcuffsItem extends Item {
@@ -45,9 +45,7 @@ public class HandcuffsItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (Handcuffs.isCuffed(target)) {
-            if (player instanceof ServerPlayer captor && freshClick(captor)) {
-                Handcuffs.toggleHold(captor, target);
-            }
+            // Hoofdstuk 180: geen lead meer; wie al geboeid is, vast je niet meer vast. Nog een keer klikken doet niets.
             return InteractionResult.CONSUME;
         }
         Component why = Handcuffs.cannotCuff(player, target);

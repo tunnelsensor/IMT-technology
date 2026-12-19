@@ -184,7 +184,7 @@ public final class Handcuffs {
 
     /** De boeien gaan om: {@code captor} houdt hem meteen vast. */
     public static void cuff(ServerPlayer captor, LivingEntity target) {
-        set(target, new State(true, Optional.of(captor.getUUID())));
+        set(target, new State(true, Optional.empty()));
         STRUGGLE.remove(target.getUUID());
         register(target);
         slow(target);
@@ -194,22 +194,6 @@ public final class Handcuffs {
         if (target instanceof ServerPlayer victim) {
             victim.displayClientMessage(Component.translatable("cuffs.imttech.cuffed_by", captor.getDisplayName(),
                     Math.round(ImtConfig.Handcuffs.STRUGGLE_SECONDS)).withStyle(ChatFormatting.RED), false);
-        }
-    }
-
-    /** Rechtsklik met de boeien op wie al geboeid is: loslaten als jij hem vasthoudt, anders vastpakken. */
-    public static void toggleHold(ServerPlayer captor, LivingEntity target) {
-        State state = state(target);
-        if (!state.cuffed()) {
-            return;
-        }
-        if (state.holder().isPresent() && state.holder().get().equals(captor.getUUID())) {
-            set(target, new State(true, Optional.empty()));
-            captor.displayClientMessage(Component.translatable("cuffs.imttech.let_go", target.getDisplayName()).withStyle(ChatFormatting.GRAY), true);
-        } else {
-            set(target, new State(true, Optional.of(captor.getUUID())));
-            captor.displayClientMessage(Component.translatable("cuffs.imttech.hold", target.getDisplayName())
-                    .withStyle(ChatFormatting.AQUA), true);
         }
     }
 
@@ -350,77 +334,14 @@ public final class Handcuffs {
                 }
             }
         } else if (living instanceof RavenSoldierEntity soldier) {
-            // Een soldaat wurmt zich los als niemand hem vasthoudt (even lang als een speler erover doet).
-            int struggle = holderOf(soldier) == null ? struggle(soldier) + 1 : 0;
+            // Een soldaat wurmt zich los (even lang als een speler erover doet).
+            int struggle = struggle(soldier) + 1;
             if (struggle >= needed) {
                 breakFree(level, soldier);
                 return;
             }
             STRUGGLE.put(soldier.getUUID(), struggle);
         }
-        UUID holderId = holderOf(living);
-        if (holderId == null) {
-            return;
-        }
-        ServerPlayer holder = holderPlayer(level, living);
-        if (holder == null || !holder.isAlive() || holder.isSpectator() || isCuffed(holder)) {
-            set(living, new State(true, Optional.empty()));
-            return;
-        }
-        double distance = holder.distanceTo(living);
-        if (distance > ImtConfig.Handcuffs.LET_GO) {
-            set(living, new State(true, Optional.empty()));
-            holder.displayClientMessage(Component.translatable("cuffs.imttech.lost", living.getDisplayName()).withStyle(ChatFormatting.RED), true);
-            return;
-        }
-        hold(living, holder);
-    }
-
-    /**
-     * Echt vast (jouw notitie van 4 november: "niet echt een lead, maar dat je de speler precies vast hebt"; sinds
-     * hoofdstuk 54, jouw notitie van 6 november: "de geboeide staat altijd recht voor de persoon die hem boeit, met zijn
-     * gezicht naar voren"): hij staat elke tick vlak vóór je ({@code [handcuffs] holdDistance}), met zijn rug naar je toe,
-     * en kijkt dezelfde kant op als jij. Een klein verschil duwen we weg met een zetje; is hij toch ver weg geraakt (een
-     * klap, een val), dan staat hij in één keer weer voor je.
-     */
-    private static void hold(LivingEntity living, ServerPlayer holder) {
-        float yawDegrees = holder.getYRot();
-        float yaw = yawDegrees * Mth.DEG_TO_RAD;
-        Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)).scale(ImtConfig.Handcuffs.HOLD_DISTANCE);
-        Vec3 target = holder.position().add(ahead);
-        Vec3 to = target.subtract(living.position());
-        double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-        if (flat > 2.5 || Math.abs(to.y) > 2.5) {
-            living.teleportTo(target.x, target.y, target.z);
-            living.setDeltaMovement(Vec3.ZERO);
-        } else if (flat > 0.15) {
-            double strength = Math.min(0.5, 0.35 * flat);
-            Vec3 v = living.getDeltaMovement();
-            double up = living.onGround() && to.y > 0.3 ? 0.42 : v.y;
-            living.setDeltaMovement(to.x / flat * strength, up, to.z / flat * strength);
-            living.hurtMarked = true; // ook een speler krijgt de zet (zijn spel hoort het zo)
-        }
-        if (living instanceof Mob mob) {
-            mob.getNavigation().stop();
-        }
-        face(living, yawDegrees);
-    }
-
-    /** Dezelfde kant op kijken als wie hem vasthoudt: zijn gezicht naar voren, zijn rug naar de vanger. */
-    private static void face(LivingEntity living, float yaw) {
-        if (living instanceof ServerPlayer player) {
-            // Een speler draait zijn eigen hoofd; alleen de server kan hem omdraaien, met een "teleport" op zijn plek.
-            if (Math.abs(Mth.wrapDegrees(player.getYRot() - yaw)) > 3) {
-                player.connection.teleport(0, 0, 0, yaw, 0, java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X,
-                        net.minecraft.world.entity.RelativeMovement.Y, net.minecraft.world.entity.RelativeMovement.Z,
-                        net.minecraft.world.entity.RelativeMovement.X_ROT));
-            }
-            return;
-        }
-        living.setYRot(yaw);
-        living.setYHeadRot(yaw);
-        living.yBodyRot = yaw;
-        living.yHeadRot = yaw;
     }
 
     // ================================================================ Gebeurtenissen

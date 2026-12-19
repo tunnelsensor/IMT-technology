@@ -25,14 +25,6 @@ import org.joml.Matrix4f;
 public final class CuffRenderer {
     private CuffRenderer() {}
 
-    /** De spelers die op dit moment iemand vasthouden (het vorige frame; genoeg voor de armen). */
-    private static final java.util.Set<UUID> HOLDERS = new java.util.HashSet<>();
-
-    /** Houdt deze speler iemand aan de boeien vast? */
-    public static boolean isHolding(UUID player) {
-        return HOLDERS.contains(player);
-    }
-
     /** De armen van spelers (hoofdstuk 54): geboeid = handen op de rug; iemand vasthouden = handen vooruit aan de boeien. */
     public static void onRenderPlayer(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
@@ -40,9 +32,6 @@ public final class CuffRenderer {
         if (Handcuffs.isCuffed(player)) {
             model.rightArmPose = CuffArmPoses.CUFFED.getValue();
             model.leftArmPose = CuffArmPoses.CUFFED.getValue();
-        } else if (isHolding(player.getUUID())) {
-            model.rightArmPose = CuffArmPoses.HOLDING.getValue();
-            model.leftArmPose = CuffArmPoses.HOLDING.getValue();
         }
     }
 
@@ -67,7 +56,6 @@ public final class CuffRenderer {
         boolean any = false;
         VertexConsumer out = null;
         Matrix4f m = null;
-        HOLDERS.clear();
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || !Handcuffs.isCuffed(living) || living.distanceToSqr(cam) > 64 * 64) {
                 continue;
@@ -87,24 +75,6 @@ public final class CuffRenderer {
             Vec3 side = new Vec3(-back.z, 0, back.x).normalize().scale(0.16);
             Vec3 wrists = new Vec3(at.x, hip, at.z).add(back);
             segment(m, out, wrists.subtract(side), wrists.add(side), 0.035, CUFF, 0.95f);
-            UUID holderId = Handcuffs.holderOf(living);
-            Player holder = holderId == null ? null : mc.level.getPlayerByUUID(holderId);
-            if (holder == null || holder == living) {
-                continue;
-            }
-            HOLDERS.add(holderId);
-            // Het stukje ketting: van de handen van wie hem vasthoudt (vooruit, op borsthoogte) naar zijn polsen.
-            Vec3 look = holder.getViewVector(partial);
-            Vec3 hand = holder.getEyePosition(partial).add(new Vec3(look.x, 0, look.z).normalize().scale(0.55)).subtract(0, 0.6, 0);
-            double distance = hand.distanceTo(wrists);
-            double sag = Math.min(0.25, 0.1 * distance);
-            Vec3 previous = hand;
-            for (int i = 1; i <= SEGMENTS; i++) {
-                double t = (double) i / SEGMENTS;
-                Vec3 point = hand.lerp(wrists, t).subtract(0, sag * 4 * t * (1 - t), 0);
-                segment(m, out, previous, point, 0.02, ROPE, 0.9f);
-                previous = point;
-            }
         }
         if (any) {
             buffers.endBatch(ZoneBorderRenderer.lines());

@@ -3083,7 +3083,7 @@ final class ShowcaseFeatures {
      * Card Skimmer en de nagemaakte afdruk en het nagemaakte oog in je hotbar.
      */
     private static void addScanners() {
-        add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner heeft een echte vingerafdruk en de oogscanner twee oogjes (32x32 plaatjes); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
+        add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner en de oogscanner (twee oogjes) hebben dezelfde opbouw als de keycardlezer (16x16, rand, lampje, scherm en gleuf); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
                 + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
                 + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
                 + "op de melding boven je hotbar). In je hotbar: Card Skimmer, Fake Fingerprint en Fake Eye (rechtsklik op een speler om te "
@@ -3150,33 +3150,33 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
-        add("Vault door", "Hoofdstuk 167 en 179. De security door: een sterke deur zonder redstone, een motorblok links met rechts ervan "
-                + "een opening van 3 breed en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). "
-                + "Onder de motor een hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Security door\" in de "
-                + "bril, de stem of een diagram): twee dunne stalen bladen schuiven van de zijkanten terug; dan gaat hij weer dicht: "
-                + "de bladen schuiven vloeiend van beide kanten naar het midden en pas daarna staat de deur dicht.",
+        add("Vault door", "Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
+                + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
+                + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
+                + "naam (\"Security door\" in de bril, de stem of een diagram): twee bladen schuiven terug naar de zijkanten; dan gaat hij "
+                + "weer dicht: de bladen schuiven vloeiend van beide kanten naar het midden en pas daarna staat de deur dicht.",
                 yard(1), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
-                    BlockPos motor = player.blockPosition().offset(-2, 0, -4);
-                    for (int x = -2; x <= 6; x++) {
+                    BlockPos base = player.blockPosition().offset(-3, 0, -4);
+                    for (int x = -2; x <= 8; x++) {
                         for (int y = -1; y <= 4; y++) {
-                            level.setBlockAndUpdate(motor.offset(x, y, 0), y < 0 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                            level.setBlockAndUpdate(base.offset(x, y, 0), y < 0 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
                         }
                     }
-                    for (int y = 0; y <= 3; y++) {
-                        level.setBlockAndUpdate(motor.offset(-1, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
-                        level.setBlockAndUpdate(motor.offset(4, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    for (int x : new int[] {1, 7}) {
+                        for (int y = 0; y < 2; y++) {
+                            level.setBlockAndUpdate(base.offset(x, y, 0), ModBlocks.VAULT_DOOR.get().defaultBlockState()
+                                    .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, x == 1 ? Direction.EAST : Direction.WEST));
+                        }
+                        powerAt(level, base.offset(x, -1, 0));
                     }
-                    for (int x = 1; x <= 3; x++) {
-                        level.setBlockAndUpdate(motor.offset(x, 2, 0), Blocks.STONE_BRICKS.defaultBlockState());
-                        level.setBlockAndUpdate(motor.offset(x, 3, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                    for (int y = 2; y <= 3; y++) {
+                        for (int x = 1; x <= 7; x++) {
+                            level.setBlockAndUpdate(base.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+                        }
                     }
-                    level.setBlockAndUpdate(motor, ModBlocks.VAULT_DOOR.get().defaultBlockState()
-                            .setValue(com.senne.imttech.vault.VaultDoorBlock.FACING, Direction.SOUTH));
-                    powerAt(level, motor.below());
-                    com.senne.imttech.vault.VaultDoorBlock.resize(level, motor, level.getBlockState(motor), 3, 2);
-                    player.getInventory().add(new ItemStack(ModItems.VAULT_DOOR.get()));
+                    player.getInventory().add(new ItemStack(ModItems.VAULT_DOOR.get(), 4));
                 })
                 .pause(80)
                 .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
@@ -3569,13 +3569,12 @@ final class ShowcaseFeatures {
         BlockPos b = CUFF_YARD;
         Vec3 bram = Vec3.atBottomCenterOf(b.offset(2, 0, 4)).add(0, 1.2, 0);
         Vec3 soldier = Vec3.atBottomCenterOf(b.offset(4, 0, 4)).add(0, 1.2, 0);
-        add("Handcuffs", "Nieuw op 19 december: de boeien vertragen niet meer en je kunt weer sprinten; alleen je handen zijn vast. Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
+        add("Handcuffs", "Nieuw op 19 december: de boeien vertragen niet meer, je kunt weer sprinten en er is geen lead meer: je boeit iemand en hoeft hem niet vast te houden (alleen je handen zijn vast). Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
                 + "van hem een DLA-soldaat die bijna dood is, links naast je een guard robot die neerligt; achter je een cel van "
                 + "tralies. Boeien kan alleen via de rug. Je houdt rechtsklik op Bram vast: onderaan telt 'Handcuffing Bram... "
-                + "2.0 s' af, dan 'You handcuffed Bram': zijn handen gaan op zijn rug met het bandje ertussen, jouw handen gaan "
-                + "vooruit aan die boeien, en hij staat vlak voor je met zijn gezicht naar voren. Dan de soldaat: één klik, want "
-                + "hij is weerloos. Je loopt achteruit de cel in en de soldaat staat elke stap vlak voor je, met zijn rug naar "
-                + "je toe (echt vast, geen lijn met speling). Dan de Handcuff Key op de "
+                + "2.0 s' af, dan 'You handcuffed Bram': zijn handen gaan op zijn rug met het bandje ertussen, en je "
+                + "houdt hem niet vast: hij staat gewoon waar hij stond. Dan de soldaat: één klik, want "
+                + "hij is weerloos. Je loopt achteruit de cel in en de soldaat blijft staan (er is geen lead meer). Dan de Handcuff Key op de "
                 + "soldaat (je krijgt de boeien terug), terug naar Bram en ook hem los. Tot slot de robot: hij ligt neer, dus "
                 + "één klik (in de app Robots staat hij dan op Handcuffed), en de sleutel maakt hem weer vrij.",
                 GameType.SURVIVAL, at(b.offset(2, 0, 6)), 180, 5, s -> s

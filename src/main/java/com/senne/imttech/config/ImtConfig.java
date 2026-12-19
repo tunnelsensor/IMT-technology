@@ -1951,13 +1951,10 @@ public final class ImtConfig {
         /** Hoe snel een geboeide nog loopt (1 = gewoon: de boeien nemen alleen je handen, 0.5 = half zo snel). */
         @Tunable(value = "How fast a handcuffed player still walks (1 = normal: the cuffs only take the hands; 0.5 = half speed)", min = 0.05, max = 1)
         public static float SLOW = 1.0f;
-        /** Zo ver achter je staat wie je vasthoudt (jouw wens van 4 november: geen lijn, maar echt vast). */
-        @Tunable(value = "How far in front of you a handcuffed person is held (blocks); they stay there, facing forward, while you walk and turn",
-                min = 0.5, max = 8)
-        public static float HOLD_DISTANCE = 1.4f;
-        /** Verder weg dan dit, en je bent hem kwijt (hij blijft geboeid). */
-        @Tunable(value = "Further away than this and you lose your hold on them; they stay handcuffed (blocks)", min = 2, max = 64)
-        public static float LET_GO = 10.0f;
+        /** Niet meer in gebruik (hoofdstuk 180: geen lead meer); blijft staan voor oude scènes. */
+        public static final float HOLD_DISTANCE = 1.4f;
+        /** Niet meer in gebruik (hoofdstuk 180). */
+        public static final float LET_GO = 10.0f;
     }
 
     // =============================================================================================== Repair

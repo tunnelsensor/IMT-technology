@@ -106,10 +106,8 @@ public final class HandcuffGameTests {
         check(!Handcuffs.isCuffed(victim), "Voor het einde van het vasthouden zou hij nog vrij moeten zijn");
         check(HandcuffsItem.progress(captor, cuffs, needed), "Na " + needed + " ticks zouden de boeien om moeten zijn");
         check(Handcuffs.isCuffed(victim), "Het slachtoffer zou geboeid moeten zijn");
-        check(captor.getUUID().equals(Handcuffs.holderOf(victim)), "De vanger zou hem meteen moeten vasthouden");
-        check(victim.getZ() > captor.getZ() + 0.5, "De geboeide hoort vóór de vanger te staan (hoofdstuk 54), niet op z " + victim.getZ());
-        check(Math.abs(net.minecraft.util.Mth.wrapDegrees(victim.getYRot() - captor.getYRot())) < 1,
-                "De geboeide hoort dezelfde kant op te kijken als de vanger: " + victim.getYRot() + " / " + captor.getYRot());
+        // Hoofdstuk 180: geen lead meer: niemand houdt hem vast, hij is alleen geboeid.
+        check(Handcuffs.holderOf(victim) == null, "Er is geen vasthouder meer: je boeit hem en klaar");
         check(cuffs.getCount() == 1, "Eén paar boeien zou op moeten zijn, er zijn er " + cuffs.getCount());
         check(!captor.isUsingItem(), "Na het omdoen zou de knop los moeten zijn");
         // Geboeid: niets met je handen.
@@ -127,24 +125,21 @@ public final class HandcuffGameTests {
         victim.getInventory().setItem(0, ItemStack.EMPTY);
         victim.attack(pig);
         check(pig.getLastHurtByMob() == null && pig.getHealth() == pig.getMaxHealth(), "Geboeid zou hij het varken niet mogen slaan");
-        // De vanger loopt weg: het slachtoffer staat meteen weer vlak achter hem (echt vast, geen lijn).
+        // De vanger loopt weg: de geboeide blijft staan waar hij is (geen lead, hoofdstuk 180).
+        double victimZ = victim.getZ();
         teleport(helper, captor, 5.5, 3, 13.5);
         helper.runAfterDelay(3, () -> {
-            check(victim.distanceTo(captor) < 2.0, "Echt vast: hij zou vlak voor de vanger moeten staan, niet op " + victim.distanceTo(captor));
-            check(victim.getZ() > captor.getZ(), "Vast: hij hoort vóór de vanger te staan (naar het zuiden), niet op z " + victim.getZ());
-            check(captor.getUUID().equals(Handcuffs.holderOf(victim)), "Op 6 blokken zou de vanger hem nog vast moeten hebben");
-            // Ineens heel ver weg (het slachtoffer staat nu vlak achter hem, op 13.5): dan is hij hem kwijt, maar de boeien blijven om.
-            teleport(helper, captor, 5.5, 3, 30.5);
+            check(Math.abs(victim.getZ() - victimZ) < 1.0, "Zonder lead blijft de geboeide staan, hij liep mee naar z " + victim.getZ());
+            check(Handcuffs.isCuffed(victim), "Hij zou nog geboeid moeten zijn");
         });
         // (Pas na een halve seconde: een klik vlak na het boeien telt als de knop die nog ingedrukt is.)
         helper.runAfterDelay(15, () -> {
-            check(Handcuffs.holderOf(victim) == null, "Verder dan letGo zou de vanger hem los moeten zijn");
-            check(Handcuffs.isCuffed(victim), "Zonder lijn zou hij nog wel geboeid moeten zijn");
-            // Weer vastpakken (rechtsklik met de boeien op wie geboeid is), en dan de sleutel.
+            check(Handcuffs.isCuffed(victim), "Hij zou nog wel geboeid moeten zijn");
+            // Nog een keer met de boeien op wie al geboeid is klikken doet niets (geen vasthouden meer), en dan de sleutel.
             teleport(helper, captor, 5.5, 3, 5.5);
             ItemStack hand = captor.getMainHandItem();
             hand.getItem().interactLivingEntity(hand, captor, victim, InteractionHand.MAIN_HAND);
-            check(captor.getUUID().equals(Handcuffs.holderOf(victim)), "Rechtsklik met de boeien zou hem weer vastpakken");
+            check(Handcuffs.holderOf(victim) == null && Handcuffs.isCuffed(victim), "Klikken op een geboeide zou niets moeten doen");
             ItemStack key = new ItemStack(ModItems.HANDCUFF_KEY.get());
             captor.getInventory().setItem(1, key);
             check(key.getItem() instanceof HandcuffKeyItem, "De sleutel zou een HandcuffKeyItem moeten zijn");
@@ -190,7 +185,7 @@ public final class HandcuffGameTests {
         check(cuffs.isEmpty(), "Twee paar boeien zouden op moeten zijn");
         robot.standUp();
         check(robot.state() == RobotState.CUFFED, "Een geboeide robot die opstaat zou Handcuffed moeten zijn, niet " + robot.state());
-        // Een soldaat: gezond niet meteen, bijna dood wel. Aan de lijn komt hij mee.
+        // Een soldaat: gezond niet meteen, bijna dood wel. Niemand houdt hem vast (hoofdstuk 180).
         RavenSoldierEntity soldier = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), new BlockPos(14, 3, 7));
         soldier.setYRot(0); // naar het zuiden, met zijn rug naar de vanger (die ten noorden van hem komt)
         soldier.yBodyRot = 0;
@@ -202,17 +197,12 @@ public final class HandcuffGameTests {
         HandcuffsItem.aim(captor, soldier);
         check(HandcuffsItem.progress(captor, captor.getMainHandItem(), 1), "De soldaat zou meteen geboeid moeten zijn");
         check(Handcuffs.isCuffed(soldier) && soldier.getTarget() == null, "De soldaat zou geboeid moeten zijn en niemand meer als doel hebben");
-        double startZ = soldier.getZ();
         teleport(helper, captor, 14.5, 3, 14.5);
         helper.runAfterDelay(40, () -> {
-            check(soldier.getZ() > startZ + 1.5, "Aan de lijn zou de soldaat mee moeten komen: van " + startZ + " naar " + soldier.getZ());
-            check(Handcuffs.isCuffed(soldier), "Onderweg zou de soldaat geboeid moeten blijven");
             check(!Handcuffs.isCuffed(victim), "Na een seconde sluipen zou de speler zich los moeten hebben geworsteld");
             check(captor.getInventory().countItem(ModItems.HANDCUFFS.get()) == 0, "Losgeworstelde boeien zijn kapot: niemand krijgt ze terug");
             check(Handcuffs.isCuffed(robot) && robot.state() == RobotState.CUFFED, "De robot zou nog geboeid moeten zijn");
-            // De vanger laat de soldaat los: na struggleSeconds wurmt hij zich los.
-            Handcuffs.toggleHold(captor, soldier);
-            check(Handcuffs.holderOf(soldier) == null, "Rechtsklik zou de soldaat loslaten");
+            // Niemand houdt hem vast: na struggleSeconds wurmt hij zich los.
         });
         helper.runAfterDelay(70, () -> {
             check(!Handcuffs.isCuffed(soldier), "Een losgelaten soldaat zou zich na struggleSeconds los moeten wurmen");

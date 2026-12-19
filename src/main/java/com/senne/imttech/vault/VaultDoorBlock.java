@@ -4,9 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.energy.PowerConnectable;
 import com.senne.imttech.energy.PowerGrid;
-import com.senne.imttech.redstone.ImtRedstone;
 import com.senne.imttech.registry.ModBlocks;
-import com.senne.imttech.security.BaseTrust;
 import com.senne.imttech.shield.ImtSwitchable;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -41,34 +40,37 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * De security door (hoofdstuk 167, sinds hoofdstuk 179 met dunne bladen die van beide kanten naar het midden schuiven): een sterke deur van 1x1 tot 4x4 blokken, zonder redstone-gedoe van een zuigerdeur.
+ * De security door (hoofdstuk 167, opnieuw gebouwd in hoofdstuk 179, jouw wens van 19 december: "zoals bij een rayshield
+ * emitter: per rij bouw je het, het kan van 1 tot 20 blokken ver gaan en moet aan beide kanten staan"). Elke deurblok kijkt
+ * naar het gat (net als een laserzender) en heeft recht tegenover zich, tot 20 blokken verder, een deurblok dat terugkijkt.
+ * Tussen die twee ligt het gat van die rij. Elke deurblok schuift een dun blad van zijn kant naar het midden (ieder tot de
+ * helft van het gat, dus hooguit 10 blokken); zo bouw je een deur van elk formaat: een kolom van drie deurblokken links en
+ * drie rechts maakt een gat van drie hoog.
  *
- * Zo bouw je hem: zet de deurmotor naast het gat, met zijn voorkant naar jou toe. De deur vult het gat vanaf het blok
- * rechts van de motor (vanuit jouw kijkrichting), zo breed en zo hoog als je instelt. Sneak + rechtsklik met een lege hand
- * (voor wie hem neerzette of in deze basis vertrouwd is) loopt langs de maten: 1x1, 2x1 ... 4x4.
+ * Deurblokken die elkaar raken (en elk paar dat naar elkaar kijkt) vormen samen één deur: één naam ("Security door 1"), die je
+ * met je bril, je stem, een diagram, de desktop of een script open en dicht zet. Gewoon rechtsklikken doet niets.
  *
- * Open en dicht zet je hem zoals alles van I.M.T ("Vault door 1" in je lijst): met je bril, je stem, een diagram (een
- * keycardlezer, een knop of een relais-groep), de desktop of een script. Gewoon rechtsklikken doet niets.
- *
- * Het is een beveiligingsdeur (jouw wens): een OPEN deur verbruikt stroom (VAULT_DOOR_UPKEEP per tick). Valt de stroom uit,
- * dan gaat hij zelf dicht. Zonder stroom gaat hij ook niet open. Dicht = gratis. Staat er iemand in de deur, dan wacht
- * de deur met sluiten tot die weg is.
- *
- * Een kapot paneel (in creative gebroken, opgeblazen) zet de motor er vanzelf weer neer; wat er anders staat, laat hij staan.
+ * Het is een beveiligingsdeur: een OPEN deurblok verbruikt stroom (VAULT_DOOR_UPKEEP per tick). Valt de stroom uit, dan gaat de
+ * deur zelf dicht. Zonder stroom gaat hij ook niet open. Dicht = gratis. Staat er iemand in het gat, dan wacht de deur met
+ * sluiten tot die weg is. Een kapot paneel zet de deurblok er vanzelf weer neer.
  */
 public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlock, ImtSwitchable {
     public static final MapCodec<VaultDoorBlock> CODEC = simpleCodec(VaultDoorBlock::new);
 
-    /** De voorkant van de motor: de kant waar jij stond toen je hem neerzette. */
+    /** De kant waarop dit deurblok kijkt: naar het gat en het deurblok aan de overkant. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** Staat de deur open? (Dat is ook zijn "aan": open = aan, voor je bril en je diagrammen.) */
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-    public static final int MAX_SIZE = 4;
-    public static final IntegerProperty WIDTH = IntegerProperty.create("width", 1, MAX_SIZE);
-    public static final IntegerProperty HEIGHT = IntegerProperty.create("height", 1, MAX_SIZE);
+    /** Het gat is hooguit zo veel blokken breed (elk deurblok schuift dan 10 blokken). */
+    public static final int MAX_GAP = 20;
+    /** Oude eigenschappen van de deurmotor van voor hoofdstuk 179: ze doen niets meer (oude werelden en scènes lezen ze nog). */
+    public static final IntegerProperty WIDTH = IntegerProperty.create("width", 1, 4);
+    public static final IntegerProperty HEIGHT = IntegerProperty.create("height", 1, 4);
 
     /** Zo vaak (ticks) betaalt een open deur zijn stroom. */
     private static final int UPKEEP_INTERVAL = 20;
+    /** Zoveel deurblokken tellen we hooguit mee in één deur (tegen eindeloos zoeken). */
+    private static final int MAX_GROUP = 512;
 
     public VaultDoorBlock(Properties properties) {
         super(properties);
@@ -89,10 +91,10 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         builder.add(FACING, OPEN, WIDTH, HEIGHT);
     }
 
-    /** De voorkant kijkt naar jou; de deur loopt dus naar jouw rechterhand. */
+    /** De deurblok kijkt dezelfde kant op als jij: naar het gat; de overkant zet je neer terwijl je terugkijkt. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
     @Override
@@ -110,41 +112,107 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
-    // ---------------------------------------------------------------- De plekken van de deur
+    // ---------------------------------------------------------------- Het gat van deze rij
 
-    /** De richting waarin de deur van de motor af loopt: naar de rechterhand van wie ervoor staat. */
-    public static Direction along(BlockState state) {
-        return state.getValue(FACING).getCounterClockWise();
+    /**
+     * Hoe ver staat het deurblok dat terugkijkt (in blokken, 2 of meer), of -1 als er geen is binnen bereik of er iets in de weg
+     * staat. Het gat is dan die afstand min 1. Lucht, ons eigen paneel en wat je zo kunt vervangen (gras, water) zijn geen
+     * obstakel.
+     */
+    public static int partnerDistance(BlockGetter level, BlockPos pos, BlockState state) {
+        Direction direction = state.getValue(FACING);
+        for (int i = 1; i <= MAX_GAP + 1; i++) {
+            BlockState there = level.getBlockState(pos.relative(direction, i));
+            if (there.getBlock() instanceof VaultDoorBlock && there.getValue(FACING) == direction.getOpposite()) {
+                return i;
+            }
+            if (!(there.getBlock() instanceof VaultDoorPanelBlock) && !there.isAir() && !there.canBeReplaced()) {
+                return -1;
+            }
+        }
+        return -1;
     }
 
-    /** Alle plekken waar een paneel staat als de deur dicht is: vanaf het blok naast de motor, breed en hoog. */
-    public static List<BlockPos> cells(BlockPos motor, BlockState state) {
+    /** Het deurblok aan de overkant van het gat, of null. */
+    public static @Nullable BlockPos partner(BlockGetter level, BlockPos pos, BlockState state) {
+        int distance = partnerDistance(level, pos, state);
+        return distance < 0 ? null : pos.relative(state.getValue(FACING), distance);
+    }
+
+    /** Hoe breed is het gat van deze rij (0 = het deurblok heeft geen partner)? */
+    public static int gap(BlockGetter level, BlockPos pos, BlockState state) {
+        int distance = partnerDistance(level, pos, state);
+        return distance < 0 ? 0 : distance - 1;
+    }
+
+    /** De plekken van het gat die bij dit deurblok horen: zijn helft (bij een oneven gat deelt hij het middelste blok met de overkant). */
+    public static List<BlockPos> halfCells(BlockGetter level, BlockPos pos, BlockState state) {
         List<BlockPos> cells = new ArrayList<>();
-        Direction along = along(state);
-        for (int x = 1; x <= state.getValue(WIDTH); x++) {
-            for (int y = 0; y < state.getValue(HEIGHT); y++) {
-                cells.add(motor.relative(along, x).above(y));
-            }
+        int gap = gap(level, pos, state);
+        for (int i = 1; i <= (gap + 1) / 2; i++) {
+            cells.add(pos.relative(state.getValue(FACING), i));
         }
         return cells;
     }
 
-    /** Staat de deur dicht, met alle panelen? (Voor tests en je bril.) */
-    public static boolean complete(Level level, BlockPos motor, BlockState state) {
-        for (BlockPos cell : cells(motor, state)) {
+    /** Alle plekken van het gat van deze rij. */
+    public static List<BlockPos> gapCells(BlockGetter level, BlockPos pos, BlockState state) {
+        List<BlockPos> cells = new ArrayList<>();
+        int gap = gap(level, pos, state);
+        for (int i = 1; i <= gap; i++) {
+            cells.add(pos.relative(state.getValue(FACING), i));
+        }
+        return cells;
+    }
+
+    /**
+     * Alle deurblokken van deze deur: wie elkaar raakt (in welke richting ook), en wie recht tegenover elkaar staat. Zo is een
+     * kolom van drie deurblokken met de drie aan de overkant één deur.
+     */
+    public static List<BlockPos> group(Level level, BlockPos start) {
+        List<BlockPos> members = new ArrayList<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+        todo.add(start.immutable());
+        seen.add(start.immutable());
+        while (!todo.isEmpty() && members.size() < MAX_GROUP) {
+            BlockPos pos = todo.poll();
+            BlockState state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof VaultDoorBlock)) {
+                continue;
+            }
+            members.add(pos);
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if (seen.add(next) && level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof VaultDoorBlock) {
+                    todo.add(next);
+                }
+            }
+            BlockPos partner = partner(level, pos, state);
+            if (partner != null && seen.add(partner)) {
+                todo.add(partner);
+            }
+        }
+        return members;
+    }
+
+    /** Staat de deur dicht, met alle panelen in zijn gat? (Voor tests en je bril.) */
+    public static boolean complete(Level level, BlockPos pos, BlockState state) {
+        List<BlockPos> cells = gapCells(level, pos, state);
+        for (BlockPos cell : cells) {
             if (!(level.getBlockState(cell).getBlock() instanceof VaultDoorPanelBlock)) {
                 return false;
             }
         }
-        return true;
+        return !cells.isEmpty();
     }
 
-    /** Zet panelen op alle vrije plekken. Geeft terug of de deur nu helemaal dicht is (anders staat er iets in de weg). */
-    private static boolean fill(ServerLevel level, BlockPos motor, BlockState state) {
+    /** Zet panelen op alle vrije plekken van zijn helft. Geeft terug of de helft nu helemaal dicht is (anders staat er iets in de weg). */
+    private static boolean fill(ServerLevel level, BlockPos pos, BlockState state) {
         boolean all = true;
         BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState()
                 .setValue(VaultDoorPanelBlock.AXIS, state.getValue(FACING).getAxis());
-        for (BlockPos cell : cells(motor, state)) {
+        for (BlockPos cell : halfCells(level, pos, state)) {
             BlockState there = level.getBlockState(cell);
             if (there.getBlock() instanceof VaultDoorPanelBlock) {
                 if (there != panel) {
@@ -163,9 +231,9 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         return all;
     }
 
-    /** Haalt de panelen weg (alleen onze eigen; wat een speler in het gat zette, blijft). */
-    private static void clear(ServerLevel level, BlockPos motor, BlockState state) {
-        for (BlockPos cell : cells(motor, state)) {
+    /** Haalt de panelen van zijn helft weg (alleen onze eigen; wat een speler in het gat zette, blijft). */
+    private static void clear(ServerLevel level, BlockPos pos, BlockState state) {
+        for (BlockPos cell : halfCells(level, pos, state)) {
             if (level.getBlockState(cell).getBlock() instanceof VaultDoorPanelBlock) {
                 level.setBlock(cell, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
@@ -181,10 +249,16 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
             if (level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door) {
                 door.setOwner(player);
             }
-            ImtRedstone.register(player, pos, "imt.imttech.vault_door.default_name");
+            com.senne.imttech.redstone.DeviceNames.register(player, group(level, pos), pos, "imt.imttech.vault_door.default_name");
         }
         if (level instanceof ServerLevel serverLevel) {
-            fill(serverLevel, pos, state);
+            // Zet je de tweede kant neer, dan sluit de hele rij meteen (ook het deurblok aan de overkant).
+            for (BlockPos member : group(serverLevel, pos)) {
+                BlockState memberState = serverLevel.getBlockState(member);
+                if (memberState.getBlock() instanceof VaultDoorBlock && !memberState.getValue(OPEN)) {
+                    fill(serverLevel, member, memberState);
+                }
+            }
             serverLevel.scheduleTick(pos, this, UPKEEP_INTERVAL);
         }
     }
@@ -198,14 +272,18 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         }
     }
 
-    /** Weggehaald: de deur gaat mee, en zijn regel in de I.M.T-lijst schuift mee. */
+    /** Weggehaald: de panelen van het hele gat van deze rij gaan mee, en zijn regel in de I.M.T-lijst schuift mee. */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!newState.is(this)) {
             PowerGrid.changed();
             if (level instanceof ServerLevel serverLevel) {
-                clear(serverLevel, pos, state);
-                ImtRedstone.forget(serverLevel, pos);
+                for (BlockPos cell : gapCells(serverLevel, pos, state)) {
+                    if (serverLevel.getBlockState(cell).getBlock() instanceof VaultDoorPanelBlock) {
+                        serverLevel.setBlock(cell, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+                com.senne.imttech.redstone.DeviceNames.removed(serverLevel, pos, this);
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -224,8 +302,8 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     }
 
     /**
-     * Open of dicht zetten. Open gaat alleen met stroom voor de eerste seconde; lukt dat niet, dan klikt de motor droog en
-     * blijft de deur dicht. Geeft terug of de stand nu zo is.
+     * De hele deur open of dicht zetten. Open gaat alleen met stroom voor de eerste seconde; lukt dat niet, dan klikt de motor
+     * droog en blijft de deur dicht. Geeft terug of de stand nu zo is.
      */
     public static boolean set(ServerLevel level, BlockPos pos, boolean open) {
         BlockState state = level.getBlockState(pos);
@@ -235,42 +313,43 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         if (state.getValue(OPEN) == open) {
             return true;
         }
-        if (open) {
-            if (!pay(level, pos)) {
-                PowerGrid.missed(level, pos, upkeep() * 2.0);
-                level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.4f, 1.4f);
-                return false;
-            }
-            state = state.setValue(OPEN, true);
-            level.setBlock(pos, state, Block.UPDATE_ALL);
-            clear(level, pos, state);
-            slide(level, pos, false); // hoofdstuk 179: de bladen schuiven terug naar de zijkanten
-            level.scheduleTick(pos, block, UPKEEP_INTERVAL);
-        } else {
-            state = state.setValue(OPEN, false);
-            level.setBlock(pos, state, Block.UPDATE_ALL);
-            // Hoofdstuk 179: de bladen schuiven van beide kanten naar het midden; pas als ze er zijn, staan de panelen er.
-            slide(level, pos, true);
-            level.scheduleTick(pos, block, Math.max(1, Math.round(ImtConfig.Power.VAULT_DOOR_SLIDE_TICKS)));
+        if (open && !pay(level, pos)) {
+            PowerGrid.missed(level, pos, upkeep() * 2.0);
+            level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.4f, 1.4f);
+            return false;
         }
-        sound(level, pos, state, open);
+        for (BlockPos member : group(level, pos)) {
+            BlockState memberState = level.getBlockState(member);
+            if (!(memberState.getBlock() instanceof VaultDoorBlock) || memberState.getValue(OPEN) == open) {
+                continue;
+            }
+            memberState = memberState.setValue(OPEN, open);
+            level.setBlock(member, memberState, Block.UPDATE_ALL);
+            if (open) {
+                clear(level, member, memberState);
+                slide(level, member, false); // de bladen schuiven terug naar de zijkanten
+                level.scheduleTick(member, block, UPKEEP_INTERVAL);
+            } else {
+                // De bladen schuiven van beide kanten naar het midden; pas als ze er zijn, staan de panelen er.
+                slide(level, member, true);
+                level.scheduleTick(member, block, Math.max(1, Math.round(ImtConfig.Power.VAULT_DOOR_SLIDE_TICKS)));
+            }
+        }
+        sound(level, pos, open);
         return true;
     }
 
-    /** Laat de bladen schuiven (de motor onthoudt wanneer, de client tekent ze in VaultDoorRenderer). */
+    /** Laat het blad schuiven (het deurblok onthoudt wanneer, de client tekent het in VaultDoorRenderer). */
     private static void slide(ServerLevel level, BlockPos pos, boolean closing) {
         if (level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door) {
             door.startSlide(closing, Math.round(ImtConfig.Power.VAULT_DOOR_SLIDE_TICKS));
         }
     }
 
-    private static void sound(ServerLevel level, BlockPos pos, BlockState state, boolean open) {
+    private static void sound(ServerLevel level, BlockPos pos, boolean open) {
         level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0f,
                 0.5f);
         level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5f, open ? 0.6f : 0.5f);
-        BlockPos middle = cells(pos, state).get(0);
-        level.sendParticles(ParticleTypes.SMOKE, middle.getX() + 0.5, middle.getY() + 0.5, middle.getZ() + 0.5, 8, 0.4, 0.4,
-                0.4, 0.01);
     }
 
     private static double upkeep() {
@@ -282,8 +361,8 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     }
 
     /**
-     * Elke seconde: staat de deur open, dan betaalt hij zijn stroom; kan dat niet, dan gaat hij dicht. Staat hij dicht,
-     * dan zet hij verdwenen panelen terug (en wat in de weg stond).
+     * Elke seconde: staat de deur open, dan betaalt dit deurblok zijn stroom; kan dat niet, dan gaat de hele deur dicht. Staat
+     * hij dicht, dan zet hij verdwenen panelen terug (en wat in de weg stond).
      */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
@@ -296,7 +375,7 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
                 level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8f, 0.6f);
             }
         } else if (level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door && door.sliding()) {
-            level.scheduleTick(pos, this, Math.max(1, door.slideTicksLeft())); // de bladen schuiven nog: wachten
+            level.scheduleTick(pos, this, Math.max(1, door.slideTicksLeft())); // het blad schuift nog: wachten
         } else if (!fill(level, pos, state)) {
             level.scheduleTick(pos, this, 10);
         }
@@ -315,39 +394,19 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         }
     }
 
-    // ---------------------------------------------------------------- De maat instellen
-
-    /** Sneak + lege hand: de volgende maat (breed eerst: 1x1, 2x1, 3x1, 4x1, 1x2, ...). Alleen voor wie hem mag instellen. */
+    /** Sneak + lege hand: zegt wat er met deze rij is (hoe breed het gat is, of er een overkant is). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
-        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
-                && level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door) {
-            if (!BaseTrust.mayEdit(serverPlayer, door)) {
-                serverPlayer.displayClientMessage(Component.translatable("imt.imttech.msg.vault_door_not_yours",
-                        BaseTrust.belongsTo(serverLevel, door)), true);
-                return InteractionResult.SUCCESS;
-            }
-            int index = (state.getValue(HEIGHT) - 1) * MAX_SIZE + (state.getValue(WIDTH) - 1);
-            index = (index + 1) % (MAX_SIZE * MAX_SIZE);
-            resize(serverLevel, pos, state, index % MAX_SIZE + 1, index / MAX_SIZE + 1);
-            BlockState now = serverLevel.getBlockState(pos);
-            serverPlayer.displayClientMessage(Component.translatable("imt.imttech.msg.vault_door_size",
-                    now.getValue(WIDTH), now.getValue(HEIGHT)), true);
+        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+            int gap = gap(serverLevel, pos, state);
+            serverPlayer.displayClientMessage(gap == 0
+                    ? Component.translatable("imt.imttech.msg.vault_door_no_partner", MAX_GAP)
+                    : Component.translatable("imt.imttech.msg.vault_door_gap", gap), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /** Maakt de deur zo groot (de oude panelen weg, de nieuwe erin als hij dicht is). */
-    public static void resize(ServerLevel level, BlockPos pos, BlockState state, int width, int height) {
-        clear(level, pos, state);
-        BlockState next = state.setValue(WIDTH, width).setValue(HEIGHT, height);
-        level.setBlock(pos, next, Block.UPDATE_ALL);
-        if (!next.getValue(OPEN) && !fill(level, pos, next)) {
-            level.scheduleTick(pos, next.getBlock(), 10);
-        }
     }
 
     @Override
