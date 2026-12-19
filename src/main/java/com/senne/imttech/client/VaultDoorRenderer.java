@@ -38,7 +38,7 @@ public class VaultDoorRenderer implements BlockEntityRenderer<VaultDoorBlockEnti
         // Elk deurblok schuift zijn blad van zijn kant naar het midden: dicht is het blad de helft van het gat lang.
         double leaf = closed * gap / 2.0;
         BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState()
-                .setValue(VaultDoorPanelBlock.AXIS, along.getAxis());
+                .setValue(VaultDoorPanelBlock.AXIS, along.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
         int lit = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().relative(along, 1));
         segment(pose, buffers, panel, along, 0, leaf, 1, lit);
     }

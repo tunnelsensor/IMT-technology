@@ -211,7 +211,7 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     private static boolean fill(ServerLevel level, BlockPos pos, BlockState state) {
         boolean all = true;
         BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState()
-                .setValue(VaultDoorPanelBlock.AXIS, state.getValue(FACING).getAxis());
+                .setValue(VaultDoorPanelBlock.AXIS, state.getValue(FACING).getAxis() == net.minecraft.core.Direction.Axis.X ? net.minecraft.core.Direction.Axis.Z : net.minecraft.core.Direction.Axis.X);
         for (BlockPos cell : halfCells(level, pos, state)) {
             BlockState there = level.getBlockState(cell);
             if (there.getBlock() instanceof VaultDoorPanelBlock) {

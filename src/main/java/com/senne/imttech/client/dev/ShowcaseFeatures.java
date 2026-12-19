@@ -3150,7 +3150,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
-        add("Vault door", "Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
+        add("Vault door", "Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
                 + "naam (\"Security door\" in de bril, de stem of een diagram): twee bladen schuiven terug naar de zijkanten; dan gaat hij "
@@ -3246,7 +3246,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(300));
 
-        add("Smelter and cast", "Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
+        add("Smelter and cast", "Gerepareerd: het blok in je hand is niet meer te groot. Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
                 + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
                 + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
                 yard(4), 180, 15, s -> s
@@ -3316,7 +3316,7 @@ final class ShowcaseFeatures {
 
     /** 18 december: de Pump, het zeefblok (Sieve) en de Belt van hoofdstuk 142. */
     private static void addResources() {
-        add("Pump and sieve", "Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
+        add("Pump and sieve", "Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
                 + "voor zijn scherm). In je hotbar: de meshes (touw, ijzer, diamant: hoe beter het mesh, hoe meer kans op de "
@@ -3340,7 +3340,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(400));
 
-        add("Belt", "Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
+        add("Belt", "Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
                 yard(7), 180, 20, s -> s

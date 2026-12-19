@@ -50,12 +50,15 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
         }
     }
 
+    /** Staat de band aan (stroom)? Alleen dan lopen de pijlen en schuiven de voorwerpen. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty RUNNING =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("running");
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<Course> COURSE =
             net.minecraft.world.level.block.state.properties.EnumProperty.create("course", Course.class);
 
     public BeltBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COURSE, Course.STRAIGHT));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COURSE, Course.STRAIGHT).setValue(RUNNING, false));
     }
 
     @Override
@@ -65,7 +68,7 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, COURSE);
+        builder.add(FACING, COURSE, RUNNING);
     }
 
     @Override

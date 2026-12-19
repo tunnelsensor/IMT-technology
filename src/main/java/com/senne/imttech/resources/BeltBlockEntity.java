@@ -148,6 +148,11 @@ public class BeltBlockEntity extends BlockEntity {
             return;
         }
         timer = 0;
+        boolean powered = PowerGrid.available(level, pos) >= ImtConfig.Power.BELT;
+        if (state.getValue(BeltBlock.RUNNING) != powered) {
+            state = state.setValue(BeltBlock.RUNNING, powered);
+            level.setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
         Direction facing = state.getValue(BeltBlock.FACING);
         BeltBlock.Course course = state.getValue(BeltBlock.COURSE);
         BlockPos outPos = BeltBlock.outPos(pos, facing, course);

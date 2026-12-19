@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "front": "imttech:block/smelter_front_lit",
     "side": "imttech:block/smelter_casing",

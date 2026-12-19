@@ -27,7 +27,9 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity> {
         }
         Direction facing = belt.getBlockState().getValue(BeltBlock.FACING);
         int step = BeltBlockEntity.stepTicks();
-        float progress = ((belt.getLevel().getGameTime() % step) + partialTick) / step;
+        boolean running = belt.getBlockState().getValue(BeltBlock.RUNNING);
+        // Zonder stroom staat het voorwerp stil, in het midden van de band.
+        float progress = running ? ((belt.getLevel().getGameTime() % step) + partialTick) / step : 0.5f;
         int shown = Math.min(3, stack.getCount());
         BeltBlock.Course course = belt.getBlockState().getValue(BeltBlock.COURSE);
         Direction side = BeltBlock.inSide(facing, course);

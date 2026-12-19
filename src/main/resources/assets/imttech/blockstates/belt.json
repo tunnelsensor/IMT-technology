@@ -1,78 +1,153 @@
 {
   "variants": {
-    "course=straight,facing=north": {
+    "course=straight,facing=north,running=true": {
       "model": "imttech:block/belt"
     },
-    "course=up,facing=north": {
+    "course=up,facing=north,running=true": {
       "model": "imttech:block/belt_up"
     },
-    "course=down,facing=north": {
+    "course=down,facing=north,running=true": {
       "model": "imttech:block/belt_down"
     },
-    "course=left,facing=north": {
+    "course=left,facing=north,running=true": {
       "model": "imttech:block/belt_left"
     },
-    "course=right,facing=north": {
+    "course=right,facing=north,running=true": {
       "model": "imttech:block/belt_right"
     },
-    "course=straight,facing=east": {
+    "course=straight,facing=east,running=true": {
       "model": "imttech:block/belt",
       "y": 90
     },
-    "course=up,facing=east": {
+    "course=up,facing=east,running=true": {
       "model": "imttech:block/belt_up",
       "y": 90
     },
-    "course=down,facing=east": {
+    "course=down,facing=east,running=true": {
       "model": "imttech:block/belt_down",
       "y": 90
     },
-    "course=left,facing=east": {
+    "course=left,facing=east,running=true": {
       "model": "imttech:block/belt_left",
       "y": 90
     },
-    "course=right,facing=east": {
+    "course=right,facing=east,running=true": {
       "model": "imttech:block/belt_right",
       "y": 90
     },
-    "course=straight,facing=south": {
+    "course=straight,facing=south,running=true": {
       "model": "imttech:block/belt",
       "y": 180
     },
-    "course=up,facing=south": {
+    "course=up,facing=south,running=true": {
       "model": "imttech:block/belt_up",
       "y": 180
     },
-    "course=down,facing=south": {
+    "course=down,facing=south,running=true": {
       "model": "imttech:block/belt_down",
       "y": 180
     },
-    "course=left,facing=south": {
+    "course=left,facing=south,running=true": {
       "model": "imttech:block/belt_left",
       "y": 180
     },
-    "course=right,facing=south": {
+    "course=right,facing=south,running=true": {
       "model": "imttech:block/belt_right",
       "y": 180
     },
-    "course=straight,facing=west": {
+    "course=straight,facing=west,running=true": {
       "model": "imttech:block/belt",
       "y": 270
     },
-    "course=up,facing=west": {
+    "course=up,facing=west,running=true": {
       "model": "imttech:block/belt_up",
       "y": 270
     },
-    "course=down,facing=west": {
+    "course=down,facing=west,running=true": {
       "model": "imttech:block/belt_down",
       "y": 270
     },
-    "course=left,facing=west": {
+    "course=left,facing=west,running=true": {
       "model": "imttech:block/belt_left",
       "y": 270
     },
-    "course=right,facing=west": {
+    "course=right,facing=west,running=true": {
       "model": "imttech:block/belt_right",
+      "y": 270
+    },
+    "course=straight,facing=north,running=false": {
+      "model": "imttech:block/belt_off"
+    },
+    "course=up,facing=north,running=false": {
+      "model": "imttech:block/belt_up_off"
+    },
+    "course=down,facing=north,running=false": {
+      "model": "imttech:block/belt_down_off"
+    },
+    "course=left,facing=north,running=false": {
+      "model": "imttech:block/belt_left_off"
+    },
+    "course=right,facing=north,running=false": {
+      "model": "imttech:block/belt_right_off"
+    },
+    "course=straight,facing=east,running=false": {
+      "model": "imttech:block/belt_off",
+      "y": 90
+    },
+    "course=up,facing=east,running=false": {
+      "model": "imttech:block/belt_up_off",
+      "y": 90
+    },
+    "course=down,facing=east,running=false": {
+      "model": "imttech:block/belt_down_off",
+      "y": 90
+    },
+    "course=left,facing=east,running=false": {
+      "model": "imttech:block/belt_left_off",
+      "y": 90
+    },
+    "course=right,facing=east,running=false": {
+      "model": "imttech:block/belt_right_off",
+      "y": 90
+    },
+    "course=straight,facing=south,running=false": {
+      "model": "imttech:block/belt_off",
+      "y": 180
+    },
+    "course=up,facing=south,running=false": {
+      "model": "imttech:block/belt_up_off",
+      "y": 180
+    },
+    "course=down,facing=south,running=false": {
+      "model": "imttech:block/belt_down_off",
+      "y": 180
+    },
+    "course=left,facing=south,running=false": {
+      "model": "imttech:block/belt_left_off",
+      "y": 180
+    },
+    "course=right,facing=south,running=false": {
+      "model": "imttech:block/belt_right_off",
+      "y": 180
+    },
+    "course=straight,facing=west,running=false": {
+      "model": "imttech:block/belt_off",
+      "y": 270
+    },
+    "course=up,facing=west,running=false": {
+      "model": "imttech:block/belt_up_off",
+      "y": 270
+    },
+    "course=down,facing=west,running=false": {
+      "model": "imttech:block/belt_down_off",
+      "y": 270
+    },
+    "course=left,facing=west,running=false": {
+      "model": "imttech:block/belt_left_off",
+      "y": 270
+    },
+    "course=right,facing=west,running=false": {
+      "model": "imttech:block/belt_right_off",
       "y": 270
     }
   }
