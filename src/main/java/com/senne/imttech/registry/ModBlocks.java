@@ -402,6 +402,7 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.0f, 3.0f)
+                    .noOcclusion()
                     .sound(SoundType.WOOD));
     public static final DeferredBlock<com.senne.imttech.resources.BeltBlock> BELT = BLOCKS.registerBlock(
             "belt", com.senne.imttech.resources.BeltBlock::new,

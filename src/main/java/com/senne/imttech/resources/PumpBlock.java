@@ -22,10 +22,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
  */
 public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnectable {
     public static final MapCodec<PumpBlock> CODEC = simpleCodec(PumpBlock::new);
+    /** Draait de schroef? (voor het model: een bewegende schroef als hij echt pompt) */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty RUNNING =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("running");
 
     public PumpBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(RUNNING, false));
     }
 
     @Override
@@ -35,7 +38,7 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, RUNNING);
     }
 
     @Override
@@ -45,7 +48,7 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide && !oldState.is(this)) {
             level.scheduleTick(pos, this, 1);
         }
     }
@@ -54,7 +57,10 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         level.scheduleTick(pos, this, 1);
-        pump(level, pos, state);
+        boolean pumped = pump(level, pos, state);
+        if (pumped != state.getValue(RUNNING)) {
+            level.setBlock(pos, state.setValue(RUNNING, pumped), 3);
+        }
     }
 
     /** Rechtsklik: zegt wat de pomp doet, of wat hij mist (hoofdstuk 178). */

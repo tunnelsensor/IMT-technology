@@ -3,7 +3,8 @@
     "front": "imttech:block/pump_front",
     "side": "imttech:block/pump_side",
     "top": "imttech:block/pump_top",
-    "particle": "imttech:block/pump_side"
+    "particle": "imttech:block/pump_side",
+    "screw": "imttech:block/pump_screw_still"
   },
   "elements": [
     {
@@ -211,16 +212,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#side"
+          "texture": "#screw",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
         },
         "east": {
-          "texture": "#side"
+          "texture": "#screw",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
         },
         "south": {
-          "texture": "#side"
+          "texture": "#screw",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
         },
         "west": {
-          "texture": "#side"
+          "texture": "#screw",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
         },
         "up": {
           "texture": "#side"
