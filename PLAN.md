@@ -11604,6 +11604,44 @@ Mijn invullingen (zeg het als je iets anders wil): het deksel gaat open en de ca
 
 Gebouwd op 3 december (versie 2.29, protocol 60). `client/bypass/ReaderZoomScreen` vervangt het oude CircuitScreen en gebruikt het inzoomen van 170; `client/bypass/ReaderCircuitRenderer` tekent het circuit op het blok (een printplaat met draden in vier kleuren en lampjes, het raster rechtop: CARD onder, ACCEPT boven) en het scheve deksel van een gekraakte lezer (een groene spleet en een geel draadje; de vonkjes komen uit `KeycardReaderBlock.animateTick`). De server houdt de draaiingen bij (bericht rot) en ziet zelf of het signaal ALARM raakt (een seconde) of klaar is (`bypass/Bypass`). `CircuitPuzzle.generate(seed, true)` legt een aftakking naar RECEIVER (altijd op te lossen), `CircuitPuzzle.repair` maakt van het eerste ALARM-punt de TRIGGER. `bypass/ReaderTamper` doet de verborgen knop (een hoek van de voorkant), de Remote (`ReaderRemoteItem`, `ReaderLinks`) en het kraken en repareren; de gekraakte staat staat in `InputDeviceBlockEntity` en gaat mee in het item (`imttech:reader_tamper`). Drie nieuwe tests en een aangepaste; 734 tests groen. Bekeken met `gradlew runVisualCheck -Ponly=bypass` (ingezoomd circuit, ALARM, gekraakt, het scheve deksel). De animatie in How it works volgt met 168.
 
+### 176. Kleine dingen uit je showcase-notities van 18 en 19 december (nog niet gebouwd: coderen doet een andere sessie)
+
+Uit `showcase-notities.md`. Ik heb elke notitie tegen de code gelegd: geen enkele was al gebouwd.
+
+- [ ] **Handboeien (48): alleen je handen, op je rug** (showcase 118): de boeien zetten alleen je handen vast (je kunt niets meer vasthouden of gebruiken, lopen mag), de handen zitten op je rug (ook in het model), en een geboeide hoef je niet meer vast te houden. Nu bestaat er een "holder" (`Handcuffs.State.holder`) en wring je los als niemand je vasthoudt. Mijn voorstel: de vasthouder blijft als optie (slepen), maar is niet meer nodig; zonder holder blijft de geboeide staan waar hij is of loopt vrij, met alleen lege handen.
+- [ ] **Vingerscanner: een echte vingerafdruk** (147): de textures van de Fingerprint Scanner (vier standen) krijgen een echte vingerafdruk met veel kleine pixels. Alleen textures (`tools/generate_textures.py`: let op dat een volledige herschrijving ~40 PNG's overschrijft).
+- [ ] **Oogscanner: twee oogjes en meer detail** (147): dezelfde aanpak voor de Eye Scanner.
+- [ ] **Beveiligingsapparaten zonder stroom of netwerk** (147): een lezer, codepaneel, scanner, motion sensor enzovoort: zonder stroom reageert hij niet; met stroom maar zonder netwerk (geen kabel naar de core, of de core is uit) zegt hij "no server response". Een PoE-kabel telt als stroom en netwerk samen, zolang de PoE aan de core hangt die stroom heeft. Nu bestaat de melding `bypass.imttech.msg.no_server` alleen voor de Bypass Kit.
+- [ ] **Laser Sniper: geen scope, een iron sight** (126): de Sniper Scope zit nog op de Laser Sniper en zoemt niet in. Mijn voorstel: de Laser Sniper krijgt een gewone iron sight als vast onderdeel en de Sniper Scope past niet meer op lasergeweren (`Attachment.fits`); de Red Dot Sight blijft.
+- [ ] **De kaartlezer-GUI (160)**: de notitie gaat over de lezer zelf, niet de receiver. De kleuren zijn rommelig en de rand van een vakje verdwijnt als je er met de muis op staat. Eerst kijken welk scherm bedoeld is (zie vraag 1), dan: een kleurenpalet van drie kleuren en een hover-rand die er juist bij komt.
+- [ ] **Filter plaatsen op de pomp en de zeef** (155): je kunt geen filter rechtsklikken (zie 178).
+
+### 177. De powerbank steek je in je bril, met een draad die je sleept (nog niet gebouwd: coderen doet een andere sessie)
+
+Jouw wens (showcase 152): de powerbank laadt niet altijd vanzelf op; je steekt hem in de bril, de bril werkt zolang hij laadt niet, en het insteken gaat via een GUI waarin je het draadje er echt naartoe sleept. Nu (hoofdstuk 150) vult een powerbank in je inventaris je bril elke seconde bij.
+
+Mijn lezing: een scherm waar je de powerbank en de bril ziet, en een draad van de powerbank naar de aansluiting van de bril trekt (zoals de kabels in de Groups-app). Zolang hij verbonden is, laadt de bril en doet hij verder niets (geen HUD, geen stem). Een powerbank in je inventaris laadt niet meer vanzelf.
+
+- [ ] Open: zie vragen 2 en 3.
+
+### 178. Pomp, zeef, smelter, gietvorm en banden opnieuw, Create-achtig (groot, nog niet gebouwd: coderen doet een andere sessie)
+
+Jouw wens (showcase 155, 153, 156): de pomp lijkt niet op een pomp (maak hem zoals Create of Mekanism), de zeef is niet duidelijk, en de hele ijzerketen (smelter, gietvorm) is niet gepolijst en werkt niet goed; kijk hoe andere mods het doen en bespreek het met mij. De banden zijn niet soepel: neem de banden van Create als voorbeeld, maar op stroom in plaats van op RPM. Ook de textures zijn niet mooi. Een filter moet je kunnen rechtsklikken.
+
+Wat er nu staat (pakket `resources`): PumpBlock, PipeBlock, SieveBlock, SmelterBlock, CastBlock, BeltBlock, Molten.
+
+Dit is een herontwerp, dus eerst jouw antwoorden op vragen 4 tot 8. Mijn voorstel voor de volgorde: eerst de banden (bewegende items, stroom per blok), dan pomp en zeef met duidelijke How it works-animaties, dan smelter en gietvorm.
+
+### 179. De vault door wordt een beveiligingsdeur van schuivende panelen (groot, nog niet gebouwd: coderen doet een andere sessie)
+
+Jouw wens (showcase 150): geen "vault door" meer maar een security door. Meer een blok zoals de laser doors, met een soepele sluiting, pixel per pixel, en de dikte van een laser-door-paneel. De deur heeft aan beide kanten een deurblok en de panelen schuiven van de zijkanten naar het midden. Een 3x3 heeft dus 6 deurblokken. Vervolg: 3 op elkaar links en 3 op elkaar rechts.
+
+Nu (hoofdstuk 167, `vault`-pakket): een motorblok naast het gat plus panelen van obsidiaan-sterkte, alle maten 1x1 tot 4x4, hij opent op zijn naam, open kost stroom en zonder stroom sluit hij.
+
+Mijn lezing: per rij van de opening (of per 3 hoog) een motorblok links en rechts; de panelen zijn dun (de dikte van een Laser Door-paneel) en schuiven vloeiend naar het midden. Naam, stroom, "sluit zonder stroom" en de diagrammen blijven zoals ze zijn. De naam verandert overal van Vault Door naar Security Door.
+
+- [ ] Open: zie vragen 9 en 10.
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
@@ -12428,6 +12466,17 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
       Antwoord (1 dec): "Ja, net zo". Staat in hoofdstuk 170.
 
 ---
+
+- [ ] **Hoofdstuk 176: welke kaartlezer-GUI bedoel je (160)?** Het scherm van de Reader (de kaartlezer-instellingen), of het keycard-scherm van de bril? Zeg welk scherm en wat er rommelig aan de kleuren is, dan kies ik een vast palet.
+- [ ] **Hoofdstuk 177: werkt de bril helemaal niet tijdens het laden?** Mijn voorstel: de bril is uit zolang de powerbank is ingestoken (geen HUD, geen stem), en de draad haal je er weer uit via hetzelfde scherm.
+- [ ] **Hoofdstuk 177: waar open je dat scherm?** Mijn voorstel: powerbank in je hand en rechtsklikken. Of via het G-wiel (dat staat zonder toets, zie "geen standaardtoetsen").
+- [ ] **Hoofdstuk 178: wat is er mis aan de banden?** Mijn voorstel: items schuiven soepel over het blok en door naar het volgende (zoals Create), met een vast verbruik in FE per band-blok per tick. Klopt dat, en wil je ook hellingen en bochten?
+- [ ] **Hoofdstuk 178: hoe moet de pomp eruitzien en werken?** Een pomp met een duidelijke inlaat, uitlaat en een bewegende schroef, in plaats van een kubus. Pompt hij alleen vloeistof uit een bron (water, lava) door pijpen, en heeft hij een filterplek?
+- [ ] **Hoofdstuk 178: wat doet de zeef, en waar komt het filter?** Nu zeeft hij onderdelen uit grind of zand met een mesh. Wat is niet duidelijk: wat erin moet, wat eruit komt, of het filter? Mijn voorstel: een scherm met erin, eruit, filter en voortgang, en een How it works-animatie.
+- [ ] **Hoofdstuk 178: hoe moet de ijzerketen lopen?** Mijn voorstel: erts in de smelter (stroom), vloeibaar ijzer door een pijp naar de gietvorm, de gietvorm geeft een staaf. Wat werkt nu niet goed voor jou: de volgorde, de bediening, of het zien?
+- [ ] **Hoofdstuk 178: welke mods nemen we als voorbeeld?** Create (banden, pomp), Mekanism (machines met scherm), Tinkers' Construct (smelter + gietvorm)? Zeg per onderdeel welke.
+- [ ] **Hoofdstuk 179: telt de dikte mee in het gat?** Een 3x3 gat heeft 6 deurblokken (3 links, 3 rechts): sluit hij dan in het midden op een naad? En mag het gat ook 4x4, 2x3 enzovoort blijven (mijn voorstel: ja, links en rechts evenveel)?
+- [ ] **Hoofdstuk 179: kunnen oude vault doors in je werelden blijven?** Mijn voorstel: ze krijgen de nieuwe naam en werken door als security door; de dikte verandert dan wel.
 
 ## Ideeën die we nog niet gekozen hebben
 
