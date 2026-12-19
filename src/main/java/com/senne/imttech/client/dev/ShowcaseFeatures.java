@@ -1966,7 +1966,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
 
-        add("Hacking and pickpocketing", "Hoofdstuk 12: inbreken (in survival). In het lab van hiervoor, met de "
+        add("Hacking and pickpocketing", "Bijgewerkt op 19 december: de kabels in de lezer hebben een vast palet (koper zonder stroom, geel met stroom) en de witte rand om het vakje onder je muis blijft zichtbaar. Hoofdstuk 12: inbreken (in survival). In het lab van hiervoor, met de "
                 + "Bypass Kit in je hand. Eerst de keycardlezer: je kiest een kaart van de groep lab, en draait de stukjes "
                 + "draad tot het blauwe signaal van CARD naar ACCEPT loopt (raakt het even een ALARM, dan knippert "
                 + "alles rood). Het pad wordt groen, de lezer leest een nagemaakte kaart, en de deur gaat 3 seconden "

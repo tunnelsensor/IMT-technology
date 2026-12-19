@@ -44,7 +44,9 @@ public final class ReaderCircuitRenderer {
     private static final float RIGHT = 11.0f;
     private static final float BOTTOM = 3.0f;
     private static final float TOP = 13.0f;
-    private static final int[] WIRES = {0xC8392F, 0xE0B32A, 0x2E62C4, 0x2F9A47};
+    /** Vast palet: een kabel zonder stroom is koper, met stroom geel; bron, doelen en alarm hebben elk hun eigen kleur. */
+    private static final int WIRE_OFF = 0x9A6232;
+    private static final int WIRE_ON = 0xFFD23F;
     private static final int BOARD = 0x123A22;
     private static final int COVER = 0x3A3F46;
 
@@ -148,8 +150,7 @@ public final class ReaderCircuitRenderer {
         for (int cell = 0; cell < puzzle.cells(); cell++) {
             float[] centre = centre(puzzle, cell);
             int mask = puzzle.connections(cell, rotations);
-            int colour = WIRES[Math.floorMod(cell * 7 + 3, WIRES.length)];
-            int shade = signal.lit()[cell] ? colour : darker(colour);
+            int shade = signal.lit()[cell] ? WIRE_ON : WIRE_OFF;
             for (int side : CircuitPuzzle.SIDES) {
                 if ((mask & side) == 0) {
                     continue;
@@ -168,9 +169,20 @@ public final class ReaderCircuitRenderer {
                 float led = size * 0.09f;
                 quad(flat, matrix, centre[0] - led, centre[1] - led, centre[0] + led, centre[1] + led, HudStyle.argb(255, 0xB8FFB0), 0.04f);
             }
-            if (cell == hovered) {
-                quad(flat, matrix, centre[0] - half, centre[1] - half, centre[0] + half, centre[1] + half, HudStyle.argb(60, 0xFFFFFF), 0.05f);
-            }
+        }
+        if (hovered >= 0 && hovered < puzzle.cells()) {
+            // De rand van het vakje onder de muis, bovenop alles (hoger dan de kabels, de punten en de alarmgloed).
+            float[] centre = centre(puzzle, hovered);
+            float edge = Math.max(0.25f, size * 0.07f);
+            float x0 = centre[0] - half;
+            float x1 = centre[0] + half;
+            float y0 = centre[1] - half;
+            float y1 = centre[1] + half;
+            int white = HudStyle.argb(255, 0xFFFFFF);
+            quad(flat, matrix, x0, y0, x1, y0 + edge, white, 0.1f);
+            quad(flat, matrix, x0, y1 - edge, x1, y1, white, 0.1f);
+            quad(flat, matrix, x0, y0, x0 + edge, y1, white, 0.1f);
+            quad(flat, matrix, x1 - edge, y0, x1, y1, white, 0.1f);
         }
         // De aansluitpunten aan de rand.
         terminal(flat, matrix, puzzle, new CircuitPuzzle.Terminal(puzzle.cardRow() * puzzle.columns(), CircuitPuzzle.W), 0xE8F4FF);
@@ -224,13 +236,6 @@ public final class ReaderCircuitRenderer {
         } else {
             quad(flat, matrix, ex - across, ey - along, ex + across, ey + along, HudStyle.argb(255, rgb), 0.035f);
         }
-    }
-
-    private static int darker(int rgb) {
-        int r = (rgb >> 16 & 255) * 3 / 5;
-        int g = (rgb >> 8 & 255) * 3 / 5;
-        int b = (rgb & 255) * 3 / 5;
-        return r << 16 | g << 8 | b;
     }
 
     /** Een plat vlakje net voor de voorkant (tegen de klok in, van voren gezien). */
