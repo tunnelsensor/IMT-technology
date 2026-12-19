@@ -3083,7 +3083,7 @@ final class ShowcaseFeatures {
      * Card Skimmer en de nagemaakte afdruk en het nagemaakte oog in je hotbar.
      */
     private static void addScanners() {
-        add("Scanners, skimmer, motion sensor and mine", "Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
+        add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner heeft een echte vingerafdruk en de oogscanner twee oogjes (32x32 plaatjes); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
                 + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
                 + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
                 + "op de melding boven je hotbar). In je hotbar: Card Skimmer, Fake Fingerprint en Fake Eye (rechtsklik op een speler om te "
@@ -3246,7 +3246,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(300));
 
-        add("Smelter and cast", "Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
+        add("Smelter and cast", "Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
                 + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
                 + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
                 yard(4), 180, 15, s -> s
@@ -3316,7 +3316,7 @@ final class ShowcaseFeatures {
 
     /** 18 december: de Pump, het zeefblok (Sieve) en de Belt van hoofdstuk 142. */
     private static void addResources() {
-        add("Pump and sieve", "Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
+        add("Pump and sieve", "Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
                 + "voor zijn scherm). In je hotbar: de meshes (touw, ijzer, diamant: hoe beter het mesh, hoe meer kans op de "
@@ -3340,7 +3340,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(400));
 
-        add("Belt", "Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
+        add("Belt", "Nieuw op 19 december: gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
                 yard(7), 180, 20, s -> s
@@ -3569,7 +3569,7 @@ final class ShowcaseFeatures {
         BlockPos b = CUFF_YARD;
         Vec3 bram = Vec3.atBottomCenterOf(b.offset(2, 0, 4)).add(0, 1.2, 0);
         Vec3 soldier = Vec3.atBottomCenterOf(b.offset(4, 0, 4)).add(0, 1.2, 0);
-        add("Handcuffs", "Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
+        add("Handcuffs", "Nieuw op 19 december: de boeien vertragen niet meer en je kunt weer sprinten; alleen je handen zijn vast. Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
                 + "van hem een DLA-soldaat die bijna dood is, links naast je een guard robot die neerligt; achter je een cel van "
                 + "tralies. Boeien kan alleen via de rug. Je houdt rechtsklik op Bram vast: onderaan telt 'Handcuffing Bram... "
                 + "2.0 s' af, dan 'You handcuffed Bram': zijn handen gaan op zijn rug met het bandje ertussen, jouw handen gaan "
@@ -3952,7 +3952,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Lasergeweren uit onderdelen (hoofdstuk 55)
         BlockPos w = ShowcaseScene.WEAPONS;
         Vec3 stand = new Vec3(w.getX() + 0.5, w.getY() + 1, w.getZ() + 0.5);
-        add("Laser guns from parts: the Laser Workbench, the Nether Star and the sling", "Hoofdstuk 55. De lasergeweren bouw je nu "
+        add("Laser guns from parts: the Laser Workbench, the Nether Star and the sling", "Nieuw op 19 december: de Laser Sniper heeft een iron sight in plaats van een scope-onderdeel. Hoofdstuk 55. De lasergeweren bouw je nu "
                 + "net als de Glock uit zes onderdelen (frame, receiver, emitter, optics, capacitor, trigger) in titanium of "
                 + "netherite, plus een Nether Star als kern en (bij de rifle, sniper en shotgun) een sling. Je houdt een titanium "
                 + "rifle vast: je ziet hem uit zijn onderdelen (rechts de gloeiende capacitor, achteraan de Nether Star) en "
