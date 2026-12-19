@@ -41,7 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * De vault door (hoofdstuk 167): een sterke deur van 1x1 tot 4x4 blokken, zonder redstone-gedoe van een zuigerdeur.
+ * De security door (hoofdstuk 167, sinds hoofdstuk 179 met dunne bladen die van beide kanten naar het midden schuiven): een sterke deur van 1x1 tot 4x4 blokken, zonder redstone-gedoe van een zuigerdeur.
  *
  * Zo bouw je hem: zet de deurmotor naast het gat, met zijn voorkant naar jou toe. De deur vult het gat vanaf het blok
  * rechts van de motor (vanuit jouw kijkrichting), zo breed en zo hoog als je instelt. Sneak + rechtsklik met een lege hand
@@ -142,10 +142,14 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     /** Zet panelen op alle vrije plekken. Geeft terug of de deur nu helemaal dicht is (anders staat er iets in de weg). */
     private static boolean fill(ServerLevel level, BlockPos motor, BlockState state) {
         boolean all = true;
-        BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState();
+        BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState()
+                .setValue(VaultDoorPanelBlock.AXIS, state.getValue(FACING).getAxis());
         for (BlockPos cell : cells(motor, state)) {
             BlockState there = level.getBlockState(cell);
             if (there.getBlock() instanceof VaultDoorPanelBlock) {
+                if (there != panel) {
+                    level.setBlock(cell, panel, Block.UPDATE_ALL); // een paneel uit een oudere versie: nu dun, de goede kant op
+                }
                 continue;
             }
             // Een speler of dier in de deur: wachten tot die weg is, we drukken niemand dood.
@@ -240,16 +244,24 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
             state = state.setValue(OPEN, true);
             level.setBlock(pos, state, Block.UPDATE_ALL);
             clear(level, pos, state);
+            slide(level, pos, false); // hoofdstuk 179: de bladen schuiven terug naar de zijkanten
             level.scheduleTick(pos, block, UPKEEP_INTERVAL);
         } else {
             state = state.setValue(OPEN, false);
             level.setBlock(pos, state, Block.UPDATE_ALL);
-            if (!fill(level, pos, state)) {
-                level.scheduleTick(pos, block, 10); // er staat iets in: straks opnieuw proberen
-            }
+            // Hoofdstuk 179: de bladen schuiven van beide kanten naar het midden; pas als ze er zijn, staan de panelen er.
+            slide(level, pos, true);
+            level.scheduleTick(pos, block, Math.max(1, Math.round(ImtConfig.Power.VAULT_DOOR_SLIDE_TICKS)));
         }
         sound(level, pos, state, open);
         return true;
+    }
+
+    /** Laat de bladen schuiven (de motor onthoudt wanneer, de client tekent ze in VaultDoorRenderer). */
+    private static void slide(ServerLevel level, BlockPos pos, boolean closing) {
+        if (level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door) {
+            door.startSlide(closing, Math.round(ImtConfig.Power.VAULT_DOOR_SLIDE_TICKS));
+        }
     }
 
     private static void sound(ServerLevel level, BlockPos pos, BlockState state, boolean open) {
@@ -283,6 +295,8 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
                 set(level, pos, false);
                 level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8f, 0.6f);
             }
+        } else if (level.getBlockEntity(pos) instanceof VaultDoorBlockEntity door && door.sliding()) {
+            level.scheduleTick(pos, this, Math.max(1, door.slideTicksLeft())); // de bladen schuiven nog: wachten
         } else if (!fill(level, pos, state)) {
             level.scheduleTick(pos, this, 10);
         }

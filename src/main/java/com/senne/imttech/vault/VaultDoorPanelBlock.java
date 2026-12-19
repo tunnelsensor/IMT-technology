@@ -1,19 +1,43 @@
 package com.senne.imttech.vault;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Eén blok van een gesloten vault door (hoofdstuk 167): een stuk staalplaat. Het hoort bij de deurmotor
- * ({@link VaultDoorBlock}) die het neerzet en weghaalt; het heeft zelf geen buit en geen eigen gedrag.
+ * Eén stuk van een gesloten security door (hoofdstuk 167, sinds hoofdstuk 179 dun): een stalen plaat van twee pixels dik,
+ * dwars op de deur. Het hoort bij de deurmotor ({@link VaultDoorBlock}) die het neerzet en weghaalt; het heeft zelf geen buit
+ * en geen eigen gedrag. {@code AXIS} is de kant waar de plaat dun in is (de kijkrichting van de motor).
  */
 public class VaultDoorPanelBlock extends Block {
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    private static final VoxelShape SHAPE_Z = Block.box(0, 0, 7, 16, 16, 9);
+    private static final VoxelShape SHAPE_X = Block.box(7, 0, 0, 9, 16, 16);
+
     public VaultDoorPanelBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z));
     }
 
-    /** Hulp voor tests en de motor: is dit een paneel van een vault door? */
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AXIS);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+    }
+
+    /** Hulp voor tests en de motor: is dit een paneel van een security door? */
     public static boolean is(Level level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof VaultDoorPanelBlock;
     }

@@ -3150,10 +3150,11 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
-        add("Vault door", "Hoofdstuk 167. Een sterke deur zonder redstone: een motorblok links met rechts ervan een deur van 3 breed "
-                + "en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). Onder de motor een "
-                + "hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Vault door\" in de bril, de stem of een "
-                + "diagram): de panelen verdwijnen; dan gaat hij weer dicht.",
+        add("Vault door", "Hoofdstuk 167 en 179. De security door: een sterke deur zonder redstone, een motorblok links met rechts ervan "
+                + "een opening van 3 breed en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). "
+                + "Onder de motor een hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Security door\" in de "
+                + "bril, de stem of een diagram): twee dunne stalen bladen schuiven van de zijkanten terug; dan gaat hij weer dicht: "
+                + "de bladen schuiven vloeiend van beide kanten naar het midden en pas daarna staat de deur dicht.",
                 yard(1), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
@@ -3218,9 +3219,11 @@ final class ShowcaseFeatures {
                 })
                 .pause(80));
 
-        add("Power banks", "Hoofdstuk 150. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
-                + "onder de items), en je bril staat bijna leeg. Elke seconde stroomt er stroom uit de powerbanks in je bril: kijk "
-                + "naar de energiebalk links boven in je HUD die oploopt, en naar de balkjes van de banken die leeglopen.",
+        add("Power banks", "Hoofdstuk 150 en 177. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
+                + "onder de items), en je bril staat bijna leeg. Een powerbank laadt niet vanzelf: je steekt hem in je bril "
+                + "(rechtsklik met de powerbank in je hand, sleep de draad naar de bril). Hier steekt de showcase de grote voor je "
+                + "in: de bril is uit zolang hij laadt (geen HUD) en de balk van de powerbank loopt leeg; staat de bril vol of de "
+                + "powerbank leeg, dan trekt hij zijn draad er zelf uit en gaat de bril weer aan.",
                 yard(3), 180, 0, s -> s
                 .onServer(0, player -> {
                     for (var bank : new com.senne.imttech.weapons.PowerBankItem[] {ModItems.POWER_BANK_SMALL.get(),
@@ -3230,6 +3233,15 @@ final class ShowcaseFeatures {
                     ItemStack glasses = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
                     if (!glasses.isEmpty() && com.senne.imttech.imt.ImtData.getExactEnergy(glasses) > 0) {
                         com.senne.imttech.imt.ImtData.addEnergy(glasses, (int) -com.senne.imttech.imt.ImtData.getExactEnergy(glasses) + 50);
+                    }
+                })
+                .pause(60)
+                .onServer(0, player -> {
+                    var inventory = player.getInventory();
+                    for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                        if (inventory.getItem(slot).getItem() == ModItems.POWER_BANK_LARGE.get()) {
+                            com.senne.imttech.weapons.PowerBankItem.plug(player, slot, true);
+                        }
                     }
                 })
                 .pause(300));

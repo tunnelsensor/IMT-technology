@@ -1,6 +1,41 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "imttech:block/vault_door_panel"
-  }
+    "all": "imttech:block/vault_door_panel",
+    "side": "imttech:block/vault_door_side",
+    "particle": "imttech:block/vault_door_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all"
+        },
+        "south": {
+          "texture": "#all"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
 }

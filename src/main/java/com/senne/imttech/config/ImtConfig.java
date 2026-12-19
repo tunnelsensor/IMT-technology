@@ -333,6 +333,9 @@ public final class ImtConfig {
         /** Stroom per tick van een OPEN vault door (hoofdstuk 167). Dicht kost hij niets; zonder stroom valt hij dicht. */
         @Tunable(value = "Energy per tick an OPEN vault door uses (closed is free; without power it closes by itself)", energy = true)
         public static float VAULT_DOOR_UPKEEP = 20.0f;
+        /** Hoofdstuk 179: zo lang schuiven de bladen van een security door naar het midden of terug (ticks). */
+        @Tunable(value = "Ticks the leaves of a security door take to slide shut or open", min = 1, max = 400)
+        public static float VAULT_DOOR_SLIDE_TICKS = 30.0f;
         /** Zoveel seconden moet het net stroom hebben voordat een laserbrug uitschuift (anders knippert hij). */
         @Tunable("A laser bridge only comes out when the grid has had power for this many seconds (so it doesn't flicker)")
         public static float LASER_BRIDGE_START_SECONDS = 5.0f;

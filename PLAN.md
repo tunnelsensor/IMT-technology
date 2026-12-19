@@ -11604,7 +11604,7 @@ Mijn invullingen (zeg het als je iets anders wil): het deksel gaat open en de ca
 
 Gebouwd op 3 december (versie 2.29, protocol 60). `client/bypass/ReaderZoomScreen` vervangt het oude CircuitScreen en gebruikt het inzoomen van 170; `client/bypass/ReaderCircuitRenderer` tekent het circuit op het blok (een printplaat met draden in vier kleuren en lampjes, het raster rechtop: CARD onder, ACCEPT boven) en het scheve deksel van een gekraakte lezer (een groene spleet en een geel draadje; de vonkjes komen uit `KeycardReaderBlock.animateTick`). De server houdt de draaiingen bij (bericht rot) en ziet zelf of het signaal ALARM raakt (een seconde) of klaar is (`bypass/Bypass`). `CircuitPuzzle.generate(seed, true)` legt een aftakking naar RECEIVER (altijd op te lossen), `CircuitPuzzle.repair` maakt van het eerste ALARM-punt de TRIGGER. `bypass/ReaderTamper` doet de verborgen knop (een hoek van de voorkant), de Remote (`ReaderRemoteItem`, `ReaderLinks`) en het kraken en repareren; de gekraakte staat staat in `InputDeviceBlockEntity` en gaat mee in het item (`imttech:reader_tamper`). Drie nieuwe tests en een aangepaste; 734 tests groen. Bekeken met `gradlew runVisualCheck -Ponly=bypass` (ingezoomd circuit, ALARM, gekraakt, het scheve deksel). De animatie in How it works volgt met 168.
 
-### 176. Kleine dingen uit je showcase-notities van 18 en 19 december (nog niet gebouwd: coderen doet een andere sessie)
+### 176. Kleine dingen uit je showcase-notities van 18 en 19 december (grotendeels gebouwd, 19 december, versie 2.45)
 
 Uit `showcase-notities.md`. Ik heb elke notitie tegen de code gelegd: geen enkele was al gebouwd.
 
@@ -11616,7 +11616,16 @@ Uit `showcase-notities.md`. Ik heb elke notitie tegen de code gelegd: geen enkel
 - [ ] **De kaartlezer-GUI (160)**: de notitie gaat over de lezer zelf, niet de receiver. De kleuren zijn rommelig en de rand van een vakje verdwijnt als je er met de muis op staat. Eerst kijken welk scherm bedoeld is (zie vraag 1), dan: een kleurenpalet van drie kleuren en een hover-rand die er juist bij komt.
 - [ ] **Filter plaatsen op de pomp en de zeef** (155): je kunt geen filter rechtsklikken (zie 178).
 
-### 177. De powerbank steek je in je bril, met een draad die je sleept (nog niet gebouwd: coderen doet een andere sessie)
+GEBOUWD (19 december, zonder jouw antwoorden: mijn voorstellen):
+- **Handboeien**: de boeien vertragen niet meer (`[handcuffs] slow` staat op 1, en sprinten mag weer); je handen blijven op je rug (die pose bestond al) en je kunt nog steeds niets met je handen. Een geboeide hoef je niet vast te houden: de vasthouder is een extraatje (slepen) en zonder vasthouder loopt hij vrij.
+- **Scanners**: de Fingerprint Scanner en de Eye Scanner hebben nu 32x32 plaatjes (een echte vingerafdruk met een wervel, en twee oogjes met wimpers, iris, pupil en een lichtpuntje). `tools/generate_scanner_textures_hd.py`, alleen die acht plaatjes.
+- **Geen stroom of netwerk**: zonder stroom doet een lezer, paneel of scanner niets (klikje + 'No power', dat bestond al); met stroom maar zonder netwerk of draaiende server zeggen ze nu 'No server response: ...'. De bewegingssensor zwijgt in beide gevallen, zodat hij niet elke halve seconde piept.
+- **Laser Sniper**: het kijker-onderdeel is vervangen door een iron sight (een korrel voorop met een lichtpunt, een ring achter). De Sniper Scope als attachment blijft apart bestaan (hoofdstuk 161). `tools/generate_weapon_models.py` schreef ook de modellen van het gasmasker en de gifgranaat opnieuw; die heb ik teruggezet.
+- **Filter op de zeef**: rechtsklik met een mesh zet hem in het meshvakje (een oude komt terug in je inventaris); rechtsklik met zand of grind vult het invoervak. De pomp heeft geen filter, daar gebeurt niets.
+- **Nog niet**: de kaartlezer-GUI (vraag 1: ik weet niet welk scherm je bedoelt).
+
+
+### 177. De powerbank steek je in je bril, met een draad die je sleept (gebouwd, 19 december, versie 2.45, protocol 64)
 
 Jouw wens (showcase 152): de powerbank laadt niet altijd vanzelf op; je steekt hem in de bril, de bril werkt zolang hij laadt niet, en het insteken gaat via een GUI waarin je het draadje er echt naartoe sleept. Nu (hoofdstuk 150) vult een powerbank in je inventaris je bril elke seconde bij.
 
@@ -11624,15 +11633,19 @@ Mijn lezing: een scherm waar je de powerbank en de bril ziet, en een draad van d
 
 - [ ] Open: zie vragen 2 en 3.
 
-### 178. Pomp, zeef, smelter, gietvorm en banden opnieuw, Create-achtig (groot, nog niet gebouwd: coderen doet een andere sessie)
+GEBOUWD (19 december): een powerbank laadt alleen als de draad in je bril zit. Rechtsklik met de powerbank in je hand opent `PowerBankScreen`: sleep de draad van de powerbank naar de aansluiting van de bril; sleep de stekker bij de bril weg om hem eruit te halen. Zolang hij laadt is de bril uit (geen HUD, geen stem, geen verbruik, zonder laatste zin of uitvalbeeld) en hij gaat er zelf uit als de powerbank leeg is of de bril vol. Eén draad tegelijk. Mijn voorstellen voor vraag 2 en 3 zijn dus gebouwd. Berichten `PowerBankOpenPayload` en `PowerBankPlugPayload` (protocol 64), data component `powerbank_plugged`, test `power_bank_tops_up_glasses` bijgewerkt.
+
+### 178. Pomp, zeef, smelter, gietvorm en banden opnieuw, Create-achtig (groot, eerste ronde gebouwd, 19 december, versie 2.46)
 
 Jouw wens (showcase 155, 153, 156): de pomp lijkt niet op een pomp (maak hem zoals Create of Mekanism), de zeef is niet duidelijk, en de hele ijzerketen (smelter, gietvorm) is niet gepolijst en werkt niet goed; kijk hoe andere mods het doen en bespreek het met mij. De banden zijn niet soepel: neem de banden van Create als voorbeeld, maar op stroom in plaats van op RPM. Ook de textures zijn niet mooi. Een filter moet je kunnen rechtsklikken.
 
 Wat er nu staat (pakket `resources`, hoofdstuk 142): de Pomp staat op een waterblok en duwt water rechtstreeks in een zeefblok; de Zeef heeft vakjes (rechtsklik) en een mesh-filter, water en een tijd per voorwerp (config `[resources]`); de Belt is een platte band van 4 pixels die elke zoveel ticks een stapel voorwerpen verplaatst (stroom per verplaatsing, geen bewegend beeld); de Smelter is het stuurblok van een kubus van 3x3x3 met 25 Smelter Casings; Pijpen leiden vloeibaar ijzer, met een Pomp tegen het pijpennet, naar Gietvormen (leeg, vloeibaar, ingot). Mijn bevinding: de keten heeft veel losse stappen en geen enkel scherm dat vertelt wat er ontbreekt. Voorstel voor alle blokken: een statusregel bij de muis (bv. "geen stroom", "geen water", "mesh mist", "vol") en een How it works-animatie per onderdeel (volgens de regels van hoofdstuk 63). Banden: bewegende voorwerpen als echte beelden (de band schuift zijn texture en de voorwerpen lopen zichtbaar over het blok, bochten en hellingen als blokstand), stroom per tick in plaats van per verplaatsing. Pomp: een eigen model (motorhuis, schroef die draait zolang hij werkt, inlaat en uitlaat met kleur). Filter: een eigen vakje op de Zeef en de Pomp waar je het mesh of filter met rechtsklik in zet.
 
+GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de Belt heeft een bewegende bovenkant (gele pijlpunten, `tools/generate_belt_texture.py`) en het voorwerp schuift zichtbaar over het blok (`BeltRenderer`, de band stuurt zijn inhoud mee naar de client); de Pomp heeft een echt model (motorhuis, uitlaat voor, inlaat omlaag in het water); rechtsklik op Pomp, Belt, Smelter en Gietvorm zegt wat er ontbreekt (geen stroom, geen water, wachten op nuggets, vol, enzovoort). Nog niet: een nieuwe zeef en smelter (model en textures), een draaiende schroef, bochten en hellingen voor de band, How it works-animaties per onderdeel; die hangen af van vragen 4 tot 8.
+
 Dit is een herontwerp, dus eerst jouw antwoorden op vragen 4 tot 8. Mijn voorstel voor de volgorde: eerst de banden (bewegende items, stroom per blok), dan pomp en zeef met duidelijke How it works-animaties, dan smelter en gietvorm.
 
-### 179. De vault door wordt een beveiligingsdeur van schuivende panelen (groot, nog niet gebouwd: coderen doet een andere sessie)
+### 179. De vault door wordt een beveiligingsdeur van schuivende panelen (groot, eerste ronde gebouwd, 19 december, versie 2.47)
 
 Jouw wens (showcase 150): geen "vault door" meer maar een security door. Meer een blok zoals de laser doors, met een soepele sluiting, pixel per pixel, en de dikte van een laser-door-paneel. De deur heeft aan beide kanten een deurblok en de panelen schuiven van de zijkanten naar het midden. Een 3x3 heeft dus 6 deurblokken. Vervolg: 3 op elkaar links en 3 op elkaar rechts.
 
@@ -11641,6 +11654,8 @@ Nu (hoofdstuk 167, `vault`-pakket): een motorblok naast het gat plus panelen van
 Mijn lezing: per rij van de opening (of per 3 hoog) een motorblok links en rechts; de panelen zijn dun (de dikte van een Laser Door-paneel) en schuiven vloeiend naar het midden. Naam, stroom, "sluit zonder stroom" en de diagrammen blijven zoals ze zijn. De naam verandert overal van Vault Door naar Security Door.
 
 - [ ] Open: zie vragen 9 en 10.
+
+GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal Security Door (de blok-id's blijven `vault_door` en `vault_door_panel`, zodat oude werelden blijven werken). Het paneel is nu een dunne plaat van 2 pixels (`AXIS`, de goede kant op; een oud paneel wordt bij het vullen vervangen). Bij open en dicht schuiven twee bladen (`VaultDoorRenderer`): één vanaf de linkerkant van de opening en één vanaf de rechterkant, elk tot het midden, in `[power] vaultDoorSlideTicks` (30 ticks). Open haalt de panelen meteen weg en de bladen schuiven terug; dicht laat de bladen eerst naar het midden schuiven en zet dan pas de panelen neer (iemand in de weg: wachten, zoals voorheen). Mijn lezing van de zes deurblokken: er is nog steeds één motor (die de naam, de stroom en de diagrammen heeft); de muur aan beide kanten is de behuizing. Aparte behuizingsblokken links en rechts komen er alleen als jij dat wilt (vraag 9). Tests: `vault_door_opens_and_closes_by_name` wacht nu op het schuiven.
 
 ## Nog nooit in het spel bekeken
 

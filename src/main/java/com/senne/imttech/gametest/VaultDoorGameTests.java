@@ -72,8 +72,8 @@ public final class VaultDoorGameTests {
         helper.succeed();
     }
 
-    /** Open op zijn naam haalt de panelen weg, dicht zet ze terug; een deur zonder stroom gaat niet open. */
-    @GameTest(template = ARENA, timeoutTicks = 60, batch = "vault_door")
+    /** Open op zijn naam haalt de panelen weg, dicht zet ze terug (na het schuiven); een deur zonder stroom gaat niet open. */
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "vault_door")
     public static void vault_door_opens_and_closes_by_name(GameTestHelper helper) {
         BlockPos motor = new BlockPos(1, 2, 2);
         door(helper, motor, 2, 2, true);
@@ -81,8 +81,11 @@ public final class VaultDoorGameTests {
         check(helper.getBlockState(motor).getValue(VaultDoorBlock.OPEN), "De deur staat niet open");
         check(!panel(helper, motor.east()) && !panel(helper, motor.east(2).above()), "Open deur heeft nog panelen");
         switchDoor(helper, motor, false);
-        check(panel(helper, motor.east()) && panel(helper, motor.east(2).above()), "Dichte deur mist panelen");
-        helper.succeed();
+        // Hoofdstuk 179: de bladen schuiven eerst (VAULT_DOOR_SLIDE_TICKS), pas dan staan de panelen er.
+        check(!panel(helper, motor.east()), "De panelen stonden er al voordat de bladen klaar waren");
+        helper.startSequence()
+                .thenWaitUntil(() -> check(panel(helper, motor.east()) && panel(helper, motor.east(2).above()), "Dichte deur mist panelen"))
+                .thenSucceed();
     }
 
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "vault_door")
