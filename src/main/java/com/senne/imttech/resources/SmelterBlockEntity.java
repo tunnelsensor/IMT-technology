@@ -33,6 +33,8 @@ public class SmelterBlockEntity extends BlockEntity {
     private int molten;
     private int progress;
     private boolean formed;
+    /** Had hij iets te smelten maar geen stroom? (voor de melding) */
+    private boolean starved;
 
     /** Alleen ijzerklompjes erin, niets eruit. */
     private final IItemHandler handler = new IItemHandler() {
@@ -161,7 +163,10 @@ public class SmelterBlockEntity extends BlockEntity {
 
     public String statusLine(Level level, BlockPos pos, BlockState state) {
         String shape = SmelterBlock.formed(level, pos, state) ? "" : " - not a full 3x3x3 of Smelter Casing";
-        return "Smelter: " + molten + " / " + Molten.smelterTank() + " mB molten iron, " + buffer.getCount() + " nuggets" + shape;
+        String why = !formed ? "" : buffer.isEmpty() ? " - waiting for iron nuggets (a Belt or hopper can feed it)"
+                : molten + Molten.perNugget() > Molten.smelterTank() ? " - full: pipe the molten iron to a Cast (a Pump must push it)"
+                : starved ? " - no power (connect a cable to the casing or the Smelter)" : " - melting";
+        return "Smelter: " + molten + " / " + Molten.smelterTank() + " mB molten iron, " + buffer.getCount() + " nuggets" + shape + why;
     }
 
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
@@ -169,9 +174,12 @@ public class SmelterBlockEntity extends BlockEntity {
             formed = SmelterBlock.formed(level, pos, state);
         }
         boolean working = false;
-        if (formed && !buffer.isEmpty() && molten + Molten.perNugget() <= Molten.smelterTank()
-                && payFromCasing(level, pos, state, ImtConfig.Power.SMELTER)) {
-            working = true;
+        boolean canMelt = formed && !buffer.isEmpty() && molten + Molten.perNugget() <= Molten.smelterTank();
+        starved = false;
+        if (canMelt && !(working = payFromCasing(level, pos, state, ImtConfig.Power.SMELTER))) {
+            starved = true;
+        }
+        if (working) {
             if (++progress >= Molten.meltTicks()) {
                 progress = 0;
                 buffer.shrink(1);

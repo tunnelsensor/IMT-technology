@@ -58,6 +58,10 @@ public class CastBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CastBlockEntity cast && !cast.ingot().isEmpty()) {
             player.getInventory().placeItemBackInInventory(cast.takeIngot());
+        } else if (!level.isClientSide) {
+            int fill = state.getValue(FILL);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(fill == 1 ? "Cast: cooling - the ingot is almost ready"
+                    : "Cast: empty - it fills with molten iron through a pipe from the Smelter (a Pump must push it)"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

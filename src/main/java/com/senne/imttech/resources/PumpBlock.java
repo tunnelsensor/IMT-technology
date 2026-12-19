@@ -57,6 +57,37 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
         pump(level, pos, state);
     }
 
+    /** Rechtsklik: zegt wat de pomp doet, of wat hij mist (hoofdstuk 178). */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (level instanceof ServerLevel serverLevel) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(status(serverLevel, pos, state)), true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Wat mist de pomp? De eerste reden die klopt, anders "pumping". */
+    private static String status(ServerLevel level, BlockPos pos, BlockState state) {
+        net.minecraft.world.level.material.FluidState below = level.getFluidState(pos.below());
+        if (below.isEmpty() || !below.isSource()) {
+            return "Pump: put it on a water (or lava) source block";
+        }
+        if (PowerGrid.available(level, pos) < ImtConfig.Power.PUMP) {
+            return "Pump: no power (connect a power cable)";
+        }
+        net.minecraft.world.level.block.entity.BlockEntity front = level.getBlockEntity(pos.relative(state.getValue(FACING)));
+        if (below.is(FluidTags.WATER) && front instanceof SieveBlockEntity sieve) {
+            return sieve.wantsWater() ? "Pump: pumping water into the Sieve" : "Pump: the Sieve is full of water";
+        }
+        for (Direction dir : Direction.values()) {
+            if (level.getBlockState(pos.relative(dir)).getBlock() instanceof PipeBlock) {
+                return "Pump: pushing through the pipes (nothing to fill yet if the pipes end nowhere)";
+            }
+        }
+        return "Pump: face it at a Sieve (water) or put a pipe against it";
+    }
+
     /** Eén tik pompen; geeft terug of er vloeistof is gegaan (voor de tests). */
     public static boolean pump(ServerLevel level, BlockPos pos, BlockState state) {
         net.minecraft.world.level.material.FluidState below = level.getFluidState(pos.below());

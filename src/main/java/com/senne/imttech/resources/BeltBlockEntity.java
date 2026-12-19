@@ -55,7 +55,7 @@ public class BeltBlockEntity extends BlockEntity {
                 } else {
                     buffer.grow(moved);
                 }
-                setChanged();
+                changed();
             }
             return stack.copyWithCount(stack.getCount() - moved);
         }
@@ -72,7 +72,7 @@ public class BeltBlockEntity extends BlockEntity {
                 if (buffer.isEmpty()) {
                     buffer = ItemStack.EMPTY;
                 }
-                setChanged();
+                changed();
             }
             return out;
         }
@@ -90,6 +90,41 @@ public class BeltBlockEntity extends BlockEntity {
 
     public BeltBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BELT.get(), pos, state);
+    }
+
+    /** Bewaren, en de client laten weten wat er op de band ligt (zodat het voorwerp er zichtbaar overheen schuift). */
+    private void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Hoeveel ticks de band over één stap doet (voor het plaatje: het voorwerp schuift in zoveel ticks over het blok). */
+    public static int stepTicks() {
+        return interval();
+    }
+
+    /** Wat de band nu draagt, in woorden (voor de melding bij rechtsklik). */
+    public String statusLine(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) == null) {
+            return "Belt";
+        }
+        if (PowerGrid.available(level, pos) < ImtConfig.Power.BELT) {
+            return "Belt: no power (connect a power cable)";
+        }
+        return buffer.isEmpty() ? "Belt: empty - it picks up items from the block behind it and puts them in the block in front"
+                : "Belt: carrying " + buffer.getCount() + " x " + buffer.getHoverName().getString();
     }
 
     public IItemHandler handler() {
@@ -130,7 +165,7 @@ public class BeltBlockEntity extends BlockEntity {
             if (buffer.isEmpty()) {
                 buffer = ItemStack.EMPTY;
             }
-            setChanged();
+            changed();
             return;
         }
         IItemHandler back = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing.getOpposite()), facing);
@@ -149,7 +184,7 @@ public class BeltBlockEntity extends BlockEntity {
                 return;
             }
             buffer = back.extractItem(slot, batch(), false);
-            setChanged();
+            changed();
             return;
         }
     }
