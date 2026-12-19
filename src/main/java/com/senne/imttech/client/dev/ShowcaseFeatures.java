@@ -3130,7 +3130,7 @@ final class ShowcaseFeatures {
         add("Security core without racks", "Hoofdstuk 175. De kern heeft zelf een CPU, 1 GB RAM en 20 MB opslag: zonder een enkel "
                 + "serverrack draait hij al als server, dus diagrammen werken meteen. In de app Monitor staat Core: 1 CPU, 1 GB RAM, "
                 + "20 MB; racks komen er bovenop. Het brein van I.M.T en de bril hebben nog altijd echte racks nodig.",
-                at(ShowcaseScene.START), 150, 10, s -> {
+                yard(0), 150, 10, s -> {
             s.onServer(0, player -> {
                 ServerLevel level = player.serverLevel();
                 BlockPos core = player.blockPosition().offset(0, 0, -4);
@@ -3154,7 +3154,7 @@ final class ShowcaseFeatures {
                 + "en 2 hoog (alle maten van 1x1 tot 4x4 kunnen, sneak + lege hand loopt de maten langs). Onder de motor een "
                 + "hittegenerator met stroom. Na een paar seconden opent de deur op zijn naam (\"Vault door\" in de bril, de stem of een "
                 + "diagram): de panelen verdwijnen; dan gaat hij weer dicht.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(1), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos motor = player.blockPosition().offset(-2, 0, -4);
@@ -3189,7 +3189,7 @@ final class ShowcaseFeatures {
                 + "relais-commando's: voor elke staat een stenen blok. Na een paar seconden gaat de gewone aan (de steen schuift "
                 + "een blok op), dan de plakkerige, die zijn blok terugtrekt. Dan beide uit. Ze lijken op een zuiger met een blauw "
                 + "randje.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(2), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos base = player.blockPosition().offset(0, 0, -4);
@@ -3221,7 +3221,7 @@ final class ShowcaseFeatures {
         add("Power banks", "Hoofdstuk 150. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
                 + "onder de items), en je bril staat bijna leeg. Elke seconde stroomt er stroom uit de powerbanks in je bril: kijk "
                 + "naar de energiebalk links boven in je HUD die oploopt, en naar de balkjes van de banken die leeglopen.",
-                at(ShowcaseScene.START), 180, 0, s -> s
+                yard(3), 180, 0, s -> s
                 .onServer(0, player -> {
                     for (var bank : new com.senne.imttech.weapons.PowerBankItem[] {ModItems.POWER_BANK_SMALL.get(),
                             ModItems.POWER_BANK_MEDIUM.get(), ModItems.POWER_BANK_LARGE.get()}) {
@@ -3237,7 +3237,7 @@ final class ShowcaseFeatures {
         add("Smelter and cast", "Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
                 + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
                 + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
-                at(ShowcaseScene.START), 180, 15, s -> s
+                yard(4), 180, 15, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos center = player.blockPosition().offset(0, 1, -6);
@@ -3270,7 +3270,7 @@ final class ShowcaseFeatures {
                 + "ook als het netwerk-onderdeel uit staat) en na een paar seconden springt hij online en licht hij op. Haal je de "
                 + "stroom weer weg, dan gaat hij uit en is de verbinding met de andere dimensies weg. (Dat laatste, een laptop "
                 + "die echt een kern in de Nether bereikt, zie je in How it works bij Forward.)",
-                at(ShowcaseScene.START), 180, 10, s -> {
+                yard(5), 180, 10, s -> {
             BlockPos[] at = new BlockPos[1];
             s.onServer(0, player -> {
                         ServerLevel level = player.serverLevel();
@@ -3309,7 +3309,7 @@ final class ShowcaseFeatures {
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
                 + "voor zijn scherm). In je hotbar: de meshes (touw, ijzer, diamant: hoe beter het mesh, hoe meer kans op de "
                 + "zeldzame dingen).",
-                at(ShowcaseScene.START), 180, 20, s -> s
+                yard(6), 180, 20, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos pump = player.blockPosition().offset(0, 0, -4);
@@ -3331,7 +3331,7 @@ final class ShowcaseFeatures {
         add("Belt", "Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
-                at(ShowcaseScene.START), 180, 20, s -> s
+                yard(7), 180, 20, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos belt = player.blockPosition().offset(0, 0, -4);
@@ -3354,7 +3354,7 @@ final class ShowcaseFeatures {
     /** 18 december: alles wat nog geen showcase-onderdeel had (wapens, zakken, munitie, readers, Raven, upgrades, materialen, lasermuur). */
     private static void addRest() {
         add("Laser guns and suit modules", "Hoofdstuk 35/55. In je hotbar de vier lasergeweren (Laser Pistol, Rifle, Shotgun en Sniper) en de pakmodules Laser Cannon Capacitor, Armor Plating, Rocket Warhead en Rocket Magazine. Pak elk geweer in je hand: let op het model, de tooltip en het geluid van een schot; de modules zijn voor de Suit Workbench.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(8), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3371,7 +3371,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Patrol pack, MOLLE pouches and ammo box", "Hoofdstuk 67/109. Een Patrol Pack met vier MOLLE-zakken (magazijn, granaat, dump en utility) in je hotbar en een Ammo Box voor je neus. Trek de rugzak aan en klik de zakken erop; kijk hoe de box zijn munitie sorteert.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(9), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3386,7 +3386,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Magazines and ammunition", "Hoofdstuk 103. De magazijnen van de Glock 19, MP5, AK-47 en AWP, hagelpatronen (12G) en munitie voor een robot in je hotbar. Kijk naar de tooltips en hoe elk magazijn eruitziet in je hand.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(10), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3401,7 +3401,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(11), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3412,7 +3412,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Raven turret and Raven spawn eggs", "Hoofdstuk 54. Een Raven Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een Raven Circuit en de spawn eggs van de Raven-soldaat en de bewakingsrobot in je hotbar.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(12), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3425,7 +3425,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Upgrades and the 128 GB SD card", "Hoofdstuk 130. De Scanner Upgrade, de Drone Upgrade en een SD-kaart van 128 GB in je hotbar. Kijk naar de tooltips van de upgrades en hoeveel de kaart kan bewaren.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(13), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3437,7 +3437,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Steel, titanium, drill heads and iron mesh", "Hoofdstuk 142. Staal- en titaniummengsel, de stalen en titanium boorkoppen van de RC Car en een ijzeren mesh voor de Sieve in je hotbar. Kijk naar de tooltips: welke kop welk blok aankan.",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(14), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -3451,7 +3451,7 @@ final class ShowcaseFeatures {
                 .pause(160));
 
         add("Laser wall and laser bridge plate", "Hoofdstuk 34. Een Laser Wall en een Laser Bridge Plate naast elkaar op de grond (ze hebben een laserzender en stroom nodig om echt te werken; dit is hoe ze eruitzien en aanvoelen).",
-                at(ShowcaseScene.START), 180, 10, s -> s
+                yard(15), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
@@ -5751,6 +5751,13 @@ final class ShowcaseFeatures {
         if (Minecraft.getInstance().screen instanceof com.senne.imttech.client.light.ArcLampScreen screen) {
             screen.tourBrightness(lightLevel);
         }
+    }
+
+    /**
+     * Een eigen plek voor elke functie van 18-19 december. De wereld wordt tussen functies niet leeggehaald, dus als ze allemaal op START bouwden, stonden hun blokken door elkaar. Elke plek ligt 14 blokken van de vorige, op een vlakke strook ten zuiden van de rest.
+     */
+    private static Vec3 yard(int n) {
+        return at(new BlockPos(-105 + 14 * n, -60, 140));
     }
 
     private static Vec3 at(BlockPos pos) {
