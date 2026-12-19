@@ -26,7 +26,7 @@ public class CastBlock extends BaseEntityBlock {
     /** 0 = leeg, 1 = vloeibaar ijzer erin, 2 = een ingot klaar. */
     public static final net.minecraft.world.level.block.state.properties.IntegerProperty FILL =
             net.minecraft.world.level.block.state.properties.IntegerProperty.create("fill", 0, 2);
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 6, 16);
 
     public CastBlock(Properties properties) {
         super(properties);

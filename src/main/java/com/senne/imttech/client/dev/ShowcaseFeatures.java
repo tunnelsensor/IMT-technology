@@ -3246,7 +3246,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(300));
 
-        add("Smelter and cast", "Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
+        add("Smelter and cast", "Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
                 + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
                 + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
                 yard(4), 180, 15, s -> s
