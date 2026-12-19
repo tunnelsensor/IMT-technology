@@ -3340,7 +3340,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(400));
 
-        add("Belt", "Nieuw op 19 december: gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
+        add("Belt", "Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
                 yard(7), 180, 20, s -> s

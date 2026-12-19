@@ -149,8 +149,12 @@ public class BeltBlockEntity extends BlockEntity {
         }
         timer = 0;
         Direction facing = state.getValue(BeltBlock.FACING);
+        BeltBlock.Course course = state.getValue(BeltBlock.COURSE);
+        BlockPos outPos = BeltBlock.outPos(pos, facing, course);
+        BlockPos inPos = BeltBlock.inPos(pos, facing, course);
+        Direction inFace = BeltBlock.inSide(facing, course).getOpposite();
         if (!buffer.isEmpty()) {
-            IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing), facing.getOpposite());
+            IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
             if (front == null) {
                 return;
             }
@@ -168,11 +172,11 @@ public class BeltBlockEntity extends BlockEntity {
             changed();
             return;
         }
-        IItemHandler back = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing.getOpposite()), facing);
+        IItemHandler back = level.getCapability(Capabilities.ItemHandler.BLOCK, inPos, inFace);
         if (back == null) {
             return;
         }
-        IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing), facing.getOpposite());
+        IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
         for (int slot = 0; slot < back.getSlots(); slot++) {
             ItemStack probe = back.extractItem(slot, batch(), true);
             // Alleen pakken wat voor hem past, anders blijft de band vastzitten op iets wat niemand wil (zoals vuursteen

@@ -28,10 +28,34 @@ import org.jetbrains.annotations.Nullable;
 public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock, PowerConnectable {
     public static final MapCodec<BeltBlock> CODEC = simpleCodec(BeltBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+    private static final VoxelShape SLOPE_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+
+    /**
+     * Hoe de band loopt (hoofdstuk 178: hellingen en bochten). STRAIGHT haalt van achteren; UP stijgt naar een band
+     * een blok hoger ervoor; DOWN daalt vanaf een band een blok hoger erachter; LEFT/RIGHT is een bocht: de band haalt
+     * van de linker- of rechterkant. Het wordt vanzelf gekozen op basis van de banden eromheen.
+     */
+    public enum Course implements net.minecraft.util.StringRepresentable {
+        STRAIGHT("straight"), UP("up"), DOWN("down"), LEFT("left"), RIGHT("right");
+
+        private final String name;
+
+        Course(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Course> COURSE =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("course", Course.class);
 
     public BeltBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COURSE, Course.STRAIGHT));
     }
 
     @Override
@@ -41,17 +65,89 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, COURSE);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        Direction facing = context.getHorizontalDirection();
+        return defaultBlockState().setValue(FACING, facing).setValue(COURSE, course(context.getLevel(), context.getClickedPos(), facing));
+    }
+
+    private static boolean beltFacing(net.minecraft.world.level.LevelReader level, BlockPos pos, Direction facing) {
+        BlockState there = level.getBlockState(pos);
+        return there.getBlock() instanceof BeltBlock && there.getValue(FACING) == facing;
+    }
+
+    /** Welke kant op de band loopt, op basis van de banden eromheen. */
+    public static Course course(net.minecraft.world.level.LevelReader level, BlockPos pos, Direction facing) {
+        Direction left = facing.getCounterClockWise();
+        Direction right = facing.getClockWise();
+        if (!beltFacing(level, pos.relative(facing.getOpposite()), facing)) {
+            boolean fromLeft = beltFacing(level, pos.relative(left), left.getOpposite());
+            boolean fromRight = beltFacing(level, pos.relative(right), right.getOpposite());
+            if (fromLeft != fromRight) {
+                return fromLeft ? Course.LEFT : Course.RIGHT;
+            }
+            if (beltFacing(level, pos.relative(facing.getOpposite()).above(), facing)) {
+                return Course.DOWN;
+            }
+        }
+        if (beltFacing(level, pos.relative(facing).above(), facing)) {
+            return Course.UP;
+        }
+        return Course.STRAIGHT;
+    }
+
+    /** De kant (vanaf de band gezien) waar hij zijn voorwerpen vandaan haalt. */
+    public static Direction inSide(Direction facing, Course course) {
+        return switch (course) {
+            case LEFT -> facing.getCounterClockWise();
+            case RIGHT -> facing.getClockWise();
+            default -> facing.getOpposite();
+        };
+    }
+
+    public static BlockPos inPos(BlockPos pos, Direction facing, Course course) {
+        BlockPos in = pos.relative(inSide(facing, course));
+        return course == Course.DOWN ? in.above() : in;
+    }
+
+    public static BlockPos outPos(BlockPos pos, Direction facing, Course course) {
+        BlockPos out = pos.relative(facing);
+        return course == Course.UP ? out.above() : out;
+    }
+
+    /** Zet de bocht of helling van deze band en van de banden eromheen goed (bij plaatsen en weghalen). */
+    private static void refreshAround(Level level, BlockPos pos) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos at = pos.offset(dx, dy, dz);
+                    BlockState there = level.getBlockState(at);
+                    if (there.getBlock() instanceof BeltBlock) {
+                        Course wanted = course(level, at, there.getValue(FACING));
+                        if (wanted != there.getValue(COURSE)) {
+                            level.setBlock(at, there.setValue(COURSE, wanted), 3);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && !oldState.is(this)) {
+            refreshAround(level, pos);
+        }
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        Course course = state.getValue(COURSE);
+        return course == Course.UP || course == Course.DOWN ? SLOPE_SHAPE : SHAPE;
     }
 
     /** Rechtsklik: zegt wat de band doet (stroom, wat hij draagt). Hoofdstuk 178: elk blok in de keten legt uit wat er mist. */
@@ -70,6 +166,9 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), belt.buffer());
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            refreshAround(level, pos);
+        }
     }
 
     @Override

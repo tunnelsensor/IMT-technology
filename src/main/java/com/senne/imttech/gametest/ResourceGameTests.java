@@ -115,6 +115,55 @@ public final class ResourceGameTests {
                 "Met stroom had het grind in het zeefblok moeten liggen"));
     }
 
+    private static void beltAt(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos, ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, facing));
+        power(helper, pos.south());
+    }
+
+    private static BeltBlock.Course courseOf(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(BeltBlock.COURSE);
+    }
+
+    /** Een bocht (hoofdstuk 178): een band die van de zijkant gevoed wordt, haalt van die kant en brengt het grind om de hoek. */
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
+    public static void belt_turns_a_corner(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(4, 3, 6), Blocks.CHEST);
+        ((ChestBlockEntity) helper.getBlockEntity(new BlockPos(4, 3, 6))).setItem(0, new ItemStack(Items.GRAVEL, 8));
+        helper.setBlock(new BlockPos(6, 3, 5), ModBlocks.SIEVE.get());
+        beltAt(helper, new BlockPos(5, 3, 6), Direction.EAST);
+        beltAt(helper, new BlockPos(6, 3, 6), Direction.NORTH);
+        check(courseOf(helper, new BlockPos(6, 3, 6)) == BeltBlock.Course.LEFT, "De band naast een zijdelingse band moet een bocht zijn");
+        SieveBlockEntity sieve = (SieveBlockEntity) helper.getBlockEntity(new BlockPos(6, 3, 5));
+        helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had om de hoek moeten komen"));
+    }
+
+    /** Een helling omhoog: de band voor een band een blok hoger stijgt mee en brengt het grind naar boven. */
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
+    public static void belt_climbs_a_slope(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 3, 6), Blocks.CHEST);
+        ((ChestBlockEntity) helper.getBlockEntity(new BlockPos(3, 3, 6))).setItem(0, new ItemStack(Items.GRAVEL, 8));
+        helper.setBlock(new BlockPos(7, 4, 6), ModBlocks.SIEVE.get());
+        beltAt(helper, new BlockPos(4, 3, 6), Direction.EAST);
+        beltAt(helper, new BlockPos(6, 4, 6), Direction.EAST);
+        beltAt(helper, new BlockPos(5, 3, 6), Direction.EAST);
+        check(courseOf(helper, new BlockPos(5, 3, 6)) == BeltBlock.Course.UP, "De band voor een hogere band moet stijgen");
+        SieveBlockEntity sieve = (SieveBlockEntity) helper.getBlockEntity(new BlockPos(7, 4, 6));
+        helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had boven moeten komen"));
+    }
+
+    /** Een helling omlaag: de band achter een hogere band daalt mee. */
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
+    public static void belt_descends_a_slope(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 4, 6), Blocks.CHEST);
+        ((ChestBlockEntity) helper.getBlockEntity(new BlockPos(3, 4, 6))).setItem(0, new ItemStack(Items.GRAVEL, 8));
+        helper.setBlock(new BlockPos(6, 3, 6), ModBlocks.SIEVE.get());
+        beltAt(helper, new BlockPos(4, 4, 6), Direction.EAST);
+        beltAt(helper, new BlockPos(5, 3, 6), Direction.EAST);
+        check(courseOf(helper, new BlockPos(5, 3, 6)) == BeltBlock.Course.DOWN, "De band onder een hogere band moet dalen");
+        SieveBlockEntity sieve = (SieveBlockEntity) helper.getBlockEntity(new BlockPos(6, 3, 6));
+        helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had beneden moeten komen"));
+    }
+
     /** Een smelter met zijn kubus van casings, midden op (6,4,6), voorkant naar het zuiden (zijn gietvorm komt op z = 8). */
     private static com.senne.imttech.resources.SmelterBlockEntity smelter(GameTestHelper helper, boolean complete) {
         BlockPos center = new BlockPos(6, 4, 6);

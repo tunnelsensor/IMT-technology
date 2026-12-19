@@ -29,10 +29,16 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity> {
         int step = BeltBlockEntity.stepTicks();
         float progress = ((belt.getLevel().getGameTime() % step) + partialTick) / step;
         int shown = Math.min(3, stack.getCount());
+        BeltBlock.Course course = belt.getBlockState().getValue(BeltBlock.COURSE);
+        Direction side = BeltBlock.inSide(facing, course);
         for (int i = 0; i < shown; i++) {
             pose.pushPose();
-            double along = -0.5 + progress + (shown - 1) * 0.12 - i * 0.24;
-            pose.translate(0.5 + facing.getStepX() * along, 0.3, 0.5 + facing.getStepZ() * along);
+            // t loopt van de ingang (0) via het midden (0,5) naar de uitgang (1); een bocht gaat eerst zijwaarts, dan vooruit
+            float t = Math.max(0f, Math.min(1f, progress + (shown - 1) * 0.12f - i * 0.24f));
+            double dx = t < 0.5f ? side.getStepX() * (0.5 - t) : facing.getStepX() * (t - 0.5);
+            double dz = t < 0.5f ? side.getStepZ() * (0.5 - t) : facing.getStepZ() * (t - 0.5);
+            double y = 0.3 + (course == BeltBlock.Course.UP ? t : course == BeltBlock.Course.DOWN ? 1 - t : 0);
+            pose.translate(0.5 + dx, y, 0.5 + dz);
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-facing.toYRot()));
             pose.scale(0.32f, 0.32f, 0.32f);
             Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffers,
