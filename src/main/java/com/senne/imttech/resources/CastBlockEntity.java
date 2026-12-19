@@ -122,6 +122,10 @@ public class CastBlockEntity extends BlockEntity {
         return ingot;
     }
 
+    public int cooling() {
+        return cooling;
+    }
+
     public int molten() {
         return molten;
     }

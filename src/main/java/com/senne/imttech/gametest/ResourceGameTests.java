@@ -164,6 +164,39 @@ public final class ResourceGameTests {
         helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had beneden moeten komen"));
     }
 
+    /** De schermen (hoofdstuk 178): klompjes in het vak van de smelter, de ingot uit de gietvorm, en de meters kloppen. */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "resources")
+    public static void machine_screens_work(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos smelterPos = new BlockPos(6, 3, 6);
+        helper.setBlock(smelterPos, ModBlocks.SMELTER.get());
+        com.senne.imttech.resources.SmelterBlockEntity smelter = (com.senne.imttech.resources.SmelterBlockEntity) helper.getBlockEntity(smelterPos);
+        com.senne.imttech.resources.MachineMenu menu = com.senne.imttech.resources.MachineMenu.smelter(1, player.getInventory(), smelter);
+        menu.getSlot(0).set(new ItemStack(Items.IRON_NUGGET, 5));
+        check(smelter.buffer().getCount() == 5, "Klompjes in het vak horen in de smelter te zitten");
+        check(!menu.getSlot(0).mayPlace(new ItemStack(Items.STICK)), "Alleen ijzerklompjes passen in de smelter");
+        check(menu.value(1) > 0 && menu.value(4) == 0, "De smelter zonder casings hoort 'niet gevormd' te zeggen");
+        BlockPos castPos = new BlockPos(3, 3, 3);
+        helper.setBlock(castPos, ModBlocks.CAST.get());
+        com.senne.imttech.resources.CastBlockEntity cast = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(castPos);
+        cast.fill(com.senne.imttech.resources.Molten.perIngot());
+        for (int i = 0; i < com.senne.imttech.resources.Molten.castTicks() + 2; i++) {
+            cast.serverTick();
+        }
+        com.senne.imttech.resources.MachineMenu castMenu = com.senne.imttech.resources.MachineMenu.cast(2, player.getInventory(), cast);
+        check(castMenu.getSlot(0).getItem().is(Items.IRON_INGOT), "De ingot hoort in het vak van de gietvorm te liggen");
+        ItemStack taken = castMenu.getSlot(0).remove(1);
+        check(taken.is(Items.IRON_INGOT) && cast.ingot().isEmpty(), "De ingot eruit pakken hoort de gietvorm leeg te maken");
+        BlockPos sievePos = new BlockPos(8, 3, 8);
+        helper.setBlock(sievePos, ModBlocks.SIEVE.get());
+        SieveBlockEntity sieve = (SieveBlockEntity) helper.getBlockEntity(sievePos);
+        sieve.addWater(500);
+        com.senne.imttech.resources.MachineMenu sieveMenu = com.senne.imttech.resources.MachineMenu.sieve(3, player.getInventory(), sieve);
+        check(sieveMenu.value(0) == 500 && sieveMenu.value(4) == 0, "Het zeefscherm hoort het water en 'geen mesh' te tonen");
+        check(!sieveMenu.getSlot(2).mayPlace(new ItemStack(Items.SAND)), "In de uitvakken van de zeef legt niemand iets");
+        helper.succeed();
+    }
+
     /** Een smelter met zijn kubus van casings, midden op (6,4,6), voorkant naar het zuiden (zijn gietvorm komt op z = 8). */
     private static com.senne.imttech.resources.SmelterBlockEntity smelter(GameTestHelper helper, boolean complete) {
         BlockPos center = new BlockPos(6, 4, 6);

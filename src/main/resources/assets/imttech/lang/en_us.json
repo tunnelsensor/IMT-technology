@@ -2920,5 +2920,18 @@
   "item.imttech.rc_car_storage": "Storage RC Car",
   "tooltip.imttech.rc_car.kind.mining": "Mining RC Car: drill and arm",
   "tooltip.imttech.rc_car.kind.storage": "Storage RC Car: works for your storage system",
-  "tooltip.imttech.rc_car.kind.farming": "Farming RC Car: harvest() crops (ask car.crop_ready for fully grown ones)"
+  "tooltip.imttech.rc_car.kind.farming": "Farming RC Car: harvest() crops (ask car.crop_ready for fully grown ones)",
+  "screen.imttech.machine.water": "Water",
+  "screen.imttech.machine.iron": "Molten iron",
+  "screen.imttech.machine.no_mesh": "Put a mesh in the left slot.",
+  "screen.imttech.machine.sieving": "Sieving...",
+  "screen.imttech.machine.sieve_idle": "Put sand or gravel in the top slot. A Pump fills the water.",
+  "screen.imttech.machine.not_formed": "Not a full 3x3x3 of Smelter Casing around it.",
+  "screen.imttech.machine.no_nuggets": "Waiting for iron nuggets (a Belt or hopper can feed it).",
+  "screen.imttech.machine.full": "Full: pipe the molten iron to a Cast (a Pump must push it).",
+  "screen.imttech.machine.no_power": "No power: connect a cable to the casing or the Smelter.",
+  "screen.imttech.machine.melting": "Melting...",
+  "screen.imttech.machine.ingot_ready": "The ingot is ready: take it.",
+  "screen.imttech.machine.cooling": "Cooling...",
+  "screen.imttech.machine.cast_empty": "Empty: it fills with molten iron through a pipe."
 }

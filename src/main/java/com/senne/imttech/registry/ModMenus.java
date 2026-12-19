@@ -54,4 +54,7 @@ public final class ModMenus {
     /** Hoofdstuk 52: de Reloading Bench (zie ReloadingBenchMenu). */
     public static final DeferredHolder<MenuType<?>, MenuType<com.senne.imttech.guns.ReloadingBenchMenu>> RELOADING_BENCH =
             MENUS.register("reloading_bench", () -> IMenuTypeExtension.create(com.senne.imttech.guns.ReloadingBenchMenu::new));
+    /** Hoofdstuk 178: het scherm van het zeefblok, de smelter en de gietvorm (zie MachineMenu). */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.senne.imttech.resources.MachineMenu>> MACHINE =
+            MENUS.register("machine", () -> IMenuTypeExtension.create(com.senne.imttech.resources.MachineMenu::new));
 }

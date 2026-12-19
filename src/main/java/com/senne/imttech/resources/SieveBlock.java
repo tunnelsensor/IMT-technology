@@ -83,7 +83,11 @@ public class SieveBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof SieveBlockEntity sieve) {
-            serverPlayer.openMenu(sieve);
+            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> MachineMenu.sieve(id, inventory, sieve),
+                    net.minecraft.network.chat.Component.translatable("block.imttech.sieve")), buf -> {
+                buf.writeInt(MachineMenu.SIEVE);
+                buf.writeBlockPos(pos);
+            });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

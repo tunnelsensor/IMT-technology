@@ -78,8 +78,12 @@ public class SmelterBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SmelterBlockEntity smelter) {
-            player.displayClientMessage(Component.literal(smelter.statusLine(level, pos, state)), true);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof SmelterBlockEntity smelter) {
+            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> MachineMenu.smelter(id, inventory, smelter),
+                    Component.translatable("block.imttech.smelter")), buf -> {
+                buf.writeInt(MachineMenu.SMELTER);
+                buf.writeBlockPos(pos);
+            });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

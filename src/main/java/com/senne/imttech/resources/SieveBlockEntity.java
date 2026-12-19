@@ -51,6 +51,14 @@ public class SieveBlockEntity extends BaseContainerBlockEntity implements Worldl
         super(ModBlockEntities.SIEVE.get(), pos, state);
     }
 
+    public int progress() {
+        return progress;
+    }
+
+    public static int sieveTicksNow() {
+        return sieveTicks();
+    }
+
     public int water() {
         return water;
     }

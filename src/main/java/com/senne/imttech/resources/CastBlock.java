@@ -56,12 +56,12 @@ public class CastBlock extends BaseEntityBlock {
     /** Rechtsklik: de ingot eruit pakken. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CastBlockEntity cast && !cast.ingot().isEmpty()) {
-            player.getInventory().placeItemBackInInventory(cast.takeIngot());
-        } else if (!level.isClientSide) {
-            int fill = state.getValue(FILL);
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(fill == 1 ? "Cast: cooling - the ingot is almost ready"
-                    : "Cast: empty - it fills with molten iron through a pipe from the Smelter (a Pump must push it)"), true);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof CastBlockEntity cast) {
+            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> MachineMenu.cast(id, inventory, cast),
+                    net.minecraft.network.chat.Component.translatable("block.imttech.cast")), buf -> {
+                buf.writeInt(MachineMenu.CAST);
+                buf.writeBlockPos(pos);
+            });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

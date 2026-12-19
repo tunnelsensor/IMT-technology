@@ -152,6 +152,20 @@ public class SmelterBlockEntity extends BlockEntity {
         return molten;
     }
 
+    public int progress() {
+        return progress;
+    }
+
+    public void setBuffer(ItemStack stack) {
+        buffer = stack;
+        setChanged();
+    }
+
+    /** 0 = geen volledige kubus, 1 = wacht op klompjes, 2 = vol, 3 = geen stroom, 4 = smelt (voor het scherm). */
+    public int statusCode() {
+        return !formed ? 0 : buffer.isEmpty() ? 1 : molten + Molten.perNugget() > Molten.smelterTank() ? 2 : starved ? 3 : 4;
+    }
+
     public boolean isFormed() {
         return formed;
     }
