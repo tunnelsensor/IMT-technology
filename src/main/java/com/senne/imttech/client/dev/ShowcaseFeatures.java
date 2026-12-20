@@ -3074,8 +3074,6 @@ final class ShowcaseFeatures {
         addGas();
         addScanners();
         addNewBlocks();
-        addResources();
-        addRest();
     }
 
     /**
@@ -3083,6 +3081,7 @@ final class ShowcaseFeatures {
      * Card Skimmer en de nagemaakte afdruk en het nagemaakte oog in je hotbar.
      */
     private static void addScanners() {
+        // ---------------------------------------------------------------- Scanners en mijnen (hoofdstuk 144)
         add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner en de oogscanner (twee oogjes) hebben dezelfde opbouw als de keycardlezer (16x16, rand, lampje, scherm en gleuf); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
                 + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
                 + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
@@ -3125,8 +3124,9 @@ final class ShowcaseFeatures {
     }
 
     // ---------------------------------------------------------------- Nieuwe blokken en items (18 december)
-    /** 18 december: de Vault Door, de Relay Piston, de Power Bank, de Smelter en de Interdimensional Transmitter. */
+    /** 18 december: alle nieuwe blokken en items, per hoofdstuk (het kopje erboven is het hoofdstuk in het menu). */
     private static void addNewBlocks() {
+        // ---------------------------------------------------------------- De kern zonder racks (hoofdstuk 175)
         add("Security core without racks", "Hoofdstuk 175. De kern heeft zelf een CPU, 1 GB RAM en 20 MB opslag: zonder een enkel "
                 + "serverrack draait hij al als server, dus diagrammen werken meteen. In de app Monitor staat Core: 1 CPU, 1 GB RAM, "
                 + "20 MB; racks komen er bovenop. Het brein van I.M.T en de bril hebben nog altijd echte racks nodig.",
@@ -3149,7 +3149,7 @@ final class ShowcaseFeatures {
                     .pause(70)
                     .close(20);
         });
-
+        // ---------------------------------------------------------------- De security door en de lezer (hoofdstuk 12/150)
         add("Vault door", "Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
@@ -3185,7 +3185,17 @@ final class ShowcaseFeatures {
                 .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
                         player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0))
                 .pause(80));
-
+        add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
+                yard(11), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.READER_RECEIVER.get()));
+                    player.getInventory().add(new ItemStack(ModItems.READER_REMOTE.get()));
+                })
+                .pause(160));
+        // ---------------------------------------------------------------- Stroom, zuiger en transmitter (hoofdstuk 143/150/166)
         add("Relay Piston", "Hoofdstuk 166. Twee zuigers van I.M.T (een gewone en een plakkerige) die geen redstone willen maar "
                 + "relais-commando's: voor elke staat een stenen blok. Na een paar seconden gaat de gewone aan (de steen schuift "
                 + "een blok op), dan de plakkerige, die zijn blok terugtrekt. Dan beide uit. Ze lijken op een zuiger met een blauw "
@@ -3218,7 +3228,6 @@ final class ShowcaseFeatures {
                             com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0);
                 })
                 .pause(80));
-
         add("Power banks", "Hoofdstuk 150 en 177. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
                 + "onder de items), en je bril staat bijna leeg. Een powerbank laadt niet vanzelf: je steekt hem in je bril "
                 + "(rechtsklik met de powerbank in je hand, sleep de draad naar de bril). Hier steekt de showcase de grote voor je "
@@ -3245,36 +3254,6 @@ final class ShowcaseFeatures {
                     }
                 })
                 .pause(300));
-
-        add("Smelter and cast", "Gerepareerd: het blok in je hand is niet meer te groot. Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
-                + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
-                + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
-                yard(4), 180, 15, s -> s
-                .onServer(0, player -> {
-                    ServerLevel level = player.serverLevel();
-                    BlockPos center = player.blockPosition().offset(0, 1, -6);
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dy = -1; dy <= 1; dy++) {
-                            for (int dz = -1; dz <= 1; dz++) {
-                                if (dx != 0 || dy != 0 || dz != 0) {
-                                    level.setBlockAndUpdate(center.offset(dx, dy, dz), ModBlocks.SMELTER_CASING.get().defaultBlockState());
-                                }
-                            }
-                        }
-                    }
-                    BlockPos front = center.south();
-                    level.setBlockAndUpdate(front, ModBlocks.SMELTER.get().defaultBlockState()
-                            .setValue(com.senne.imttech.resources.SmelterBlock.FACING, Direction.SOUTH));
-                    level.setBlockAndUpdate(front.south(), ModBlocks.CAST.get().defaultBlockState());
-                    powerAt(level, center.east(2));
-                    if (level.getBlockEntity(front) instanceof com.senne.imttech.resources.SmelterBlockEntity smelter) {
-                        smelter.handler().insertItem(0, new ItemStack(Items.IRON_NUGGET, 9), false);
-                    }
-                    player.getInventory().add(new ItemStack(ModItems.SMELTER.get()));
-                    player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
-                })
-                .pause(400));
-
         add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter op een steenvloer, in je hotbar een Hacking Laptop en "
                 + "een I.M.T Phone. Zo'n blok laat een laptop, telefoon of forward een kern in een andere dimensie bereiken: je "
                 + "hebt er een nodig bij de kern (zijn dimensie) en een bij jou (in jouw dimensie), allebei met stroom. Eerst "
@@ -3312,10 +3291,7 @@ final class ShowcaseFeatures {
                     })
                     .pause(100);
         });
-    }
-
-    /** 18 december: de Pump, het zeefblok (Sieve) en de Belt van hoofdstuk 142. */
-    private static void addResources() {
+        // ---------------------------------------------------------------- Grondstoffen: pomp, zeef, smelter en band (hoofdstuk 142)
         add("Pump and sieve", "Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
@@ -3339,7 +3315,34 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.MESH_DIAMOND.get()));
                 })
                 .pause(400));
-
+        add("Smelter and cast", "Gerepareerd: het blok in je hand is niet meer te groot. Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
+                + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
+                + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
+                yard(4), 180, 15, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos center = player.blockPosition().offset(0, 1, -6);
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            for (int dz = -1; dz <= 1; dz++) {
+                                if (dx != 0 || dy != 0 || dz != 0) {
+                                    level.setBlockAndUpdate(center.offset(dx, dy, dz), ModBlocks.SMELTER_CASING.get().defaultBlockState());
+                                }
+                            }
+                        }
+                    }
+                    BlockPos front = center.south();
+                    level.setBlockAndUpdate(front, ModBlocks.SMELTER.get().defaultBlockState()
+                            .setValue(com.senne.imttech.resources.SmelterBlock.FACING, Direction.SOUTH));
+                    level.setBlockAndUpdate(front.south(), ModBlocks.CAST.get().defaultBlockState());
+                    powerAt(level, center.east(2));
+                    if (level.getBlockEntity(front) instanceof com.senne.imttech.resources.SmelterBlockEntity smelter) {
+                        smelter.handler().insertItem(0, new ItemStack(Items.IRON_NUGGET, 9), false);
+                    }
+                    player.getInventory().add(new ItemStack(ModItems.SMELTER.get()));
+                    player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
+                })
+                .pause(400));
         add("Belt", "Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
@@ -3361,10 +3364,20 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.BELT.get()));
                 })
                 .pause(400));
-    }
-
-    /** 18 december: alles wat nog geen showcase-onderdeel had (wapens, zakken, munitie, readers, Raven, upgrades, materialen, lasermuur). */
-    private static void addRest() {
+        add("Steel, titanium, drill heads and iron mesh", "Hoofdstuk 142. Staal- en titaniummengsel, de stalen en titanium boorkoppen van de RC Car en een ijzeren mesh voor de Sieve in je hotbar. Kijk naar de tooltips: welke kop welk blok aankan.",
+                yard(14), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.STEEL_BLEND.get()));
+                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_BLEND.get()));
+                    player.getInventory().add(new ItemStack(ModItems.STEEL_DRILL_HEAD.get()));
+                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_DRILL_HEAD.get()));
+                    player.getInventory().add(new ItemStack(ModItems.MESH_IRON.get()));
+                })
+                .pause(160));
+        // ---------------------------------------------------------------- Lasergeweren en pakmodules (hoofdstuk 35/55)
         add("Laser guns and suit modules", "Hoofdstuk 35/55. In je hotbar de vier lasergeweren (Laser Pistol, Rifle, Shotgun en Sniper) en de pakmodules Laser Cannon Capacitor, Armor Plating, Rocket Warhead en Rocket Magazine. Pak elk geweer in je hand: let op het model, de tooltip en het geluid van een schot; de modules zijn voor de Suit Workbench.",
                 yard(8), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3381,7 +3394,18 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(com.senne.imttech.registry.ModItems.ROCKET_MAGAZINE.get()));
                 })
                 .pause(160));
-
+        // ---------------------------------------------------------------- Laserwand en laserbrug (hoofdstuk 34)
+        add("Laser wall and laser bridge plate", "Hoofdstuk 34. Een Laser Wall en een Laser Bridge Plate naast elkaar op de grond (ze hebben een laserzender en stroom nodig om echt te werken; dit is hoe ze eruitzien en aanvoelen).",
+                yard(15), 180, 10, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos at = player.blockPosition().offset(0, 0, -3);
+                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(-1, 0, 0), ModBlocks.LASER_WALL.get().defaultBlockState());
+                    level.setBlockAndUpdate(at.offset(1, 0, 0), ModBlocks.LASER_BRIDGE_PLATE.get().defaultBlockState());
+                })
+                .pause(160));
+        // ---------------------------------------------------------------- Zakken, magazijnen en munitie (hoofdstuk 67/103)
         add("Patrol pack, MOLLE pouches and ammo box", "Hoofdstuk 67/109. Een Patrol Pack met vier MOLLE-zakken (magazijn, granaat, dump en utility) in je hotbar en een Ammo Box voor je neus. Trek de rugzak aan en klik de zakken erop; kijk hoe de box zijn munitie sorteert.",
                 yard(9), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3396,7 +3420,6 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.UTILITY_POUCH.get()));
                 })
                 .pause(160));
-
         add("Magazines and ammunition", "Hoofdstuk 103. De magazijnen van de Glock 19, MP5, AK-47 en AWP, hagelpatronen (12G) en munitie voor een robot in je hotbar. Kijk naar de tooltips en hoe elk magazijn eruitziet in je hand.",
                 yard(10), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3411,18 +3434,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.ROBOT_AMMO.get()));
                 })
                 .pause(160));
-
-        add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
-                yard(11), 180, 10, s -> s
-                .onServer(0, player -> {
-                    ServerLevel level = player.serverLevel();
-                    BlockPos at = player.blockPosition().offset(0, 0, -3);
-                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
-                    player.getInventory().add(new ItemStack(ModItems.READER_RECEIVER.get()));
-                    player.getInventory().add(new ItemStack(ModItems.READER_REMOTE.get()));
-                })
-                .pause(160));
-
+        // ---------------------------------------------------------------- Raven (hoofdstuk 54)
         add("Raven turret and Raven spawn eggs", "Hoofdstuk 54. Een Raven Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een Raven Circuit en de spawn eggs van de Raven-soldaat en de bewakingsrobot in je hotbar.",
                 yard(12), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3435,7 +3447,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.GUARD_ROBOT_SPAWN_EGG.get()));
                 })
                 .pause(160));
-
+        // ---------------------------------------------------------------- Upgrades en de SD-kaart (hoofdstuk 130)
         add("Upgrades and the 128 GB SD card", "Hoofdstuk 130. De Scanner Upgrade, de Drone Upgrade en een SD-kaart van 128 GB in je hotbar. Kijk naar de tooltips van de upgrades en hoeveel de kaart kan bewaren.",
                 yard(13), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3447,31 +3459,6 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SD_CARD_128GB.get()));
                 })
                 .pause(160));
-
-        add("Steel, titanium, drill heads and iron mesh", "Hoofdstuk 142. Staal- en titaniummengsel, de stalen en titanium boorkoppen van de RC Car en een ijzeren mesh voor de Sieve in je hotbar. Kijk naar de tooltips: welke kop welk blok aankan.",
-                yard(14), 180, 10, s -> s
-                .onServer(0, player -> {
-                    ServerLevel level = player.serverLevel();
-                    BlockPos at = player.blockPosition().offset(0, 0, -3);
-                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
-                    player.getInventory().add(new ItemStack(ModItems.STEEL_BLEND.get()));
-                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_BLEND.get()));
-                    player.getInventory().add(new ItemStack(ModItems.STEEL_DRILL_HEAD.get()));
-                    player.getInventory().add(new ItemStack(ModItems.TITANIUM_DRILL_HEAD.get()));
-                    player.getInventory().add(new ItemStack(ModItems.MESH_IRON.get()));
-                })
-                .pause(160));
-
-        add("Laser wall and laser bridge plate", "Hoofdstuk 34. Een Laser Wall en een Laser Bridge Plate naast elkaar op de grond (ze hebben een laserzender en stroom nodig om echt te werken; dit is hoe ze eruitzien en aanvoelen).",
-                yard(15), 180, 10, s -> s
-                .onServer(0, player -> {
-                    ServerLevel level = player.serverLevel();
-                    BlockPos at = player.blockPosition().offset(0, 0, -3);
-                    level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
-                    level.setBlockAndUpdate(at.offset(-1, 0, 0), ModBlocks.LASER_WALL.get().defaultBlockState());
-                    level.setBlockAndUpdate(at.offset(1, 0, 0), ModBlocks.LASER_BRIDGE_PLATE.get().defaultBlockState());
-                })
-                .pause(160));
     }
 
     /** Hoofdstuk 160: het gasmasker, de Poison Grenade in een kamer, en een dispenser die een granaat laat vallen. */
@@ -3480,6 +3467,7 @@ final class ShowcaseFeatures {
         double gx = o.getX() - 3.5;
         double gy = o.getY() + 1;
         double gz = o.getZ() + 0.5;
+        // ---------------------------------------------------------------- Gifgas, het gasmasker en granaten uit een dispenser (hoofdstuk 160)
         add("Poison gas, the gas mask and grenades from a dispenser", "Hoofdstuk 160. Je draagt een gasmasker over je neus en mond "
                 + "(van voren in derde persoon; je bril past erboven). Dan je inventaris: het maskervakje links naast je helm, boven "
                 + "het vest-vakje, met het balkje van de filter. Dan rolt er een Poison Grenade in een kamer met een glazen dak: na 2 "
