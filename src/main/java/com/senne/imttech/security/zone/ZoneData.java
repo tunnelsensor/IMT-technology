@@ -132,12 +132,14 @@ public final class ZoneData extends SavedData {
         }
 
         /**
-         * Beschermt de zone nu? Dat kan alleen als de kern van iemand is, er kubussen zijn, en de kern
-         * genoeg stroom heeft. (De Biebia's Industries Tower is van niemand tot je hem hackt: die heeft dus nooit een zone.)
+         * Beschermt de zone nu? Dat kan alleen als de kern van iemand is (een speler, of een naam zoals de DLA van een bunker),
+         * er kubussen zijn, en de kern genoeg stroom heeft.
          */
         public boolean active() {
             // Een samengevoegde zone blijft staan zolang minstens een kern van de groep stroom heeft en er is.
-            return owner != null && (powered || partnerPowered) && hasBoxes();
+            // Een bunker van DLA heeft een naam als eigenaar maar geen speler (die bestaat niet): zijn zone beschermt toch, tegen
+            // iedereen (niemand is er bouwer), tot een speler de kern overneemt.
+            return (owner != null || !ownerName.isEmpty()) && (powered || partnerPowered) && hasBoxes();
         }
 
         /**

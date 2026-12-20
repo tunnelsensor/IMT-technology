@@ -1184,6 +1184,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         com.senne.imttech.security.zone.ZoneScan.Applied applied = com.senne.imttech.security.zone.ZoneScan.apply(this, found,
                 com.senne.imttech.config.ImtConfig.Security.ZONE_MAX_BOXES, 10, false);
         com.senne.imttech.ImtTech.LOGGER.info("[bunker] autoscan at {}: {}", pos.toShortString(), applied.text());
+        syncZone(); // de zone van een kern van niemand (met een DLA-naam) beschermt meteen
         bunkerZoned = true;
         setChanged();
     }
