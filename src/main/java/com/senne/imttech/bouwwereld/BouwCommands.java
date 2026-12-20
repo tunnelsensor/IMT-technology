@@ -49,7 +49,7 @@ public final class BouwCommands {
     private static final SuggestionProvider<CommandSourceStack> ROOMS_OF_BUILDING = (context, builder) -> {
         String building = StringArgumentType.getString(context, "building");
         List<String> rooms = KamerBestand.catalog().getOrDefault(building, List.of());
-        return SharedSuggestionProvider.suggest(rooms.stream().map(TestGebouw::roomOf), builder);
+        return SharedSuggestionProvider.suggest(rooms.stream().map(TestGebouw::roomOf).sorted(), builder);
     };
 
     private static final SuggestionProvider<CommandSourceStack> KINDS = (context, builder) ->
@@ -199,7 +199,7 @@ public final class BouwCommands {
         for (Map.Entry<String, List<String>> building : catalog.entrySet()) {
             MutableComponent text = Component.literal(building.getKey() + ": ").withStyle(ChatFormatting.GOLD);
             boolean first = true;
-            for (String room : building.getValue()) {
+            for (String room : building.getValue().stream().sorted(java.util.Comparator.comparing(TestGebouw::roomOf)).toList()) {
                 if (!first) {
                     text.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
                 }
