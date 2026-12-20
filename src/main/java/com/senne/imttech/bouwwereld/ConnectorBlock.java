@@ -61,10 +61,28 @@ public class ConnectorBlock extends BaseEntityBlock {
                 serverPlayer.displayClientMessage(Component.literal("Only in creative, with cheats (the build world)."), true);
             } else if (level.getBlockEntity(pos) instanceof ConnectorBlockEntity block) {
                 com.senne.imttech.network.ModNetwork.sendTo(serverPlayer,
-                        new com.senne.imttech.network.ConnectorOpenPayload(pos.immutable(), Connectors.format(block.links())));
+                        new com.senne.imttech.network.ConnectorOpenPayload(pos.immutable(), Connectors.format(block.links()),
+                                roomsNextTo(serverPlayer.serverLevel(), pos)));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Wat je in het vakje "Room" kunt kiezen: "next" en de kamers van hetzelfde gebouw als de kavel waar dit blok staat. */
+    private static java.util.List<String> roomsNextTo(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        java.util.List<String> rooms = new java.util.ArrayList<>();
+        rooms.add(Connectors.NEXT);
+        Kavels kavels = Kavels.get(level);
+        Kavels.Kavel here = kavels.at(pos);
+        for (Kavels.Kavel kavel : kavels.all()) {
+            if (here == null || kavel.building().equals(here.building())) {
+                String name = kavel.name().contains("/") ? kavel.name().substring(kavel.name().indexOf('/') + 1) : kavel.name();
+                if (name.matches("[a-z0-9_]{1,40}") && !rooms.contains(name) && rooms.size() < 64) {
+                    rooms.add(name);
+                }
+            }
+        }
+        return rooms;
     }
 
     @Override

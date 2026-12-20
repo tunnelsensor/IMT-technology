@@ -38,9 +38,15 @@ public class ConnectorScreen extends Screen {
     private final List<EditBox[]> boxes = new ArrayList<>();
     private int scroll;
 
-    public ConnectorScreen(BlockPos pos, String text) {
+    /** Welke kamers je kunt kiezen (de kamers van dit gebouw, en "next"). */
+    private final List<String> rooms;
+    /** Welke rij een kamer kiest (de lijst staat dan in beeld), of -1. */
+    private int picking = -1;
+
+    public ConnectorScreen(BlockPos pos, String text, List<String> rooms) {
         super(Component.literal("Connector"));
         this.pos = pos;
+        this.rooms = List.copyOf(rooms);
         for (Connectors.Link link : Connectors.parse(text)) {
             rows.add(new String[] {link.room(), String.valueOf(link.offset().getX()), String.valueOf(link.offset().getY()),
                     String.valueOf(link.offset().getZ()), link.in() == 1 ? "" : String.valueOf(link.in())});
@@ -80,6 +86,10 @@ public class ConnectorScreen extends Screen {
     protected void init() {
         clearWidgets();
         boxes.clear();
+        if (picking >= 0) {
+            initPicker();
+            return;
+        }
         scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows()));
         int left = left();
         int top = headerY() + 11;
@@ -87,12 +97,17 @@ public class ConnectorScreen extends Screen {
             int index = i;
             String[] row = rows.get(i);
             int y = top + (i - scroll) * ROW;
-            EditBox room = box(left, y, W_ROOM, row[0], 40, "room", "[a-z0-9_]*");
+            EditBox room = box(left, y, W_ROOM - 22, row[0], 40, "room", "[a-z0-9_]*");
             EditBox x = box(left + W_ROOM + GAP, y, W_NUM, row[1], 5, "0", "-?\\d*");
             EditBox yy = box(left + W_ROOM + GAP + (W_NUM + GAP), y, W_NUM, row[2], 5, "0", "-?\\d*");
             EditBox z = box(left + W_ROOM + GAP + 2 * (W_NUM + GAP), y, W_NUM, row[3], 5, "0", "-?\\d*");
             EditBox in = box(left + W_ROOM + GAP + 3 * (W_NUM + GAP), y, W_NUM, row[4], 4, "1", "\\d*");
             boxes.add(new EditBox[] {room, x, yy, z, in});
+            addRenderableWidget(Button.builder(Component.literal("v"), button -> {
+                remember();
+                picking = index;
+                rebuild();
+            }).bounds(left + W_ROOM - 20, y, 20, 18).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Choose a room from the list"))).build());
             addRenderableWidget(Button.builder(Component.literal("x"), button -> {
                 remember();
                 rows.remove(index);
@@ -118,6 +133,26 @@ public class ConnectorScreen extends Screen {
         if (!boxes.isEmpty()) {
             setInitialFocus(boxes.getFirst()[0]);
         }
+    }
+
+    /** De lijst met kamers: een knop per kamer, in een raster; kiezen zet hem in het vakje van die rij. */
+    private void initPicker() {
+        int columns = 3;
+        int buttonWidth = (tableWidth() - (columns - 1) * GAP) / columns;
+        int per = Math.max(columns, ((height - 90) / 22) * columns);
+        int left = left();
+        for (int i = 0; i < rooms.size() && i < per; i++) {
+            String room = rooms.get(i);
+            addRenderableWidget(Button.builder(Component.literal(room), button -> {
+                rows.get(picking)[0] = room;
+                picking = -1;
+                rebuild();
+            }).bounds(left + (i % columns) * (buttonWidth + GAP), 40 + (i / columns) * 22, buttonWidth, 20).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("Back"), button -> {
+            picking = -1;
+            rebuild();
+        }).bounds(left + tableWidth() - 64, height - 30, 64, 20).build());
     }
 
     private EditBox box(int x, int y, int w, String value, int max, String hint, String allowed) {
@@ -171,7 +206,7 @@ public class ConnectorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        if (rows.size() > visibleRows()) {
+        if (picking < 0 && rows.size() > visibleRows()) {
             remember();
             scroll = Math.max(0, Math.min(rows.size() - visibleRows(), scroll - (int) Math.signum(dy)));
             rebuild();
@@ -185,6 +220,10 @@ public class ConnectorScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int left = left();
         graphics.drawString(font, "Connector", left, 10, 0xFFFFFF);
+        if (picking >= 0) {
+            graphics.drawString(font, "Choose the room for row " + (picking + 1) + " (" + rooms.size() + " available)", left, 24, 0xFFFF55);
+            return;
+        }
         int y = 22;
         for (net.minecraft.util.FormattedCharSequence line : intro()) {
             graphics.drawString(font, line, left, y, 0xAAAAAA);
