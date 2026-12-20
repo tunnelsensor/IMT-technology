@@ -45,10 +45,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class BouwCommands {
     private BouwCommands() {}
 
-    private static final SuggestionProvider<CommandSourceStack> ROOMS = (context, builder) ->
-            SharedSuggestionProvider.suggest(Kavels.get(context.getSource().getLevel()).all().stream().map(Kavels.Kavel::name),
-                    builder);
-
     /** De kamers van het gebouw dat je net typte ({@code /bw save raven_bunker <kamer>}). */
     private static final SuggestionProvider<CommandSourceStack> ROOMS_OF_BUILDING = (context, builder) -> {
         String building = StringArgumentType.getString(context, "building");
@@ -67,8 +63,7 @@ public final class BouwCommands {
                 .requires(source -> source.hasPermission(2))
                 .executes(BouwCommands::help)
                 .then(Commands.literal("list").executes(BouwCommands::list))
-                .then(Commands.literal("go").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
-                        .executes(context -> go(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("go").then(inRoom(context -> go(context, roomName(context)))))
                 .then(Commands.literal("save")
                         .then(Commands.literal("all").executes(BouwCommands::saveAll))
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
@@ -76,8 +71,7 @@ public final class BouwCommands {
                                 .then(Commands.argument("room", StringArgumentType.word()).suggests(ROOMS_OF_BUILDING)
                                         .executes(context -> save(context, StringArgumentType.getString(context, "building") + "/"
                                                 + StringArgumentType.getString(context, "room"))))))
-                .then(Commands.literal("reset").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
-                        .executes(context -> reset(context, StringArgumentType.getString(context, "room")))))
+                .then(Commands.literal("reset").then(inRoom(context -> reset(context, roomName(context)))))
                 .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
                         .executes(context -> name(context, StringArgumentType.getString(context, "name")))))
                 .then(Commands.literal("group").then(Commands.argument("group", StringArgumentType.greedyString())
@@ -97,16 +91,16 @@ public final class BouwCommands {
                 .then(Commands.literal("connector").executes(BouwCommands::giveConnector))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("xray").executes(BouwCommands::xray))
-                .then(Commands.literal("run").then(room()
-                        .then(Commands.argument("command", StringArgumentType.greedyString()).executes(BouwCommands::runIn))))
+                .then(Commands.literal("run").then(inRoom(null,
+                        Commands.argument("command", StringArgumentType.greedyString()).executes(BouwCommands::runIn))))
                 .then(Commands.literal("hang").then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                         .then(Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
                                 .then(Commands.argument("y", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
                                         .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                                                 .executes(context -> hang(context, false))
                                                 .then(Commands.literal("up").executes(context -> hang(context, true))))))))
-                .then(Commands.literal("program").then(room()
-                        .then(Commands.argument("name", StringArgumentType.string())
+                .then(Commands.literal("program").then(inRoom(null,
+                        Commands.argument("name", StringArgumentType.string())
                                 .then(Commands.argument("file", StringArgumentType.greedyString()).executes(BouwCommands::program)))))
                 .then(Commands.literal("cable")
                         .then(Commands.literal("clear").then(Commands.argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
@@ -126,14 +120,15 @@ public final class BouwCommands {
                                         StringArgumentType.getString(context, "group"))))))
                 .then(Commands.literal("resize")
                         .then(sizes(context -> resize(context, here(context))))
-                        .then(room().then(sizes(context -> resize(context,
-                                find(context, roomName(context)))))))
+                        .then(inRoom(null, sizes(context -> resize(context, find(context, roomName(context)))))))
                 .then(Commands.literal("outline").executes(BouwCommands::outline))
                 .then(Commands.literal("zone").executes(BouwCommands::zone))
                 .then(Commands.literal("structurevoid").executes(BouwCommands::structureVoid))
                 .then(Commands.literal("cables").executes(context -> cables(context, ""))
-                        .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
-                                .executes(context -> cables(context, StringArgumentType.getString(context, "room")))))
+                        .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+                                .executes(context -> cables(context, StringArgumentType.getString(context, "building") + "/"))
+                                .then(Commands.argument("room", StringArgumentType.word()).suggests(ROOMS_OF_BUILDING)
+                                        .executes(context -> cables(context, roomName(context))))))
                 .then(Commands.literal("test")
                         .then(Commands.literal("clear").executes(BouwCommands::testClear))
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
@@ -156,24 +151,24 @@ public final class BouwCommands {
                 + "the grey border belongs to the room. Build, wire (power, network, PoE) and place redstone as usual.")
                 .withStyle(ChatFormatting.GRAY));
         line(source, "/bw list", "all rooms per building (click one to go there)");
-        line(source, "/bw go <room>", "go to a room");
+        line(source, "/bw go <building> <room>", "go to a room");
         line(source, "/bw save <building> <room>", "write the room back to its file in the mod (e.g. /bw save raven_bunker servers)");
         line(source, "/bw save <building>", "write every room of a building back");
         line(source, "/bw save all", "write every room back");
-        line(source, "/bw reset <room>", "put the room back as its file is");
+        line(source, "/bw reset <building> <room>", "put the room back as its file is");
         line(source, "/bw name <name>", "name the device you look at (gate, relay, bridge, turret, reader, camera...)");
         line(source, "/bw group <group>", "put the device you look at in a device group (- = none)");
         line(source, "/bw new <building> <room> <width> <height> <depth>", "a new, empty room on its own plot (also a new building)");
         line(source, "/bw spawn", "get a spawn block: a robot, drone, soldier or guard appears there (right-click to set it up)");
         line(source, "/bw markers", "turn the old soldier/guard markers on all plots into spawn blocks");
         line(source, "/bw xray", "see every cable through walls (on by default); a cable in the air is red");
-        line(source, "/bw cables [room]", "list every cable that is not inside a wall, floor or ceiling");
-        line(source, "/bw run <room> <command>", "run a command from the corner of a room: ~x ~y ~z are spots in its file");
+        line(source, "/bw cables [building [room]]", "list every cable that is not inside a wall, floor or ceiling");
+        line(source, "/bw run <building> <room> <command>", "run a command from the corner of a room: ~x ~y ~z are spots in its file");
         line(source, "/bw cable <power|network|poe> <from> <to>", "lay cable in every spot between two corners");
         line(source, "/bw cable clear <from> <to>", "take away every cable between two corners");
         line(source, "/bw nameat <pos> <name>", "like /bw name, for the device at a spot");
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
-        line(source, "/bw resize [room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
+        line(source, "/bw resize [building room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
         line(source, "/bw zone", "show or hide the zone of every core (orange boxes, through walls)");
         line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void, again = exactly that air back (never /bw save in between)");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
@@ -204,7 +199,7 @@ public final class BouwCommands {
                 boolean placed = kavels.get(room) != null;
                 text.append(Component.literal(TestGebouw.roomOf(room)).withStyle(Style.EMPTY
                         .withColor(placed ? ChatFormatting.AQUA : ChatFormatting.RED)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bw go " + room))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bw go " + room.replace("/", " ")))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Go to " + room)))));
             }
             context.getSource().sendSystemMessage(text);
@@ -327,7 +322,7 @@ public final class BouwCommands {
         String name = building + "/" + room;
         ServerLevel level = context.getSource().getLevel();
         if (Kavels.get(level).get(name) != null || KamerBestand.read(name) != null) {
-            context.getSource().sendFailure(Component.literal(name + " already exists. Use /bw go " + name + "."));
+            context.getSource().sendFailure(Component.literal(name + " already exists. Use /bw go " + name.replace("/", " ") + "."));
             return 0;
         }
         Vec3i size = new Vec3i(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "width"),
@@ -346,7 +341,7 @@ public final class BouwCommands {
         }
         com.senne.imttech.structures.BuildingRules rules = com.senne.imttech.structures.BuildingRules.get(building);
         context.getSource().sendSystemMessage(Component.literal("New room " + name + " (" + size.getX() + "x" + size.getY() + "x"
-                + size.getZ() + "). Build it, then /bw save " + name + ".").withStyle(ChatFormatting.GREEN));
+                + size.getZ() + "). Build it, then /bw save " + name.replace("/", " ") + ".").withStyle(ChatFormatting.GREEN));
         if (rules != null && !rules.rooms().contains(room)) {
             context.getSource().sendSystemMessage(Component.literal("Add '" + room + "' to " + building + "/building.json to use it in the building.")
                     .withStyle(ChatFormatting.GRAY));
@@ -555,13 +550,28 @@ public final class BouwCommands {
         return changed;
     }
 
-    /** Het argument voor een kamer: {@code gebouw/kamer}. Een gewone string stopt bij de /, een resource location niet. */
-    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, net.minecraft.resources.ResourceLocation> room() {
-        return Commands.argument("room", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(ROOMS);
+    /**
+     * Het argument voor een kamer: eerst het gebouw, dan de kamer ({@code /bw go raven_bunker servers}). {@code run} is wat er
+     * gebeurt na de kamer zelf (of null), {@code tails} wat er nog achter kan komen.
+     */
+    @SafeVarargs
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> inRoom(
+            @org.jetbrains.annotations.Nullable com.mojang.brigadier.Command<CommandSourceStack> run,
+            com.mojang.brigadier.builder.ArgumentBuilder<CommandSourceStack, ?>... tails) {
+        com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> room =
+                Commands.argument("room", StringArgumentType.word()).suggests(ROOMS_OF_BUILDING);
+        if (run != null) {
+            room.executes(run);
+        }
+        for (com.mojang.brigadier.builder.ArgumentBuilder<CommandSourceStack, ?> tail : tails) {
+            room.then(tail);
+        }
+        return Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS).then(room);
     }
 
+    /** De volle naam van de kamer uit {@code <building> <room>}: {@code gebouw/kamer}. */
     private static String roomName(CommandContext<CommandSourceStack> context) {
-        return context.getArgument("room", net.minecraft.resources.ResourceLocation.class).getPath();
+        return StringArgumentType.getString(context, "building") + "/" + StringArgumentType.getString(context, "room");
     }
 
     /** {@code <width> <height> <depth>}. */
@@ -695,6 +705,16 @@ public final class BouwCommands {
         List<Kavels.Kavel> plots = new java.util.ArrayList<>();
         if (room.isEmpty()) {
             plots.addAll(Kavels.get(level).all());
+        } else if (room.endsWith("/")) {
+            for (Kavels.Kavel kavel : Kavels.get(level).all()) {
+                if (kavel.name().startsWith(room)) {
+                    plots.add(kavel);
+                }
+            }
+            if (plots.isEmpty()) {
+                context.getSource().sendFailure(Component.literal("No rooms of '" + room.substring(0, room.length() - 1) + "'. See /bw list."));
+                return 0;
+            }
         } else {
             Kavels.Kavel one = Kavels.get(level).get(room);
             if (one == null) {

@@ -16,10 +16,10 @@ De wereld blijft bewaard in run-bouwwereld/saves/Bouwwereld: wat je bouwt, staat
 
 In het spel (typ /bw voor de hulp):
     /bw list                     alle kamers per gebouw (klik op een kamer om erheen te gaan)
-    /bw go tower/lobby           naar een kamer
-    /bw save tower/lobby         de kamer terug in zijn bestand in de mod
+    /bw go tower lobby           naar een kamer
+    /bw save tower lobby         de kamer terug in zijn bestand in de mod
     /bw save all                 alle kamers terug
-    /bw reset tower/lobby        de kamer terug zoals zijn bestand
+    /bw reset tower lobby        de kamer terug zoals zijn bestand
     /bw new raven_bunker lab 11 6 11   een nieuwe, lege kamer (breed, hoog, diep); zet ze daarna in building.json
     /bw test tower               een hele toren in elkaar zetten uit je kamers (willekeurige verdiepingen)
     /bw test tower lab gym       een toren met precies deze verdiepingen (lobby en top komen er vanzelf bij)

@@ -3065,7 +3065,7 @@ de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 - **Omtrek** (`/bw outline`, standaard aan): elke kamer heeft dunne lijnen die je door alles heen ziet. Vanuit de
   hoek van de kamer wijst **rood** naar width, **groen** naar height en **blauw** naar depth; sta je in of naast een
   kamer, dan staan de maten erbij. In die richtingen komt er bij een resize ruimte bij (of gaat er af).
-- **Resize**: `/bw resize raven_bunker/storage 11 6 11`, of zonder naam voor de kamer waar je in staat:
+- **Resize**: `/bw resize raven_bunker storage 11 6 11`, of zonder naam voor de kamer waar je in staat:
   `/bw resize 11 6 11`. De kamer verhuist naar het eind van haar straat (jij gaat mee); `/bw save` bewaart haar.
 - **Kabels**: `/bw xray` toont alle kabels door muren heen (een kabel in de lucht is rood), `/bw cables [kamer]`
   noemt de losse, `/bw cable <power|network|poe> <van> <tot>` legt ze en `/bw cable clear <van> <tot>` haalt ze weg.
