@@ -276,7 +276,7 @@ public final class HowToTopics {
         return Set.of(ModItems.COMPUTER_CHIP.get(), ModItems.RAVEN_CIRCUIT.get(), ModItems.STEEL_BLEND.get(),
                 ModItems.STEEL_INGOT.get(), ModItems.TITANIUM_BLEND.get(), ModItems.TITANIUM_INGOT.get(),
                 ModItems.GUARD_ROBOT_SPAWN_EGG.get(), ModItems.RAVEN_SOLDIER_SPAWN_EGG.get(), ModItems.RAVEN_TURRET.get(),
-                ModItems.SPAWN_BLOCK.get());
+                ModItems.SPAWN_BLOCK.get(), ModItems.CONNECTOR_BLOCK.get());
     }
 
     private static @Nullable Map<Item, List<HowToTopic>> byItem;

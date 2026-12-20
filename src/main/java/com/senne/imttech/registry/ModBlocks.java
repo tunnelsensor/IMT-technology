@@ -665,6 +665,17 @@ public final class ModBlocks {
                     .noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    /** Het connectorblok (/bw connector): zegt in een kamerbestand welke kamers eraan hangen, met welke offset. */
+    public static final DeferredBlock<com.senne.imttech.bouwwereld.ConnectorBlock> CONNECTOR_BLOCK = BLOCKS.registerBlock(
+            "connector_block", com.senne.imttech.bouwwereld.ConnectorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     /** Hoofdstuk 26: het Training End-blok (een redstone-puls en zijn programma bij elke treffer). */
     public static final DeferredBlock<com.senne.imttech.training.TrainingEndBlock> TRAINING_END = BLOCKS.registerBlock(
             "training_end", com.senne.imttech.training.TrainingEndBlock::new,

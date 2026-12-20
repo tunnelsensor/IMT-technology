@@ -70,7 +70,7 @@ public final class ModNetwork {
      * 64 (hoofdstuk 177): een powerbank steek je in je bril via een scherm (PowerBankOpenPayload, PowerBankPlugPayload).
      * Een oudere versie zou de powerbank niet kunnen insteken en dus niet kunnen laden.
      */
-    private static final String PROTOCOL_VERSION = "64";
+    private static final String PROTOCOL_VERSION = "65";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -266,6 +266,12 @@ public final class ModNetwork {
                 com.senne.imttech.bouwwereld.SpawnBlocks.save(player, payload);
             }
         });
+        // Het connectorblok: de lijst bewaren.
+        registrar.playToServer(ConnectorSavePayload.TYPE, ConnectorSavePayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.senne.imttech.bouwwereld.ConnectorBlocks.save(player, payload);
+            }
+        });
         // De trainingsblokken (hoofdstuk 26): de instellingen van een Training Start-blok bewaren.
         registrar.playToServer(TrainingActionPayload.TYPE, TrainingActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
@@ -365,6 +371,8 @@ public final class ModNetwork {
                 (payload, context) -> ClientPayloadHandlers.onLaserOpen(payload, context));
         registrar.playToClient(RobotOpenPayload.TYPE, RobotOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onRobotOpen(payload, context));
+        registrar.playToClient(ConnectorOpenPayload.TYPE, ConnectorOpenPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandlers.onConnectorOpen(payload, context));
         registrar.playToClient(SpawnBlockOpenPayload.TYPE, SpawnBlockOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onSpawnBlockOpen(payload, context));
         registrar.playToClient(TrainingOpenPayload.TYPE, TrainingOpenPayload.STREAM_CODEC,

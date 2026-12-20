@@ -40,11 +40,36 @@ public final class SpinePlan {
     private SpinePlan() {}
 
     /** Eén kamer van het plan: waar haar hoek in de plan-ruimte ligt, hoe ze gedraaid is, en of ze een zijkamer is. */
-    public record Placed(String room, BlockPos pos, Rotation rotation, String terrain, boolean side) {
+    public record Placed(String room, BlockPos pos, Rotation rotation, String terrain, boolean side, List<Integer> keep) {
+        /** Een gewone kamer (steekt in niets). */
+        public Placed(String room, BlockPos pos, Rotation rotation, String terrain, boolean side) {
+            this(room, pos, rotation, terrain, side, List.of());
+        }
+
         /** Dezelfde kamer in de wereld: het plan gedraaid met {@code rotation} en verschoven naar {@code origin}. */
         public Placed inWorld(BlockPos origin, Rotation turn) {
             return new Placed(room, origin.offset(StructureTemplate.transform(pos, Mirror.NONE, turn, BlockPos.ZERO)),
-                    turn.getRotated(rotation), terrain, side);
+                    turn.getRotated(rotation), terrain, side, keep);
+        }
+
+        /** Dezelfde kamer ergens anders heen geschoven. */
+        public Placed moved(BlockPos shift) {
+            return new Placed(room, pos.offset(shift), rotation, terrain, side, keep);
+        }
+
+        /**
+         * De kubussen van de kamers waar deze in steekt (connectorblok met negatieve offset): daarbinnen overschrijft haar
+         * lucht niets (zie KeepAir). {@code all} is de lijst waar deze kamer in zit.
+         */
+        public List<BoundingBox> keepBoxes(List<Placed> all, Function<String, Vec3i> sizeOf) {
+            List<BoundingBox> boxes = new ArrayList<>();
+            for (int index : keep) {
+                if (index >= 0 && index < all.size()) {
+                    Placed other = all.get(index);
+                    boxes.add(other.box(sizeOf.apply(other.room())));
+                }
+            }
+            return boxes;
         }
 
         /** De kubus die deze kamer in beslag neemt (met de maat uit haar bestand). */
@@ -72,10 +97,28 @@ public final class SpinePlan {
      * maat van een kamer (uit het bestand, of in de bouwwereld uit het kavel).
      */
     public static List<Placed> plan(BuildingRules rules, String variant, Random random, Function<String, Vec3i> sizeOf) {
+        return plan(rules, variant, random, sizeOf, room -> List.of());
+    }
+
+    /** Een kamer die aan een connectorblok hangt, nog te plaatsen: waar haar ingang komt, en hoe diep in de ketting we zijn. */
+    private record Pending(String room, BlockPos entry, int in, String terrain, int depth) {}
+
+    private static final int MAX_CHAIN = 6;
+    private static final int MAX_ATTACHED = 48;
+
+    /**
+     * Hetzelfde, maar met de connectorblokken van de kamers ({@code connectorsOf}: wat er in het bestand van die kamer staat).
+     * Een regel "next" van een connector bepaalt waar de volgende kamer van de ruggengraat begint (die wint van in/out); elke
+     * andere regel zet een kamer erbij, op de offset van het blok. Die kamers komen achter de ruggengraat en vóór de zijkamers
+     * in de lijst, als "side" (ze tellen niet als ingang of kern).
+     */
+    public static List<Placed> plan(BuildingRules rules, String variant, Random random, Function<String, Vec3i> sizeOf,
+                                    Function<String, List<Connectors.Connector>> connectorsOf) {
         List<BuildingRules.Part> parts = new ArrayList<>(rules.entrances.getOrDefault(variant, List.of()));
         parts.addAll(rules.spine);
         List<Placed> axis = new ArrayList<>();
         List<Placed> sides = new ArrayList<>();
+        List<Pending> pending = new ArrayList<>();
         BlockPos joint = BlockPos.ZERO;
         for (BuildingRules.Part part : parts) {
             int count = part.min() + random.nextInt(part.max() - part.min() + 1);
@@ -98,10 +141,47 @@ public final class SpinePlan {
                             new BlockPos(origin.getX() + size.getX() - 1, floor, origin.getZ() + slot)});
                 }
                 joint = origin.offset(c, part.out(), size.getZ());
+                for (Connectors.Connector connector : connectorsOf.apply(part.room())) {
+                    for (Connectors.Link link : connector.links()) {
+                        BlockPos entry = origin.offset(connector.at()).offset(link.offset());
+                        if (link.isNext()) {
+                            joint = entry;
+                        } else {
+                            pending.add(new Pending(link.room(), entry, link.in(), part.terrain(), 1));
+                        }
+                    }
+                }
             }
             sides.addAll(fillSides(part, slots, random, sizeOf));
         }
         List<Placed> all = new ArrayList<>(axis);
+        // De kamers aan connectorblokken, breed na breed (een kamer aan een connector kan zelf weer een connector hebben).
+        for (int i = 0; i < pending.size() && i < MAX_ATTACHED; i++) {
+            Pending next = pending.get(i);
+            Vec3i size = sizeOf.apply(next.room());
+            if (size == null) {
+                throw new PlanException("A connector asks for room '" + next.room() + "', but there is no file for it.");
+            }
+            if (size.getX() % 2 == 0) {
+                throw new PlanException("Room '" + next.room() + "' must have an odd width (now " + size.getX() + ").");
+            }
+            BlockPos origin = next.entry().offset(-(size.getX() - 1) / 2, -next.in(), 0);
+            List<Integer> keep = new ArrayList<>();
+            for (int k = 0; k < all.size(); k++) {
+                keep.add(k);
+            }
+            all.add(new Placed(next.room(), origin, Rotation.NONE, next.terrain(), true, keep));
+            if (next.depth() < MAX_CHAIN) {
+                for (Connectors.Connector connector : connectorsOf.apply(next.room())) {
+                    for (Connectors.Link link : connector.links()) {
+                        if (!link.isNext()) {
+                            pending.add(new Pending(link.room(), origin.offset(connector.at()).offset(link.offset()), link.in(),
+                                    next.terrain(), next.depth() + 1));
+                        }
+                    }
+                }
+            }
+        }
         all.addAll(sides);
         return all;
     }

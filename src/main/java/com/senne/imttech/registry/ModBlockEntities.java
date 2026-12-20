@@ -258,6 +258,12 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.bouwwereld.SpawnBlockEntity::new,
                             java.util.Set.of(ModBlocks.SPAWN_BLOCK.get()), null));
 
+    /** De lijst van een connectorblok (/bw connector). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.bouwwereld.ConnectorBlockEntity>> CONNECTOR_BLOCK =
+            BLOCK_ENTITIES.register("connector_block",
+                    () -> new BlockEntityType<>(com.senne.imttech.bouwwereld.ConnectorBlockEntity::new,
+                            java.util.Set.of(ModBlocks.CONNECTOR_BLOCK.get()), null));
+
     /** Hoofdstuk 26: het programma van een Training End-blok. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.training.TrainingEndBlockEntity>> TRAINING_END =
             BLOCK_ENTITIES.register("training_end",

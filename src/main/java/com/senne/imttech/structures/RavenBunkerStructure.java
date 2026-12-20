@@ -83,6 +83,9 @@ public class RavenBunkerStructure extends Structure {
         Map<String, Vec3i> sizes = new HashMap<>();
         Function<String, Vec3i> sizeOf = room -> sizes.computeIfAbsent(room,
                 r -> context.structureTemplateManager().getOrCreate(RavenBunkerPiece.template(r)).getSize());
+        Map<String, List<Connectors.Connector>> connectors = new HashMap<>();
+        Function<String, List<Connectors.Connector>> connectorsOf = room -> connectors.computeIfAbsent(room,
+                r -> Connectors.of(context.structureTemplateManager().getOrCreate(RavenBunkerPiece.template(r))));
         int midX = context.chunkPos().getMiddleBlockX();
         int midZ = context.chunkPos().getMiddleBlockZ();
         int ground = height(context, midX, midZ);
@@ -92,10 +95,10 @@ public class RavenBunkerStructure extends Structure {
         Site site = null;
         // In de bergen, of op hoge grond (heuvels en hoogvlaktes): eerst een deur in een rotswand proberen.
         if ((isMountain(context, midX, ground, midZ) || ground >= HIGH_GROUND) && rules.entrances.containsKey("mountain")) {
-            site = findMountain(context, rules, random, sizeOf);
+            site = findMountain(context, rules, random, sizeOf, connectorsOf);
         }
         if (site == null && rules.entrances.containsKey("underground")) {
-            site = findUnderground(context, rules, random, sizeOf);
+            site = findUnderground(context, rules, random, sizeOf, connectorsOf);
         }
         if (site == null) {
             return Optional.empty();
@@ -104,7 +107,7 @@ public class RavenBunkerStructure extends Structure {
         return Optional.of(new GenerationStub(found.entrance(), builder -> {
             for (SpinePlan.Placed placed : found.pieces()) {
                 builder.addPiece(new RavenBunkerPiece(context.structureTemplateManager(), placed.room(), placed.pos(), placed.rotation(),
-                        RavenBunkerPiece.terrain(placed.terrain())));
+                        RavenBunkerPiece.terrain(placed.terrain()), placed.keepBoxes(found.pieces(), sizeOf)));
             }
         }));
     }
@@ -112,12 +115,13 @@ public class RavenBunkerStructure extends Structure {
     // ================================================================ ondergronds: een luik en een lange trap
 
     private static @Nullable Site findUnderground(GenerationContext context, BuildingRules rules, Random random,
-                                                  Function<String, Vec3i> sizeOf) {
+                                                  Function<String, Vec3i> sizeOf,
+                                                  Function<String, List<Connectors.Connector>> connectorsOf) {
         for (int attempt = 0; attempt < TRIES; attempt++) {
             Rotation turn = Rotation.values()[random.nextInt(4)];
             List<SpinePlan.Placed> plan;
             try {
-                plan = SpinePlan.plan(rules, "underground", random, sizeOf);
+                plan = SpinePlan.plan(rules, "underground", random, sizeOf, connectorsOf);
             } catch (SpinePlan.PlanException e) {
                 return null;
             }
@@ -169,13 +173,14 @@ public class RavenBunkerStructure extends Structure {
     // ================================================================ in de bergen: een deur in de rotswand
 
     private static @Nullable Site findMountain(GenerationContext context, BuildingRules rules, Random random,
-                                               Function<String, Vec3i> sizeOf) {
+                                               Function<String, Vec3i> sizeOf,
+                                               Function<String, List<Connectors.Connector>> connectorsOf) {
         for (int attempt = 0; attempt < MOUNTAIN_TRIES; attempt++) {
             Rotation turn = Rotation.values()[random.nextInt(4)];
             Direction out = turn.rotate(Direction.NORTH);
             List<SpinePlan.Placed> plan;
             try {
-                plan = SpinePlan.plan(rules, "mountain", random, sizeOf);
+                plan = SpinePlan.plan(rules, "mountain", random, sizeOf, connectorsOf);
             } catch (SpinePlan.PlanException e) {
                 return null;
             }
@@ -233,7 +238,7 @@ public class RavenBunkerStructure extends Structure {
     }
 
     private static SpinePlan.Placed moved(SpinePlan.Placed placed, BlockPos shift) {
-        return new SpinePlan.Placed(placed.room(), placed.pos().offset(shift), placed.rotation(), placed.terrain(), placed.side());
+        return placed.moved(shift);
     }
 
     /**

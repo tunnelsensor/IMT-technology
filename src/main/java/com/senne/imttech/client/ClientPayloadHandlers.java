@@ -311,6 +311,14 @@ public final class ClientPayloadHandlers {
         }
     }
 
+    /** Het scherm van een connectorblok. */
+    public static void onConnectorOpen(com.senne.imttech.network.ConnectorOpenPayload payload, IPayloadContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            mc.setScreen(new com.senne.imttech.client.os.ConnectorScreen(payload.pos(), payload.text()));
+        }
+    }
+
     public static void onTrainingOpen(com.senne.imttech.network.TrainingOpenPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null && !payload.end()) {

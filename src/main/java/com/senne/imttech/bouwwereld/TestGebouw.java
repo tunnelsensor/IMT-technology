@@ -111,7 +111,16 @@ public final class TestGebouw {
         };
         List<com.senne.imttech.structures.SpinePlan.Placed> plan;
         try {
-            plan = com.senne.imttech.structures.SpinePlan.plan(rules, variant, new Random(), sizeOf);
+            // De connectorblokken van elke kamer zoals ze nu op haar kavel staan.
+            java.util.Map<String, List<com.senne.imttech.structures.Connectors.Connector>> connectors = new java.util.HashMap<>();
+            plan = com.senne.imttech.structures.SpinePlan.plan(rules, variant, new Random(), sizeOf, room -> connectors.computeIfAbsent(room, r -> {
+                Kavels.Kavel kavel = kavels.get(building + "/" + r);
+                if (kavel == null) {
+                    return List.of();
+                }
+                CompoundTag tag = KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(building + "/" + r));
+                return com.senne.imttech.structures.Connectors.of(KamerBestand.template(level, tag));
+            }));
         } catch (com.senne.imttech.structures.SpinePlan.PlanException e) {
             return new Result(e.getMessage(), null);
         }
@@ -128,7 +137,8 @@ public final class TestGebouw {
         List<String> rooms = new ArrayList<>();
         LAST_ROOMS.clear();
         for (com.senne.imttech.structures.SpinePlan.Placed placed : turned) {
-            BoundingBox one = placePiece(level, kavels, building + "/" + placed.room(), placed.pos().offset(shift), placed.rotation());
+            BoundingBox one = placePiece(level, kavels, building + "/" + placed.room(), placed.pos().offset(shift), placed.rotation(),
+                    placed.keepBoxes(turned, sizeOf).stream().map(b -> b.moved(shift.getX(), shift.getY(), shift.getZ())).toList());
             box = include(box, one);
             rooms.add(placed.room());
             LAST_ROOMS.add(java.util.Map.entry(placed.room(), one));
@@ -226,10 +236,15 @@ public final class TestGebouw {
 
     /** Eén kamer van zijn kavel halen (zoals hij nu is) en op de testplek zetten, met soldaten en kabels. */
     private static BoundingBox placePiece(ServerLevel level, Kavels kavels, String room, BlockPos at, Rotation rotation) {
+        return placePiece(level, kavels, room, at, rotation, List.of());
+    }
+
+    private static BoundingBox placePiece(ServerLevel level, Kavels kavels, String room, BlockPos at, Rotation rotation,
+                                          List<BoundingBox> keep) {
         Kavels.Kavel kavel = kavels.get(room);
         CompoundTag tag = KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(room));
         StructureTemplate template = KamerBestand.template(level, tag);
-        RoomPlacer.placeTemplate(level, template, at, rotation);
+        RoomPlacer.placeTemplate(level, template, at, rotation, keep);
         // Gedraaid ligt een kamer niet meer "naar plus" vanaf zijn hoek (hoofdstuk 165b: de bunker is 180 graden gedraaid).
         return template.getBoundingBox(new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
                 .setRotation(rotation).setMirror(Mirror.NONE), at);

@@ -400,6 +400,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SPAWN_BLOCK = ITEMS.registerSimpleBlockItem("spawn_block",
             ModBlocks.SPAWN_BLOCK, new Item.Properties());
 
+    /** Het connectorblok (in geen enkel tabblad; in de bouwwereld krijg je het met /bw connector). */
+    public static final DeferredItem<BlockItem> CONNECTOR_BLOCK = ITEMS.registerSimpleBlockItem("connector_block",
+            ModBlocks.CONNECTOR_BLOCK, new Item.Properties());
+
     /** Hoofdstuk 26: de trainingsblokken. */
     public static final DeferredItem<BlockItem> TRAINING_START = ITEMS.registerSimpleBlockItem("training_start",
             ModBlocks.TRAINING_START, new Item.Properties());

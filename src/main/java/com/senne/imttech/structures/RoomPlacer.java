@@ -46,9 +46,13 @@ public final class RoomPlacer {
         }
         java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf =
                 room -> level.getStructureManager().getOrCreate(RavenBunkerPiece.template(room)).getSize();
-        List<SpinePlan.Placed> placed = RavenBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf), entrance, turn);
+        java.util.function.Function<String, List<Connectors.Connector>> connectorsOf =
+                room -> Connectors.of(level.getStructureManager().getOrCreate(RavenBunkerPiece.template(room)));
+        List<SpinePlan.Placed> placed = RavenBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf, connectorsOf),
+                entrance, turn);
         for (SpinePlan.Placed piece : placed) {
-            place(level, RavenBunkerPiece.template(piece.room()), piece.pos(), piece.rotation());
+            placeTemplate(level, level.getStructureManager().getOrCreate(RavenBunkerPiece.template(piece.room())), piece.pos(),
+                    piece.rotation(), piece.keepBoxes(placed, sizeOf));
         }
         return placed;
     }
@@ -85,7 +89,16 @@ public final class RoomPlacer {
      * in de bouwwereld zet een gebouw in elkaar uit de kamers zoals ze nu op hun kavel staan).
      */
     public static void placeTemplate(ServerLevel level, StructureTemplate structure, BlockPos at, Rotation rotation) {
+        placeTemplate(level, structure, at, rotation, List.of());
+    }
+
+    /** Met {@code keep}: de kubussen van kamers waar dit stuk in steekt (connectorblok): daarin overschrijft haar lucht niets. */
+    public static void placeTemplate(ServerLevel level, StructureTemplate structure, BlockPos at, Rotation rotation,
+                                     List<net.minecraft.world.level.levelgen.structure.BoundingBox> keep) {
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
+        if (!keep.isEmpty()) {
+            settings.addProcessor(new KeepAir(keep));
+        }
         structure.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
         for (StructureTemplate.StructureBlockInfo info : structure.filterBlocks(at, settings, Blocks.STRUCTURE_BLOCK, true)) {
             CompoundTag nbt = info.nbt();

@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "imttech:block/connector_block" }
+  }
+}

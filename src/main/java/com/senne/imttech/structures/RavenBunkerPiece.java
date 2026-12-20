@@ -2,8 +2,13 @@ package com.senne.imttech.structures;
 
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.registry.ModStructures;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -36,16 +41,24 @@ public class RavenBunkerPiece extends TemplateStructurePiece implements PieceBea
     public static final String BUILDING = "raven_bunker";
 
     private final TerrainAdjustment terrain;
+    /** De kubussen van de kamers waar deze in steekt (connectorblok): daarin overschrijft haar lucht niets (zie KeepAir). */
+    private final List<BoundingBox> keep;
 
     public RavenBunkerPiece(StructureTemplateManager manager, String room, BlockPos origin, Rotation rotation, TerrainAdjustment terrain) {
-        super(ModStructures.RAVEN_BUNKER_PIECE.get(), 0, manager, template(room), template(room).toString(), settings(rotation), origin);
+        this(manager, room, origin, rotation, terrain, List.of());
+    }
+
+    public RavenBunkerPiece(StructureTemplateManager manager, String room, BlockPos origin, Rotation rotation, TerrainAdjustment terrain,
+                            List<BoundingBox> keep) {
+        super(ModStructures.RAVEN_BUNKER_PIECE.get(), 0, manager, template(room), template(room).toString(), settings(rotation, keep), origin);
         this.terrain = terrain;
+        this.keep = List.copyOf(keep);
     }
 
     /** Terug inladen uit een opgeslagen wereld. */
     public RavenBunkerPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(ModStructures.RAVEN_BUNKER_PIECE.get(), tag, context.structureTemplateManager(),
-                id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+                id -> settings(Rotation.valueOf(tag.getString("Rot")), readKeep(tag)));
         TerrainAdjustment read = TerrainAdjustment.NONE;
         for (TerrainAdjustment value : TerrainAdjustment.values()) {
             if (value.getSerializedName().equals(tag.getString("Terrain"))) {
@@ -53,6 +66,18 @@ public class RavenBunkerPiece extends TemplateStructurePiece implements PieceBea
             }
         }
         this.terrain = read;
+        this.keep = readKeep(tag);
+    }
+
+    private static List<BoundingBox> readKeep(CompoundTag tag) {
+        List<BoundingBox> boxes = new ArrayList<>();
+        for (Tag element : tag.getList("Keep", Tag.TAG_INT_ARRAY)) {
+            int[] v = ((IntArrayTag) element).getAsIntArray();
+            if (v.length == 6) {
+                boxes.add(new BoundingBox(v[0], v[1], v[2], v[3], v[4], v[5]));
+            }
+        }
+        return boxes;
     }
 
     /** Welke kamer dit stuk is ("hatch", "corridor", ...): het laatste deel van de naam van zijn bestand. */
@@ -66,8 +91,16 @@ public class RavenBunkerPiece extends TemplateStructurePiece implements PieceBea
     }
 
     public static StructurePlaceSettings settings(Rotation rotation) {
-        return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
+        return settings(rotation, List.of());
+    }
+
+    public static StructurePlaceSettings settings(Rotation rotation, List<BoundingBox> keep) {
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
                 .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        if (!keep.isEmpty()) {
+            settings.addProcessor(new KeepAir(keep));
+        }
+        return settings;
     }
 
     /** "none", "encapsulate", "bury", ... uit building.json. */
@@ -85,6 +118,13 @@ public class RavenBunkerPiece extends TemplateStructurePiece implements PieceBea
         super.addAdditionalSaveData(context, tag);
         tag.putString("Rot", placeSettings.getRotation().name());
         tag.putString("Terrain", terrain.getSerializedName());
+        if (!keep.isEmpty()) {
+            ListTag list = new ListTag();
+            for (BoundingBox box : keep) {
+                list.add(new IntArrayTag(new int[] {box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()}));
+            }
+            tag.put("Keep", list);
+        }
     }
 
     @Override

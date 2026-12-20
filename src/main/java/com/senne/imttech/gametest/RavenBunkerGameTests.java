@@ -115,6 +115,47 @@ public final class RavenBunkerGameTests {
                 r -> level.getStructureManager().getOrCreate(RavenBunkerPiece.template(r)).getSize());
     }
 
+    /** Het connectorblok (/bw connector): de tekst, "next" en een kamer die in een andere steekt. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void connector_block_sets_next_room_and_attaches_rooms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BuildingRules rules = BuildingRules.get(RavenBunkerPiece.BUILDING);
+        Function<String, Vec3i> sizeOf = ravenSizes(level);
+        // De tekst.
+        List<com.senne.imttech.structures.Connectors.Link> links = com.senne.imttech.structures.Connectors.parse(
+                "# note\nnext 0 -2 7\n corridor -3 4 -5 9 # steekt erin\n");
+        check(links.size() == 2 && links.get(0).isNext() && links.get(0).offset().equals(new BlockPos(0, -2, 7)), "next: " + links);
+        check(links.get(1).room().equals("corridor") && links.get(1).in() == 9 && links.get(1).offset().getX() == -3, "regel 2: " + links);
+        check(com.senne.imttech.structures.Connectors.parse(com.senne.imttech.structures.Connectors.format(links)).equals(links),
+                "tekst -> regels -> tekst");
+        boolean refused = false;
+        try {
+            com.senne.imttech.structures.Connectors.parse("stairs 1 2");
+        } catch (IllegalArgumentException e) {
+            refused = e.getMessage().startsWith("Line 1");
+        }
+        check(refused, "een regel met te weinig getallen moet met 'Line 1' geweigerd worden");
+        // Het plan: de eerste trap krijgt een connector.
+        BlockPos at = new BlockPos(2, 5, 3);
+        Function<String, List<com.senne.imttech.structures.Connectors.Connector>> connectorsOf = room -> room.equals("stairs")
+                ? List.of(new com.senne.imttech.structures.Connectors.Connector(at, links)) : List.of();
+        List<SpinePlan.Placed> plain = SpinePlan.plan(rules, "mountain", new Random(7), sizeOf);
+        List<SpinePlan.Placed> plan = SpinePlan.plan(rules, "mountain", new Random(7), sizeOf, connectorsOf);
+        int stairs = (int) plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).count();
+        List<SpinePlan.Placed> extra = plan.stream().filter(p -> p.room().equals("corridor") && p.side() && !p.keep().isEmpty()).toList();
+        check(extra.size() == stairs, "elke trap hangt een gang aan zich: " + extra.size() + " voor " + stairs + " trappen");
+        // De kamer na de laatste trap begint op de offset van "next" (en niet meer op de out van de regels).
+        SpinePlan.Placed lastStairs = plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).reduce((a, b) -> b).orElseThrow();
+        SpinePlan.Placed after = plan.get(plan.indexOf(lastStairs) + 1);
+        Vec3i afterSize = sizeOf.apply(after.room());
+        BlockPos entry = after.pos().offset((afterSize.getX() - 1) / 2, 1, 0);
+        check(entry.equals(lastStairs.pos().offset(at).offset(0, -2, 7)), "de volgende kamer moet op de offset van next beginnen: " + entry);
+        check(!plain.equals(plan), "het plan moet door de connector veranderen");
+        // De gang die erin steekt: haar lucht blijft binnen de kubus van de eerdere kamers weg (KeepAir).
+        check(!extra.getFirst().keepBoxes(plan, sizeOf).isEmpty(), "keepBoxes is leeg");
+        helper.succeed();
+    }
+
     private static final List<String> SIDE_ROOMS = List.of("security", "storage", "workshop", "armory", "barracks", "canteen",
             "vault", "power", "servers");
 
