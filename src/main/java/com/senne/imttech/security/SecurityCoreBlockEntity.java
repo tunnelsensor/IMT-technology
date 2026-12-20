@@ -1148,7 +1148,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      * andere reden niet, dan één keer in het log en niet nog eens.
      */
     private void autoZoneBunker(ServerLevel level, BlockPos pos) {
-        if (!SecurityCores.inBunker(level, pos) || ownerId != null) {
+        // Ook een bunker die met /bw test op de testplek van de bouwwereld staat (die is geen echte structuur).
+        boolean testSite = com.senne.imttech.bouwwereld.Bouwwereld.ENABLED && com.senne.imttech.bouwwereld.Bouwwereld.isBuildWorld(level)
+                && !com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, pos);
+        if (!(SecurityCores.inBunker(level, pos) || testSite) || ownerId != null) {
             bunkerZoned = true; // geen gegenereerde bunker (of al van iemand): nooit
             setChanged();
             return;
