@@ -54,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
  * deur zelf dicht. Zonder stroom gaat hij ook niet open. Dicht = gratis. Staat er iemand in het gat, dan wacht de deur met
  * sluiten tot die weg is. Een kapot paneel zet de deurblok er vanzelf weer neer.
  */
-public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlock, ImtSwitchable {
+public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlock, ImtSwitchable, com.senne.imttech.lan.NetworkConnectable {
     public static final MapCodec<VaultDoorBlock> CODEC = simpleCodec(VaultDoorBlock::new);
 
     /** De kant waarop dit deurblok kijkt: naar het gat en het deurblok aan de overkant. */
@@ -94,7 +94,9 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     /** De deurblok kijkt dezelfde kant op als jij: naar het gat; de overkant zet je neer terwijl je terugkijkt. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        // Zoals bij een laserzender: hij kijkt de kant op die van je af-wijst van de plek waar je hem tegenaan zet. Sta je in de
+        // gang en zet je hem links tegen de muur, dan kijkt hij dus de gang in, naar het gat.
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override

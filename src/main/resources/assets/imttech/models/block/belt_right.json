@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "top": "imttech:block/belt_top",
+    "top": "imttech:block/belt_turn",
     "side": "imttech:block/belt_side",
     "particle": "imttech:block/belt_side"
   },
@@ -13,74 +13,6 @@
         0
       ],
       "to": [
-        8,
-        4,
-        16
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            4,
-            0,
-            12,
-            16
-          ],
-          "texture": "#top"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "north": {
-          "uv": [
-            0,
-            12,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            0,
-            12,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            12,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            12,
-            16,
-            16
-          ],
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "from": [
-        8,
-        0,
-        0
-      ],
-      "to": [
         16,
         4,
         16
@@ -88,13 +20,12 @@
       "faces": {
         "up": {
           "uv": [
-            0,
-            4,
             16,
-            12
+            0,
+            0,
+            16
           ],
-          "texture": "#top",
-          "rotation": 270
+          "texture": "#top"
         },
         "down": {
           "uv": [

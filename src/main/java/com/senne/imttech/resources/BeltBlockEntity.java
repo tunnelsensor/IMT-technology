@@ -119,16 +119,19 @@ public class BeltBlockEntity extends BlockEntity {
         return out.equals(other) || in.equals(other) || theirOut.equals(pos) || theirIn.equals(pos);
     }
 
-    /** De eerste band in de keten (deze zelf meegerekend) die echt stroom van een kabel krijgt, of null. */
-    private BlockPos chainSource(ServerLevel level) {
+    /** De keten banden waar deze bij hoort: de eerste band die echt stroom van een kabel krijgt (of null), en alle leden. */
+    private record Chain(BlockPos source, Set<BlockPos> members) {}
+
+    private Chain chain(ServerLevel level) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        BlockPos source = null;
         queue.add(worldPosition);
         seen.add(worldPosition);
         while (!queue.isEmpty() && seen.size() <= MAX_CHAIN) {
             BlockPos at = queue.poll();
-            if (PowerGrid.available(level, at) >= ImtConfig.Power.BELT) {
-                return at;
+            if (source == null && PowerGrid.available(level, at) >= ImtConfig.Power.BELT) {
+                source = at;
             }
             BlockState state = level.getBlockState(at);
             for (int dy = -1; dy <= 1; dy++) {
@@ -142,7 +145,11 @@ public class BeltBlockEntity extends BlockEntity {
                 }
             }
         }
-        return null;
+        return new Chain(source, seen);
+    }
+
+    private BlockPos chainSource(ServerLevel level) {
+        return chain(level).source();
     }
 
     private static List<ItemEntity> itemsOn(ServerLevel level, BlockPos pos) {
@@ -170,7 +177,8 @@ public class BeltBlockEntity extends BlockEntity {
             return;
         }
         timer = 0;
-        BlockPos source = chainSource(level);
+        Chain chain = chain(level);
+        BlockPos source = chain.source();
         List<ItemEntity> items = itemsOn(level, pos);
         boolean powered = source != null;
         boolean busy = powered && !items.isEmpty();
@@ -180,8 +188,18 @@ public class BeltBlockEntity extends BlockEntity {
         }
         if (powered && items.isEmpty()) {
             pickUp(level, pos, state);
-            busy = !itemsOn(level, pos).isEmpty();
         }
+        // Eén band met een voorwerp erop laat de hele keten lopen (pijlen en al): zo ziet het er als één band uit.
+        boolean any = busy;
+        if (powered && !any) {
+            for (BlockPos member : chain.members()) {
+                if (!member.equals(pos) && !itemsOn(level, member).isEmpty()) {
+                    any = true;
+                    break;
+                }
+            }
+        }
+        busy = powered && (any || !itemsOn(level, pos).isEmpty());
         running = busy;
         if (state.getValue(BeltBlock.RUNNING) != busy) {
             level.setBlock(pos, state.setValue(BeltBlock.RUNNING, busy), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
@@ -221,6 +239,7 @@ public class BeltBlockEntity extends BlockEntity {
             }
             item.setDeltaMovement(move.x, vy, move.z);
             item.hasImpulse = true;
+            item.setPickUpDelay(6); // op de band kun je het niet per ongeluk oppakken; eraf gevallen kan het na een halve seconde weer
             // Aan het eind: in wat er voor staat (geen band), anders valt hij eraf of ligt hij tegen een muur.
             double ahead = (item.getX() - cx) * facing.getStepX() + (item.getZ() - cz) * facing.getStepZ();
             if (front != null && ahead > 0.3 && along >= -0.02) {

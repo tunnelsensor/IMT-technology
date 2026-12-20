@@ -34,3 +34,44 @@ strip.save(os.path.join(OUT, "belt_top.png"))
 with open(os.path.join(OUT, "belt_top.png.mcmeta"), "w") as fh:
     json.dump({"animation": {"frametime": 2}}, fh)
 print("klaar")
+
+
+# De bocht (20 december): een kwart cirkel om de linkerbovenhoek, van de westkant naar de noordkant. Voor de rechterbocht
+# spiegelt het model dit plaatje. De pijlpunten lopen over de boog; frame 0..7 schuift ze 1 pixel op.
+import math
+
+
+def turn_frame(shift):
+    im = Image.new("RGBA", (16, 16), RAIL)
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x + 0.5, y + 0.5)
+            if 3.0 <= r <= 13.0:
+                im.putpixel((x, y), BAND2 if int(r * 1.5 + shift) % 4 == 0 else BAND)
+    period = 8.0
+    for k in range(3):
+        s = (k * period + shift) % (period * 3)             # afstand langs de boog (pixels) vanaf de westkant
+        a = math.pi / 2 - s / 8.0                           # hoek: 90 graden = westkant, 0 = noordkant
+        if a < -0.1:
+            continue
+        nx, ny = math.cos(a), math.sin(a)                   # naar buiten
+        tx, ty = math.sin(a), -math.cos(a)                  # looprichting
+        for w in range(-4, 4):
+            for t in (0.0, 1.0):
+                px = 8 * nx + (w + 0.5) * nx * 0 + (w + 0.5) * (-ty) * -1 * 0
+                # punt: midden van de boog + zijwaarts w langs de straal, een stukje terug naarmate |w| groter
+                cx = 8 * nx + (w + 0.5) * nx - (abs(w + 0.5) - t) * tx * 1.0
+                cy = 8 * ny + (w + 0.5) * ny - (abs(w + 0.5) - t) * ty * 1.0
+                ix, iy = int(cx), int(cy)
+                if 0 <= ix < 16 and 0 <= iy < 16 and 3.0 <= math.hypot(ix + 0.5, iy + 0.5) <= 13.0:
+                    im.putpixel((ix, iy), CHEV)
+    return im
+
+
+turn = Image.new("RGBA", (16, 16 * FRAMES))
+for f in range(FRAMES):
+    turn.paste(turn_frame(f), (0, 16 * f))
+turn.save(os.path.join(OUT, "belt_turn.png"))
+turn_frame(0).save(os.path.join(OUT, "belt_turn_still.png"))
+with open(os.path.join(OUT, "belt_turn.png.mcmeta"), "w") as fh:
+    json.dump({"animation": {"frametime": 2}}, fh)

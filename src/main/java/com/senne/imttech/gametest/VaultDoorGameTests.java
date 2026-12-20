@@ -128,6 +128,13 @@ public final class VaultDoorGameTests {
                 .thenSucceed();
     }
 
+    /** De deur hoort aan het netwerk (net als een laserzender), anders bereiken de diagrammen hem niet. */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "vault_door")
+    public static void vault_door_is_a_network_device(GameTestHelper helper) {
+        check(ModBlocks.VAULT_DOOR.get() instanceof com.senne.imttech.lan.NetworkConnectable, "De deur sluit niet aan op het netwerk");
+        helper.succeed();
+    }
+
     /** "on" (niet puls) laat de deur open staan zolang er stroom is, ook na meerdere onderhoudsrondes. */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "vault_door")
     public static void vault_door_stays_open_after_on(GameTestHelper helper) {

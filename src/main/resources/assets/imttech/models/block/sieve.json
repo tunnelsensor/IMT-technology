@@ -64,9 +64,6 @@
         },
         "up": {
           "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
         }
       }
     },
@@ -96,9 +93,6 @@
         },
         "up": {
           "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
         }
       }
     },
@@ -127,9 +121,6 @@
           "texture": "#side"
         },
         "up": {
-          "texture": "#side"
-        },
-        "down": {
           "texture": "#side"
         }
       }
@@ -160,9 +151,6 @@
         },
         "up": {
           "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
         }
       }
     },
@@ -179,15 +167,6 @@
       ],
       "faces": {
         "up": {
-          "texture": "#top",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
           "texture": "#top",
           "uv": [
             0,
