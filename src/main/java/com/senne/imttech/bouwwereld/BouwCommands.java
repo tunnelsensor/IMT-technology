@@ -117,6 +117,7 @@ public final class BouwCommands {
                         .then(room().then(sizes(context -> resize(context,
                                 find(context, roomName(context)))))))
                 .then(Commands.literal("outline").executes(BouwCommands::outline))
+                .then(Commands.literal("structurevoid").executes(BouwCommands::structureVoid))
                 .then(Commands.literal("cables").executes(context -> cables(context, ""))
                         .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
                                 .executes(context -> cables(context, StringArgumentType.getString(context, "room")))))
@@ -159,6 +160,7 @@ public final class BouwCommands {
         line(source, "/bw nameat <pos> <name>", "like /bw name, for the device at a spot");
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
         line(source, "/bw resize [room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
+        line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void (rock stays in the real game), or back to air");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
@@ -572,6 +574,39 @@ public final class BouwCommands {
             context.getSource().sendFailure(Component.literal("Could not resize " + kavel.name() + ": " + e.getMessage()));
             return 0;
         }
+    }
+
+    /**
+     * {@code /bw structurevoid}: een wisselknop voor alle kamers. Staat er ergens lucht op een kavel, dan wordt alle lucht
+     * structure void (in het echte spel blijft daar het gesteente staan); staat er geen lucht meer, dan wordt alle structure
+     * void weer lucht (daar graaft het gebouw een gang uit). Zonder blokupdates, zoals fillVoids.
+     */
+    private static int structureVoid(CommandContext<CommandSourceStack> context) {
+        ServerLevel level = context.getSource().getLevel();
+        List<BlockPos> airs = new ArrayList<>();
+        List<BlockPos> voids = new ArrayList<>();
+        for (Kavels.Kavel kavel : Kavels.get(level).all()) {
+            BoundingBox box = kavel.box();
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+                if (state.isAir()) {
+                    airs.add(pos.immutable());
+                } else if (state.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) {
+                    voids.add(pos.immutable());
+                }
+            }
+        }
+        boolean toVoid = !airs.isEmpty();
+        net.minecraft.world.level.block.state.BlockState to = (toVoid ? net.minecraft.world.level.block.Blocks.STRUCTURE_VOID
+                : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+        for (BlockPos pos : toVoid ? airs : voids) {
+            level.setBlock(pos, to, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                    | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+        }
+        int count = toVoid ? airs.size() : voids.size();
+        context.getSource().sendSystemMessage(Component.literal(toVoid ? count + " air blocks became structure void."
+                : count + " structure void blocks became air.").withStyle(ChatFormatting.GREEN));
+        return count;
     }
 
     /** {@code /bw outline}: de omtrek van elke kamer (standaard aan). */
