@@ -117,6 +117,7 @@ public final class BouwCommands {
                         .then(room().then(sizes(context -> resize(context,
                                 find(context, roomName(context)))))))
                 .then(Commands.literal("outline").executes(BouwCommands::outline))
+                .then(Commands.literal("zone").executes(BouwCommands::zone))
                 .then(Commands.literal("structurevoid").executes(BouwCommands::structureVoid))
                 .then(Commands.literal("cables").executes(context -> cables(context, ""))
                         .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
@@ -160,6 +161,7 @@ public final class BouwCommands {
         line(source, "/bw nameat <pos> <name>", "like /bw name, for the device at a spot");
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
         line(source, "/bw resize [room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
+        line(source, "/bw zone", "show or hide the zone of every core (orange boxes, through walls)");
         line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void (rock stays in the real game), or back to air");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
@@ -607,6 +609,15 @@ public final class BouwCommands {
         context.getSource().sendSystemMessage(Component.literal(toVoid ? count + " air blocks became structure void."
                 : count + " structure void blocks became air.").withStyle(ChatFormatting.GREEN));
         return count;
+    }
+
+    /** {@code /bw zone}: de zones van alle kernen zien (oranje kubussen), aan of uit. */
+    private static int zone(CommandContext<CommandSourceStack> context) {
+        Bouwwereld.showZones = !Bouwwereld.showZones;
+        context.getSource().sendSystemMessage(Component.literal(Bouwwereld.showZones
+                ? "Zones on: every core's zone as orange boxes. Use the Autoscan or /bw zone again to refresh or hide."
+                : "Zones off.").withStyle(Bouwwereld.showZones ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+        return 1;
     }
 
     /** {@code /bw outline}: de omtrek van elke kamer (standaard aan). */

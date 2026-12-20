@@ -42,6 +42,10 @@ public final class Bouwwereld {
 
     /** {@code /bw outline}: de omtrek van elke kamer (zie client/dev/PlotOutlines). */
     public static volatile boolean outlines = true;
+    /** {@code /bw zone}: de zones van alle kernen tekenen (oranje kubussen). */
+    public static volatile boolean showZones = false;
+    /** De kubussen van die zones (elke 10 ticks ververst, voor de tekenaar: dit is één proces). */
+    public static volatile java.util.List<com.senne.imttech.security.zone.ZoneBox> zoneBoxes = java.util.List.of();
 
     /** Een kopie van de kavels voor je eigen spel (de server ververst hem, zie onTick). */
     public static volatile java.util.List<Kavels.Kavel> plots = java.util.List.of();
@@ -87,6 +91,16 @@ public final class Bouwwereld {
         if (event.getServer().getTickCount() % 10 == 0) {
             ServerLevel level = event.getServer().overworld();
             plots = isBuildWorld(level) ? java.util.List.copyOf(Kavels.get(level).all()) : java.util.List.of();
+            if (showZones && isBuildWorld(level)) {
+                java.util.List<com.senne.imttech.security.zone.ZoneBox> all = new java.util.ArrayList<>();
+                for (com.senne.imttech.security.zone.ZoneData.Zone zone : com.senne.imttech.security.zone.ZoneData.get(level)
+                        .in(net.minecraft.world.level.Level.OVERWORLD)) {
+                    all.addAll(zone.boxes());
+                }
+                zoneBoxes = java.util.List.copyOf(all);
+            } else if (!zoneBoxes.isEmpty()) {
+                zoneBoxes = java.util.List.of();
+            }
         }
     }
 

@@ -35,6 +35,8 @@ public final class PlotOutlines {
     private static final int WIDTH = 0xFFFF5555;
     private static final int HEIGHT = 0xFF55FF55;
     private static final int DEPTH = 0xFF5599FF;
+    /** De kubussen van een zone ({@code /bw zone}). */
+    private static final int ZONE = 0xFFFFAA33;
 
     private static final RenderType LINES = RenderType.create("imttech_plot_lines", DefaultVertexFormat.POSITION_COLOR_NORMAL,
             VertexFormat.Mode.LINES, 1536, false, false,
@@ -48,12 +50,14 @@ public final class PlotOutlines {
                     .createCompositeState(false));
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || !Bouwwereld.outlines) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES
+                || !Bouwwereld.outlines && Bouwwereld.zoneBoxes.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         List<Kavels.Kavel> plots = Bouwwereld.plots;
-        if (mc.level == null || mc.player == null || mc.level.dimension() != Level.OVERWORLD || plots.isEmpty()) {
+        if (mc.level == null || mc.player == null || mc.level.dimension() != Level.OVERWORLD
+                || plots.isEmpty() && Bouwwereld.zoneBoxes.isEmpty()) {
             return;
         }
         Vec3 cam = event.getCamera().getPosition();
@@ -62,13 +66,16 @@ public final class PlotOutlines {
         pose.translate(-cam.x, -cam.y, -cam.z);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer lines = buffers.getBuffer(LINES);
-        for (Kavels.Kavel plot : plots) {
+        for (Kavels.Kavel plot : Bouwwereld.outlines ? plots : List.<Kavels.Kavel>of()) {
             if (distance(plot, cam) <= RANGE) {
                 box(pose, lines, plot);
             }
         }
+        for (com.senne.imttech.security.zone.ZoneBox zone : Bouwwereld.zoneBoxes) {
+            zoneBox(pose, lines, zone);
+        }
         buffers.endBatch(LINES);
-        for (Kavels.Kavel plot : plots) {
+        for (Kavels.Kavel plot : Bouwwereld.outlines ? plots : List.<Kavels.Kavel>of()) {
             if (distance(plot, mc.player.position()) <= LABEL_RANGE) {
                 labels(event, pose, buffers, plot);
             }
@@ -84,6 +91,28 @@ public final class PlotOutlines {
         double dy = Math.max(0, Math.max(o.getY() - at.y, at.y - o.getY() - s.getY()));
         double dz = Math.max(0, Math.max(o.getZ() - at.z, at.z - o.getZ() - s.getZ()));
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** Een kubus van een zone: de twaalf ribben in oranje (de hoek max is een blok, dus +1). */
+    private static void zoneBox(PoseStack pose, VertexConsumer out, com.senne.imttech.security.zone.ZoneBox zone) {
+        double x0 = zone.min().getX();
+        double y0 = zone.min().getY();
+        double z0 = zone.min().getZ();
+        double x1 = zone.max().getX() + 1;
+        double y1 = zone.max().getY() + 1;
+        double z1 = zone.max().getZ() + 1;
+        line(pose, out, x0, y0, z0, x1, y0, z0, ZONE);
+        line(pose, out, x0, y1, z0, x1, y1, z0, ZONE);
+        line(pose, out, x0, y0, z1, x1, y0, z1, ZONE);
+        line(pose, out, x0, y1, z1, x1, y1, z1, ZONE);
+        line(pose, out, x0, y0, z0, x0, y1, z0, ZONE);
+        line(pose, out, x1, y0, z0, x1, y1, z0, ZONE);
+        line(pose, out, x0, y0, z1, x0, y1, z1, ZONE);
+        line(pose, out, x1, y0, z1, x1, y1, z1, ZONE);
+        line(pose, out, x0, y0, z0, x0, y0, z1, ZONE);
+        line(pose, out, x1, y0, z0, x1, y0, z1, ZONE);
+        line(pose, out, x0, y1, z0, x0, y1, z1, ZONE);
+        line(pose, out, x1, y1, z0, x1, y1, z1, ZONE);
     }
 
     private static void box(PoseStack pose, VertexConsumer out, Kavels.Kavel plot) {
