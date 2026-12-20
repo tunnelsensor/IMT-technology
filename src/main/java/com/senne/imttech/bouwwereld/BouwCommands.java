@@ -178,7 +178,7 @@ public final class BouwCommands {
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
         line(source, "/bw resize [building room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
         line(source, "/bw zone", "show or hide the zone of every core (orange boxes, through walls)");
-        line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void, again = exactly that air back (never /bw save in between)");
+        line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void (rock stays in the real game), or back to air");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
@@ -667,55 +667,35 @@ public final class BouwCommands {
 
     /**
      * {@code /bw structurevoid}: een wisselknop voor alle kamers. Staat er ergens lucht op een kavel, dan wordt alle lucht
-     * structure void (in het echte spel blijft daar dan het gesteente staan). Staat er geen lucht meer, dan wordt de structure
-     * void weer lucht op precies de plekken waar het kamerbestand lucht heeft; structure void dat ook in het bestand "niet
-     * in het bestand" is, blijft void. Zo hoeft het commando niets te onthouden (ook niet na een herstart), en komt er nooit
-     * lucht bij die niet in het bestand stond. Bewaar (/bw save) niet tussen de twee keren: dan mist het bestand zijn lucht.
+     * structure void (in het echte spel blijft daar het gesteente staan); staat er geen lucht meer, dan wordt alle structure
+     * void weer lucht (daar graaft het gebouw een gang uit). Zonder blokupdates, zoals fillVoids.
      */
     private static int structureVoid(CommandContext<CommandSourceStack> context) {
         ServerLevel level = context.getSource().getLevel();
-        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
-        net.minecraft.world.level.block.state.BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        net.minecraft.world.level.block.state.BlockState nothing = net.minecraft.world.level.block.Blocks.STRUCTURE_VOID.defaultBlockState();
-        boolean anyAir = false;
+        List<BlockPos> airs = new ArrayList<>();
+        List<BlockPos> voids = new ArrayList<>();
         for (Kavels.Kavel kavel : Kavels.get(level).all()) {
             BoundingBox box = kavel.box();
             for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-                if (level.getBlockState(pos).isAir()) {
-                    anyAir = true;
-                    level.setBlock(pos, nothing, flags);
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+                if (state.isAir()) {
+                    airs.add(pos.immutable());
+                } else if (state.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) {
+                    voids.add(pos.immutable());
                 }
             }
         }
-        if (anyAir) {
-            context.getSource().sendSystemMessage(Component.literal("Air became structure void. Run /bw structurevoid again to put the "
-                    + "air back where the files have it. Do not /bw save in between.").withStyle(ChatFormatting.GREEN));
-            return 1;
+        boolean toVoid = !airs.isEmpty();
+        net.minecraft.world.level.block.state.BlockState to = (toVoid ? net.minecraft.world.level.block.Blocks.STRUCTURE_VOID
+                : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+        for (BlockPos pos : toVoid ? airs : voids) {
+            level.setBlock(pos, to, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                    | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
         }
-        int back = 0;
-        for (Kavels.Kavel kavel : Kavels.get(level).all()) {
-            CompoundTag tag = KamerBestand.read(kavel.name());
-            if (tag == null) {
-                continue;
-            }
-            net.minecraft.nbt.ListTag palette = tag.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
-            net.minecraft.nbt.ListTag blocks = tag.getList("blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
-            for (int i = 0; i < blocks.size(); i++) {
-                CompoundTag block = blocks.getCompound(i);
-                if (!"minecraft:air".equals(palette.getCompound(block.getInt("state")).getString("Name"))) {
-                    continue;
-                }
-                net.minecraft.nbt.ListTag at = block.getList("pos", net.minecraft.nbt.Tag.TAG_INT);
-                BlockPos pos = kavel.origin().offset(at.getInt(0), at.getInt(1), at.getInt(2));
-                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) {
-                    level.setBlock(pos, air, flags);
-                    back++;
-                }
-            }
-        }
-        context.getSource().sendSystemMessage(Component.literal(back + " structure void blocks became air (where the files have air).")
-                .withStyle(ChatFormatting.GREEN));
-        return back;
+        int count = toVoid ? airs.size() : voids.size();
+        context.getSource().sendSystemMessage(Component.literal(toVoid ? count + " air blocks became structure void."
+                : count + " structure void blocks became air.").withStyle(ChatFormatting.GREEN));
+        return count;
     }
 
     /** {@code /bw gui}: het venster met alle commando's (alleen als dit spel ook het scherm heeft: de bouwwereld is één proces). */
