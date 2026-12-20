@@ -106,6 +106,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      * doet hij maar één keer: wie daarna een kabel doorknipt, ziet hem niet terugkomen.
      */
     private boolean bunkerCablesChecked;
+    /** Is de zone van deze bunker al gescand (de autoscan bij het genereren)? Bewaard. */
+    private boolean bunkerZoned;
     /** De rapporten van de laatste trainingen (hoofdstuk 26), de oudste eerst. */
     private final java.util.List<com.senne.imttech.training.TrainingReport> trainingReports = new java.util.ArrayList<>();
     /**
@@ -1140,6 +1142,49 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     /** Staat deze kern (sinds hij geladen is) al in het netwerk? Niet bewaard: na laden opnieuw. */
     private boolean registered;
 
+    /**
+     * Een bunker die net gegenereerd is: de autoscan zet er zelf een zone omheen (de hele bunker, door deuren en laserpoorten, met
+     * altijd 10 blokken eromheen). Wacht tot alle stukken van de bunker geladen zijn (om de 5 seconden opnieuw); lukt het om een
+     * andere reden niet, dan één keer in het log en niet nog eens.
+     */
+    private void autoZoneBunker(ServerLevel level, BlockPos pos) {
+        if (!SecurityCores.inBunker(level, pos) || ownerId != null) {
+            bunkerZoned = true; // geen gegenereerde bunker (of al van iemand): nooit
+            setChanged();
+            return;
+        }
+        BlockPos from = null;
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 2, 1))) {
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(near);
+            if (!near.equals(pos) && (com.senne.imttech.security.zone.ZoneScan.isPassable(level, near, state))) {
+                from = near.immutable();
+                break;
+            }
+        }
+        if (from == null) {
+            bunkerZoned = true;
+            setChanged();
+            return;
+        }
+        com.senne.imttech.security.zone.ZoneScan.Result found = com.senne.imttech.security.zone.ZoneScan.scanBunker(level, from,
+                SecurityCores.zoneRangeOf(pos), com.senne.imttech.config.ImtConfig.Security.ZONE_MAX_BOXES);
+        if (!found.ok()) {
+            String why = found.problem() == null ? "" : found.problem();
+            if (why.contains("not loaded")) {
+                return; // nog niet alles geladen: over 5 seconden opnieuw
+            }
+            com.senne.imttech.ImtTech.LOGGER.warn("[bunker] autoscan at {} failed: {}", pos.toShortString(), why);
+            bunkerZoned = true;
+            setChanged();
+            return;
+        }
+        com.senne.imttech.security.zone.ZoneScan.Applied applied = com.senne.imttech.security.zone.ZoneScan.apply(this, found,
+                com.senne.imttech.config.ImtConfig.Security.ZONE_MAX_BOXES, 10, false);
+        com.senne.imttech.ImtTech.LOGGER.info("[bunker] autoscan at {}: {}", pos.toShortString(), applied.text());
+        bunkerZoned = true;
+        setChanged();
+    }
+
     public void serverTick(ServerLevel level, BlockPos pos) {
         if (!registered) {
             ensureSystem(level);
@@ -1165,6 +1210,9 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
                 }
             }
             registered = true;
+        }
+        if (!bunkerZoned && (level.getGameTime() + pos.hashCode()) % 100 == 0) {
+            autoZoneBunker(level, pos);
         }
         // Hoofdstuk 158: om de vijf seconden het netwerkboek bijhouden (nieuwe apparaten op de kabels, wat weg is of verhuisde),
         // vlak voor de diagrammen hun telefoonboek eruit opbouwen (zie LogicRunner.tick).
@@ -1393,6 +1441,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         saveConfig(tag);
         tag.putBoolean("TowerDrones", towerDrones);
         tag.putBoolean("TowerRobots", towerRobots);
+        tag.putBoolean("BunkerZoned", bunkerZoned);
         tag.putBoolean("BunkerCables", bunkerCablesChecked); // hoofdstuk 162 (bewust niet in saveConfig: hoort bij deze plek)
         tag.putLongArray("NetworkChunks", networkChunks);
         // Hoofdstuk 162: een kern zonder stroom blijft uit als de wereld opnieuw geladen wordt. Zonder dit begon hij na het
@@ -1561,6 +1610,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         towerDrones = tag.getBoolean("TowerDrones");
         towerRobots = tag.getBoolean("TowerRobots");
         bunkerCablesChecked = tag.getBoolean("BunkerCables");
+        bunkerZoned = tag.getBoolean("BunkerZoned");
         networkChunks = tag.getLongArray("NetworkChunks");
         online = !tag.getBoolean("NoPower");
         sdCard = tag.contains("SdCard")

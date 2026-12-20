@@ -242,6 +242,13 @@ public final class SecurityCores {
         }).orElse(null);
     }
 
+    /** Staat deze kern in een bunker (van Biebia's of de nieuwe bunker)? */
+    public static boolean inBunker(ServerLevel level, BlockPos corePos) {
+        return level.structureManager().getStructureWithPieceAt(corePos,
+                holder -> holder.unwrapKey().map(id -> CORE_BUILDINGS.contains(id.location())
+                        && id.location().getPath().endsWith("bunker")).orElse(false)).isValid();
+    }
+
     /** Ligt deze plek in een van deze kubussen? */
     private static boolean inAny(List<ZoneBox> boxes, BlockPos pos) {
         for (ZoneBox box : boxes) {

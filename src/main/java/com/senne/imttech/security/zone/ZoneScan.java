@@ -231,6 +231,35 @@ public final class ZoneScan {
     /** Hetzelfde, met de modus erbij (CAVE en BIGGER verschillen alleen in hun teksten). */
     public static Result scan(ServerLevel level, BlockPos start, ZoneBox limit, int maxBoxes, int roomMax, int max, int millis,
                               Mode mode) {
+        return scan(level, start, limit, maxBoxes, roomMax, max, millis, mode, false);
+    }
+
+    /**
+     * De scan van een gegenereerde bunker: de kamers zijn één geheel, ook achter deuren (een deur, luik, hek, kluisdeur) en
+     * laserpoorten (laserwand, laserbrug). Anders deed de scan alleen het eerste stukje tot de eerste gesloten deur. De open
+     * lucht en de rand van het bereik zijn de grens (het luik naar buiten hoort er niet bij), en het mag groot zijn.
+     */
+    public static Result scanBunker(ServerLevel level, BlockPos start, ZoneBox limit, int maxBoxes) {
+        int rooms = roomMax();
+        return scan(level, start, limit, maxBoxes, rooms, Math.max(rooms + 1, caveMax()), 3000, Mode.CAVE, true);
+    }
+
+    /** Een blok waar de bunkerscan doorheen gaat: een deur, luik, hek of kluisdeur, of een laserpoort. */
+    static boolean throughBlock(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof net.minecraft.world.level.block.DoorBlock
+                || block instanceof net.minecraft.world.level.block.TrapDoorBlock
+                || block instanceof net.minecraft.world.level.block.FenceGateBlock
+                || block instanceof com.senne.imttech.vault.VaultDoorBlock
+                || block instanceof com.senne.imttech.vault.VaultDoorPanelBlock
+                || block instanceof com.senne.imttech.shield.LaserWallBlock
+                || block instanceof com.senne.imttech.shield.LaserBridgePlateBlock
+                || block instanceof com.senne.imttech.shield.LaserEmitterBlock
+                || block instanceof com.senne.imttech.shield.LaserBridgeBlock;
+    }
+
+    private static Result scan(ServerLevel level, BlockPos start, ZoneBox limit, int maxBoxes, int roomMax, int max, int millis,
+                               Mode mode, boolean through) {
         if (!limit.contains(start)) {
             return Result.failed("That is outside the reach of your core");
         }
@@ -243,11 +272,11 @@ public final class ZoneScan {
         boolean bigger = mode == Mode.BIGGER;
         Leak leak = Leak.NONE;
         String headline = null;
-        if (passable(level, start, state)) {
+        if (passable(level, start, state) || through && throughBlock(state)) {
             long deadline = millis > 0 ? System.nanoTime() + millis * 1_000_000L : Long.MAX_VALUE;
             // Bij "Include cave" zijn de open lucht en de rand van het bereik gewoon de grens van de grot.
             Fill rooms = fill(reader, start, limit, max, deadline, includeCave ? Sky.BOUNDARY : Sky.STOP,
-                    (pos, s) -> passable(level, pos, s));
+                    (pos, s) -> passable(level, pos, s) || through && throughBlock(s));
             if (rooms.stop == Stop.CLOSED) {
                 // Dichte kamers (eventueel met de grot erbij): kubussen, en elke kubus de marge groter.
                 List<ZoneBox> roomBoxes = boxes(rooms.cells(), maxBoxes);
@@ -357,6 +386,11 @@ public final class ZoneScan {
     /** Kun je hier staan of doorheen: lucht, of een blok zonder botsing (tapijt is wel een vloer, een knop niet)? */
     static boolean passable(ServerLevel level, BlockPos pos, BlockState state) {
         return state.isAir() || !(state.getBlock() instanceof LiquidBlock) && state.getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** Kun je hier staan of doorheen (voor de autoscan van een bunker)? */
+    public static boolean isPassable(ServerLevel level, BlockPos pos, BlockState state) {
+        return passable(level, pos, state) || throughBlock(state);
     }
 
     /** Hoort dit blok bij een gebouw: vast, en niet iets dat de natuur maakt? */
@@ -1028,17 +1062,22 @@ public final class ZoneScan {
      * de nieuwste kubussen af.
      */
     public static Applied apply(com.senne.imttech.security.SecurityCoreBlockEntity core, Result result, int maxBoxes) {
+        return apply(core, result, maxBoxes, margin(), true);
+    }
+
+    /** Hetzelfde met een vaste marge; met {@code fallback} false nooit een kleinere marge (de bunker krijgt altijd zijn 10 blokken). */
+    public static Applied apply(com.senne.imttech.security.SecurityCoreBlockEntity core, Result result, int maxBoxes, int margin,
+                                boolean fallback) {
         List<ZoneBox> before = List.copyOf(core.zoneBoxes());
         List<ZoneBox> boxes = new ArrayList<>(before);
         java.util.Set<ZoneBox> old = new java.util.HashSet<>(before);
-        int margin = margin();
         int added = 0;
         int blocked = 0;
         int replaced = 0;
         for (ZoneBox room : result.roomBoxes()) {
             ZoneBox fitted = null;
             boolean anywhere = false;
-            for (int m : new int[] {margin, margin / 2, 0}) {
+            for (int m : fallback ? new int[] {margin, margin / 2, 0} : new int[] {margin}) {
                 ZoneBox candidate = grown(room, m).clamp(core.zoneLow(), core.zoneHigh());
                 if (candidate == null) {
                     continue;
