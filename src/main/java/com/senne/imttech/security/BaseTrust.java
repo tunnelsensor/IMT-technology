@@ -54,6 +54,11 @@ public final class BaseTrust {
         if (com.senne.imttech.crystal.SoulLink.is(player, device.owner()) || trustedHere(level, pos, player)) {
             return true;
         }
+        // De bouwwereld: wie daar met cheats in creative bouwt, stelt elk apparaat op een kavel in (naam, kleur, ...), ook als het
+        // in een gebouw of van een ander staat; het wordt van niemand.
+        if (com.senne.imttech.bouwwereld.Bouwwereld.mayNameDevices(player, pos)) {
+            return true;
+        }
         if (device.owner() == null && baseOwnerAt(level, pos) == null && !inBuilding(level, pos)) {
             device.setOwner(player);
             return true;
