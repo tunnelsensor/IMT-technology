@@ -44,6 +44,8 @@ public final class Bouwwereld {
     public static volatile boolean outlines = true;
     /** {@code /bw zone}: de zones van alle kernen tekenen (oranje kubussen). */
     public static volatile boolean showZones = false;
+    /** {@code /bw gui}: opent het venster; de kant van het scherm zet dit (zie client/dev/BouwwereldClient), anders null. */
+    public static volatile Runnable openGui;
     /** De kubussen van die zones (elke 10 ticks ververst, voor de tekenaar: dit is één proces). */
     public static volatile java.util.List<com.senne.imttech.security.zone.ZoneBox> zoneBoxes = java.util.List.of();
 

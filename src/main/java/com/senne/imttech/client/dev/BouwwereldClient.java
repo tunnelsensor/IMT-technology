@@ -36,6 +36,9 @@ public final class BouwwereldClient {
             return;
         }
         NeoForge.EVENT_BUS.addListener(BouwwereldClient::onClientTick);
+        // Het venster van /bw gui, en het antwoord van het spel onderaan dat venster.
+        Bouwwereld.openGui = BouwScreen::open;
+        NeoForge.EVENT_BUS.addListener(BouwScreen::onChat);
     }
 
     /**

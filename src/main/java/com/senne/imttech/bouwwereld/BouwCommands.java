@@ -69,8 +69,7 @@ public final class BouwCommands {
                         .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
                                 .executes(context -> saveBuilding(context, StringArgumentType.getString(context, "building")))
                                 .then(Commands.argument("room", StringArgumentType.word()).suggests(ROOMS_OF_BUILDING)
-                                        .executes(context -> save(context, StringArgumentType.getString(context, "building") + "/"
-                                                + StringArgumentType.getString(context, "room"))))))
+                                        .executes(context -> save(context, roomName(context))))))
                 .then(Commands.literal("reset").then(inRoom(context -> reset(context, roomName(context)))))
                 .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
                         .executes(context -> name(context, StringArgumentType.getString(context, "name")))))
@@ -121,6 +120,7 @@ public final class BouwCommands {
                 .then(Commands.literal("resize")
                         .then(sizes(context -> resize(context, here(context))))
                         .then(inRoom(null, sizes(context -> resize(context, find(context, roomName(context)))))))
+                .then(Commands.literal("gui").executes(BouwCommands::gui))
                 .then(Commands.literal("outline").executes(BouwCommands::outline))
                 .then(Commands.literal("zone").executes(BouwCommands::zone))
                 .then(Commands.literal("structurevoid").executes(BouwCommands::structureVoid))
@@ -150,6 +150,7 @@ public final class BouwCommands {
         source.sendSystemMessage(Component.literal("Every room of every building stands on its own plot. Only what is inside "
                 + "the grey border belongs to the room. Build, wire (power, network, PoE) and place redstone as usual.")
                 .withStyle(ChatFormatting.GRAY));
+        line(source, "/bw gui", "a window with every command as buttons");
         line(source, "/bw list", "all rooms per building (click one to go there)");
         line(source, "/bw go <building> <room>", "go to a room");
         line(source, "/bw save <building> <room>", "write the room back to its file in the mod (e.g. /bw save raven_bunker servers)");
@@ -244,7 +245,7 @@ public final class BouwCommands {
     private static int saveBuilding(CommandContext<CommandSourceStack> context, String building) {
         int saved = 0;
         for (Kavels.Kavel kavel : Kavels.get(context.getSource().getLevel()).all()) {
-            if (kavel.name().startsWith(building + "/") && saveOne(context.getSource(), kavel)) {
+            if ((kavel.name().startsWith(building + "/") || kavel.name().equals(building)) && saveOne(context.getSource(), kavel)) {
                 saved++;
             }
         }
@@ -571,7 +572,10 @@ public final class BouwCommands {
 
     /** De volle naam van de kamer uit {@code <building> <room>}: {@code gebouw/kamer}. */
     private static String roomName(CommandContext<CommandSourceStack> context) {
-        return StringArgumentType.getString(context, "building") + "/" + StringArgumentType.getString(context, "room");
+        String building = StringArgumentType.getString(context, "building");
+        String room = StringArgumentType.getString(context, "room");
+        // Een gebouw uit één stuk (end_lab, crashed_satellite) is één kamer met dezelfde naam.
+        return building.equals(room) ? building : building + "/" + room;
     }
 
     /** {@code <width> <height> <depth>}. */
@@ -667,6 +671,17 @@ public final class BouwCommands {
         context.getSource().sendSystemMessage(Component.literal(count + " air blocks became structure void. Run /bw structurevoid again to "
                 + "put exactly those back. Do not /bw save in between: the file would lose its air.").withStyle(ChatFormatting.GREEN));
         return count;
+    }
+
+    /** {@code /bw gui}: het venster met alle commando's (alleen als dit spel ook het scherm heeft: de bouwwereld is één proces). */
+    private static int gui(CommandContext<CommandSourceStack> context) {
+        Runnable open = Bouwwereld.openGui;
+        if (open == null) {
+            context.getSource().sendFailure(Component.literal("The GUI only opens in the game window of the build world."));
+            return 0;
+        }
+        open.run();
+        return 1;
     }
 
     /** {@code /bw zone}: de zones van alle kernen zien (oranje kubussen), aan of uit. */
