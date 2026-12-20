@@ -22,13 +22,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * De Belt (hoofdstuk 142): een platte band op stroom die voorwerpen van wat erachter staat naar wat ervoor staat brengt
+ * De Belt (hoofdstuk 142): een platte band op stroom waar voorwerpen echt overheen rijden (ook wat je erop gooit)
  * (zeefblok, kist, oven, een volgende belt...). De pijl wijst de kant op; hij wijst van jou af als je hem neerzet.
  */
 public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock, PowerConnectable {
     public static final MapCodec<BeltBlock> CODEC = simpleCodec(BeltBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
-    private static final VoxelShape SLOPE_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+    private static final VoxelShape SLOPE_SHAPE = Block.box(0, 0, 0, 16, 4, 16); // even laag als een platte band: voorwerpen (die niet kunnen opstappen) rijden er zo op
 
     /**
      * Hoe de band loopt (hoofdstuk 178: hellingen en bochten). STRAIGHT haalt van achteren; UP stijgt naar een band
@@ -165,9 +165,6 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BeltBlockEntity belt) {
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), belt.buffer());
-        }
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (!state.is(newState.getBlock()) && !level.isClientSide) {
             refreshAround(level, pos);

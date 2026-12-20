@@ -60,7 +60,7 @@ public final class ResourceScenes {
         Vec3 aboveBelt = HowToSceneBuilder.top(belt).add(0, 0.2, 0);
         s.item(50, aboveBelt, new ItemStack(Items.GRAVEL), 0.5f);
         s.text(110, aboveBelt.add(0, 0.4, 0), Side.RIGHT,
-                "A *Belt* needs power. It carries items from the chest behind it into the Sieve in front of it.");
+                "A *Belt* needs power. Items ride on it, also the ones you drop on it, and it carries them into the Sieve in front of it.");
         s.idle(115);
 
         s.chapter("Slopes and bends");

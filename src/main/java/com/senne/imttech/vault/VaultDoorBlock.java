@@ -250,6 +250,11 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
                 door.setOwner(player);
             }
             com.senne.imttech.redstone.DeviceNames.register(player, group(level, pos), pos, "imt.imttech.vault_door.default_name");
+            // Een deurblok dat je in een aambeeld een naam gaf, geeft die naam aan de hele deur (zoals bij een speaker).
+            if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+                com.senne.imttech.redstone.DeviceNames.rename(player, group(level, pos), pos, stack.getHoverName().getString(),
+                        "imt.imttech.vault_door.default_name");
+            }
         }
         if (level instanceof ServerLevel serverLevel) {
             // Zet je de tweede kant neer, dan sluit de hele rij meteen (ook het deurblok aan de overkant).
@@ -357,6 +362,13 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
     }
 
     private static boolean pay(ServerLevel level, BlockPos pos) {
+        // Elk deurblok van de deur mag de stroom leveren: een kolom van twee hoog heeft maar één generator onder zich, en het
+        // bovenste blok mag daar niet door dichtvallen.
+        for (BlockPos member : group(level, pos)) {
+            if (level.getBlockState(member).getBlock() instanceof VaultDoorBlock && PowerGrid.pay(level, member, upkeep())) {
+                return true;
+            }
+        }
         return PowerGrid.pay(level, pos, upkeep());
     }
 

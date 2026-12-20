@@ -128,6 +128,20 @@ public final class VaultDoorGameTests {
                 .thenSucceed();
     }
 
+    /** "on" (niet puls) laat de deur open staan zolang er stroom is, ook na meerdere onderhoudsrondes. */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "vault_door")
+    public static void vault_door_stays_open_after_on(GameTestHelper helper) {
+        door(helper, 3, 2, true);
+        helper.startSequence()
+                .thenWaitUntil(() -> check(gapFilled(helper, 3, 2), "De deur staat niet dicht"))
+                .thenExecute(() -> switchDoor(helper, true))
+                .thenIdle(100)
+                .thenExecute(() -> check(helper.getBlockState(new BlockPos(1, 2, 2)).getValue(VaultDoorBlock.OPEN)
+                        && helper.getBlockState(new BlockPos(5, 3, 2)).getValue(VaultDoorBlock.OPEN)
+                        && !panel(helper, new BlockPos(3, 2, 2)), "De deur ging weer dicht na 'on'"))
+                .thenSucceed();
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "vault_door")
     public static void vault_door_needs_power_to_open(GameTestHelper helper) {
         door(helper, 2, 1, false);
@@ -145,6 +159,7 @@ public final class VaultDoorGameTests {
                 .thenExecute(() -> {
                     switchDoor(helper, true);
                     helper.setBlock(new BlockPos(1, 1, 2), Blocks.STONE);
+                    helper.setBlock(new BlockPos(4, 1, 2), Blocks.STONE);
                 })
                 .thenWaitUntil(() -> check(!helper.getBlockState(new BlockPos(1, 2, 2)).getValue(VaultDoorBlock.OPEN)
                         && gapFilled(helper, 2, 1), "De deur bleef open zonder stroom"))

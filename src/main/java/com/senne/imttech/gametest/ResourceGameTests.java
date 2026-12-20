@@ -164,6 +164,40 @@ public final class ResourceGameTests {
         helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had beneden moeten komen"));
     }
 
+    private static void dropItem(GameTestHelper helper, BlockPos at, ItemStack stack) {
+        net.minecraft.world.phys.Vec3 v = helper.absoluteVec(new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5));
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), v.x, v.y, v.z, stack, 0, 0, 0);
+        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        helper.getLevel().addFreshEntity(item);
+    }
+
+    /** Wat je op een band gooit, rijdt mee (welk voorwerp ook), en één band met stroom voedt de hele keten. */
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
+    public static void belt_carries_dropped_items_and_shares_power(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(7, 3, 6), ModBlocks.SIEVE.get());
+        for (int x = 3; x <= 6; x++) {
+            helper.setBlock(new BlockPos(x, 3, 6), ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, Direction.EAST));
+        }
+        power(helper, new BlockPos(6, 3, 6).south()); // alleen de laatste band krijgt stroom
+        dropItem(helper, new BlockPos(3, 3, 6), new ItemStack(Items.GRAVEL, 3));
+        SieveBlockEntity sieve = (SieveBlockEntity) helper.getBlockEntity(new BlockPos(7, 3, 6));
+        helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL),
+                "Het voorwerp had over alle vier de banden naar het zeefblok moeten rijden"));
+    }
+
+    /** Aan het eind van de band valt een voorwerp eraf als daar geen blok staat. */
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "resources")
+    public static void belt_drops_items_off_the_end(GameTestHelper helper) {
+        beltAt(helper, new BlockPos(5, 3, 6), Direction.EAST);
+        beltAt(helper, new BlockPos(6, 3, 6), Direction.EAST);
+        dropItem(helper, new BlockPos(5, 3, 6), new ItemStack(Items.STICK));
+        helper.succeedWhen(() -> {
+            var items = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(7, 3, 5))), net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(9, 5, 8)))));
+            check(!items.isEmpty(), "De stok had van het eind van de band moeten vallen");
+        });
+    }
+
     /** De schermen (hoofdstuk 178): klompjes in het vak van de smelter, de ingot uit de gietvorm, en de meters kloppen. */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "resources")
     public static void machine_screens_work(GameTestHelper helper) {
@@ -242,20 +276,35 @@ public final class ResourceGameTests {
         });
     }
 
-    /** Door pijpen stroomt het ijzer alleen als er een Pomp met stroom tegen het pijpennet staat. */
+    /** Door pijpen stroomt het ijzer vooruit en omlaag vanzelf, zonder pomp. */
     @GameTest(template = ARENA, timeoutTicks = 700, batch = "resources")
-    public static void pipes_need_a_pump_to_flow(GameTestHelper helper) {
+    public static void pipes_flow_forward_and_down_without_a_pump(GameTestHelper helper) {
         var smelter = smelter(helper, true);
         helper.setBlock(new BlockPos(6, 4, 8), ModBlocks.PIPE.get());
         helper.setBlock(new BlockPos(6, 4, 9), ModBlocks.PIPE.get());
-        BlockPos cast = new BlockPos(6, 4, 10);
+        helper.setBlock(new BlockPos(6, 3, 9), ModBlocks.PIPE.get());
+        BlockPos cast = new BlockPos(6, 3, 10);
+        helper.setBlock(cast, ModBlocks.CAST.get());
+        var castEntity = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(cast);
+        smelter.setMolten(90);
+        helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "Zonder pomp had het ijzer vooruit en omlaag moeten stromen"));
+    }
+
+    /** Omhoog stroomt het ijzer alleen als er een Pomp met stroom tegen het pijpennet staat. */
+    @GameTest(template = ARENA, timeoutTicks = 700, batch = "resources")
+    public static void pipes_need_a_pump_to_flow_up(GameTestHelper helper) {
+        var smelter = smelter(helper, true);
+        helper.setBlock(new BlockPos(6, 4, 8), ModBlocks.PIPE.get());
+        helper.setBlock(new BlockPos(6, 5, 8), ModBlocks.PIPE.get());
+        helper.setBlock(new BlockPos(6, 5, 9), ModBlocks.PIPE.get());
+        BlockPos cast = new BlockPos(6, 5, 10);
         helper.setBlock(cast, ModBlocks.CAST.get());
         var castEntity = (com.senne.imttech.resources.CastBlockEntity) helper.getBlockEntity(cast);
         smelter.setMolten(90);
         helper.runAfterDelay(80, () -> {
-            check(castEntity.molten() == 0 && smelter.molten() == 90, "Zonder pomp mag er niets stromen");
-            power(helper, new BlockPos(5, 4, 9).west());
-            helper.setBlock(new BlockPos(5, 4, 9), ModBlocks.PUMP.get());
+            check(castEntity.molten() == 0 && smelter.molten() == 90, "Omhoog mag er zonder pomp niets stromen");
+            power(helper, new BlockPos(5, 5, 9).west());
+            helper.setBlock(new BlockPos(5, 5, 9), ModBlocks.PUMP.get());
         });
         helper.succeedWhen(() -> check(castEntity.ingot().is(Items.IRON_INGOT), "Met een pomp had er een ingot moeten komen"));
     }

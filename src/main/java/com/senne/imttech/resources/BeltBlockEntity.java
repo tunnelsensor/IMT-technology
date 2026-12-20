@@ -3,28 +3,44 @@ package com.senne.imttech.resources;
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.energy.PowerGrid;
 import com.senne.imttech.registry.ModBlockEntities;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * De binnenkant van de Belt (hoofdstuk 142): één vak met voorwerpen. Elke {@code BELT_TICKS} ticks probeert hij het vak
- * te legen in wat vóór hem staat; is het leeg, dan haalt hij tot {@code BELT_BATCH} voorwerpen uit wat achter hem staat.
- * Elke keer dat hij iets verplaatst, kost dat stroom (jouw antwoord: belts hebben stroom nodig). Zonder stroom staat hij
- * stil. Belts kun je achter elkaar zetten: elke belt is voor de volgende een gewone kist.
+ * De binnenkant van de Belt (hoofdstuk 142, bijgesteld 20 december): voorwerpen liggen echt op de band, als gewone
+ * voorwerp-entiteiten, zoals bij de Create-mod. De band schuift ze langs zijn route (recht, bocht, helling); alles wat je
+ * erop gooit of laat vallen, rijdt mee, welk voorwerp ook. Aan het eind valt het eraf als er geen blok staat, ligt het
+ * stil tegen een muur, of gaat het in wat er voor staat (zeefblok, kist, oven). Haalt de band iets uit een kist erachter,
+ * dan legt hij dat op zijn begin. Stroom: één band met een kabel voedt alle banden die eraan vastzitten. De pijlen lopen
+ * alleen (RUNNING) als er stroom is én er iets op ligt.
  */
 public class BeltBlockEntity extends BlockEntity {
-    private ItemStack buffer = ItemStack.EMPTY;
-    private int timer;
+    /** Blokken per tick dat een voorwerp opschuift (2 blokken per seconde). */
+    private static final double SPEED = 0.1;
+    /** Zo vaak (in ticks) kijkt de band of er iets op ligt en of er stroom is. */
+    private static final int CHECK = 4;
+    private static final int MAX_CHAIN = 128;
+    /** Meer dan dit aantal voorwerpen tegelijk neemt een band niet aan van trechters en kisten. */
+    private static final int MAX_ON_BELT = 6;
 
-    /** Voor trechters en andere belts: één vak dat je vult en leegt. */
+    private int timer;
+    private int payTimer;
+    private boolean running;
+
+    /** Voor trechters en andere bronnen: een voorwerp dat je erin stopt, komt op de band te liggen. Er valt niets uit te halen. */
     private final IItemHandler handler = new IItemHandler() {
         @Override
         public int getSlots() {
@@ -33,48 +49,24 @@ public class BeltBlockEntity extends BlockEntity {
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return buffer;
+            return ItemStack.EMPTY;
         }
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty()) {
+            if (stack.isEmpty() || !(level instanceof ServerLevel serverLevel) || itemsOn(serverLevel, worldPosition).size() >= MAX_ON_BELT) {
                 return stack;
             }
-            int room = batch() - buffer.getCount();
-            if (!buffer.isEmpty() && !ItemStack.isSameItemSameComponents(buffer, stack)) {
-                return stack;
-            }
-            int moved = Math.min(room, stack.getCount());
-            if (moved <= 0) {
-                return stack;
-            }
+            int moved = Math.min(batch(), stack.getCount());
             if (!simulate) {
-                if (buffer.isEmpty()) {
-                    buffer = stack.copyWithCount(moved);
-                } else {
-                    buffer.grow(moved);
-                }
-                changed();
+                spawn(serverLevel, stack.copyWithCount(moved));
             }
             return stack.copyWithCount(stack.getCount() - moved);
         }
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (buffer.isEmpty() || amount <= 0) {
-                return ItemStack.EMPTY;
-            }
-            int moved = Math.min(amount, buffer.getCount());
-            ItemStack out = buffer.copyWithCount(moved);
-            if (!simulate) {
-                buffer.shrink(moved);
-                if (buffer.isEmpty()) {
-                    buffer = ItemStack.EMPTY;
-                }
-                changed();
-            }
-            return out;
+            return ItemStack.EMPTY;
         }
 
         @Override
@@ -92,47 +84,18 @@ public class BeltBlockEntity extends BlockEntity {
         super(ModBlockEntities.BELT.get(), pos, state);
     }
 
-    /** Bewaren, en de client laten weten wat er op de band ligt (zodat het voorwerp er zichtbaar overheen schuift). */
-    private void changed() {
-        setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        }
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Override
-    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
-        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    /** Hoeveel ticks de band over één stap doet (voor het plaatje: het voorwerp schuift in zoveel ticks over het blok). */
-    public static int stepTicks() {
-        return interval();
-    }
-
-    /** Wat de band nu draagt, in woorden (voor de melding bij rechtsklik). */
-    public String statusLine(ServerLevel level, BlockPos pos) {
-        if (level.getBlockEntity(pos) == null) {
-            return "Belt";
-        }
-        if (PowerGrid.available(level, pos) < ImtConfig.Power.BELT) {
-            return "Belt: no power (connect a power cable)";
-        }
-        return buffer.isEmpty() ? "Belt: empty - it picks up items from the block behind it and puts them in the block in front"
-                : "Belt: carrying " + buffer.getCount() + " x " + buffer.getHoverName().getString();
-    }
-
     public IItemHandler handler() {
         return handler;
     }
 
-    public ItemStack buffer() {
-        return buffer;
+    /** Wat de band nu doet, in woorden (voor de melding bij rechtsklik). */
+    public String statusLine(ServerLevel level, BlockPos pos) {
+        if (chainSource(level) == null) {
+            return "Belt: no power (connect a power cable to this belt or to a belt it is connected to)";
+        }
+        int count = itemsOn(level, pos).size();
+        return count == 0 ? "Belt: powered - drop items on it, or it picks them up from the block behind it"
+                : "Belt: carrying " + count + " item" + (count == 1 ? "" : "s");
     }
 
     private static int batch() {
@@ -143,79 +106,174 @@ public class BeltBlockEntity extends BlockEntity {
         return Math.max(1, Math.round(ImtConfig.Resources.BELT_TICKS));
     }
 
+    /** Is deze band met een volgende of vorige verbonden (de uitgang van de een is de ingang van de ander)? */
+    private static boolean linked(ServerLevel level, BlockPos pos, BlockState state, BlockPos other) {
+        BlockState there = level.getBlockState(other);
+        if (!(there.getBlock() instanceof BeltBlock)) {
+            return false;
+        }
+        BlockPos out = BeltBlock.outPos(pos, state.getValue(BeltBlock.FACING), state.getValue(BeltBlock.COURSE));
+        BlockPos in = BeltBlock.inPos(pos, state.getValue(BeltBlock.FACING), state.getValue(BeltBlock.COURSE));
+        BlockPos theirOut = BeltBlock.outPos(other, there.getValue(BeltBlock.FACING), there.getValue(BeltBlock.COURSE));
+        BlockPos theirIn = BeltBlock.inPos(other, there.getValue(BeltBlock.FACING), there.getValue(BeltBlock.COURSE));
+        return out.equals(other) || in.equals(other) || theirOut.equals(pos) || theirIn.equals(pos);
+    }
+
+    /** De eerste band in de keten (deze zelf meegerekend) die echt stroom van een kabel krijgt, of null. */
+    private BlockPos chainSource(ServerLevel level) {
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(worldPosition);
+        seen.add(worldPosition);
+        while (!queue.isEmpty() && seen.size() <= MAX_CHAIN) {
+            BlockPos at = queue.poll();
+            if (PowerGrid.available(level, at) >= ImtConfig.Power.BELT) {
+                return at;
+            }
+            BlockState state = level.getBlockState(at);
+            for (int dy = -1; dy <= 1; dy++) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = at.relative(dir).above(dy);
+                    if (seen.contains(next) || !linked(level, at, state, next)) {
+                        continue;
+                    }
+                    seen.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<ItemEntity> itemsOn(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).expandTowards(0, 0.4, 0), item ->
+                item.isAlive() && item.blockPosition().getX() == pos.getX() && item.blockPosition().getZ() == pos.getZ());
+    }
+
+    /** Een voorwerp op het begin van de band leggen. */
+    private void spawn(ServerLevel level, ItemStack stack) {
+        BlockState state = getBlockState();
+        Direction side = BeltBlock.inSide(state.getValue(BeltBlock.FACING), state.getValue(BeltBlock.COURSE));
+        double y = worldPosition.getY() + (state.getValue(BeltBlock.COURSE) == BeltBlock.Course.DOWN ? 0.65 : 0.35);
+        ItemEntity item = new ItemEntity(level, worldPosition.getX() + 0.5 + side.getStepX() * 0.3, y,
+                worldPosition.getZ() + 0.5 + side.getStepZ() * 0.3, stack, 0, 0, 0);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setPickUpDelay(10);
+        level.addFreshEntity(item);
+    }
+
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
-        if (++timer < interval()) {
+        if (running) {
+            carry(level, pos, state);
+        }
+        if (++timer < CHECK) {
             return;
         }
         timer = 0;
-        boolean powered = PowerGrid.available(level, pos) >= ImtConfig.Power.BELT;
-        if (state.getValue(BeltBlock.RUNNING) != powered) {
-            state = state.setValue(BeltBlock.RUNNING, powered);
-            level.setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        BlockPos source = chainSource(level);
+        List<ItemEntity> items = itemsOn(level, pos);
+        boolean powered = source != null;
+        boolean busy = powered && !items.isEmpty();
+        if (busy && ++payTimer >= Math.max(1, interval() / CHECK)) {
+            payTimer = 0;
+            busy = PowerGrid.pay(level, source, ImtConfig.Power.BELT);
         }
+        if (powered && items.isEmpty()) {
+            pickUp(level, pos, state);
+            busy = !itemsOn(level, pos).isEmpty();
+        }
+        running = busy;
+        if (state.getValue(BeltBlock.RUNNING) != busy) {
+            level.setBlock(pos, state.setValue(BeltBlock.RUNNING, busy), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Alles wat op de band ligt een stukje opschuiven langs de route, en wat aan het eind is aangekomen overdragen. */
+    private void carry(ServerLevel level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(BeltBlock.FACING);
         BeltBlock.Course course = state.getValue(BeltBlock.COURSE);
+        Direction in = BeltBlock.inSide(facing, course).getOpposite(); // de kant waarop het voorwerp binnenkomt
         BlockPos outPos = BeltBlock.outPos(pos, facing, course);
+        boolean beltAhead = level.getBlockState(outPos).getBlock() instanceof BeltBlock;
+        IItemHandler front = beltAhead ? null : level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
+        double cx = pos.getX() + 0.5;
+        double cz = pos.getZ() + 0.5;
+        for (ItemEntity item : itemsOn(level, pos)) {
+            double rx = item.getX() - cx;
+            double rz = item.getZ() - cz;
+            double along = rx * in.getStepX() + rz * in.getStepZ(); // vooruit langs de binnenkomende kant
+            double d = rx * facing.getStepX() + rz * facing.getStepZ(); // vooruit langs de uitgaande kant
+            Vec3 move;
+            if (along < -0.02 && in != facing) {
+                // Nog voor het midden van een bocht: naar het midden, en op het spoor blijven.
+                move = new Vec3(in.getStepX() * SPEED - facing.getStepX() * d * 0.5, 0, in.getStepZ() * SPEED - facing.getStepZ() * d * 0.5);
+            } else {
+                // Daarna naar voren, midden op de band houden (dwars op de looprichting).
+                double perpX = rx - facing.getStepX() * d;
+                double perpZ = rz - facing.getStepZ() * d;
+                move = new Vec3(facing.getStepX() * SPEED - perpX * 0.4, 0, facing.getStepZ() * SPEED - perpZ * 0.4);
+            }
+            double vy = item.getDeltaMovement().y;
+            if (course == BeltBlock.Course.UP) {
+                // Omhoog: het voorwerp volgt een helling van het midden-op-halve-hoogte tot boven de volgende band.
+                double target = pos.getY() + 0.35 + 1.15 * (d + 0.5);
+                vy = Math.max(0, Math.min(0.4, target - item.getY() + 0.04));
+            }
+            item.setDeltaMovement(move.x, vy, move.z);
+            item.hasImpulse = true;
+            // Aan het eind: in wat er voor staat (geen band), anders valt hij eraf of ligt hij tegen een muur.
+            double ahead = (item.getX() - cx) * facing.getStepX() + (item.getZ() - cz) * facing.getStepZ();
+            if (front != null && ahead > 0.3 && along >= -0.02) {
+                ItemStack stack = item.getItem();
+                ItemStack rest = stack;
+                for (int slot = 0; slot < front.getSlots() && !rest.isEmpty(); slot++) {
+                    rest = front.insertItem(slot, rest, false);
+                }
+                if (rest.isEmpty()) {
+                    item.discard();
+                } else if (rest.getCount() != stack.getCount()) {
+                    item.setItem(rest);
+                }
+            }
+        }
+    }
+
+    /** Is er niets op de band, dan haalt hij een handvol uit wat erachter staat (kist, machine) en legt het op zijn begin. */
+    private void pickUp(ServerLevel level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(BeltBlock.FACING);
+        BeltBlock.Course course = state.getValue(BeltBlock.COURSE);
         BlockPos inPos = BeltBlock.inPos(pos, facing, course);
-        Direction inFace = BeltBlock.inSide(facing, course).getOpposite();
-        if (!buffer.isEmpty()) {
-            IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
-            if (front == null) {
-                return;
-            }
-            ItemStack rest = insertAll(front, buffer.copy(), true);
-            if (rest.getCount() == buffer.getCount()) {
-                return; // er past niets
-            }
-            if (!PowerGrid.pay(level, pos, ImtConfig.Power.BELT)) {
-                return;
-            }
-            buffer = insertAll(front, buffer.copy(), false);
-            if (buffer.isEmpty()) {
-                buffer = ItemStack.EMPTY;
-            }
-            changed();
+        if (level.getBlockState(inPos).getBlock() instanceof BeltBlock) {
             return;
         }
+        Direction inFace = BeltBlock.inSide(facing, course).getOpposite();
         IItemHandler back = level.getCapability(Capabilities.ItemHandler.BLOCK, inPos, inFace);
         if (back == null) {
             return;
         }
-        IItemHandler front = level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
+        BlockPos outPos = BeltBlock.outPos(pos, facing, course);
+        IItemHandler front = level.getBlockState(outPos).getBlock() instanceof BeltBlock ? null
+                : level.getCapability(Capabilities.ItemHandler.BLOCK, outPos, facing.getOpposite());
+        boolean frontIsBlock = !level.getBlockState(outPos).isAir();
         for (int slot = 0; slot < back.getSlots(); slot++) {
             ItemStack probe = back.extractItem(slot, batch(), true);
-            // Alleen pakken wat voor hem past, anders blijft de band vastzitten op iets wat niemand wil (zoals vuursteen
-            // voor een smelter).
-            if (probe.isEmpty() || front != null && insertAll(front, probe.copy(), true).getCount() == probe.getCount()) {
+            // Alleen pakken wat voor hem past als er een machine voor staat, anders blijft de band vastzitten op iets wat
+            // niemand wil (zoals vuursteen voor een smelter).
+            if (probe.isEmpty() || front != null && frontIsBlock && insertAll(front, probe.copy()).getCount() == probe.getCount()) {
                 continue;
             }
-            if (!PowerGrid.pay(level, pos, ImtConfig.Power.BELT)) {
+            if (!PowerGrid.pay(level, chainSource(level) == null ? pos : chainSource(level), ImtConfig.Power.BELT)) {
                 return;
             }
-            buffer = back.extractItem(slot, batch(), false);
-            changed();
+            spawn(level, back.extractItem(slot, batch(), false));
             return;
         }
     }
 
-    private static ItemStack insertAll(IItemHandler target, ItemStack stack, boolean simulate) {
+    private static ItemStack insertAll(IItemHandler target, ItemStack stack) {
         for (int slot = 0; slot < target.getSlots() && !stack.isEmpty(); slot++) {
-            stack = target.insertItem(slot, stack, simulate);
+            stack = target.insertItem(slot, stack, true);
         }
         return stack;
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        buffer = tag.contains("Buffer") ? ItemStack.parseOptional(registries, tag.getCompound("Buffer")) : ItemStack.EMPTY;
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (!buffer.isEmpty()) {
-            tag.put("Buffer", buffer.save(registries));
-        }
     }
 }

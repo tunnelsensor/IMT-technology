@@ -178,7 +178,7 @@ public class SmelterBlockEntity extends BlockEntity {
     public String statusLine(Level level, BlockPos pos, BlockState state) {
         String shape = SmelterBlock.formed(level, pos, state) ? "" : " - not a full 3x3x3 of Smelter Casing";
         String why = !formed ? "" : buffer.isEmpty() ? " - waiting for iron nuggets (a Belt or hopper can feed it)"
-                : molten + Molten.perNugget() > Molten.smelterTank() ? " - full: pipe the molten iron to a Cast (a Pump must push it)"
+                : molten + Molten.perNugget() > Molten.smelterTank() ? " - full: pipe the molten iron to a Cast (it flows forward and down; going up needs a Pump)"
                 : starved ? " - no power (connect a cable to the casing or the Smelter)" : " - melting";
         return "Smelter: " + molten + " / " + Molten.smelterTank() + " mB molten iron, " + buffer.getCount() + " nuggets" + shape + why;
     }
@@ -244,7 +244,7 @@ public class SmelterBlockEntity extends BlockEntity {
 
     /**
      * Vloeibaar ijzer wegsturen: naar gietvormen die tegen de kubus aan staan (zonder pomp), en door pijpen die tegen de kubus
-     * aansluiten (alleen als er een Pomp met stroom tegen het pijpennet staat) naar gietvormen aan die pijpen. Je sluit dus
+     * aansluiten naar gietvormen aan die pijpen: vooruit en omlaag gaat vanzelf, omhoog alleen met een Pomp met stroom tegen het pijpennet. Je sluit dus
      * aan op elke kant van de kubus; de voorkant van de smelter blijft vrij voor een Belt met klompjes.
      */
     private void flow(ServerLevel level, BlockPos pos, BlockState state) {
@@ -255,6 +255,7 @@ public class SmelterBlockEntity extends BlockEntity {
         java.util.List<CastBlockEntity> direct = new java.util.ArrayList<>();
         java.util.List<CastBlockEntity> casts = new java.util.ArrayList<>();
         java.util.List<BlockPos> pumps = new java.util.ArrayList<>();
+        java.util.List<BlockPos> starts = new java.util.ArrayList<>();
         boolean anyPipe = false;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
@@ -269,6 +270,7 @@ public class SmelterBlockEntity extends BlockEntity {
                             direct.add(cast);
                         } else if (level.getBlockState(next).is(ModBlocks.PIPE.get())) {
                             queue.add(next);
+                            starts.add(next);
                             anyPipe = true;
                         }
                     }
@@ -293,9 +295,33 @@ public class SmelterBlockEntity extends BlockEntity {
             }
         }
         if (anyPipe) {
+            // Zonder pomp stroomt het ijzer alleen vooruit en omlaag (zwaartekracht), nooit omhoog: dat kost een pomp.
+            Set<BlockPos> flowSeen = new HashSet<>(starts);
+            ArrayDeque<BlockPos> flowQueue = new ArrayDeque<>(starts);
+            while (!flowQueue.isEmpty() && flowSeen.size() <= MAX_PIPES * 4) {
+                BlockPos at = flowQueue.poll();
+                for (Direction dir : Direction.values()) {
+                    if (dir == Direction.UP) {
+                        continue;
+                    }
+                    BlockPos next = at.relative(dir);
+                    if (!flowSeen.add(next)) {
+                        continue;
+                    }
+                    if (level.getBlockState(next).is(ModBlocks.PIPE.get())) {
+                        flowQueue.add(next);
+                    } else if (level.getBlockEntity(next) instanceof CastBlockEntity cast && !direct.contains(cast)) {
+                        direct.add(cast);
+                    }
+                }
+            }
             for (BlockPos pump : pumps) {
                 if (PowerGrid.pay(level, pump, ImtConfig.Power.PIPE_PUMP)) {
-                    direct.addAll(casts);
+                    for (CastBlockEntity cast : casts) {
+                        if (!direct.contains(cast)) {
+                            direct.add(cast);
+                        }
+                    }
                     break;
                 }
             }

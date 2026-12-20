@@ -289,7 +289,6 @@ public class ImtTechClient {
         event.registerBlockEntityRenderer(ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOME_GENERATOR.get(), DomeRenderer::new);
         // Hoofdstuk 178: het voorwerp op een Belt schuift zichtbaar over de band.
-        event.registerBlockEntityRenderer(ModBlockEntities.BELT.get(), BeltRenderer::new);
         // Hoofdstuk 179: de bladen van een security door schuiven zichtbaar van de zijkanten naar het midden.
         event.registerBlockEntityRenderer(ModBlockEntities.VAULT_DOOR.get(), VaultDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TURRET.get(), com.senne.imttech.client.turret.TurretRenderer::new);

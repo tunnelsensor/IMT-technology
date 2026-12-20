@@ -1,5 +1,5 @@
 """Smelter en casing (hoofdstuk 178): stalen platen met klinknagels, en een ovendeur die dof of gloeiend is.
-Schrijft alleen smelter_casing.png, smelter_front.png en smelter_front_lit.png."""
+Schrijft smelter_casing, smelter_front(_lit), cast_side, cast_top(_ingot/_molten) en pipe (opnieuw draaien is veilig)."""
 from PIL import Image
 import os
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "imttech", "textures", "block")
@@ -35,3 +35,30 @@ def front(lit):
 plate().save(os.path.join(OUT, "smelter_casing.png"))
 front(False).save(os.path.join(OUT, "smelter_front.png"))
 front(True).save(os.path.join(OUT, "smelter_front_lit.png"))
+
+# Gietvorm en pijp in dezelfde stijl (hoofdstuk 178, review 20 december): stalen platen, de bak als donkere kuil.
+from PIL import Image as _Image
+def _basin(name):
+    old = _Image.open(os.path.join(OUT, name + ".png")).convert("RGBA") if os.path.exists(os.path.join(OUT, name + ".png")) else None
+    im = plate()
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            im.putpixel((x, y), (0x22, 0x25, 0x2A, 255) if edge else old.getpixel((x, y)))
+    return im
+import shutil as _sh
+_keep = {n: _Image.open(os.path.join(OUT, n + ".png")).convert("RGBA") for n in ("cast_top", "cast_top_ingot", "cast_top_molten")}
+for _n in _keep:
+    _im = plate()
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            _im.putpixel((x, y), (0x22, 0x25, 0x2A, 255) if edge else _keep[_n].getpixel((x, y)))
+    _im.save(os.path.join(OUT, _n + ".png"))
+plate().save(os.path.join(OUT, "cast_side.png"))
+_p = plate()
+for i in range(16):
+    for y in (6, 9):
+        _p.putpixel((i, y), (0x2C, 0x30, 0x36, 255))
+    _p.putpixel((i, 7), (0x7A, 0x82, 0x8E, 255)); _p.putpixel((i, 8), (0x66, 0x6D, 0x78, 255))
+_p.save(os.path.join(OUT, "pipe.png"))
