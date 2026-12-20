@@ -150,6 +150,7 @@ public final class BouwScreen extends Screen {
         if (gw >= 70) {
             int gy = top;
             gy = global(gx, gy, gw, "Save all", "bw save all");
+            gy = global(gx, gy, gw, "Reset all", "bw reset all");
             gy = global(gx, gy, gw, "Outline", "bw outline");
             gy = global(gx, gy, gw, "Zone", "bw zone");
             gy = global(gx, gy, gw, "X-ray", "bw xray");
