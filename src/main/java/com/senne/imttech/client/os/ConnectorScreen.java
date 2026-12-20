@@ -58,8 +58,22 @@ public class ConnectorScreen extends Screen {
         return (width - tableWidth()) / 2;
     }
 
+    private static final String INTRO = "Each row is a room that hangs on this block. X Y Z = from this block to that room's "
+            + "entrance (its north side, middle). Negative is fine: the rooms then overlap. Entry = the height you walk in at "
+            + "(empty = 1). The room 'next' = where the next room of the building's spine starts.";
+
+    /** De uitleg, afgebroken op de breedte van de tabel (anders loopt hij van het scherm). */
+    private List<net.minecraft.util.FormattedCharSequence> intro() {
+        return font.split(Component.literal(INTRO), Math.min(tableWidth(), width - 16));
+    }
+
+    /** Waar de kolomkoppen staan: onder de titel en de uitleg. */
+    private int headerY() {
+        return 22 + intro().size() * 10 + 4;
+    }
+
     private int visibleRows() {
-        return Math.max(1, (height - 120) / ROW);
+        return Math.max(1, (height - headerY() - 12 - 40) / ROW);
     }
 
     @Override
@@ -68,7 +82,7 @@ public class ConnectorScreen extends Screen {
         boxes.clear();
         scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows()));
         int left = left();
-        int top = 62;
+        int top = headerY() + 11;
         for (int i = scroll; i < rows.size() && i < scroll + visibleRows(); i++) {
             int index = i;
             String[] row = rows.get(i);
@@ -171,14 +185,17 @@ public class ConnectorScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int left = left();
         graphics.drawString(font, "Connector", left, 10, 0xFFFFFF);
-        graphics.drawString(font, "Each row is a room that hangs on this block. X Y Z = from this block to that room's entrance", left, 22, 0xAAAAAA);
-        graphics.drawString(font, "(its north side, middle). Negative is fine: the rooms then overlap. Entry = height you walk in at (empty = 1).", left, 32, 0xAAAAAA);
-        graphics.drawString(font, "Room 'next' = where the next room of the building's spine starts.", left, 42, 0xAAAAAA);
-        graphics.drawString(font, "Room", left + 2, 53, 0xFFFF55);
-        graphics.drawString(font, "X", left + W_ROOM + GAP + 2, 53, 0xFFFF55);
-        graphics.drawString(font, "Y", left + W_ROOM + GAP + (W_NUM + GAP) + 2, 53, 0xFFFF55);
-        graphics.drawString(font, "Z", left + W_ROOM + GAP + 2 * (W_NUM + GAP) + 2, 53, 0xFFFF55);
-        graphics.drawString(font, "Entry", left + W_ROOM + GAP + 3 * (W_NUM + GAP) + 2, 53, 0xFFFF55);
+        int y = 22;
+        for (net.minecraft.util.FormattedCharSequence line : intro()) {
+            graphics.drawString(font, line, left, y, 0xAAAAAA);
+            y += 10;
+        }
+        int head = headerY();
+        graphics.drawString(font, "Room", left + 2, head, 0xFFFF55);
+        graphics.drawString(font, "X", left + W_ROOM + GAP + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Y", left + W_ROOM + GAP + (W_NUM + GAP) + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Z", left + W_ROOM + GAP + 2 * (W_NUM + GAP) + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Entry", left + W_ROOM + GAP + 3 * (W_NUM + GAP) + 2, head, 0xFFFF55);
         if (rows.size() > visibleRows()) {
             graphics.drawString(font, "Scroll for more (" + rows.size() + " rows)", left + 100, height - 24, 0x888888);
         }
