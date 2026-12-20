@@ -121,6 +121,23 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
         return course == Course.UP ? out.above() : out;
     }
 
+    /**
+     * Zet je een band neer die van een rij af loopt (hij wijst weg van het eind van de rij, dwars op die rij), dan draait het
+     * laatste blok van de rij mee: het wordt de bocht naar de nieuwe band. Alleen als dat blok nog geen band voor zich heeft.
+     */
+    private static void turnCornerTowards(Level level, BlockPos pos, Direction facing) {
+        BlockPos backPos = pos.relative(facing.getOpposite());
+        BlockState back = level.getBlockState(backPos);
+        if (!(back.getBlock() instanceof BeltBlock)) {
+            return;
+        }
+        Direction theirs = back.getValue(FACING);
+        if (theirs.getAxis() == facing.getAxis() || level.getBlockState(backPos.relative(theirs)).getBlock() instanceof BeltBlock) {
+            return;
+        }
+        level.setBlock(backPos, back.setValue(FACING, facing), 3);
+    }
+
     /** Zet de bocht of helling van deze band en van de banden eromheen goed (bij plaatsen en weghalen). */
     private static void refreshAround(Level level, BlockPos pos) {
         for (int dx = -1; dx <= 1; dx++) {
@@ -143,6 +160,7 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide && !oldState.is(this)) {
+            turnCornerTowards(level, pos, state.getValue(FACING));
             refreshAround(level, pos);
         }
     }

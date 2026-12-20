@@ -137,6 +137,19 @@ public final class ResourceGameTests {
         helper.succeedWhen(() -> check(sieve.getItem(SieveBlockEntity.SLOT_IN).is(Items.GRAVEL), "Het grind had om de hoek moeten komen"));
     }
 
+    /** Zet je een band dwars van het eind van een rij af, dan draait dat laatste blok mee en wordt het de bocht. */
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "resources")
+    public static void belt_corner_turns_toward_the_next_belt(GameTestHelper helper) {
+        beltAt(helper, new BlockPos(7, 3, 6), Direction.WEST);
+        beltAt(helper, new BlockPos(6, 3, 6), Direction.WEST);
+        beltAt(helper, new BlockPos(5, 3, 6), Direction.WEST);
+        helper.setBlock(new BlockPos(5, 3, 5), ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, Direction.NORTH)); // boven het eind van de rij, wijst weg
+        check(helper.getBlockState(new BlockPos(5, 3, 6)).getValue(BeltBlock.FACING) == Direction.NORTH,
+                "Het laatste blok van de rij had naar de nieuwe band moeten draaien");
+        check(courseOf(helper, new BlockPos(5, 3, 6)) != BeltBlock.Course.STRAIGHT, "Het hoekblok had een bocht moeten worden");
+        helper.succeed();
+    }
+
     /** Een helling omhoog: de band voor een band een blok hoger stijgt mee en brengt het grind naar boven. */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
     public static void belt_climbs_a_slope(GameTestHelper helper) {
