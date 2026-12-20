@@ -21,7 +21,7 @@ def bend(mirror):
         cx, cz = 8 * math.cos(a), 8 * math.sin(a)
         swapped = a_deg > 45
         theta = (90 - a_deg) if swapped else -a_deg
-        t_len, w = 4.6, 10.0
+        t_len, w = 4.6, 16.0
         if a_deg == 0:
             cz = max(cz, t_len / 2)
         if a_deg == 90:
