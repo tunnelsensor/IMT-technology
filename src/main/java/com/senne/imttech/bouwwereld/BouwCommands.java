@@ -83,6 +83,7 @@ public final class BouwCommands {
                                 .executes(context -> gotoRoom(context, StringArgumentType.getString(context, "room"),
                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "n") - 1)))))
                 .then(Commands.literal("spawn").executes(BouwCommands::giveSpawnBlock))
+                .then(Commands.literal("connector").executes(BouwCommands::giveConnector))
                 .then(Commands.literal("markers").executes(BouwCommands::markers))
                 .then(Commands.literal("xray").executes(BouwCommands::xray))
                 .then(Commands.literal("run").then(room()
@@ -162,7 +163,7 @@ public final class BouwCommands {
         line(source, "/bw groupat <pos> <group>", "like /bw group, for the device at a spot");
         line(source, "/bw resize [room] <width> <height> <depth>", "bigger or smaller, no name = the room you stand in");
         line(source, "/bw zone", "show or hide the zone of every core (orange boxes, through walls)");
-        line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void (rock stays in the real game), or back to air");
+        line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void, again = exactly that air back (never /bw save in between)");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
@@ -337,6 +338,18 @@ public final class BouwCommands {
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.SPAWN_BLOCK.get()));
         context.getSource().sendSystemMessage(Component.literal("Spawn block: place it where something should appear (it faces the way "
                 + "you look), then right-click it to choose what.").withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    /** {@code /bw connector}: een connectorblok in je hand (het staat in geen enkel tabblad). */
+    private static int giveConnector(CommandContext<CommandSourceStack> context) {
+        if (!(context.getSource().getEntity() instanceof ServerPlayer player)) {
+            return 0;
+        }
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.CONNECTOR_BLOCK.get()));
+        context.getSource().sendSystemMessage(Component.literal("Connector: place it in a room, right-click it and list the rooms "
+                + "that hang on it as 'room dx dy dz' (dx dy dz = from the connector to that room's entrance; negative is fine). "
+                + "'next' sets where the next spine room starts.").withStyle(ChatFormatting.GREEN));
         return 1;
     }
 
@@ -578,36 +591,45 @@ public final class BouwCommands {
         }
     }
 
+    /** De plekken die {@code /bw structurevoid} lucht liet zijn: alleen die worden weer lucht (zie structureVoid). */
+    private static final java.util.Set<Long> MADE_VOID = new java.util.HashSet<>();
+
     /**
-     * {@code /bw structurevoid}: een wisselknop voor alle kamers. Staat er ergens lucht op een kavel, dan wordt alle lucht
-     * structure void (in het echte spel blijft daar het gesteente staan); staat er geen lucht meer, dan wordt alle structure
-     * void weer lucht (daar graaft het gebouw een gang uit). Zonder blokupdates, zoals fillVoids.
+     * {@code /bw structurevoid}: een wisselknop voor alle kamers. De eerste keer wordt alle lucht op de kavels structure void
+     * (in het echte spel blijft daar dan het gesteente staan) en onthouden we welke plekken dat waren. De tweede keer worden
+     * alleen die plekken weer lucht. Structure void dat er al stond ("deze plek staat niet in het bestand") blijft void: anders
+     * kreeg een kamer bij het opslaan overal lucht erbij en groef het gebouw gaten in zijn buren en de berg.
      */
     private static int structureVoid(CommandContext<CommandSourceStack> context) {
         ServerLevel level = context.getSource().getLevel();
-        List<BlockPos> airs = new ArrayList<>();
-        List<BlockPos> voids = new ArrayList<>();
+        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        if (!MADE_VOID.isEmpty()) {
+            int back = 0;
+            for (long packed : MADE_VOID) {
+                BlockPos pos = BlockPos.of(packed);
+                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), flags);
+                    back++;
+                }
+            }
+            MADE_VOID.clear();
+            context.getSource().sendSystemMessage(Component.literal(back + " structure void blocks became air again (the ones that were air before).")
+                    .withStyle(ChatFormatting.GREEN));
+            return back;
+        }
+        int count = 0;
         for (Kavels.Kavel kavel : Kavels.get(level).all()) {
             BoundingBox box = kavel.box();
             for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-                if (state.isAir()) {
-                    airs.add(pos.immutable());
-                } else if (state.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) {
-                    voids.add(pos.immutable());
+                if (level.getBlockState(pos).isAir()) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.STRUCTURE_VOID.defaultBlockState(), flags);
+                    MADE_VOID.add(pos.asLong());
+                    count++;
                 }
             }
         }
-        boolean toVoid = !airs.isEmpty();
-        net.minecraft.world.level.block.state.BlockState to = (toVoid ? net.minecraft.world.level.block.Blocks.STRUCTURE_VOID
-                : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
-        for (BlockPos pos : toVoid ? airs : voids) {
-            level.setBlock(pos, to, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
-                    | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
-        }
-        int count = toVoid ? airs.size() : voids.size();
-        context.getSource().sendSystemMessage(Component.literal(toVoid ? count + " air blocks became structure void."
-                : count + " structure void blocks became air.").withStyle(ChatFormatting.GREEN));
+        context.getSource().sendSystemMessage(Component.literal(count + " air blocks became structure void. Run /bw structurevoid again to "
+                + "put exactly those back. Do not /bw save in between: the file would lose its air.").withStyle(ChatFormatting.GREEN));
         return count;
     }
 
