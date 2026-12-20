@@ -42,12 +42,15 @@ import math
 
 
 def turn_frame(shift):
-    im = Image.new("RGBA", (16, 16), RAIL)
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))   # buiten de boog doorzichtig (het model is cutout)
     for y in range(16):
         for x in range(16):
             r = math.hypot(x + 0.5, y + 0.5)
             if 3.0 <= r <= 13.0:
-                im.putpixel((x, y), BAND2 if int(r * 1.5 + shift) % 4 == 0 else BAND)
+                if r < 4.5 or r > 11.5:
+                    im.putpixel((x, y), RAIL)
+                else:
+                    im.putpixel((x, y), BAND2 if int(r * 1.5 + shift) % 4 == 0 else BAND)
     period = 8.0
     for k in range(3):
         s = (k * period + shift) % (period * 3)             # afstand langs de boog (pixels) vanaf de westkant
@@ -63,7 +66,7 @@ def turn_frame(shift):
                 cx = 8 * nx + (w + 0.5) * nx - (abs(w + 0.5) - t) * tx * 1.0
                 cy = 8 * ny + (w + 0.5) * ny - (abs(w + 0.5) - t) * ty * 1.0
                 ix, iy = int(cx), int(cy)
-                if 0 <= ix < 16 and 0 <= iy < 16 and 3.0 <= math.hypot(ix + 0.5, iy + 0.5) <= 13.0:
+                if 0 <= ix < 16 and 0 <= iy < 16 and 4.5 <= math.hypot(ix + 0.5, iy + 0.5) <= 11.5:
                     im.putpixel((ix, iy), CHEV)
     return im
 

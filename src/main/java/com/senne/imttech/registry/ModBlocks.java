@@ -393,6 +393,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.senne.imttech.resources.PumpBlock> PUMP = BLOCKS.registerBlock(
             "pump", com.senne.imttech.resources.PumpBlock::new,
             BlockBehaviour.Properties.of()
+                    .noOcclusion()
                     .mapColor(MapColor.METAL)
                     .strength(3.5f, 6.0f)
                     .requiresCorrectToolForDrops()
@@ -407,6 +408,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.senne.imttech.resources.BeltBlock> BELT = BLOCKS.registerBlock(
             "belt", com.senne.imttech.resources.BeltBlock::new,
             BlockBehaviour.Properties.of()
+                    .noOcclusion()
                     .mapColor(MapColor.METAL)
                     .strength(2.0f, 4.0f)
                     .sound(SoundType.METAL));
@@ -436,6 +438,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.senne.imttech.resources.CastBlock> CAST = BLOCKS.registerBlock(
             "cast", com.senne.imttech.resources.CastBlock::new,
             BlockBehaviour.Properties.of()
+                    .noOcclusion()
                     .mapColor(MapColor.METAL)
                     .strength(2.0f, 4.0f)
                     .requiresCorrectToolForDrops()

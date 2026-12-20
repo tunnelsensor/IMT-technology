@@ -232,10 +232,10 @@ public class BeltBlockEntity extends BlockEntity {
                 move = new Vec3(facing.getStepX() * SPEED - perpX * 0.4, 0, facing.getStepZ() * SPEED - perpZ * 0.4);
             }
             double vy = item.getDeltaMovement().y;
-            if (course == BeltBlock.Course.UP) {
-                // Omhoog: het voorwerp volgt een helling van het midden-op-halve-hoogte tot boven de volgende band.
-                double target = pos.getY() + 0.35 + 1.15 * (d + 0.5);
-                vy = Math.max(0, Math.min(0.4, target - item.getY() + 0.04));
+            if (course == BeltBlock.Course.UP || course == BeltBlock.Course.DOWN) {
+                // Op een helling volgt het voorwerp het schuine vlak: van hoogte 4 naar 20 (omhoog) of andersom (omlaag).
+                double target = pos.getY() + (course == BeltBlock.Course.UP ? 0.3 + 1.3 * (d + 0.5) : 1.3 - (d + 0.5));
+                vy = Math.max(-0.4, Math.min(0.4, target - item.getY()));
             }
             item.setDeltaMovement(move.x, vy, move.z);
             item.hasImpulse = true;
