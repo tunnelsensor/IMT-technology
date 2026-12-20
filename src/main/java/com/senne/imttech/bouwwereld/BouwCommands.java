@@ -34,7 +34,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * /bw                         hulp
  * /bw list                    alle kamers per gebouw (klik om erheen te gaan)
  * /bw go &lt;room&gt;              naar een kamer
- * /bw save &lt;room&gt;            de kamer terug in zijn bestand (src/main/resources/...)
+ * /bw save &lt;building&gt; &lt;room&gt;  de kamer terug in zijn bestand (src/main/resources/...)
+ * /bw save &lt;building&gt;         alle kamers van een gebouw
  * /bw save all                alle kamers
  * /bw reset &lt;room&gt;           de kamer terug zoals zijn bestand
  * /bw test &lt;building&gt; [rooms] het hele gebouw in elkaar op de testplek
@@ -47,6 +48,13 @@ public final class BouwCommands {
     private static final SuggestionProvider<CommandSourceStack> ROOMS = (context, builder) ->
             SharedSuggestionProvider.suggest(Kavels.get(context.getSource().getLevel()).all().stream().map(Kavels.Kavel::name),
                     builder);
+
+    /** De kamers van het gebouw dat je net typte ({@code /bw save raven_bunker <kamer>}). */
+    private static final SuggestionProvider<CommandSourceStack> ROOMS_OF_BUILDING = (context, builder) -> {
+        String building = StringArgumentType.getString(context, "building");
+        List<String> rooms = KamerBestand.catalog().getOrDefault(building, List.of());
+        return SharedSuggestionProvider.suggest(rooms.stream().map(TestGebouw::roomOf), builder);
+    };
 
     private static final SuggestionProvider<CommandSourceStack> KINDS = (context, builder) ->
             SharedSuggestionProvider.suggest(List.of("power", "network", "poe"), builder);
@@ -63,8 +71,11 @@ public final class BouwCommands {
                         .executes(context -> go(context, StringArgumentType.getString(context, "room")))))
                 .then(Commands.literal("save")
                         .then(Commands.literal("all").executes(BouwCommands::saveAll))
-                        .then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
-                                .executes(context -> save(context, StringArgumentType.getString(context, "room")))))
+                        .then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+                                .executes(context -> saveBuilding(context, StringArgumentType.getString(context, "building")))
+                                .then(Commands.argument("room", StringArgumentType.word()).suggests(ROOMS_OF_BUILDING)
+                                        .executes(context -> save(context, StringArgumentType.getString(context, "building") + "/"
+                                                + StringArgumentType.getString(context, "room"))))))
                 .then(Commands.literal("reset").then(Commands.argument("room", StringArgumentType.greedyString()).suggests(ROOMS)
                         .executes(context -> reset(context, StringArgumentType.getString(context, "room")))))
                 .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
@@ -146,7 +157,8 @@ public final class BouwCommands {
                 .withStyle(ChatFormatting.GRAY));
         line(source, "/bw list", "all rooms per building (click one to go there)");
         line(source, "/bw go <room>", "go to a room");
-        line(source, "/bw save <room>", "write the room back to its file in the mod");
+        line(source, "/bw save <building> <room>", "write the room back to its file in the mod (e.g. /bw save raven_bunker servers)");
+        line(source, "/bw save <building>", "write every room of a building back");
         line(source, "/bw save all", "write every room back");
         line(source, "/bw reset <room>", "put the room back as its file is");
         line(source, "/bw name <name>", "name the device you look at (gate, relay, bridge, turret, reader, camera...)");
@@ -231,6 +243,20 @@ public final class BouwCommands {
             return 0;
         }
         return saveOne(context.getSource(), kavel) ? 1 : 0;
+    }
+
+    /** {@code /bw save <gebouw>}: elke kamer van dat gebouw die op een kavel staat. */
+    private static int saveBuilding(CommandContext<CommandSourceStack> context, String building) {
+        int saved = 0;
+        for (Kavels.Kavel kavel : Kavels.get(context.getSource().getLevel()).all()) {
+            if (kavel.name().startsWith(building + "/") && saveOne(context.getSource(), kavel)) {
+                saved++;
+            }
+        }
+        if (saved == 0) {
+            context.getSource().sendFailure(Component.literal("No rooms of '" + building + "' on a plot. See /bw list."));
+        }
+        return saved;
     }
 
     private static int saveAll(CommandContext<CommandSourceStack> context) {
