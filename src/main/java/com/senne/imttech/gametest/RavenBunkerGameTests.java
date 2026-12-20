@@ -143,12 +143,12 @@ public final class RavenBunkerGameTests {
         List<SpinePlan.Placed> plan = SpinePlan.plan(rules, "mountain", new Random(7), sizeOf, connectorsOf);
         int stairs = (int) plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).count();
         List<SpinePlan.Placed> extra = plan.stream().filter(p -> p.room().equals("corridor") && p.side() && !p.keep().isEmpty()).toList();
-        check(extra.size() == stairs, "elke trap hangt een gang aan zich: " + extra.size() + " voor " + stairs + " trappen");
-        // De kamer na de laatste trap begint op de offset van "next" (en niet meer op de out van de regels).
-        SpinePlan.Placed lastStairs = plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).reduce((a, b) -> b).orElseThrow();
+        check(stairs >= 1 && extra.size() == 1, "alleen de eerste trap hangt een gang aan zich (geen stapeling): " + extra.size() + " voor " + stairs + " trappen");
+        // De kamer na de eerste trap begint op de offset van "next" (en niet meer op de out van de regels).
+        SpinePlan.Placed lastStairs = plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).findFirst().orElseThrow();
         SpinePlan.Placed after = plan.get(plan.indexOf(lastStairs) + 1);
         Vec3i afterSize = sizeOf.apply(after.room());
-        BlockPos entry = after.pos().offset((afterSize.getX() - 1) / 2, 1, 0);
+        BlockPos entry = after.pos().offset((afterSize.getX() - 1) / 2, after.room().equals("stairs") ? 9 : 1, 0);
         check(entry.equals(lastStairs.pos().offset(at).offset(0, -2, 7)), "de volgende kamer moet op de offset van next beginnen: " + entry);
         check(!plain.equals(plan), "het plan moet door de connector veranderen");
         // De gang die erin steekt: haar lucht blijft binnen de kubus van de eerdere kamers weg (KeepAir).

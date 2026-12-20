@@ -17,19 +17,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * eigen vakje:
  *
  * <pre>
- *  Room        X    Y    Z    Entry
+ *  Room        Width Height Depth Entry
  *  [stairs   ] [0 ] [-9] [4 ] [1 ]  [x]
  *  [next     ] [0 ] [0 ] [12] [  ]  [x]
  *  [+ Add room]                      [Save] [Cancel]
  * </pre>
- * X Y Z is de afstand van dit blok tot de ingang van die kamer (het midden van haar noordkant); negatief mag, dan steken de
+ * Width (x), Height (y) en Depth (z) zijn de afstand van dit blok tot de ingang van die kamer (het midden van haar noordkant); negatief mag, dan steken de
  * kamers in elkaar. Entry is de hoogte waarop je die kamer binnenkomt (leeg = 1). De kamer "next" is waar de volgende kamer van
  * de ruggengraat begint. Er gaat gewoon tekst naar de server ("kamer dx dy dz [in]" per regel), die hem nakijkt.
  */
 public class ConnectorScreen extends Screen {
     private static final int ROW = 22;
     private static final int W_ROOM = 120;
-    private static final int W_NUM = 40;
+    private static final int W_NUM = 48;
     private static final int GAP = 4;
 
     private final BlockPos pos;
@@ -64,8 +64,8 @@ public class ConnectorScreen extends Screen {
         return (width - tableWidth()) / 2;
     }
 
-    private static final String INTRO = "Each row is a room that hangs on this block. X Y Z = from this block to that room's "
-            + "entrance (its north side, middle). Negative is fine: the rooms then overlap. Entry = the height you walk in at "
+    private static final String INTRO = "Each row is a room that hangs on this block. Width, Height and Depth = how far from this block to "
+            + "that room's entrance (its north side, middle; width = x, height = y, depth = z). Negative is fine: the rooms then overlap. Entry = the height you walk in at "
             + "(empty = 1). The room 'next' = where the next room of the building's spine starts.";
 
     /** De uitleg, afgebroken op de breedte van de tabel (anders loopt hij van het scherm). */
@@ -231,9 +231,9 @@ public class ConnectorScreen extends Screen {
         }
         int head = headerY();
         graphics.drawString(font, "Room", left + 2, head, 0xFFFF55);
-        graphics.drawString(font, "X", left + W_ROOM + GAP + 2, head, 0xFFFF55);
-        graphics.drawString(font, "Y", left + W_ROOM + GAP + (W_NUM + GAP) + 2, head, 0xFFFF55);
-        graphics.drawString(font, "Z", left + W_ROOM + GAP + 2 * (W_NUM + GAP) + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Width", left + W_ROOM + GAP + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Height", left + W_ROOM + GAP + (W_NUM + GAP) + 2, head, 0xFFFF55);
+        graphics.drawString(font, "Depth", left + W_ROOM + GAP + 2 * (W_NUM + GAP) + 2, head, 0xFFFF55);
         graphics.drawString(font, "Entry", left + W_ROOM + GAP + 3 * (W_NUM + GAP) + 2, head, 0xFFFF55);
         if (rows.size() > visibleRows()) {
             graphics.drawString(font, "Scroll for more (" + rows.size() + " rows)", left + 100, height - 24, 0x888888);

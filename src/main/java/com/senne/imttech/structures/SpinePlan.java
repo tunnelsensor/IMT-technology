@@ -103,11 +103,11 @@ public final class SpinePlan {
     /** Een kamer die aan een connectorblok hangt, nog te plaatsen: waar haar ingang komt, en hoe diep in de ketting we zijn. */
     private record Pending(String room, BlockPos entry, int in, String terrain, int depth) {}
 
-    private static final int MAX_CHAIN = 6;
     private static final int MAX_ATTACHED = 48;
 
     /**
-     * Hetzelfde, maar met de connectorblokken van de kamers ({@code connectorsOf}: wat er in het bestand van die kamer staat).
+     * Hetzelfde, maar met de connectorblokken (alleen van de eerste kamer van een rij gelijke kamers, en niet van kamers die zelf
+     * door een connector zijn neergezet) van de kamers ({@code connectorsOf}: wat er in het bestand van die kamer staat).
      * Een regel "next" van een connector bepaalt waar de volgende kamer van de ruggengraat begint (die wint van in/out); elke
      * andere regel zet een kamer erbij, op de offset van het blok. Die kamers komen achter de ruggengraat en vóór de zijkamers
      * in de lijst, als "side" (ze tellen niet als ingang of kern).
@@ -141,7 +141,9 @@ public final class SpinePlan {
                             new BlockPos(origin.getX() + size.getX() - 1, floor, origin.getZ() + slot)});
                 }
                 joint = origin.offset(c, part.out(), size.getZ());
-                for (Connectors.Connector connector : connectorsOf.apply(part.room())) {
+                // Alleen de eerste van een rij gelijke kamers (de trap staat 4-5 keer achter elkaar) gebruikt zijn connector;
+                // anders stapelt hij zich elke keer opnieuw.
+                for (Connectors.Connector connector : i == 0 ? connectorsOf.apply(part.room()) : List.<Connectors.Connector>of()) {
                     for (Connectors.Link link : connector.links()) {
                         BlockPos entry = origin.offset(connector.at()).offset(link.offset());
                         if (link.isNext()) {
@@ -155,7 +157,7 @@ public final class SpinePlan {
             sides.addAll(fillSides(part, slots, random, sizeOf));
         }
         List<Placed> all = new ArrayList<>(axis);
-        // De kamers aan connectorblokken, breed na breed (een kamer aan een connector kan zelf weer een connector hebben).
+        // De kamers aan connectorblokken, breed na breed (zonder ketting: die kamers hebben geen eigen connector).
         for (int i = 0; i < pending.size() && i < MAX_ATTACHED; i++) {
             Pending next = pending.get(i);
             Vec3i size = sizeOf.apply(next.room());
@@ -171,16 +173,7 @@ public final class SpinePlan {
                 keep.add(k);
             }
             all.add(new Placed(next.room(), origin, Rotation.NONE, next.terrain(), true, keep));
-            if (next.depth() < MAX_CHAIN) {
-                for (Connectors.Connector connector : connectorsOf.apply(next.room())) {
-                    for (Connectors.Link link : connector.links()) {
-                        if (!link.isNext()) {
-                            pending.add(new Pending(link.room(), origin.offset(connector.at()).offset(link.offset()), link.in(),
-                                    next.terrain(), next.depth() + 1));
-                        }
-                    }
-                }
-            }
+            // Een kamer die door een connector is neergezet, gebruikt haar eigen connector niet meer (geen ketting).
         }
         all.addAll(sides);
         return all;
