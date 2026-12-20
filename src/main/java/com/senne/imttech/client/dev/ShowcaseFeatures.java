@@ -3150,7 +3150,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
         // ---------------------------------------------------------------- De security door en de lezer (hoofdstuk 12/150)
-        add("Vault door", "Bijgewerkt (2e ronde 20 december): de deur sluit nu aan op het netwerk (zoals een laserzender), dus diagrammen en scripts kunnen hem op naam schakelen; en hij kijkt zoals een laserzender naar het gat als je hem in de gang tegen de muur zet. Bijgewerkt op 20 december: een deurblok dat je in een aambeeld een naam gaf, geeft die naam aan de hele deur; en een deur blijft nu open na \"on\" in een diagram (voorheen viel hij na een seconde dicht als het bovenste blok geen eigen generator had; het onderhoud kost nu 2 per tick per blok). Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
+        add("Vault door", "Bijgewerkt (3e ronde 20 december): naast de deur staat nu een kern met een netwerkkabel, en een knop \"Door button\"; het diagram \"Door\" van de kern zet de deur open en dicht op zijn naam \"Main door\" (zo zie je dat scripts hem kunnen schakelen), en het onderhoud is gelijk aan een laserzender (10 per tick). Bijgewerkt (2e ronde 20 december): de deur sluit nu aan op het netwerk (zoals een laserzender), dus diagrammen en scripts kunnen hem op naam schakelen; en hij kijkt zoals een laserzender naar het gat als je hem in de gang tegen de muur zet. Bijgewerkt op 20 december: een deurblok dat je in een aambeeld een naam gaf, geeft die naam aan de hele deur; en een deur blijft nu open na \"on\" in een diagram (voorheen viel hij na een seconde dicht als het bovenste blok geen eigen generator had; het onderhoud kost nu 2 per tick per blok). Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
                 + "naam (\"Security door\" in de bril, de stem of een diagram): twee bladen schuiven terug naar de zijkanten; dan gaat hij "
@@ -3177,14 +3177,37 @@ final class ShowcaseFeatures {
                         }
                     }
                     player.getInventory().add(new ItemStack(ModItems.VAULT_DOOR.get(), 4));
+                    // Een kern met een netwerkkabel naar de deur, en een knop: het diagram zet de deur open en dicht op zijn naam.
+                    BlockPos core = base.offset(-1, 0, 0);
+                    powerAt(level, core.below());
+                    level.setBlockAndUpdate(core, ModBlocks.SECURITY_CORE.get().defaultBlockState());
+                    if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                        be.setOwner(player);
+                        be.resetAccessForNewOwner();
+                        be.ensureSystem(level);
+                        be.setPassword("abcd12", level.random);
+                    }
+                    com.senne.imttech.energy.Cables.add(com.senne.imttech.energy.CableKind.NETWORK, level, base, player.getUUID());
+                    placeControl(level, player, base.offset(0, 0, 1), ModBlocks.NETWORK_BUTTON.get().defaultBlockState(), "Door button");
+                    BlockPos doorPos = base.offset(1, 0, 0);
+                    com.senne.imttech.redstone.DeviceNames.register(player, com.senne.imttech.vault.VaultDoorBlock.group(level, doorPos), doorPos,
+                            "imt.imttech.vault_door.default_name");
+                    com.senne.imttech.redstone.DeviceNames.rename(player, com.senne.imttech.vault.VaultDoorBlock.group(level, doorPos), doorPos,
+                            "Main door", "imt.imttech.vault_door.default_name");
+                    if (level.getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                        var graph = com.senne.imttech.logic.program.GraphConverter.toGraph(
+                                com.senne.imttech.logic.program.ScriptParser.parse(DOOR_CODE), null);
+                        be.logic().remove("Door");
+                        be.logic().put(null, new com.senne.imttech.logic.program.LogicProgram("Door", true, graph, DOOR_CODE));
+                        be.setChanged();
+                        com.senne.imttech.logic.LogicDevices.refresh(level, be);
+                        com.senne.imttech.security.SecurityDevices.forget(level, be);
+                        com.senne.imttech.logic.LogicServer.forgetAll();
+                    }
                 })
                 .pause(80)
-                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
-                        player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.ON, 0))
-                .pause(100)
-                .onServer(0, player -> com.senne.imttech.redstone.ImtRedstone.switchAt(player.serverLevel(),
-                        player.blockPosition().offset(-2, 0, -4), -1, com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0))
-                .pause(80));
+                .onServer(0, player -> useControl(player, player.blockPosition().offset(-3, 0, -3)))
+                .pause(240));
         add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
                 yard(11), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3292,7 +3315,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
         // ---------------------------------------------------------------- Grondstoffen: pomp, zeef, smelter en band (hoofdstuk 142)
-        add("Pump and sieve", "Bijgewerkt (2e ronde 20 december): geen dubbele vlakken meer in de onderkant van de zeef. Bijgewerkt op 20 december: voorwerpen op een band zijn nu echte voorwerpen (zie Belt); de zeef pakt wat de band eraan geeft. Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
+        add("Pump and sieve", "Bijgewerkt (3e ronde 20 december): pijpen sluiten nu aan op het zeefblok en brengen er water naartoe. Bijgewerkt (2e ronde 20 december): geen dubbele vlakken meer in de onderkant van de zeef. Bijgewerkt op 20 december: voorwerpen op een band zijn nu echte voorwerpen (zie Belt); de zeef pakt wat de band eraan geeft. Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
                 + "voor zijn scherm). In je hotbar: de meshes (touw, ijzer, diamant: hoe beter het mesh, hoe meer kans op de "
@@ -3343,7 +3366,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
                 })
                 .pause(400));
-        add("Belt", "Bijgewerkt (2e ronde 20 december): echte bochten (een gebogen band met pijlen over de boog), één band met een voorwerp laat de hele keten lopen, en voorwerpen op de band kun je niet per ongeluk oppakken. Bijgewerkt op 20 december, zoals bij Create: voorwerpen liggen echt op de band en rijden mee (ook wat je erop gooit, elk voorwerp); aan het eind vallen ze eraf als er geen blok staat, of liggen ze tegen een muur; één band met stroom voedt alle banden die eraan vastzitten; de pijlen lopen alleen als er iets op ligt. Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
+        add("Belt", "Bijgewerkt (3e ronde 20 december): de bocht is nu een gebogen band (vijf stukjes), zonder het vierkante blok eromheen. Bijgewerkt (2e ronde 20 december): echte bochten (een gebogen band met pijlen over de boog), één band met een voorwerp laat de hele keten lopen, en voorwerpen op de band kun je niet per ongeluk oppakken. Bijgewerkt op 20 december, zoals bij Create: voorwerpen liggen echt op de band en rijden mee (ook wat je erop gooit, elk voorwerp); aan het eind vallen ze eraf als er geen blok staat, of liggen ze tegen een muur; één band met stroom voedt alle banden die eraan vastzitten; de pijlen lopen alleen als er iets op ligt. Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
                 yard(7), 180, 20, s -> s
@@ -5487,6 +5510,14 @@ final class ShowcaseFeatures {
     static final BlockPos NET_BUTTON = NET_YARD.north(2).east();
 
     /** Het diagram van de hendel en de knop. */
+    /** De security door op een knop: open, even wachten, dicht (door de naam van de deur). */
+    private static final String DOOR_CODE = """
+            when button("Door button"):
+                on("Main door")
+                wait(4)
+                off("Main door")
+            """;
+
     private static final String CONTROLS_CODE = """
             # No redstone: they reach the server over their network cable
             when lever("Night mode"):

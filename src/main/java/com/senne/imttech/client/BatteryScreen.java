@@ -227,8 +227,13 @@ public class BatteryScreen extends Screen {
         }
         int n = Math.max(made.length, used.length);
         if (n < 2) {
-            g.drawString(font, Component.translatable("screen.imttech.grid.measuring"), x + 4, y + GRAPH_H / 2 - 4,
-                    HudStyle.argb(170, HudStyle.WHITE), false);
+            // In het vak blijven: de tekst breekt af op de breedte van de grafiek.
+            var lines = font.split(Component.translatable("screen.imttech.grid.measuring"), GRAPH_W - 8);
+            int ly = y + GRAPH_H / 2 - lines.size() * 5;
+            for (var line : lines) {
+                g.drawString(font, line, x + 4, ly, HudStyle.argb(170, HudStyle.WHITE), false);
+                ly += 10;
+            }
         } else {
             plot(g, x, y, made, top, HudStyle.argb(255, HudStyle.GREEN));
             plot(g, x, y, used, top, HudStyle.argb(255, HudStyle.ORANGE));

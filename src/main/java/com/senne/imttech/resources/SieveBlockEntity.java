@@ -90,6 +90,56 @@ public class SieveBlockEntity extends BaseContainerBlockEntity implements Worldl
         return added;
     }
 
+    /** Water uit een pijp (van een Pomp): het zeefblok neemt alleen water aan, tot zijn tank vol is. */
+    private final net.neoforged.neoforge.fluids.capability.IFluidHandler fluids = new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+            return water <= 0 ? net.neoforged.neoforge.fluids.FluidStack.EMPTY
+                    : new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, water);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return tank();
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+            return stack.getFluid() == net.minecraft.world.level.material.Fluids.WATER;
+        }
+
+        @Override
+        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            if (resource.getFluid() != net.minecraft.world.level.material.Fluids.WATER) {
+                return 0;
+            }
+            int moved = Math.max(0, Math.min(resource.getAmount(), tank() - water));
+            if (moved > 0 && action.execute()) {
+                addWater(moved);
+            }
+            return moved;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+        }
+    };
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler fluids() {
+        return fluids;
+    }
+
     public static boolean isSievable(ItemStack stack) {
         return stack.is(Items.SAND) || stack.is(Items.GRAVEL);
     }

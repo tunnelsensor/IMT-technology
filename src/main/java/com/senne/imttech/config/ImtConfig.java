@@ -332,7 +332,7 @@ public final class ImtConfig {
         public static float LASER_BRIDGE_UPKEEP = 10.0f;
         /** Stroom per tick van een OPEN vault door (hoofdstuk 167). Dicht kost hij niets; zonder stroom valt hij dicht. */
         @Tunable(value = "Energy per tick an OPEN vault door uses (closed is free; without power it closes by itself)", energy = true)
-        public static float VAULT_DOOR_UPKEEP = 2.0f;
+        public static float VAULT_DOOR_UPKEEP = 10.0f;
         /** Hoofdstuk 179: zo lang schuiven de bladen van een security door naar het midden of terug (ticks). */
         @Tunable(value = "Ticks the leaves of a security door take to slide shut or open", min = 1, max = 400)
         public static float VAULT_DOOR_SLIDE_TICKS = 30.0f;

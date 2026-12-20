@@ -326,6 +326,21 @@ public final class ResourceGameTests {
         helper.succeedWhen(() -> check(tank.waterAmount() > 0, "Met stroom had er water in de tank moeten komen"));
     }
 
+    /** Een Pomp op water duwt het door pijpen in een zeefblok, ook als dat niet recht voor de pomp staat. */
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "resources")
+    public static void pump_pipes_water_into_a_sieve(GameTestHelper helper) {
+        BlockPos pump = new BlockPos(6, 3, 6);
+        helper.setBlock(pump.below(), Blocks.WATER);
+        helper.setBlock(pump.east(), ModBlocks.PIPE.get());
+        helper.setBlock(pump.east(2), ModBlocks.PIPE.get());
+        helper.setBlock(pump.east(3), ModBlocks.SIEVE.get());
+        helper.setBlock(pump, ModBlocks.PUMP.get().defaultBlockState().setValue(com.senne.imttech.resources.PumpBlock.FACING, Direction.WEST));
+        power(helper, pump.north());
+        check(helper.getBlockState(pump.east(2)).getValue(com.senne.imttech.resources.PipeBlock.SIDES.get(Direction.EAST)), "De pijp sluit niet aan op het zeefblok");
+        var sieve = (SieveBlockEntity) helper.getBlockEntity(pump.east(3));
+        helper.succeedWhen(() -> check(sieve.water() > 0, "Er had water in het zeefblok moeten komen"));
+    }
+
     /** Het vloeibare ijzer is een echte vloeistof: de smelter laat het eruit, een gietvorm neemt het aan, ander water niet. */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "resources")
     public static void molten_iron_is_a_real_fluid(GameTestHelper helper) {

@@ -50,7 +50,7 @@ public class PipeBlock extends Block {
     private static boolean connects(BlockGetter level, BlockPos pos, Direction dir) {
         BlockState other = level.getBlockState(pos.relative(dir));
         return other.getBlock() instanceof PipeBlock || other.getBlock() instanceof CastBlock
-                || other.getBlock() instanceof SmelterBlock || other.getBlock() instanceof PumpBlock;
+                || other.getBlock() instanceof SmelterBlock || other.getBlock() instanceof PumpBlock || other.getBlock() instanceof SieveBlock;
     }
 
     private BlockState withSides(BlockGetter level, BlockPos pos) {

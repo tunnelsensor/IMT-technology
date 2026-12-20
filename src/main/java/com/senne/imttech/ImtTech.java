@@ -140,6 +140,8 @@ public class ImtTech {
                     ModBlockEntities.SMELTER.get(), (smelter, side) -> smelter.fluids());
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                     ModBlockEntities.CAST.get(), (cast, side) -> cast.fluids());
+            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                    ModBlockEntities.SIEVE.get(), (sieve, side) -> sieve.fluids());
             event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                     ModBlockEntities.BELT.get(), (belt, side) -> belt.handler());
         });
