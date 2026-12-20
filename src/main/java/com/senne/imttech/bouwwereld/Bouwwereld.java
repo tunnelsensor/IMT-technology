@@ -143,6 +143,11 @@ public final class Bouwwereld {
         return Kavels.get(server).at(pos) != null;
     }
 
+    /** Mag deze speler een apparaat op een kavel een naam geven, ook zonder kern? Alleen in de bouwwereld, met cheats, in creative. */
+    public static boolean mayNameDevices(net.minecraft.server.level.ServerPlayer player, BlockPos pos) {
+        return ENABLED && player.hasPermissions(2) && player.isCreative() && isRoomPlot(player.serverLevel(), pos);
+    }
+
     /**
      * Hoofdstuk 165a stap 3: mag deze speler de desktop van deze kern openen en hem programmeren alsof hij de eigenaar is? Alleen
      * in de bouwwereld, alleen voor een kern van niemand (Biebia's systeem) op een kavel, en alleen met cheats (zoals /bw).

@@ -155,7 +155,16 @@ public final class ImtRedstone {
         int network = !needsNetwork(level, pos) ? RelayEditPayload.NO_NEED
                 : offline(level, pos) ? RelayEditPayload.OFFLINE : RelayEditPayload.ONLINE;
         boolean mayRename = relay != null && core != null && Networks.mayName(player, core);
-        ModNetwork.sendTo(player, new RelayEditPayload(pos.immutable(), relay == null ? "" : relay.name(), group,
+        String shown = relay == null ? "" : relay.name();
+        if (com.senne.imttech.bouwwereld.Bouwwereld.mayNameDevices(player, pos)) {
+            // De bouwwereld: de naam staat in het blok zelf (ook op een kavel zonder kern) en gaat mee in het kamerbestand.
+            mayRename = true;
+            String[] carried = Networks.carried(level, members);
+            if (relay == null && carried != null) {
+                shown = carried[0];
+            }
+        }
+        ModNetwork.sendTo(player, new RelayEditPayload(pos.immutable(), shown, group,
                 core == null ? "" : core.hostname(), network, mayRename));
     }
 
@@ -457,6 +466,18 @@ public final class ImtRedstone {
         }
         ServerLevel level = player.serverLevel();
         SecurityCoreBlockEntity core = Networks.coreOf(level, pos);
+        if (com.senne.imttech.bouwwereld.Bouwwereld.mayNameDevices(player, pos)) {
+            String built = clean(name, DeviceNames.MAX_NAME, "");
+            if (!built.isEmpty()) {
+                List<BlockPos> members = Networks.members(level, pos);
+                Networks.carry(level, members, built, null);
+                if (core != null) {
+                    Networks.rename(level, members, pos, built);
+                }
+                tell(player, Component.translatable("imt.imttech.msg.relay_renamed", built), ImtMessagePayload.Level.SETTING);
+            }
+            return;
+        }
         if (core == null) {
             tell(player, Component.translatable("imt.imttech.msg.device_no_network",
                     Component.translatable("block.imttech.relay")), ImtMessagePayload.Level.WARNING);
