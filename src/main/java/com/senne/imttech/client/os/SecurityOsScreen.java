@@ -69,6 +69,8 @@ public class SecurityOsScreen extends Screen {
          * wat andere kernen hierheen forwarden. Vlak voor Settings, zodat alle andere icoontjes op hun plek blijven.
          */
         FORWARD("Forward", ">>", 400, 210),
+        /** Hoofdstuk 152: de tutorials (blokjes en code) en een weg naar How it works; alleen op de kern zelf. */
+        BROWSER("Browser", "W", 420, 226),
         /** Hoofdstuk 54: rechts de apps op het bureaublad (aan/uit, in twee kolommen), dus breder. */
         SETTINGS("Settings", "S", 400, 200);
 
@@ -158,6 +160,7 @@ public class SecurityOsScreen extends Screen {
     private final MonitorApp monitor = new MonitorApp(this);
     private final BackupApp backup = new BackupApp(this);
     private final ForwardApp forward = new ForwardApp(this);
+    private final BrowserApp browser = new BrowserApp(this);
     private final ZoneApp zone = new ZoneApp(this);
     private final LogsApp logs = new LogsApp(this);
     /** Kwam de eerste momentopname al binnen? (Dan weten we of er al een wachtwoord is.) */
@@ -540,10 +543,16 @@ public class SecurityOsScreen extends Screen {
         robots.tourSquad();
     }
 
-    /** Alleen voor de screenshot-rondleiding: in de app Logic de Help scrollen tot dit kopje (hoofdstuk 23). */
+    /** Alleen voor de screenshot-rondleiding: in de app Browser de blokjes (true) of de code (false) tonen. */
+    public void tourBrowserBlocks(boolean show) {
+        openApp(App.BROWSER);
+        browser.tourBlocks(show);
+    }
+
+    /** Alleen voor de screenshot-rondleiding: de app Browser (hoofdstuk 152, de plek van de oude Help), op deze tutorial. */
     public void tourLogicHelpAt(String header) {
-        openApp(App.LOGIC);
-        logic.tourHelpAt(header);
+        openApp(App.BROWSER);
+        browser.tourSelect(header);
     }
 
     /** Alleen voor de screenshot-rondleiding: de knop Save van de app Logic. */
@@ -941,6 +950,7 @@ public class SecurityOsScreen extends Screen {
             case LOGIC -> logic.mouseClicked(font, contentArea(win), mx, my, button);
             case BACKUP -> backup.mouseClicked(font, contentArea(win), mx, my);
             case FORWARD -> forward.mouseClicked(font, contentArea(win), mx, my);
+            case BROWSER -> browser.mouseClicked(font, contentArea(win), mx, my);
             case MONITOR -> monitor.mouseClicked(font, contentArea(win), mx, my);
             case ZONE -> zone.mouseClicked(font, contentArea(win), mx, my);
             case COMPUTERS -> computers.mouseClicked(font, contentArea(win), mx, my);
@@ -1047,6 +1057,7 @@ public class SecurityOsScreen extends Screen {
             case MONITOR -> monitor.mouseScrolled(scrollY);
             case BACKUP -> backup.mouseScrolled(scrollY);
             case FORWARD -> forward.mouseScrolled(scrollY);
+            case BROWSER -> browser.mouseScrolled(scrollY);
             case COMPUTERS -> computers.mouseScrolled(scrollY);
             case LOGS -> logs.mouseScrolled(scrollY);
             default -> win.scroll = Math.max(0, win.scroll - (int) Math.signum(scrollY) * 3);
@@ -1411,6 +1422,7 @@ public class SecurityOsScreen extends Screen {
             case MONITOR -> monitor.render(g, font, area, mouseX, mouseY, partialTick);
             case BACKUP -> backup.render(g, font, area, mouseX, mouseY, partialTick);
             case FORWARD -> forward.render(g, font, area, mouseX, mouseY, partialTick);
+            case BROWSER -> browser.render(g, font, area, mouseX, mouseY, partialTick);
             case ZONE -> zone.render(g, font, area, mouseX, mouseY, partialTick);
             case COMPUTERS -> computers.render(g, font, area, mouseX, mouseY, partialTick);
             case FILES -> files.render(g, font, area, mouseX, mouseY, partialTick);

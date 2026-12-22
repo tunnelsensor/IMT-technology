@@ -10716,6 +10716,17 @@ Huidige stand: de kern schrijft nu zelf logs (login, login_fail, trap, entry, de
 
 Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, trap, ...) komen er allemaal; welke precies, bepalen we bij de bouw.
 
+### 152. Een browser op de core, met de tutorials (19 november) ✅ GEBOUWD (22 december)
+
+Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
+
+- [x] **De browser staat op de security core**: de app **Browser** (icoontje W) in de Security OS-desktop, niet op een Computer of de telefoon (die kennen hem niet in hun lijst). Het Help-paneel van de app Logic is weg, met de knop, de code en het hernoemen van lezers daarin (dat kan in Devices).
+- [x] **How it works blijft**: een tutorial met een onderwerp heeft een knop **How it works** die er heen springt.
+- [x] **Elke tutorial: blokken én lijncode**: 27 tutorials in 8 groepen (`Tutorials.java`, pakket `logic.program`), elk met één voorbeeld; de knoppen **Code** en **Blocks** tonen dezelfde code (GraphConverter). De test `browser_tutorials_are_valid_code` haalt elk voorbeeld door de echte parser, zet het om naar blokjes en controleert de How it works-verwijzing.
+- [x] **Opslag programmeren makkelijker**: mijn invulling: de tutorial "Fill a chest: a whole storage program" in RC Car and storage.
+
+Mijn invullingen (zeg het als je iets anders wil): alleen lezen (je kopieert niets uit de Browser, je typt het zelf in Logic met Ctrl+Spatie); geen protocol (alles zit in de client en de gedeelde tutorialtekst). Daardoor is de lijst met alle functies per soort programma (wat een RC Car of robot kent, de pinnen van je robots) uit het Help-paneel niet in de Browser terug: de Browser heeft per onderwerp één voorbeeld. Wil je ook een overzicht van alle functies, dan is dat een vervolg.
+
 ### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
 
 - [x] **Remote starten vanaf je laptop**: je start een training vanaf de Hacking Laptop, ook van buiten de basis.

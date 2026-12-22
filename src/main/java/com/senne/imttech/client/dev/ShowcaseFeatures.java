@@ -1243,6 +1243,27 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // ---- De Browser op de core (hoofdstuk 152)
+        add("Browser app", "Hoofdstuk 152. De app Browser op de beveiligingskern (het Help-paneel van Logic is weg). Links de "
+                + "tutorials per groep, rechts wat het doet en het ene voorbeeld, als Code en als Blocks. Eerst een tutorial voor "
+                + "een deur met een keycard (met een knop naar How it works), daarna dezelfde code als blokjes, en dan een "
+                + "tutorial van de RC Car met het opslagprogramma.",
+                towerPoint(12.5, 57, 20.5), 90, 12, s -> {
+            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            s.onServer(0, player -> {
+                claimTowerCore(player, core);
+                com.senne.imttech.security.os.SecurityOs.open(player, core);
+            })
+                    .pause(60)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Open a door for a valid card")))
+                    .pause(110)
+                    .step(0, () -> desktop(os -> os.tourBrowserBlocks(true)))
+                    .pause(110)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Fill a chest: a whole storage program")))
+                    .pause(110)
+                    .close(20);
+        });
+
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
                 + "Rechtsklik met een lege hand op de kern opent hem: sleepbare vensters, icoontjes links en een "
                 + "taakbalk. Achter elkaar: Files met de map /etc (security.conf is een systeembestand: SYS, "

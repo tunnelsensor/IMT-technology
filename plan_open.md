@@ -300,17 +300,6 @@ Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanne
 Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
 
 - [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
-### 152. Een browser op de core, met de tutorials (19 november)
-
-Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
-
-Huidige stand: het Help-menu zit in de Logic-app. "How it works" (hoofdstuk 63) is de animatie-uitleg.
-
-- [ ] **De browser staat op de security core**: je opent de tutorials vanaf de core; het Help-menu voor de code gaat weg.
-- [ ] **How it works blijft**: de browser is een makkelijke weg ernaartoe.
-- [ ] **Elke tutorial: blokken én lijncode**: voor elk ding één nuttig voorbeeld, in beide vormen.
-- [ ] **Opslag programmeren makkelijker**: het opslagsysteem (hoofdstuk 113) vanzelfsprekender maken. Mijn invulling: eerst een voorbeeld van het hele opslagprogramma in de browser, en de blokken zo dat je ze vanzelf vindt.
-
 ### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november)
 
 Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.

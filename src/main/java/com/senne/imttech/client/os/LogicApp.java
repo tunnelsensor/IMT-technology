@@ -60,6 +60,7 @@ final class LogicApp {
     private static final int ROW = 12;
     private static final int TOOLBAR = OsDraw.BUTTON_H + 4;
     private static final int STATUS = 11;
+    /** Hoe breed het paneel Templates rechts naast de code is. */
     private static final int HELP_W = 152;
 
     /** Eén diagram zoals de server het stuurde. */
@@ -114,14 +115,9 @@ final class LogicApp {
     private long confirmUntil;
 
     private @Nullable EditBox nameBox;
-    private boolean helpOpen;
-    private int helpScroll;
     private int sideScroll;
-    /** Bij Help: welke lezer of welk paneel je een andere naam geeft (of null). */
-    private @Nullable CompoundTag renaming;
-    private @Nullable EditBox renameBox;
 
-    /** Rechts het paneel Templates in plaats van Help (hoofdstuk 125)? Nooit allebei. */
+    /** Rechts het paneel Templates (hoofdstuk 125)? */
     private boolean templatesOpen;
     private int templateScroll;
     /** In het paneel Templates: de naam waaronder je de code bewaart. */
@@ -183,16 +179,6 @@ final class LogicApp {
             nameBox.setTextColor(HudStyle.argb(255, HudStyle.WHITE));
         }
         return nameBox;
-    }
-
-    private EditBox renameBox() {
-        if (renameBox == null) {
-            renameBox = new EditBox(Minecraft.getInstance().font, 0, 0, 80, 10, Component.literal("Name"));
-            renameBox.setBordered(false);
-            renameBox.setMaxLength(24);
-            renameBox.setTextColor(HudStyle.argb(255, HudStyle.WHITE));
-        }
-        return renameBox;
     }
 
     private EditBox templateNameBox() {
@@ -346,11 +332,7 @@ final class LogicApp {
      * nalezing: anders hernoemde je ongezien het programma dat open stond, en bewaarde het sluiten van de desktop dat).
      */
     private void clearTextFocus() {
-        renaming = null;
         nameBox().setFocused(false);
-        if (renameBox != null) {
-            renameBox.setFocused(false);
-        }
         if (templateNameBox != null) {
             templateNameBox.setFocused(false);
         }
@@ -399,7 +381,6 @@ final class LogicApp {
         loadedName = entry.name();
         nameBox().setValue(entry.name());
         clearTextFocus();
-        helpOpen = false;
         templatesOpen = false;
         confirm = null;
         show("Locked: you can use it, not read it", OsDraw.GREY);
@@ -755,9 +736,6 @@ final class LogicApp {
         templateScroll = 0;
         // Typen gaat naar de code (de nalezing: stond het naamvak van Templates nog aan, dan kwam je code daarin).
         nameBox().setFocused(false);
-        if (renameBox != null) {
-            renameBox.setFocused(false);
-        }
         if (templateNameBox != null) {
             templateNameBox.setValue("");
             templateNameBox.setFocused(false);
@@ -951,28 +929,18 @@ final class LogicApp {
         int top = a.y() + TOOLBAR;
         hoverHint = "";
         hintRows.clear();
-        // Rechts: Help (bij de code).
-        int rx = a.x() + a.w();
-        for (String label : panelButtons().reversed()) {
-            rx -= OsDraw.buttonWidth(font, label);
-            panelButton(g, font, rx, a.y(), label, helpOpen, HudStyle.ORANGE);
-            rx -= 3;
-        }
         if (locked) {
             renderLockedPage(g, font, x0, top, width, a.h() - TOOLBAR - STATUS);
         } else if (mode == Mode.BLOCKS) {
             canvas.render(g, font, x0, top, width, a.h() - TOOLBAR - STATUS, mx, my, partialTick);
         } else {
-            // De editor, met rechts Help of Templates als dat open is.
-            boolean panel = helpOpen || templatesOpen;
-            int editorW = panel ? width - HELP_W - 4 : width;
+            // De editor, met rechts Templates als dat open is.
+            int editorW = templatesOpen ? width - HELP_W - 4 : width;
             int editorH = a.h() - TOOLBAR - STATUS;
             editor.setBounds(x0, top, editorW, editorH);
             editor.render(g, mx, my);
             renderEmptyHint(g, font, x0, top, editorW, editorH, mx, my);
-            if (helpOpen) {
-                renderHelp(g, font, x0 + editorW + 4, top, HELP_W, editorH, mx, my, partialTick);
-            } else if (templatesOpen) {
+            if (templatesOpen) {
                 renderTemplates(g, font, x0 + editorW + 4, top, HELP_W, editorH, mx, my, partialTick);
             }
         }
@@ -986,9 +954,6 @@ final class LogicApp {
     private int nameWidth(Font font, SecurityOsScreen.Area a) {
         int x0 = a.x() + SIDE + 6;
         int room = a.x() + a.w() - x0 - font.width("Name") - 8;
-        for (String label : panelButtons()) {
-            room -= OsDraw.buttonWidth(font, label) + 3;
-        }
         room -= 1;
         for (String label : toolbar()) {
             room -= OsDraw.buttonWidth(font, label) + 3;
@@ -1015,21 +980,12 @@ final class LogicApp {
         return List.of(view, "Check", "Save", entry.on() ? "Off" : "On", "Delete");
     }
 
-    /**
-     * De knoppen helemaal rechts in de knoppenbalk: Help (alleen bij de code). De knop Templates (hoofdstuk 125) staat
-     * links onder je diagrammen: in de knoppenbalk is op een klein scherm geen plek meer (1280 x 720: dan schoof hij over
-     * Delete). Help en Templates openen allebei rechts een paneel; nooit twee tegelijk.
-     */
-    private List<String> panelButtons() {
-        return mode == Mode.CODE && !currentLocked() ? List.of("Help") : List.of();
-    }
-
     /** Waar de knop Templates staat: onderaan in de lijst met diagrammen (alleen als er een programma open is). */
     private static int templatesButtonY(SecurityOsScreen.Area a) {
         return a.y() + a.h() - 34 - OsDraw.BUTTON_H - 3;
     }
 
-    /** Een knop die het paneel rechts opent (Help, Templates): met een streepje eronder als dat paneel open is. */
+    /** Een knop die het paneel rechts opent (Templates): met een streepje eronder als dat paneel open is. */
     private static void panelButton(GuiGraphics g, Font font, int x, int y, String label, boolean open, int accent) {
         int w = OsDraw.button(g, font, x, y, label, true, accent);
         if (open) {
@@ -1437,535 +1393,10 @@ final class LogicApp {
         screen.send("sd_delete", args);
     }
 
-    // ================================================================ Help
-
-    /** Eén regel in het Help-paneel: een kopje, of iets dat je kunt invoegen (met uitleg). */
-    private record HelpLine(String label, @Nullable String insert, String tip, int colour, @Nullable CompoundTag input) {}
-
-    private List<HelpLine> helpLines() {
-        if (kind == ProgramKind.CAR) {
-            return carHelpLines(); // hoofdstuk 119: wat een RC Car kent
-        }
-        List<HelpLine> lines = new ArrayList<>();
-        String reader = firstInput(Op.KEYCARD);
-        String panel = firstInput(Op.CODEPANEL);
-        String button = firstInput(Op.BUTTON);
-        String lever = firstInput(Op.LEVER);
-        String console = firstInput(Op.REQUEST);
-        List<String> outputs = new ArrayList<>();
-        for (Tag tag : info().getList("outputs", Tag.TAG_STRING)) {
-            outputs.add(tag.getAsString());
-        }
-        String device = outputs.isEmpty() ? "Lamp" : outputs.getFirst();
-        boolean server = kind == ProgramKind.SERVER;
-        lines.add(header("START WITH (when)"));
-        if (server) {
-        lines.add(item("keycard(...)", "when keycard(\"" + (reader == null ? "Reader 1" : reader) + "\"):\n    if card.valid:\n        accept()\n    else:\n        deny()\n", Op.KEYCARD));
-        lines.add(item("codepanel(...)", "when codepanel(\"" + (panel == null ? "Panel 1" : panel) + "\"):\n    if code == \"1234\":\n        accept()\n    else:\n        deny()\n", Op.CODEPANEL));
-        lines.add(item("button(...)", "when button(\"" + (button == null ? "Button 1" : button) + "\"):\n    say(player.name + \" pressed the button\")\n", Op.BUTTON));
-        lines.add(item("lever(...)", "when lever(\"" + (lever == null ? "Lever 1" : lever) + "\"):\n    if lever.on:\n        on(\"" + device + "\")\n    else:\n        off(\"" + device + "\")\n", Op.LEVER));
-        lines.add(item("request(...)", "when request(\"" + (console == null ? "Console 1" : console) + "\"):\n    if request.accepted:\n        pulse(\"" + device + "\", 5)\n    else:\n        say(player.name + \" was denied\")\n", Op.REQUEST));
-        lines.add(item("turned_on(...)", "when turned_on(\"" + device + "\"):\n    pass\n", Op.TURNED_ON));
-        lines.add(item("turned_off(...)", "when turned_off(\"" + device + "\"):\n    pass\n", Op.TURNED_OFF));
-        lines.add(item("message(...)", "when message(\"intruder\"):\n    alarm(\"Intruder seen by \" + sender.name)\n", Op.MESSAGE));
-        } else {
-            lines.add(item("started", kind == ProgramKind.DRONE
-                    ? "when started:\n    up(2)\n    while true:\n        forward(3)\n        turn_right()\n"
-                    : "when started:\n    while true:\n        forward(3)\n        turn_right()\n", Op.STARTED));
-            lines.add(item("ordered(...)", "when ordered(\"attack\"):\n    goto(order.x, order.y, order.z)\n", Op.ORDERED));
-            // Hoofdstuk 60: de zintuigen van een bewaker.
-            lines.add(item("heard", "when heard:\n    goto(sound.x, sound.y, sound.z)\n", Op.HEARD));
-            lines.add(item("spotted", "when spotted:\n    send(\"contact\")\n    aim(target.x, target.y, target.z)\n    write(laserPin, true)\n", Op.SPOTTED));
-            lines.add(item("body_seen", "when body_seen:\n    send(\"man down\")\n", Op.BODY_SEEN));
-        }
-        lines.add(item("every(10)", "when every(10):\n    pass\n", Op.EVERY));
-        lines.add(header("DO (actions)"));
-        lines.add(item("on / off / toggle", "on(\"" + device + "\")", Op.ON));
-        lines.add(item("pulse(..., 3)", "pulse(\"" + device + "\", 3)", Op.PULSE));
-        lines.add(item("wait(2)", "wait(2)", Op.WAIT));
-        if (server) {
-            lines.add(item("accept() / deny()", "accept()", Op.ACCEPT));
-        }
-        lines.add(item("say(...)", "say(\"Someone is at the door\")", Op.SAY));
-        lines.add(item("alarm(...)", "alarm(\"Intruder!\")", Op.ALARM));
-        lines.add(item("log(...)", "log(\"Door opened\")", Op.LOG));
-        if (server) {
-            // Hoofdstuk 136: de speakers van je basis (de geluiden staan in Files > sounds).
-            lines.add(item("playsound(..., \"all\")", "playsound(\"siren\", \"all\")", Op.PLAYSOUND));
-            lines.add(item("playtext(..., \"all\")", "playtext(\"Alarm armed\", \"all\")", Op.PLAYTEXT));
-        }
-        if (server) {
-            // Je robots een opdracht geven (hoofdstuk 23).
-            lines.add(header("ROBOTS"));
-            lines.add(item("order(..., \"attack\")", "order(\"Guard 1\", \"attack\", sender.x, sender.y, sender.z)", Op.ORDER));
-            lines.add(item("activate(...)", "activate(\"Guard 1\")", Op.ACTIVATE));
-            lines.add(item("deactivate(...)", "deactivate(\"Guard 1\")", Op.DEACTIVATE));
-            // Squads (hoofdstuk 26): een naam mag een squad zijn.
-            lines.add(item("squad_down(...)", "when squad_down(\"Wave 1\"):\n    activate(\"Wave 2\")\n", Op.SQUAD_DOWN));
-            lines.add(new HelpLine("if active(\"Wave 1\") == 0:", "if active(\"Wave 1\") == 0:\n    pass",
-                    Expr.Function.ACTIVE.help(), HudStyle.WHITE, null));
-            // Trainingen (hoofdstuk 26).
-            lines.add(header("TRAINING"));
-            lines.add(item("training_started(...)", "when training_started(\"Bootcamp\"):\n    say(\"Good luck, \" + trainee)\n",
-                    Op.TRAINING_STARTED));
-            lines.add(item("training_hit(...)", "when training_hit(\"Bootcamp\"):\n    say(trainee + \" has \" + lives + \" lives left\")\n",
-                    Op.TRAINING_HIT));
-            lines.add(item("training_ended(...)", "when training_ended(\"Bootcamp\"):\n    if passed:\n        say(\"Well done, \" + trainee)\n",
-                    Op.TRAINING_ENDED));
-            lines.add(new HelpLine("trainee, lives, hits, passed", "trainee",
-                    "who trains, lives left (Lethal: 1 until they die), how often hit, and (when ended) if they passed",
-                    HudStyle.WHITE, null));
-            // Hoofdstuk 138: je logboek laten nakijken, en verdachte regels markeren. De uitleg past op twee regels.
-            lines.add(header("WATCH YOUR LOG"));
-            lines.add(item("recognized", "when recognized:\n    if recognized.trusted:\n        on(\"Door\")\n    else:\n        on(\"Alarm\")\n", Op.RECOGNIZED));
-            lines.add(item("seen", "when seen:\n    if seen.trusted:\n        on(\"Door\")\n    else:\n        on(\"Alarm\")\n", Op.SEEN));
-            lines.add(item("logged", "when logged:\n    if log.kind == \"login_fail\":\n        flag(\"Wrong password\")\n", Op.LOGGED));
-            lines.add(item("device_offline", "when device_offline:\n    playtext(\"Device lost\", \"all\")\n", Op.DEVICE_OFFLINE));
-            lines.add(item("flag(...)", "flag(\"Wrong password\")", Op.FLAG));
-            lines.add(new HelpLine("if log.kind == \"trap\":", "if log.kind == \"trap\":\n    flag(\"Trap opened\")",
-                    "log.kind: login_fail, login, trap, entry, device ...", HudStyle.WHITE, null));
-            // Hoofdstuk 148: een inbraak op een open kabel, en jouw lockdown: een poort van een switch uitzetten.
-            lines.add(header("LOCKDOWN"));
-            lines.add(item("network_intrusion", "when network_intrusion:\n    if intrusion.result == \"refused\":\n        port(\"Switch 1\", 3, false)\n        say(\"Intruder at the cable, port 3 is shut\")\n",
-                    Op.NETWORK_INTRUSION));
-            lines.add(item("port(...)", "port(\"Switch 1\", 3, false)", Op.PORT));
-            lines.add(new HelpLine("intrusion.result, .mac, .x/y/z", "intrusion.result",
-                    "refused, joined or copied; the MAC the laptop used; where the cable lies", HudStyle.WHITE, null));
-        } else {
-            // Wat een robot (of een drone, hoofdstuk 25) zelf kan (hoofdstuk 23).
-            String self = kind == ProgramKind.DRONE ? "drone" : "robot";
-            lines.add(header("MOVE"));
-            lines.add(item("forward(3) / back(1)", "forward(3)", Op.FORWARD));
-            lines.add(item("turn_left() / turn_right()", "turn_right()", Op.TURN_RIGHT));
-            if (kind == ProgramKind.DRONE) {
-                lines.add(item("up(2) / down(1)", "up(2)", Op.UP));
-            }
-            lines.add(item("goto(x, y, z)", "goto(" + self + ".x + 5, " + self + ".y, " + self + ".z)", Op.GOTO));
-            lines.add(item("charge() / charge(80)", "if " + self + ".battery < 10:\n    charge()", Op.CHARGE));
-            lines.add(item("stop()", "stop()", Op.STOP));
-            lines.add(header("PINS AND THE SERVER"));
-            lines.add(new HelpLine("scanPin = pin(1)", "scanPin = pin(1)\n", Expr.Function.PIN.help(), 0xF1E87C, null));
-            lines.add(new HelpLine("if read(scanPin):", "if read(scanPin):\n    pass", Expr.Function.READ.help(), HudStyle.WHITE, null));
-            lines.add(item("write(laserPin, true)", "write(laserPin, true)", Op.WRITE));
-            lines.add(item("aim(x, y, z) / aim()", "aim(" + self + ".x, " + self + ".y, " + self + ".z - 5)", Op.AIM));
-            lines.add(item("send(...)", "send(\"intruder\")", Op.SEND));
-            lines.add(new HelpLine("if " + self + ".battery < 10:", "if " + self + ".battery < 10:\n    charge()",
-                    kind == ProgramKind.DRONE
-                            ? "also: drone.x, drone.y, drone.z, drone.height, drone.facing, drone.name, drone.blocked, drone.connected, drone.alert (0-100)"
-                            : "also: robot.x, robot.y, robot.z, robot.facing, robot.name, robot.blocked, robot.connected, robot.alert (0-100)",
-                    HudStyle.WHITE, null));
-            // Wat elke module zegt (read) en doet (write) (hoofdstuk 24).
-            lines.add(header("MODULES (read / write)"));
-            lines.add(new HelpLine("Scan: if read(scanPin):", "if read(scanPin):\n    alarm(\"Intruder near \" + " + self + ".name)",
-                    "true if it sees a player (not through walls; not in creative); write(scanPin, false) = off: it sees nobody",
-                    HudStyle.WHITE, null));
-            lines.add(new HelpLine("Distance: read(distancePin)", "if read(distancePin) < 3:\n    turn_right()",
-                    "blocks to what stands in front of it (99 = nothing, or switched off)", HudStyle.WHITE, null));
-            lines.add(new HelpLine("Face: write(facePin, ...)", "write(facePin, \"strangers\")",
-                    "who it looks for: \"everyone\", \"strangers\", \"trusted\", \"trainee\" or a name; read(facePin) = who it sees; false = off",
-                    0x9ED8FF, null));
-            lines.add(new HelpLine("Laser: write(laserPin, true)", "write(laserPin, true)",
-                    "on: fires whenever ready, at aim(x, y, z) or whom the scan sees (no scan: straight ahead), until false; read = ready to fire",
-                    0x9ED8FF, null));
-            lines.add(new HelpLine("Gun: write(gunPin, true)", "write(gunPin, true)",
-                    "the same, with bullets (Robot Ammo: right-click the " + self + " to load); read = bullets left", 0x9ED8FF, null));
-            lines.add(new HelpLine("Solar: read(solarPin)", "if read(solarPin) > 50:\n    pass",
-                    "how much sun it catches, 0-100 (it charges by itself); write(solarPin, false) = off: it stops charging",
-                    HudStyle.WHITE, null));
-            lines.add(new HelpLine("Camera: read(cameraPin)", "if read(cameraPin):\n    say(\"Someone is watching\")",
-                    "true while someone looks through its eyes (Cameras app); write(cameraPin, false) = off", HudStyle.WHITE, null));
-            lines.add(new HelpLine("Path: read(pathPin)", "goto(10, 64, -20)",
-                    "lets goto(x, y, z) work; read = true while it is on its way; write(pathPin, false) = off: goto is blocked",
-                    HudStyle.WHITE, null));
-        }
-        lines.add(header("CHECK (if)"));
-        if (server) {
-        String group = cardGroups().isEmpty() ? "security" : cardGroups().getFirst();
-        lines.add(new HelpLine("if card.in_group(...):", "if card.in_group(\"" + group + "\"):\n    pass",
-                "a valid card in that keycard group, or in a group inside it (Keycards app)", HudStyle.WHITE, null));
-        lines.add(new HelpLine("if card.valid:", "if card.valid:\n    pass", "written by this network and not blocked", HudStyle.WHITE, null));
-        lines.add(new HelpLine("if code == \"1234\":", "if code == \"1234\":\n    pass", "the code typed on a code panel (between quotes)", HudStyle.WHITE, null));
-        // Hoofdstuk 139: "if player.trusted:" stond hier. Een diagram mag niet meer nagaan wie het was.
-        }
-        // Hoofdstuk 131: de naam mag ook berekend zijn. De uitleg past op de twee regels onder het paneel.
-        lines.add(new HelpLine("if is_on(...):", "if is_on(\"" + device + "\"):\n    pass",
-                "is that device on right now? Also: is_on(f\"gate {i}\")", HudStyle.WHITE, null));
-        lines.add(new HelpLine("if is_night:", "if is_night:\n    pass", server ? "also: is_day, card.number, card.name, player.name (button, lever, request)"
-                : "also: is_day", HudStyle.WHITE, null));
-        lines.add(new HelpLine("if count * 2 - 1 >= 5:", "if count * 2 - 1 >= 5:\n    pass",
-                "calculate with + - * / and brackets (* and / go first); + also glues text: \"Count \" + count",
-                HudStyle.WHITE, null));
-        lines.add(new HelpLine("else: / elif ...:", "else:\n    pass", "what happens when the if is not true", HudStyle.WHITE, null));
-        lines.add(header("NAMES (variables)"));
-        lines.add(new HelpLine("count = 0", "count = 0\n",
-                "At the left edge: a name for the whole program. It keeps its value between runs.", 0xF1E87C, null));
-        // Hoofdstuk 140: het soort-woord voor de naam (zoals bij een parameter), en count += 1.
-        lines.add(new HelpLine("int count = 0", "int count = 0\n",
-                "A name with a type, the type first: int (whole number), float (decimal), string (text) or bool (true/false)."
-                        + " It keeps that type; an int rounds down (7 / 2 = 3).", 0xF1E87C, null));
-        lines.add(new HelpLine("count = count + 1", "count = count + 1",
-                "Inside a when or def: give a name a (new) value. A def has its own names.", 0xF1E87C, null));
-        lines.add(new HelpLine("count += 1", "count += 1",
-                "The short way: the same as count = count + 1. Also -= (subtract), *= (times) and /= (divide).", 0xF1E87C, null));
-        lines.add(new HelpLine("if count >= 3:", "if count >= 3:\n    pass",
-                "Use your name like is_night or card.number. A number stays a number, text stays text.", HudStyle.WHITE, null));
-        lines.add(new HelpLine("say(\"Count: \" + count)", "say(\"Count: \" + count)",
-                "A message (say, log, alarm) or the seconds (wait, pulse) may be calculated: wait(delay * 2)",
-                0x9ED8FF, null));
-        // 19 oktober: tekst met namen erin (jouw notitie: $"dit is de {aantal} test").
-        // Hoofdstuk 135 (jouw wens: "zorg dat een f string bij alles werkt niet enkel bij for loop"): de f staat voorop, en
-        // de uitleg zegt dat het overal werkt waar tekst mag. Elke uitleg past op de twee regels onder het paneel (146 px).
-        lines.add(new HelpLine("say(f\"This is test {count}\")", "say(f\"This is test {count}\")",
-                "Fills in the { }: a name or a sum. Anywhere text goes.", 0x6BE88B, null));
-        // 16 november (hoofdstuk 131): een rijtje apparaten met dezelfde naam en een ander getal. Het label (116 px) en de
-        // uitleg (twee regels) passen in het paneel van 152 px; een klik zet de hele lus in je code.
-        lines.add(new HelpLine("on(f\"gate {i}\") in a loop", "for i in range(3):\n    on(f\"gate {i}\")",
-                "Switches on gate 0, 1 and 2. on(\"gate \" + i) works too.", 0x6BE88B, null));
-        if (server) {
-            // Ook in een when-regel, met een naam van bovenaan (zijn beginwaarde): de when moet zijn apparaat al kennen.
-            lines.add(new HelpLine("when keycard(f\"{room}\"):", "room = \"Lab\"\n\nwhen keycard(f\"{room} door\"):\n    accept()\n",
-                    "A when uses names from the top: room = \"Lab\" above it.", 0x6BE88B, null));
-        }
-        lines.add(header("LOOPS (again and again)"));
-        lines.add(new HelpLine("for i in range(3):", "for i in range(3):\n    pulse(\"" + device + "\", 0.5)\n    wait(1)",
-                "Do the steps inside 3 times; i is 0, then 1, then 2. The range may be a name or a sum: range(count + 1)",
-                0xFF79C6, null));
-        lines.add(new HelpLine("for i in range(1, 4):", "for i in range(1, 4):\n    say(\"Round \" + i)",
-                "Count from 1 up to 4 (without 4): i is 1, 2, 3. Use i like any name: say(\"Round \" + i)", 0xFF79C6, null));
-        lines.add(new HelpLine("while count < 3:", "while count < 3:\n    count = count + 1",
-                "As long as the check is true. Change something inside, or it never stops.", 0xFF79C6, null));
-        lines.add(new HelpLine("while true:", "while true:\n    wait(1)",
-                "Again and again, until break. Put a wait inside: a loop without waiting keeps your CPU busy.", 0xFF79C6, null));
-        lines.add(new HelpLine("break", "break", Op.BREAK.help(), 0xFF79C6, null));
-        robotHelp(lines, server);
-        lines.add(header("YOUR OWN BLOCKS (def)"));
-        lines.add(new HelpLine("def open_door():", "def open_door():\n    accept()\n    pulse(\"" + device + "\", 3)\n",
-                "Write steps once (at the left edge), then use them in many whens with open_door()", 0xC9A0FF, null));
-        lines.add(new HelpLine("def open_door(string door):", "def open_door(string door):\n    accept()\n    log(\"Opened \" + door)\n    pulse(door, 3)\n",
-                "A def with values it needs (parameters, with a type): use it with open_door(\"" + device + "\"). Inside, door is a name.",
-                0xC9A0FF, null));
-        java.util.regex.Matcher defs = java.util.regex.Pattern.compile("(?m)^def\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(([^)]*)\\)")
-                .matcher(editor.text());
-        while (defs.find()) {
-            boolean takes = !defs.group(2).isBlank();
-            lines.add(new HelpLine(defs.group(1) + "(" + defs.group(2).strip() + ")", defs.group(1) + "()",
-                    "one of your own blocks: does all its steps here" + (takes ? " (needs: " + defs.group(2).strip() + ")" : ""),
-                    0xC9A0FF, null));
-        }
-        // Global scripts (hoofdstuk 43): defs en gedeelde namen voor al je diagrammen, met hun waarde van nu.
-        lines.add(header("GLOBAL SCRIPTS (shared)"));
-        lines.add(new HelpLine("global", "global\n\n", "The first line of a global script: it holds only defs and shared names,"
-                + " and every diagram of this core can use them (+ > Global script)", 0xFF79C6, null));
-        lines.add(new HelpLine("bool lockdown = false", "bool lockdown = false\n",
-                "In a global script: a shared name. Every diagram reads and changes the same value, and the core keeps it.",
-                0xF1E87C, null));
-        lines.add(new HelpLine("if lockdown:", "if lockdown:\n    deny()", "In any diagram: use a shared name like your own names",
-                HudStyle.WHITE, null));
-        com.senne.imttech.logic.program.Library library = library();
-        for (var entry : library.defs().entrySet()) {
-            String params = entry.getValue().function().paramsCode();
-            lines.add(new HelpLine(entry.getKey() + "(" + params + ")", entry.getKey() + "()",
-                    "a def from global script " + entry.getValue().script() + (params.isBlank() ? "" : " (needs: " + params + ")"),
-                    0xC9A0FF, null));
-        }
-        for (Tag element : info().getList("shared", Tag.TAG_COMPOUND)) {
-            CompoundTag sharedName = (CompoundTag) element;
-            lines.add(new HelpLine(sharedName.getString("n") + " = " + sharedName.getString("v"), sharedName.getString("n"),
-                    "a shared name (" + sharedName.getString("t") + "), its value right now: " + sharedName.getString("v"), 0xF1E87C, null));
-        }
-        if (library.isEmpty() && info().getList("shared", Tag.TAG_COMPOUND).isEmpty()) {
-            lines.add(new HelpLine("(no global script yet)", null, "Press + and choose Global script", OsDraw.GREY, null));
-        }
-        lines.add(header("YOUR DEVICES"));
-        if (outputs.isEmpty()) {
-            lines.add(new HelpLine("(none: name relays with your glasses)", null,
-                    "Place a relay, laser or turret here and give it a name with I.M.T.", OsDraw.GREY, null));
-        }
-        for (String name : outputs) {
-            lines.add(new HelpLine(name, quoted(name), "a relay, laser, dome, turret or cabinet switch", 0x9ED8FF, null));
-        }
-        if (!server) {
-            return lines; // lezers, panelen, knoppen en hendels horen bij de server
-        }
-        lines.add(header("READERS, PANELS, BUTTONS, LEVERS"));
-        for (Tag element : info().getList("inputs", Tag.TAG_COMPOUND)) {
-            CompoundTag input = (CompoundTag) element;
-            String tag = switch (input.getString("t")) {
-                case "codepanel" -> "[panel] ";
-                case "button" -> "[button] ";
-                case "lever" -> "[lever] ";
-                default -> "[reader] ";
-            };
-            lines.add(new HelpLine(tag + input.getString("n"), quoted(input.getString("n")), "click R to rename it",
-                    HudStyle.CYAN, input));
-        }
-        if (info().getList("inputs", Tag.TAG_COMPOUND).isEmpty()) {
-            lines.add(new HelpLine("(none in this network yet)", null,
-                    "Connect a reader, panel, button or lever to the core with a Network Cable", OsDraw.GREY, null));
-        }
-        return lines;
-    }
-
-    /** Een robot die een vierkant loopt, en laadt als zijn batterij bijna leeg is (voorbeeld in Help). */
-    private static final String PATROL_EXAMPLE = """
-            when started:
-                while true:
-                    if robot.battery < 20:
-                        charge()
-                    forward(4)
-                    turn_right()
-            """;
-
-    /** Een robot die komt als de server roept (voorbeeld in Help). */
-    private static final String COME_EXAMPLE = """
-            when ordered("come"):
-                goto(order.x, order.y, order.z)
-                send("arrived")
-            """;
-
-    /** Een drone die een vierkant vliegt, en laadt als zijn batterij bijna leeg is (voorbeeld in Help, hoofdstuk 25). */
-    private static final String DRONE_PATROL_EXAMPLE = """
-            when started:
-                up(2)
-                while true:
-                    if drone.battery < 20:
-                        charge()
-                        up(2)
-                    forward(4)
-                    turn_right()
-            """;
-
     /** De kleur van een droneprogramma (de D in de lijst, de knop na +). */
     private static final int DRONE_COLOUR = 0x8FE3FF;
     /** De kleur van een RC program (hoofdstuk 119): groen, zoals de knop Start van de auto. */
     static final int CAR_COLOUR = 0x6BE88B;
-
-    /** Een serverdiagram dat een robot roept (voorbeeld in Help). */
-    private static final String CALL_EXAMPLE = """
-            when message("help"):
-                order("Guard 1", "come", sender.x, sender.y, sender.z)
-            """;
-
-    /**
-     * Je robots in de Help (hoofdstuk 23). In een robotprogramma: wat er op hun pinnen zit (klik = de pinnen met een
-     * naam in je code, zoals {@code scanPin = pin(1)}) en voorbeeldprogramma's. In een serverdiagram: hun namen (voor
-     * order, activate en deactivate) en een voorbeeld. Een droneprogramma (hoofdstuk 25) toont je drones, een
-     * serverdiagram je robots en je drones.
-     */
-    private void robotHelp(List<HelpLine> lines, boolean server) {
-        boolean drones = kind == ProgramKind.DRONE;
-        lines.add(header(server ? "YOUR ROBOTS AND DRONES" : drones ? "YOUR DRONES" : "YOUR ROBOTS"));
-        List<CompoundTag> robots = new ArrayList<>();
-        for (Tag element : info().getList("robots", Tag.TAG_COMPOUND)) {
-            CompoundTag robot = (CompoundTag) element;
-            if (server || robot.getBoolean("drone") == drones) {
-                robots.add(robot);
-            }
-        }
-        if (robots.isEmpty()) {
-            lines.add(new HelpLine("(none in this network's area)", null, drones ? "Craft a Security Drone and put it on a Drone Dock here"
-                    : "Build one in a Robot Assembler and put it here", OsDraw.GREY, null));
-        }
-        if (server) {
-            // Je squads (hoofdstuk 26): één naam voor een hele groep.
-            java.util.Map<String, List<String>> squads = new java.util.LinkedHashMap<>();
-            for (CompoundTag robot : robots) {
-                if (!robot.getString("sq").isEmpty()) {
-                    squads.computeIfAbsent(robot.getString("sq"), key -> new ArrayList<>()).add(robot.getString("n"));
-                }
-            }
-            for (java.util.Map.Entry<String, List<String>> squad : squads.entrySet()) {
-                lines.add(new HelpLine("[squad] " + squad.getKey(), quoted(squad.getKey()),
-                        "a squad: " + String.join(", ", squad.getValue()) + " (activate, deactivate, order, squad_down)",
-                        0xF1E87C, null));
-            }
-        }
-        for (CompoundTag robot : robots) {
-            String name = robot.getString("n");
-            if (server) {
-                lines.add(new HelpLine(name, quoted(name), (robot.getBoolean("drone") ? "a security drone" : "a guard robot")
-                        + ": use its name in order, activate and deactivate", 0x9ED8FF, null));
-                continue;
-            }
-            if (!robot.contains("pins")) {
-                lines.add(new HelpLine(name + " (far away)", null, "too far away to see its circuit board", OsDraw.GREY, null));
-                continue;
-            }
-            StringBuilder modules = new StringBuilder();
-            StringBuilder code = new StringBuilder();
-            int count = 0;
-            java.util.Set<String> used = new java.util.HashSet<>();
-            net.minecraft.nbt.ListTag pins = robot.getList("pins", Tag.TAG_STRING);
-            for (int pin = 1; pin <= pins.size(); pin++) {
-                com.senne.imttech.bot.BotModule module = com.senne.imttech.bot.BotModule.byId(pins.getString(pin - 1));
-                if (module == null || module == com.senne.imttech.bot.BotModule.BURNT) {
-                    continue;
-                }
-                count++;
-                modules.append(modules.isEmpty() ? "" : ", ").append(pin).append(' ').append(module.title().toLowerCase(java.util.Locale.ROOT));
-                String pinName = module.pinName();
-                for (int number = 2; !used.add(pinName); number++) {
-                    pinName = module.pinName() + number;
-                }
-                code.append(pinName).append(" = pin(").append(pin).append(")\n");
-            }
-            // Past het niet op de regel, dan alleen hoeveel; de pinnen staan in de uitleg eronder.
-            String label = name + ": " + (count == 0 ? "no modules" : modules);
-            if (label.length() > 26) {
-                label = name + ": " + count + (count == 1 ? " module" : " modules");
-            }
-            lines.add(new HelpLine(label, code.isEmpty() ? null : code.toString(),
-                    code.isEmpty() ? "solder modules onto its circuit board first" : "pins " + modules + ". Click to put them in your code",
-                    0x9ED8FF, null));
-        }
-        lines.add(header("EXAMPLES"));
-        if (server) {
-            lines.add(new HelpLine("Call a robot", CALL_EXAMPLE, "a robot says send(\"help\"): Guard 1 comes to it", 0xC9A0FF, null));
-        } else {
-            lines.add(drones ? new HelpLine("Patrol a square", DRONE_PATROL_EXAMPLE, "flies a square, and charges when its battery is low", 0xC9A0FF, null)
-                    : new HelpLine("Patrol a square", PATROL_EXAMPLE, "walks a square, and charges when its battery is low", 0xC9A0FF, null));
-            lines.add(new HelpLine("Come when called", COME_EXAMPLE, "goes where the server says (needs the Pathfinding module)",
-                    0xC9A0FF, null));
-        }
-    }
-
-    private static String quoted(String text) {
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
-    }
-
-    private static HelpLine header(String text) {
-        return new HelpLine(text, null, "", HudStyle.ORANGE, null);
-    }
-
-    /**
-     * Wat een RC Car kent (hoofdstuk 119: zijn programma schrijf je voortaan hier, als RC program), per soort. Het zijn losse
-     * woorden, geen kant-en-klare programma's (jouw wens bij de RC Car: "er mag geen voorbestaande code zijn"); voorbeelden
-     * staan in How it works.
-     */
-    private List<HelpLine> carHelpLines() {
-        List<HelpLine> lines = new ArrayList<>();
-        lines.add(header("START WITH"));
-        lines.add(new HelpLine("def name():", "def name():\n    ",
-                "A function: a button on the car's screen and on the RC Controller. Give it your own name", 0xC9A0FF, null));
-        lines.add(new HelpLine("when started:", "when started:\n    ", "The main program: it runs when you press Start on the car",
-                HudStyle.CYAN, null));
-        lines.add(new HelpLine("when ordered(\"fetch\"):", "when ordered(\"fetch\"):\n    ",
-                "Someone ordered an item at the Storage Interface of this car: order.item, order.count, order.left", HudStyle.CYAN, null));
-        lines.add(new HelpLine("when ordered(\"store\"):", "when ordered(\"store\"):\n    ",
-                "Someone put items into the Storage Interface to store them", HudStyle.CYAN, null));
-        lines.add(header("DRIVE"));
-        lines.add(item("forward(3) / back(1)", "forward(1)", Op.FORWARD));
-        lines.add(item("turn_left() / turn_right()", "turn_right()", Op.TURN_RIGHT));
-        lines.add(header("MINE"));
-        lines.add(item("mine()", "mine()", Op.MINE));
-        lines.add(item("mine_up()", "mine_up()", Op.MINE_UP));
-        lines.add(item("mine_down()", "mine_down()", Op.MINE_DOWN));
-        lines.add(header("ARM (needs an RC Robot Arm)"));
-        lines.add(item("arm_up() / arm_up(2)", "arm_up()", Op.ARM_UP));
-        lines.add(item("arm_down() / arm_down(2)", "arm_down()", Op.ARM_DOWN));
-        lines.add(header("BUILD"));
-        lines.add(item("place() / place(\"...\")", "place()", Op.PLACE));
-        lines.add(item("place_up()", "place_up()", Op.PLACE_UP));
-        lines.add(item("place_down()", "place_down()", Op.PLACE_DOWN));
-        lines.add(item("harvest()", "harvest()", Op.HARVEST));
-        lines.add(header("TRUNK AND CHESTS"));
-        lines.add(item("collect()", "collect()", Op.COLLECT));
-        lines.add(item("unload()", "unload()", Op.UNLOAD));
-        lines.add(item("take(\"...\", 8)", "take(\"iron_ingot\", 8)", Op.TAKE));
-        lines.add(item("put(\"...\", 8)", "put(\"iron_ingot\", 8)", Op.PUT));
-        lines.add(item("check()", "check()", Op.CHECK));
-        lines.add(new HelpLine("if ... in chest():", "if item(\"iron_ingot\") in chest():\n    ",
-                "Is that item in the chest in front of the car (at the height of its arm)? in trunk() looks in its own trunk",
-                HudStyle.WHITE, null));
-        lines.add(header("THE CAR KNOWS"));
-        for (Expr.Function function : Expr.Function.values()) {
-            if (function.allowedIn(ProgramKind.CAR)) {
-                String call = function.code() + (function.takesItem() ? "(\"iron_ingot\")" : "()");
-                lines.add(new HelpLine(function.code() + (function.takesItem() ? "(\"...\")" : "()"), call, function.help(),
-                        0xF1E87C, null));
-            }
-        }
-        for (Expr.Variable variable : Expr.Variable.values()) {
-            if (variable.allowedIn(ProgramKind.CAR)) {
-                lines.add(new HelpLine(variable.code(), variable.code(), variable.help(), 0xF1E87C, null));
-            }
-        }
-        lines.add(header("REPEAT AND CHECK"));
-        lines.add(new HelpLine("for i in range(3):", "for i in range(3):\n    ", Op.FOR.help() + ". i is 0, 1, 2", 0xFF79C6, null));
-        lines.add(new HelpLine("while ...:", "while car.battery > 10:\n    ", Op.WHILE.help(), 0xFF79C6, null));
-        lines.add(new HelpLine("if ...:", "if car.blocked:\n    ", Op.IF.help(), 0xFF79C6, null));
-        lines.add(new HelpLine("else: / elif ...:", "else:\n    ", "What happens when the if is not true", 0xFF79C6, null));
-        lines.add(new HelpLine("break", "break", Op.BREAK.help(), 0xFF79C6, null));
-        lines.add(header("OTHER"));
-        lines.add(item("wait(2)", "wait(2)", Op.WAIT));
-        lines.add(new HelpLine("say(\"...\")", "say(\"Done\")", "The car tells you something in the chat", 0x9ED8FF, null));
-        lines.add(item("stop()", "stop()", Op.STOP));
-        lines.add(new HelpLine("count = 0", "count = 0\n",
-                "At the left edge: a name for the whole program. It keeps its value between jobs.", 0xF1E87C, null));
-        lines.add(new HelpLine("def lane(int length):", "def lane(int length):\n    for i in range(length):\n        mine()\n        forward(1)\n",
-                "A def with values it needs (parameters): a helper for your other steps, not a button. Use it with lane(5)",
-                0xC9A0FF, null));
-        lines.add(header("YOUR OWN BLOCKS (def)"));
-        java.util.regex.Matcher defs = java.util.regex.Pattern.compile("(?m)^def\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(([^)]*)\\)")
-                .matcher(editor.text());
-        boolean any = false;
-        while (defs.find()) {
-            any = true;
-            boolean takes = !defs.group(2).isBlank();
-            lines.add(new HelpLine(defs.group(1) + "(" + defs.group(2).strip() + ")", defs.group(1) + "()",
-                    takes ? "one of your helpers (needs: " + defs.group(2).strip() + ")" : "one of your functions: a button on the car",
-                    0xC9A0FF, null));
-        }
-        if (!any) {
-            lines.add(new HelpLine("(none yet)", null, "Write def name(): at the left edge, with the steps under it", OsDraw.GREY, null));
-        }
-        return lines;
-    }
-
-    private static HelpLine item(String label, String insert, Op op) {
-        return new HelpLine(label, insert, op.help(), op.isTrigger() ? HudStyle.CYAN : 0x9ED8FF, null);
-    }
-
-    private void renderHelp(GuiGraphics g, Font font, int x, int y, int w, int h, int mx, int my, float partialTick) {
-        OsDraw.field(g, x, y, x + w, y + h, false);
-        List<HelpLine> lines = helpLines();
-        int tipH = 20;
-        int listBottom = y + h - tipH - (renaming != null ? 14 : 0);
-        helpScroll = Math.max(0, Math.min(helpScroll, Math.max(0, lines.size() - 3)));
-        String tip = "Click a line to put it in your code. Or press Ctrl+Space in the code.";
-        int ly = y + 3;
-        g.enableScissor(x + 1, y + 1, x + w - 1, listBottom);
-        for (int i = helpScroll; i < lines.size() && ly < listBottom; i++) {
-            HelpLine line = lines.get(i);
-            boolean hover = line.insert() != null && mx >= x && mx < x + w && my >= ly - 1 && my < ly + 9;
-            if (hover) {
-                g.fill(x + 1, ly - 1, x + w - 1, ly + 9, HudStyle.argb(255, 0x16303F));
-                tip = line.tip();
-            }
-            g.drawString(font, OsDraw.fitLeft(font, line.label(), w - (line.input() != null ? 16 : 6)), x + 4, ly,
-                    HudStyle.argb(255, line.colour()), false);
-            if (line.input() != null) {
-                g.drawString(font, "R", x + w - 9, ly, HudStyle.argb(255, HudStyle.ORANGE), false);
-            }
-            ly += 10;
-        }
-        g.disableScissor();
-        // Onderaan: de uitleg van wat onder de muis is (over twee regels).
-        List<net.minecraft.util.FormattedCharSequence> tipLines = font.split(Component.literal(tip), w - 6);
-        for (int i = 0; i < Math.min(2, tipLines.size()); i++) {
-            g.drawString(font, tipLines.get(i), x + 3, y + h - tipH + 1 + i * 9, HudStyle.argb(255, OsDraw.GREY), false);
-        }
-        if (renaming != null) {
-            int ry = y + h - tipH - 13;
-            EditBox box = renameBox();
-            OsDraw.field(g, x + 2, ry, x + w - 30, ry + OsDraw.BUTTON_H, true);
-            box.setX(x + 5);
-            box.setY(ry + 2);
-            box.setWidth(w - 38);
-            box.render(g, mx, my, partialTick);
-            OsDraw.button(g, font, x + w - 26, ry, "OK", true, HudStyle.GREEN);
-        }
-    }
 
     // ================================================================ Templates (hoofdstuk 125)
 
@@ -2020,8 +1451,6 @@ final class LogicApp {
             switchMode();
         }
         templatesOpen = true;
-        helpOpen = false;
-        renaming = null;
         templateScroll = 0;
         if (templateNameBox().getValue().isBlank() && current != null) {
             templateNameBox().setValue(current);
@@ -2381,19 +1810,8 @@ final class LogicApp {
             canvas.mouseClicked(font, mx, my, button);
             return;
         }
-        int helpW = OsDraw.buttonWidth(font, "Help");
-        if (OsDraw.inside(mx, my, a.x() + a.w() - helpW, a.y(), helpW, OsDraw.BUTTON_H)) {
-            helpOpen = !helpOpen;
-            templatesOpen = false; // Help en Templates delen het paneel rechts (hoofdstuk 125)
-            renaming = null;
-            return;
-        }
-        // Het paneel rechts: Help of Templates.
+        // Het paneel rechts: Templates.
         int width = a.x() + a.w() - x0;
-        if (helpOpen && mx >= x0 + width - HELP_W) {
-            clickHelp(font, x0 + width - HELP_W, a.y() + TOOLBAR, HELP_W, a.h() - TOOLBAR - STATUS, mx, my);
-            return;
-        }
         if (templatesOpen && mx >= x0 + width - HELP_W) {
             clickTemplates(font, x0 + width - HELP_W, a.y() + TOOLBAR, HELP_W, a.h() - TOOLBAR - STATUS, mx, my);
             return;
@@ -2409,53 +1827,6 @@ final class LogicApp {
             }
         }
         editor.mouseClicked(mx, my, button);
-    }
-
-    private void clickHelp(Font font, int x, int y, int w, int h, int mx, int my) {
-        int tipH = 20;
-        if (renaming != null) {
-            int ry = y + h - tipH - 13;
-            EditBox box = renameBox();
-            if (OsDraw.inside(mx, my, x + w - 26, ry, 24, OsDraw.BUTTON_H)) {
-                submitRename();
-                return;
-            }
-            if (OsDraw.inside(mx, my, x + 2, ry, w - 32, OsDraw.BUTTON_H)) {
-                box.setFocused(true);
-                box.mouseClicked(mx, my, 0);
-                return;
-            }
-        }
-        List<HelpLine> lines = helpLines();
-        int index = helpScroll + (my - y - 2) / 10;
-        if (index < 0 || index >= lines.size()) {
-            return;
-        }
-        HelpLine line = lines.get(index);
-        if (line.input() != null && mx >= x + w - 12) {
-            renaming = line.input();
-            renameBox().setValue(line.input().getString("n"));
-            renameBox().setFocused(true);
-            editor.setFocused(false);
-            return;
-        }
-        if (line.insert() != null) {
-            editor.setFocused(true);
-            editor.insert(line.insert());
-        }
-    }
-
-    private void submitRename() {
-        if (renaming == null) {
-            return;
-        }
-        CompoundTag args = new CompoundTag();
-        args.putInt("x", renaming.getInt("x"));
-        args.putInt("y", renaming.getInt("y"));
-        args.putInt("z", renaming.getInt("z"));
-        args.putString("name", renameBox().getValue());
-        screen.send("input_rename", args);
-        renaming = null;
     }
 
     boolean mouseDragged(int mx, int my) {
@@ -2491,8 +1862,6 @@ final class LogicApp {
             return;
         } else if (mode == Mode.BLOCKS) {
             canvas.mouseScrolled(mx, my, scrollY, Screen.hasShiftDown(), Screen.hasControlDown());
-        } else if (helpOpen && mx >= a.x() + a.w() - HELP_W) {
-            helpScroll = Math.max(0, helpScroll - (int) Math.signum(scrollY) * 2);
         } else if (templatesOpen && mx >= a.x() + a.w() - HELP_W) {
             templateScroll = Math.max(0, templateScroll - (int) Math.signum(scrollY));
         } else {
@@ -2515,16 +1884,6 @@ final class LogicApp {
         }
         if (Screen.hasControlDown() && keyCode == 83) { // Ctrl+S
             save();
-            return true;
-        }
-        if (renaming != null && renameBox().isFocused()) {
-            if (keyCode == 257 || keyCode == 335) {
-                submitRename();
-            } else if (keyCode == 256) {
-                renaming = null;
-            } else {
-                renameBox().keyPressed(keyCode, scanCode, modifiers);
-            }
             return true;
         }
         if (templateNameBox != null && templateNameBox.isFocused()) {
@@ -2564,10 +1923,6 @@ final class LogicApp {
         if (page != Page.EDITOR && cardIn || currentLocked()) {
             return false; // hoofdstuk 130: op de pagina's van de kaart en bij een programma op slot typ je niets
         }
-        if (renaming != null && renameBox().isFocused()) {
-            renameBox().charTyped(codePoint, modifiers);
-            return true;
-        }
         if (nameBox().isFocused()) {
             nameBox().charTyped(codePoint, modifiers);
             return true;
@@ -2584,9 +1939,6 @@ final class LogicApp {
         cardPreview.setFocused(false);
         canvas.blur();
         nameBox().setFocused(false);
-        if (renameBox != null) {
-            renameBox.setFocused(false);
-        }
         if (templateNameBox != null) {
             templateNameBox.setFocused(false);
         }
@@ -2635,7 +1987,6 @@ final class LogicApp {
         if (mode == Mode.BLOCKS) {
             switchMode();
         }
-        helpOpen = true;
         templatesOpen = false;
     }
 
@@ -2646,7 +1997,6 @@ final class LogicApp {
         if (mode == Mode.BLOCKS) {
             switchMode();
         }
-        helpOpen = false;
         templatesOpen = false;
     }
 
@@ -2657,7 +2007,6 @@ final class LogicApp {
         if (mode == Mode.BLOCKS) {
             switchMode();
         }
-        helpOpen = false;
         templatesOpen = false;
     }
 
@@ -2665,9 +2014,6 @@ final class LogicApp {
     void tourTemplates(boolean show, @Nullable String name) {
         if (show != (templatesOpen && mode == Mode.CODE)) {
             toggleTemplates();
-        }
-        if (show) {
-            helpOpen = false;
         }
         if (name != null) {
             templateNameBox().setValue(name);
@@ -2692,17 +2038,6 @@ final class LogicApp {
         templates().delete(templateKind, name);
     }
 
-    /** Alleen voor de screenshot-rondleiding: scroll de Help tot het kopje met deze naam bovenaan staat. */
-    void tourHelpAt(String header) {
-        List<HelpLine> lines = helpLines();
-        for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i).label().equals(header)) {
-                helpScroll = i;
-                return;
-            }
-        }
-    }
-
     /** Alleen voor de screenshot-rondleiding: open het bewaarde programma met deze naam (in de code, zonder Help). */
     void tourOpen(String name) {
         Entry entry = find(name);
@@ -2710,7 +2045,6 @@ final class LogicApp {
             if (mode == Mode.BLOCKS) {
                 switchMode();
             }
-            helpOpen = false;
             openEntry(entry, false);
         }
     }
@@ -2741,10 +2075,8 @@ final class LogicApp {
         nameBox().setValue(name);
         editor.setText(code);
         loadedCode = "";
-        helpOpen = help;
-        if (help) {
-            templatesOpen = false;
-        }
+        // De Help is weg (hoofdstuk 152): de parameter blijft zodat de rondleidingen niet veranderen.
+        templatesOpen = false;
         check(true);
     }
 }
