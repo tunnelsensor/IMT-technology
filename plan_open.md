@@ -254,40 +254,6 @@ met veel dreun en een galm van een seconde; hun mechanische geluiden zijn helder
       vergeleken met die van TACZ (de verhoudingen kloppen), maar of ze echt goed klinken moet jij zeggen. Zeg welk geluid
       te dof, te schel, te luid of te lang is, dan stel ik het bij.
 
-### 106. I.M.T minder sterk: de scan wacht langer, geen drones uit je baan in de Nether en het End, en de bril draait op je datacenter (13 november)
-
-Jouw wens: "IMT is te OP: scan cooldown omhoog, drones kun je niet in nether of end gebruiken tenzij je met een bepaalde
-drone vb escord drones naar daar gaat dan blijf het aantal drones dat je meenam voor elke ander drone actie beschikbaar,
-je hebt een datacenter nodig voor de IMT glases zen data. Elke satelliet request, waypoint gebruikt wat van de server:
-waypoint neemt enkel ssd en ram cpu en/of gpu als je navigeert. Ander dingen die soort van nadenken gebruikt dus altijd
-cpu en of gpu en ram. Data opslag moet op een ssd. De dingen die spelers nu al in IMT glasses hebben bewaard zonder
-datacenter blijven, nieuwe dingen moet dit toepassen. Voor bijvoorbeeld satelliet gebruik moet dit al toegepast worden
-want dat heeft geen ssd nodig en onthoud niets."
-
-Drie dingen, elk met een schakelaar in `config/imttech.toml`.
-
-- [ ] **Niet gedaan**: een review door andere lezers (drie stonden klaar, maar je gebruikslimiet was op), een plaatje van
-      de app Monitor met een bril die bezig is, een onderdeel in de showcase, en de teksten voor CurseForge (`publish/`).
-- **Mijn invullingen** (zeg het als je het anders wilt):
-  - De scan: **1 minuut**. Jij zei alleen "omhoog".
-  - Welke drones meegaan: **je escorte en je zwerm** (wat om je heen vliegt), niet een vrachtdrone, een spion, een
-    illusie of een verkenner. Een Drone-item daar lanceren telt ook als meenemen.
-  - Wat er gebeurt als je datacenter te zwak of te druk is: het verzoek wordt **geweigerd** (zoals een wachttijd), niet
-    vertraagd. Bij je diagrammen en het brein koos jij "trager"; hier vond ik weigeren duidelijker ("past er niet
-    bij"), en vertragen zou elke actie een wachtrij geven. Wil je liever trager, dan pas ik dat aan.
-  - Alle getallen (0,5 / 0,25 kracht, de GB's, de seconden, 250 MB per waypoint), en dat één CPU genoeg is voor gewoon
-    gebruik maar niet voor alles tegelijk.
-  - Wat ik wel en niet "nadenken" noem (de lijsten hierboven). Twijfelgevallen: **markeren** heeft een datacenter nodig
-    maar neemt er niets van; **berichten en pings** hebben er geen nodig; het **arsenaalscherm** (Recall, Launch) ook
-    niet.
-  - Alleen **waypoints** tellen als bewaarde data. Je relais, je satelliet-upgrades, je arsenaal en je landingsplatforms
-    niet: dat zijn dingen in de wereld, geen data van de bril.
-  - Alleen **je eigen** datacenter telt, niet dat van een vriend die je vertrouwt (zoals bij het brein).
-  - Een SSD die verbrandt, wist je waypoints **niet** (wel je diagrammen en keycards, zoals altijd).
-  - De **satelliet** zelf heb ik niet aangeraakt: in de Nether kon hij al niet (geen open lucht), in het End wel.
-    (Dat laatste klopte niet, en jij wilde hem daar ook dicht: zie hoofdstuk 107.)
-  - Versie **2.10**: het is een nieuw systeem.
-
 ### 134. Lag op de server en "Connection reset" (16 november)
 
 Jouw melding: "kun je eens uitzoeken waarom er lag is, de server meld zelf niets maar ik merk het wel in de server, ik ben ook

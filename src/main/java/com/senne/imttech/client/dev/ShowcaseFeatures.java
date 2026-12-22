@@ -1566,6 +1566,43 @@ final class ShowcaseFeatures {
                     });
         });
 
+        // ---- De bril op je datacenter (hoofdstuk 106)
+        add("Glasses need your datacenter", "Hoofdstuk 106. I.M.T rekent niet meer zelf: alles wat nadenkt draait op jouw "
+                + "datacenter. Eerst zonder datacenter: een ertsen-scan wordt geweigerd (\"No datacenter\") en kost niets. Dan "
+                + "verbind je de bril met de kern van het datacenter (dev-vault): de scan mag nu, en je ziet in de app Monitor "
+                + "(tegel BRAIN en de lijst RUNNING) dat het datacenter ermee bezig is. Daarna vraagt een satellietaanval en "
+                + "een scan tegelijk meer dan één CPU aankan: het tweede verzoek wordt geweigerd (\"busy\"), ook dat kost niets.",
+                GameType.SURVIVAL, Vec3.atBottomCenterOf(DATACENTER_VAULT.offset(3, 0, 4)), 180, 20, s -> {
+            s.onServer(0, ShowcaseFeatures::buildDatacenter)
+                    .onServer(30, ShowcaseFeatures::connectDatacenters)
+                    .onServer(10, player -> {
+                        com.senne.imttech.logic.DatacenterGlasses.overrideRequired(true);
+                        // Zonder verbinding: geweigerd, met een melding.
+                        com.senne.imttech.logic.DatacenterGlasses.ready(player, com.senne.imttech.logic.DatacenterGlasses.Kind.SCAN);
+                    })
+                    .pause(80)
+                    .onServer(0, player -> {
+                        if (player.serverLevel().getBlockEntity(DATACENTER_VAULT) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                            com.senne.imttech.logic.GlassesUplink.connect(player, core.ip(), "bitech1");
+                        }
+                        // Verbonden: de scan mag, en het datacenter is er even mee bezig.
+                        if (com.senne.imttech.logic.DatacenterGlasses.ready(player, com.senne.imttech.logic.DatacenterGlasses.Kind.SCAN)) {
+                            com.senne.imttech.logic.DatacenterGlasses.started(player, com.senne.imttech.logic.DatacenterGlasses.Kind.SCAN);
+                        }
+                    })
+                    .pause(20)
+                    .onServer(5, player -> com.senne.imttech.security.os.SecurityOs.open(player, DATACENTER_VAULT))
+                    .step(10, () -> desktop(os -> os.tourMonitorRack(null)))
+                    .pause(120)
+                    .close(0)
+                    // Een satellietaanval erbij: past niet naast de scan op één CPU.
+                    .onServer(0, player -> {
+                        com.senne.imttech.logic.DatacenterGlasses.ready(player, com.senne.imttech.logic.DatacenterGlasses.Kind.SATELLITE);
+                    })
+                    .pause(80)
+                    .onServer(0, player -> com.senne.imttech.logic.DatacenterGlasses.overrideRequired(null));
+        });
+
         add("Protected zones", "Hoofdstuk 10: zones (in survival). Een L-vormige basis met een torentje; de kern binnen "
                 + "is van jou. Je ziet de blauwe rand: twee kubussen (waar ze tegen elkaar liggen, geen wand), met een "
                 + "raster op elke blokrand. Dan de Zone Marker in je hand: een oranje doos (een schuurtje aan de "

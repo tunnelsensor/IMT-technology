@@ -7845,6 +7845,27 @@ Opgezocht (online en nagemeten):
       keer lanceren twee keer "With you" in het groen met Recall, en rechtsboven "2 of 6 with you"), NO DRONES HERE onder
       de zwerm en de losse drone, en terug in de gewone wereld alles weer "In orbit". Daarbij bleek "Out of reach" net
       niet in zijn kolom te passen: die tekst mag nu doorlopen tot waar anders de knop staat.
+- [x] **Afgerond (22 december)**: de showcase "Glasses need your datacenter" (zonder datacenter geweigerd, verbonden, de app Monitor met wat de bril vraagt, en een tweede verzoek dat niet meer past) en de tekst voor CurseForge (`publish/description.md`). De Monitor-tegel met een bezige bril zie je daar in de showcase. Niet gedaan: een onafhankelijke review door extra lezers (je vroeg er niet om) en een eigen screenshot in `runVisualCheck`.
+- **Mijn invullingen** (zeg het als je het anders wilt):
+  - De scan: **1 minuut**. Jij zei alleen "omhoog".
+  - Welke drones meegaan: **je escorte en je zwerm** (wat om je heen vliegt), niet een vrachtdrone, een spion, een
+    illusie of een verkenner. Een Drone-item daar lanceren telt ook als meenemen.
+  - Wat er gebeurt als je datacenter te zwak of te druk is: het verzoek wordt **geweigerd** (zoals een wachttijd), niet
+    vertraagd. Bij je diagrammen en het brein koos jij "trager"; hier vond ik weigeren duidelijker ("past er niet
+    bij"), en vertragen zou elke actie een wachtrij geven. Wil je liever trager, dan pas ik dat aan.
+  - Alle getallen (0,5 / 0,25 kracht, de GB's, de seconden, 250 MB per waypoint), en dat één CPU genoeg is voor gewoon
+    gebruik maar niet voor alles tegelijk.
+  - Wat ik wel en niet "nadenken" noem (de lijsten hierboven). Twijfelgevallen: **markeren** heeft een datacenter nodig
+    maar neemt er niets van; **berichten en pings** hebben er geen nodig; het **arsenaalscherm** (Recall, Launch) ook
+    niet.
+  - Alleen **waypoints** tellen als bewaarde data. Je relais, je satelliet-upgrades, je arsenaal en je landingsplatforms
+    niet: dat zijn dingen in de wereld, geen data van de bril.
+  - Alleen **je eigen** datacenter telt, niet dat van een vriend die je vertrouwt (zoals bij het brein).
+  - Een SSD die verbrandt, wist je waypoints **niet** (wel je diagrammen en keycards, zoals altijd).
+  - De **satelliet** zelf heb ik niet aangeraakt: in de Nether kon hij al niet (geen open lucht), in het End wel.
+    (Dat laatste klopte niet, en jij wilde hem daar ook dicht: zie hoofdstuk 107.)
+  - Versie **2.10**: het is een nieuw systeem.
+
 ### 107. De satelliet werkt niet in de Nether en het End (13 november)
 
 Jouw antwoord op mijn open vraag bij hoofdstuk 106: "zorg dat de sateliet niet in nether en end werkt".

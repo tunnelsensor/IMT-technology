@@ -28,6 +28,10 @@ bunkers to raid.
   report. Ride a transport drone or fly with the autopilot.
 - An orbital satellite with three fire modes (precision missile, bombardment, sweeping laser)
   that you upgrade by sending parts up with drones.
+- The glasses think on **your own datacenter**: satellite strikes, ore scans, drone orders, hacking and
+  navigation use its CPU/GPU and RAM, and waypoints are stored on its SSDs. A busy or too weak datacenter
+  refuses a request (it costs nothing). Above the Nether and End there is no orbit, so only the drones you
+  take through the portal can work there. The ore scan waits a minute.
 - Waypoints, pings and comms between glasses wearers. Illusions: fake walls, a fake army,
   an invisible field.
 
