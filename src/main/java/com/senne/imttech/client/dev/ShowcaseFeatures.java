@@ -1249,7 +1249,7 @@ final class ShowcaseFeatures {
                 + "een deur met een keycard (met een knop naar How it works), daarna dezelfde code als blokjes, en dan een "
                 + "tutorial van de RC Car met het opslagprogramma.",
                 towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
             s.onServer(0, player -> {
                 claimTowerCore(player, core);
                 com.senne.imttech.security.os.SecurityOs.open(player, core);
