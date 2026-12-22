@@ -3485,7 +3485,7 @@ public final class ImtTechGameTests {
         for (int dy = 0; dy < 3; dy++) {
             owner.level().setBlock(feet.above(dy), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
         }
-        owner.updateFluidHeightAndDoFluidPushing();
+        owner.baseTick(); // bijwerken waar de ogen zitten (onder water of niet)
         if (!owner.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) {
             throw new GameTestAssertException("Testopzet: de ogen zitten niet onder water");
         }
