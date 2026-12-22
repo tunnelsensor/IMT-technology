@@ -11984,3 +11984,12 @@ Uit je ideeënlijst ("Het harnas: onder water ademen"), op jouw verzoek als nieu
 - [x] **Onder water ademen**: met het hele harnas en stroom in je bril loopt je luchtbalk niet leeg zolang je ogen onder water zijn (`ImtSuit.breathe`, elke seconde afgerekend). Het kost `[suit] breathCostPerSecond` (40, 0 = gratis) energie per seconde. Zonder een stuk, zonder bril of met een lege batterij verdrink je gewoon (mijn invulling: dezelfde regel als het vliegen). Test: `suit_breathes_under_water`.
 - [x] **Showcase en LEESMIJ**: showcase "Suit breathes under water" (een glazen bak; eerst zonder harnas, dan met) onder het kopje "Onder water ademen met het harnas (hoofdstuk 181)", en een regel bij "Het harnas" in LEESMIJ. Niet in het spel gezien: de showcase is gebouwd maar niet gedraaid.
 
+
+### 182. Vault door: eigen sleepgeluid (merge edff95c, 22 december)
+
+De vault door heeft een eigen sleepgeluid voor open en dicht, met ondertitels en een test (819 tests groen, geen versie- of protocolwijziging).
+
+- [x] **Geluiden**: `vault_door_open.ogg` en `vault_door_close.ogg`, gemaakt in `tools/generate_sounds.py`, geregistreerd in `sounds.json` en `ModSounds`; `VaultDoorBlock` speelt ze bij open en dicht.
+- [x] **Test**: `VaultDoorGameTests` zoekt het geluidsbestand in de jar.
+- [ ] **Beluisteren**: het geluid is nog niet in het spel beluisterd; jij beoordeelt of het goed klinkt.
+
