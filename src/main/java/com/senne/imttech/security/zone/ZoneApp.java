@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * van 7 x 5 x 7 waar je staat (of bij de kern, als je via SSH van ver werkt). Alles wat verder dan
  * ZONE_RANGE (500 blokken) van de kern steekt, valt eraf (zie SecurityCoreBlockEntity.setZoneBoxes).
  * Een kubus die een ander in de weg zit (de zone van een andere kern, een andere kern zelf, het stuk
- * rond een Biebia's Industries Tower), mag niet erbij (of niet groter).
+ * rond een DLA Tower), mag niet erbij (of niet groter).
  */
 public final class ZoneApp {
     private ZoneApp() {}
@@ -257,5 +257,5 @@ public final class ZoneApp {
     }
 
     /** Wat de app zegt als een kubus een ander in de weg zou zitten (zie SecurityCores.zoneBlocked). */
-    private static final String BLOCKED = "Another core is in the way: its zone, the core itself, or a Biebia tower";
+    private static final String BLOCKED = "Another core is in the way: its zone, the core itself, or a DLA tower";
 }

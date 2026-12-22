@@ -38,9 +38,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * 1. **Vanzelf.** Draag je de I.M.T-bril, dan ben je een doelwit. Om de zoveel tijd komt
  *    er een golf; hoe vaak precies staat in de serverconfig.
- * 2. **Omdat je erom vroeg.** Sloop je in een Biebia's Industries Tower, dan trek je aandacht. Genoeg
+ * 2. **Omdat je erom vroeg.** Sloop je in een DLA Tower, dan trek je aandacht. Genoeg
  *    aandacht en ze komen meteen, zonder te wachten op de klok.
- * 3. **Omdat je bij het wrak komt.** Een neergestorte Biebia's Industries-satelliet zendt nog; zij luisteren
+ * 3. **Omdat je bij het wrak komt.** Een neergestorte DLA-satelliet zendt nog; zij luisteren
  *    mee. Kom je er met de bril, dan duiken ze meteen naar beneden (hooguit eens per
  *    CRASH_SITE_COOLDOWN).
  *
@@ -57,10 +57,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class ImtRaids {
     private ImtRaids() {}
 
-    /** De Biebia's Industries Tower, om te herkennen dat je in hun gebouw staat te slopen. */
-    private static final ResourceKey<Structure> BIEBIA_TOWER = ResourceKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "biebia_tower"));
-    /** Het wrak van een Biebia's Industries-satelliet (zie tools/bouwwereld.py). */
+    /** De DLA Tower, om te herkennen dat je in hun gebouw staat te slopen. */
+    private static final ResourceKey<Structure> DLA_TOWER = ResourceKey.create(Registries.STRUCTURE,
+            ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "dla_tower"));
+    /** Het wrak van een DLA-satelliet (zie tools/bouwwereld.py). */
     private static final ResourceKey<Structure> CRASHED_SATELLITE = ResourceKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "crashed_satellite"));
 
@@ -152,10 +152,10 @@ public final class ImtRaids {
         watch.lastCooled = now;
     }
 
-    // ================================================================ Slopen in een Biebia's Industries Tower
+    // ================================================================ Slopen in een DLA Tower
 
     /**
-     * Haal je een blok weg in een Biebia's Industries Tower, dan valt dat op. Doe je het vaak genoeg, dan
+     * Haal je een blok weg in een DLA Tower, dan valt dat op. Doe je het vaak genoeg, dan
      * komen ze kijken.
      */
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
@@ -165,7 +165,7 @@ public final class ImtRaids {
     }
 
     /**
-     * Deze speler haalde dit blok weg, zelf of (hoofdstuk 108) met zijn RC Car: ligt het in een Biebia's Industries
+     * Deze speler haalde dit blok weg, zelf of (hoofdstuk 108) met zijn RC Car: ligt het in een DLA
      * Tower, dan valt dat op, en doet hij het vaak genoeg, dan komen ze kijken. {@code level} is de wereld van het blok:
      * een auto kan in een andere wereld rijden dan waar zijn baas nu is.
      */
@@ -173,9 +173,9 @@ public final class ImtRaids {
         if (player.isCreative() || !ModGameRules.raidsOn(level)) {
             return;
         }
-        // Er is geen opzoeking op naam, dus vragen we het per structuur: is dit de Biebia's Industries Tower?
+        // Er is geen opzoeking op naam, dus vragen we het per structuur: is dit de DLA Tower?
         if (!level.structureManager()
-                .getStructureWithPieceAt(pos, holder -> holder.is(BIEBIA_TOWER)).isValid()) {
+                .getStructureWithPieceAt(pos, holder -> holder.is(DLA_TOWER)).isValid()) {
             return;
         }
         long now = level.getGameTime();
@@ -276,7 +276,7 @@ public final class ImtRaids {
 
     /**
      * De basissen in de buurt: elke beveiligingskern telt (jouw woorden: "een base wordt enkel een base genoemd als het
-     * een security core heeft"), ook die van Biebia's. Met haar zone als ze er een heeft, anders BASE_SIZE blokken
+     * een security core heeft"), ook die van DLA's. Met haar zone als ze er een heeft, anders BASE_SIZE blokken
      * rondom de kern.
      */
     static List<ZoneBox> basesNear(ServerLevel level, BlockPos around) {

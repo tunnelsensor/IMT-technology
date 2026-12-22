@@ -9,7 +9,7 @@ Niet hier bewerken om iets nieuws te plannen: nieuw werk komt in `plan_open.md`.
 
 - [x] **Al het werk van vóór deze ronde vastgelegd** — `053dd5a`
       Zonnepaneel, warmtegenerator en de lader met zijn scherm; rayshields in zes kleuren met
-      een schuif-animatie; de grote Biebia's Industries Tower met kluis; waypoints bewerken.
+      een schuif-animatie; de grote DLA Tower met kluis; waypoints bewerken.
 
 - [x] **Alles Engels in het spel** — `47a7d4b`
       Er lekte nog Nederlands door via het spraakwoordenboek, de Spotify-pagina in je browser,
@@ -20,7 +20,7 @@ Niet hier bewerken om iets nieuws te plannen: nieuw werk komt in `plan_open.md`.
 - [x] **HUD opgesplitst** — `b1f8260`
       1084 regels in één klasse → 124 regels plus 16 losse widgets in `client/hud/`.
 
-- [x] **Bril alleen nog uit de Biebia's Industries Tower** — `4bcffc6`
+- [x] **Bril alleen nog uit de DLA Tower** — `4bcffc6`
       Geen recept meer; de ingrediënten blijven bestaan voor al het andere.
 
 - [x] **Redstone geeft minder energie** — `4bcffc6`
@@ -66,7 +66,7 @@ Niet hier bewerken om iets nieuws te plannen: nieuw werk komt in `plan_open.md`.
       Een vijandige drone (donker, oranje lampjes) die uit de lucht duikt, om je heen cirkelt
       en schiet. Verstop je je, dan komt hij dichterbij en breekt hij zich naar binnen.
       Komt vanzelf als je de bril draagt (standaard elke 20–45 minuten) en meteen als je te veel
-      sloopt in een Biebia's Industries Tower. Gamerule `imttechRaidGriefing` zet het slopen uit (standaard
+      sloopt in een DLA Tower. Gamerule `imttechRaidGriefing` zet het slopen uit (standaard
       aan); frequentie en grootte van een golf staan in de serverconfig.
 
 - [x] **Holotafel-scherm werkt echt** — `bbdf1ab`
@@ -87,7 +87,7 @@ Niet hier bewerken om iets nieuws te plannen: nieuw werk komt in `plan_open.md`.
       `gradlew runVisualCheck`, zie bovenaan.
 
 - [x] **Advancements** — `1e3604d`
-      16 prestaties onder "Biebia's Industries", van je eerste computerchip tot vliegen met het
+      16 prestaties onder "DLA", van je eerste computerchip tot vliegen met het
       harnas. Wat de mod zelf toekent (eerste drone, satelliet, drone verloren, vliegen,
       laser cannon) gebeurt op het moment dat het echt gebeurt.
 
@@ -119,7 +119,7 @@ Niet hier bewerken om iets nieuws te plannen: nieuw werk komt in `plan_open.md`.
       camera, op het laatst twee rotors weg en een wiebelende romp. Rook, vonken, brandende
       brokjes en haperende lampjes. Ook bij raiddrones.
 - [x] **Arsenaal in 3D** — `1935f14`
-      De aarde met de Biebia's Industries-satelliet en al je drones in hun baan, als echte modellen met hun
+      De aarde met de DLA-satelliet en al je drones in hun baan, als echte modellen met hun
       schade. Slepen = rondkijken, scrollen = zoomen, klikken = kiezen; de gekozen drone draait
       groot in een vakje.
 - [x] **Opstartanimatie van de bril** — `3c5dcec`
@@ -205,7 +205,7 @@ kleine dingen, dan de grote.
       apparaten; een apparaat dat direct tegen een generator staat, doet ook mee. Het
       laadstation haalt alleen stroom voor een bril die nog niet vol is (anders zoog het het
       net leeg). Een holotafel zonder stroom toont alleen een knipperend rood ringetje.
-      De **Biebia's Industries Tower** heeft nu een verborgen krachtcentrale: een dichtgemetseld blok op de
+      De **DLA Tower** heeft nu een verborgen krachtcentrale: een dichtgemetseld blok op de
       beveiligingsverdieping met twee warmtegeneratoren in lava, en kabels door het plafond naar
       alle laserzenders. Knip ze door en de lasers gaan uit. Onderweg gevonden: de lasers in de
       toren stonden als "aan" opgeslagen zonder wand, dus de gang had waarschijnlijk nooit echt
@@ -265,8 +265,8 @@ kleine dingen, dan de grote.
       Hij heeft nu een voorkant (naar je toe bij plaatsen) en gloeit alleen als hij warmte
       opwekt (dan ook licht); de test van de generator controleert dat. De modellen maakt
       `tools/generate_block_models.py`; screenshots met `-Ponly=models`.
-- [x] Biebia's Industries Tower mooier, overal meer detail — `23d7f84`
-      Onderweg gevonden en gerepareerd: het BIEBIA-logo miste de bovenste rij van elke letter
+- [x] DLA Tower mooier, overal meer detail — `23d7f84`
+      Onderweg gevonden en gerepareerd: het DLA-logo miste de bovenste rij van elke letter
       (het terras erboven overschreef hem), en er hing nergens een plafondlamp (de vloer erboven
       overschreef ze), dus binnen was het donker. De ladder liep buiten langs de gevel en vanaf
       het archief kwam je nergens meer binnen; de ladder van de kluis eindigde tegen het glas.
@@ -391,9 +391,9 @@ wilt. Eerst de kleine dingen, dan de grote.
 
 ### 4. Meer in de wereld
 
-- [x] Meer structuren (het satellietwrak en de Biebia's Industries-bunker)
-  - [x] **Neergestorte Biebia's Industries-satelliet** — `2510e03`, controle `4629359`
-        Een oude Biebia's Industries-satelliet uit zijn baan gevallen: een krater van zo'n 25 blokken met
+- [x] Meer structuren (het satellietwrak en de DLA-bunker)
+  - [x] **Neergestorte DLA-satelliet** — `2510e03`, controle `4629359`
+        Een oude DLA-satelliet uit zijn baan gevallen: een krater van zo'n 25 blokken met
         verschroeide grond, opgeworpen aarde en de voor waar hij binnenkwam; in het midden de
         opengescheurde romp (de reactor gloeit nog), een zonnepaneel dat schuin omhoog steekt,
         een afgebroken paneel, de schotel op de helling en rookende brokstukken. In de romp de
@@ -407,20 +407,20 @@ wilt. Eerst de kleine dingen, dan de grote.
         (beide gevonden, met al hun kisten, in een savanne en een berkenbos).
         Aannames (zeg het als je het anders wilt): de buit, hoe vaak hij voorkomt (ongeveer even
         vaak als de toren) en de raiddrones als bewaking.
-  - [x] **Biebia's Industries-bunker, in een berg** (Winter Soldier-stijl) — `163771b`
-        Een eigen structuursoort (BiebiaBunkerStructure) zoekt in bergbiomen een rotswand: voor de
+  - [x] **DLA-bunker, in een berg** (Winter Soldier-stijl) — `163771b`
+        Een eigen structuursoort (DlaClassicBunkerStructure) zoekt in bergbiomen een rotswand: voor de
         deur vlak en open (16 blokken uitzicht, dus geen kuil of grot), achter de deur over de
         hele bunker minstens 9 blokken berg. De bunker draait mee zodat de ingang naar buiten
         kijkt. Binnen (tools/generate_bunker.py): gevel met embleem en twee torentjes, gang met
         controlepost, grote hal, slaapzaal, reactorkamer (generatoren in lava, kabel over het
         plafond), kluisgang met twee laserwanden van 3 x 3 die uitgaan zonder reactor, en de
-        kluis (altijd 2-3 Raven-onderdelen, cryo-cel). Acht soldaten (geen spawner, dus niet te
-        farmen) en vijf Raven-torentjes. Vinden: eerst lag er een kaart "Raven Intel" in de zwarte
+        kluis (altijd 2-3 DLA-onderdelen, cryo-cel). Acht soldaten (geen spawner, dus niet te
+        farmen) en vijf DLA-torentjes. Vinden: eerst lag er een kaart "DLA Intel" in de zwarte
         doos van een satellietwrak; die heb jij er op 26 september uitgehaald (`29a674c`). In drie
         testwerelden lag de dichtstbijzijnde bunker op 0,7 tot 3 km. Drie nieuwe tests
         (kluis en bewakers, lasers en reactor, alle buittabellen laden).
         (mijn invulling) De indeling, en dat soldaten niet terugkomen.
-- [x] **De Biebia's Industries Tower verder uitbreiden** (jouw keuzes op 26 september), in deze volgorde:
+- [x] **De DLA Tower verder uitbreiden** (jouw keuzes op 26 september), in deze volgorde:
   - [x] **Beveiliging die leeft** — `af0d24f`
         Een Security Core op de beveiligingsverdieping (in de rij serverkasten) beschermt
         de hele toren. Beveiligingstorentjes (wit met rood) bij de lift, op de
@@ -437,9 +437,9 @@ wilt. Eerst de kleine dingen, dan de grote.
         cursor in het groene vak staat, elke laag sneller met een kleiner vak; mis = een treffer
         kwijt. Het spel loopt door, dus je wordt beschoten. Weglopen (> 6 blokken), doodgaan of
         Esc breekt de hack af; de server keurt een onmogelijk snelle hack af. Daarna is de toren
-        van jou. Showcase: "Biebia's Industries Tower: security and hack". Drie nieuwe tests.
+        van jou. Showcase: "DLA Tower: security and hack". Drie nieuwe tests.
         (mijn invulling) De vorm van de minigame (timing met een balk).
-  - [x] **Biebia's lab** met een harnas-werkbank — `61fde87`
+  - [x] **DLA's lab** met een harnas-werkbank — `61fde87`
         De Suit Workbench (op stroom van het net): negen vakken voor materialen, knoppen om een
         borstplaat, broek of laarzen te bouwen (zelfde materialen als het oude recept; de muis op
         de knop laat zien wat het kost), en een vak voor een stuk harnas plus een upgrade. Upgrades:
@@ -463,7 +463,7 @@ wilt. Eerst de kleine dingen, dan de grote.
         platform aan (groen ruitje met afstand, dichtbij ook het landingsvak van 5 x 5). Land je
         erop met de stuwraketten aan, dan zegt I.M.T "Welcome home"; zolang je erop staat,
         laadt je bril op en wordt je harnas gerepareerd. Je platforms worden per speler onthouden,
-        dus de weg naar huis werkt ook van ver. Showcase: "Biebia's Industries Tower: hangar and landing pad".
+        dus de weg naar huis werkt ook van ver. Showcase: "DLA Tower: hangar and landing pad".
         Vijf nieuwe tests.
         Onderweg gevonden: de server kon crashen als een rayshield aanging naast een wand die nog
         aan het schuiven was — opgelost (`3fa38d1`).
@@ -484,7 +484,7 @@ wilt. Eerst de kleine dingen, dan de grote.
         Onderweg: de rand van de fontein was eerst van halve platen, en die maakt Minecraft bij
         het neerzetten "nat", waarna het water het plein over stroomde. Nu volle blokken.
         (mijn invulling) Alles hierboven.
-- [x] **Meer high tech**, in deze volgorde (eerst wat meteen kan, dan de Raven-tech):
+- [x] **Meer high tech**, in deze volgorde (eerst wat meteen kan, dan de DLA-tech):
   - [x] **Holotafel: ertsen** — een vijfde stand die de ertsen onder de tafel laat zien — `6cd20ed`
         Tot 16 blokken opzij en 48 diep, als gekleurde blokjes in een doorzichtig blok aarde,
         in de kleuren van de ertsscanner (diamant en smaragd knipperen, kolen en koper zwakker).
@@ -493,28 +493,28 @@ wilt. Eerst de kleine dingen, dan de grote.
         G > Drones > Formation wisselt tussen Orbit (zoals altijd), Shield (snel draaiende ring
         dicht om je heen), Arrow (een V schuin achter je die meedraait) en Circle (wijde ring).
         In Shield en Arrow blijven ze in formatie als ze schieten; de bril onthoudt de keuze.
-  - [x] **Raven-onderdeel** (het item uit de bunker) en **Raven-soldaten** — `f4888be`
+  - [x] **DLA-onderdeel** (het item uit de bunker) en **DLA-soldaten** — `f4888be`
         Een nieuw vijandig wezen: zwart tactisch pak, rode bril en het rode embleem. Ziet hij
         je, dan legt hij zijn lasergeweer aan en schiet hij rode laserstralen (4 schade, om de
         ~2 seconden, tot 18 blokken; een rayshield houdt ze tegen). Hij schiet ook op je drones
-        en roept zijn maten als je hem raakt. Het **Raven-onderdeel** valt soms (7%) als jij er
+        en roept zijn maten als je hem raakt. Het **DLA-onderdeel** valt soms (7%) als jij er
         een verslaat; in de bunker ligt het zeker. Er is een spawn-ei. Eén nieuwe test.
   - [x] **Mini-raketten** uit het harnas — `c030a4a`
         Toets X (of G > Gevecht, of "fire rockets"): zes raketten uit twee buizen op je rug,
         verdeeld over je gemarkeerde doelwitten (anders wat je aankijkt, anders de plek waar je
         kijkt). Ze vliegen eerst omhoog, sturen dan bij (dichtbij steeds scherper) en ontploffen
         zonder blokken te slopen; jou en je team raken ze nooit. Hele harnas nodig, 900 energie,
-        12 s herladen. Het **raketpakket** (Raven-onderdeel, computerchip, buskruit, ijzer) klik je
+        12 s herladen. Het **raketpakket** (DLA-onderdeel, computerchip, buskruit, ijzer) klik je
         met de borstplaat aan op die borstplaat; dan zie je de buizen op je rug. Twee nieuwe tests.
   - [x] **Automatische torentjes** — `53ff0b9`
-        Rocket Turret (Raven-onderdeel, 2 computerchips, dispenser, observer, ijzer): een draaiende
-        kop die op monsters, raiddrones en Raven-soldaten richt (spelers alleen met PvP, nooit
+        Rocket Turret (DLA-onderdeel, 2 computerchips, dispenser, observer, ijzer): een draaiende
+        kop die op monsters, raiddrones en DLA-soldaten richt (spelers alleen met PvP, nooit
         jij of je team) en op hetzelfde doelwit blijft tot het neer is. Laser: 16 blokken, 4
         schade per seconde, 60 stroom per schot van het net. Raketten: Rocket Ammo (rechtsklik of
         trechter), om de 2,5 s, tot 24 blokken. Redstone zet hem uit (de loop hangt omlaag), en
         hij staat in de redstone-lijst van I.M.T onder Turrets. Rechtsklik = status, shift =
-        raketten eruit. Raven Turret: zwart/rood, geen stroom nodig, schiet op spelers en drones;
-        gesloopt geeft hij ijzer en soms een Raven-onderdeel. Vier nieuwe tests.
+        raketten eruit. DLA Turret: zwart/rood, geen stroom nodig, schiet op spelers en drones;
+        gesloopt geeft hij ijzer en soms een DLA-onderdeel. Vier nieuwe tests.
   - [x] Daarna de bunker (zie hierboven), met de soldaten en torentjes erin
 
 ### 5. De AI-stem (als laatste)
@@ -539,8 +539,8 @@ visuele check (`runVisualCheck -Ponly=brain`) die zinnen naar het echte lokale m
 - [x] De mod kiest aan de hand van je pc welk lokaal model hij downloadt: Qwen3.5 2B, 4B of 9B,
       naar het geheugen van je videokaart (jouw pc: 4B, 2,7 GB; ± 1 seconde per zin). De vorige
       keer (19 september) vond je 2B "nog niet zo slim"; 4B deed het in de test goed.
-- [x] Ze **onthoudt dingen permanent** ("onthoud dat mijn basis Biebia Hoeve heet" → later "hoe
-      heet mijn basis?" → "Je basis heet Biebia Hoeve"), in .minecraft/imttech/ai/memory.json;
+- [x] Ze **onthoudt dingen permanent** ("onthoud dat mijn basis DLA Hoeve heet" → later "hoe
+      heet mijn basis?" → "Je basis heet DLA Hoeve"), in .minecraft/imttech/ai/memory.json;
       "Forget everything" in het scherm wist het. Ze **leert van jouw manier van praten**: begrijpt
       het brein een nieuwe zin, dan zet ze die in het woordenboek (commando's "Learned: ...").
 - [x] Weet ze niet wat je bedoelt, dan vraagt ze het ("Wil je een drone sturen of ...?"); zeg je
@@ -650,9 +650,9 @@ weggegooid. Jouw antwoorden op mijn vragen staan erbij. Eerst de kleine dingen, 
       schuift. Screenshots: `-Ponly=laser`.
 
 **Vijanden**
-- [x] Raven-soldaten slimmer: samen aanvallen (niet allemaal recht op je af), en zit je achter een
+- [x] DLA-soldaten slimmer: samen aanvallen (niet allemaal recht op je af), en zit je achter een
       muur, dan zoeken ze een weg naar je toe in plaats van te blijven staan — `7ac5399`
-      Een eigen gevechts-AI (`RavenCombatGoal`): soldaten met hetzelfde doelwit vormen een ploeg.
+      Een eigen gevechts-AI (`DlaCombatGoal`): soldaten met hetzelfde doelwit vormen een ploeg.
       Ziet één je, dan weten de anderen in de buurt het ook. Ze verdelen zich rondom je; zie je
       ze niet (muur), dan zoekt elk aan zijn eigen kant een plek waar hij kan komen en van waaruit
       hij je ziet; zit je binnen, dan zoeken ze een weg naar binnen en doen ze deuren open. Tijdens
@@ -674,7 +674,7 @@ weggegooid. Jouw antwoorden op mijn vragen staan erbij. Eerst de kleine dingen, 
       screenshots `-Ponly=power`.
       (mijn invulling) Ingedrukt houden in plaats van twee klikken (dat voelt meer als tekenen).
 - [x] Alle torentjes en beveiliging hebben stroom nodig; zonder stroom doen ze niets — `744a668`
-      Raket-, Raven- en beveiligingstorentjes: zonder stroom hangt de loop omlaag en valt er geen
+      Raket-, DLA- en beveiligingstorentjes: zonder stroom hangt de loop omlaag en valt er geen
       schot; elk laserschot (60) en elke raket (20) kost stroom. De beveiligingskern van de toren
       ook: zonder stroom geen drones, en de drones zakken met gedoofde lampjes naar de grond.
 - [x] Een elektriciteitskast waar kabels samenkomen, met schakelaars om stroomgroepen aan en uit te
@@ -691,7 +691,7 @@ weggegooid. Jouw antwoorden op mijn vragen staan erbij. Eerst de kleine dingen, 
       beveiligingsverdieping (één bij de krachtcentrale, één bij de lift; er stond er een ín
       de krachtcentrale, die was al die tijd weg). *Bunker:* de kast in de hoek van de
       reactorkamer, met een torentje en een soldaat ernaast; de lasers aan de ene kant, alle
-      zes Raven-torentjes (door de vloer) aan de andere.
+      zes DLA-torentjes (door de vloer) aan de andere.
       Kabels in de gebouwen zijn nu onzichtbare markers die bij het bouwen een getekende kabel
       worden, zodat het blok op die plek (koperen zuil, vloer) blijft staan. Zes nieuwe tests;
       screenshots `-Ponly=cabinet`.
@@ -744,7 +744,7 @@ weggegooid. Jouw antwoorden op mijn vragen staan erbij. Eerst de kleine dingen, 
       (mijn invulling) Dat de waakhond eerst uit moet, en de teksten van de console.
 - [x] De README iets minder "straight to the point"; je laptop moet je neerzetten op het
       beveiligingsblok; en je voortgang niet kwijt als je Esc doet (27 september). **Gedaan**: de
-      README is een briefje van Biebia met aanwijzingen (config in /etc, nep-namen in `ps`, override
+      README is een briefje van DLA met aanwijzingen (config in /etc, nep-namen in `ps`, override
       op nummer, eerst de waakhond stil, dan jezelf eigenaar) in plaats van letterlijke commando's.
       De laptop klik je op de kern: hij staat dan opengeklapt bovenop (nieuw blok met model), en
       rechtsklik opent de terminal. De laptop onthoudt het getal van de puzzel en elk commando;
@@ -785,7 +785,7 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
 
 - [x] **1. Fundament**: elke kern is een klein systeem — `0f43f59`
       IP (10.x.y.z, uniek in de wereld; een nieuw bestand `imttech_network.dat` onthoudt welk
-      IP bij welke kern hoort), SSH-poort, naam (`biebia-sec-core` in de toren), het wachtwoord
+      IP bij welke kern hoort), SSH-poort, naam (`dla-sec-core` in de toren), het wachtwoord
       (alleen als hash, nooit leesbaar), mappen en bestanden met systeembestanden en
       valstrikken, en een logboek. Een kern uit een oude wereld krijgt het bij de eerste tick.
       Drie nieuwe tests.
@@ -820,13 +820,13 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
       De terminal-commando's (`mkdir`, `mv`, `rm`, `nano`) horen bij de geparkeerde terminal (stap 2). Commit: `eb241c4`.
 - [x] **6. Apparaten en toegang, en de kern zelf bouwen** (de gegevens eronder: `20d2b34`)
       Twee nieuwe apps. **Devices** toont wat bij de kern hoort: de beveiligingstorentjes in het
-      gebied en de Biebia's Industries-torentjes van de eigenaar (aan/uit per torentje, stroom, raketten, doelwit),
+      gebied en de DLA-torentjes van de eigenaar (aan/uit per torentje, stroom, raketten, doelwit),
       de drones (levens, wat ze doen) en de laserpoorten; bovenaan "Drones" (uit = ze landen naast
       de kern en er komen er geen nieuwe) en "Lasers" (uit = alle laserpoorten in het gebied gaan
       open, ook al staat er redstone op). **Access**: "Attack monsters", "Attack other players" en
-      de vertrouwde spelers (toevoegen op naam, weghalen). Een Biebia's Industries-torentje van de eigenaar in zijn
+      de vertrouwde spelers (toevoegen op naam, weghalen). Een DLA-torentje van de eigenaar in zijn
       eigen gebied volgt nu ook die regels. **Zelf bouwen**: een recept voor de Security Core
-      (ijzerblokken, computerchip, observers, Raven-circuit, redstoneblok); neerzetten maakt hem van
+      (ijzerblokken, computerchip, observers, DLA-circuit, redstoneblok); neerzetten maakt hem van
       jou met een IP, en de desktop opent dan meteen Settings om een wachtwoord te zetten. Een kern
       waarvan het gebied een ander netwerk overlapt (binnen 60 blokken) lukt niet: "too close to
       another security network", en je houdt het item. Afbreken geeft de kern terug.
@@ -854,7 +854,7 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
       logowand, met zicht op de receptie en de ingang), "Laser hall" (aan het plafond van de
       lasergang) en "Vault" (boven het luik, met zicht op de sokkel). Elk hangt met een verborgen
       kabel aan het net van de toren (de lobby aan de beveiliging, de rest aan de lasers: knip je
-      die door, dan geven ook de camera's NO SIGNAL). Biebia's kern heeft nog steeds geen wachtwoord.
+      die door, dan geven ook de camera's NO SIGNAL). DLA's kern heeft nog steeds geen wachtwoord.
       Het NBT-bestand is opnieuw gemaakt (gecontroleerd: verder niets veranderd). Screenshots:
       `-Ponly=towercams`. Eén nieuwe test. Commit: `38c744e`.
 - [~] **9. SSH van overal** — opzijgezet, net als stap 2 en 3.
@@ -871,7 +871,7 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
       De server maakt de naam netjes (geen kleurcodes, hooguit 32 tekens) en zet het in het
       logboek. Breek je een camera met een naam af, dan houdt het item die naam (ook een naam uit
       een aambeeld). Screenshots: `-Ponly=cameras` (`c03b`, `c03c`). Eén nieuwe test.
-- [x] **Showcase**: twee nieuwe functies na "Biebia's Industries Tower: security and hack": "Security OS desktop"
+- [x] **Showcase**: twee nieuwe functies na "DLA Tower: security and hack": "Security OS desktop"
       (Files met security.conf, het rechtsklik-menu, Notes, Devices, Access, Logs) en "Security
       cameras" (de bewakingsmuur van de toren, het grote beeld, draaien, NO SIGNAL, een camera van
       dichtbij). Ze staan in de showcase als NIEUW.
@@ -1294,7 +1294,7 @@ Mijn invulling (zeg het als je iets anders wil):
   geen blokken van een zone weg en lava steekt ze niet aan; een zuiger buiten de zone duwt of trekt
   geen blokken in of uit de zone; endermen, withers, ravagers en zombies (deuren) breken geen
   blokken in een zone. Anders kon je met een aansteker of TNT om de zone heen.
-- **De Biebia's Industries Tower en de Biebia's Industries-bunker** hebben geen zone (je moet er nog steeds in kunnen hakken);
+- **De DLA Tower en de DLA-bunker** hebben geen zone (je moet er nog steeds in kunnen hakken);
   na het overnemen van de toren kun je er zelf een tekenen.
 - **De rand**: doorzichtige blauwe wanden met een fijn raster aan de buitenkant van de zone, van
   binnen en van buiten te zien tot ongeveer 48 blokken ver. Aan/uit voor jezelf: **G > Information >
@@ -1524,7 +1524,7 @@ De stappen, één per commit:
       om het hacken over te slaan. Wie hem neerzet krijgt "This security core still belongs to ...", en
       in het logboek staat wie hem waar neerzette (de eigenaar kan dat via SSH lezen). (2) In
       **creative** valt een kern met instellingen er toch uit (zoals een volle shulkerdoos), anders was
-      alles met één klik weg. (3) Een kern **van niemand** (de Biebia's Industries Tower, nog niet gehackt) valt als
+      alles met één klik weg. (3) Een kern **van niemand** (de DLA Tower, nog niet gehackt) valt als
       een nieuwe kern, zoals altijd. (4) Niet mee: de drones (die komen vanzelf terug) en wie de
       beveiliging even opjaagt na een valstrik. Vier nieuwe tests (`gametest/CoreConfigGameTests.java`):
       weghakken en terugzetten (alles is er weer, en zolang hij als item rondgaat zijn zone, IP en
@@ -1558,7 +1558,7 @@ De stappen, één per commit:
       serverkast noemt het ook. Een apparaat hoort bij de kern als het in zijn gebied ligt en geen
       andere kern dichterbij staat (`SecurityCores.ownedBy`). **Gevolg** (zeg het als je dit anders
       wil): twee kernen mogen nog steeds niet in elkaars gebied staan, dus met 200 moet een nieuwe kern
-      meer dan 400 blokken van een andere kern staan (ook van een Biebia's Industries Tower); met een kleiner getal
+      meer dan 400 blokken van een andere kern staan (ook van een DLA Tower); met een kleiner getal
       mogen ze weer dichter bij elkaar. **Mijn keuze**: maak je het getal kleiner, dan beschermt een
       zone meteen alleen nog tot daar, maar de getekende kubussen blijven bewaard (weer groter: alles
       terug). De zone-test is vervangen door "zone en apparaten volgen de config", en de tests die een
@@ -1979,7 +1979,7 @@ De stappen:
       waarden staan nu ook in `run/config/imttech.toml`, en `ImtConfig` waarschuwt bovenaan voor die
       valkuil. Een nieuwe test (`power_works_with_fractions`). Met de oude waarden (6 en 14 per tick)
       zijn alle 204 tests groen. **Met jouw nieuwe waarden** (0.3 en 0.7) zijn er 3 rood:
-      `biebia_bunker_lasers_need_the_reactor`, `biebia_tower_vault_trap` en `biebia_tower_lasers_have_power`.
+      `dla_classic_bunker_lasers_need_the_reactor`, `dla_tower_vault_trap` en `dla_tower_lasers_have_power`.
       De warmtegenerator naast de lava in de bunker en de toren maakt nu te weinig voor hun laserwanden
       (elke zender gebruikt nog 1 per tick). Jouw keuze: zo laten, je kijkt zelf naar de getallen.
 - [x] **3. Alle getallen kommagetallen** (11 oktober: "zorg dat alle getallen in de mod met komma getallen
@@ -2094,7 +2094,7 @@ zone)** kunnen hier op **sneak klikken** en dan een **GUI** openen. In deze GUI 
       én de rest van het gebied van de kern, net als bij de laserwand zelf (daar lopen die spelers al
       doorheen). Een zender van vóór vandaag heeft nog geen eigenaar: die wordt van wie hem als eerste
       opent, net als een oud relais. Behalve in iemands basis (dan alleen de vertrouwde spelers daar) en
-      in een gebouw van deze mod (de Biebia's Industries Tower, de Biebia's Industries-bunker): anders kon een indringer de lasers van
+      in een gebouw van deze mod (de DLA Tower, de DLA-bunker): anders kon een indringer de lasers van
       de bunker overnemen en uitzetten. Geen uitzondering voor creative. Een zuiger duwt een zender nu
       niet meer weg (zoals een kist), omdat hij een blok-entiteit heeft.
 - [x] **3. Het scherm** (`client/shield/LaserEmitterScreen`, Engels in het spel): **Color** (zes vakjes,
@@ -2114,7 +2114,7 @@ zone)** kunnen hier op **sneak klikken** en dan een **GUI** openen. In deze GUI 
       over; omgekeerd (aan zonder redstone, uit met) en liggend (een plat vloertje); vertrouwde spelers in
       een zone wel, een vreemde niet (ook niet een zender zonder eigenaar overnemen); en een oude zender
       wordt van wie hem als eerste opent. 216 tests: 213 groen, de 3 rode van hoofdstuk 14 stap 2.
-      Onderweg werd `biebia_tower_has_powered_cameras` rood: met de nieuwe batches lopen de tests in een andere
+      Onderweg werd `dla_tower_has_powered_cameras` rood: met de nieuwe batches lopen de tests in een andere
       volgorde, en de toren van de kluistest stond er nu vlak naast. Zijn kern stond dichter bij de lobbycamera
       en pikte die in. De test ruimt zo'n kern van een andere test nu eerst op. Screenshots: `-Ponly=laser`
       (`73_laser_flat`, `74_laser_flat_angle`, `75_laser_screen`: een cyaan poort van drie hoog, omgekeerd
@@ -2715,7 +2715,7 @@ Ion Blaster zet een robot DOWN en een speler blijft ongeschonden.
 
 Jouw antwoorden: de security drones krijgen dezelfde programmeerbaarheid, plus **omhoog en omlaag**. Hun
 laadstation wordt de **Drone Dock**. De **arsenal-drones** laden daar niet meer, die blijven in hun baan.
-Drones bouw je zelf, met een eigen printplaat. De Biebia's Industries Tower krijgt docks met drones die Biebia al
+Drones bouw je zelf, met een eigen printplaat. De DLA Tower krijgt docks met drones die DLA al
 geprogrammeerd heeft.
 
 **Mijn invulling**: de core maakt geen gratis drones meer; de schakelaar "Drones" in de app Devices zet al je
@@ -2762,8 +2762,8 @@ niets kwijtraakt. Oude drones (zonder printplaat) blijven werken tot ze neergesc
       oude drones van vroeger heten daar nu "Patrol drone 1", "Patrol drone 2"... en blijven werken tot ze
       neergeschoten worden. Tests: `security_core_launches_no_drones` (in plaats van `security_core_launches_drones`:
       de kern maakt er geen meer, en een oude drone patrouilleert nog) en `core_drones_switch_sends_drones_home`.
-- [x] **5. De Biebia's Industries Tower** — de hangar van de toren had al zes Drone Docks met stroom. De kern van een toren van
-      niemand zet nu één keer op de eerste vier een **drone van Biebia** ("Tower drone 1" tot "Tower drone 4"; hoeveel:
+- [x] **5. De DLA Tower** — de hangar van de toren had al zes Drone Docks met stroom. De kern van een toren van
+      niemand zet nu één keer op de eerste vier een **drone van DLA** ("Tower drone 1" tot "Tower drone 4"; hoeveel:
       `towerDrones` in `[security]`): aan, met Scan, Face Recognition, Laser en Pathfinding, en het programma
       **Tower patrol** (filter "strangers", omhoog, rondjes van 3 blokken door de hangar, elke seconde schieten op wie
       hij ziet, laden onder 25%). Ze zijn van niemand, dus voor hen is iedereen een vreemde, en ze schieten ook zonder
@@ -2771,22 +2771,22 @@ niets kwijtraakt. Oude drones (zonder printplaat) blijven werken tot ze neergesc
       de opdracht "alarm" met de plek van de indringer en vliegen ze erheen, als ze er kunnen komen. Wie de toren
       hackt, krijgt ze: dan zijn ze van hem (heeft hij al een drone met die naam, dan krijgt die een nieuwe). Een
       drone die kapot gaat, komt niet terug. Een toren uit een bestaande wereld die nog van niemand is, krijgt ze ook
-      (één keer). Het structuurbestand zelf veranderde niet. Twee nieuwe tests (`biebia_tower_has_biebia_drones`,
-      `biebia_drone_shoots_strangers_until_hacked`).
+      (één keer). Het structuurbestand zelf veranderde niet. Twee nieuwe tests (`dla_tower_has_dla_drones`,
+      `dla_drone_shoots_strangers_until_hacked`).
 
 Tests: bouwen en laden op een dock; `up(3)` stijgt; de core spawnt zelf geen drones meer; een dock pakt geen
 arsenal-drone meer; de toren heeft vier gewapende drones; een oude drone patrouilleert nog.
 
 - [x] **Afronding** — 277 tests: 274 groen, de 3 rode van hoofdstuk 14 stap 2. Acht nieuwe in `DroneGameTests`
       (vliegen met up/back/turn, plafond en grond, laden op het dock, neer en zonder stroom, de taal, de
-      schakelaar Drones, Biebia's drones in de toren en hoe ze schieten, het alarm en de hack), en twee herschreven
+      schakelaar Drones, DLA's drones in de toren en hoe ze schieten, het alarm en de hack), en twee herschreven
       (`arsenal_drones_repair_in_orbit`, `security_core_launches_no_drones`). Screenshots `sd01`-`sd11`
-      (`-Ponly=secdrones`) en `t25_hangar_biebia_drones` (`-Ponly=tower`). In de showcase de nieuwe functie
+      (`-Ponly=secdrones`) en `t25_hangar_dla_drones` (`-Ponly=tower`). In de showcase de nieuwe functie
       **"Security drones"** (86, na "Robot senses and weapons"): twee drones op hun dock, hun scherm en bord, de app
       Logic met Drone program, opstijgen en vierkantjes vliegen, een drone die gaat laden, de camera van een drone,
-      de Ion Blaster en de schakelaar Drones. "Biebia's Industries Tower: hangar and landing pad" (nu 87) toont Biebia's drones in de
+      de Ion Blaster en de schakelaar Drones. "DLA Tower: hangar and landing pad" (nu 87) toont DLA's drones in de
       hangar in plaats van arsenaal-drones op de docks. LEESMIJ.md: een nieuw stuk "Security drones", en het stuk
-      over de Biebia's Industries Tower en het arsenaal bijgewerkt. Het jar gebouwd.
+      over de DLA Tower en het arsenaal bijgewerkt. Het jar gebouwd.
 
 ### 26. Training zoals Rookie squad (14 oktober)
 
@@ -2873,7 +2873,7 @@ beëindigt met succes; down-robots staan na afloop weer op.
       treffer zat in de eerste persoon vlak voor je ogen, zodat je een seconde bijna niets zag (nu kleiner en rond je
       lijf). In de showcase de nieuwe functie **"Training"** (87, na "Security drones", in survival): het
       instelscherm, de mini-editor, aftellen, twee Trainers (Wave 1) die op je schieten, de lamp op het End-blok, jij
-      met de Ion Blaster, Wave 2 die aangaat, het doel, het rapport en de app Training. "Biebia's Industries Tower: hangar and
+      met de Ion Blaster, Wave 2 die aangaat, het doel, het rapport en de app Training. "DLA Tower: hangar and
       landing pad" is nu 88. LEESMIJ.md: een nieuw stuk "Training zoals Rookie squad". Het jar gebouwd.
 
 ### 27. Inbraak- en uitbraakoefening (14 oktober)
@@ -2976,7 +2976,7 @@ Ik doe dit vóór hoofdstuk 27.
       `repeat(3):` wordt een for met de eerste naam uit i, j, k... die het programma nog niet gebruikt en die geen lus
       eromheen al heeft (een lus in een lus krijgt dus j), en `forever:` wordt `while true:`. De bewaarde code gaat mee,
       met je commentaar erin; past hij daarna niet precies bij de blokjes, dan schrijven we hem opnieuw uit de blokjes.
-      De drones van Biebia vliegen nu met `while true:`. Twee tests herschreven (`logic_loops`, `logic_loops_run`), één
+      De drones van DLA vliegen nu met `while true:`. Twee tests herschreven (`logic_loops`, `logic_loops_run`), één
       nieuwe (`logic_old_loops`), en de programma's in de andere tests, de showcase en de screenshots omgezet.
 - [x] **4. De for-lus in de blokjes** — het blokje **FOR** (roze, in plaats van REPEAT en FOREVER) met de vakken
       **Name (counts, like i)** en **Range (3, or 1, 4)**; op het blokje staat "i in range(3)". De Help heeft onder LOOPS
@@ -3142,7 +3142,7 @@ Ik bouw het in deze volgorde, één stap per commit:
       niet meer één schot). Tekst of een getal naar een andere module zegt in het logboek "write(...) takes true or false
       here". **Mijn invulling** (zeg het als je het anders wil): een wapen met een Scan die aan staat, **wacht** tot die
       iemand ziet (het schoot vroeger dan recht vooruit, en dan kon je ook je vriend raken); zonder Scan, of met de Scan uit,
-      schiet het recht vooruit. Biebia's drones gebruiken het ook: hun programma zet de laser één keer aan en schiet dan op
+      schiet het recht vooruit. DLA's drones gebruiken het ook: hun programma zet de laser één keer aan en schiet dan op
       elke vreemde die ze zien. Oude programma's blijven werken. **Tests**: `robot_weapon_stays_on_until_switched_off`,
       `robot_modules_switch_on_and_off`, `robot_with_a_scan_waits_for_someone_to_shoot`; `robot_laser_and_gun_shoot` en
       `robot_shots_stop_at_walls_domes_and_pvp` zijn omgezet.
@@ -3577,7 +3577,7 @@ Zo bouw ik het:
 - [x] **2c. De smokebom en de flashbang** (jouw wens, alleen als bal) — **De Smoke Grenade** (donker met een band in de
       kleur van zijn rook en een rooster bovenop): stuitert en rolt, begint na 2 seconden te sissen en maakt een wolk van
       4,5 blokken die 18 seconden blijft (2 seconden groeien, 3 seconden wegtrekken), en verdwijnt dan. Op de server houdt
-      `weapons/Smoke` de wolken bij: robots, security drones, je eigen drones, raiddrones, torendrones en Raven-soldaten
+      `weapons/Smoke` de wolken bij: robots, security drones, je eigen drones, raiddrones, torendrones en DLA-soldaten
       (via `hasLineOfSight`) en turrets (`canSee`) kijken er niet doorheen; van heel dichtbij (1,5 blok rook) nog net wel.
       In je spel blaast hij honderden dikke plukken rook (een eigen deeltje, `client/weapons/SmokeCloudParticle`, de
       rookplaatjes van een kampvuur maar 3 tot 4 blokken groot), en in het beeld van een bewakingscamera tekenen we de wolk
@@ -3717,7 +3717,7 @@ voor het datacenter".
 - [x] **Het ene tabblad "I.M.T Technology" werd er acht** (`registry/ModCreativeTabs`), achter het vanilla-tabblad
       Combat, in jouw volgorde. Ze heten in het spel **I.M.T Resources, I.M.T Equipment, I.M.T Weapons, I.M.T Power,
       I.M.T Interior, I.M.T Security, I.M.T Robots** en **I.M.T Datacenter**. Wat erin staat:
-      **Resources**: Computer Chip, Raven Circuit, de drie bril-upgrades, de vijf harnas-upgrades, Repair Paste.
+      **Resources**: Computer Chip, DLA Circuit, de drie bril-upgrades, de vijf harnas-upgrades, Repair Paste.
       **Equipment**: de bril (leeg en opgeladen), het harnas (drie stukken), het Rocket Pack, de Drone, de Illusion
       Jammer. **Weapons**: de vier lasergeweren, de Ion Blaster, de Energy Cell (leeg en vol), alle granaten, de Remote
       EMP/Frag en hun triggers. **Power**: kabel, zonnepaneel, warmtegenerator, Power Cabinet. **Interior**: holotafel,
@@ -3730,8 +3730,8 @@ voor het datacenter".
       **Mijn invullingen** (zeg het als je iets anders wilt): de relais en de Arc Lamp bij Interior (bij de
       lichtschakelaar), de turrets en hun munitie bij Security, de Bypass Kit en de Hacking Laptop bij Security (ze
       werken op de lezers en panelen), de Ion Blaster bij Weapons, de Illusion Jammer bij Equipment, en de spawn egg
-      van de Raven-soldaat bij Robots (naast die van de guard robot). Geen tabblad: het gebarsten blok en het
-      blokpoeder (die bestaan alleen "van" een blok) en het Raven-geweer (alleen de soldaten hebben het).
+      van de DLA-soldaat bij Robots (naast die van de guard robot). Geen tabblad: het gebarsten blok en het
+      blokpoeder (die bestaan alleen "van" een blok) en het DLA-geweer (alleen de soldaten hebben het).
       **Test**: `CreativeTabGameTests` (elk item in precies één tabblad, de volgorde klopt, geen vreemde items; zo
       vergeten we nooit een nieuw item). 335 tests, allemaal groen. **Showcase**: functie 96 "I.M.T Technology items"
       bladert nu door de acht tabbladen, elk twee seconden. **Screenshots** `-Ponly=creative` (`ct01_resources` tot
@@ -3831,14 +3831,14 @@ Ik bouw het in deze volgorde, één stap per commit:
       `network_reaches_through_walls_and_by_touch`, `the_nearest_core_along_the_cable_wins`,
       `without_the_network_rule_the_area_counts`, `camera_turret_and_rack_need_the_network`,
       `rocket_turret_and_laser_gate_work_without_network`, `emp_cuts_open_network_cables`. 349 tests, allemaal groen.
-- [x] **3. De Biebia's Industries Tower bekabeld** (eerder dan gepland: anders bleef de beveiliging van de toren in een
+- [x] **3. De DLA Tower bekabeld** (eerder dan gepland: anders bleef de beveiliging van de toren in een
       echte wereld uit) — in `tools/generate_structure.py` krijgt elke stroomkabel van de toren een netwerkkabel op
       dezelfde plek (de markers krijgen allebei de labeltjes), dus het netwerk loopt langs dezelfde verborgen wegen als de
       stroom: knip je zo'n kabel door, dan valt wat erachter zit uit. Het netwerk gaat niet door de stroomkast; één
       stukje netwerkkabel om de kast heen (in de mantel van de krachtcentrale) verbindt de beveiliging met de lasers, zodat
-      de kern ook de lasergang en de kluis ziet. `biebia_tower.nbt` opnieuw gemaakt (alleen de markers zijn anders: ik
+      de kern ook de lasergang en de kluis ziet. `dla_tower.nbt` opnieuw gemaakt (alleen de markers zijn anders: ik
       controleerde dat het script zonder deze wijziging precies het oude bestand maakt). De "serverkasten" van de toren
-      zijn decoratie (crafters), die hebben niets nodig. **Test**: `biebia_tower_is_wired_with_network_cables` (met het
+      zijn decoratie (crafters), die hebben niets nodig. **Test**: `dla_tower_is_wired_with_network_cables` (met het
       netwerk aan: de 9 torentjes, 6 camera's en 22 laserzenders hangen aan de kern, en Devices ziet 9 torentjes en 6
       camera's). 350 tests, allemaal groen.
 - [x] **4. Stroom voor lezer en paneel** — jouw wens: "de keycardreader heeft een netwerkkabel én een powerkabel". Een
@@ -3941,7 +3941,7 @@ Ik bouw het in deze volgorde, één stap per commit:
       gewoon aan op hun stroom). De **val in de kluis** werkt nu met een **relay emitter** onder het vloerblok onder de
       drukplaat: de plaat geeft dat blok stroom, de emitter zet de vier vloerzenders aan zolang de plaat ingedrukt is. Hij
       heeft geen eigenaar; in de structuur staat "LinkAround", zodat hij de eerste keer zelf de zenders om hem heen opzoekt
-      (ook als de toren gedraaid in de wereld staat). `biebia_tower.nbt` en `biebia_bunker.nbt` opnieuw gemaakt.
+      (ook als de toren gedraaid in de wereld staat). `dla_tower.nbt` en `dla_classic_bunker.nbt` opnieuw gemaakt.
       **Mijn invulling**: een nieuwe poort staat aan; een oude omgekeerde poort staat voortaan gewoon aan zodra hij stroom
       heeft; in een diagram werkt een poort alleen als hij met een netwerkkabel aan de kern hangt (zoals alle
       beveiligingsapparaten), met je bril en stem overal. Een speler die vertrouwd is in de basis en de naam in het
@@ -3949,7 +3949,7 @@ Ik bouw het in deze volgorde, één stap per commit:
       omkeren), `laser_gate_switched_by_name_from_a_diagram`; de tests van de laserpoort, de brug, de Bypass Kit en de
       toren zijn omgezet van redstone naar schakelen op naam. 361 tests, allemaal groen. **Screenshots**
       `-Ponly=laser,bridge`: `75_laser_screen`, `br07_bridge_screen`.
-- [x] **2. Torentjes en camera's** — een **torentje** gaat niet meer uit met redstone (ook het Raven-torentje niet:
+- [x] **2. Torentjes en camera's** — een **torentje** gaat niet meer uit met redstone (ook het DLA-torentje niet:
       sloop het, of leg het even plat met een EMP-granaat); je zet het uit en aan op zijn naam. Wie een raketturretje
       of een beveiligingstorentje neerzet, heeft het in zijn I.M.T-lijst ("Turret 3"). Een **camera** heeft nu een
       eigen aan/uit: wie hem neerzet, heeft hem in zijn lijst ("Camera 1", of de naam uit het aambeeld), en de camera heet
@@ -3963,7 +3963,7 @@ Ik bouw het in deze volgorde, één stap per commit:
       redstone is nu `turret_ignores_redstone_and_switches_by_name`. 362 tests, allemaal groen. **Screenshot**
       `-Ponly=network`: `nw12_devices_named`.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw wens: "Ik wil dat alles vanaf nu niet meer met redstone wordt geschakeld maar allemaal met stroom: als het stroom
 heeft gaat het aan, zonder stroom uit, voor de rayshield en de raybridge" en "behoud hoe relays nu werken, zorg dat elke
@@ -4131,7 +4131,7 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       dat je meegeeft, en `total: int` rondt 2,5 af naar 2, dan 4). Vijf oude tests verwachtten het oude gedrag (een
       apparaat moest letterlijk zijn, een def zonder parameters) en zijn aangepast. 381 tests, allemaal groen.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Hoofdstukken 43 tot en met 51 komen uit één lijst ideeën van 4 november (negen onderwerpen, één vragenronde, daarna
 alles bouwen). Jouw wens voor de taal: "variabelen: string, int, bool, hierdoor kun je vb baseLockdown = true dan kun je
@@ -4167,8 +4167,12 @@ een schakelaar **[as code]**.
       en LEESMIJ.md "Blokken verstevigen: de Block Reinforcer". Test `reinforcer_makes_blocks_strong` (kwarts 2 -> 20,
       één plaat per blok, een tweede keer doet niets, de muur tot de platen op zijn, een frag maakt alleen barsten,
       bewaard na opslaan en laden, een nieuw blok is niet verstevigd).
+- [x] **2. Showcase en screenshots** — showcase **"Block Reinforcer"** (na "Repairing cracks": twee kwartsmuurtjes,
+      links verstevigd met sluipen + klik, dezelfde klap op allebei), screenshots `-Ponly=reinforce`
+      (`rf01_reinforced_outline`, `rf02_same_blast_left_cracks_right_breaks`). Zie de afronding onderaan hoofdstuk 51.
+      Nagekeken 22 december: showcase en schermafdrukken staan in ShowcaseFeatures en VisualCheck.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw wens: "block reinforcer zodat je base mooi is en ook sterk voor c4".
 
@@ -4184,10 +4188,6 @@ versteviging kwijt (zelfde regel als barsten, via `CrackData`). De server stuurt
 seconde de verstevigde blokken binnen 24 blokken; de bril tekent er een staalblauw randje om (`ReinforcedRenderer`).
 Allebei in de tab Security, na de Zone Marker.
 
-- [x] **2. Showcase en screenshots** — showcase **"Block Reinforcer"** (na "Repairing cracks": twee kwartsmuurtjes,
-      links verstevigd met sluipen + klik, dezelfde klap op allebei), screenshots `-Ponly=reinforce`
-      (`rf01_reinforced_outline`, `rf02_same_blast_left_cracks_right_breaks`). Zie de afronding onderaan hoofdstuk 51.
-
 ### 45. De Autoscan van een zone (4 november)
 
 - [x] **1. Gebouwd** — `ZoneScan` (vullen, muur, kubussen, samenvoegen, in de zone zetten), de opdracht `zone_scan` in
@@ -4196,8 +4196,12 @@ Allebei in de tab Security, na de Zone Marker.
       "Je basis beveiligen: zones"). Test `autoscan_finds_rooms_and_buildings` (een dichte kamer om de kern: 244 blokken
       kamer plus de muur, via de app in de zone; een los kwartsbouwsel: een doos met 3 marge via de marker; een tweede
       scan voegt niets toe; steen is geen gebouw).
+- [x] **2. Showcase en screenshots** — showcase **"Zone autoscan"** (na "Protected zones": een bunker naast de basis
+      met de marker, dan de open basis met de knop), screenshots `-Ponly=zones` (`zs01_autoscan_bunker_inside`,
+      `zs02_autoscan_bunker_outside`). Zie de afronding onderaan hoofdstuk 51.
+      Nagekeken 22 december: showcase en schermafdrukken staan in ShowcaseFeatures en VisualCheck.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw wens: "Autoscan zodat je makkelijk je bunker kunt scannen en protecten, doet altijd 3 blokken in de muur zodat
 eventuele redstone ook wordt meegenomen; als het geen bunker is, is het moeilijker, maar probeer hier ook iets goeds voor
@@ -4216,10 +4220,6 @@ zandsteen en obsidiaan); de muur is `[security] zoneScanWall` (3) blokken; de ku
 erbij nemen); een zone heeft nu hooguit **48** kubussen (was 16); nog eens scannen voegt alleen toe wat er nog niet in
 zat en haalt oude kubussen weg die helemaal in een nieuwe vallen; een kubus die een andere kern in de weg zit, wordt
 overgeslagen (dat zegt de melding).
-
-- [x] **2. Showcase en screenshots** — showcase **"Zone autoscan"** (na "Protected zones": een bunker naast de basis
-      met de marker, dan de open basis met de knop), screenshots `-Ponly=zones` (`zs01_autoscan_bunker_inside`,
-      `zs02_autoscan_bunker_outside`). Zie de afronding onderaan hoofdstuk 51.
 
 ### 46. Alle stroom is Forge Energy (4 november)
 
@@ -4293,7 +4293,7 @@ Jouw wens: "Handboeien zodat je iemand kan vasthouden en meenemen naar een gevan
 
 **Jouw antwoorden**: **rechtsklik ongeveer twee seconden vasthouden** (meteen als hij verblind, slapend of bijna dood is);
 geboeid = **niets gebruiken, niet bouwen, geen kisten, traag**; los met een **sleutel of 30 seconden worstelen** (sluipen,
-instelbaar); **vastpakken en meetrekken** zoals aan een lijn (tot 3 blokken); **ook Raven-soldaten en guard robots**.
+instelbaar); **vastpakken en meetrekken** zoals aan een lijn (tot 3 blokken); **ook DLA-soldaten en guard robots**.
 
 **Mijn invulling** (zeg het als je het anders wil): twee items in de tab Security: **Handcuffs** (vier ijzer en een ketting,
 stapel van 16; één paar per gevangene) en de **Handcuff Key** (nugget op een staaf). Wie geboeid is, draagt dat als
@@ -4311,8 +4311,8 @@ spectator zijn niet te boeien; jezelf ook niet.
 
 - [x] **1. Gebouwd** — `cuffs/Handcuffs` (de toestand `State`, de attachment `CUFFS`, elke tick trekken en worstelen,
       alle blokkades), `HandcuffsItem` (vasthouden via `onUseTick`), `HandcuffKeyItem`, `client/cuffs/CuffRenderer`,
-      `BotEntity.isCuffed/onCuffed/onReleased/isImmobile` + `RobotState.CUFFED`, `RavenSoldierEntity.isImmobile` en
-      `RavenCombatGoal`, `Flashbang.markBlinded/isBlinded`, config `[handcuffs]` (7 getallen), twee recepten, twee
+      `BotEntity.isCuffed/onCuffed/onReleased/isImmobile` + `RobotState.CUFFED`, `DlaSoldierEntity.isImmobile` en
+      `DlaCombatGoal`, `Flashbang.markBlinded/isBlinded`, config `[handcuffs]` (7 getallen), twee recepten, twee
       plaatjes (`generate_textures.handcuffs_item()` en `handcuff_key_item()`), taal, LEESMIJ.md "Handboeien: iemand
       vangen en meenemen". Tests `handcuffs_catch_block_drag_and_key` (twee seconden, één tick eerder niet, een paar
       boeien op, geen hakken/zetten/slaan, aan de lijn getrokken, te ver = los van de lijn, weer vastpakken, de
@@ -4391,15 +4391,15 @@ In **Access** staan de telefoons van de kern met Block/Unblock (`phone_block`).
 ### 51. Torens en bunkers uit kamers (4 november)
 
 - [x] **1. Gebouwd** — `tools/generate_tower_rooms.py`, `tools/generate_bunker_rooms.py`, 23 nieuwe bestanden in
-      `structure/tower/` en `structure/bunker/`, `structures/TowerLayout`, `TowerPiece`, `BiebiaTowerStructure`,
-      `BunkerLayout`, `RoomPlacer`, `raven/BiebiaBunkerStructure` en `BiebiaBunkerPiece` (zalen), `ModStructures`,
-      `worldgen/structure/biebia_tower.json` (de jigsaw-pool weg), LEESMIJ.md "Torens en bunkers uit kamers". Tests
+      `structure/tower/` en `structure/bunker/`, `structures/TowerLayout`, `TowerPiece`, `DlaTowerStructure`,
+      `BunkerLayout`, `RoomPlacer`, `dla/DlaClassicBunkerStructure` en `DlaClassicBunkerPiece` (zalen), `ModStructures`,
+      `worldgen/structure/dla_tower.json` (de jigsaw-pool weg), LEESMIJ.md "Torens en bunkers uit kamers". Tests
       `tower_rooms_follow_the_rules_and_exist` en `bunker_halls_follow_the_rules_and_exist` (200 indelingen, de regels, de
       maten, de liftkoker, de kern, de docks, de kluis, de lasers, de doorgangen, de soldaten).
 - [x] **2. Showcase en screenshots** — showcase 112 **"Towers and bunkers built from rooms"** (twee torens naast elkaar
       en een bunker op vlak land), screenshots `-Ponly=rooms` (`rm01` de torens, `rm02` de bunker van voren, `rm03` van opzij).
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw wens: "laat de structures kamer per kamer generen zodat elk gebouw anders is".
 
@@ -4415,14 +4415,14 @@ pool, museum, server_farm) en `top` (41 x 44 x 41: de lasergang, de kluis, het p
 tussenverdieping heeft dezelfde liftkoker en in de koperen zuil een kabel over de volle hoogte (stroom en netwerk); de
 beveiligingsverdieping hangt haar stroomkast eraan, de lobby (torentjes, camera) en de top (de lasers en de kluis)
 halen er hun stroom uit. Met vijf verdiepingen is de toren precies de klassieke 110 hoog. `TowerLayout.random` kiest
-(security altijd, elke kamer hooguit één keer), `BiebiaTowerStructure` (een eigen structuursoort in plaats van de
+(security altijd, elke kamer hooguit één keer), `DlaTowerStructure` (een eigen structuursoort in plaats van de
 jigsaw) stapelt de `TowerPiece`s op het oppervlak met één willekeurige draaiing. De bunker: `generate_bunker_rooms.py`
 schrijft `structure/bunker/`: `entrance` (35 x 8 x 15), acht zalen van 14 diep (hall en reactor uit de klassieke bunker,
 opgeschoven; nieuw armory, lab, cells, garage, mess, comms) en `vault` (15 diep); door elke zaal lopen twee kabels (het
 plafond van de hoofdgang voor de lasers, de vloer voor de torentjes). `BunkerLayout.random` kiest (reactor altijd),
-`BiebiaBunkerStructure` zoekt de berg zoals vroeger maar met de echte diepte, en probeert bij te weinig berg een zaal
-minder; `BiebiaBunkerPiece` kreeg een parameter voor het bestand (de soldaten-markeringen werken in elke zaal). De
-klassieke `biebia_tower.nbt` en `biebia_bunker.nbt` blijven (showcase, tests, een oude wereld). `furnish()` in
+`DlaClassicBunkerStructure` zoekt de berg zoals vroeger maar met de echte diepte, en probeert bij te weinig berg een zaal
+minder; `DlaClassicBunkerPiece` kreeg een parameter voor het bestand (de soldaten-markeringen werken in elke zaal). De
+klassieke `dla_tower.nbt` en `dla_classic_bunker.nbt` blijven (showcase, tests, een oude wereld). `furnish()` in
 `generate_structure.py` is per verdieping gesplitst (de klassieke toren blijft byte voor byte gelijk).
 
 - [x] **3. In een echte wereld** — alleen op vlak land bekeken: `gradlew runStructureCheck` (of `/locate`) in een nieuwe
@@ -4552,7 +4552,7 @@ leest, uitvoert en dan leegmaakt".
 Jouw vraag: "Ik wil dat je de notities van de showcase leest, uitvoert en dan leegmaakt. Zijn er dingen niet duidelijk,
 vraag het dan. Nog één ding dat ik niet in de notities had gezet maar wel wil: een **unload** voor zowel een gun mag uit een
 gun als kogel per kogel uit een mag." Vierentwintig notities bij negentien functies. De kleine en duidelijke zijn in stap 1
-gebouwd (hieronder); de grote (Raven-soldaten, torentjes, raiddrones, de toren, het datacenter, de handboeien, het
+gebouwd (hieronder); de grote (DLA-soldaten, torentjes, raiddrones, de toren, het datacenter, de handboeien, het
 schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee notities heb ik een vraag (onderaan).
 
 **Mijn invulling** (zeg het als je het anders wil):
@@ -4597,23 +4597,23 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
   hoogte.
 - **Het laserkanon in je eigen beeld** (notitie 45): de arm is een gestrekte arm met de hand vooruit (geen geknikte
   hand meer), de lichtkring op de handpalm, en de terugslag duwt de hand omhoog (`LaserCannonHand`).
-- **Raven-soldaten** (notitie 65): het Raven-geweer is weg (item, model, plaatje, taal). Elke soldaat krijgt bij zijn
+- **DLA-soldaten** (notitie 65): het DLA-geweer is weg (item, model, plaatje, taal). Elke soldaat krijgt bij zijn
   spawn een wapen van de mod: de helft een **Glock 19** (stalen onderdelen, echte kogels met een vliegtijd en hulzen), de
   rest een **laser rifle** of **laser pistol** met een volle cel (dezelfde stralen als die van jou, via
   `LaserGuns.fireFrom`); 35% draagt ook één of twee **granaten** (40% EMP, anders frag): verstop je je vlakbij achter een
   muur, dan gooit hij er een over; op een drone gooit hij een EMP. Zijn wapen valt in 8% van de gevallen. Nieuwe getallen
-  onder `[raven]`: `spread` 4°, `grenadeChance`, `grenadeInterval`, `weaponDropChance`. Het pak heeft een vizier op de
+  onder `[dla]`: `spread` 4°, `grenadeChance`, `grenadeInterval`, `weaponDropChance`. Het pak heeft een vizier op de
   helm, magazijntasjes en een borstband op het vest, een radio met antenne op de rug, een mes op het been en een
-  naamplaatje (`generate_textures.raven_soldier`).
+  naamplaatje (`generate_textures.dla_soldier`).
 - **Twee soorten torentjes** (notitie 66): de **Rocket Turret** (zoals hij was) en de **Laser Turret** (de vroegere
-  Security Turret). `TurretKind.RAVEN` is weg; het blok `raven_turret` bestaat nog voor oude werelden en gedraagt zich als
+  Security Turret). `TurretKind.DLA` is weg; het blok `dla_turret` bestaat nog voor oude werelden en gedraagt zich als
   een Laser Turret ("Laser Turret (old bunker)", in geen enkel creative-tabblad). Een Laser Turret hoort via zijn
   netwerkkabel bij een beveiligingskern en schiet op wie die kern een indringer noemt: in de toren en de bunker
   iedereen (van niemand), bij jou wat Access zegt. De **bunker** heeft daarom nu een eigen **beveiligingskern** bij de
   reactor (van niemand; met de laptop te hacken), elke kabel van de bunker is ook een netwerkkabel, en de zes torentjes
-  zijn Laser Turrets. De config `[turrets]` verloor `ravenLaserDamage`, `ravenLaserInterval` en `ravenRange`.
+  zijn Laser Turrets. De config `[turrets]` verloor `dlaLaserDamage`, `dlaLaserInterval` en `dlaRange`.
 - **Raiddrones** (notitie 67): een raid begint **buiten een basis**. Een basis is elke beveiligingskern (ook die van
-  Biebia's) met haar zone, of zonder zone `baseSize` (16) blokken rondom de kern; de drones komen minstens `baseMargin`
+  DLA's) met haar zone, of zonder zone `baseSize` (16) blokken rondom de kern; de drones komen minstens `baseMargin`
   (12) blokken daarbuiten aan, in dezelfde richting verder naar buiten geschoven, en boven de grond als die daar hoger
   ligt. Ze onthouden wie ze kwamen halen (`RaidTarget`, tot 600 blokken) in plaats van alleen de dichtstbijzijnde speler
   binnen 48. Een blok van een **actieve zone** breken ze niet (dat kon al niet): daar gooien ze een **sticky frag** op
@@ -4624,19 +4624,19 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
   (`TowerLayout.POWER`; 5 tot 8 verdiepingen, dus minstens 3 gekozen). Een kluis van obsidiaan met vier reactorcellen
   (een warmtegenerator in een ring van lava achter glas), de **stroomkast** (de hoofdschakelaar: hij voedt de stijgleiding,
   dus de hele toren) en een echte **serverkast** met CPU, RAM, SSD en fan. De enige doorgang is een **poort van
-  rayshields** (zes zenders, drie rijen); rechts ervan de keycardlezer "Power door". Biebia's kern krijgt bij zijn eerste
-  tick het diagram **"Generator room"** en de groep **staff** (`TowerGuards.installBiebiaLogic`): een staff-kaart zet
-  de poort acht seconden uit, een andere kaart geeft alarm. De **bewakers** (soldaten met de markering `raven_guard`:
+  rayshields** (zes zenders, drie rijen); rechts ervan de keycardlezer "Power door". DLA's kern krijgt bij zijn eerste
+  tick het diagram **"Generator room"** en de groep **staff** (`TowerGuards.installDlaLogic`): een staff-kaart zet
+  de poort acht seconden uit, een andere kaart geeft alarm. De **bewakers** (soldaten met de markering `dla_guard`:
   in de lobby en voor de poort) laten bij hun dood zo'n kaart vallen, op dat moment op de kern geschreven; op de
   beveiligingsverdieping staat een gewone soldaat. De **zwakke plek**: in de oostmuur van de kluis zit een luik van twee
   gebarsten deepslate-tegels met het bordje "VENT 3B - DO NOT BLOCK" (obsidiaan hak je minuten, dit in seconden); het
-  staat ook in `/home/biebia/power.txt` op de kern. De **uitleg door voorbeelden**: bordjes ("GENERATOR ROOM - STAFF
+  staat ook in `/home/dla/power.txt` op de kern. De **uitleg door voorbeelden**: bordjes ("GENERATOR ROOM - STAFF
   CARD", "MAIN CABINET - ALL FLOORS", "LOGIC SERVER - RUNS THE GATE", "GEN 1 - LAVA = HEAT = POWER"), het briefje, en na
   het hacken het diagram in de app Logic. De beveiligingsverdieping heeft geen krachtcentrale meer: de stroom komt via de
   stijgleiding naar de kern en de vier torentjes (vroeger hing het torentje in de noordoosthoek nergens aan). De zenders
-  van de poort heten "Power gate" via `TowerGuards.refreshBiebiaDevices` (een kern van niemand heeft geen eigenaar met
-  een apparatenlijst). Biebia's bewakers lopen door de laserwanden van hun eigen toren of bunker (in een gehackte toren
-  branden ze). De klassieke toren in één stuk (`biebia_tower.nbt`) is niet veranderd.
+  van de poort heten "Power gate" via `TowerGuards.refreshDlaDevices` (een kern van niemand heeft geen eigenaar met
+  een apparatenlijst). DLA's bewakers lopen door de laserwanden van hun eigen toren of bunker (in een gehackte toren
+  branden ze). De klassieke toren in één stuk (`dla_tower.nbt`) is niet veranderd.
 - **Het datacenter** (notities 75 en 77): alleen het **brein** van I.M.T schaalt anders: zes CPU's (of GPU's) tellen
   samen als één rekenpunt (`cpusPerPower` 6 onder `[logic]`), dus een handvol racks maakt haar traag en een echt
   datacenter (dertig racks) vlot; je redstone (Logic) rekent nog gewoon per CPU, anders werden al je diagrammen zes keer
@@ -4664,7 +4664,7 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
       `HoloPiece.GLASSES`, `SuitWorkbenchBlockEntity` (`selected`, `selectNext`, upgrades van de bril),
       `SuitWorkbenchBlock` (sneak + klik), `doesSneakBypassUse` op het harnas, de bril en de upgrades,
       `SuitHologramRenderer` (de bril met het plaatje van de bril, oranje hoekjes), `WorkbenchHologram` (het kaartje ook
-      als je naar de werkbank kijkt). Tests: `workbench_upgrades_the_glasses` (nieuw), `biebia_tower` (het station neemt
+      als je naar de werkbank kijkt). Tests: `workbench_upgrades_the_glasses` (nieuw), `dla_tower` (het station neemt
       geen redstone of upgrade meer aan), `charging_station_charges_a_cell` (via een generator); `redstone_is_a_small_top_up`
       is weg. Screenshots `w10`-`w13` (`-Ponly=workbench`); showcase 59 en 60 aangepast.
 - [x] **4. Notitie 61, de generatoren** — zie Mijn invulling; `ChargerBlockEntity` (`SLOT_FUEL` = 0), `ChargerMenu`,
@@ -4707,16 +4707,16 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
 - [x] **13. Notitie 38, de koepel ook onder de generator** — `DomeGeneratorBlockEntity.contains`, `ImtDomes.defend`,
       `DomeRenderer` (hele bol); screenshots `97_dome_*`; showcase aangepast.
 - [x] **14. Notitie 45, het laserkanon in je eigen beeld** — `LaserCannonHand` (gestrekte arm); screenshots `43*`.
-- [x] **15. Notitie 65, de Raven-soldaten** — zie Mijn invulling bij stap 2; `RavenSoldierEntity` (het wapen, de
-      granaten, `performRangedAttack` met een kogel of een straal), `RavenCombatGoal` (de granaten), `LaserGuns.fireFrom`
-      en `scatter`, `ModItems` (het Raven-geweer weg), `generate_textures.raven_soldier`, config `[raven]`. Test
-      `raven_soldier_shoots_players` aangepast (een Glock of een lasergeweer); screenshots `h01`-`h03` (`-Ponly=raven`);
-      showcase "Raven soldiers" aangepast.
+- [x] **15. Notitie 65, de DLA-soldaten** — zie Mijn invulling bij stap 2; `DlaSoldierEntity` (het wapen, de
+      granaten, `performRangedAttack` met een kogel of een straal), `DlaCombatGoal` (de granaten), `LaserGuns.fireFrom`
+      en `scatter`, `ModItems` (het DLA-geweer weg), `generate_textures.dla_soldier`, config `[dla]`. Test
+      `dla_soldier_shoots_players` aangepast (een Glock of een lasergeweer); screenshots `h01`-`h03` (`-Ponly=dla`);
+      showcase "DLA soldiers" aangepast.
 - [x] **16. Notitie 66, twee soorten torentjes** — zie Mijn invulling bij stap 2; `TurretKind` (ROCKET, SECURITY),
-      `TurretBlock`, `TurretBlockEntity`, `TurretTargeting`, `TurretRenderer`, `ModBlocks` (`raven_turret` als Laser
+      `TurretBlock`, `TurretBlockEntity`, `TurretTargeting`, `TurretRenderer`, `ModBlocks` (`dla_turret` als Laser
       Turret), `ModCreativeTabs`, de taal, config `[turrets]`; `generate_bunker.py` en `generate_bunker_rooms.py` (de
       kern bij de reactor, `security_turret`, elke kabel ook netwerk), de bunkerbestanden opnieuw gemaakt. Tests
-      `laser_turret_of_nobody_shoots_players` (was `raven_turret_shoots_players`), `biebia_bunker` (zes Laser Turrets en
+      `laser_turret_of_nobody_shoots_players` (was `dla_turret_shoots_players`), `dla_classic_bunker` (zes Laser Turrets en
       één kern), `bunker_turrets_have_power`, `creative_tabs_hold_every_item` (het oude torentje staat nergens),
       `StructureCheck`; screenshots `t01`-`t05` (`-Ponly=turrets`), `b01`-`b09` (`-Ponly=bunker`); showcase
       "Automatic turrets" aangepast.
@@ -4728,11 +4728,11 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
 - [x] **18. Notitie 68, de toren** — zie Mijn invulling bij stap 2; `generate_tower_rooms.py` (`build_power_room`,
       `security_floor` zonder krachtcentrale, de markeringen `soldier` en `guard`), `structure/tower/power.nbt` (nieuw)
       en de andere stukken opnieuw gemaakt, `TowerLayout.POWER`, `TowerPiece` (de markeringen), `RoomPlacer.placeRoom`,
-      `structures/TowerGuards` (nieuw: de bewaker, de staff-kaart, het diagram, het telefoonboek), `RavenSoldierEntity`
-      (`keycardGuard`, de kaart valt), `SecurityCoreBlockEntity.ensureSystem` (Biebia's diagram), `LogicRunner.tick`,
-      `SystemDefaults` (`/home/biebia/power.txt`), `LaserWallBlock` (de bewakers lopen erdoor). Tests
+      `structures/TowerGuards` (nieuw: de bewaker, de staff-kaart, het diagram, het telefoonboek), `DlaSoldierEntity`
+      (`keycardGuard`, de kaart valt), `SecurityCoreBlockEntity.ensureSystem` (DLA's diagram), `LogicRunner.tick`,
+      `SystemDefaults` (`/home/dla/power.txt`), `LaserWallBlock` (de bewakers lopen erdoor). Tests
       `tower_rooms_follow_the_rules_and_exist` (power altijd, met alles erin), `tower_guard_drops_a_staff_keycard` en
-      `biebia_core_installs_the_generator_room_logic` (nieuw); screenshots `pr01`-`pr03` (`-Ponly=powerroom`); showcase
+      `dla_core_installs_the_generator_room_logic` (nieuw); screenshots `pr01`-`pr03` (`-Ponly=powerroom`); showcase
       "Towers and bunkers built from rooms" aangepast.
 - [x] **19. Notities 75 en 77, het datacenter** — zie Mijn invulling bij stap 2; `LogicStats.brainPower`, config
       `cpusPerPower`, `LogicServer` (racks via het netwerk); tests `DatacenterGameTests` (het brein per zes CPU's) en
@@ -4742,7 +4742,7 @@ schild, de koepel, het laserkanon, apps op de kern) komen in stap 2, en bij twee
       Settings, 400 x 200). Test `owner_removes_apps_from_the_core_desktop`; screenshot `au02_settings_auth_codes`
       (`-Ponly=auth`); showcase "Security OS desktop" aangepast.
 - [x] **21. Notitie 109, de handboeien** — zie Mijn invulling bij stap 2; `Handcuffs` (`behind`, `hold`, `face`),
-      `CuffArmPoses` (nieuw), `enumextensions.json`, `CuffRenderer`, `RavenSoldierRenderer`, config `holdDistance`,
+      `CuffArmPoses` (nieuw), `enumextensions.json`, `CuffRenderer`, `DlaSoldierRenderer`, config `holdDistance`,
       de taal. `HandcuffGameTests` aangepast (van voren mag niet, de gevangene vóór je, dezelfde kant op); screenshots
       `hc01`-`hc03` (`-Ponly=cuffs`); showcase "Handcuffs" aangepast.
 
@@ -4793,7 +4793,7 @@ chips, een Laser Module of een Laser Cannon Capacitor (een pistool iets minder);
 twee Netherite Ingots (een gebruikt onderdeel wordt daarmee nieuw); een complete netherite rifle kost zo 12 netherite
 ingots, zo'n 20 titanium, 10 diamanten, chips, een Laser Module, een capacitor en een Nether Star. De oude recepten van
 de vier geweren zijn weg. Een geweer uit een oude wereld krijgt complete titanium onderdelen en een kern zodra het in een
-inventaris ligt (het was al van jou); de geweren van Raven-soldaten hebben onderdelen maar geen kern (die zou een te
+inventaris ligt (het was al van jou); de geweren van DLA-soldaten hebben onderdelen maar geen kern (die zou een te
 mooie buit zijn; de soldaat schiet er wel mee). Trekken van je sling duurt 18 ticks (`slingDrawTicks`), uit de holster 12.
 Wat je vasthoudt bij het trekken gaat in zijn eigen plek als dat kan (jouw keuze voor guns; ik doe het ook voor een
 granaat, magazijn of cel: terug in zijn pouch), anders valt het. De sling-vakjes staan in je inventaris onder het
@@ -4813,7 +4813,7 @@ met tabbladen (het begint op wat je vasthoudt).
       slijtage, `BUSY` tijdens het trekken, herladen uit de pouch met `GunReloadPayload(start, value)`), `Firearms`
       (DRAW ook voor een lasergeweer, `DRAW_FROM_SLING`), config `[guns]` (`laserWearFactor`, `laserWornPenalty`,
       `slingDrawTicks`, een vierde waarde in de vijf materiaalrijtjes), de recepten (48 onderdelen, de werkbank, de sling;
-      de vier geweren weg), de creative tab, de Raven-soldaten; client: `client/guns/PartsTableScreen` (het slepen, uit
+      de vier geweren weg), de creative tab, de DLA-soldaten; client: `client/guns/PartsTableScreen` (het slepen, uit
       GunsmithScreen gehaald), `GunsmithScreen` en `client/weapons/LaserWorkbenchScreen` erop, `LaserRig` (de vakken uit
       het model zelf gemeten, de exploded view), `LaserGunModels` (een geweer uit zijn onderdelen tekenen), `WeaponModels`
       (per onderdeel per kwaliteit, `..._moving`, de kern, de sling, de band), `GunRenderer` (alleen wat erin zit),
@@ -4979,11 +4979,11 @@ is. Kun je ingame controleren en dan alles oplossen."
 
 ### 60. Bewakers zoals in Hitman (7 november)
 
-- [x] **1. De zintuigen van de soldaat** — `raven/RavenAlert` (rustig, achterdochtig, roepend, zoekend, gevecht),
-      `raven/RavenSenses` (de kegel van `viewAngle`/`viewRange`; de meter met `spotSecondsNear`/`Far`, sluipen, rennen,
+- [x] **1. De zintuigen van de soldaat** — `dla/DlaAlert` (rustig, achterdochtig, roepend, zoekend, gevecht),
+      `dla/DlaSenses` (de kegel van `viewAngle`/`viewRange`; de meter met `spotSecondsNear`/`Far`, sluipen, rennen,
       de ooghoek, zoekend x3 en het geheugen na een alarm; achterdochtig bij `suspiciousAt`, kwijt na `lostSeconds`,
-      zoeken `searchSeconds` lang binnen `searchRadius`), `raven/RavenInvestigateGoal` (erheen, `lookSeconds` rondkijken,
-      nieuwe zoekplekken die hij echt kan bereiken), `raven/Watcher` (wat je spel ervan ziet: toestand, meter, wie), en
+      zoeken `searchSeconds` lang binnen `searchRadius`), `dla/DlaInvestigateGoal` (erheen, `lookSeconds` rondkijken,
+      nieuwe zoekplekken die hij echt kan bereiken), `dla/Watcher` (wat je spel ervan ziet: toestand, meter, wie), en
       de sectie `[guards]` in de config. De soldaat heeft geen NearestAttackableTargetGoal voor spelers meer en geen
       LookAtPlayerGoal (die draaide zijn hoofd naar jou, en dan zag hij je altijd); jouw drones schiet hij nog meteen neer,
       en geraakt worden of een maat die je al heeft is nog steeds meteen gevecht. Zijn geweer ligt nu echt aangelegd
@@ -4993,67 +4993,67 @@ is. Kun je ingame controleren en dan alles oplossen."
       heeft (eerst stond het "?"/"!" als tekst in de wereld, zie stap 8). Vier tests in de nieuwe `GuardGameTests` (hij
       heeft je pas na een tijdje, niet achter zijn rug,
       sluipen half zo snel, zoeken waar hij je kwijtraakte).
-- [x] **2. Routes en posten** — `raven/RavenRoutes` (de markering `raven_soldier;dx,0,dz;...`: verschuivingen, zodat
+- [x] **2. Routes en posten** — `dla/DlaRoutes` (de markering `dla_soldier;dx,0,dz;...`: verschuivingen, zodat
       ze meeschuiven met `shift()` en hier meedraaien met het stuk via `StructureTemplate.transform`),
-      `raven/RavenPatrolGoal` (`patrolSpeed` 0,75, bij elk punt `patrolWaitMin`-`patrolWaitMax` seconden rondkijken, na
+      `dla/DlaPatrolGoal` (`patrolSpeed` 0,75, bij elk punt `patrolWaitMin`-`patrolWaitMax` seconden rondkijken, na
       een gevecht de draad oppakken bij het dichtstbijzijnde punt, een onbereikbaar punt na drie pogingen overslaan;
       zonder route terug naar zijn post, dat is waar hij verscheen). De soldaat bewaart `Post` en `Route`;
-      `BiebiaBunkerPiece`, `TowerPiece`, `RoomPlacer` en `TowerGuards` lezen de route uit de markering. Routes getekend
+      `DlaClassicBunkerPiece`, `TowerPiece`, `RoomPlacer` en `TowerGuards` lezen de route uit de markering. Routes getekend
       in `generate_bunker.py` (de hal: twee rondes om de zuilen, west en oost; de slaapzaal langs de bedden; de reactor om
       de bak lava) en `generate_bunker_rooms.py` (wapenkamer en schietbaan, lab en tanks, de cellen langs de tralies, de
       garage om de wagen en door de werkplaats, keuken en eetzaal, radiokamer en kaartenkamer). Posten: de controlepost,
       de wachtpost bij de reactor, de kluis, de achterwand van de hal, de tweede man van de slaapzaal en de twee bewakers
       van de toren. De tien structuurbestanden opnieuw gemaakt (de toren veranderde niet). Drie tests (zijn route lopen,
-      terug naar zijn post, de route draait mee met het stuk). 427 tests; `raven_soldier_shoots` en
+      terug naar zijn post, de route draait mee met het stuk). 427 tests; `dla_soldier_shoots` en
       `glock_chamber_and_magazine_math` waren elk één keer rood door toeval (spreiding, een storing) en daarna weer groen.
-- [x] **3. Geluid** — `raven/Noises`: één plek waar lawaai zich meldt met een straal (`make`), en wie er binnen die
+- [x] **3. Geluid** — `dla/Noises`: één plek waar lawaai zich meldt met een straal (`make`), en wie er binnen die
       straal staat hoort het; een muur ertussen (één raycast vanaf zijn oren) laat het maar `noiseWallFactor` (de helft)
       zo ver dragen, en lawaai van een soldaat zelf telt niet. De haakjes: de Glock (`Firearms.fire`, `noiseGlock` 48),
       de lasergeweren (`LaserGuns.fire`: pistool 12, de rest 16), de wapens van jouw robots (`BotShot`), elke ontploffing
       (`ExplosionEvent.Detonate`: frags, de Remote Frag, TNT; 56), een flashbang (24) en een EMP (12, in
       `RollingGrenade.explode`), een blok kapotslaan (`BlockEvent.BreakEvent`, 14), rennen (`PlayerTickEvent.Post`, om de
       zes ticks, 8; gewoon lopen en sluipen zijn stil), een deur, luik of hek (`RightClickBlock`, 8) en een val van meer
-      dan drie blokken (`LivingFallEvent`, 12). Een soldaat die iets hoort kijkt er meteen heen (`RavenSenses.heard`),
-      wordt achterdochtig en gaat kijken (RavenInvestigateGoal), kijkt `lookSeconds` rond en loopt terug naar zijn route.
+      dan drie blokken (`LivingFallEvent`, 12). Een soldaat die iets hoort kijkt er meteen heen (`DlaSenses.heard`),
+      wordt achterdochtig en gaat kijken (DlaInvestigateGoal), kijkt `lookSeconds` rond en loopt terug naar zijn route.
       `Noises.Listener` is de haak voor stap 6 (robots en drones). Twee tests (hij gaat kijken en keert terug; een muur
       halveert het bereik en zijn eigen schot telt niet). Het kijken-goal probeert een mislukt pad nu een paar keer
       opnieuw (net na het verschijnen staat een soldaat nog niet "op de grond" en lukt een pad niet). 429 tests, groen.
 - [x] **4. De radio en de versterking** — wie je als eerste ziet terwijl er nog niemand van zijn basis vecht, roept eerst
-      (`RavenAlert.CALLING`, in `RavenSenses.calling`): hij staat stil, kijkt naar je, en heeft na `radioGrabSeconds`
-      (1) zijn radio vast (een klik en geknetter, `raven.radio`, nieuw in `generate_sounds.py`), na `radioCallSeconds`
+      (`DlaAlert.CALLING`, in `DlaSenses.calling`): hij staat stil, kijkt naar je, en heeft na `radioGrabSeconds`
+      (1) zijn radio vast (een klik en geknetter, `dla.radio`, nieuw in `generate_sounds.py`), na `radioCallSeconds`
       (3) is het gesprek af en schiet hij pas. Dood, geboeid of geraakt voor die eerste seconde: niets. Daarna: een half
-      gesprek (`RavenSites.halfCall`): zijn maten worden achterdochtig en komen langzaam naar zijn plek, en jij leest in
+      gesprek (`DlaSites.halfCall`): zijn maten worden achterdochtig en komen langzaam naar zijn plek, en jij leest in
       grijs cursief "[Radio] BB-2358, come in. BB-2358, do you copy?" (elke soldaat heeft een roepnaam `callsign`,
-      BB-xxxx, bewaard in zijn NBT; `RavenRadio` praat tegen spelers binnen `radioRange` 48 en laat hun kant knetteren).
-      Afgemaakt (`RavenSites.raiseAlarm`): "Contact! Intruder in the base, all units!", iedereen van de **site** krijgt je
-      als doelwit en je laatste plek (`RavenSenses.alarmed`; wie je niet ziet gaat na `lostSeconds` zoeken), is
+      BB-xxxx, bewaard in zijn NBT; `DlaRadio` praat tegen spelers binnen `radioRange` 48 en laat hun kant knetteren).
+      Afgemaakt (`DlaSites.raiseAlarm`): "Contact! Intruder in the base, all units!", iedereen van de **site** krijgt je
+      als doelwit en je laatste plek (`DlaSenses.alarmed`; wie je niet ziet gaat na `lostSeconds` zoeken), is
       `memoryMinutes` lang extra scherp, en "Copy, backup team on the way": na `backupDelaySeconds` (10) komen
       `backupSize` (4) soldaten door de ingang ("Team at the entrance, moving in"), die naar je laatste plek gaan en
       daarna bij de ingang post vatten; hooguit `backupWaves` (2) per alarm (een tweede komt als iemand je opnieuw
       ziet terwijl niemand meer met je vecht). Het alarm loopt `alarmSeconds` (120) na het laatste contact af
-      ("All units, stand down"). Een site is de ingang: de nieuwe markering `raven_entry` (net binnen de deur van de
+      ("All units, stand down"). Een site is de ingang: de nieuwe markering `dla_entry` (net binnen de deur van de
       bunker, `generate_bunker.py`, en net binnen de lobby van de toren, `generate_tower_rooms.py`) wordt bij het bouwen
-      een onzichtbare vanilla Marker met de tag `raven_entry` (veilig vanuit de wereldgenerator; het alarm en de teams
-      staan per wereld in de SavedData `imttech_raven_sites`); alle soldaten binnen `siteRange` (160) horen erbij. Zonder
+      een onzichtbare vanilla Marker met de tag `dla_entry` (veilig vanuit de wereldgenerator; het alarm en de teams
+      staan per wereld in de SavedData `imttech_dla_sites`); alle soldaten binnen `siteRange` (160) horen erbij. Zonder
       ingang in de buurt (spawn egg, oude wereld) gaat het met de maten binnen 48 blokken en komt er geen team. Zijn
       houding tijdens het roepen: de radio aan zijn oor (linkerarm in de spyglass-houding). Drie tests, elk in een eigen
       batch (een half gesprek, op tijd gestopt, een heel gesprek met team); de andere bewakerstests met een speler ook,
       want een radiogesprek bereikte de soldaten van de test ernaast. 432 tests, groen.
-- [x] **5. Lichamen** — `raven/RavenBodyEntity` (een LivingEntity zonder AI, zoals een armor stand: onkwetsbaar behalve
-      voor /kill, duwt niets, niemand valt het aan) met het pak van de soldaat plat op zijn rug (`RavenBodyRenderer`:
+- [x] **5. Lichamen** — `dla/DlaBodyEntity` (een LivingEntity zonder AI, zoals een armor stand: onkwetsbaar behalve
+      voor /kill, duwt niets, niemand valt het aan) met het pak van de soldaat plat op zijn rug (`DlaBodyRenderer`:
       het mensmodel een kwartslag achterover, het midden op de plek van het wezen). Een dode soldaat laat er een achter
       (`Bodies.onLivingDrops`: alles wat hij zou laten vallen gaat in de negen vakjes van het lichaam, de soldaat zelf
       verdwijnt meteen; zijn ervaring valt nog gewoon). Rechtsklik: "Search the body" (een gewone kistrij); sneak +
       rechtsklik: vastpakken, het lichaam sleept achter je aan (zoals een geboeide voor je uit loopt; loslaten met nog
       eens sneak + rechtsklik, of als je er meer dan zes blokken vandaan raakt). Na `bodyMinutes` (5) verdwijnt het en
       valt de rest op de grond. **Wie een lichaam ziet** (`Bodies.visible`: in zijn kegel, met zicht; `Bodies.isBody`:
-      een lichaam, een geboeide soldaat of een gevloerde robot of drone) loopt erheen (`RavenSenses.lookForBodies`, om de
+      een lichaam, een geboeide soldaat of een gevloerde robot of drone) loopt erheen (`DlaSenses.lookForBodies`, om de
       tien ticks) en roept op drie blokken via de radio ("Man down! All units, we have an intruder!"): hetzelfde alarm
       als bij een indringer, maar zonder doelwit: iedereen gaat zoeken rond het lichaam en het team komt. Per lichaam
       één keer (`reported`; een onderbroken gesprek geeft het vrij voor een ander), en niet als er al alarm is. Drie
       tests (een lichaam met zijn wapen erin dat later alsnog op de grond valt; een bewaker die een lichaam meldt zodat
       zijn maat gaat zoeken; een geboeide soldaat en een gevloerde robot tellen mee). De test van de staff-keycard zoekt de
-      kaart nu ook in het lichaam. 435 tests, groen (`raven_soldier_shoots` blijft af en toe rood door de spreiding).
+      kaart nu ook in het lichaam. 435 tests, groen (`dla_soldier_shoots` blijft af en toe rood door de spreiding).
 - [x] **6. De taal** — drie nieuwe whens zonder haakjes voor robots en drones: `when heard:` (sound.x/y/z als blok, zoals
       robot.x, en sound.kind: "shot", "explosion", "block", "steps", "door" of "fall"), `when spotted:` (target.name,
       target.x/y/z) en `when body_seen:` (body.x/y/z), en de waarde `robot.alert` / `drone.alert` (0-100). Ze beginnen
@@ -5072,21 +5072,21 @@ is. Kun je ingame controleren en dan alles oplossen."
       beveiligingsverdieping (voor de schermenwand, op de kabel langs de noordgevel), in `generate_structure.py`
       (`robot_dock`, dus in de klassieke toren én de toren uit kamers); de gewone soldaat op de beveiligingsverdieping is
       weg (`generate_tower_rooms.py`), de twee bewakers met een staff-keycard blijven. `robot/TowerRobots` (zoals
-      TowerDrones): Biebia's kern zet er één keer `towerRobots` (4, `[security]`) guard robots op (battle droids, Scan,
+      TowerDrones): DLA's kern zet er één keer `towerRobots` (4, `[security]`) guard robots op (battle droids, Scan,
       Face Recognition, Laser en Pathfinding, volle batterij, "Tower guard 1"...), in de squad **"Tower guards"**, met
       het programma **Tower guard**: rondjes lopen (en omkeren als hij vastloopt), `when heard` gaat kijken, `when spotted`
       meldt "contact", richt en schiet, `when body_seen` meldt "man down" en gaat kijken, `when ordered("alarm")` komt
-      eraan met zijn laser aan; zolang er geen dock geladen is, probeert de kern het nog tien keer. Biebia's drones zitten
+      eraan met zijn laser aan; zolang er geen dock geladen is, probeert de kern het nog tien keer. DLA's drones zitten
       nu in de squad "Tower drones" en hun "Tower patrol" heeft `when heard`, `when spotted` en `when body_seen` erbij.
-      Biebia's kern krijgt het diagram **"Security"** (`TowerGuards.SECURITY_SOURCE`, ook in een bestaande wereld):
+      DLA's kern krijgt het diagram **"Security"** (`TowerGuards.SECURITY_SOURCE`, ook in een bestaande wereld):
       `when message("contact")` en `when message("man down")` geven beide squads de opdracht "alarm" met de plek van de
-      melder. Daarvoor hoort een robot van niemand nu bij een kern van niemand (`BotLink.core`): Biebia's robots en
-      drones zijn verbonden met Biebia's kern (en na de hack met die van jou: `TowerHack` geeft ook de robots). Een
+      melder. Daarvoor hoort een robot van niemand nu bij een kern van niemand (`BotLink.core`): DLA's robots en
+      drones zijn verbonden met DLA's kern (en na de hack met die van jou: `TowerHack` geeft ook de robots). Een
       lopende opdracht van de server gaat voor: zolang `when ordered` bezig is, beginnen `when heard/spotted/body_seen`
       niet (anders brak `when spotted` het alarm van een drone af). Twee tests (de klassieke toren heeft vier
       bewakersrobots, twee onder en twee boven; "contact" van een robot van niemand geeft de squad de opdracht alarm via
-      Biebia's kern). 441 tests, groen.
-- [x] **8. Afronding** — showcase **66, "Guards like in Hitman"** (na "Raven soldiers"): een bewaker loopt zijn route
+      DLA's kern). 441 tests, groen.
+- [x] **8. Afronding** — showcase **66, "Guards like in Hitman"** (na "DLA soldiers"): een bewaker loopt zijn route
       met zijn rug naar je toe, lawaai vlak voor je ("?", hij komt kijken), het oog loopt vol, "!", de radio, hij schiet,
       en daarna ligt zijn lichaam er. Rondleiding `gradlew runVisualCheck -Ponly=guards`: `hg01_guard_patrol`,
       `hg02_guard_suspicious` (het "?"), `hg03_guard_eye`, `hg04_guard_calling` (het "!" en het rode oog),
@@ -5095,11 +5095,11 @@ is. Kun je ingame controleren en dan alles oplossen."
       niet op het scherm, en tekst uit het level-render-event (zoals de labels van de Remote Frag) kwam precies achter het
       oog terecht; het "?"/"!" staat nu in de HUD zelf (`DetectionWidget.mark`, twee keer zo groot als gewone tekst, met
       een lichte pulse), boven het oog en in dezelfde projectie; `AlertMarks` is weg. LEESMIJ.md: "Bewakers zoals in
-      Hitman" en het lichaam onder Raven-soldaten, Biebia's robots en het diagram "Security" bij de toren, de drie whens
+      Hitman" en het lichaam onder DLA-soldaten, DLA's robots en het diagram "Security" bij de toren, de drie whens
       en `robot.alert` bij "Robots programmeren", `[guards]` in de tabel van de instellingen. 441 tests, allemaal groen.
       Het jar gebouwd (2.1.24).
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw vraag: "Ik wil guards zoals in hitman, de bewaking van de bunker die guards werken zoals hitman, ze lopen een
 bepaald pad, reageren om geluid en het duurt even voor ze je zien, als ze je zien roepen ze tactis versterking, zien
@@ -5121,7 +5121,7 @@ programatie neem je ook over."
    zonder contact zoeken ze nog even en gaan ze terug naar hun routes.
 5. **Lichamen**: een dode soldaat blijft liggen; zijn buit zit **in het lichaam** (doorzoeken met rechtsklik).
 6. **De toren**: alleen de twee bewakers met een staff-keycard blijven soldaat; de rest van de bewaking zijn guard robots
-   van Biebia op docks (lobby en beveiligingsverdieping) met het programma "Tower guard", plus de drones.
+   van DLA op docks (lobby en beveiligingsverdieping) met het programma "Tower guard", plus de drones.
 7. **Nieuwe woorden**: `when heard:` (sound.x/y/z/kind), `when spotted:` (target.name/x/y/z), `when body_seen:`
    (body.x/y/z) en `robot.alert`; versterking via `order(...)` en `send(...)`, die bestaan al.
 8. **Vermomming** (het pak van een soldaat aantrekken): in het plan, maar er nog niet aan beginnen.
@@ -5132,7 +5132,7 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
 
 **Mijn invulling** (alle getallen in de nieuwe config-sectie `[guards]`):
 - **Vier toestanden** per soldaat: *rustig* (route of post), *achterdochtig* (iets gehoord of een halfvolle meter: hij
-  gaat kijken), *zoekend* (hij is je kwijt) en *gevecht* (het bestaande RavenCombatGoal). Hij kijkt in een kegel
+  gaat kijken), *zoekend* (hij is je kwijt) en *gevecht* (het bestaande DlaCombatGoal). Hij kijkt in een kegel
   (`viewAngle` 140 graden, `viewRange` 28 blokken) en niet door muren of rook. De meter: van 0 naar 100 in
   `spotSecondsNear` (1 s) als je vlak voor hem staat, tot `spotSecondsFar` (8 s) aan de rand; sluipen x0,5, rennen x1,6,
   in zijn ooghoek x0,5; zoekend ziet hij x3; na een alarm `memoryMinutes` lang x2. Uit het zicht zakt hij in
@@ -5144,20 +5144,20 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
   soldaat heeft een roepnaam BB-xxxx). Afgemaakt = alarm voor de hele **site** (de bunker of toren: alle soldaten binnen
   `siteRange` 160 blokken van de ingangsmarkering), een "Contact!"-bericht, en na `backupDelaySeconds` (10) komt een
   team van `backupSize` (4) soldaten door de ingang gerend naar je laatste plek; `backupWaves` (2) teams per alarm. De
-  ingang is een nieuwe markering `raven_entry` in de ingang van de bunker en de lobby van de toren (een nieuwe SavedData
-  `RavenSites` onthoudt ze, ook het alarm en de teams). Zonder ingang in de buurt (een spawn egg, een oude wereld) komt er
+  ingang is een nieuwe markering `dla_entry` in de ingang van de bunker en de lobby van de toren (een nieuwe SavedData
+  `DlaSites` onthoudt ze, ook het alarm en de teams). Zonder ingang in de buurt (een spawn egg, een oude wereld) komt er
   geen team, de rest werkt wel.
 - **Zoeken**: na `lostSeconds` (10) zonder zicht gaat hij naar je laatste plek en kijkt dan `searchSeconds` (120) lang op
   willekeurige bereikbare plekken binnen 12 blokken (deuren doet hij open); daarna terug naar zijn route. Het alarm van de
   site loopt `alarmSeconds` (120) na het laatste contact af.
-- **Geluid**: één plek (`raven/Noises`) waar alles wat lawaai maakt zich meldt met een straal: de Glock 48, een laser
+- **Geluid**: één plek (`dla/Noises`) waar alles wat lawaai maakt zich meldt met een straal: de Glock 48, een laser
   rifle 16, een laserpistool 12, een ontploffing 56, een flashbang 24, een blok kapotslaan 14, rennen 8 (elke zes ticks),
   een deur 8, een val van meer dan drie blokken 12. Door een muur heen telt de helft. Alleen lawaai van spelers (en
   van hun robots) telt; soldaten horen hun eigen schoten niet als "lawaai", die weten het al. Een rustige soldaat die iets
   hoort, loopt ernaartoe (gewoon tempo), kijkt vier seconden rond en gaat terug; een zoekende neemt de plek over als
   laatste plek.
-- **Lichamen**: een nieuw wezen `RavenBodyEntity` met het model van de soldaat plat op de grond (zoals een gevloerde
-  robot). Alles wat de soldaat zou laten vallen (zijn Raven-onderdeel, soms zijn wapen, de staff-keycard) gaat erin;
+- **Lichamen**: een nieuw wezen `DlaBodyEntity` met het model van de soldaat plat op de grond (zoals een gevloerde
+  robot). Alles wat de soldaat zou laten vallen (zijn DLA-onderdeel, soms zijn wapen, de staff-keycard) gaat erin;
   rechtsklik opent "Search the body" (negen vakjes); sneak + rechtsklik pakt het lichaam vast en sleept het achter je
   aan (nog eens = loslaten). Na `bodyMinutes` (5) verdwijnt het en valt wat erin zat op de grond. Een geboeide soldaat
   en een gevloerde robot tellen ook als lichaam. Een bewaker die een lichaam ziet, gaat erheen en roept via de radio
@@ -5168,13 +5168,13 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
   opdracht, en daarna gaat hij verder. Ook boven een robot staat "?" of "!", en ook een robot staat in het oogje op je
   bril. `read(scanPin)` blijft meteen waar (oude programma's veranderen niet).
 - **De toren**: de gewone soldaat op de beveiligingsverdieping gaat weg; in de lobby en op de beveiligingsverdieping komen
-  Robot Docks aan de kabel, en Biebia's kern zet er (één keer, zoals bij de drones) guard robots op in de squad "Tower
+  Robot Docks aan de kabel, en DLA's kern zet er (één keer, zoals bij de drones) guard robots op in de squad "Tower
   guards" met het programma **Tower guard** (patrouille langs de punten van die verdieping, `when heard` gaat kijken,
   `when spotted` meldt "contact" aan de kern en schiet, `when body_seen` meldt "man down", `when ordered("alarm")` komt
-  eraan). De drones ("Tower drones") krijgen dezelfde whens erbij in "Tower patrol". Biebia's kern krijgt het diagram
+  eraan). De drones ("Tower drones") krijgen dezelfde whens erbij in "Tower patrol". DLA's kern krijgt het diagram
   **"Security"**: `when message("contact")` en `when message("man down")` geven de squads de opdracht "alarm" met de plek.
-  Daarvoor hoort een robot van niemand voortaan bij een kern van niemand (BotLink): Biebia's robots zijn verbonden met
-  Biebia's kern, en na de hack met die van jou. Wie de toren hackt, krijgt de robots zoals de drones.
+  Daarvoor hoort een robot van niemand voortaan bij een kern van niemand (BotLink): DLA's robots zijn verbonden met
+  DLA's kern, en na de hack met die van jou. Wie de toren hackt, krijgt de robots zoals de drones.
 - **Vermomming** en **demper**: staan onderaan als open stappen, nog niet begonnen.
 
 - [x] **9. Vermomming** (nog niet beginnen, jouw keuze) — het pak van een dode soldaat aantrekken: bewakers zien je dan
@@ -5192,14 +5192,14 @@ staan."
 **Mijn invulling**: de meter zelf werkte zoals afgesproken (een seconde vlak voor hem, acht aan de rand); zonder bril zag
 je hem alleen niet vollopen, en dan lijkt het alsof hij meteen roept. De getallen blijven dus gelijk (`[guards]`). De
 sluipaanval werkt met elk zwaard (de tag `minecraft:swords`), vanuit de halve cirkel achter zijn rug, zolang hij niet
-vecht en niet roept; een geboeide soldaat mag ook. Alleen Raven-soldaten, niet de robots van Biebia. De twee bewakers
+vecht en niet roept; een geboeide soldaat mag ook. Alleen DLA-soldaten, niet de robots van DLA. De twee bewakers
 met een staff-keycard in de toren blijven op hun post (je vraag ging over de bunkers).
 
 - [x] **1. Het oog zonder bril, en kleiner** — het oog en het "?"/"!" tekenen nu in een eigen laag boven het vizier
-      (`client/raven/GuardLayer`), los van de HUD van de bril: ze staan er ook zonder bril, met een lege bril of tijdens
+      (`client/dla/GuardLayer`), los van de HUD van de bril: ze staan er ook zonder bril, met een lege bril of tijdens
       een EMP. `DetectionWidget` staat niet meer in de lijst van de bril. Het oog is 11 bij 5 pixels (was 17 bij 7), het
       "?"/"!" anderhalf keer zo groot als gewone tekst (was twee keer), met een kleinere pulse.
-- [x] **2. Een sluipaanval met een zwaard** — `raven/Takedown`: sla je een soldaat met een zwaard terwijl je achter hem
+- [x] **2. Een sluipaanval met een zwaard** — `dla/Takedown`: sla je een soldaat met een zwaard terwijl je achter hem
       staat (`[guards] takedownAngle`, 180 graden: alles achter zijn schouders, gemeten vanaf waar zijn hoofd heen kijkt;
       0 zet het uit) en hij nog geen doelwit heeft en niet roept, dan is hij in één keer neer. Stil: geen lawaai voor de
       andere bewakers, zijn doodsgeluid valt weg, alleen een zachte steek en wat vonkjes. Zijn lichaam blijft liggen zoals
@@ -5226,9 +5226,9 @@ met een staff-keycard in de toren blijven op hun post (je vraag ging over de bun
       de wapenkamer precies voor de deur stond (niemand kwam erin); dat staat nu ernaast. De westkamer van de garage blijft
       dicht (de wagen steekt in de deur), daar loopt dus niemand. Alle elf bunkerbestanden opnieuw gemaakt. De tests
       tellen nu vijf soldaten in de klassieke bunker en per zaal één of twee, allemaal met een route.
-- [x] **4. De versterking gaat weer weg** — een team (`RavenSites.spawnTeam`) loopt tijdens het alarm heen en weer
+- [x] **4. De versterking gaat weer weg** — een team (`DlaSites.spawnTeam`) loopt tijdens het alarm heen en weer
       tussen de ingang en je laatste plek, in plaats van bij de ingang te blijven staan. Bij "stand down" lopen ze naar de
-      ingang en zijn ze daar weg (`RavenSoldierEntity.leave`), zodat een bunker na een alarm niet voorgoed voller wordt.
+      ingang en zijn ze daar weg (`DlaSoldierEntity.leave`), zodat een bunker na een alarm niet voorgoed voller wordt.
       Een test.
 - [x] **5. Rondleiding** — `gradlew runVisualCheck -Ponly=guards` draait nu zonder bril (hg01 tot hg06) en heeft twee
       nieuwe shots: `hg07_guard_takedown` (achter een bewaker met een zwaard, "Takedown" onder je vizier) en
@@ -5237,7 +5237,7 @@ met een staff-keycard in de toren blijven op hun post (je vraag ging over de bun
       doen zodat het geen instakill is maar een beetje tijd kost met die te killen." Een klik grijpt hem nu: hij wordt
       naar je toe getrokken (vlak voor je, met zijn rug naar je toe), je benen gaan op slot (niet lopen en niet
       springen), en hij worstelt `[guards] takedownSeconds` lang (2 seconden; 0 = meteen, zoals eerst). De animatie
-      (`client/raven/TakedownPose`, en het kantelen in `RavenSoldierRenderer`): zijn handen naar je arm om zijn nek en
+      (`client/dla/TakedownPose`, en het kantelen in `DlaSoldierRenderer`): zijn handen naar je arm om zijn nek en
       wild heen en weer, zijn hoofd achterover en schuddend, trappende benen en een trillend lijf; dan slap (armen
       omlaag, hoofd voorover), door zijn knieën tot hij zit, en achterover tegen je aan, zodat het aansluit op zijn
       lichaam dat op zijn rug ligt. Daarbij geritsel en gesmoorde kreten, je beeld schudt een beetje mee, en onder je
@@ -5308,7 +5308,7 @@ Jouw vier antwoorden (alle vier mijn aanbeveling):
    glass, cell en port: de Power Battery); een item met heel verschillende functies krijgt er meer (de Laser Emitter: de
    poort, de instellingen, draden knippen). Zo'n 50 onderwerpen voor ongeveer 90 items.
 
-**Mijn invulling**: gewone grondstoffen die alleen in een recept gaan (Computer Chip, Raven Circuit, staal, titanium,
+**Mijn invulling**: gewone grondstoffen die alleen in een recept gaan (Computer Chip, DLA Circuit, staal, titanium,
 polymeer) en de spawn-eieren krijgen geen animatie; onderdelen die in een machine van ons gaan (geweeronderdelen,
 robotonderdelen, modules, hulzen) wel. Alle tekst in het spel is Engels, de getallen komen uit de config. Eerst het
 systeem met de Power Battery (jouw voorbeeld), dan tabblad voor tabblad. Een test houdt bij welke items nog geen animatie
@@ -5408,7 +5408,7 @@ hebben, zodat er geen vergeten wordt.
 - [x] **7. De volgende tien** — jouw opmerking (8 november): "Ga verder met de 10 andere net iets minder belangrijke
       animaties, maar nog steeds de belangrijkste van wat er nog niet is." Mijn keuze, de belangrijkste van wat er nog was:
       - *I.M.T glasses* (31 s): jij (een speler met jouw skin) zet de bril op, dat je hem alleen in de kluis van een
-        Biebia's Industries Tower vindt, dat hij van de eerste drager is, de HUD en het G-menu (het tabblad Drones) als
+        DLA Tower vindt, dat hij van de eerste drager is, de HUD en het G-menu (het tabblad Drones) als
         plaatje, en laden in het laadstation.
       - *Turrets* (30 s): een Rocket Turret gaat aan op stroom (zonder stroom hangt de loop), een husk loopt erop af en het
         geschut draait mee en schiet hem neer met de laser, raketten met Rocket Ammo, een Laser Turret aan je kern die een
@@ -5486,7 +5486,7 @@ hebben, zodat er geen vergeten wordt.
       robot bij het solderen en de drone waren klein; nu staan de robots en blokken in het midden van het beeld, de
       ballonnen aan de andere kant, en zijn de platen kleiner. Op foto's van precieze momenten nagekeken: de laser (rood),
       het geweer (geel), de Ion Blaster (blauw), de blauwe flits, de berichtjes naar en van de kern en de rode flits van
-      de kortsluiting. 454 tests, allemaal groen (in de eerste ronde miste de Raven-soldaat van `raven_soldier_shoots` een
+      de kortsluiting. 454 tests, allemaal groen (in de eerste ronde miste de DLA-soldaat van `dla_soldier_shoots` een
       keer binnen zijn tien seconden; dat hangt aan zijn willekeurige wapen en richten, niet aan dit werk).
 - [x] **9. De wapens** — jouw opmerking (8 november): "Ga verder met IMT weapons." Het hele tabblad Weapons: elf
       onderwerpen met elk één animatie (34 van de 51 klaar):
@@ -5544,7 +5544,7 @@ hebben, zodat er geen vergeten wordt.
       - *Block Reinforcer* (39 s): een muur van kwarts, één blok verstevigen (het blauwe randje), sneak + rechtsklik voor
         de hele muur, het randje dat alleen jij met je bril ziet, en twee sticky frags: een gewoon blok vliegt eruit, een
         verstevigd blok krijgt alleen barsten.
-      - *Handcuffs* (26 s): een Raven-soldaat van achteren boeien (rechtsklik vasthouden), geboeid met zijn handen op zijn
+      - *Handcuffs* (26 s): een DLA-soldaat van achteren boeien (rechtsklik vasthouden), geboeid met zijn handen op zijn
         rug, meenemen (hij loopt recht voor je, met een ketting van je handen naar zijn polsen) en los met de sleutel.
       - *Auth codes and the Auth Console* (44 s): de code in Status (als plaatje), ermee een codepaneel openen vanuit je
         diagram, een vreemde drukt op de Auth Console (het lampje wordt oranje), jij antwoordt in Requests (als plaatje),
@@ -5697,7 +5697,7 @@ wacht een diagram hooguit 10 ticks (zoals de netwerkkabel daar ook een uitzonder
       onderaan in het rack.
 - [x] **6. Tests** — de rechte lijn met jouw getallen, RAM en SSD die de CPU's voeden (62,5% met te weinig RAM), klikken in
       de vakjes en de naam (een vreemde mag niet), en een oud rack dat ingedeeld wordt; de test van de oude grenzen zegt nu
-      dat ze weg zijn. 452 tests, groen (`raven_soldier_shoots` blijft af en toe rood door de spreiding, zoals eerder).
+      dat ze weg zijn. 452 tests, groen (`dla_soldier_shoots` blijft af en toe rood door de spreiding, zoals eerder).
 - [x] **7. De config en de tooltips nagekeken** (jouw vraag "kun je de config value eens nakijken en kijken of dat in de
       tooltips ook klopt"): de tooltips van de onderdelen halen al hun getallen uit de config (er staat geen getal vast in
       de teksten). Wat niet klopte: in `run/config/imttech.toml` stonden nog 16 GB, 1000 GB en 1 MB, en een getal in het
@@ -5954,7 +5954,7 @@ jij gooit die terug of er hangt een remote frag op je base en jij hangt die gewo
       inventaris van de eigenaar, en bij drukken); `TriggerItem.fire` laat ook gedragen en losliggende scherpe ladingen
       afgaan (`RemoteChargeBlockEntity.goOffLoose`). `BlastAlarm.takenOff`: markering weg, logboek, de eigenaar hoort het.
 - [x] **Teksten** — tooltips ("Thrown at you? Right-click it to pick it up and throw it back", "Sneak + right-click with
-      an empty hand takes it off, still live", "Live: Raven's Frag Trigger sets it off, even in your pocket"), de
+      an empty hand takes it off, still live", "Live: DLA's Frag Trigger sets it off, even in your pocket"), de
       meldingen bij eraf halen en ophangen, en de hint bij linksklik op een Remote Frag.
 - [x] **How it works** — onderwerp 53, "Throwing grenades back" (tabblad Weapons, 69 s, `GrenadeScenes.throwback`): een
       vreemde gooit een EMP-granaat, jij raapt hem op (je Glock gaat in je holster) en gooit hem terug (hun robot valt
@@ -5971,8 +5971,8 @@ jij gooit die terug of er hangt een remote frag op je base en jij hangt die gewo
       open; een gedragen Remote EMP gaat af in de rugzak. 467 tests, groen (twee keer).
 - [x] **Bekeken in het spel** — `-Ponly=throwback` (tb01 tot tb11), met de echte toetsen: rechtsklik met een Glock in je
       hand raapt de granaat op ("Live EMP Grenade: 4.0 s!", de Glock zat daarna in de holster), terug: de robot ligt; een
-      sticky op jou (van voren bekeken), eraf, tegen de muur; een Remote Frag van "Raven": eraf ("Taken off, still live:
-      Raven's Frag Trigger can set it off") en op de vloer ("Hung up, still live"). Twee dingen die ik zo vond: de klik
+      sticky op jou (van voren bekeken), eraf, tegen de muur; een Remote Frag van "DLA": eraf ("Taken off, still live:
+      DLA's Frag Trigger can set it off") en op de vloer ("Hung up, still live"). Twee dingen die ik zo vond: de klik
       op een Remote Frag werd in je spel geannuleerd, en dan stuurt NeoForge hem niet naar de server (de tests klikten op
       de server en zagen dat niet); nu doet het blok het zelf (`useWithoutItem`). En in de rondleiding mikte de speler
       voor hij ging sluipen: sluipen zet je ogen lager, het kruisje zakte onder de lading (de muur kreeg de klik). In het
@@ -6122,7 +6122,7 @@ backpacks zijn. Vragen of voorstellen stel ze dan."
   Rucksack laat (plus een titanium frame).
 - **Kleur**: "16 kleuren van Minecraft + combineren van deze kleuren zoals leather armor + preset camokleuren die je maakt
   van bruin, licht en donker groen, dit is dan een kleur op zich".
-- **Extra's**: op het **Pegboard**, **Raven-soldaten** dragen soms een Assault Pack met buit, een **sorteerknop**.
+- **Extra's**: op het **Pegboard**, **DLA-soldaten** dragen soms een Assault Pack met buit, een **sorteerknop**.
 - **Het lichaam van een speler** (jouw eigen extra): "als je als speler dood gaat laat je ook een body achter zoals de
   soldiers, je kunt dan deze body leeghalen, de rugzak is dan een apart deel van deze body om leeg te halen. Je kunt als
   speler je eigen lichaam weer zoeken en looten of andere mensen kunnen je body looten." Het lichaam blijft **tot het leeg
@@ -6181,14 +6181,14 @@ backpacks zijn. Vragen of voorstellen stel ze dan."
   als je niets bij je had, geen lichaam. In de void: waar je het laatst op de grond stond. Erin leggen kan niet (het is
   geen kist). Op de rugzak klikken = het stuk van zijn middel tot zijn schouders, een halve blok breed; daarbuiten is het
   lichaam (de klikdoos is 1,4 breed en 0,75 hoog). Waar je mikt rekent hij uit met je kijklijn op de hoogte van de rugzak
-  (de plek die Minecraft geeft is de bovenkant van de doos, en die ligt dichter bij je dan de rugzak die je ziet). Sneak + rechtsklik op het lichaam sleept het mee, zoals een Raven-soldaat. "Everything back" doet
+  (de plek die Minecraft geeft is de bovenkant van de doos, en die ligt dichter bij je dan de rugzak die je ziet). Sneak + rechtsklik op het lichaam sleept het mee, zoals een DLA-soldaat. "Everything back" doet
   eerst het scherm dicht (dan zie je het balkje), en wat niet past blijft liggen. Wat andere mods laten vallen (met Curios ook
   de holster, pouches en rugzak) gaat in de laatste 8 vakjes. Een leeg lichaam verdwijnt met een wolkje.
 - **Op het Pegboard** (stap 5): een Assault Pack neemt 5 x 6 gaatjes, een Patrol Pack 6 x 7, een Rucksack 7 x 9, een losse
   MOLLE-pouch 3 x 3. Ze hangen met hun voorkant (de MOLLE-banden) naar je toe, een rugzak met zijn pouches erop, en wat erin
   zit blijft erin. Draaien (sneak + rechtsklik) legt hem op zijn zij, zoals de rest; naar links en naar rechts zijn voor een
   rugzak hetzelfde.
-- **Raven-soldaten** (stap 5): 35 % (`ravenPackChance`) krijgt bij het verschijnen een Assault Pack, **antracietgrijs** (zwart
+- **DLA-soldaten** (stap 5): 35 % (`dlaPackChance`) krijgt bij het verschijnen een Assault Pack, **antracietgrijs** (zwart
   zag je op hun zwarte uniform amper). Valt hij, dan zit de rugzak met de rest van wat hij laat vallen in zijn lichaam, vol
   buit over de vakjes verspreid: 12 tot 32 patronen 9 mm en 40 % kans op een Glock-magazijn (had hij een lasergeweer: een
   energiecel), brood of gebakken vlees, 15 % kans op een stalen onderdeel van een Glock en 30 % op fakkels.
@@ -6267,20 +6267,20 @@ backpacks zijn. Vragen of voorstellen stel ze dan."
       (`RaidDroneEntity`). De test `raid_starts_outside_a_base` viel een paar keer om met "hij heeft geen doelwit"; hij zegt
       nu ook op wie de drone wel mikt, of dat hij gestoord is door een EMP (mijn vermoeden: een EMP van een test ernaast; de
       granaattest van de MOLLE-pouch ruimt zijn gegooide EMP nu meteen op). Showcase 126 ("Player bodies").
-- [x] **Stap 5: Pegboard, Raven-soldaten, How it works** — `Pegboard.size` (de maten van de rugzakken en pouches) en
+- [x] **Stap 5: Pegboard, DLA-soldaten, How it works** — `Pegboard.size` (de maten van de rugzakken en pouches) en
       `PegboardRenderer` (een rugzak of pouch met zijn voorkant naar je toe, een rugzak met zijn pouches erop via
       `BackpackLayer.renderPouches`): mijn enige regels in die twee bestanden; het werk van hoofdstuk 70 en 71 van de andere
-      sessie zit er ook in, maar niet in mijn commit. `backpack/RavenPacks` (de rugzak en de buit), `RavenSoldierEntity` (de
+      sessie zit er ook in, maar niet in mijn commit. `backpack/DlaPacks` (de rugzak en de buit), `DlaSoldierEntity` (de
       rugzak als gesynchroniseerd item, bewaard als "Pack"; de kans bij het verschijnen; vol buit in `dropCustomDeathLoot`,
-      zodat hij met de rest in zijn lichaam komt), `RavenSoldierRenderer` (een laag met de rugzak, zoals bij een speler). How
+      zodat hij met de rest in zijn lichaam komt), `DlaSoldierRenderer` (een laag met de rugzak, zoals bij een speler). How
       it works: `howto/scenes/BackpackScenes` (de twee animaties), `HowToTopics`, `SceneLife` (een speler in een animatie
       draagt nu ook een rugzak: de zesde plek in `worn`), `HowToGameTests` (zes plekken uitrusting mag nu). Twee nieuwe tests:
-      een Raven-soldaat met een rugzak valt (de rugzak zit in zijn lichaam, met minstens twee stapels buit), en rugzakken en
+      een DLA-soldaat met een rugzak valt (de rugzak zit in zijn lichaam, met minstens twee stapels buit), en rugzakken en
       pouches op het Pegboard (de maten, en een Assault Pack met brood erin hangt). Bekeken met `-Ponly=backpack` (pk43 tot
       pk46: de wand, de soldaat van achteren, zijn lichaam met de rugzak, de buit in je hand) en
       `-Ponly=howtoall,howto:backpacks` en `howto:molle_pouches` (elk hoofdstukje). Wat ik zo vond: de zwarte rugzak zag je op
-      het zwarte uniform van een Raven-soldaat amper (nu antracietgrijs), en in de animatie lag het lichaam half achter het
-      tekstvak (nu gedraaid, met een olijfgroene rugzak). Showcase 127 ("Backpacks on the pegboard, Raven packs").
+      het zwarte uniform van een DLA-soldaat amper (nu antracietgrijs), en in de animatie lag het lichaam half achter het
+      tekstvak (nu gedraaid, met een olijfgroene rugzak). Showcase 127 ("Backpacks on the pegboard, DLA packs").
 
 ### 73. Snelacties van de bril zonder standaardtoets, de rugzak op B (10 november)
 
@@ -6353,13 +6353,13 @@ knoppen voor andere dingen; zo kan rugzak standaard op B staan."
       tap-rack, de holster, en **drie varianten** van een huls die stuitert. Hogere OGG-kwaliteit voor deze geluiden.
 - [x] **Een schot van ver** — vroeger hoorde je een Glock maar tot 16 blokken. Nu, zoals de "3p"-geluiden van TACZ: tot
       32 blokken het schot zelf en vanaf 12 tot 128 blokken een dof schot van ver met late echo's (ertussen lopen ze in
-      elkaar over; `Firearms.shotSound`, ook voor de Raven-soldaten met een Glock). Eén nieuwe test.
+      elkaar over; `Firearms.shotSound`, ook voor de DLA-soldaten met een Glock). Eén nieuwe test.
 - [x] **Gereedschap** — `tools/gunmesh.py` (de bouwdoos: platen uit een omtrek met afgeronde randen, buizen,
       omwentelingslichamen, tekstplaatjes, de texture-indeling, OBJ schrijven), `tools/glock19_model.py` (de Glock zelf) en
       `tools/preview_obj.py` (bekijk een OBJ-model zonder het spel te starten). `python tools/generate_gun_models.py`
       maakt alles opnieuw.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw wens: "Kijk eens naar het glock model, dit is nog niet super mooi, kijk eens hoe dat bij tacz is, die stijl van
 realisme en ook de sounds wil ik. Kopieer niet letterlijk van daar maar haal daar inspiratie. Ook het glock mag is niet
@@ -6490,7 +6490,7 @@ Jouw vraag: "Kun je alles naar github pushen en de licentie veranderen naar all 
       logo (`publish/I.M.T technology logo.png`, in de plaats van het gemaakte `avatar-400.png`). Daarna alles naar
       GitHub gepusht (`origin/master`; de vorige push was op 17 oktober).
 - [x] **Tests** — vooraf twee keer alle 497 gedraaid: telkens 496 groen en één van de bekende wisselvallige tests rood
-      (de eerste keer `guard_searches_where_he_lost_you`, de tweede keer `raven_soldier_shoots`; elk was groen in de
+      (de eerste keer `guard_searches_where_he_lost_you`, de tweede keer `dla_soldier_shoots`; elk was groen in de
       andere ronde).
 
 ### 78. Onderdelen alleen op de Gunsmith Table, en geen twee recepten hetzelfde (11 november)
@@ -6634,7 +6634,7 @@ van meer dan ongeveer 28 blokken hoog duurt langer dan 4 seconden, dus: eraf. Wa
       grond losgelaten werd, en nooit eerst nog omhoog ging. De autopiloottest begint boven de bestemming (de testarena
       heeft een plafond op 16 blokken, en de autopiloot klimt eerst tot 14 blokken boven het hoogste blok) en kijkt ook
       of je recht boven de plek staat. 506 tests, twee rondes: de eerste alleen de bekende wisselvallige
-      `raven_soldier_shoots` rood, de tweede alle 506 groen.
+      `dla_soldier_shoots` rood, de tweede alle 506 groen.
 
 ### 81. De blokken van de Power Battery vallen terug en breken vlot met een pickaxe (11 november)
 
@@ -6793,7 +6793,7 @@ Power Cable + Network Cable + Plastic    =  2 PoE Cables
       `poe_joins_power_and_network_cables`, die het omgekeerde testte) en `poe_only_powers_network_devices` (een Crusher
       aan of op een PoE-kabel heeft geen stroom, een lezer aan dezelfde kabel wel, en een generator tegen een PoE-kabel
       voedt niets). 514 tests, twee rondes (de tweede door een andere
-      sessie, met dit hoofdstuk erin): in de ene alleen de bekende wisselvallige `raven_soldier_shoots` rood, in de
+      sessie, met dit hoofdstuk erin): in de ene alleen de bekende wisselvallige `dla_soldier_shoots` rood, in de
       andere alleen de wisselvallige `a_guard_who_sees_a_body_calls_it_in`.
 - [x] **Gezien** op screenshots (`gradlew runVisualCheck -Ponly=repair`): `r07_crusher_copper` (koper erin, koperdraad
       eruit), `r08_polymerizer_working` (de voorkant naast de Compactor), `r09_polymerizer_screen` (kool, een halve tank,
@@ -7053,7 +7053,7 @@ zijn lezers en zijn stroom zaten, en waar je moest knippen.
       en een vertrouwde vriend, binnen en buiten de zone, met kabels van alle drie en van niemand). En
       `structure_markers_lay_every_kind_of_cable` kijkt nu ook of een kabel uit een gebouw van niemand is. Volledige ronde:
       524 tests (met het werk van de andere sessies), de eerste keer alleen de bekende wisselvallige
-      `raven_soldier_shoots` rood, de tweede keer alle 524 groen.
+      `dla_soldier_shoots` rood, de tweede keer alle 524 groen.
 
 ### 93. Een camera hernoemen met sneak + rechtsklik, zoals een keycardlezer (12 november)
 
@@ -7405,7 +7405,7 @@ standen), suppressors, extended mags en grips." Omdat jij het een grote update n
 - **Attachments zet je er alleen op de Gunsmith Table op en af** (slepen en vastklikken, zoals de onderdelen).
 - **Een keuzeschakelaar op een toets, met "safe"**: AK-47 safe, semi of auto; MP5 safe, semi, 3 schoten of auto; safe ook
   op de AWP en de 870.
-- **Dit wil je er ook bij**: Raven-soldaten met de nieuwe wapens, attachments in buit (kisten van bunkers en torens, dode
+- **Dit wil je er ook bij**: DLA-soldaten met de nieuwe wapens, attachments in buit (kisten van bunkers en torens, dode
   soldaten), attachments ook op de lasergeweren (red dot, sniperkijker en grips; geen suppressor of extended mag), en een
   tweepoot voor de AWP (sneak je, dan staat hij op zijn pootjes).
 
@@ -7775,48 +7775,48 @@ standen), suppressors, extended mags en grips." Omdat jij het een grote update n
       **Mijn invullingen erbij**: de Sniper Scope alleen op de Laser Sniper; de grips niet onder de shotgun (daar zit
       zijn pomp) en niet onder het pistool; de kijker in de plaats van het eigen vizier; de Laser Sniper houdt zonder
       attachment zijn oude kijker van 4x met het zwarte beeld; attachments op een compleet geweer; versie 2.7.0.
-- [x] **8. Raven-soldaten met de nieuwe wapens, en attachments in buit** (13 november, versie 2.8.0).
-      **Wat een soldaat draagt** (`raven/RavenArms`, nieuw): `Kind` (Glock 19, MP5, AK-47, AWP, Remington 870, Laser
-      Rifle, Laser Pistol), gekozen met de gewichten uit `[raven] weaponWeights` (20, 16, 16, 6, 7, 22, 13; alles op 0
+- [x] **8. DLA-soldaten met de nieuwe wapens, en attachments in buit** (13 november, versie 2.8.0).
+      **Wat een soldaat draagt** (`dla/DlaArms`, nieuw): `Kind` (Glock 19, MP5, AK-47, AWP, Remington 870, Laser
+      Rifle, Laser Pistol), gekozen met de gewichten uit `[dla] weaponWeights` (20, 16, 16, 6, 7, 22, 13; alles op 0
       geeft toch een Glock). `weapon(kind, random)`: een vuurwapen compleet van staal en geladen
       (`FirearmItem.loaded`), de AWP altijd met de Sniper Scope, en met kans `attachmentChance` (0,3) één attachment dat
       past (een red dot het vaakst, dan een greep, de tweepoot of de verlengbuis, een demper het minst; geen demper op
       de AWP). Een lasergeweer is zoals het was (titanium, zonder Nether Star, een volle cel).
-      **Wat het kan** (ook `RavenArms`; de getallen per vuurwapen staan in `[raven]`, in de volgorde van `[guns]`):
+      **Wat het kan** (ook `DlaArms`; de getallen per vuurwapen staan in `[dla]`, in de volgorde van `[guns]`):
       `gunDamage` (4, 2, 3,5, 9 en 1,2 per korrel), `gunBurst` (1, 3, 2, 1, 1), `gunInterval` (35, 40, 40, 80 en 50
       ticks), `gunRange` (18, 18, 22, 40 en 12 blokken) en `gunSpread` (4, 4,5, 4, 2 en 3 graden). Wat op het wapen
       zit, telt mee zoals bij een speler: `FirearmItem.damageFactor` (een demper) en `aimSpreadFactor` (een kijker: de
       AWP met zijn kijker komt op 1 graad). De oude getallen `laserDamage`, `spread`, `fireInterval` en `attackRange`
       gelden nu alleen voor de lasergeweren.
-      **Het schot** (`RavenSoldierEntity.performRangedAttack`): de kogel van zijn eigen wapen (`BulletEntity.shoot` met
+      **Het schot** (`DlaSoldierEntity.performRangedAttack`): de kogel van zijn eigen wapen (`BulletEntity.shoot` met
       zijn `FirearmType`: zo ver en zo snel als dat wapen), bij de 870 acht korrels die uitwaaieren (`[guns]
       pelletSpread`), het geluid van zijn wapen (met een demper de doffe plof, `Firearms.shotSound`) en de huls van zijn
       kaliber. Een grendel of een pomp laadt hij een halve seconde later door (`cycleIn` en `cycle`: je hoort het, en
       dan pas valt de huls). `arm(weapon)` geeft een soldaat een wapen naar keuze (tests en de rondleiding).
-      **Het vechten** (`RavenCombatGoal`): het bereik komt van zijn wapen (`soldier.attackRange()`), en hoe dicht hij
+      **Het vechten** (`DlaCombatGoal`): het bereik komt van zijn wapen (`soldier.attackRange()`), en hoe dicht hij
       komt (een derde van zijn bereik) en waar hij een schietplek zoekt (de helft tot 0,89 van zijn bereik) schalen
       mee: een sluipschutter blijft op afstand, een soldaat met een 870 komt naar je toe. Een salvo: `burstLeft` en
-      `burstCooldown` (om de `RavenArms.burstGap` ticks de volgende kogel; ziet hij je niet meer, dan vervalt de rest).
+      `burstCooldown` (om de `DlaArms.burstGap` ticks de volgende kogel; ziet hij je niet meer, dan vervalt de rest).
       Een sluipschutter moet je een seconde zien voor hij schiet (`aimTicks` 20 in plaats van 5).
-      **In rust** (`RavenSoldierRenderer.Model`): een lang vuurwapen draagt hij met twee handen voor zijn lijf, de loop
+      **In rust** (`DlaSoldierRenderer.Model`): een lang vuurwapen draagt hij met twee handen voor zijn lijf, de loop
       schuin naar de grond (`lowReady`: de greep van de kruisbooghouding, 0,75 radialen lager en los van waar hij
       kijkt). Aan één hangende arm stak de loop van de AWP in de vloer.
-      **Buit**: `RavenPacks.filled(pack, random, weapon)`: munitie van zijn kaliber, soms een magazijn of een onderdeel
-      van zijn wapen, en met kans `packAttachmentChance` (0,15) een los attachment (`RavenArms.lootAttachment`).
+      **Buit**: `DlaPacks.filled(pack, random, weapon)`: munitie van zijn kaliber, soms een magazijn of een onderdeel
+      van zijn wapen, en met kans `packAttachmentChance` (0,15) een los attachment (`DlaArms.lootAttachment`).
       `dropCustomDeathLoot` onthoudt nu eerst wat hij droeg: viel zijn wapen, dan was zijn hand leeg en kreeg een
-      lasersoldaat 9mm in zijn rugzak. De loot tables: `entities/raven_soldier` (door een speler gedood: 5% een
-      attachment), `chests/raven_barracks` (30%: een red dot, een greep of een 9mm-demper), `chests/raven_supplies`
-      (twee op de drie: munitie van de vier kalibers), `chests/raven_vault` (twee op de drie: Sniper Scope, Rifle of
-      Shotgun Suppressor, Bipod, Tube Extension of een leeg Extended Magazine), `chests/biebia_tower` (30%) en
-      `chests/biebia_vault` (twee op de drie).
-      **Tests** (zeven nieuw in `RavenArmsGameTests`, 566 in totaal): `raven_soldiers_carry_the_new_guns` (de gewichten, een
+      lasersoldaat 9mm in zijn rugzak. De loot tables: `entities/dla_soldier` (door een speler gedood: 5% een
+      attachment), `chests/dla_barracks` (30%: een red dot, een greep of een 9mm-demper), `chests/dla_supplies`
+      (twee op de drie: munitie van de vier kalibers), `chests/dla_vault` (twee op de drie: Sniper Scope, Rifle of
+      Shotgun Suppressor, Bipod, Tube Extension of een leeg Extended Magazine), `chests/dla_tower` (30%) en
+      `chests/dla_tower_vault` (twee op de drie).
+      **Tests** (zeven nieuw in `DlaArmsGameTests`, 566 in totaal): `dla_soldiers_carry_the_new_guns` (de gewichten, een
       soort op 0, het wapen compleet en geladen, de AWP met zijn kijker en zonder demper),
-      `a_raven_soldier_fires_the_gun_he_carries` (per wapen het aantal kogels, de schade, de huls, en de getallen uit
-      `[raven]`; de pomp een halve seconde later), `an_mp5_soldier_fires_bursts_of_three`,
-      `a_sniper_works_the_bolt_after_every_shot`, `a_raven_pack_holds_ammo_for_the_gun_he_carried`,
+      `a_dla_soldier_fires_the_gun_he_carries` (per wapen het aantal kogels, de schade, de huls, en de getallen uit
+      `[dla]`; de pomp een halve seconde later), `an_mp5_soldier_fires_bursts_of_three`,
+      `a_sniper_works_the_bolt_after_every_shot`, `a_dla_pack_holds_ammo_for_the_gun_he_carried`,
       `a_fallen_soldier_leaves_his_gun_with_what_was_on_it` en `attachments_turn_up_in_bunker_and_tower_loot` (hoe vaak
       elke kist iets geeft, en de soldaat alleen als een speler hem doodde).
-      **Gezien** (`gradlew runVisualCheck -Ponly=ravenguns`: `rg01` tot `rg18`: vijf soldaten naast elkaar in rust en
+      **Gezien** (`gradlew runVisualCheck -Ponly=dlaguns`: `rg01` tot `rg18`: vijf soldaten naast elkaar in rust en
       aangelegd, elk wapen apart schuin van voren en van opzij, een soldaat met een MP5 die op je schiet, een
       sluipschutter op 30 blokken, een gevallen soldaat met zijn AK-47 en zijn rugzak, en de vijf kisten open).
       **Mijn invullingen** (jij koos alleen de twee zinnen): de verdeling van de wapens en alle getallen per wapen; de
@@ -7848,8 +7848,8 @@ standen), suppressors, extended mags en grips." Omdat jij het een grote update n
       alleen die (de rest van de bestanden blijft dan zoals het is).
       **De showcase** (`ShowcaseFeatures.addBigUpdate`, zes onderdelen): "MP5 and AK-47: the fire selector", "AWP: the
       bolt, the Sniper Scope and the bipod", "Remington 870: the pump and the tube", "Attachments: sights,
-      suppressors, grips", "Attachments on laser guns" en "Raven soldiers with the new guns". De hulpjes van de
-      rondleiding die ze gebruiken (`giveLongGun`, `giveAddOns`, `addOnsOnTable`, `buildRavenYard`...) zijn daarvoor
+      suppressors, grips", "Attachments on laser guns" en "DLA soldiers with the new guns". De hulpjes van de
+      rondleiding die ze gebruiken (`giveLongGun`, `giveAddOns`, `addOnsOnTable`, `buildDlaYard`...) zijn daarvoor
       niet meer `private`.
       **Ook beter**: op de Laser Workbench liep "Netherite" rechts een pixel onder het kruisje door
       (`PartsTableScreen.renderSide`: het materiaal wordt nu zo nodig een haar kleiner getekend).
@@ -7954,8 +7954,8 @@ Opgezocht (online en nagemeten):
       je hand even lang als een MP5 of een AK-47 en iets korter dan de AWP); aan je sling zijn ze nu even groot als in je
       hand (was 0,5, nu 0,75). Het **laserpistool** was in je hand bijna twee keer zo lang als de nieuwe Glock: nu 0,5
       (ongeveer zo lang als de Glock), in de holster even groot, en in je eigen beeld een vijfde kleiner, zoals de Glock.
-- [x] **Raven-soldaten**: hun wapens zijn ook op de nieuwe maat; in rust houden ze een lang wapen zo laag dat de loop nooit
-      verder dan 0,76 blok onder hun hand komt (`RavenSoldierRenderer.lowReadyAngle`): de MP5 en de AK-47 zoals altijd, de
+- [x] **DLA-soldaten**: hun wapens zijn ook op de nieuwe maat; in rust houden ze een lang wapen zo laag dat de loop nooit
+      verder dan 0,76 blok onder hun hand komt (`DlaSoldierRenderer.lowReadyAngle`): de MP5 en de AK-47 zoals altijd, de
       870 en de AWP wat vlakker (de AWP is een kwart langer geworden).
 - [x] **How it works**: de plaatjes glock_hud, mp5_hud, awp_hud en gear_inventory zijn opnieuw gemaakt (de wapens in je
       beeld, de holster en de slings); scope_view en red_dot_view bleven gelijk.
@@ -7967,7 +7967,7 @@ Opgezocht (online en nagemeten):
       eigen beeld (vanuit de heup, gericht en bekeken), de Glock met een demper en een red dot, de AK-47 met een Sniper
       Scope terwijl je aanlegt, elk wapen in de hand van Bram (een nep-speler) van opzij en van voren, de holster en de
       slings van opzij, van achteren, van voren en de holster van dichtbij, en alle wapens op de grond. Ook
-      `-Ponly=mp5,ak47,awp,870,gear,sling,ravenguns,addons` (herladen, doorladen, de buis, schieten met attachments, de
+      `-Ponly=mp5,ak47,awp,870,gear,sling,dlaguns,addons` (herladen, doorladen, de buis, schieten met attachments, de
       soldaten) en de animaties van How it works (Glock 19, MP5 and AK-47, AWP, Remington 870, Attachments, Laser guns,
       Holster, pouches and slings). Een review door drie lezers vond nog zeven dingen (de terugslag en de kijker
       hierboven, twee commentaren, en dat de rondleiding Bram liet staan); alle zeven verwerkt.
@@ -8052,7 +8052,7 @@ Opgezocht (online en nagemeten):
       een andere wereld, en een drone in een stuk wereld dat nog niet actief is, is nog niet terug te vinden). In twee
       rondes daarna viel telkens één bestaande test één keer om en was hij de ronde erna weer groen:
       `datacenter_runs_the_brain` (het datacenter van die test draaide nog niet toen hij keek) en
-      `raven_soldier_flanks_around_a_wall` (een soldaat met willekeurig gedrag). De vier nieuwe tests waren in alle drie
+      `dla_soldier_flanks_around_a_wall` (een soldaat met willekeurig gedrag). De vier nieuwe tests waren in alle drie
       de laatste rondes groen.
 - [x] **Gezien** met een nieuw stuk rondleiding, `gradlew runVisualCheck -Ponly=uplink` (ul01 tot ul08): NO DATACENTER in
       het rood in je HUD, de melding bij een scan zonder datacenter, elk tabblad van het G-menu (in het rood onder de drie
@@ -8061,21 +8061,7 @@ Opgezocht (online en nagemeten):
       keer lanceren twee keer "With you" in het groen met Recall, en rechtsboven "2 of 6 with you"), NO DRONES HERE onder
       de zwerm en de losse drone, en terug in de gewone wereld alles weer "In orbit". Daarbij bleek "Out of reach" net
       niet in zijn kolom te passen: die tekst mag nu doorlopen tot waar anders de knop staat.
-
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
-
-Jouw wens: "IMT is te OP: scan cooldown omhoog, drones kun je niet in nether of end gebruiken tenzij je met een bepaalde
-drone vb escord drones naar daar gaat dan blijf het aantal drones dat je meenam voor elke ander drone actie beschikbaar,
-je hebt een datacenter nodig voor de IMT glases zen data. Elke satelliet request, waypoint gebruikt wat van de server:
-waypoint neemt enkel ssd en ram cpu en/of gpu als je navigeert. Ander dingen die soort van nadenken gebruikt dus altijd
-cpu en of gpu en ram. Data opslag moet op een ssd. De dingen die spelers nu al in IMT glasses hebben bewaard zonder
-datacenter blijven, nieuwe dingen moet dit toepassen. Voor bijvoorbeeld satelliet gebruik moet dit al toegepast worden
-want dat heeft geen ssd nodig en onthoud niets."
-
-Drie dingen, elk met een schakelaar in `config/imttech.toml`.
-
-- [x] **Niet gedaan**: een review door andere lezers (drie stonden klaar, maar je gebruikslimiet was op), een plaatje van
-      de app Monitor met een bril die bezig is, een onderdeel in de showcase, en de teksten voor CurseForge (`publish/`).
+- [x] **Afgerond (22 december)**: de showcase "Glasses need your datacenter" (zonder datacenter geweigerd, verbonden, de app Monitor met wat de bril vraagt, en een tweede verzoek dat niet meer past) en de tekst voor CurseForge (`publish/description.md`). De Monitor-tegel met een bezige bril zie je daar in de showcase. Niet gedaan: een onafhankelijke review door extra lezers (je vroeg er niet om) en een eigen screenshot in `runVisualCheck`.
 - **Mijn invullingen** (zeg het als je het anders wilt):
   - De scan: **1 minuut**. Jij zei alleen "omhoog".
   - Welke drones meegaan: **je escorte en je zwerm** (wat om je heen vliegt), niet een vrachtdrone, een spion, een
@@ -8131,7 +8117,7 @@ orbit. The target needs open sky."), pas na het richten, en in het G-menu stonde
       (`ArsenalServer.onAJob`, nieuw), en "klaar" speelt hij na door ze weg te halen (dat boekt hetzelfde als wegvliegen).
 - [x] **Gevonden: een test erbij kan andere tests laten omvallen.** Ik had de satelliet eerst een eigen test in een eigen
       batch gegeven. Daarmee vielen drie tests twee rondes na elkaar om: `raid_drones_come_for_you` ("begon 102 blokken
-      hoog"), `biebia_tower_has_guard_robots` ("3 robots in plaats van 4") en mijn eigen Nether-test. De oorzaak: de
+      hoog"), `dla_tower_has_guard_robots` ("3 robots in plaats van 4") en mijn eigen Nether-test. De oorzaak: de
       testserver zet de batches in de volgorde van een hashtabel op hun naam. Er waren precies 192 batches, en bij de
       193e wordt die tabel groter en staat **elke** batch op een andere plek: alle tests krijgen dan andere buren in de
       testwereld, en die twee tests kunnen daar niet tegen. Daarom staat de satelliet nu in een bestaande test (het
@@ -8238,7 +8224,7 @@ Ik heb niets gevraagd en alles zelf ingevuld (zie onderaan): zeg het als je iets
       Tijdens een klus breekt en plaatst hij met de rechten van **wie de klus startte**: in een beschermde zone alleen
       als die speler daar mag bouwen, en uit zo'n zone raapt hij ook niets op. Een auto is dus geen manier om in te
       breken, ook niet de auto van iemand die daar wel mag bouwen. De spawnbescherming van een server geldt ook voor
-      hem. Een **gebarsten blok** geeft ook bij een auto een gebarsten blok, slopen in een **Biebia's Industries
+      hem. Een **gebarsten blok** geeft ook bij een auto een gebarsten blok, slopen in een **DLA
       Tower** komt op rekening van wie de klus startte (de raiddrones komen dus ook als je auto het doet), en
       **bewakers en robots horen** hem boren. Hij kan niet kapot (je programma zit erin), en stromend water duwt hem
       niet weg. Een EMP-granaat stopt zijn klus en legt hem even stil. Met `mayChangeBlocks = false` in `[rcCar]`
@@ -8288,7 +8274,7 @@ Ik heb niets gevraagd en alles zelf ingevuld (zie onderaan): zeg het als je iets
       bestuurde, en met de regel van de guard robots nam een vreemde jouw auto over door een Security Core in de buurt
       te zetten. Zie "Regels" hierboven voor hoe het nu is. (3) Op een pad, akkerland, soul sand of modder (een vloer
       van 14 of 15 pixels) brak hij de vloer voor hem in plaats van het blok voor zijn neus. (4) Stromend water duwde
-      hem van zijn plek. (5) De kofferbak volgde de regel van de rugzakken niet. (6) De regel van de Biebia's
+      hem van zijn plek. (5) De kofferbak volgde de regel van de rugzakken niet. (6) De regel van de DLA's
       Industries Tower keek in de wereld van de speler in plaats van die van de auto. (7) Een naamkaartje hernoemde
       elke auto, van wie hij ook was. (8) Een functie die `manual` heette, deed niets. (9) Na oppakken stond er "Air is
       in your inventory", en in creative met een volle rugzak verdween de auto. (10) Met de spelregel doMobLoot uit
@@ -8311,7 +8297,7 @@ Ik heb niets gevraagd en alles zelf ingevuld (zie onderaan): zeg het als je iets
   de editor weg zijn; en de grijze uitleg in een lege editor. Versie **2.12**.
 - **Nog niet**: blokjes (zoals in de app Logic) in plaats van code voor de auto; een auto die ook omhoog kan; een
   betoverde boor (fortune, silk touch); hem laten doorwerken als je ver weg bent. Uit de review blijft één ding open:
-  slopen in een Biebia's Industries Tower telt niet mee als wie de klus startte op dat moment niet op de server is.
+  slopen in een DLA Tower telt niet mee als wie de klus startte op dat moment niet op de server is.
 
 ### 109. Body armor: een vest met een plate voor en achter, drie magazijnen en je eigen tekst op je rug (14 november)
 
@@ -8326,7 +8312,7 @@ Jouw antwoorden (een vragenronde):
   headshot gaat erlangs.
 - **Slijten**: elke treffer kost de plate wat (meer bij meer schade); een gebarsten plate houdt niets tegen tot je hem op
   een aambeeld herstelt met zijn materiaal, of een andere insteekt.
-- **Extra's**, alle vier: Raven-soldaten met een vest (in hun lichaam na hun dood), kleuren en camo zoals de rugzakken (de
+- **Extra's**, alle vier: DLA-soldaten met een vest (in hun lichaam na hun dood), kleuren en camo zoals de rugzakken (de
   tekstkleur kies je zelf), het vest en de plates aan het Pegboard, en plates (soms een vest) in de buit.
 
 Alles in een eigen pakket `armor/` (en `client/armor/`), met een eigen register (`ArmorRegistry`) en een eigen
@@ -8367,28 +8353,28 @@ berichtenlijst, net als de rugzakken.
       (`VestTextPayload`). `VestRenderer` tekent hem op het zwarte klittenbandvlak tussen je schouderbladen, zo groot als
       past (de letters iets hoger dan breed).
 - [x] **Het vest op je lijf** (`VestLayer`, model uit `tools/generate_vest_models.py`, met de stof, de band en de camo van
-      de rugzakken): op spelers, Raven-soldaten en het lichaam van een speler. Over een borstplaat een maatje groter en een
+      de rugzakken): op spelers, DLA-soldaten en het lichaam van een speler. Over een borstplaat een maatje groter en een
       tikje hoger. De rugzak schuift erover (zijn borstbanden tekenen we dan niet: die liepen door de magazijnvakjes), het
       geweer voor je borst en je keycard hangen ervoor.
 - [x] **Kleuren en camo**: het verfrecept van de rugzakken (`BackpackDyeRecipe`) kent ook het vest; nieuw is hij
       antracietgrijs (`VestItem.CHARCOAL`), dus daar begint het mengen mee.
 - [x] **Pegboard**: het vest 5 x 6 gaatjes, met zijn rug (en je tekst) naar je toe; een plate 3 x 4.
-- [x] **Raven-soldaten**: 30 % (`[armor] ravenVestChance`) draagt een antracietgrijs vest met **RAVEN** in het rood, twee
+- [x] **DLA-soldaten**: 30 % (`[armor] dlaVestChance`) draagt een antracietgrijs vest met **DLA** in het rood, twee
       plates (meestal staal, soms polymeer of titanium, al wat versleten) en soms een magazijn van zijn wapen. Hun plates
       vangen jouw schoten op zoals de jouwe. Na zijn dood ligt het vest in zijn lichaam.
 - [x] **Buit**: in de kisten van de bunker polymeer en staal (in de slaapzaal soms een vest), in zijn kluis staal en
-      titanium (soms een vest), in de toren van Biebia staal en titanium, in zijn kluis titanium, zelden netherite en soms
+      titanium (soms een vest), in de toren van DLA staal en titanium, in zijn kluis titanium, zelden netherite en soms
       een vest. Een plate uit een kist is wat versleten.
 - [x] **Het lichaam van een speler**: een vakje voor je vest (`PlayerBodyEntity.VEST` = 47, de vakjes van "andere mods"
       schuiven een op; in een oud lichaam gaat wat daar lag bij Everything back gewoon in je inventaris), en je ziet het vest
       op het lichaam liggen.
 - [x] **How it works**: een nieuw onderwerp "Body armor" bij Equipment (`howto/scenes/ArmorScenes`): het vest, de vier
       plates, voor en achter en een headshot, slijten en het aambeeld, de magazijnen, je tekst, kleuren en de
-      Raven-soldaten.
+      DLA-soldaten.
 - [x] **Tests** (nieuw, in `ArmorGameTests`, in de bestaande batches "backpacks" en "bodies" zodat de volgorde van de
       batches niet verandert): `vest_plates_stop_hits_from_their_own_side`, `a_worn_plate_cracks_and_stops_nothing`,
       `vest_magazines_join_the_mag_pouch`, `vest_goes_in_its_own_slot`, `vest_screen_shows_the_live_vest`,
-      `raven_soldier_vest_goes_into_his_body`, `armor_items_have_a_tab_a_topic_and_a_pegboard_spot`,
+      `dla_soldier_vest_goes_into_his_body`, `armor_items_have_a_tab_a_topic_and_a_pegboard_spot`,
       `vest_dyes_like_a_backpack` en `plates_in_loot_and_recipes`. Een testspeler is na het verschijnen 3 seconden
       onkwetsbaar (zoals elke speler die inlogt); de tests met schade wachten dat af.
 
@@ -8402,11 +8388,11 @@ Mijn invulling (verander ik op jouw woord):
   Curios (zoals jij speelt) zit het in het slot "body".
 - Plates wisselen kan ook terwijl je het vest draagt (in het scherm of met rechtsklik), zonder wachttijd.
 - Geen vertraging of zwaarte (zoals bij de rugzakken: dat koos je toen niet).
-- De HUD links naast je hartjes; de Raven-vesten antracietgrijs met RAVEN in het rood.
+- De HUD links naast je hartjes; de DLA-vesten antracietgrijs met DLA in het rood.
 - [x] **Gezien** (`gradlew runVisualCheck -Ponly=vest`, foto's vs01 tot vs20): het vest van achteren (SWAT) en van voren
       (de magazijnen), over een ijzeren borstplaat en over de Tech Suit, met een rugzak en met de geweren aan de slings,
       de plates naast je hartjes (heel en gebarsten), het scherm (met K9 UNIT getypt in het oranje), het vest-vakje in je
-      inventaris, het tabblad Equipment, een Raven-soldaat met RAVEN op zijn rug, het lichaam van een speler en het
+      inventaris, het tabblad Equipment, een DLA-soldaat met DLA op zijn rug, het lichaam van een speler en het
       Pegboard; en de animatie (`-Ponly=howtoall,howto:body_armor`, elk hoofdstukje). Geleerd: een rondleiding wordt
       opgebouwd voor Minecraft de items kent (maak ItemStacks pas in een stap), en een foto van voren moet je niet nemen
       door je om te draaien (je lijf draait niet helemaal mee met je hoofd): ga verder van de muur staan.
@@ -8441,7 +8427,7 @@ ziet het met `/team list` (als operator) op de server.
       de rand nooit, met de schakelaar uit en aan).
 - [x] **Volledige ronde** 581 tests, twee keer (in een eigen worktree, zonder het niet-gecommitte werk van de andere
       sessies): de zonetests beide keren groen. Per ronde viel een andere test om die vaker wisselvallig is
-      (`guard_searches_where_he_lost_you`; daarna `raid_starts_outside_a_base` en `raven_soldier_shoots`), elk groen in
+      (`guard_searches_where_he_lost_you`; daarna `raid_starts_outside_a_base` en `dla_soldier_shoots`), elk groen in
       de andere ronde; geen van drie gebruikt de regels die hier veranderden.
 - [x] LEESMIJ (zones: "Wie mag wat", "De rand", nieuw "Teams tellen niet mee", de naamtag, en waar "je team" stond bij de
       toren, laserwanden, koepel, torentjes, computers en lezers) en `publish/description.md` (voor servereigenaars).
@@ -8637,7 +8623,7 @@ de Storage Interface, de Chest Sensors, de RC Car die haalt en opbergt) bouwt er
       volgorde van twee vragen) viel alleen `raid_starts_outside_a_base` om, die vaker wisselt. De eerste twee, in de
       gedeelde map, hadden rood dat niet van dit hoofdstuk is: ook `raid_starts_outside_a_base` (één keer), in de eerste
       ronde `every_item_has_a_how_it_works` (de router had toen nog geen onderwerp) en twee keer
-      `raven_soldier_flanks_around_a_wall`, met de soldaat allebei de keren op precies dezelfde plek: de hoek van de muur.
+      `dla_soldier_flanks_around_a_wall`, met de soldaat allebei de keren op precies dezelfde plek: de hoek van de muur.
       Die test gebruikt niets van de router en draait vóór de batch "lan". Mijn vermoeden (niet bewezen): een soldaat
       met een wapen voor ver weg (de AWP van hoofdstuk 103) vindt je bij die hoek te dichtbij, stapt achteruit, ziet je
       dan niet meer en begint opnieuw, zodat hij nooit lang genoeg kan richten. De foutmelding van de test noemt nu zijn
@@ -8811,7 +8797,7 @@ Jouw antwoorden op mijn vragen (twee rondes):
 - [x] **Volledige ronde** 620 tests, vijf keer (in mijn eigen kopie van het project, met de standaardwaarden uit de
       code). De eerste (toen nog 619) had één rode test van mij (mijn test vroeg een auto op zijn nummer vóór zijn eerste
       tick; hersteld) en `guard_searches_where_he_lost_you`, die vaker wisselt. De tweede, na mijn nalezing, had alleen
-      `raven_soldier_flanks_around_a_wall` rood, en de melding zegt nu waarom: de soldaat had een **AWP**. Dat is het
+      `dla_soldier_flanks_around_a_wall` rood, en de melding zegt nu waarom: de soldaat had een **AWP**. Dat is het
       vermoeden uit hoofdstuk 112 (een soldaat met een wapen voor ver weg komt niet om de hoek van de muur). Het is niet
       van dit hoofdstuk en ik heb er niets aan veranderd: zie "Nog niet gedaan". De derde en de vierde hadden alleen
       `raid_starts_outside_a_base` rood (die wisselt het vaakst; dit hoofdstuk raakt de raiddrones niet), en de vijfde
@@ -8901,7 +8887,7 @@ het niemand schaadt; gewone Minecraft laat hetzelfde toe met een hendel).
 - [x] Ook gevonden en hersteld, in de **Network Switch** (hoofdstuk 39): een knop van zijn scherm las de wereld vóór hij
       keek of je ervoor stond, dus een gemaakt bericht liet de server een stuk wereld ver weg laden (dezelfde fout als bij
       de Router in hoofdstuk 112). De test `desktop_switches_switch_ports` controleert het nu.
-- [x] Testrondes na de nalezing: drie volledige rondes van 620. In de eerste viel een test van mij om (de sensor in de halen-test had geen eigenaar; zo een sensor telt alleen op vrije grond, en in de testwereld lag dat stuk in het gebied van de kern van een test ernaast; nu krijgt hij een eigenaar, zoals in het spel) en `raid_starts_outside_a_base`; in de tweede alleen `raven_soldier_shoots` (het willekeurige wapen van de soldaat); de derde had alle 620 groen. Daarvoor, met alleen de herstelde switch, viel `a_guard_who_sees_a_body_calls_it_in` een keer om. Die drie wisselen vaker en raken deze herstellingen niet. Ook gezien met de rondleiding (`-Ponly=storage`): halen, opbergen en het tabblad Cars met de nieuwe uitleg.
+- [x] Testrondes na de nalezing: drie volledige rondes van 620. In de eerste viel een test van mij om (de sensor in de halen-test had geen eigenaar; zo een sensor telt alleen op vrije grond, en in de testwereld lag dat stuk in het gebied van de kern van een test ernaast; nu krijgt hij een eigenaar, zoals in het spel) en `raid_starts_outside_a_base`; in de tweede alleen `dla_soldier_shoots` (het willekeurige wapen van de soldaat); de derde had alle 620 groen. Daarvoor, met alleen de herstelde switch, viel `a_guard_who_sees_a_body_calls_it_in` een keer om. Die drie wisselen vaker en raken deze herstellingen niet. Ook gezien met de rondleiding (`-Ponly=storage`): halen, opbergen en het tabblad Cars met de nieuwe uitleg.
 
 Mijn invulling (verander ik op jouw woord):
 - **De auto start met `when ordered("fetch"):` en `when ordered("store"):`**, hetzelfde woord als de opdrachten van een
@@ -8943,7 +8929,7 @@ Nog niet gedaan:
 - Een auto ziet bij een oven alleen de vakjes van de kant waar hij voor staat (zoals een trechter); een sensor telt
   alles. Die twee getallen kunnen dus verschillen.
 - De interface staat **niet in de app Devices** van de desktop, en je kunt niet van ver (bril, telefoon) bestellen.
-- **`raven_soldier_flanks_around_a_wall`** valt om als de soldaat een AWP krijgt (drie keer gezien, één keer met het
+- **`dla_soldier_flanks_around_a_wall`** valt om als de soldaat een AWP krijgt (drie keer gezien, één keer met het
   wapen in de melding). De vraag voor jou: moet een soldaat met een AWP om een muur heen lopen, of hoort een sluipschutter
   juist op afstand te blijven? Tot dan blijft die test soms rood.
 
@@ -9023,7 +9009,7 @@ Een dief met jouw kaart werd zo meteen herkend, en een kaart stelen had weinig z
       tekst van de fout), `logic_ctrl_space` (geen `player.*` na een keycard) en de drill-test (de regel in het logboek).
 - [x] **Volledige rondes** (in een eigen worktree): de eerste twee keer alle 624 groen; met de herstellingen van de
       nalezing een keer twee rood die vaker wisselen en niets met kaarten te maken hebben
-      (`guard_searches_where_he_lost_you`, en `raven_soldier_flanks_around_a_wall` met een AWP), daarna alle 624
+      (`guard_searches_where_he_lost_you`, en `dla_soldier_flanks_around_a_wall` met een AWP), daarna alle 624
       groen; en op de nieuwe master (na hoofdstuk 118) alle 625 groen.
 - [x] **Nalezing** door drie aparte lezers (lekken, wat er stuk kan gaan, teksten), elk met een criticus die de vondsten
       probeerde te weerleggen. Geen lek: wat de lekzoeker vond (de naam van wie een torentje beschiet in de app Devices,
@@ -9203,11 +9189,11 @@ rand maak dit 10 blokken".
 - [x] **Kernen vlak bij elkaar** (`SecurityCores.placementProblem`): een kern mag overal staan, ook vlak naast een andere
       (tot nu moesten twee kernen meer dan 400 blokken uit elkaar). Nooit in de zone van een andere kern, ook niet als die
       zone geen stroom heeft of de kern niet geladen is ("This is inside the protected zone of ..."), en nooit in een gebouw
-      van Biebia's ("This is inside a building of Biebia's Industries").
+      van DLA's ("This is inside a building of DLA").
 - [x] **De zone is het bereik** (`SecurityCores.coreAt`, `inArea`, `ownedBy`, `SecurityCoreBlockEntity.area`): een kern
       met een zone reikt precies zo ver als zijn zone. Dat geldt voor alles wat bij een kern hoort door waar het staat:
       robots en drones (hun verbinding), docks, de training, laserwanden (wie erdoor mag), wie er vertrouwd is, de oude
-      patrouilledrones. Een plek in een toren of bunker van Biebia's hoort altijd bij de kern van dat gebouw, en een plek in
+      patrouilledrones. Een plek in een toren of bunker van DLA's hoort altijd bij de kern van dat gebouw, en een plek in
       een zone bij de kern van die zone. Een kern zonder zone reikt 200 blokken
       (`reachWithoutZone`), maar nooit in de zone van een ander; reiken twee kernen zonder zone tot dezelfde plek, dan telt
       de dichtstbijzijnde (dat deed de code al). Apparaten aan een netwerkkabel of Router horen zoals altijd bij de kern
@@ -9215,13 +9201,13 @@ rand maak dit 10 blokken".
 - [x] **Een zone tot 500 blokken** (`zoneRange`, was `zoneReach` met 200): met de Zone Marker, in de app Zone, en de
       Autoscan zoekt even ver. Door de nieuwe naam krijgt ook een bestaand configbestand de 500.
 - [x] **Wat een zone in de weg zit** (`SecurityCores.zoneBlocked`, `zoneObstacles`): de zone van een andere kern (zoals
-      altijd), een andere kern zelf (een zone slokt nooit de kern van een ander op), en een toren of bunker van Biebia's.
+      altijd), een andere kern zelf (een zone slokt nooit de kern van een ander op), en een toren of bunker van DLA's.
       Het stuk rond een kern zonder zone telt niet meer: wie het eerst een zone tekent, heeft die plek.
-- [x] **Gebouwen van Biebia's** (`SecurityCores.buildingOf`, `freeBuilding`): de stukken van een Biebia's Industries Tower
-      of een bunker van Biebia's horen altijd bij de kern in dat gebouw (ook als je hem gehackt hebt): daarin komt geen
+- [x] **Gebouwen van DLA's** (`SecurityCores.buildingOf`, `freeBuilding`): de stukken van een DLA Tower
+      of een bunker van DLA's horen altijd bij de kern in dat gebouw (ook als je hem gehackt hebt): daarin komt geen
       andere kern en geen nieuwe zone, en het gebouw gaat voor op een zone. Duikt zo'n gebouw pas later op onder de zone van
       een ander (net gegenereerd, of nooit eerder geladen), dan gaan bij zijn eerste tick de kubussen weg die het raken (in
-      het logboek van die kern: "a Biebia's Industries building stands there"). Rond het gebouw reikt de kern van een toren
+      het logboek van die kern: "a DLA building stands there"). Rond het gebouw reikt de kern van een toren
       of bunker zoals elke kern zonder zone (200 blokken, voor zijn drones en robots die buiten vliegen of lopen), maar vlak
       naast het gebouw mag je gewoon bouwen, een kern zetten en een zone tekenen (die gaat daar voor). Vroeger hield elke
       kern, ook die van de bunkers in de bergen, 400 blokken in het rond vrij.
@@ -9231,8 +9217,8 @@ rand maak dit 10 blokken".
       met veel kubussen rekenen we nu in plakken uit, een paar ms in plaats van tot 145 ms bij elke klik in de app Zone
       (met 48 kubussen die niet netjes op een rij liggen, en die komen er met 10 blokken rand en 500 blokken bereik
       sneller).
-- [x] **Raven-soldaten en laserwanden** (`LaserWallBlock`): een soldaat loopt door een wand zonder kern alleen nog in een
-      gebouw van deze mod (de bunker heeft geen kern). Vroeger gold elke plek zonder kern als "van Biebia", en nu reikt een
+- [x] **DLA-soldaten en laserwanden** (`LaserWallBlock`): een soldaat loopt door een wand zonder kern alleen nog in een
+      gebouw van deze mod (de bunker heeft geen kern). Vroeger gold elke plek zonder kern als "van DLA", en nu reikt een
       kern met een zone niet meer tot buiten die zone: zonder dit liepen ze door jouw wanden buiten je zone.
 - [x] **Teksten**: de app Zone ("Reach: 500 blocks", de Autoscan-hint met het getal uit de config), de Zone Marker, How it
       works (Zones: "up to 500 blocks"), het Training Start-blok ("in the zone of a security core"), LEESMIJ.
@@ -9240,7 +9226,7 @@ rand maak dit 10 blokken".
       `zone_range_and_reach_follow_the_config` (was `zone_and_devices_reach_follow_the_config`: de range in de config, de
       zone als bereik, niet om een andere kern heen), `autoscan_finds_rooms_and_buildings` (de rand uit de config), en
       nieuw `cores_stand_close_and_the_zone_is_the_reach` (twee kernen naast elkaar: welke kern is waar de baas, plaatsen,
-      gelijke afstand, een gebouw van Biebia's onder een oude zone). `withReach` in de tests zet nu beide getallen.
+      gelijke afstand, een gebouw van DLA's onder een oude zone). `withReach` in de tests zet nu beide getallen.
 - [x] **Review**: twee onafhankelijke lezers (misbruik, en regressies bij alles wat `coreAt` gebruikt), met per lezer een
       controleur die elke vondst tegen de code nakeek (4 agents). Bevestigd en opgelost: (1) een toren of bunker die pas na
       je zone ontstond, hoorde helemaal bij jouw zone (geen robots en drones voor de toren, jij door zijn laserwanden, zijn
@@ -9258,7 +9244,7 @@ Mijn invulling (verander ik op jouw woord):
 - **Met een zone reikt een kern alleen nog tot zijn zone**: een robot die je zone uit loopt, verliest zijn verbinding met de
   server, en een Training Start buiten je zone werkt niet. Teken je zone ruim genoeg (de Autoscan doet nu 10 blokken rand).
 - **De Zone Marker en de app gaan ook tot 500**, niet alleen de Autoscan: één getal voor "hoe ver mag een zone liggen".
-- **Gebouwen van Biebia's** (de toren, de bunkers, en ook een wrak van een satelliet): geen eigen kern erin. De toren en de
+- **Gebouwen van DLA's** (de toren, de bunkers, en ook een wrak van een satelliet): geen eigen kern erin. De toren en de
   bunker horen bij hun eigen kern, ook gehackt; rond het gebouw reikt die kern zoals elke kern zonder zone. Geen 400
   blokken vrije ruimte meer eromheen.
 - **Met `[network] required = false`** (een oude wereld zonder netwerkkabels) hoort een apparaat bij de kern in wiens gebied
@@ -10219,7 +10205,7 @@ range(3): on("gate" + i) of met string interpolation: for i in range(3): on(f"ga
 - [x] **Volledige ronde**: na de oplossingen van de nalezing 650 van de 651 groen: alleen `raid_drones_come_for_you` viel om, de
       bekende wiebeltest met een drone die te hoog begint (die viel vandaag ook op een schone master om, zie
       hoofdstuk 128). In de rondes daarvoor viel telkens een andere bekende wiebeltest om
-      (`raven_soldier_flanks_around_a_wall`, de AWP-soldaat aan de muur); alle Logic-tests waren elke keer groen. De
+      (`dla_soldier_flanks_around_a_wall`, de AWP-soldaat aan de muur); alle Logic-tests waren elke keer groen. De
       ronde voor de nalezing: alle 651 groen.
 - [x] **Nalezing**: vier lezers (de taal zelf, bewaren en opnieuw openen, de editor, uitleg en tests), elk met een
       controleur die de vondsten probeerde te weerleggen: 13 vondsten, 7 echt, samen de drie dingen hierboven (is_on, de
@@ -10349,7 +10335,7 @@ allemaal klein, maar drie ervan zijn je melding in het klein. Ze zaten er al vó
       het laadstation toonde "/300k" in plaats van 32k, en de draden van een laserpoort (alleen op de server gebruikt).
       Maar elk getal dat de server anders zet (vliegsnelheid, wapens), zou je spel negeren. Nu bouwt alleen een echt
       bestand om; in je logboek staat bij het joinen "[config] ... numbers from imttech.toml loaded".
-- [x] **De kabels van een Biebia-gebouw** (`Cables.store`, `ModAttachments.cableCells`): NeoForge stuurt bij elke
+- [x] **De kabels van een DLA-gebouw** (`Cables.store`, `ModAttachments.cableCells`): NeoForge stuurt bij elke
       `setData` meteen de **hele** kabellijst van een chunk naar iedereen die die chunk in zijn zicht heeft, ook naar wie
       hem nog niet heeft gekregen. Een toren heeft honderden markers, elk met een stroom- én een netwerkkabel: samen zo'n 800 tot
       1100 keer `setData`. Bij het ontstaan van een toren aan de rand van je zicht kreeg je ruim 1000 steeds langere lijsten in
@@ -10371,7 +10357,7 @@ allemaal klein, maar drie ervan zijn je melding in het klein. Ze zaten er al vó
 - [x] **Het geheugen van het stroomnet verspreid** (`PowerGrid.sourcePositions`): na elke verandering vulden alle
       apparaten hun geheugen in dezelfde tick, en dan zochten ze om de tien seconden ook allemaal in dezelfde tick opnieuw.
       Nu wacht elk apparaat een eigen stukje langer (0 tot 63 ticks, vast per plek).
-- [x] **Raven-soldaten die je niet kunnen bereiken** (`RavenCombatGoal`): ze sloegen hun wachttijd van 25 ticks over zodra
+- [x] **DLA-soldaten die je niet kunnen bereiken** (`DlaCombatGoal`): ze sloegen hun wachttijd van 25 ticks over zodra
       ze geen weg hadden, en planden dan elke tick opnieuw (21 plekken bekijken, tot 7 routes zoeken, per soldaat). Nu
       minstens 8 ticks tussen twee keer plannen: ze reageren nog binnen 0,4 seconde.
 - [x] **Kabels tekenen in je eigen spel** (`CableRenderer.behind`): elk beeld rekende je spel alle kabels in 9 bij 9
@@ -10400,7 +10386,7 @@ allemaal klein, maar drie ervan zijn je melding in het klein. Ze zaten er al vó
   steeds 50: de berichten zijn precies hetzelfde gebleven). Maar je server draait 2.22.1 (protocol 49): op de server
   **en** bij al je vrienden moet de nieuwe jar.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw melding: "kun je eens uitzoeken waarom er lag is, de server meld zelf niets maar ik merk het wel in de server, ik ben ook
 net gecrased en uit de game gestuurd" (met het rapport `disconnect-2026-11-16_16.17.28-client.txt`:
@@ -10472,7 +10458,7 @@ Jouw wens: "zorg dat een f string bij alles werkt niet enkel bij for loop".
       een when-regel en commentaar past bij zijn blokjes (dan toont de app Logic je eigen code).
 - [x] **Volledige ronde**: alle 663 tests groen (na het rebasen op de nalezing van hoofdstuk 132, die er 2 bij zette).
       De twee rondes daarvoor (661 tests) waren elk 660 groen: telkens een andere bekende wiebeltest
-      (`raid_starts_outside_a_base`, daarna `raven_soldier_shoots`), die geen scripts gebruiken. Geen nieuwe test.
+      (`raid_starts_outside_a_base`, daarna `dla_soldier_shoots`), die geen scripts gebruiken. Geen nieuwe test.
 - [x] **Nalezing** (17 november): drie lezers (de taal zelf, waar een programma nog meer gelezen wordt, uitleg en tests),
       elk met een controleur die de vondsten probeerde te weerleggen: 17 vondsten, 15 echt, samen zes dingen, alle
       opgelost:
@@ -10524,7 +10510,7 @@ Jouw wens: "zorg dat een f string bij alles werkt niet enkel bij for loop".
 - [x] **Volledige ronde na de nalezing**: drie rondes van 663 tests. De eerste (zonder de laatste kleine wijziging, het vergelijken van je bewaarde code)
       was helemaal groen; de twee met alles erin waren elk 662 groen: een keer `guard_searches_where_he_lost_you` (een
       bewaker die een speler zoekt; die gebruikt geen scripts en slaagde de keer erna), een keer de bekende wiebeltest
-      `raven_soldier_shoots`. Alle Logic-tests waren elke keer groen. Geen nieuwe test: het blijven 663.
+      `dla_soldier_shoots`. Alle Logic-tests waren elke keer groen. Geen nieuwe test: het blijven 663.
 - **Geen nieuwe versie**: een uitbreiding van wat er al was (2.23, het laatste getal telt vanzelf op). Het netwerkprotocol
   is niet veranderd (het when-blokje had zijn code-vak al).
 - **Nog niet in het spel bekeken**: de nieuwe Help-regels en het when-blokje met zijn code (zie "Nog nooit in het spel
@@ -10585,7 +10571,7 @@ default, verander de naam van de sirene naar speaker", "Dit zijn twee dingen pla
       dezelfde controles als in hoofdstuk 126, "siren.mp4" vindt "siren"), `alarm_speaker_keeps_its_sound_when_mined`
       (instellingen blijven op het item, en een oud geluid verhuist naar `/sounds`, maar één keer), en de vragen-test speelt
       nu via playsound.
-- [x] **Volledige ronde**: 665 tests op master met hoofdstuk 138 erbij: 664 groen; alleen `raven_soldier_shoots` viel om (de bekende
+- [x] **Volledige ronde**: 665 tests op master met hoofdstuk 138 erbij: 664 groen; alleen `dla_soldier_shoots` viel om (de bekende
       wiebeltest met een soldaat die niet op tijd raakt). De ronde daarvoor (op hoofdstuk 135): alle 663 groen.
 - [x] **Nalezing**: drie lezers (de server en de taal, je spel en Files, de tests en teksten), met per vondst een controleur
       die hem probeerde te weerleggen: 26 vondsten, 22 echt, alle 22 opgelost. Zinnen: het spel stopte een zin zodra de
@@ -10695,7 +10681,7 @@ Eerst de zes punten uit de foto's in `temp/` (20 november, bovenaan). Daarna jou
       Gedaan, anders gelezen dan hierboven: op de foto steekt het lange magazijn van de Glock onder zijn tegel uit (een wapen wordt uit zijn onderdelen getekend, met het magazijn dat erin zit). Een tegel tekent nu niets meer buiten zijn rand. Het vakje "1/4" rechts is de vijfde knop; die begint een tweede kolom, en dat is zo bedoeld.
 - [x] **Melding over de beschermde zone loopt uit beeld**: de melding "... the protected zone of tunnelsensor (also when it has no power): you can't put a security c..." loopt aan beide kanten buiten het scherm. Zet een enter tussen de twee delen. Foto: `temp/2026-11-15_19.49.42.png`.
       Jouw woorden: "de message '... the portekted zone of tussensensor...' komt een deel uit beeld, zorg dat hier een enter tussen zit"
-      Gedaan: de melding staat in de actiebalk, de ene regel boven je werkbalk. Een melding die daar niet past, komt nu over twee regels (`client/hud/WrappedActionBar`); dat geldt voor elke melding in het spel. Deze twee (de zone, en een gebouw van Biebia's) hebben een vaste enter na de dubbele punt.
+      Gedaan: de melding staat in de actiebalk, de ene regel boven je werkbalk. Een melding die daar niet past, komt nu over twee regels (`client/hud/WrappedActionBar`); dat geldt voor elke melding in het spel. Deze twee (de zone, en een gebouw van DLA's) hebben een vaste enter na de dubbele punt.
 - [x] **Geholsterd geweer met sling zweeft boven je hoofd of rug**: als je vliegt of staat, hangt het geweer met sling niet aan je rug maar zweeft het achter je backpack, boven je hoofd of schouder. Foto's: `temp/2026-11-15_21.40.20.png` t/m `temp/2026-11-15_21.40.29.png` (het geweer van de speler `gusty8177` zweeft zo).
       Jouw woorden: "je geholsterende gun met sling vliegt achter je backpack, boven je hoofd/rug/schil als je vliegt/staat"
       Gedaan: `gusty8177` droeg een lila Assault Pack. Met een rugzak hangt het geweer over de rugzak (jouw keuze, hoofdstuk 72), maar het hing er 2 tot 4 pixels achter in de lucht. Nu ligt het op de voorste zak van de rugzak (of op een MOLLE-pouch die daar zit), bij elke maat. Zonder rugzak maar met een vest hangt het net achter het vest.
@@ -10758,7 +10744,7 @@ Mijn invullingen (zeg het als je iets anders wil): de receiver van de AWP is de 
       Gedaan (27 november): in Opties > Muziek & geluid staat naast "Stem/Spraak" de schuif **I.M.T Technology**, standaard op 50%. Hij geldt voor alles wat de mod laat horen (elk geluid waarvan de naam met `imttech:` begint: wapens, drones, de satelliet, schilden, Speakers, de piepjes van je bril), voor de geluidjes in How it works (ook de blokgeluiden van Minecraft daarin) en voor de stem van I.M.T. 100% is precies zo hard als vroeger; op OFF begint een geluid van de mod niet eens. Zo werkt het: de geluidsmotor van Minecraft vermenigvuldigt de sterkte van zo'n geluid met de stand van de balk, helemaal aan het eind (twee kleine mixins: `SoundEngineMixin` en `SoundOptionsScreenMixin`, en de klasse `client/ImtVolume`). Daardoor hoefden de ruim 230 plekken die een geluid afspelen niet te veranderen, wordt ook een geluid dat extra ver draagt (de inslag van de satelliet, volume 4) gewoon zachter zonder minder ver te dragen, en verandert wat al speelt meteen mee als je sleept. De piepjes van je bril kon je tot nu toe alleen zachter zetten met het Hoofdvolume van heel Minecraft; nu dus apart. De schuiven van Minecraft zelf blijven daarbovenop werken. De stand staat in `imttech-client.toml` als `imtVolume` en wordt bewaard als je het geluidsscherm sluit. De zes losse knoppen daar (`voiceVolume`, `rayshieldHumVolume`, `robotHumVolume`, `droneRotorVolume`, `alarmSpeakerVolume`, `howToVolume`) zijn vervallen; ze stonden bij jou allemaal op 1, dus je verliest niets. Alles zit in het spel van de speler: een server heeft dit niet nodig, en oude en nieuwe spelers kunnen door elkaar. Nagerekend in het echte spel met `-Ponly=volume` (in het logboek: op 50% is een geluid van de mod 0,5 sterk en een geluid van Minecraft 1,0; op OFF begint het geluid van de mod niet en dat van Minecraft wel) en gezien op vol01 tot vol03. Niet beluisterd: de fotoronde draait zonder geluid, dus hoe het klinkt, moet jij horen. Test: `every_mod_sound_is_known_to_the_volume_slider` (elk geluid van de mod staat in sounds.json en wijst naar een bestand dat er is; de balk zelf kan een testserver niet testen, die heeft geen geluid).
 - [x] **Spydrone: je ziet hem, en je kunt hem vernietigen**: nu zie je niets; de drone is er wel, maar visueel niet. Hij moet je stiekem volgen, maar je moet hem kunnen spotten en vernietigen.
       Jouw woorden: "zorg dat je een spydrone ziet vliegen zodat je kunt kijken of je word gevolgd" en "je ziet helemaal niets, de drone is er wel maar visueel zie je hem niet, zorg dat die drone je sneaky volgt maar dat je hem wel kunt spotten en je die kun vernietigen"
-      Gedaan (27 november): de spionagedrone was met opzet onzichtbaar gemaakt, voor iedereen (ook voor wie hem stuurde); daarom zag je niets. Nu wordt hij gewoon getekend: een kleine drone met een wit lampje. Stiekem is hij door waar hij hangt: 10 blokken achter zijn doelwit en 6 erboven (was 4 en 5, recht achter je hoofd), en hij komt en gaat zonder vonken, wolkje of geluid. Loop je door, dan blijft hij achter je. Kijk je zijn kant op (en zit er niets tussen), dan schuift hij rustig naar achter je rug: wie zich omdraait, ziet hem dus een paar tellen hangen. Zit er een muur of dak tussen, dan komt hij dichterbij tot waar de lucht vrij is (eerst vloog hij dan een heuvel of plafond in). Neerhalen kon altijd al, je kon alleen niet mikken: een boog, een wapen of een zwaard, 12 levens zoals elke drone; torentjes en security drones van een basis schoten al op de drone van een indringer, en Raven-soldaten zien hem nu ook. Wie hem stuurde, hoort meteen "Spy drone tailing ... was shot down. Report ready." (eerst "Surveillance complete"), krijgt zijn rapport, en leest in de laatste regel wie het deed ("Spy drone destroyed by ..."). Voor een opdracht neemt I.M.T je beste drone (al het andere neemt de meest gehavende): een gehavende drone rookt en valt meteen op. De getallen staan in de config: `[recon] spyTailDistance` (10), `spyTailHeight` (6), `spyHideAngle` (70) en `spySneakSpeed` (0,6); de twee oude sleutels (`spyFollowDistance`, `spyFollowHeight`) vervallen, zodat ook je bestaande configbestand de nieuwe afstand krijgt. Iedereen heeft de nieuwe jar nodig om hem te zien (of hij getekend wordt, beslist elk spel zelf). Tests: `spy_drone_can_be_seen_and_shot_down` en `spy_drone_stays_behind_its_target` (nieuw), `spy_drone` aangepast. Gezien met `-Ponly=drones` (54 en 54b).
+      Gedaan (27 november): de spionagedrone was met opzet onzichtbaar gemaakt, voor iedereen (ook voor wie hem stuurde); daarom zag je niets. Nu wordt hij gewoon getekend: een kleine drone met een wit lampje. Stiekem is hij door waar hij hangt: 10 blokken achter zijn doelwit en 6 erboven (was 4 en 5, recht achter je hoofd), en hij komt en gaat zonder vonken, wolkje of geluid. Loop je door, dan blijft hij achter je. Kijk je zijn kant op (en zit er niets tussen), dan schuift hij rustig naar achter je rug: wie zich omdraait, ziet hem dus een paar tellen hangen. Zit er een muur of dak tussen, dan komt hij dichterbij tot waar de lucht vrij is (eerst vloog hij dan een heuvel of plafond in). Neerhalen kon altijd al, je kon alleen niet mikken: een boog, een wapen of een zwaard, 12 levens zoals elke drone; torentjes en security drones van een basis schoten al op de drone van een indringer, en DLA-soldaten zien hem nu ook. Wie hem stuurde, hoort meteen "Spy drone tailing ... was shot down. Report ready." (eerst "Surveillance complete"), krijgt zijn rapport, en leest in de laatste regel wie het deed ("Spy drone destroyed by ..."). Voor een opdracht neemt I.M.T je beste drone (al het andere neemt de meest gehavende): een gehavende drone rookt en valt meteen op. De getallen staan in de config: `[recon] spyTailDistance` (10), `spyTailHeight` (6), `spyHideAngle` (70) en `spySneakSpeed` (0,6); de twee oude sleutels (`spyFollowDistance`, `spyFollowHeight`) vervallen, zodat ook je bestaande configbestand de nieuwe afstand krijgt. Iedereen heeft de nieuwe jar nodig om hem te zien (of hij getekend wordt, beslist elk spel zelf). Tests: `spy_drone_can_be_seen_and_shot_down` en `spy_drone_stays_behind_its_target` (nieuw), `spy_drone` aangepast. Gezien met `-Ponly=drones` (54 en 54b).
 - [x] **"Fly with drones": de twee begeleidende drones weg**: bij de vervoersrit (`transport_ride`) vliegen nu twee drones mee die niets doen. Die gaan weg.
       Jouw woorden: "haal de twee drones die bij 'fly with drone' mee vliegen weg want die doen niks"
       Gedaan (27 november): een rit (zelf sturen of de autopiloot) neemt nog één drone uit je arsenaal: die je draagt. De twee die erbij kwamen duiken en meevlogen, zijn weg, met de code die ze liet bijblijven (hoofdstuk 88). Je eigen escorte (G > Drones, de formaties) is iets anders en blijft: staat die aan, dan vliegt hij gewoon mee. Het is genoeg dat de server de nieuwe jar heeft. Test: `a_ride_ends_with_every_drone_back_in_orbit` herschreven (één drone geboekt en in de lucht, ook een paar seconden later, en na het landen alles terug).
@@ -10777,7 +10763,7 @@ Mijn invullingen (zeg het als je iets anders wil): de receiver van de AWP is de 
       Gedaan (27 november): in het spel heten ze nu **RC-Charger** en **HomeChargingPad** (je inventaris, How it works, de meldingen, de uitleg in de config, LEESMIJ). Het groene ruitje met "LANDING PAD" en de afstand dat je HUD tijdens het vliegen toonde, en het gestippelde groene vierkant om het platform, zijn weg. Opladen, je harnas repareren, "Welcome home" en zijn eigen batterij werken zoals voorheen. In de code en in je wereld heten de blokken nog `charging_pad` en `landing_pad`: alles wat er staat, blijft staan, en de recepten en de instellingen in je config blijven werken. Gezien met `-Ponly=pad` (p03 en p04: vliegen boven de toren zonder ruitje).
 - [x] **Laser Turret craftbaar**: de Laser Turret bestaat, maar alleen in de oude bunker: geen recept, en in geen enkel creative-tabblad (hoofdstuk 54). Mijn invulling: een recept en een plek in de creative-tab.
       Jouw woorden: "je moet laser turrets kunnen maken"
-      Gedaan (27 november): de Laser Turret heeft een recept: dat van de Rocket Turret, met **glowstone** in plaats van de dispenser (4 ijzer, glowstone, 2 Computer Chips, een Raven Circuit en een observer). Hij stond al in het tabblad Security (wat hierboven staat, gold voor het oude Raven-torentje). Een Laser Turret die je weghakt, geeft nu zichzelf terug; eerst gaf hij wat ijzer en soms een chip, want toen kon je hem nog niet maken. Het oude Raven-torentje ("Laser Turret (old bunker)") blijft zoals het was. Test: `laser_turret_can_be_made_and_comes_back`.
+      Gedaan (27 november): de Laser Turret heeft een recept: dat van de Rocket Turret, met **glowstone** in plaats van de dispenser (4 ijzer, glowstone, 2 Computer Chips, een DLA Circuit en een observer). Hij stond al in het tabblad Security (wat hierboven staat, gold voor het oude DLA-torentje). Een Laser Turret die je weghakt, geeft nu zichzelf terug; eerst gaf hij wat ijzer en soms een chip, want toen kon je hem nog niet maken. Het oude DLA-torentje ("Laser Turret (old bunker)") blijft zoals het was. Test: `laser_turret_can_be_made_and_comes_back`.
 - [x] **Geen limiet meer op het aantal diagrammen**: zoveel scripts als je wilt; de SD-kaart-formaten (4, 16, 64 programma's) blijven zoals ze zijn. Dus `LogicStore.MAX_PROGRAMS = 16` gaat weg. Let op: `RcCarProgramsPayload` rekent met die 16 en moet dan anders begrensd worden.
       Jouw woorden: "max 16 diagrams, haal dit maximum weg" en "ik wil dat je zobeel scrips (diagramen) kunt maken als je wilt, de sd card formaten blijven gewoon hoe het nu is"
       Gedaan (27 november): het maximum van 16 is weg, voor diagrammen, robot-, drone- en RC programs samen. De grens is je opslag: elk blokje kost ruimte op je SSD's (dat was al zo). Eén ding moest daarvoor anders. De server stuurde bij elke wijziging al je programma's in één bericht naar de app Logic, en Minecraft weigert een bericht boven de 2 MB: je valt dan van de server, en bij elke nieuwe poging weer (in singleplayer merk je dat niet, op je gehuurde server wel). Zestien volle programma's zaten daar al tegenaan. Nu stuurt de server alle namen, maar alleen de programma's die nieuw of veranderd zijn, en nooit meer dan er in één bericht past; de rest komt een halve seconde later (`SecurityOs.logicSnapshot`, `LogicApp.update`). De lijst links in Logic schuift met het muiswiel, met een pijltje als er boven of onder nog staan. De knop Program van een RC Car toont al je RC programs (eerst hooguit 32; daarboven deed de knop niets): je ziet de code van de eerste, en zijn het er heel veel, dan staat er bij de rest dat je ze in Logic kunt lezen (laden kan altijd, en het programma dat op de auto staat, toont zijn code altijd). De programmakeuze in de app Robots schuift ook. Er blijft een veiligheidsgrens, `[logic] maxPrograms` (1000; 0 = geen), zodat iets dat programma's blijft maken je wereld niet opblaast. De SD-kaarten houden hun 4, 16 en 64. Protocol 57: iedereen op de server heeft deze versie nodig. Tests: `logic_holds_many_programs` (40 diagrammen bewaren; 20 programma's zo groot als het kan komen in stukken die elk ruim onder de 2 MB blijven, door de echte berichtcode heen; daarna gaat alleen mee wat veranderde; bewaren, laden en een backup houden alles; de veiligheidsgrens) en `rc_car_lists_many_programs` (300 RC programs in de lijst van een auto). Gezien op `-Ponly=logic` (l04 en l20).
@@ -10790,7 +10776,7 @@ Mijn invullingen (zeg het als je iets anders wil): de receiver van de AWP is de 
 
 Mijn invullingen: het spydrone-rapport houdt de rapporten per spydrone bij op de security core/datacenter, zoveel als je wilt (net als de logs, ze nemen MB/GB in), nieuwste bovenaan; de Laser Turret krijgt een recept in dezelfde orde als de andere torens.
 
-Bij het bouwen (27 november) kwamen erbij, zeg het als je iets anders wil: (1) de tijd in Logs komt van de klok van de server, maar je spel toont hem in de tijdzone van je eigen pc; (2) het zoekvak van Logs kijkt ook in de tekst en de groepen, niet alleen in de naam van het apparaat; (3) Logs houdt nog altijd 64 regels bij (hoeveel het er worden, hoort bij hoofdstuk 151); (4) de namen RC-Charger en HomeChargingPad staan in het spel precies zoals jij ze typte (met spaties, "Home Charging Pad", is één regel werk); (5) het recept van de Laser Turret heeft een Raven Circuit, zoals de Rocket Turret (jouw keuze van 25 september: een torentje maak je met een onderdeel uit de bunker); (6) ook een Laser Turret uit de toren of de bunker geeft zichzelf terug als je hem weghakt; (7) de lijst van je platforms blijft bij je speler bewaard, al toont niets hem nog (hem weghalen gaf bij elke speler een foutregel in het logboek van de server). Bij de taal: (8) `int count` zonder waarde blijft een fout, zoals vroeger ("Give count a value"); (9) na een wijziging in de blokjes toont de code `x = x + 1` in plaats van `x += 1`; (10) een veiligheidsgrens van 1000 programma's per server (`[logic] maxPrograms`, 0 = geen), die je in een gewoon spel niet haalt; (11) van heel veel RC programs gaat niet alle code mee naar het scherm van de auto (laden kan altijd). Bij de keycards en camera's: (12) een groep waar een kaart alleen via een andere groep in zit, heeft geen Remove (haal hem uit de groep eronder); (13) alle camera's kijken wijder (90 graden), er is geen zoom die je per camera bewaart; zoomen met het wiel is alleen in je eigen spel, en helemaal uitgezoomd (110 graden) zie je onderaan de voet van de camera zelf. Bij de drones: (14) de spionagedrone hangt 10 blokken achter je en 6 erboven, met zijn lampje aan, en maakt geen geluid; (15) je eigen bril markeert een spionagedrone niet (je moet hem zelf zien), en een zwerm of de satelliet kun je er niet op afsturen; (16) het rapport zegt wie hem neerhaalde; (17) loopt je doelwit door een portaal, dan stuurt I.M.T daar nog altijd een andere drone heen (zoals het was; een drone die zelf door het portaal vliegt, is niet gebouwd); (18) de naam "Fly with drones" blijft, ook al is het nu één drone. Bij de AWP: (19) alleen de AWP is aangepast; bij de Glock, de MP5 en de AK-47 verschillen het gewone en het lange magazijn in je inventaris nog in breedte (zeg het als die ook moeten); (20) het lange AWP-magazijn is in je inventaris in de hoogte samengedrukt, en lijkt daardoor sterk op het gewone (langere ribbels, een plattere patroon bovenop); (21) op het Pegboard is het lange magazijn nog een fractie smaller dan het gewone (3,0 tegen 3,4 pixels): niet aangepast. Bij de volumebalk: (22) de balk staat standaard op 50%, en 100% is zo hard als vroeger (dus niet: 100% is de nieuwe, zachtere stand); (23) het heel zachte zoemen van rayshields, ladende robots en drone-rotors is op 50% precies zo hard als het was (jij koos dat op 7 oktober), en volgt de balk vanaf daar; (24) de stem van I.M.T volgt de balk ook, naast de schuif Stem/Spraak, en is dus standaard half zo hard; (25) geluiden die de mod van Minecraft leent (de klik van een hendel, de bel van een alarm, een harnas aantrekken) volgen de balk niet: je spel kan ze niet onderscheiden van datzelfde geluid uit Minecraft (zeg het als de alarmbel mee moet, dan krijgt die een eigen naam); (26) een Speaker is standaard ook half zo hard; zijn eigen volume en bereik blijven. Bij de stemcommando's: (27) "rayshield" is je eigen schild, niet een emitter; (28) geen enkele naam wordt geweigerd: heet een apparaat zoals een functie van je bril ("shield"), dan wint de bril, het scherm Commands zegt dat bovenaan, en "device shield on" bereikt altijd het apparaat; (29) "lights on/off" is geen nachtzicht meer; (30) eigendom overdragen kan met je stem ("transfer ownership"), maar het AI-brein kiest dat nooit zelf; (31) zonder stemcommando, met opzet: spraakbesturing zelf uitzetten, inzoomen (een toets die je vasthoudt) en de wapentoetsen (wiel, trekken, herladen: geen functies van de bril); (32) kabel-xray, kabelsignalen, stroom, zonerand, coördinaten en voice text hebben één zin die ze omzet, geen aparte aan- en uit-zin; (33) "voice on" start nooit een download: is de stem niet geïnstalleerd, dan zegt ze dat; (34) met het AI-brein aan gaat een zin nog altijd naar het brein, behalve de elf commando's die het brein niet kent (de zeven schermen, voice text, stem aan/uit, eigendom overdragen): die werken als je de zin zegt zoals hij in de lijst staat. De lijst van het brein is 14 acties langer geworden (ongeveer 270 tokens); of dat bij het lokale model nog ruim past, heb ik niet kunnen meten (het lokale model is hier niet geïnstalleerd); (35) een dubbele zin blokkeert opslaan, een zin die ze nooit herkent (alleen vulwoorden) niet: die staat wel in het oranje.
+Bij het bouwen (27 november) kwamen erbij, zeg het als je iets anders wil: (1) de tijd in Logs komt van de klok van de server, maar je spel toont hem in de tijdzone van je eigen pc; (2) het zoekvak van Logs kijkt ook in de tekst en de groepen, niet alleen in de naam van het apparaat; (3) Logs houdt nog altijd 64 regels bij (hoeveel het er worden, hoort bij hoofdstuk 151); (4) de namen RC-Charger en HomeChargingPad staan in het spel precies zoals jij ze typte (met spaties, "Home Charging Pad", is één regel werk); (5) het recept van de Laser Turret heeft een DLA Circuit, zoals de Rocket Turret (jouw keuze van 25 september: een torentje maak je met een onderdeel uit de bunker); (6) ook een Laser Turret uit de toren of de bunker geeft zichzelf terug als je hem weghakt; (7) de lijst van je platforms blijft bij je speler bewaard, al toont niets hem nog (hem weghalen gaf bij elke speler een foutregel in het logboek van de server). Bij de taal: (8) `int count` zonder waarde blijft een fout, zoals vroeger ("Give count a value"); (9) na een wijziging in de blokjes toont de code `x = x + 1` in plaats van `x += 1`; (10) een veiligheidsgrens van 1000 programma's per server (`[logic] maxPrograms`, 0 = geen), die je in een gewoon spel niet haalt; (11) van heel veel RC programs gaat niet alle code mee naar het scherm van de auto (laden kan altijd). Bij de keycards en camera's: (12) een groep waar een kaart alleen via een andere groep in zit, heeft geen Remove (haal hem uit de groep eronder); (13) alle camera's kijken wijder (90 graden), er is geen zoom die je per camera bewaart; zoomen met het wiel is alleen in je eigen spel, en helemaal uitgezoomd (110 graden) zie je onderaan de voet van de camera zelf. Bij de drones: (14) de spionagedrone hangt 10 blokken achter je en 6 erboven, met zijn lampje aan, en maakt geen geluid; (15) je eigen bril markeert een spionagedrone niet (je moet hem zelf zien), en een zwerm of de satelliet kun je er niet op afsturen; (16) het rapport zegt wie hem neerhaalde; (17) loopt je doelwit door een portaal, dan stuurt I.M.T daar nog altijd een andere drone heen (zoals het was; een drone die zelf door het portaal vliegt, is niet gebouwd); (18) de naam "Fly with drones" blijft, ook al is het nu één drone. Bij de AWP: (19) alleen de AWP is aangepast; bij de Glock, de MP5 en de AK-47 verschillen het gewone en het lange magazijn in je inventaris nog in breedte (zeg het als die ook moeten); (20) het lange AWP-magazijn is in je inventaris in de hoogte samengedrukt, en lijkt daardoor sterk op het gewone (langere ribbels, een plattere patroon bovenop); (21) op het Pegboard is het lange magazijn nog een fractie smaller dan het gewone (3,0 tegen 3,4 pixels): niet aangepast. Bij de volumebalk: (22) de balk staat standaard op 50%, en 100% is zo hard als vroeger (dus niet: 100% is de nieuwe, zachtere stand); (23) het heel zachte zoemen van rayshields, ladende robots en drone-rotors is op 50% precies zo hard als het was (jij koos dat op 7 oktober), en volgt de balk vanaf daar; (24) de stem van I.M.T volgt de balk ook, naast de schuif Stem/Spraak, en is dus standaard half zo hard; (25) geluiden die de mod van Minecraft leent (de klik van een hendel, de bel van een alarm, een harnas aantrekken) volgen de balk niet: je spel kan ze niet onderscheiden van datzelfde geluid uit Minecraft (zeg het als de alarmbel mee moet, dan krijgt die een eigen naam); (26) een Speaker is standaard ook half zo hard; zijn eigen volume en bereik blijven. Bij de stemcommando's: (27) "rayshield" is je eigen schild, niet een emitter; (28) geen enkele naam wordt geweigerd: heet een apparaat zoals een functie van je bril ("shield"), dan wint de bril, het scherm Commands zegt dat bovenaan, en "device shield on" bereikt altijd het apparaat; (29) "lights on/off" is geen nachtzicht meer; (30) eigendom overdragen kan met je stem ("transfer ownership"), maar het AI-brein kiest dat nooit zelf; (31) zonder stemcommando, met opzet: spraakbesturing zelf uitzetten, inzoomen (een toets die je vasthoudt) en de wapentoetsen (wiel, trekken, herladen: geen functies van de bril); (32) kabel-xray, kabelsignalen, stroom, zonerand, coördinaten en voice text hebben één zin die ze omzet, geen aparte aan- en uit-zin; (33) "voice on" start nooit een download: is de stem niet geïnstalleerd, dan zegt ze dat; (34) met het AI-brein aan gaat een zin nog altijd naar het brein, behalve de elf commando's die het brein niet kent (de zeven schermen, voice text, stem aan/uit, eigendom overdragen): die werken als je de zin zegt zoals hij in de lijst staat. De lijst van het brein is 14 acties langer geworden (ongeveer 270 tokens); of dat bij het lokale model nog ruim past, heb ik niet kunnen meten (het lokale model is hier niet geïnstalleerd); (35) een dubbele zin blokkeert opslaan, een zin die ze nooit herkent (alleen vulwoorden) niet: die staat wel in het oranje.
 
 ### 141. De RC Car: drie soorten, drie tabs, en programma's op de auto zelf (19 november)
 
@@ -10866,7 +10852,7 @@ Gebouwd (17 december, mijn invullingen):
 - Een scanner heeft geen eigen minigame: de Bypass Kit en de Remote werken erop zoals op elke lezer (mijn invulling: een scanner kraken is dus even moeilijk als een lezer).
 - **Motion Sensor** (de beweginssensor): een lezer die niemand aanraakt. Elke halve seconde ziet hij wie binnen 8 blokken beweegt (niet door muren, niet als je sluipt); je diagram krijgt `when keycard("naam")` met `card.valid` = die speler is vertrouwd in deze basis, dus een vreemde is ongeldig en daar zet je een alarm op. Mijn invulling: de herkenning (speler of niet, en wie) zit er al in doordat hij de naam van de speler kent; een eigen AI-camera (hoofdstuk 146) is er niet voor nodig.
 
-Uit plan_open verplaatst (jouw bericht, 22 december: "144 is ook klaar"):
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 en 144 zijn klaar"):
 
 Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
 
@@ -10985,6 +10971,17 @@ Huidige stand: de kern schrijft nu zelf logs (login, login_fail, trap, entry, de
 
 Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, trap, ...) komen er allemaal; welke precies, bepalen we bij de bouw.
 
+### 152. Een browser op de core, met de tutorials (19 november) ✅ GEBOUWD (22 december)
+
+Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
+
+- [x] **De browser staat op de security core**: de app **Browser** (icoontje W) in de Security OS-desktop, niet op een Computer of de telefoon (die kennen hem niet in hun lijst). Het Help-paneel van de app Logic is weg, met de knop, de code en het hernoemen van lezers daarin (dat kan in Devices).
+- [x] **How it works blijft**: een tutorial met een onderwerp heeft een knop **How it works** die er heen springt.
+- [x] **Elke tutorial: blokken én lijncode**: 27 tutorials in 8 groepen (`Tutorials.java`, pakket `logic.program`), elk met één voorbeeld; de knoppen **Code** en **Blocks** tonen dezelfde code (GraphConverter). De test `browser_tutorials_are_valid_code` haalt elk voorbeeld door de echte parser, zet het om naar blokjes en controleert de How it works-verwijzing.
+- [x] **Opslag programmeren makkelijker**: mijn invulling: de tutorial "Fill a chest: a whole storage program" in RC Car and storage.
+
+Mijn invullingen (zeg het als je iets anders wil): alleen lezen (je kopieert niets uit de Browser, je typt het zelf in Logic met Ctrl+Spatie); geen protocol (alles zit in de client en de gedeelde tutorialtekst). Daardoor is de lijst met alle functies per soort programma (wat een RC Car of robot kent, de pinnen van je robots) uit het Help-paneel niet in de Browser terug: de Browser heeft per onderwerp één voorbeeld. Wil je ook een overzicht van alle functies, dan is dat een vervolg.
+
 ### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
 
 - [x] **Remote starten vanaf je laptop**: je start een training vanaf de Hacking Laptop, ook van buiten de basis.
@@ -10994,18 +10991,48 @@ Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, tr
 - [x] Wat krijg je aan het eind: een score, een rapport, of niets? → Een rapport, op de core.
 - [x] Welke blokken van de training vind je raar? → De blokken voor start, stop en de end goal gaan weg.
 
+Uit plan_open verplaatst (jouw bericht, 22 december, hoofdstuk 154 afgebouwd):
+
+Jouw antwoorden: het startblok veroorzaakte het probleem: staat het in je basis, dan kun je niet buiten beginnen. Daarom start je de training remote vanaf je laptop, ook van buiten. Er zijn drie oefeningen:
+1. **Een trainingsruimte zoals in Star Wars**: die bouwt de speler zelf. Ik hoef daar alleen het wavesysteem voor te doen (zie hieronder).
+2. **Een pentest om in te breken**: een basis testen, en proberen erin te komen.
+3. **Uitbreken**: je zit vast en probeert eruit te komen.
+
+Na de oefening krijg je een **rapport**. Dat rapport wordt opgeslagen op de core/server en neemt MB's in; je kunt het later terugkijken (hoofdstuk 155).
+
+Jouw woorden over de blokken: "de blocken voor staren en stoppen van training mogen weg, de end goal ook". Jouw woorden over de script-acties: "End game moet aan elkaar in script dus het word endGame en raportLog", en "Make report moet niet want dat gebeurt vanzelf bij het eindigen van de game". Jouw woorden over het eind: "Spelers worden nooit terug gezet en krijgen geen eindscerm dat is enkel in het rapport".
+
+Huidige stand: training zoals Rookie squad (hoofdstuk 26) en de inbraak- en uitbraakoefening (hoofdstuk 27). Het eindblok (`TrainingEndBlock`) en het start- en stopblok gaan weg. Het eindscherm van de training (`TrainingEndScreen`) verdwijnt ook. Het wavesysteem bestaat al: de trainingsmodus "Waves" met de squads "Wave 1" (zie `TrainingGameTests`). De twee nieuwe script-acties bestaan nog niet.
+
+- [x] **Blokken voor start, stop en de end goal weg**: die verdwijnen uit de training, inclusief het eindblok (`TrainingEndBlock`).
 - [x] **Twee nieuwe script-acties**: `endGame()` (beëindigt de game en de training) en `raportLog("tekst")` (zet extra tekst in het rapport). Ze werken alleen als er een game actief is. Er is geen `make report`: het rapport komt vanzelf als een game eindigt. De endgoal van de speler is een netwerkknop (bijvoorbeeld "endgoal") met in zijn script `when button("endgoal"):`, en daarin `endGame()`.
 - [x] **Geen terugzetten en geen eindscherm**: spelers worden nooit teruggezet en krijgen geen eindscherm. Het einde staat alleen in het rapport.
 - [x] **Wat in het rapport staat**: de tijd, hoeveel er geraakt is, en of de oefening gehaald is (jouw "goed rapport"), plus wat je met `raportLog` toevoegt.
 - [x] **Wavesysteem blijft zoals het is**: de trainingsmodus "Waves" (squads "Wave 1", aanzetten met `activate("Wave 1")`, `when squad_down("Wave 1")`) blijft configureerbaar en werkt zoals nu.
+- [x] **Oefening 1: trainingsruimte zoals in Star Wars**: de speler bouwt die zelf; ik doe alleen het wavesysteem (hierboven).
+- [x] **Oefening 2: pentest, inbreken**: een basis testen, en proberen erin te komen.
+- [x] **Oefening 3: uitbreken**: je zit vast en probeert eruit te komen.
 - [x] **Rapport na elke oefening**: het rapport staat op de core/server, neemt MB's in, en je kunt het later terugkijken (hoofdstuk 155).
 
 Vragen (de vragen uit mijn lijst, met jouw antwoorden):
-      GEBOUWD (22 december, branch feature/plan-154): `endGame()` (de training van deze kern is gehaald; het rapport komt vanzelf) en `raportLog("tekst")` (een regel in het rapport, hooguit 50 regels van 200 tekens) zijn script-acties voor je server (Op.ENDGAME en Op.RAPORTLOG, in het palet onder TRAINING). Ze doen niets zonder lopende training. `TrainingReport` heeft een nieuw veld `notes` (lijst regels, opgeslagen als "Notes"; oude rapporten hebben er geen); de regels staan in het logboek en achter het rapport in de app Training. Er wordt nergens iemand teruggezet en er is geen eindscherm; het einde staat alleen in het rapport. Test: `training_end_game_and_report_log`.
 
-- [x] **Oefening 1: trainingsruimte zoals in Star Wars**: de speler bouwt die zelf; ik doe alleen het wavesysteem (hierboven).
-- [x] **Oefening 2: pentest, inbreken**: een basis testen, en proberen erin te komen.
-- [x] **Oefening 3: uitbreken**: je zit vast en probeert eruit te komen. Bestond al (hoofdstuk 26 waves, 27 inbreken en uitbreken); hier alleen nagekeken.
+GEBOUWD (22 december, branch feature/plan-154): `endGame()` (de training van deze kern is gehaald; het rapport komt vanzelf) en `raportLog("tekst")` (een regel in het rapport, hooguit 50 regels van 200 tekens) zijn script-acties voor je server (Op.ENDGAME en Op.RAPORTLOG). Ze doen niets zonder lopende training. `TrainingReport` heeft een nieuw veld `notes`; de regels staan in het logboek en achter het rapport in de app Training. De blokken Training Start, Goal en End, `TrainingEndScreen`, `ProgramKind.TRAINING_END` en `when trainee_hit:` zijn weg (oude blokken in een wereld worden lucht); de end goal is een netwerkknop `endgoal` met `when button("endgoal"): endGame()`. Een uitbraakoefening begint alleen als je server zo'n when heeft, en met zo'n when is de tijd om mislukt. Nergens wordt iemand teruggezet en er is geen eindscherm. Tests: `training_end_game_and_report_log`, `training_goal_ends_with_success` (nu met de knop), `training_hit_runs_its_program` (was het End-blok) en de uitbraakregels in `DrillGameTests`. Niet in het spel gezien: de app Training met de extra regels, de How it works-scene (de plaatjes training_start en training_end zijn weg), showcase "Training" en "Break-in drill" (omgebouwd, niet gedraaid); zet ze in showcase-gezien.json weer op ongezien. De Help-lijst van de app Logic is door hoofdstuk 152 weg; endGame en raportLog staan dus nog niet in een tutorial van de Browser.
+
+### 155. Rapporten op de core: training en spydrone, opslag in MB, en terugkijken (19 november)
+
+Jouw wensen: "dit raport word opgeslagen op de core/server en neemt MB's in je kunt dus raporten terug kijken" (training), en "Kun je ook zorgen dat het spydrone raport op de core komt en je dat kunt herbekijken" (spydrone). Jouw antwoord op de hoeveelheid: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in". Het zijn dezelfde rapporten, dus één systeem.
+
+Huidige stand: het spydrone-rapport bestaat (hoofdstuk 129), maar het wordt niet op de core opgeslagen. De training heeft nog geen rapport.
+
+- [x] **Eén rapportsysteem op de core**: training-rapporten en spydrone-rapporten worden op de core of de server opgeslagen.
+- [ ] **Automatisch**: het rapport wordt gemaakt als een game eindigt, ook als dat met `endGame()` gebeurt. Je hoeft er niets voor te doen; er is geen `make report`. Wacht op hoofdstuk 154 (`endGame()` en `raportLog` bouwt die sessie); het rapport dat dan ontstaat komt vanzelf op de kern.
+- [x] **Geen limiet op het aantal**: zoveel rapporten als je wilt, net als de logs. Elk rapport neemt MB's of GB in.
+- [x] **Terugkijken**: je opent een rapport later weer. Mijn invulling: een lijst met datum en tijd, in dezelfde notatie als de logs (bijvoorbeeld `19/11/26 - 22:18`).
+- [x] **Spydrone-rapporten op de core**: het spydrone-rapport komt op de core, en je kunt het daar herbekijken.
+- [ ] **Extra tekst met `raportLog("tekst")`**: zet iets extra in het rapport (zie hoofdstuk 154). Wacht op hoofdstuk 154 (`endGame()` en `raportLog` bouwt die sessie); het rapport dat dan ontstaat komt vanzelf op de kern.
+
+**Gebouwd (22 december, geen versie-bump, geen protocol)**: `SpyReport` (record: doelwit, echte tijd, regels) wordt door `ImtSpy` bewaard op de kern waarmee de bril verbonden is (`SecurityCoreBlockEntity.addSpyReport`, NBT `SpyReports`; bericht "Report saved on ..."). `Training.MAX_REPORTS` staat nu op 0 = geen limiet (was 10). De snapshot van de app Training stuurt `spy` mee, de nieuwste eerst. In de app Training staan naast REPORTS de knoppen Training en Spy drone; een rij opent het logboek binnen de app (Back terug; geen apart scherm, want sluiten van het OS-scherm stuurt "close"). Test `reports_stay_on_the_core_without_a_limit` (819 tests groen), showcase "Spy reports on the core", LEESMIJ. Mijn invulling: de lijst toont datum en tijd als `dd/MM/yy - HH:mm`, zoals de logs. Trainingsrapporten staan al in dezelfde lijst; hun tijd/geraakt/gehaald-velden en `endGame`/`raportLog` volgen met hoofdstuk 154. Nog niet in het spel bekeken.
+
 
 ### 156. Lag in je basis (20 november)
 
@@ -11017,6 +11044,10 @@ Vragen (de vragen uit mijn lijst, met jouw antwoorden):
 
 - [x] **De laptop is een vrij blok** (`data/imttech/tags/block/zone_free.json`, net als de Remote Frag en de Remote EMP): iedereen mag hem in een zone op een kern zetten en er weer af halen. Hij kan alleen op een kern staan en heeft geen gewone manier om neergezet te worden, dus voor andere blokken verandert er niets: een gewoon blok op de kern blijft op slot.
 - [x] **Test** `zone_lets_an_outsider_hack_the_core`: een vreemde in een actieve zone klikt echt met het item op de kern, zoals in het spel. De laptop staat erop, de hack loopt, en hij pakt zijn laptop terug; een kei op de kern mag niet. Zonder de fix faalde deze test. 673 tests: alle groen, op de bekende wiebeltest met de raiddrone na (die faalde ook zonder deze fix).
+Jouw melding: "Omdat je niet kunt bouwen in een zone kun je ook geen laptop gebruiken om te hacken kun je dat fixen"
+Wat er misging: met de laptop op een kern klikken zet hem opengeklapt bovenop die kern. NeoForge meldt elk blok dat een item zo verandert als "een blok plaatsen" (het plaats-event), en in een zone draaide `Zones.onPlace` dat voor een vreemde meteen terug ("Protected zone"). De tests van de hack zetten de laptop rechtstreeks neer (`TowerHack.placeLaptop`), niet met een klik met het item, en zagen het daarom niet. Inloggen op afstand (IP en wachtwoord) had er geen last van.
+- [x] **In het spel nagekeken** (22 december, door jou: "157 is opgelost"): zet de nieuwe jar op de server (de zone kijkt alleen op de server; wie nog de vorige jar heeft, kan gewoon verbinden) en hack de kern.
+Mijn invullingen (zeg het als je iets anders wil): iedereen mag een laptop van een kern in een zone halen, ook een andere vreemde (en een RC Car namens iemand), net als een Remote Frag; de eigenaar kon dat al. Geen nieuwe versie (het is een fix), protocol blijft 54.
 ### 158. Eén netwerk per kern, IP forwarding en de Interdimensional Transmitter (21 november)
 
 - [x] **Een vast nummer per kern** (`SecurityCoreBlockEntity.systemId`, `CoreNetworkData`): elke kern heeft een verborgen vast nummer, dat geen speler ziet. Een keycard, een RC Car (de server van zijn programma) en een backup onthouden dat nummer in plaats van het IP. Een kern van vóór vandaag onthoudt zijn IP van toen als "oud IP", zodat kaarten met alleen dat IP blijven werken. Een ingepakte kern (weggehakt) neemt zijn nummer mee.
@@ -11036,6 +11067,37 @@ Vragen (de vragen uit mijn lijst, met jouw antwoorden):
 - [x] **Review**: drie reviewers keken elk vanuit een eigen hoek (de netwerkboeken en de verhuizing, forwards en de transmitter, rechten en schermen), en per hoek controleerde een vierde elk punt. Alle 26 punten waren echt (twee waren hetzelfde) en zijn opgelost. De belangrijkste: een kabel langs een stuk wereld dat niet geladen is, kon een apparaat ten onrechte naar een andere kern laten verhuizen, en dan was zijn forward en groep weg; een laserpoort over de rand van zo'n stuk kreeg twee regels; bij het verhuizen van de oude lijsten won de naam van wie het eerst inlogde (nu gaat de naam van de eigenaar voor); een kern die een vrijgekomen IP kreeg, zag wat anderen naar dat IP forwardden en kon het weigeren (een forward onthoudt nu voor welke kern hij is); een vreemde kon met een camera met een aambeeldnaam een groep van jouw netwerk verbergen voor je stem, en het boek van een kern zonder zone vol zetten (nu zet alleen wie namen in dat netwerk mag schrijven er iets in, ook als zijn apparaat aan jouw kabel hangt); en een geforwarde Auth Console verscheen niet in Requests van de andere kern. De kleinere: standaardnamen die botsten na een verhuizing, een vol boek bij de verhuizing, LINK op een stroomkast die telkens een lege groep maakte, zenders die voor altijd bleven wachten, het telefoonboek vlak na het laden, het lampje van een console in de verkeerde wereld, een verzoek dat nog doorkwam na het einde van een forward, een transmitter die na een herstart zijn kern niet terugvond, geforwarde camera's op de schermmuur en in Cameras, de wachtwoordstempel van de bril, de app Groups die na een verversing een ander apparaat kon hernoemen, de IP's van je andere kernen op een Computer of telefoon, Devices tijdens een oefening, IP's met vreemde cijfers, en knoppen Rename die de server toch weigerde. Een tweede controle van alleen de fixes vond nog zeven gaten, ook opgelost: een vreemde kon via een verhuizing (zijn apparaat aan jouw kabel) alsnog een naam in jouw netwerk krijgen; torentjes, koepels en wachtende lichtschakelaars van een vreemde ontsnapten aan de controle; wie je kern hackte, zag nog waar de apparaten staan die anderen naar je kern forwardden (forwards die niet meer werken); een verzoek van een geforwarde console kon nog beantwoord worden na het einde van de forward; een transmitter die niet meer aan zijn kern hing, hield die plek geladen; speakers die je met opzet dezelfde naam gaf, werden hernoemd; en een verkeerde melding bij een half geladen poort.
 - [x] **De rondleidingen** (showcase en visuele check, `client/dev/DevNetworks`): hun relais staan nu in het netwerk van een kern, en de bril is tijdens die stukken met die kern verbonden (de showcase kreeg een eigen kern naast zijn relais). Niet gedraaid: je spel stond open.
 - [x] **Tests** (geen nieuwe batchnaam): `a_new_ip_keeps_the_keycards_working` (oude en nieuwe kaarten, foute IP's, de laptop over het oude IP ligt eruit, Random), `a_forwarded_relay_works_on_the_other_network` (fout en goed wachtwoord, bril, diagrammen, bijnaam, Devices, een nieuw wachtwoord stopt hem, Refuse), `a_forwarded_button_runs_the_diagrams_of_the_other_core`, `a_forward_to_another_dimension_needs_two_transmitters` (een kern in de Nether: zonder, met één en met twee transmitters, en de bril), `old_relay_lists_move_to_the_core`, en na de review `a_forward_is_only_for_the_core_it_was_set_for` en `strangers_and_block_names_stay_out_of_your_network`. 692 tests. De zes relaistests en ruim twintig andere tests (Logic, lasers, speakers, camera's, de stroomkast...) zijn omgezet naar het netwerk van een kern.
+
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw wens: "zorg dat je IP forwarding kunt instellen, vanaf nu moet alles bij 1 netwerk horen, ben je niet verbonden met dat netwerk dan heb je die dingen niet: een relay van een van jou cores maar niet de core waarmee je bril verbonden is kun je niet aan, je moet in je core kunnen instellen per relay, lasergate... dat die moet geforward worden naar een ander ip, dit is een nieuwe app op de seccore namelijk forward. Hier geef je dan per device een IP en PASSWORD in om het te forwarden naar een andere core. Dit betekend dus ook dat je bijvoorbeeld een core in de overworld hebt en die iets laat triggeren via een forward naar de end."
+
+Jouw antwoorden (21 november):
+- Waar de namen en groepen staan: **op de kern** (één lijst per netwerk). Wie zijn bril met het wachtwoord verbindt, ziet en schakelt alles van dat netwerk.
+- Wat je kunt forwarden: alles wat op een netwerk kan (wat je schakelt, torentjes en camera's, speakers, en de ingangen), en "ik wil ook nog een nieuwe block die power gebruik (veel) een interdimentietrasmitter of zo iets. Deze block heb je nodig om te kunnen forwarden tussen dimensies".
+- Hoe lang: "Het blijft werken zoal het IP en Wachwoord juist blijven, dus als je iets hackt is het slim op IP en wachtwoord te veranderen (ip kun je nog niet verander kun je dat fixen)".
+- De transmitter is nodig **aan beide kanten**.
+- Keycards: "Ik wil dat een keycard gewoon een unique id heeft (deze ziet een speler niet is enkel belangrijk voor de mod) deze unique id is verbonden aan een core en zo onthoud de keycard voor welke core hij is, het ip adres hoef hij dus niet te weten en kan dus ook veranderen".
+- De bril: "Ook de bril heeft hem nodig".
+
+- [x] **Nog te zien in het spel**: je spel stond open, dus geen screenshots. Zet de nieuwe jar op de server en bij jou (protocol 56). Verbind je bril met je kern en kijk of je relais en groepen er nog staan (ze verhuizen bij het inloggen). Probeer Forward met een tweede kern, en een transmitter met een kern in de Nether.
+
+Mijn invullingen (zeg het als je iets anders wil):
+- De forwards van een gehackte kern blijven staan (de nieuwe eigenaar ziet ze in Forward en kan ze stoppen).
+- Een geforwarde camera uit een andere dimensie staat alleen in Devices, zonder beeld; draaien en hernoemen doe je op zijn eigen kern.
+- De transmitter kost 2000 FE om de twee seconden.
+- Een nieuw IP gooit laptops en telefoons die op afstand binnen waren eruit.
+- Keycards, RC Cars en backups gebruiken het verborgen vaste nummer, met het oude IP als terugval voor wat van vóór vandaag is.
+- Hoogstens 256 apparaten per netwerk.
+- Een relais omkeren kan alleen nog als je ernaast staat.
+- Alleen wie namen in een netwerk mag schrijven (de eigenaar, wie hij vertrouwt, en wie zijn bril ermee verbond), zet er apparaten in, ook via een kabel. Een apparaat van een vreemde in het gebied of aan de kabel van jouw kern hoort bij geen netwerk (bij het neerzetten hoort hij dat).
+- Bij het verhuizen van de oude lijsten gaat de naam van de eigenaar van de kern voor. De groepen uit de lijst van een ander komen niet in het netwerk (alleen een groep die er al is).
+- Op de kern die een forward krijgt, staat bij IN alleen wat werkt: na een nieuw wachtwoord verdwijnen de oude forwards daar (de andere kern ziet in Forward dat het wachtwoord veranderde, en stelt hem opnieuw in).
+- Nieuwe versie 2.27 (een nieuw systeem en een nieuw blok; 2.26 is hoofdstuk 160), protocol 56.
+
+Open vragen:
+- [x] Moet een vriend die het wachtwoord kent ook groepen kunnen maken en apparaten hernoemen vanuit zijn bril? Nu kan dat (iedereen op het netwerk), groepen maken alleen op de desktop van de kern.
+- [x] Moet een speler die zijn bril met de kern van een ander verbond, ook zien wat die kern van anderen binnenkrijgt (geforwarde apparaten)? Nu wel.
 ### 159. Reinforcement plates blijven bij hun blok (21 november)
 
 - [x] **Zuigers** (`mixin/PistonBaseBlockMixin`, `breach/ReinforcedMoves`): vlak voor een zuiger begint te duwen of te trekken, haalt hij weg wat de blokken hadden (versteviging, barsten, plamuurbeurten), en zodra hij alles heeft weggeduwd, staat het op hun nieuwe plek. Dat werkt ook voor een hele rij, voor slijm- en honingblokken, en voor een zuiger die een andere zuiger duwt. Een zuiger die inschuift, houdt zijn eigen plaat: `Cracks.blockChanged` laat een bewegend blok met rust, en het blok dat daar daarna uit landt, hoort erbij. De barsten zie je na het landen op de nieuwe plek.
@@ -11047,6 +11109,25 @@ Vragen (de vragen uit mijn lijst, met jouw antwoorden):
 - [x] **How it works** (Block Reinforcer, het laatste stuk "Against a frag") en LEESMIJ.md zeggen niet meer dat weghakken de versteviging weghaalt.
 - [x] **Review**: vier reviewers keken elk vanuit een eigen hoek (zuigers, hakken en neerzetten, vallen en de mixins, wat er stuk kon gaan aan wat er al was), en elk gevonden punt werd apart gecontroleerd. Bevestigd en opgelost: de kop van een zuiger verloor zijn sterkte na één barst; een geweigerde deur in een zone gaf telkens een gratis plaat; een plaat steen op de plaat steen van een ander werd gratis verstevigd; een plaat op een plaat kostte een plaat. Ook opgelost: verkeerd gereedschap, de End-portaal-truc, oude platen, en een explosie door een zuigerkop.
 - [x] **Tests** (batch "cracks", geen nieuwe batchnaam): `reinforcement_moves_with_a_piston_door` (een kleefzuiger duwt verstevigd kwarts met barsten, verstevigd hout en een gewone kei, en trekt het kwarts terug; de zuiger zelf, verstevigd met een klik op zijn kop, houdt zijn plaat, en zijn kop blijft sterk met barsten; een oude plaat waar de kei landt, gaat niet naar de kei), `reinforced_sand_keeps_its_plate_when_it_falls` (ook het zand dat op een fakkel valt, en de End-portaal-truc), `mined_reinforced_blocks_stay_reinforced` (kwarts weghakken en weer neerzetten, `Level.destroyBlock`, glas, steen, een dubbele plaat, verkeerd gereedschap, een plaat op een plaat, een oude plaat, en een frag), `reinforced_block_in_a_zone_only_for_builders` (ook een plaat op een plaat en een deur) en `a_blast_through_a_piston_head_destroys_its_plate`. 678 tests. Na de fixes van de review twee volledige rondes: elk groen op bekende wiebeltests na die niets met dit werk te maken hebben (de raiddrone die te hoog begint, en één keer de bewaker die je zoekt; allebei groen in de andere ronde). Vóór de review was een ronde helemaal groen (677 tests).
+
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw wens: "Zorg dat reinforcemnt plates blijven op blokken die verplaatsen, denk maar een piston, stickypiston, blokken die je voor een piston door gebruikt... als je een reinforce block hakt moet die ook reinforce blijven"
+
+Wat er misging: een versteviging (hoofdstuk 44) staat per plek in de wereld (`CrackData`), en was weg zodra er op die plek even iets anders stond. Een zuiger maakt van alles wat hij duwt of trekt twee ticks lang een "bewegend blok", en een zuiger die inschuift doet dat ook met zichzelf. Een piston door van verstevigde blokken, of een verstevigde zuiger, was zo na één keer open en dicht zijn platen kwijt. Weghakken gaf een gewoon blok, zonder plaat.
+
+- [x] **Nog te zien in het spel**: je spel stond open, dus geen screenshots (een tweede Minecraft-venster pakt je muis af). Zet de nieuwe jar op de server en bij jou (protocol 55), open en sluit een piston door van verstevigde blokken, en kijk met de bril en de Block Reinforcer in je hand of het staalblauwe randje meegaat. Hak een verstevigd blok weg en kijk naar de tooltip.
+
+Mijn invullingen (zeg het als je iets anders wil):
+- Valt het blok zelf er niet uit (steen geeft keien, glas zonder zijdezacht niets, verkeerd gereedschap niets, een blok met barsten een gebarsten blok), dan krijg je de Reinforcement Plate terug, en niet een verstevigd ander blok (dus gewone keien en een plaat).
+- Een explosie (een frag, TNT, een creeper) maakt de plaat mee kapot: er valt dan geen verstevigd blok en geen plaat uit. Ook niet bij een zuiger waarvan de kop wegvliegt.
+- Barsten en plamuurbeurten verhuizen mee met een zuiger en met vallen. Bij weghakken blijft het zoals het was: een blok met barsten geeft een gebarsten blok (en nu de plaat erbij).
+- Vallende blokken doen ook mee, al noemde je ze niet ("blokken die verplaatsen").
+- In creative valt er niets uit als je hakt, dus dan is de plaat weg.
+- Geen nieuwe versie (het is een verbetering van iets wat er al was). Protocol 55: een item kan nu een plaat dragen, dus iedereen op de server heeft deze versie nodig.
+
+Open vraag:
+- [x] Een blok dat vanzelf (of met gereedschap) een ánder blok wordt, verliest zijn plaat nog, zoals altijd: koper dat oxideert of dat je in de was zet, een stam die je schilt met een bijl, een ketel die volloopt, betonpoeder dat beton wordt. Moet de plaat ook daar blijven?
 ### 160. Granaten uit een dispenser, de Poison Grenade en het gasmasker (21 november)
 
 Jouw wens: "Kun je zorgen dat je de bommen (frag, emp, flashbang, smoke) kunt activeren met een dispenser: dit kan helpen omdat je dan als bijvoorbeeld iemand bij jou probeert in te breken je een laserbrug kan deactiveren maar als die dan kan vliegen helpt dat niet dus wil ik dat je die bommen kunt droppen in dit geval een emp om zijn vliegen even uit te krijgen." En: "Kun je ook nog 1 bom toevoegen namelijk poison dat kun je dan ook gebruiken om een kamer te vullen als beveiliging, een counter hiervoor is een gasmask".
@@ -11072,23 +11153,53 @@ Wat er al was (nagekeken): de EMP zet het harnas al uit (niet vliegen) en laat e
 - [x] **Gezien** met `gradlew runVisualCheck -Ponly=gas` (ga01 tot ga10) en de twee animaties (`-Ponly=howtoall,howto:poison_gas,howto:grenade_dispenser`): het masker op je gezicht (alleen, met je bril, met een helm, van achteren), het vakje, de kamer vol gas, in het gas zonder en met masker, de dispenser.
 - [x] **Het Pegboard**: het masker hing eerst op zijn zijkant; nu hangt het met de voorkant (de filterbus) naar je toe, gezien op ga10 (opnieuw gemaakt toen je spel niet meer draaide).
 
-Mijn invullingen (zeg het als je iets anders wil): de Poison Grenade is een bol (geen sticky); het gas raakt iedereen, ook jou en je vrienden (zoals een flashbang), en ook met PvP uit (het gas zelf doet het, zoals lava); de Raven-soldaten dragen geen maskers en gooien geen gas; het masker en de filter maak je in de crafting table (niet aan de Armor Workbench, zodat JEI ze toont); een oude filter gooi je weg; geen eigen geluid (het sissen is dat van de smokebom, lager); geen nieuw protocolnummer (geen enkel bericht veranderde), maar wel nieuwe items en een nieuw wezen: iedereen heeft deze versie nodig (een oudere jar wordt geweigerd). Versie 2.26.
+Mijn invullingen (zeg het als je iets anders wil): de Poison Grenade is een bol (geen sticky); het gas raakt iedereen, ook jou en je vrienden (zoals een flashbang), en ook met PvP uit (het gas zelf doet het, zoals lava); de DLA-soldaten dragen geen maskers en gooien geen gas; het masker en de filter maak je in de crafting table (niet aan de Armor Workbench, zodat JEI ze toont); een oude filter gooi je weg; geen eigen geluid (het sissen is dat van de smokebom, lager); geen nieuw protocolnummer (geen enkel bericht veranderde), maar wel nieuwe items en een nieuw wezen: iedereen heeft deze versie nodig (een oudere jar wordt geweigerd). Versie 2.26.
 
 ### 161. Geen standaard-attachments op de lasergeweren, wel alle attachments erop (27 november)
 
 - [x] **Geen ingebouwde scope meer**: de Laser Sniper heeft zonder attachment alleen zijn gewone vizier (het onderdeel Optics). Het zwarte beeld en het zoomen komen alleen met de Sniper Scope erop. Geen migratie nodig: de kijker zit niet in de data van het geweer, hij zit in de code.
 - [x] **Alle attachments passen op alle lasergeweren**: `Attachment.fits(GunType)` geeft voor elk attachment `true`. De Laser Workbench krijgt daarvoor plekken voor de demper (MUZZLE), de verlengbuis (TUBE) en de tweepoot (UNDERBARREL, naast de grip, één van de twee). De nieuwe plekken komen achteraan in `LaserSlot`, zodat de nummers van de oude plekken blijven (de knoppen van de tafel sturen die nummers).
-- [x] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een Raven-soldaat heeft er nooit een op. Dat controleert een test.
+- [x] **Geen attachments bij het maken**: een lasergeweer uit de Laser Workbench, de Gunsmith-tafel of een DLA-soldaat heeft er nooit een op. Dat controleert een test.
 - [x] **Tests**: `laser_guns_take_sights_and_grips_at_the_laser_workbench` wordt: elk attachment past op elk lasergeweer, een nieuw lasergeweer heeft geen attachments, de Laser Sniper zonder scope zoomt niet en heeft geen zwart beeld, en met de Sniper Scope wel.
+
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw wens (showcase-notities, notitie "136. Attachments on laser guns"): "zorg dat de laser wapens nog geen attachments hebben dus bijvoorbeeld een scope". Het nummer 136 was al van de Speaker, daarom staat het hier als 161. Klein: een aanpassing, geen nieuw systeem.
+
+Jouw verduidelijking (27 november): een lasergeweer heeft bij het maken geen attachments, en de Laser Sniper mag nog geen scope hebben. Alle attachments die in het spel zitten, mogen er wel op.
+
+**Wat er nu is** (nagekeken in de code, nog niets veranderd):
+- De Laser Sniper heeft een ingebouwde kijker van 4x met het zwarte beeld: zijn zoom is 4 (`GunType.SNIPER`), en `GunControl.scoped` maakt het zwarte beeld zonder attachment. Dat is de "scope" die je zag.
+- De Sniper Scope kan er als attachment op (1x tot 10x met het scrollwiel), en de red dot en de grips ook, maar alleen op de plekken die `Attachment.fits(GunType)` toestaat: de red dot op alle vier, de Sniper Scope op de Laser Sniper, de grips op de Laser Rifle en de Laser Sniper.
+- De Laser Workbench heeft twee plekken voor een attachment: SIGHT en UNDERBARREL (`LaserSlot`). De demper, de verlengbuis en de tweepoot passen er niet op.
+
+- [x] **Showcase, How it works en LEESMIJ**: de teksten over attachments op lasergeweren kloppen weer; de Sniper Scope is een attachment, geen ingebouwd onderdeel. De sectie "Attachments op de lasergeweren" in LEESMIJ.md wordt aangepast.
+- [x] **Protocol**: de tafel krijgt nieuwe plekken, dus iedereen op de server heeft deze versie nodig. Of het protocol omhoog gaat (nu 56), beslist de codesessie met de peer, zoals bij hoofdstuk 140.
+
+Mijn invullingen (zeg het als je iets anders wil): de demper, de tweepoot en de verlengbuis mogen op alle vier (zoals jij zei); er gaat geen attachment mee bij het maken; geen versie-bump als het alleen een aanpassing is.
+
+Gebouwd op 17 december in een eigen kopie (branch `feature/laser-attach-161`, geen versie-bump): de Laser Sniper zoomt niet meer zonder Sniper Scope (`GunType.SNIPER` zoom 1, `GunControl.scoped` altijd false), `Attachment.fits(GunType)` is waar voor red dot, Sniper Scope, beide grips en de tweepoot op alle vier de lasergeweren; het pistool en de shotgun kregen een (geschatte) plek voor een greep (`GunRig`). Ook af (17 december): de plekken MUZZLE en TUBE op de Laser Workbench (`LaserSlot`, achteraan), een demper dempt het schot voor bewakers (`noiseFactor`) en haalt de lichtflits weg, de verlengbuis is alleen een model. De plaatsen van demper, verlengbuis en greep (`GunRig.muzzleMount`/`tubeMount`, `underMount` van pistool en shotgun) zijn geschat en nog niet in het spel bekeken. Protocol niet verhoogd (de tafel heeft twee plekken meer: beslis dat bij het samenvoegen). Showcase- en How it works-teksten over de ingebouwde kijker niet doorgelopen.
+
+Nog niet gebouwd, behalve de categorie (4 december): coderen deed geen andere sessie. Dit hoofdstuk is het plan daarvoor. Een eerdere poging om het in deze sessie te bouwen is teruggedraaid.
 ### 162. Bugs uit jouw lijst van 27 november (eerst)
 
 - [x] **Schade tijdens het vliegen laat je vallen, en de terugslag duwt je hard omlaag**: Jouw woorden: "door damage tijdens vliegen val je naar beneden, de recoil is ook zo dat je hard naar beneden vliegt". De oorzaak: het vliegen rekent je eigen spel uit, en de server weet daar niets van. In zijn eigen boekhouding hing je in de lucht zonder iets wat je droeg, dus daar viel je, tot bijna vier blokken per tick. Bij elke klap, bij de terugslag van je laser cannon en bij de duw van een koepel stuurt de server "jouw snelheid" naar je spel, en dat was die valsnelheid. Nagemeten in het echte spel (`gradlew runVisualCheck -Ponly=bugs162`): één punt schade liet je 5,6 blokken zakken, na de fix 0. Nu houdt de server, zolang je stuwraketten aan staan en je in de lucht bent, je echte snelheid bij (`ImtSuit.keepRealVelocity`). De terugslag van een geweer verandert alleen waar je kijkt, en duwt je niet. Test: `suit_flight_survives_a_hit` (een klap, en sinds 1 december ook de terugslag van de laser cannon).
 - [x] **De security core gaat open zonder stroom**: Jouw woorden: "zonder stroom mag de seccore niet opengaan of iets kunnen doen". Zonder stroom gaat de desktop niet open, langs geen enkele weg (de kern zelf, een Computer, de laptop, de telefoon), voor niemand; valt de stroom weg, dan gaat hij dicht en doet een actie niets meer. Hacken kan niet: de laptop gaat niet op een kern zonder stroom, en valt de stroom weg tijdens een hack, dan gaat de terminal dicht (je voortgang blijft op de laptop: met stroom ga je verder waar je was). De kern onthoudt dat hij uit staat als de wereld opnieuw geladen wordt, en een net neergezette kern kijkt het meteen na. Sinds 1 december doet een kern zonder stroom ook verder niets meer: de telefoon vraagt geen PIN (en de kern controleert er geen), de Zone Marker en de Autoscan veranderen zijn zone niet, een Training Start-blok begint geen training, een mislukte hack van een lezer of laserzender laat geen alarm afgaan, een Relay Emitter schakelt niets via zijn telefoonboek, je bril schakelt en hernoemt niets op zijn netwerk (ook niet in creative), een forward van zijn apparaten werkt niet ("its core has no power" in Forward en Devices), een beveiligingstorentje met zijn eigen generator schiet niet meer (net als zijn drones en de schermmuur), en een zwart scherm van de schermmuur geeft geen beeld. Tests: `security_core_without_power_stays_shut`, `hack_pauses_when_the_core_loses_power`, `unpowered_core_does_nothing`.
 - [x] **Een magazijn dat je uit je wapen haalt, gaat niet naar je magpouch**: Jouw woorden: "een mag die je unload uit je gun moet niet naar je mag pouch gaan, een reload via de magpouch wel want dan wissel je die mags". U legt het magazijn nu in je inventaris (op de grond als die vol is), ook de cel van een lasergeweer. Wisselen via de pouch (R) en R zonder kiezen blijven zoals ze waren. Test: `unload_goes_to_the_inventory_not_the_pouch`.
-- [x] **De Raven-bunker had geen stroom** (gevonden bij het nalezen, 1 december): de bunker die de wereld bouwt, bestaat sinds hoofdstuk 51 uit zalen. In het reactorstuk ontbrak het knooppunt boven de twee generatoren, en het torentje op de zuil in de hal had geen kabel: de kern, de torentjes en de laserwanden van elke gebouwde bunker hadden nooit stroom. De tests zetten alleen het oude bestand in één stuk neer, en dat klopte wel. Sinds 162 kun je een kern zonder stroom niet hacken, dus dit moest mee. Opgelost in `tools/generate_bunker_rooms.py` (`bunker/reactor.nbt` opnieuw gemaakt, de andere zalen bleven gelijk). Een model van de stroomregels over de structuurbestanden vindt nu in geen enkele bunker iets zonder stroom (alle 966 met 3 of 4 zalen, en een steekproef van de grotere). Een bunker die al in je wereld stond, krijgt sinds het vervolg (zie hieronder) de ontbrekende kabels er één keer bij. Test: `bunker_reactor_room_powers_its_core`; en de tests van de toren en de bunker in één stuk kijken nu ook of hun kern aan staat.
+- [x] **De DLA-bunker had geen stroom** (gevonden bij het nalezen, 1 december): de bunker die de wereld bouwt, bestaat sinds hoofdstuk 51 uit zalen. In het reactorstuk ontbrak het knooppunt boven de twee generatoren, en het torentje op de zuil in de hal had geen kabel: de kern, de torentjes en de laserwanden van elke gebouwde bunker hadden nooit stroom. De tests zetten alleen het oude bestand in één stuk neer, en dat klopte wel. Sinds 162 kun je een kern zonder stroom niet hacken, dus dit moest mee. Opgelost in `tools/generate_bunker_rooms.py` (`bunker/reactor.nbt` opnieuw gemaakt, de andere zalen bleven gelijk). Een model van de stroomregels over de structuurbestanden vindt nu in geen enkele bunker iets zonder stroom (alle 966 met 3 of 4 zalen, en een steekproef van de grotere). Een bunker die al in je wereld stond, krijgt sinds het vervolg (zie hieronder) de ontbrekende kabels er één keer bij. Test: `bunker_reactor_room_powers_its_core`; en de tests van de toren en de bunker in één stuk kijken nu ook of hun kern aan staat.
 - [x] **De rondleidingen en de showcase**: de relais-scène van de showcase (de app Groups), de relais en de hack in de screenshot-rondleiding en de terminal in How it works zetten een kern neer zonder generator. Sinds 162 ging die desktop of hack dan niet meer. Ze hebben nu een volle generator onder de kern, in de grond (`DevWorld.powerCore`). Gezien met `gradlew runVisualCheck -Ponly=hack,relays`: de hack loopt tot "ACCESS GRANTED", en de desktop van de kern in de relaistuin staat op ONLINE (op de foto van 18 oktober stond hij nog op OFFLINE en ging hij toch open). Opgevallen, niet door 162 en niet uitgezocht: de app Groups op die kern is daar leeg, terwijl je bril de groepen en relais van "dev-sec" wel toont (op 18 oktober stonden ze er nog; sinds de netwerken van hoofdstuk 158 anders).
 - [x] **Review** (1 december): een review met vier invalshoeken stierf op de limiet (geen resultaat). Een tweede, smallere (twee invalshoeken op de kern zonder stroom) vond 12 punten, 8 verschillende; ik heb ze alle 8 zelf in de code nagekeken en opgelost (hierboven). De vlucht en de unload heeft geen aparte reviewer nagelezen, wel ik (de vlucht tegen de broncode van Minecraft). Zelf vond ik er nog bij: de terminal van de hack die zonder stroom openbleef en uit de pas liep, de bunker, de rondleidingen, de melding "no power" die op 1080p buiten je scherm viel (nu korter), en de unload-test die de storingskansen van alle wapens even op 0 zette en daarna terug, midden in andere wapentests (een bron van wiebeltests).
 
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Eerst de bugs, dan de kleine dingen (163) en de grote dingen (164 t/m 167). Gebouwd op 28 november (e13ad06), nagelezen en aangevuld op 1 december.
+
+- [x] **Vervolg** (1 december, middag; jouw woorden: "alles van 162 dat je nog niet hebt gemaakt mag je maken"):
+  - **Oude bunkers**: een bunker die al in je wereld stond (gebouwd vóór 1 december), mist de stukken kabel voor altijd: de kabels van een gebouw komen er alleen bij als de wereld dat stuk bouwt. Nu legt de kern van zo'n bunker ze er bij zijn eerste tick bij (`BiebiaBunkerPiece.addMissingCables`), stroom en netwerk, op precies de plek waar het nieuwe bestand ze zet (ook in een gedraaide bunker). Dat doet hij maar één keer (de kern onthoudt het): wie daarna een kabel doorknipt, ziet hem niet terugkomen. Een bunker die al klopt, verandert niet. In het logboek van de server staat hoeveel stukken erbij kwamen ("[bunker] ... missing cable pieces added"). Gevolg: in zo'n bunker gaan de torentjes en de laserwanden nu wel aan. Test: `old_bunker_gets_its_missing_cables` (een reactorstuk met die stukken weggehaald: zonder stroom, daarna weer met).
+  - **De meldingen zonder stroom gezien** met `gradlew runVisualCheck -Ponly=nopower` (np01: je kern zonder generator aanklikken; np02: de stroom valt weg tijdens een hack, de terminal gaat dicht). Beide passen op één regel.
+  - [x] **Review** van wat nog niet onafhankelijk nagelezen was (het vliegen, de unload, de fixes van de ochtend en dit vervolg): niet gebeurd. Twee keer gestopt (eerst op de limiet, daarna afgebroken omdat de limiet bijna op was). Voor donderdag: een workflow met drie reviewers staat klaar (zelfde opdracht).
+
+Mijn invullingen (zeg het als je iets anders wil): geen hack zonder stroom; een SD-kaart erin of eruit kan wel zonder stroom (dat is alleen een vakje); R zonder kiezen legt het magazijn nog in je pouch; een beveiligingstorentje met zijn eigen generator gaat uit als zijn kern geen stroom heeft (net als de drones; in de toren valt met de schakelaar "beveiliging" van de stroomkast zo ook de kluistorentjes uit, al hangen die aan de lasers); een forward stopt als de kern van het apparaat geen stroom heeft, maar een kern waarvan het stuk wereld niet geladen is, wordt daarvoor niet geladen; een training die al loopt, gaat door als de stroom wegvalt (een inbraakoefening win je dan alleen als de stroom terugkomt). Geen nieuwe versie (het zijn fixes) en geen nieuw protocol.
 ### 163. Kleine dingen uit jouw lijst van 27 november
 
 Aanpassingen aan wat er al is, geen nieuwe systemen. De bugs staan bij 162; de grote dingen bij 164 t/m 167.
@@ -11129,7 +11240,7 @@ Mijn lezing:
 - [x] **De machine**: de **Crystal Cradle** met aan elke kant een **Focus Laser** (hooguit 4 blokken lucht ertussen, lens naar de cradle, elk op stroom, 100 FE per tick per laser). Rechtsklik met het kristal: erin. Rechtsklik: aan of uit. Is het kristal niet vol, dan laadt het eerst op met de stroom van de lasers (tot 1 000 000 FE, zie hieronder); een vol kristal: de lasers richten zich 6 s. Dan de druppel erin gooien of ermee klikken. Het bloed bouwt 4 s op; met 70 % kans wordt het kristal **onstabiel** (rood, steeds sneller piepen): 3 s om de machine uit te zetten (rechtsklik, wat je ook vasthoudt, of de stroom eraf): er ontploft niets, maar het kristal is kapot. Anders ontploft het (kracht 5). De cradle en de lasers zijn zo sterk als obsidiaan en overleven het. Een comparator leest hoe ver hij is.
 - [x] **De Soul Link** (10 seconden): een paarse balk bovenaan met de naam en de seconden; 1 hart schade per seconde dwars door je harnas; de speler merkt niets. Elke plek waar de mod vraagt "is dit de eigenaar?" telt nu ook wie hem overneemt (`crystal/SoulLink.is`): de kern en zijn desktop, de zone, torentjes en robots (je bent geen indringer meer), laserzenders, lezers en panelen (BaseTrust), Computers, relais en relay emitters, de stroomkast, de router, de RC Car, de koepel, de training, het dronedock, de HomeChargingPad, en geen meldingen aan de eigenaar bij een forward of een bril op zijn datacenter. Na afloop gaan de ender chest en de desktop van zijn kern dicht. Jouw antwoord van 1 december: "de maximaal 10 sec gaat over de overname, je mag wel echt alles doen wat je als die speler zou kunnen doen": er is geen lijst met verboden dingen (een eerste versie had er een; die is weg), en wat je doet, blijft. Maar "je moet wel echt de juiste core openen": een willekeurige andere kern blijft dicht (de kern kijkt naar zijn eigen eigenaar, een test kijkt het na).
 - [x] **Zijn ender chest**: tijdens de overname opent elke ender chest de kist van de ander (online: rechtstreeks, wat je pakt is bij hem weg; offline: uit zijn spelersbestand op de server, elke verandering meteen terug, op de veilige manier van Minecraft; logt hij in terwijl je kijkt, dan gaat jouw scherm dicht).
-- [x] **Het End Lab van Biebia's** (`/locate structure imttech:end_lab`): alleen op de buitenste eilanden van de End (verder dan 1100 blokken van het midden, alleen waar het eiland onder het hele lab ligt), zeldzamer dan een End City. Obsidiaan rondom; voor de poort een bewaker met een staff-kaart; de poort is een rayshield met de lezer "Lab door" (een staff-kaart zet hem 8 s uit: Biebia's kern krijgt het diagram "Lab door" vanzelf); hal met twee soldaten en twee bewakersrobots, de controlekamer met de kern (hacken zoals in de toren), de generatorkamer achter obsidiaan met één zwakke plek ("VENT 7"), de lasergang met vijf rijen rayshields, en de kluis achter "Vault gate" (zonder lezer) met de machine en het kristal, twee ender chests, vier torentjes en een kist. Gebouwd met `tools/generate_end_lab.py`.
+- [x] **Het End Lab van DLA's** (`/locate structure imttech:end_lab`): alleen op de buitenste eilanden van de End (verder dan 1100 blokken van het midden, alleen waar het eiland onder het hele lab ligt), zeldzamer dan een End City. Obsidiaan rondom; voor de poort een bewaker met een staff-kaart; de poort is een rayshield met de lezer "Lab door" (een staff-kaart zet hem 8 s uit: DLA's kern krijgt het diagram "Lab door" vanzelf); hal met twee soldaten en twee bewakersrobots, de controlekamer met de kern (hacken zoals in de toren), de generatorkamer achter obsidiaan met één zwakke plek ("VENT 7"), de lasergang met vijf rijen rayshields, en de kluis achter "Vault gate" (zonder lezer) met de machine en het kristal, twee ender chests, vier torentjes en een kist. Gebouwd met `tools/generate_end_lab.py`.
 - [x] **Opladen** (jouw antwoord van 1 december: "het moet niet kapot gaan maar zijn kracht is weg, je moet het rechargen met 1MFEp"): na een overname is het kristal heel maar leeg. In een draaiende machine gaat de stroom die de vier lasers betalen erin, tot het weer 1 000 000 FE bevat (`[crystal] crystalPower`; met 100 FE per laser per tick ruim twee minuten); pas dan richten de lasers zich en is het geladen. De lading zit in het kristal zelf (een balkje eronder en in de tooltip): half opgeladen uit de cradle gehaald, blijft hij half. Een kristal uit het End Lab of het creative-menu is vol. Kapot gaat het alleen nog als het misloopt (ontploft, of uitgezet met het bloed erin). Mijn lezing van "1MFEp": 1 000 000 FE in totaal.
 - [x] **How it works**: het onderwerp "The e-chest hack" bij Security (71 onderwerpen), met een hoofdstuk over opladen.
 - [x] **Gezien** met `gradlew runVisualCheck -Ponly=crystal` (ec01 tot ec13): het lab van buiten, de poort, de hal met soldaten en robots, de lasergang, de machine uit, ladend, geladen, onstabiel (rood, met de melding), na de noodstop, de Soul Link met de balk, de ender chest van Lotte, het bloedvakje met zijn tooltip, en de items. Wat ik zag en oploste: de paarse balk bovenaan viel over het kompas en de coördinaten van je bril (dat deed elke bossbalk, ook die van de draak en de wither); nu schuiven bossbalken onder het kompas zolang je dat ziet. En het kristal was te klein: nu zweeft het bijna twee keer zo groot. How it works gezien met `-Ponly=howtoall,howto:echest_hack`.
@@ -11145,27 +11256,27 @@ Mijn invullingen (zeg het als je iets anders wil): "70 % kans" is de kans dat he
   - **Wat ik leerde**: sommige blokken hangen tegen de naad met de volgende kamer (een banner aan de muur van de vorige bunkerzaal, een lantaarn op de vloer van de verdieping eronder). Daarom zet de bouwwereld een kavel neer zonder blokupdates, precies zoals het bestand is; anders vielen die blokken op een los kavel en waren ze na het opslaan weg. Wie er later naast bouwt, kan ze alsnog laten vallen.
   - Een kern op een kavel zet geen robots of drones neer (`Bouwwereld.isRoomPlot`); de markeringen van soldaten en bewakers (structure blocks in DATA-modus) blijven staan om te bewerken.
 - [x] **2. Testen** (gebouwd 3 december, `bouwwereld/TestGebouw`): `/bw test tower`, `/bw test tower security lab hangar` (lobby en top komen er vanzelf bij), `/bw test bunker [zalen]` (in een berg van steen), `/bw test end_lab`, `/bw test crashed_satellite`, en `/bw test clear`. Het gebouw komt ten noorden van de straten, uit de kavels zoals ze nu zijn (niet uit de bestanden), met dezelfde stapelregels als het echte spel (`TowerLayout.baseOf`, `BunkerLayout.offsetOf`) en zoals het echte spel neergezet: de kabels van de kamers sluiten op elkaar aan, soldaten lopen, de kern zet zijn robots en drones neer. Wat je daar verandert, wordt niet opgeslagen. Gezien: een toren van 8 verdiepingen en een bunker in zijn berg.
-- [x] **3. De kern programmeren** (gebouwd 4 december): in de bouwwereld open je een kern van niemand op een kavel zonder hack, zonder stroom en zonder serverkasten (die staan in andere kamers); alleen met cheats, en buiten de bouwwereld verandert er niets (`Bouwwereld.mayEditCore`). Een kern die je op een kavel neerzet, blijft van niemand (Biebia's systeem), zodat je naam niet in de bestanden komt.
-  - **De blauwdruk**: `/bw save` neemt van een kern zijn programma's, keycardgroepen, bestanden, instellingen (torentjes, lasers, camera's, drones, verborgen apps, de auth-code) en de groepen van zijn apparaten mee (`SecurityCoreBlockEntity.saveBlueprint`). Niet mee: eigenaar, IP, vast nummer, daemon, wachtwoord, logboek, berichten, telefoons, vertrouwde spelers, uitgegeven keycards (die horen bij het vaste nummer van die ene kern) en de waarden van gedeelde variabelen (die beginnen in elk gebouw opnieuw). Bij de eerste tick krijgt de kern in elk gebouw zijn eigen vaste nummer, IP en daemon (security.conf wordt bijgewerkt), en blijven zijn programma's en bestanden zoals in de bouwwereld: Biebia's standaardprogramma's van de toren komen er dan niet meer bij. Een kern zonder blauwdruk (de oude bestanden, de tests) werkt zoals altijd.
+- [x] **3. De kern programmeren** (gebouwd 4 december): in de bouwwereld open je een kern van niemand op een kavel zonder hack, zonder stroom en zonder serverkasten (die staan in andere kamers); alleen met cheats, en buiten de bouwwereld verandert er niets (`Bouwwereld.mayEditCore`). Een kern die je op een kavel neerzet, blijft van niemand (DLA's systeem), zodat je naam niet in de bestanden komt.
+  - **De blauwdruk**: `/bw save` neemt van een kern zijn programma's, keycardgroepen, bestanden, instellingen (torentjes, lasers, camera's, drones, verborgen apps, de auth-code) en de groepen van zijn apparaten mee (`SecurityCoreBlockEntity.saveBlueprint`). Niet mee: eigenaar, IP, vast nummer, daemon, wachtwoord, logboek, berichten, telefoons, vertrouwde spelers, uitgegeven keycards (die horen bij het vaste nummer van die ene kern) en de waarden van gedeelde variabelen (die beginnen in elk gebouw opnieuw). Bij de eerste tick krijgt de kern in elk gebouw zijn eigen vaste nummer, IP en daemon (security.conf wordt bijgewerkt), en blijven zijn programma's en bestanden zoals in de bouwwereld: DLA's standaardprogramma's van de toren komen er dan niet meer bij. Een kern zonder blauwdruk (de oude bestanden, de tests) werkt zoals altijd.
   - **Namen van apparaten**: een poort, relais, brug, torentje, camera of speaker draagt zijn naam en groep voortaan in zijn eigen blok (het stukje dat NeoForge bij elk blok bewaart, ook in een structuur). Komt het apparaat in een gebouw voor het eerst in het netwerkboek van de kern, dan krijgt het die naam en groep (één keer; wie het gebouw overneemt en het hernoemt, houdt zijn eigen naam). Op een kavel zonder kern: `/bw name <naam>` en `/bw group <groep>` voor het blok waar je naar kijkt; hernoemen in het spel zelf schrijft de naam op een kavel ook in het blok. Lezers, panelen en knoppen hadden hun naam al in hun blok.
   - **Ook opgelost**: een zender in de vloer of het plafond draaide zijn wand niet mee in een gedraaid gebouw (`LaserEmitterBlock.rotate`); de platen van een laserbrug, een gekraakte lezer, doorgeknipte draden en een brandend serverrek gingen mee in het bestand (nu niet meer); lampjes, speakers en knoppen worden bij het opslaan weer "uit". Een plek die niet in het bestand staat (waar in een berg het gesteente moet blijven), staat op het kavel als onzichtbare structure void, zodat hij ook na het opslaan niet in het bestand komt (anders groef het gebouw daar een gat).
-  - **De torentest** (`biebia_tower_has_guard_robots`, zie Open hieronder): een Robot of Drone Dock hoort nu ook bij een kern als het aan zijn kabel hangt. In een test (geen echt gebouw) pikte de kern van een buurtest anders een dock in. De test van de bouwwereld staat weer aan, met twee nieuwe tests erbij (een kern uit een blauwdruk, een poort met zijn naam en groep).
-- [x] **5. Het spawnblok** (gebouwd 4 december, versie 2.30): `/bw spawn` geeft je een spawnblok. Zet het neer waar iets moet verschijnen (het kijkt de kant op waar jij kijkt) en open het met een rechtsklik: je kiest een **bewakersrobot** of **beveiligingsdrone** (naam, squad, programmanaam, de modules van zijn printplaat, op een dock of niet, en zijn code in dezelfde editor als de app Logic; zonder code krijgt hij Biebia's programma van de toren), een **Raven-soldaat** (met zijn route), een **Biebia-bewaker** (route, en de keycard die hij laat vallen: de groepen, het etiket en de kleur; een groep die de kern nog niet kent, komt erbij), of de **plek waar Raven-versterking binnenkomt**. In de bouwwereld staat boven het blok wat er verschijnt, en op elk punt van de route een nummertje.
+  - **De torentest** (`dla_tower_has_guard_robots`, zie Open hieronder): een Robot of Drone Dock hoort nu ook bij een kern als het aan zijn kabel hangt. In een test (geen echt gebouw) pikte de kern van een buurtest anders een dock in. De test van de bouwwereld staat weer aan, met twee nieuwe tests erbij (een kern uit een blauwdruk, een poort met zijn naam en groep).
+- [x] **5. Het spawnblok** (gebouwd 4 december, versie 2.30): `/bw spawn` geeft je een spawnblok. Zet het neer waar iets moet verschijnen (het kijkt de kant op waar jij kijkt) en open het met een rechtsklik: je kiest een **bewakersrobot** of **beveiligingsdrone** (naam, squad, programmanaam, de modules van zijn printplaat, op een dock of niet, en zijn code in dezelfde editor als de app Logic; zonder code krijgt hij DLA's programma van de toren), een **DLA-soldaat** (met zijn route), een **DLA-bewaker** (route, en de keycard die hij laat vallen: de groepen, het etiket en de kleur; een groep die de kern nog niet kent, komt erbij), of de **plek waar DLA-versterking binnenkomt**. In de bouwwereld staat boven het blok wat er verschijnt, en op elk punt van de route een nummertje.
   - Op een kavel zet het niets neer. Overal anders (een gebouw in de wereld, de testplek van `/bw test`) zet het bij zijn eerste tick zijn robot, drone, soldaat of bewaker neer en is het weg (of het wordt het dock). In een gewone wereld is het onzichtbaar, je loopt erdoor en het breekt niet.
   - Een gebouw dat gedraaid in de wereld komt, draait de route mee (het blok onthoudt naar waar het keek toen je de route schreef).
-  - `/bw markers` maakt van de oude markeringen (structure blocks met raven_soldier, raven_guard, raven_entry) op alle kavels spawnblokken met dezelfde route; daarna `/bw save`.
-  - Ook: robots en drones van Biebia worden nu met één functie neergezet (`TowerRobots.spawn`, `TowerDrones.spawn`), voor de toren en voor het spawnblok.
+  - `/bw markers` maakt van de oude markeringen (structure blocks met dla_soldier, dla_guard, dla_entry) op alle kavels spawnblokken met dezelfde route; daarna `/bw save`.
+  - Ook: robots en drones van DLA worden nu met één functie neergezet (`TowerRobots.spawn`, `TowerDrones.spawn`), voor de toren en voor het spawnblok.
   - Gezien in de bouwwereld (het blok met zijn tekst en route, het scherm van een robot en van een bewaker). Drie nieuwe tests: de route draait mee (alle vier de kanten), een robot met zijn programma, squad, naam en dock, en de kaart van een bewaker (groepen, etiket, kleur).
 - [x] **6. Maten, nieuwe kamers, nieuwe gebouwen** (gebouwd 4 december): de regels van een gebouw staan in een bestand naast zijn kamers: `structure/<gebouw>/building.json` (`structures/BuildingRules`). Twee soorten:
   - **"up"** (de toren, `tower/building.json`): de vaste kamer onderaan (`first`) en bovenaan (`last`), hoeveel kamers ertussen (`middle.count`), welke er altijd bij moeten (`required`: security en power) en waaruit gekozen wordt (`pool`). Elke verdieping begint "haar hoogte min de gedeelde vloerplaat" boven de vorige; de lobby heeft een eigen stap (`steps`). Met hetzelfde zaadje komt er precies dezelfde toren als vroeger (een test vergelijkt 300 zaadjes), dus torens in bestaande werelden veranderen niet.
-  - **"spine"** (de nieuwe bunker, `raven_bunker/building.json`): een rij kamers achter elkaar, met per variant een eigen begin (`entrances`: ondergronds het luik en 4 tot 5 trappen, in de bergen de deur en 1 tot 2 trappen) en daarna de rest (`spine`). Per stuk: hoe vaak (`count`), op welke hoogte je binnenkomt en weggaat (`in`, `out`), waar de zijkamers zitten (`slots`) en welke daar komen (`sides`: verplicht en uit een pool), en hoe het gesteente eromheen moet (`terrain`). De afspraken voor een kamer staan bovenaan `structures/SpinePlan.java`: oneven breed, binnenkomen in het midden van de noordkant, een zijkamer met haar deur in het midden van haar noordmuur, de PoE-lijn in het plafond in het midden.
+  - **"spine"** (de nieuwe bunker, `dla_bunker/building.json`): een rij kamers achter elkaar, met per variant een eigen begin (`entrances`: ondergronds het luik en 4 tot 5 trappen, in de bergen de deur en 1 tot 2 trappen) en daarna de rest (`spine`). Per stuk: hoe vaak (`count`), op welke hoogte je binnenkomt en weggaat (`in`, `out`), waar de zijkamers zitten (`slots`) en welke daar komen (`sides`: verplicht en uit een pool), en hoe het gesteente eromheen moet (`terrain`). De afspraken voor een kamer staan bovenaan `structures/SpinePlan.java`: oneven breed, binnenkomen in het midden van de noordkant, een zijkamer met haar deur in het midden van haar noordmuur, de PoE-lijn in het plafond in het midden.
   - **Maten uit de bestanden**: elke kamer krijgt de maat van haar eigen bestand (in de wereld uit de mod, in de bouwwereld uit het kavel zoals het nu is), dus een kamer groter of kleiner maken mag.
   - **`/bw new <gebouw> <kamer> <breed> <hoog> <diep>`**: een lege kamer op een nieuw kavel achteraan de straat van haar gebouw (een nieuw gebouw krijgt een nieuwe straat); het bestand wordt meteen geschreven. Zet de kamer daarna in `building.json` om ze in het gebouw te gebruiken.
-  - **`/bw test raven_bunker`** zet de bunker uit de kavels in elkaar (zwevend boven de platte wereld, naar het noorden; met `mountain` erachter de variant met de deur in de berg), en **`/bw goto <kamer> [n]`** brengt je naar binnen in een kamer van die opbouw.
+  - **`/bw test dla_bunker`** zet de bunker uit de kavels in elkaar (zwevend boven de platte wereld, naar het noorden; met `mountain` erachter de variant met de deur in de berg), en **`/bw goto <kamer> [n]`** brengt je naar binnen in een kamer van die opbouw.
   - **`python tools/bouwwereld.py --proef 165`** opent een gewone wereld met zaadje 165 (elke keer nieuw) in plaats van de bouwwereld, om te zien hoe het spel de gebouwen echt neerzet.
   - De oude bunker (`structure/bunker/`) staat niet meer in de bouwwereld: zijn kavels gaan weg bij het opstarten (de bestanden blijven, voor werelden waar hij half staat).
   - Niet gedaan: waar en hoe vaak een **nieuw** gebouw in de wereld komt, kan nog niet zonder Java (een gebouw met een eigen plek, zoals ondergronds of in een berg, heeft code nodig). Zeg het als je dat wil.
-#### 165b. De bunker van Biebia opnieuw, zoals jouw eigen bunker (3 december)
+#### 165b. De bunker van DLA opnieuw, zoals jouw eigen bunker (3 december)
 
 - [x] 165a stap 3: de kern en de namen in het kamerbestand (4 december).
 - [x] 165a stap 5: het spawnblok (4 december, versie 2.30).
@@ -11173,11 +11284,11 @@ Mijn invullingen (zeg het als je iets anders wil): "70 % kans" is de kans dat he
 - [x] De kamers gebouwd, de programma's van de kern, en het nieuwe gebouw in de wereld (4 december, versie 2.31). Zie hieronder.
 
 **Gebouwd (4 december, versie 2.31)**, op een eigen tak (`bunker165b`):
-- **Het gebouw** `imttech:raven_bunker` (`structures/RavenBunkerStructure`, `RavenBunkerPiece`, `SpinePlan`), uit 18 kamers in `structure/raven_bunker/`: `hatch` (het luik: een ijzeren valluik in het gras met een relais "Hatch", een lezer "Hatch OUT" op een steen ernaast, een ladder naar beneden en "Hatch IN" onderaan), `cliff` (in de bergen: een nis in de rotswand met de poort "Cliff gate" en de lezers "Cliff OUT" en "Cliff IN"), `stairs` (3 breed, 8 omlaag per stuk), `gate` (de voorpoort: "Front gate 1" tot 3, de lezers "Front OUT" en "Front IN", het codepaneel "Alarm panel", een speaker, een camera, de plek waar Raven-versterking binnenkomt en een soldaat op wacht), `corridor` (3 breed, 4 hoog, 11 lang, met een soldaat die heen en weer loopt), `auth` (de 3-factor: de Auth Console "Wing console", het codepaneel "Wing code" en de lezer "Wing reader", elk met een lampje, en de poort "Wing gate"), `bridge` (de laserbrug "Pit bridge" over een kuil van 6 diep met dripstone en lava), `gates` ("Wing gate 1" tot 4 en de lezer "Wing exit"), `hall` (twee torentjes, een bewakersrobot), `core` (de kern achter "Core gate" met de lezers "Core reader" en "Core exit", torentjes, een robot en een drone, en de kluis achter "Vault gate" met de lezer "Vault reader"), en de zijkamers `security` (de camerawand en de pc), `storage`, `workshop`, `armory` (pegboards, munitiekisten, een soldaat), `barracks` (bedden, twee soldaten), `canteen`, `power` (drie warmtegeneratoren boven lava achter tralies en een stroomkast) en `servers` (drie serverkasten met CPU, RAM, SSD en fans). Elke zijkamer heeft haar eigen poort met een lezer buiten en binnen en een bewaker met de kaart van die kamer; de officier in de beveiligingsruimte draagt de kaart van de vleugel.
+- **Het gebouw** `imttech:dla_bunker` (`structures/DlaBunkerStructure`, `DlaBunkerPiece`, `SpinePlan`), uit 18 kamers in `structure/dla_bunker/`: `hatch` (het luik: een ijzeren valluik in het gras met een relais "Hatch", een lezer "Hatch OUT" op een steen ernaast, een ladder naar beneden en "Hatch IN" onderaan), `cliff` (in de bergen: een nis in de rotswand met de poort "Cliff gate" en de lezers "Cliff OUT" en "Cliff IN"), `stairs` (3 breed, 8 omlaag per stuk), `gate` (de voorpoort: "Front gate 1" tot 3, de lezers "Front OUT" en "Front IN", het codepaneel "Alarm panel", een speaker, een camera, de plek waar DLA-versterking binnenkomt en een soldaat op wacht), `corridor` (3 breed, 4 hoog, 11 lang, met een soldaat die heen en weer loopt), `auth` (de 3-factor: de Auth Console "Wing console", het codepaneel "Wing code" en de lezer "Wing reader", elk met een lampje, en de poort "Wing gate"), `bridge` (de laserbrug "Pit bridge" over een kuil van 6 diep met dripstone en lava), `gates` ("Wing gate 1" tot 4 en de lezer "Wing exit"), `hall` (twee torentjes, een bewakersrobot), `core` (de kern achter "Core gate" met de lezers "Core reader" en "Core exit", torentjes, een robot en een drone, en de kluis achter "Vault gate" met de lezer "Vault reader"), en de zijkamers `security` (de camerawand en de pc), `storage`, `workshop`, `armory` (pegboards, munitiekisten, een soldaat), `barracks` (bedden, twee soldaten), `canteen`, `power` (drie warmtegeneratoren boven lava achter tralies en een stroomkast) en `servers` (drie serverkasten met CPU, RAM, SSD en fans). Elke zijkamer heeft haar eigen poort met een lezer buiten en binnen en een bewaker met de kaart van die kamer; de officier in de beveiligingsruimte draagt de kaart van de vleugel.
 - **Waar**: ondergronds (het luik op de grond, de gang 40 tot 50 blokken dieper) in vlakke, beboste en heuvelachtige streken; in de bergen met de deur in een rotswand (eerst geprobeerd waar het startstuk in de bergen ligt). Nooit in het water, nooit lager dan y -40, nooit met de kern in de deep dark, en overal minstens 6 blokken gesteente boven de kamers (behalve bij de ingang en de trap). Rond de kamers wordt het gesteente dicht gemaakt (geen grotten die in de gang uitkomen), bij de ingang en de trap niet (anders een heuvel). De structure set van de oude bunker zet nu de nieuwe neer, om de 40 chunks (minstens 16 ertussen). Een test met de echte generator van een gewone wereld: op de 162 echte startplekken van de structure set (twee zaadjes) kwam hij 59 keer: 58 keer onder de grond en 1 keer in de bergen; elke keer binnen 8 chunks van zijn startstuk. De bergvariant komt dus bijna nooit voor (zie de open vragen hieronder).
 - **De kern** (de blauwdruk in `core.nbt`, te bewerken op zijn desktop in de bouwwereld): de keycardgroepen `staff` met daarin `storage`, `workshop`, `armory`, `barracks`, `canteen`, `security`, `officer` en `wing`, en zeven programma's: `Bunker` (global: alarm op scherp, de lockdown en wat elke poort doet), `Entrance` (het luik en de bergdeur), `Front gate` (de drie wanden na elkaar; het alarmpaneel zet het alarm vijf minuten uit), `Rooms` (elke kamer met haar eigen groep, officieren overal), `Wing` (de 3-factor in vaste volgorde, daarna de poort open, de brug aan en de vier poorten na elkaar, en na 20 seconden alles weer dicht), `Core` (stroomkamer en serverruimte met een kaart van de vleugel, kern en kluis alleen voor officieren) en `Defense` (meldt een robot of drone "contact", dan komen alle bewakers en gaat de bunker in lockdown; de lockdown is na drie minuten vanzelf voorbij, ook na een herstart). Een verkeerde kaart, een verkeerde code of een stap in de verkeerde volgorde zet de bunker in lockdown als het alarm op scherp staat. De bunker praat via zijn speakers (een kern van niemand hoort say() niet).
 - **De bunker blijft lopen** zolang er een speler in een van zijn kamers is (`structures/BuildingKeeper`): de stukken wereld van de hele bunker draaien dan mee, ook de kern 150 blokken verderop. En een kern zoekt nu bij zijn eerste tick meteen zijn apparaten op de kabels (vroeger pas na tot vijf seconden): een kaart vlak nadat het gebouw in de wereld kwam, gaf anders "there is no device called ...".
-- **Gebouwd met een eenmalige bouwer** (jouw toestemming), daarna weer weggehaald; vanaf nu bewerk je alles in de bouwwereld. Gezien in de bouwwereld met `/bw test raven_bunker`: overal stroom en netwerk vanaf de kern (de laserwanden van de voorpoort tot de kluis staan aan), het luik, de lezers, de 3-factor, de brug, de stroomkamer, de serverruimte, de camerawand.
+- **Gebouwd met een eenmalige bouwer** (jouw toestemming), daarna weer weggehaald; vanaf nu bewerk je alles in de bouwwereld. Gezien in de bouwwereld met `/bw test dla_bunker`: overal stroom en netwerk vanaf de kern (de laserwanden van de voorpoort tot de kluis staan aan), het luik, de lezers, de 3-factor, de brug, de stroomkamer, de serverruimte, de camerawand.
 - **Tests**: vier nieuwe (de toren uit zijn regelbestand geeft dezelfde torens op dezelfde hoogtes; het plan van de bunker heeft elke kamer één keer en niets overlapt; de bunker in een gewone wereld; de kernkamer uit het bestand draait: een officierskaart opent de poort, een kaart van de opslag zet de bunker in lockdown).
 - **Mijn invullingen** (zeg het als je iets anders wil): het luik is een ijzeren valluik met een relais in plaats van een zuigerdeur (zuigers in een gebouw zijn kwetsbaar bij het neerzetten); de code van het alarmpaneel staat in het programma (de Bypass Kit kan hem met vingerafdrukken vinden); zonder de nieuwe hacks van 172 en 173 kom je alleen door de 3-factor met de pc in de beveiligingsruimte en een officierskaart (die laat de auth-code zien en beantwoordt het verzoek); in de bergen komt hij veel minder vaak dan onder de grond (een goede rotswand vinden lukt zelden).
 - **Review** (één helper, na de limiet): vond de oorzaak van de mislukte kernkamer-test (in de testserver staat "kabels verplicht" uit; nu zet die test het aan, zoals de andere netwerktests) en een fout bij het meedragen van alleen een groep (opgelost). Let op: op een server met `[network] required = false` krijgen de poorten van de bunker geen naam en openen ze niet met een kaart (de standaard is true). Nog niet bekeken in een echte, gewone wereld (dat kan met `python tools/bouwwereld.py --proef 165`).
@@ -11194,7 +11305,7 @@ Mijn invullingen (zeg het als je iets anders wil): "70 % kans" is de kans dat he
   - Tests: in de gametests staat de kernhardware standaard uit (`LogicStats.overrideCoreHardware`), zodat "geen server = offline" in de oude tests blijft kloppen; nieuwe test `datacenter_core_runs_without_racks`. Showcase: "Security core without racks".
 - [x] Een test die de hele bunker neerzet zoals de wereldgenerator en kijkt of de kern alles voedt en bereikt.
 - [x] Alle kamers herwerkt: deuren van één blok met lezers OUT/IN, alle kabels in muren, dichte trap, camera's aan het
-  plafond, een eigen kluis, een grotere serverkamer, wapens aan de pegboards, het luik verstopt. Raven heet DLA.
+  plafond, een eigen kluis, een grotere serverkamer, wapens aan de pegboards, het luik verstopt. DLA heet DLA.
 - [x] Gereedschap in de bouwwereld: /bw xray, cables, cable, run, nameat, groupat, hang, program, resize.
 - [x] 11 december: /bw resize nam een kamernaam met een / niet aan (nu wel, en ook zonder naam), en de omtrek van elke
   kamer is altijd te zien met de richtingen width, height en depth (/bw outline).
@@ -11212,6 +11323,13 @@ Mijn lezing: een nieuw blok, een zuiger die je met een relais-groep of een scrip
 
 Gebouwd (17 december, versie 2.34, geen nieuw protocol): twee blokken, de Relay Piston en de Relay Sticky Piston (RelayPistonBlock). Het is een echte PistonBaseBlock, dus duwen, trekken, geluid en de blokgrens zijn die van het spel; redstone doet niets met hem. Hij is een ImtSwitchable: bril, stem, diagram, groepen en de relay emitter schakelen hem net als een relais, en hij blijft uit zolang hij aan staat (een puls duurt Relays.PULSE_TICKS). Twee kleine mixins: PistonBaseBlockMixin laat hem zijn eigen stand (ON) teruggeven als 'redstone', PistonHeadBlockMixin laat zijn kop staan. Kan hij niet uit (te veel blokken, iets dat niet duwt), dan blijft de stand uit. Beperking: de kop van de plakkerige variant ziet er als een gewone kop uit. Tests: RelayPistonGameTests (4), How it works-onderwerp 'Relay pistons', een piston in de relay-yard van de showcase. Plaatjes en modellen: tools/make_relay_piston_assets.py.
 
+### 167. Multiblock sterke deuren, de vault doors (groot)
+
+Jouw wens: "multiblock strong (vault) doors, dit is zoals dat je een 1x1 1x2 2x2 3x3 4x4... piston door zou maken maar dan makkelijker omdat redstone soms moeilijk is". Daarbij: "een vault door multiblock wil ik ook kunnen gebruiken als security, als die geen power heeft gaat die dicht als die open is verbruikt die stroom".
+
+Antwoord (27 nov, deels): de vault door is een beveiligingsdeur. Zonder stroom gaat hij dicht als hij open staat, en een open vault door verbruikt stroom.
+
+GEBOUWD (versie 2.43, branch feature/vault-door-167). Mijn invullingen van de twee open vragen: hij opent op zijn naam ("Vault door 1") zoals alles van I.M.T: bril, stem, desktop, en een diagram met een keycardlezer, knop of relais-groep (`on("Vault door 1")`); en alle maten van 1x1 tot en met 4x4, ook 2x3 en zo (sneak + lege hand loopt de maten langs). De deur is een motorblok naast het gat plus panelen (sterk als obsidiaan, geen buit); open kost VAULT_DOOR_UPKEEP (20) per tick, zonder stroom sluit hij zichzelf en opent hij niet; iemand in de deur = wachten met sluiten. Showcase-onderdeel erbij (18 december, niet met screenshots bekeken); nog niet: een eigen sleepgeluid. Oorspronkelijke lezing: een sterke deur die uit meerdere blokken bestaat, zonder het redstone-gedoe van een piston door. Hoort bij de verstevigde blokken (hoofdstuk 159).
 ### 168. Inbreken uitgelegd: een eigen categorie Breaking in in How it works (1 december)
 
 - [x] **De categorie Breaking in** (gebouwd 4 december, onder de naam **Breach**, jouw woord): een eigen kopje direct na Security in het overzicht (`HowToTopics.BREACH`, `itemGroup.imttech.breach`). Erin: de Bypass Kit en de e-chest hack (verhuisd uit Security), en de drie nieuwe onderwerpen van 172 tot 174 (een pc kraken, een signaal opvangen, de kit op een pc of gsm). De Hacking Laptop blijft bij Security (je eigen desktop van overal). De rest van dit hoofdstuk (de nieuwe animaties per manier van inbreken, de schermen die zichzelf spelen, de hackstappen, de getallen van de frags) is nog niet gebouwd. Het plan was: in het overzicht van How it works komt een eigen kop "Breaking in", direct na Security. Het is geen creative tab: hij bestaat alleen in How it works. Alle animaties over inbreken staan daar, niet meer bij Security of Weapons. Wat geen inbreken is, blijft waar het staat: de Hacking Laptop als je desktop van overal (inloggen op je eigen kern) bij Security, de frag-, EMP- en rookgranaat als wapen bij Weapons, de rugzakken bij Equipment. W op een item opent nog steeds zijn uitleg (een item mag bij meer onderwerpen horen): W op de Bypass Kit opent de Bypass Kit, die nu in Breaking in staat.
@@ -11226,6 +11344,68 @@ Gebouwd (17 december, versie 2.34, geen nieuw protocol): twee blokken, de Relay 
   de rondleiding typt tussendoor `clear`, en laat nooit de oplossing zien). De teksten staan nergens als recept.
 - [x] De showcase-functie en LEESMIJ kloppen met de nieuwe uitleg.
 
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw wens (1 december): "Kun je nog beter animaties 'how it works' maken voor al de soorten manieren om in te breken. Ik wil dat je showd hoe je met frags binnen komt, hoe je met een kit binnen komt bij zowel de keycard als code als lasergate, en ook uitleggen wat elke stap van het hacken is zonder dat je direct het antwoord geeft vb een deamon is iets dat je aan de hand van zijn ps nummer override en niet zeggen je ziet daar test = deamon doe nu ps, dan zie je een nummer bij test staan. Type dan overide het nummer van test."
+
+Jouw antwoorden (1 december): de inbraak-animaties gaan uit Security naar een eigen categorie ("Haal de inbreek animaties uit security en zet het in breaking in category"); elke manier van inbreken krijgt een animatie ("zodat iedereen makkelijker weet hoe inbreken werkt"), ook een keycard stelen, torentjes uitschakelen, de stroom eraf en inloggen met een wachtwoord; de minigames als het echte scherm; de hints in de terminal zelf blijven zoals ze zijn; het stoffen met de Bypass Kit gebeurt op het paneel in de wereld (hoofdstuk 170); de teksten van de hack zijn goed, maar Nederlandse tekst mag nergens in het spel zichtbaar zijn; de hack op de kern van een speler gebruikt zijn eigen gegevens (hoofdstuk 169). Later die dag: ook de keycardlezer kraak je in de wereld, ingezoomd, met een trigger die blijft tot de eigenaar hem repareert (hoofdstuk 171).
+
+Een verbetering van How it works (hoofdstuk 63), geen nieuw systeem: er komt geen blok of item bij.
+
+**Wat er nu is** (nagekeken in de code, nog niets veranderd):
+- Het overzicht van How it works zet de onderwerpen per creative tab onder elkaar, met de naam van die tab als kop (`client/howto/HowToIndexScreen`, `itemGroup.imttech.<tab>`). Een eigen categorie die geen creative tab is, kan ook: hij heeft alleen een eigen naam en een vaste plek nodig.
+- `bypass_kit` (bij Security) heeft drie animaties (`howto/scenes/SecurityItemScenes`): de keycardlezer en het codepaneel samen in één animatie, de laserdraden, en zakkenrollen. Elke minigame is daar één stilstaand plaatje met pijltjes (`bypass_circuit`, `bypass_prints`, `bypass_wires`, `pickpocket`): je ziet nooit hoe je hem speelt.
+- `hacking_laptop` (bij Security) toont eerst inloggen met IP en wachtwoord, en dan de hack met één plaatje van de geheugendump (met één fout woord) en de pijl "Four stages: recon, breach, search, override". Wat elke stap is, staat er niet.
+- `frag_grenades` (bij Weapons) blaast een blok uit een stenen muur en maakt met een tweede frag een gat; `block_reinforcer` toont een frag tegen een verstevigd blok; `remote_charges` de Remote Frag; `backpacks` (bij Equipment) een rugzak van achteren openen en het lichaam van een speler doorzoeken. Geen enkele animatie toont een echte inbraak in een basis: de zone, het alarm bij de eigenaar, de deur, de stroom.
+- De minigames van de Bypass Kit en het zakkenrollen kunnen zichzelf al spelen (`autoPlay`, voor de showcase): `CircuitScreen`, `FingerprintScreen`, `WireScreen` en `PocketScreen`. Ze sturen wel berichten naar de server (een groep kiezen, opgelost, mislukt). Voor How it works moeten ze dus zonder server kunnen.
+- De hack (`security/HackTerminal`) heeft vier stappen; bovenaan het scherm heten ze RECON, BREACH, SEARCH en OVERRIDE. RECON: `scan`, `logs`, `connect`. BREACH: de geheugendump, "likeness". SEARCH: `ls`, `cd`, `cat`, `ps`, nep-daemons, `security.conf`. OVERRIDE: `status`, de watchdog, de eigenaar. `help` toont in elke stap de commando's van die stap. Ook `HackScreen` kan zichzelf spelen, maar die typt de hele oplossing (de goede poort, het wachtwoord, `override` met het nummer, `disable watchdog`): precies het recept dat je niet wil. Die mag dus nooit in How it works te zien zijn.
+- Een overname wist het wachtwoord en de vertrouwde spelers, zet de apparaten weer aan zoals bij een nieuwe kern, en gooit wie de desktop open had eruit; de mappen en notities blijven (`SecurityCoreBlockEntity.resetAccessForNewOwner`, `TowerHack.finish`).
+- Een zone beschermt alleen zolang de kern stroom heeft (`ZoneData.Zone.active`: eigenaar, stroom en kubussen). Valt de stroom weg, dan gaat de zone uit en krijgt de eigenaar een bericht (`SecurityCoreBlockEntity.updateZonePower`). Een kabel die open ligt (niet in een volledig blok) binnen een EMP-puls geeft zolang de puls duurt geen stroom door (`Emp.cutsCable`, `PowerGrid`).
+- Een EMP zet alles wat elektrisch is binnen 5 blokken 20 seconden uit: robots en drones vallen, torentjes laten hun loop zakken, camera's worden zwart, lezers en panelen doen niets (een deur gaat er niet van open). Door rook zien robots, torentjes, drones en Raven-soldaten niets, en een camera ziet grijs (de animaties `emp_grenades` en `smoke_flashbang`).
+- Een Raven-soldaat schakel je van achteren uit met een zwaard: een stille worsteling van 2 seconden, zolang hij nog niet vecht of de radio gebruikt (`raven/Takedown`); handboeien gaan ook alleen van achteren om.
+- Wie zijn bril op heeft en een Block Reinforcer vasthoudt, ziet de verstevigde blokken in de buurt, ook die van een ander (`Cracks.onServerTick` stuurt ze naar iedereen met het gereedschap in de hand). Het hoofdstukje in `block_reinforcer` heet "Only you see it"; dat klopt dus niet helemaal.
+- Twee animaties zeggen iets anders. `frag_grenades`: "obsidian takes four frags in the same spot"; `block_reinforcer`: een verstevigd blok heeft 20 breekpunten, "three frags". Volgens `Blast` krijgt een blok 8 × (1 − afstand/3) punten. Een Remote Frag ontploft 0,55 blok van het midden van het blok waar hij tegen plakt (`RemoteChargeBlockEntity.goOff`), een sticky ongeveer even ver: dat is ongeveer 6,5 punten per frag. Twintig punten zijn dan vier frags, de kern (48 punten) acht, en steen of een ijzeren deur (6 punten) één.
+- Met de waarden in de code nu (`LASER_WIRES_MIN` 10, `LASER_WIRES_MAX` 8, jouw instelling van 25 oktober) heeft elke laserpoort 8 draden. De zin "Bigger gates have more wires" in `bypass_wires` klopt dan niet.
+- In aanbouw door andere sessies: 163 (het codepaneel: je typt de code op de toetsen van het paneel in de wereld; een vreemde die op een kern met een wachtwoord klikt, krijgt een wachtwoordvraag; de laptop aanvaardt ook de code van een computer) en 164 (de e-chest hack, met een eigen How it works-onderwerp).
+
+- [x] **Elke manier van inbreken, een eigen onderwerp** (in deze volgorde, elk één of twee animaties van 10 tot 90 seconden):
+  1. *Breaking in with frags*: frags en Remote Frags door een muur of een deur (zie hieronder).
+  2. *Cutting the power*: de stroom eraf, dan gaat de zone uit (zie hieronder).
+  3. *Past turrets and cameras*: een EMP zet ze 20 seconden uit; door rook zien ze niets. Een EMP opent geen deur (lezers en panelen doen dan niets), en een koepel beschermt wat erin staat.
+  4. *Past guards* (mijn toevoeging): buiten hun zicht blijven, een Raven-soldaat van achteren uitschakelen met een zwaard of boeien, en een flashbang tegen spelers (robots, torentjes en drones merken die niet). Zijn lichaam doorzoeken (de bewakers in de toren dragen reservekaarten).
+  5. *The Bypass Kit*: de keycardlezer (in de wereld, met de trigger-knop en de Remote, 171), het codepaneel (in de wereld, 170) en de laserpoort (zie hieronder).
+  6. *Stealing a keycard*: zakkenrollen, een kaart uit het lichaam van een speler halen, en van achteren uit iemands rugzak; en dan gewoon door de deur.
+  7. *Logging in with a password*: ter plekke op de kern (de wachtwoordvraag van 163) of met de laptop van ver (IP en wachtwoord); het wachtwoord van één forward geeft alleen dat apparaat, de code van een computer alleen de desktop van die pc (163). Waar je een wachtwoord vandaan haalt: iemand vertelt het je, het staat in een notitie in zijn bestanden, of je vindt het met de hack (169). Een fout wachtwoord komt in het logboek, de eigenaar wordt gewaarschuwd, en na een paar pogingen moet je wachten.
+  8. *Hacking a core*: de hack, twee animaties (zie hieronder).
+  9. *The e-chest hack*: het onderwerp `echest_hack` van hoofdstuk 164 (`howto/scenes/CrystalScenes.echestHack`, de items `soul_crystal`, `blood_drop`, `crystal_cradle` en `focus_laser`). De sessie van 164 zet het voorlopig bij Security; wie 168 bouwt, verandert zijn tab in Breaking in.
+  Komt er later een manier bij (bijvoorbeeld de open netwerkkabel van 148), dan krijgt die ook een onderwerp in Breaking in.
+- [x] **Het echte scherm, dat zichzelf speelt** (een nieuwe soort cue in How it works; jouw keuze): voor de laserpoort en het zakkenrollen. In plaats van één stilstaand plaatje schuift het echte scherm van de minigame in beeld en speelt het zichzelf, met een muispijl. De tekstballonnen komen op het moment dat er iets gebeurt (de muis volgt een draad, de NOTICED-meter loopt vol). Er gaat niets naar de server: het voorbeeld kent zijn eigen antwoord (vaste draden, een vaste zak), en het scherm krijgt het antwoord van het voorbeeld in plaats van van de server. Zoals de rest van How it works hangt alles af van de tijd: terugspoelen en naar een hoofdstukje springen werken, omdat het scherm opnieuw opgebouwd wordt uit een vast getal (de seed, waar de puzzel uit komt) en de stappen tot dat moment (zoals `HackTerminal.replay` al doet). Technisch: het scherm tekenen in een eigen beeld (offscreen) en dat als plaatje tonen. Niet voor de keycardlezer en het codepaneel (die speel je ingezoomd op het blok in de wereld, 171 en 170) en niet voor de hack (die mag je nooit opgelost zien).
+- [x] **De keycardlezer kraken** (een eigen animatie, in de wereld zoals hoofdstuk 171 het bouwt; nu zit hij samen met het paneel): een muur met een ijzeren deur en een lezer, jij met de Bypass Kit. Een nieuwe cue laat de camera inzoomen op een blok, zodat je ziet wat de kraker ziet (die cue gebruikt het codepaneel ook). Hoofdstukjes: (1) *Openmaken*: het deksel gaat open, de camera zoomt in, en je kiest welke kaart je namaakt (een groep van zijn netwerk). (2) *Het circuit*: in de lezer zit een printplaat met draden in rood, geel, blauw en groen; links CARD, rechts ACCEPT, en waar het signaal loopt, lichten lampjes op. Werk vanaf CARD naar rechts: draai het volgende stukje tot het aansluit (linksklik draait rechtsom, rechtsklik linksom). (3) *ALARM*: raakt het signaal een rood ALARM-punt, dan heb je één seconde om dat stukje weg te draaien; het voorbeeld laat dat één keer gebeuren en goed aflopen. (4) *De klok*: staat hij op nul, dan is het mislukt. (5) *De trigger-knop*: gelukt, en nu zit er een verborgen knop op de lezer; wie hem vindt (sneak + rechtsklik), laat de lezer een geldige kaart van die groep lezen, zo vaak als hij wil, en het diagram van de eigenaar beslist, zoals bij een echte kaart. (6) *De Remote*: wie een Receiver bij zich had, verbond ook RECEIVER en opent de lezer van ver weg met zijn Remote. (7) *De eigenaar*: een kaartnummer in zijn logboek dat niet in zijn Keycards-app staat, *tampered* in Devices, en een scheef deksel met vonkjes; met een Bypass Kit sluit hij de draden weer juist aan, en dan doen de knop en de Remote niets meer. (8) *Mislukt*: rood licht, het alarm met jouw naam, de eigenaar wordt gewaarschuwd, en die lezer laat je een minuut niet opnieuw proberen. Te lang voor één animatie: twee animaties (kraken, dan de trigger en het repareren).
+- [x] **Het codepaneel kraken** (een eigen animatie, in de wereld en ingezoomd zoals hoofdstuk 170 het bouwt; geen scherm): (1) *Stoffen*: de camera zoomt in op het paneel en je veegt met de kit over de echte toetsen; op de cijfers van de code komen afdrukken op het blok (dikker = dat cijfer zit er twee keer in). (2) *De volgorde*: je probeert een volgorde door op de toetsen te klikken; de kit hoort één klik per cijfer op de goede plek, en in je beeld staat hoeveel er goed staan, hoeveel volgordes nog kunnen en hoeveel pogingen je hebt. Het voorbeeld doet twee pogingen die niet goed zijn en laat zien hoe de klikken volgordes wegstrepen, en dan de goede. (3) *Gekraakt*: de kit typt de code op de toetsen, de deur gaat open, en jij kent de code vanaf nu. (4) *Mislukt*: geen pogingen meer (de lengte van de code + 2): het alarm, en het paneel een minuut op slot voor jou.
+- [x] **De laserpoort kraken** (zoals nu een eigen animatie, maar met het echte scherm): (1) *Openmaken*: rechtsklik op een emitter met de kit, ook een emitter zonder kern; binnen is het donker. (2) *Volg de draad*: alleen waar je muis is, licht de draad op. Begin bij LENS rechts en volg zijn draad terug naar een stekker links; de draden kruisen, dus blijf op dezelfde draad. De andere onderdelen zijn lokaas. (3) *Eén keer knippen*: kies de stekker en CUT. (4) *Goed*: de hele poort gaat uit en blijft uit, zonder alarm; Devices zegt *cut wires*, en alleen Repair wires (een Computer Chip) maakt hem weer. (5) *Fout*: een schok, de poort vijf minuten op slot voor iedereen, en het alarm als hij bij een kern hoort. Hoeveel draden een poort heeft, komt uit de config (nu altijd 8).
+- [x] **Een keycard stelen** (het zakkenrollen met het echte scherm dat zichzelf speelt, plus het lichaam en de rugzak): de rommel opzij slepen, een kaart eruit trekken, en de NOTICED-meter die vol loopt als je beweegt; een kaart uit het lichaam van een speler (iedereen mag het doorzoeken); van achteren in iemands rugzak grijpen (ook met de NOTICED-meter).
+- [x] **Met frags naar binnen**: een kleine basis met een zone, een torentje en een ijzeren deur met een lezer. Hoofdstukjes: (1) *Een zone houdt geen frag tegen*: in de zone van een ander kun je niet hakken of bouwen, maar een frag of een Remote Frag werkt wel. (2) *De eigenaar hoort het*: een Remote Frag in of vlak bij zijn zone geeft meteen een alarm met de plek (een rode markering FRAG!, niet wie het was), en elke klap in de zone komt in zijn logboek, met hoeveel blokken er weg zijn. Met een schaar maakt hij een Remote Frag onschadelijk. (3) *Kies je plek*: glas, hout en aarde vliegen er meteen uit, ook een paar tegelijk; steen en een ijzeren deur: het blok waar de frag tegen zit, met barsten eromheen; een verstevigd blok of obsidiaan: vier frags op dezelfde plek; de kern: acht (wat er dan met zijn zone en netwerk gebeurt, eerst nakijken; hij valt eruit met alles erin en blijft van de eigenaar). Welke muur verstevigd is, zie je met je bril op en een Block Reinforcer in je hand. Barsten blijven tot de eigenaar ze herstelt, en de volgende klap telt erbij. (4) *Een gat om door te lopen*: twee frags onder elkaar, of de deur zelf eruit (een ijzeren deur is één frag, verstevigd vier). (5) *Alles tegelijk*: een paar Remote Frags op de muur en één klik met de Frag Trigger, van ver weg; een Remote Frag in de klap gaat mee af. Alle getallen uit de config.
+- [x] **De stroom eraf**: een zone beschermt alleen zolang de kern stroom heeft. Een EMP naast een kabel die open ligt: de kabel geeft even geen stroom, de zone gaat uit (de eigenaar krijgt een bericht), de torentjes erachter ook, en zolang de puls duurt (nu 20 seconden) kun je gewoon hakken. Een generator kapotblazen werkt ook, en dan blijft de zone uit tot er weer stroom is. Met de les voor de eigenaar: kabels in de muur (een kabel in een volledig blok voelt geen EMP), en een batterij aan de kant van de kern.
+- [x] **De hack: wat elke stap is, niet wat je typt** (twee animaties in Breaking in: recon en breach, dan search en override; inloggen met IP en wachtwoord op je eigen kern blijft bij de Hacking Laptop in Security): eerst de laptop op de kern, het alarm, de torentjes die schieten, en dat je voortgang op de laptop staat (Esc, weglopen of doodgaan sluit alleen het scherm). Dan per stap één hoofdstukje met een plaatje van die stap zoals je hem aantreft, nooit opgelost, en een uitleg van het begrip.
+  De regel (jouw voorbeeld): uitleggen wat iets is en waarvoor het dient ("een daemon neem je over met zijn nummer uit ps"); nooit de commando's na elkaar met de waarden van het voorbeeld ("je ziet test = daemon, typ ps, zie het nummer bij test, typ override en dat nummer"). Een pijltje op een plaatje zegt wat een soort regel betekent, nooit welke regel het antwoord is. De plaatjes maakt de rondleiding met een vast getal; voor elk plaatje typt ze `clear`, zodat de stap ervoor (met zijn antwoord) niet meer in beeld staat. Het plaatje van de geheugendump dat er nu is (één fout woord, twee woorden nog mogelijk), mag blijven.
+  De teksten (goedgekeurd op 1 december; in het spel alleen Engels, nergens een Nederlandse vertaling; lange teksten in twee ballonnen):
+  1. *Recon*: "Every computer has numbered doors: *ports*. A *scan* lists them, but the firewall makes them all look closed. Its *log* remembers which door it let through, and which rule was taken back."
+  2. *Breach*: "A *memory dump* hides words between the junk; one is the password. A wrong word still helps: it shows which letters are in the right place, and words that can't be it get crossed out."
+  3. *Search*: "The security is a *daemon*: a program running in the background. *ps* lists every program with its number, its *PID*." En dan: "Some names only sound like security: decoys. The system's own config knows which one is real."
+  4. *Override*: "You don't take over a daemon by its name: you *override* it by its number from *ps*." En dan: "A *watchdog* puts the old owner back as soon as anything changes: while it watches, nobody can become the owner."
+  5. *Yours*: "Now the security takes orders from you: the core is yours."
+  Mijn toevoeging, één keer bij de eerste stap: "Stuck? Type *help*: it lists the commands of the step you're in."
+- [x] **Getallen uit de config, één formule**: elk getal in de ballonnen komt uit de config (zoals nu), en hoeveel frags een blok kost, wordt uitgerekend met dezelfde formule als `Blast` (één hulpje), zodat de animatie en het spel hetzelfde zeggen. Een test blaast een verstevigd blok op met zoveel frags en kijkt dat het dan weg is (en met één minder nog niet). Daarmee kloppen ook `frag_grenades` en `block_reinforcer` weer; het hoofdstukje "Only you see it" krijgt een titel en tekst die kloppen (iedereen met bril en Reinforcer ziet het), en "Bigger gates have more wires" volgt de config.
+- [x] **Plaatjes, rondleiding en tests**: nieuwe plaatjes (de stappen van de hack) via `-Ponly=howtopics` met een vast getal (`HowToTour.sameEveryTime`), anders wijzen de pijltjes ernaast; nakijken met `gradlew runVisualCheck -Ponly=howtoall,howto:<id>`; de test `how_it_works_scenes_are_sound` (elke tekst minstens 30 ticks, een animatie 10 tot 90 seconden: een lang onderwerp wordt twee animaties). Een test kijkt dat elk onderwerp in Breaking in zijn categorie heeft en dat het overzicht die kop direct na Security toont.
+- [x] **LEESMIJ en showcase**: de sectie "Inbreken" in LEESMIJ.md en de showcase-functie "Hacking and pickpocketing" kloppen met de nieuwe uitleg.
+
+Mijn invullingen (zeg het als je iets anders wil): Breaking in staat direct na Security; ik zette "Past guards" erbij (bewakers horen bij inbreken in de toren en de bunker); de Hacking Laptop als je eigen desktop van overal blijft bij Security, de granaten als wapen bij Weapons en de rugzakken bij Equipment; bij de minigames mag het voorbeeld de puzzel helemaal oplossen, want elke puzzel is elke keer anders; bij de hack nooit, want daar is de weg elke keer dezelfde (alleen de namen en de getallen verschillen), en een opgelost voorbeeld is dan precies het recept dat je niet wil. Geen versie-bump (een verbetering van How it works, geen nieuw blok of item) en geen nieuw protocol (alles gebeurt in je eigen spel).
+
+Nagekeken: de feiten hierboven heb ik zelf in de code nagekeken. Een controle door drie agents stopte op de limiet; alleen hun eerste vondsten zitten erin (de naam BREACH, de lengte van de ballonnen, 8 draden, wat een overname nog meer wist).
+
+Nog niet gebouwd: coderen doet een andere sessie (jouw keuze). Dit hoofdstuk is het plan daarvoor. Het codepaneel wacht op 163 en 170, de keycardlezer op 171, de wachtwoorden in de hack op 169.
+
+**Gebouwen op de goede hoogte en minder vaak (12 december, geen nieuwe versie)**: de toren nam de hoogte van het oppervlak niet over en stond op y=0 (onder de grond); nu zoekt hij een vlakke plek (vijf hoogtes, hoogstens `towerMaxSlope` blokken verschil, geen water, tot 8 plekken in de buurt) en staat zijn voet op de laagste grond. Hoe vaak komt uit de config (`[worldgen]`, standaard 10 per 5000 x 5000 voor toren, bunker, satelliet en End Lab) via een eigen plaatsing `imttech:config_spread` (een RandomSpreadStructurePlacement die het getal bij elke vraag leest; `/locate` werkt gewoon). Nagekeken in een gewone wereld (zaadje 165): de toren stond op de grond. De bunker en het End Lab controleerden de grond al; het satellietwrak is een wrak en mag half in de grond.
 ### 169. De hack gebruikt de gegevens van de kern zelf: het echte wachtwoord, de naam en de bestanden (1 december)
 
 **Gebouwd (11 december, versie 2.33, protocol 62)**: de terminal draait op de server (`HackData`, `HackTerminal.Data`, `HackScreenPayload`);
@@ -11237,8 +11417,8 @@ Jouw wens (1 december, je antwoord op een vraag van 168): "Ik wil dat het de tor
 Groot: de puzzel blijft dezelfde (dezelfde vier stappen, dezelfde commando's en hints), maar de server moet de geheimen van de kern bewaren en alleen tonen wat de hacker vindt.
 
 **Wat er nu is** (nagekeken in de code, nog niets veranderd):
-- `HackTerminal` maakt alles zelf uit één getal (de seed): de poorten, de acht woorden met het wachtwoord, de naam van de daemon en de bestanden (een briefje van Biebia aan Seppe). Op elke kern dezelfde soort puzzel, met de teksten van de toren ("BIEBIA'S INDUSTRIES // TOWER SECURITY NODE 10.4.0.1", "Welcome back, Biebia"). Je spel krijgt dat getal en speelt de hele puzzel zelf na (`HackScreen`, `HackTerminal.replay`); de server speelt hem ook na om te zien of je klaar bent (`TowerHack.handleCommand`). Je spel kent dus alle antwoorden al vanaf het begin. Dat mag nu, want het zijn verzonnen gegevens.
-- Elke kern heeft al echte gegevens (`SecurityCoreBlockEntity`): een naam (hostname), een IP, een SSH-poort, de naam van zijn daemon, de eigenaar, en mappen en bestanden (`VirtualFs`: README, notities, `security.conf` die de eigenaar mag verplaatsen en hernoemen, valstrikken). De hack gebruikt er geen enkele van. Ook de kern van de toren heeft zijn eigen bestanden (`SystemDefaults.biebiaFiles`, met onder andere `power.txt`).
+- `HackTerminal` maakt alles zelf uit één getal (de seed): de poorten, de acht woorden met het wachtwoord, de naam van de daemon en de bestanden (een briefje van DLA aan Seppe). Op elke kern dezelfde soort puzzel, met de teksten van de toren ("DLA'S INDUSTRIES // TOWER SECURITY NODE 10.4.0.1", "Welcome back, DLA"). Je spel krijgt dat getal en speelt de hele puzzel zelf na (`HackScreen`, `HackTerminal.replay`); de server speelt hem ook na om te zien of je klaar bent (`TowerHack.handleCommand`). Je spel kent dus alle antwoorden al vanaf het begin. Dat mag nu, want het zijn verzonnen gegevens.
+- Elke kern heeft al echte gegevens (`SecurityCoreBlockEntity`): een naam (hostname), een IP, een SSH-poort, de naam van zijn daemon, de eigenaar, en mappen en bestanden (`VirtualFs`: README, notities, `security.conf` die de eigenaar mag verplaatsen en hernoemen, valstrikken). De hack gebruikt er geen enkele van. Ook de kern van de toren heeft zijn eigen bestanden (`SystemDefaults.dlaFiles`, met onder andere `power.txt`).
 - Het wachtwoord staat er alleen als vingerafdruk (`SystemPassword`: salt + hash, de lengte, alleen cijfers ja/nee); de server stuurt het nooit naar iemands spel.
 - In aanbouw: 163 (een vreemde die op een kern met een wachtwoord klikt, krijgt een wachtwoordvraag; de laptop aanvaardt ook de code van een computer, en dan krijg je alleen de desktop van die pc) en 164 (`SecurityOs.isOwner` aanvaardt ook wie een Soul Link met de eigenaar heeft).
 
@@ -11246,11 +11426,11 @@ Groot: de puzzel blijft dezelfde (dezelfde vier stappen, dezelfde commando's en 
 - [x] **Een waarschuwing bij het kiezen**: overal waar je een wachtwoord kiest of verandert, staat in het Engels: "A hacker can find this password. Never use a password you use anywhere else." Gebouwd voor het wachtwoord van de kern (Settings); de codes van een computer en van een forward zijn geen kernwachtwoord en hebben hem niet.
 - [x] **De server bewaart de geheimen**: je spel rekent de puzzel niet meer zelf uit. Na elk commando stuurt de server de regels die de terminal toont, en alleen die. De laptop onthoudt nog steeds alles wat je typte, dus je voortgang blijft; de server bouwt de stand daaruit opnieuw op. De commando's, de vier stappen, Tab en de hints blijven zoals ze zijn (jouw antwoord op 168: de hints blijven).
 - [x] **Recon**: bovenaan staan de naam en het IP van die kern ("<naam> // SECURITY NODE <IP>"). De poort die voor onderhoud open staat, is de echte SSH-poort van de kern: wat je hier vindt, heb je later nodig om met de laptop in te loggen.
-- [x] **Breach**: één woord in de dump is het echte wachtwoord. De andere zeven zijn even lang en van dezelfde soort (alleen cijfers als het wachtwoord alleen cijfers is) en lijken erop, zodat een fout woord je iets leert, zoals nu. "Welcome back, Biebia" wordt de naam van de eigenaar. Daarna kent de hacker het wachtwoord: hij kan ook ter plekke (163) of met de laptop inloggen, tot de eigenaar het verandert. Een overname wist het wachtwoord, zoals nu.
+- [x] **Breach**: één woord in de dump is het echte wachtwoord. De andere zeven zijn even lang en van dezelfde soort (alleen cijfers als het wachtwoord alleen cijfers is) en lijken erop, zodat een fout woord je iets leert, zoals nu. "Welcome back, DLA" wordt de naam van de eigenaar. Daarna kent de hacker het wachtwoord: hij kan ook ter plekke (163) of met de laptop inloggen, tot de eigenaar het verandert. Een overname wist het wachtwoord, zoals nu.
 - [x] **Geen melding, wel zichtbaar voor je scripts** (jouw keuze: "nee maar je kunt dit zelf in je sever scripts coden dat je brutforece kunt detecten en dit flaggen"): de eigenaar krijgt geen bericht als iemand zijn wachtwoord vindt. Wel komt elk fout woord uit de dump in het logboek als een gewone regel voor een fout wachtwoord (soort `login_fail`, met de naam van de hacker, zoals een fout wachtwoord met de laptop nu); de goede gok komt er niet in. Zo kan de eigenaar met `when logged:` en `log.kind` zelf een script schrijven dat veel foute pogingen na elkaar opmerkt en ze met `flag(...)` markeert (hoofdstuk 138). Wordt hoofdstuk 151 gebouwd (geen automatische logs meer), dan gaat zijn trigger voor een fout wachtwoord ook af bij een fout woord in de hack. How it works (168, *Logging in with a password*) laat zo'n script zien, alleen als voorbeeld: geen kant-en-klaar programma.
 - [x] **Search**: `ls`, `cd` en `cat` tonen de echte mappen en bestanden van de kern, zoals de eigenaar ze maakte; de hacker kan alleen lezen, niets veranderen. `security.conf` staat waar de eigenaar hem zette: heeft hij hem verplaatst of hernoemd, dan moet de hacker zoeken (`cat` met alleen de naam vindt hem dan niet). Een valstrik lezen geeft het alarm, en de hacker ligt eruit voor de tijd van een valstrik, net als op de desktop (`SecurityOs.springTrap`); zijn voortgang op de laptop blijft. `ps` toont de echte daemon van de kern, de nep-daemons, en de echte apparaten van de kern (zijn torentjes, camera's en drones, met hun namen) als processen.
 - [x] **Override**: `status` toont de echte eigenaar (`owner = <zijn naam>`). De rest blijft zoals nu: de watchdog uit, jezelf eigenaar maken, en de overname wist het wachtwoord en de vertrouwde spelers.
-- [x] **De toren ook**: de kern van de toren gebruikt net zo zijn eigen gegevens (zijn bestanden met de briefjes van Biebia, zijn daemon, zijn naam). Zo werkt elke kern hetzelfde. Gebouwd: een kern met een systeem (ook die van de toren) gebruikt altijd zijn eigen gegevens.
+- [x] **De toren ook**: de kern van de toren gebruikt net zo zijn eigen gegevens (zijn bestanden met de briefjes van DLA, zijn daemon, zijn naam). Zo werkt elke kern hetzelfde. Gebouwd: een kern met een systeem (ook die van de toren) gebruikt altijd zijn eigen gegevens.
 - [x] **How it works** (168): de teksten van de hack kloppen ook hiermee, want ze zeggen wat iets is, niet wat er staat.
 - [x] **Tests**: een hack op de kern van een speler: de dump bevat het echte wachtwoord, en een fout woord geeft de letters op de goede plek; na de breach werkt het wachtwoord ter plekke en met de laptop; een verplaatste en hernoemde `security.conf` moet gezocht worden; een valstrik gooit de hacker eruit met het alarm; `ps` toont het nummer van de echte daemon; een oude kern krijgt zijn leesbare wachtwoord bij de eerste goede login; een kern zonder wachtwoord kan nog gehackt worden; de overname wist het wachtwoord; je spel krijgt nooit een regel die de hacker nog niet zag; elk fout woord geeft een `login_fail`-regel die `when logged:` ziet, de goede gok geeft geen regel en geen bericht. Gebouwd in `HackDataGameTests` (echte poort, geen wachtwoord, overname, oude kern, fout woord in het logboek); valstrik, `ps` en een verplaatste `security.conf` zijn nog niet apart getest.
 - [x] **LEESMIJ en showcase**: de uitleg van de hack (en de waarschuwing bij het wachtwoord).
@@ -11278,6 +11458,15 @@ Mijn invullingen (zeg het als je iets anders wil): je stoft met ingedrukte muisk
 
 Gebouwd op 1 december (jouw opdracht: "alles wat hiervan nog niet is gecode mag jij doen"), zonder nieuwe versie, protocol 59: `client/zoom/BlockZoom` en `mixin/CameraMixin` zetten de camera recht voor het blok (een smal beeld, de HUD en je hand even weg), `client/zoom/BlockZoomScreen` is de basis van zo een ingezoomd scherm, en `client/bypass/PanelZoomScreen` vervangt het oude FingerprintScreen. Het stof en de afdrukken staan in `InputDeviceBlockEntity` en gaan met een blokupdate naar de spelers in de buurt (ook wie later aankomt); `client/CodePanelRenderer` tekent het poeder, de afdrukken en de toets onder je muis. De server telt hooguit een veeg per tick (bericht dust) en houdt de volgorde bij (bericht key), zodat iedereen de toetsen ziet oplichten; een gekraakte code tikt de kit zichtbaar in. Een nieuwe test (`bypass_panel_dust_in_the_world`), een aangepaste (Esc telt pas na het stoffen); 730 tests groen. Nog niet met screenshots bekeken (de rondleiding `-Ponly=bypass` is aangepast). De animatie in How it works volgt met 168.
 
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw antwoord (1 december, een vraag van 168): het stoffen met de Bypass Kit gebeurt "Op het paneel in de wereld". Sinds 163 typ je een gewone code door op de toetsen van het paneel in de wereld te klikken; nu gaat ook het kraken met de kit daar, zonder scherm.
+
+Klein: een aanpassing van de minigame van hoofdstuk 12, geen nieuw systeem. Hangt af van 163 (de toetsen van het paneel in de wereld aanklikken), dat een andere sessie nu bouwt.
+
+**Wat er nu is** (nagekeken in de code, nog niets veranderd): `client/bypass/FingerprintScreen` is een eigen scherm met de toetsen. Met ingedrukte muisknop veeg je stof over de toetsen; op de cijfers van de code komen afdrukken (dikker = twee keer). Als alles gestoft is, typ je volgordes met die cijfers; de server zegt hoeveel cijfers op de goede plek staan (`BypassPayload` "guess"), en alleen hij kent de code. Pogingen: de lengte van de code + 2. Mislukt: het alarm en een minuut op slot voor jou. Gekraakt: de kit typt de code en je kent hem vanaf nu.
+
+- [x] **How it works** (168): de animatie van het codepaneel toont dit in de wereld (het blok in de scène met stof en afdrukken), niet met een scherm.
 ### 171. De keycardlezer kraken in de wereld, met een trigger die blijft tot de eigenaar hem repareert (1 december)
 
 - [x] **Kraken in de wereld, ingezoomd**: je klikt met de Bypass Kit op een lezer. Het deksel gaat open en je camera zoomt in tot de voorkant van de lezer je beeld vult. Het is een soort scherm (je kunt niet lopen en je hebt een muispijl), maar wat je ziet, is het echte blok; het circuit blijft binnen de lezer, niets zweeft erbuiten. Eerst kies je de groep (een lijstje naast de lezer), dan draai je de stukjes zoals nu: linksklik rechtsom, rechtsklik linksom. De klok en de hulpregels staan in je beeld. Esc stopt het (je camera zoomt uit), met het alarm als je al een groep koos, zoals nu; word je weggeduwd of ga je dood, dan stopt het ook.
@@ -11298,6 +11487,49 @@ Mijn invullingen (zeg het als je iets anders wil): het deksel gaat open en de ca
 
 Gebouwd op 3 december (versie 2.29, protocol 60). `client/bypass/ReaderZoomScreen` vervangt het oude CircuitScreen en gebruikt het inzoomen van 170; `client/bypass/ReaderCircuitRenderer` tekent het circuit op het blok (een printplaat met draden in vier kleuren en lampjes, het raster rechtop: CARD onder, ACCEPT boven) en het scheve deksel van een gekraakte lezer (een groene spleet en een geel draadje; de vonkjes komen uit `KeycardReaderBlock.animateTick`). De server houdt de draaiingen bij (bericht rot) en ziet zelf of het signaal ALARM raakt (een seconde) of klaar is (`bypass/Bypass`). `CircuitPuzzle.generate(seed, true)` legt een aftakking naar RECEIVER (altijd op te lossen), `CircuitPuzzle.repair` maakt van het eerste ALARM-punt de TRIGGER. `bypass/ReaderTamper` doet de verborgen knop (een hoek van de voorkant), de Remote (`ReaderRemoteItem`, `ReaderLinks`) en het kraken en repareren; de gekraakte staat staat in `InputDeviceBlockEntity` en gaat mee in het item (`imttech:reader_tamper`). Drie nieuwe tests en een aangepaste; 734 tests groen. Bekeken met `gradlew runVisualCheck -Ponly=bypass` (ingezoomd circuit, ALARM, gekraakt, het scheve deksel). De animatie in How it works volgt met 168.
 
+Uit plan_open.md erbij (22 december, door jou als klaar gemeld):
+
+Jouw wens (1 december): "Kun je ook de keycard hack minigame anders doen zodat je de game fysiek speel zoals de codepanel en dat je door wat kabels te verbinen zoals nu toegang krijgt tot een trigger zodat je die reader meerdere keren kunt triggeren zonder opnieuw te moeten hacken, dit kan de owner fixen door de minigame te spelen en de kabels weer "juist" aan te sluiten zodat de trigger knop niet meer werkt."
+
+Jouw antwoorden (1 december):
+- Het circuit: "Een hologram is goed maar maak het dan realichtis dus met kleuren rood, geel, blauw, groen en niet hologram steil, zorg dat het niet buiten het paneel gaat maar dat je camera wel inzoemt dus dat alles groter is, het is dus nog een soort GUI maar de ander spelers rond om rond zien de gebeurtenissen live op de blok maar zelf natuurlijk niet ingezoemt."
+- De trigger: "Allebij je krijgt een knop op de reader en als je een remote hebt gemaakt kan je die ook koppelen maar dat is nog net iets moeilijker want dan moet je een reciever aan de kabels bijhangen." De knop kan iedereen gebruiken die hem vindt. De Remote en de Receiver: "Ja, zo" (zoals hieronder).
+- De eigenaar merkt het in zijn logboek, in Devices en aan de lezer zelf.
+- Repareren kost de eigenaar een Bypass Kit.
+- Het codepaneel van 170 zoomt net zo in ("Ja, net zo").
+
+Groot: twee nieuwe items, een nieuwe manier van spelen (ingezoomd op het blok), en een lezer die gekraakt blijft. Een vervolg op de Bypass Kit van hoofdstuk 12 (de groepen sinds hoofdstuk 32).
+
+**Wat er nu is** (nagekeken in de code, nog niets veranderd):
+- `client/bypass/CircuitScreen` en `bypass/CircuitPuzzle`: een eigen scherm. Eerst kies je een groep, dan draai je stukjes (linksklik rechtsom, rechtsklik linksom) van CARD naar ACCEPT zonder ALARM te raken (dan heb je 1 seconde om weg te draaien), binnen 40 seconden, op een raster van 8 x 6 met 3 ALARM-punten (config [bypass]).
+- Lukt het, dan leest de lezer één keer een geldige kaart van die groep (`LogicEvents.forgedKeycard`): het diagram van de eigenaar beslist, en in zijn logboek staat een kaartnummer dat niet in zijn Keycards-app staat (sinds 115 zonder naam). Daarna is het voorbij: voor de volgende keer moet je opnieuw kraken.
+- Mislukt het: rood licht, het alarm "Someone is tampering with ..." (`LogicEvents.tampered`), en die lezer laat je een minuut niet opnieuw proberen.
+- De Frag Trigger en de Remote Frag: je koppelt een lading door er met de trigger op te klikken (of je hebt de trigger bij je als je hem plakt); het bereik is 128 blokken (`TRIGGER_RANGE`).
+- Een gekraakte laserpoort blijft uit tot Repair wires, en een weggehakte gekraakte emitter blijft gekraakt (het data component `LASER_CUT`): een voorbeeld voor een lezer die gekraakt blijft.
+- Hoofdstuk 162 (sinds 1 december op master): een kern zonder stroom doet niets. Een lezer aan zo'n kern geeft geen antwoord, en een mislukte Bypass-hack geeft dan geen alarm (de lezer flitst wel rood en gaat op slot).
+
+- [x] **How it works** (168): de animatie van de keycardlezer toont dit (de ingezoomde lezer, de knop, de Remote met de Receiver, en het repareren), met een nieuwe cue die de camera op een blok laat inzoomen; die gebruikt het codepaneel van 170 ook.
+### 176. Kleine dingen uit je showcase-notities van 18 en 19 december (grotendeels gebouwd, 19 december, versie 2.45)
+
+Uit `showcase-notities.md`. Ik heb elke notitie tegen de code gelegd: geen enkele was al gebouwd.
+
+- [x] **Handboeien (48): alleen je handen, op je rug** (showcase 118): de boeien zetten alleen je handen vast (je kunt niets meer vasthouden of gebruiken, lopen mag), de handen zitten op je rug (ook in het model), en een geboeide hoef je niet meer vast te houden. Nu bestaat er een "holder" (`Handcuffs.State.holder`) en wring je los als niemand je vasthoudt. Mijn voorstel: de vasthouder blijft als optie (slepen), maar is niet meer nodig; zonder holder blijft de geboeide staan waar hij is of loopt vrij, met alleen lege handen.
+- [x] **Vingerscanner: een echte vingerafdruk** (147): de textures van de Fingerprint Scanner (vier standen) krijgen een echte vingerafdruk met veel kleine pixels. Alleen textures (`tools/generate_textures.py`: let op dat een volledige herschrijving ~40 PNG's overschrijft).
+- [x] **Oogscanner: twee oogjes en meer detail** (147): dezelfde aanpak voor de Eye Scanner.
+- [x] **Beveiligingsapparaten zonder stroom of netwerk** (147): een lezer, codepaneel, scanner, motion sensor enzovoort: zonder stroom reageert hij niet; met stroom maar zonder netwerk (geen kabel naar de core, of de core is uit) zegt hij "no server response". Een PoE-kabel telt als stroom en netwerk samen, zolang de PoE aan de core hangt die stroom heeft. Nu bestaat de melding `bypass.imttech.msg.no_server` alleen voor de Bypass Kit.
+- [x] **Laser Sniper: geen scope, een iron sight** (126): de Sniper Scope zit nog op de Laser Sniper en zoemt niet in. Mijn voorstel: de Laser Sniper krijgt een gewone iron sight als vast onderdeel en de Sniper Scope past niet meer op lasergeweren (`Attachment.fits`); de Red Dot Sight blijft.
+- [x] **De kabelpuzzel van de lezer (160)** (jouw antwoord van 19 december: je bedoelde het hacken van de kabels bij de lezer met de Bypass Kit, dus niet een instellingenscherm): het kabelcircuit staat in `client/bypass/ReaderCircuitRenderer` (het bord, `board(...)`) en `ReaderZoomScreen`. Twee dingen: (1) de kleuren zijn rommelig: een vast palet, één kleur per soort (kabel zonder stroom, kabel met stroom, bron, doel, defecte kabel) en geen toevallige kleuren; (2) de rand van het vakje onder de muis verdwijnt als je erover gaat (de hover-markering, regel 171 van de renderer, wordt door de kabels in dat vakje overtekend): de rand moet er juist blijven, boven op de kabels. Nog niet gebouwd.
+- [x] **Filter plaatsen op de pomp en de zeef** (155): je kunt geen filter rechtsklikken (zie 178).
+
+AFGEROND (19 december, later): de kabelpuzzel van de lezer heeft een vast palet (koper zonder stroom, geel met stroom) en de witte hover-rand wordt bovenop alles getekend; de Pomp en de zeef hebben nu een filter-reactie (mesh/zand/grind), de zeef is een bak met een mesh en de pomp heeft een draaiende schroef (blockstate `running`, `tools/generate_pump_screw.py`).
+
+GEBOUWD (19 december, zonder jouw antwoorden: mijn voorstellen):
+- **Handboeien**: de boeien vertragen niet meer (`[handcuffs] slow` staat op 1, en sprinten mag weer); je handen blijven op je rug (die pose bestond al) en je kunt nog steeds niets met je handen. Een geboeide hoef je niet vast te houden: de vasthouder is een extraatje (slepen) en zonder vasthouder loopt hij vrij.
+- **Scanners**: de Fingerprint Scanner en de Eye Scanner hebben nu 32x32 plaatjes (een echte vingerafdruk met een wervel, en twee oogjes met wimpers, iris, pupil en een lichtpuntje). `tools/generate_scanner_textures_hd.py`, alleen die acht plaatjes.
+- **Geen stroom of netwerk**: zonder stroom doet een lezer, paneel of scanner niets (klikje + 'No power', dat bestond al); met stroom maar zonder netwerk of draaiende server zeggen ze nu 'No server response: ...'. De bewegingssensor zwijgt in beide gevallen, zodat hij niet elke halve seconde piept.
+- **Laser Sniper**: het kijker-onderdeel is vervangen door een iron sight (een korrel voorop met een lichtpunt, een ring achter). De Sniper Scope als attachment blijft apart bestaan (hoofdstuk 161). `tools/generate_weapon_models.py` schreef ook de modellen van het gasmasker en de gifgranaat opnieuw; die heb ik teruggezet.
+- **Filter op de zeef**: rechtsklik met een mesh zet hem in het meshvakje (een oude komt terug in je inventaris); rechtsklik met zand of grind vult het invoervak. De pomp heeft geen filter, daar gebeurt niets.
+- **Nog niet**: de kaartlezer-GUI (vraag 1: ik weet niet welk scherm je bedoelt).
 ### 178. Pomp, zeef, smelter, gietvorm en banden opnieuw, Create-achtig (groot, eerste ronde gebouwd, 19 december, versie 2.46)
 
 Jouw wens (showcase 155, 153, 156): de pomp lijkt niet op een pomp (maak hem zoals Create of Mekanism), de zeef is niet duidelijk, en de hele ijzerketen (smelter, gietvorm) is niet gepolijst en werkt niet goed; kijk hoe andere mods het doen en bespreek het met mij. De banden zijn niet soepel: neem de banden van Create als voorbeeld, maar op stroom in plaats van op RPM. Ook de textures zijn niet mooi. Een filter moet je kunnen rechtsklikken.
@@ -11311,6 +11543,18 @@ GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de Belt heeft een b
 Dit is een herontwerp, dus eerst jouw antwoorden op vragen 4 tot 8. Mijn voorstel voor de volgorde: eerst de banden (bewegende items, stroom per blok), dan pomp en zeef met duidelijke How it works-animaties, dan smelter en gietvorm.
 
 TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bochten (`BeltBlock.COURSE`, vanzelf gekozen naar de banden eromheen); schermen voor zeef, smelter en gietvorm (`MachineMenu`, `MachineScreen`: vakjes, meter, pijl en statusregel); smelter met stalen platen en een gloeiende ovendeur (`tools/generate_smelter_textures.py`); gietvorm met rand en echte ingot. Nog open: de How it works-scènes van deze onderdelen en van de security door.
+
+### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november, gebouwd 22 december, versie 2.51)
+
+Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
+
+Stand toen: er was geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
+
+- [x] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
+- [x] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
+- [x] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
+
+GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.jei.ImtJeiPlugin` (annotatie `@JeiPlugin`: JEI vindt hem zelf, zonder JEI wordt hij nooit geladen; in `build.gradle` staat JEI als `compileOnly` voor de API en als `localRuntime` voor de dev-omgeving, `jei_version` in `gradle.properties`, en een optionele afhankelijkheid in `neoforge.mods.toml`). Categorieën: **Gunsmith Table** (alle `imttech:gunsmithing`-recepten, ook die van de lasergeweer-onderdelen, met de Laser Workbench als extra plek), **Armor Workbench** (`imttech:armoring`), **Polymerizer** (kool + water uit de config, met de tijd) en **Crusher** (buskruit, koperstaaf, gebarsten blok: dat zit in code, niet in een bestand). De **Electric Furnace** is plek voor de gewone smeltrecepten. De **Reloading Bench, Suit Workbench en Compactor** hebben een uitlegtekst (ze hebben geen receptenlijst). Teksten in `en_us.json` onder `jei.imttech.*`; LEESMIJ.md heeft een stukje 'JEI'; showcase 'JEI: workbenches and machines'. Alle 818 tests groen met JEI in de dev-omgeving. Niet gezien in het spel (ik kan JEI niet openen): kijk of de lijsten en de plaatjes kloppen, en of de pijl niet over de slots valt.
 
 ## Nog nooit in het spel bekeken: nu gezien
 
@@ -11327,7 +11571,7 @@ TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bocht
 - [x] **Moeten de getallen uit `ImtBalance.java` naar een configbestand?** Ja, per wereld
       (jouw keuze op 26 september) — `d26a25e`
       120 getallen staan nu in `config/imttech-balance.toml` (kosten, schade, bereik,
-      wachttijden, verbruik; per kopje: bril, drones, satelliet, harnas, torentjes, Raven...).
+      wachttijden, verbruik; per kopje: bril, drones, satelliet, harnas, torentjes, Dla...).
       Het bestand geldt voor al je werelden; een kopie in `<wereld>/serverconfig/` geldt alleen
       voor die wereld (zo werkt NeoForge 21.1; ook de raid-instellingen staan zo). Niet erin:
       wat bij het opstarten vastligt (bescherming van het harnas, levens van wezens) en de
@@ -11338,9 +11582,9 @@ TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bocht
 - [x] Moeten de Nederlandse foutmeldingen in de gametests ook Engels? (mijn invulling: nee, die
       zie je alleen tijdens het ontwikkelen, en Nederlands leest voor jou makkelijker)
 - [x] **Nieuwe namen voor wat nog van Marvel of Star Wars komt?** (17 oktober) Jouw keuzes:
-      Bibie wordt Biebia; Hydra wordt Raven (mijn keuze: zwart met rood, zoals een raaf); de
+      Bibie wordt DLA; Hydra wordt DLA (mijn keuze: zwart met rood, zoals een raaf); de
       repulsor wordt de laser cannon; JARVIS, FRIDAY en KAREN in de hackterminal worden BiTech
-      (Biebia Technologie); Happy, Pepper (Potts) en Rhodey worden Seppe, Lotte en Jens (mijn
+      (DLA Technologie); Happy, Pepper (Potts) en Rhodey worden Seppe, Lotte en Jens (mijn
       keuze); Domino squad wordt Rookie squad en Kamino Bootcamp (mijn keuze); de prestatie
       "You shall not pass" heet nu "No trespassing". MALIBU en SHIELD in de wachtwoordlijst werden
       TUNNEL en BUNKER. Rayshield, de robotstijlen en de Ion Blaster blijven zo.
@@ -11728,3 +11972,7 @@ TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bocht
 - [x] **Hoofdstuk 178: wat doet de zeef, en waar komt het filter?** Nu zeeft hij onderdelen uit grind of zand met een mesh. Wat is niet duidelijk: wat erin moet, wat eruit komt, of het filter? Mijn voorstel: een scherm met erin, eruit, filter en voortgang, en een How it works-animatie. Antwoord (19 december): zoals bij Create en Mekanism; uitgewerkt in hoofdstuk 178 (mijn invulling).
 - [x] **Hoofdstuk 178: hoe moet de ijzerketen lopen?** Mijn voorstel: erts in de smelter (stroom), vloeibaar ijzer door een pijp naar de gietvorm, de gietvorm geeft een staaf. Wat werkt nu niet goed voor jou: de volgorde, de bediening, of het zien? Antwoord (19 december): zoals bij Create en Mekanism; uitgewerkt in hoofdstuk 178 (mijn invulling).
 - [x] **Hoofdstuk 178: welke mods nemen we als voorbeeld?** Create (banden, pomp), Mekanism (machines met scherm), Tinkers' Construct (smelter + gietvorm)? Zeg per onderdeel welke. Antwoord (19 december): zoals bij andere mods, zoals Create en Mekanism (zie hoofdstuk 178).
+### 180. Uit je showcase-notities van 19 december, 19:39 (gebouwd 19 december)
+
+- [x] **Handboeien: geen lead meer** (showcase 119): "ik wil dat de handcuff lead er niet meer is, ik wil dat je gewoon geboeid wordt maar de persoon niet meer vast hebt". Dus: geen vasthouder, geen ketting naar de handen van de ander, geen handen-vooruit-pose voor wie vasthoudt. Je boeit iemand en klaar; de geboeide loopt vrij rond met zijn handen op de rug. Wat vervalt: `Handcuffs.toggleHold`, de `holder` in `Handcuffs.State`, het stuk ketting in `CuffRenderer`, de pose `CuffArmPoses.HOLDING`, en in de config `holdDistance` en `letGo`. Los komt hij met een Handcuff Key of door lang sluipen (zoals nu). GEBOUWD: `toggleHold`, de vasthouder-logica, `hold()`, het stuk ketting in `CuffRenderer` en de handen-vooruit-pose zijn weg (`State.holder` blijft in het opgeslagen formaat, maar is altijd leeg); rechtsklik met de boeien op een geboeide doet niets; een soldaat wurmt zich na `struggleSeconds` los (jouw antwoord: goed); `holdDistance` en `letGo` zijn geen instellingen meer. Tests bijgewerkt.
+- [x] **Scanner-textures in de stijl van de andere lezers** (showcase 148): mijn 32x32 plaatjes (hoofdstuk 176) passen niet bij de keycardlezer en het codepaneel. Voorstel: terug naar 16x16 met precies dezelfde rand, hetzelfde scherm, gleuf en lampje als `keycard_reader_front`, en alleen het symbool anders (een vingerafdruk van ongeveer 10x9 pixels, de ogen twee keer 5x4). GEBOUWD (jouw antwoord: ja): 16x16 met precies de opbouw van de keycardlezer (rand, lampje, kop, scherm met het symbool in de kleur van de stand, gleuf), `tools/generate_scanner_textures_hd.py`.

@@ -1,6 +1,6 @@
 package com.senne.imttech.bouwwereld;
 
-import com.senne.imttech.raven.BiebiaBunkerStructure;
+import com.senne.imttech.dla.DlaClassicBunkerStructure;
 import com.senne.imttech.structures.BunkerLayout;
 import com.senne.imttech.structures.RoomPlacer;
 import com.senne.imttech.structures.TowerLayout;
@@ -57,10 +57,10 @@ public final class TestGebouw {
         }
         BoundingBox box;
         BlockPos standAt;
-        if (building.equals("tower")) {
-            List<String> rooms = layout.stream().map(room -> room.substring("tower/".length())).toList();
+        if (building.equals("dla_tower")) {
+            List<String> rooms = layout.stream().map(room -> room.substring("dla_tower/".length())).toList();
             // Hoofdstuk 165a stap 6: de hoogte van elke verdieping uit haar kavel (zoals hij nu is).
-            java.util.function.Function<String, Vec3i> sizeOf = room -> kavels.get("tower/" + room).size();
+            java.util.function.Function<String, Vec3i> sizeOf = room -> kavels.get("dla_tower/" + room).size();
             box = null;
             for (int i = 0; i < layout.size(); i++) {
                 box = include(box, placePiece(level, kavels, layout.get(i), spot.above(TowerLayout.baseOf(rooms, i, sizeOf)), Rotation.NONE));
@@ -71,7 +71,7 @@ public final class TestGebouw {
         }
         if (building.equals("bunker")) {
             List<String> rooms = layout.stream().map(room -> room.substring("bunker/".length())).toList();
-            BlockPos origin = BiebiaBunkerStructure.originFor(spot.below(), Rotation.NONE);
+            BlockPos origin = DlaClassicBunkerStructure.originFor(spot.below(), Rotation.NONE);
             box = mountain(level, kavels, layout, origin, ground);
             for (int i = 0; i < layout.size(); i++) {
                 BlockPos shift = StructureTemplate.transform(new BlockPos(0, 0, BunkerLayout.offsetOf(rooms, i)), Mirror.NONE,
@@ -97,7 +97,7 @@ public final class TestGebouw {
      * Hoofdstuk 165b: een gebouw met een ruggengraat (de nieuwe bunker) uit zijn regels (building.json) en de kamers zoals ze
      * nu op hun kavel staan. De bouwwereld is plat (de grond ligt vlak boven de bodem), dus de bunker zweeft: de diepste kamer
      * net boven het gras, het luik bovenaan op een eilandje gras. Hij loopt naar het noorden, weg van de straten. Met
-     * {@code /bw test raven_bunker mountain} de variant met de deur in de rotswand.
+     * {@code /bw test dla_bunker mountain} de variant met de deur in de rotswand.
      */
     private static Result buildSpine(ServerLevel level, Kavels kavels, String building,
                                      com.senne.imttech.structures.BuildingRules rules, List<String> wanted, BlockPos spot) {
@@ -146,7 +146,7 @@ public final class TestGebouw {
         // Een eilandje gras rond de ingang, om op te staan (het luik ligt anders in de lucht).
         com.senne.imttech.structures.SpinePlan.Placed first = turned.getFirst();
         BoundingBox entrance = first.box(sizeOf.apply(first.room())).moved(shift.getX(), shift.getY(), shift.getZ());
-        // Ondergronds ligt de grondlaag van het luik twee lagen onder zijn bovenkant (zie RavenBunkerStructure.surfaceLayer).
+        // Ondergronds ligt de grondlaag van het luik twee lagen onder zijn bovenkant (zie DlaBunkerStructure.surfaceLayer).
         int islandY = variant.equals("underground") ? entrance.maxY() - 2 : shift.getY() - 1;
         BoundingBox island = new BoundingBox(entrance.minX() - 6, islandY, entrance.minZ() - 6, entrance.maxX() + 6, islandY,
                 entrance.maxZ() + 6);
@@ -194,9 +194,9 @@ public final class TestGebouw {
     private static List<String> layout(Kavels kavels, String building, List<String> wanted) {
         List<String> result = new ArrayList<>();
         Random random = new Random();
-        if (building.equals("tower")) {
+        if (building.equals("dla_tower")) {
             List<String> rooms = wanted.isEmpty() ? TowerLayout.random(random) : withEnds(TowerLayout.LOBBY, wanted, TowerLayout.TOP);
-            rooms.forEach(room -> result.add("tower/" + room));
+            rooms.forEach(room -> result.add("dla_tower/" + room));
         } else if (building.equals("bunker")) {
             List<String> rooms = wanted.isEmpty() ? BunkerLayout.random(random) : withEnds(BunkerLayout.ENTRANCE, wanted, BunkerLayout.VAULT);
             rooms.forEach(room -> result.add("bunker/" + room));

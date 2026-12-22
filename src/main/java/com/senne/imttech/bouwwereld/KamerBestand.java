@@ -55,7 +55,7 @@ import org.jetbrains.annotations.Nullable;
  *   worden de kabels weer markers.</li>
  *   <li><b>Eigenaars eruit</b>: wat jij in de bouwwereld neerzet, is van jou (een lezer, een torentje, een relais...).
  *   In het bestand mag dat niet: dan zou elk gebouw in elke wereld van jou zijn. Dus gaan "Owner", "OwnerName" en
- *   andere verwijzingen naar spelers of wezens eruit, en een kern gaat terug naar "van niemand" (Biebia's systeem; wat
+ *   andere verwijzingen naar spelers of wezens eruit, en een kern gaat terug naar "van niemand" (DLA's systeem; wat
  *   je op de kern programmeert, gaat in stap 3 mee).</li>
  * </ul>
  */
@@ -63,10 +63,10 @@ public final class KamerBestand {
     private KamerBestand() {}
 
     /** De oude gebouwen uit één stuk (tests en showcase gebruiken ze nog) en het lege bestand: geen kavel. */
-    private static final Set<String> NOT_A_ROOM = Set.of("biebia_tower", "biebia_bunker", "empty");
+    private static final Set<String> NOT_A_ROOM = Set.of("dla_tower", "dla_classic_bunker", "empty");
 
     /**
-     * Gebouwen die niet meer in nieuwe stukken wereld komen (hoofdstuk 165b: de oude bunker, opgevolgd door raven_bunker). Hun
+     * Gebouwen die niet meer in nieuwe stukken wereld komen (hoofdstuk 165b: de oude bunker, opgevolgd door dla_bunker). Hun
      * bestanden blijven (voor werelden waar zo'n gebouw half staat), maar in de bouwwereld staan ze niet meer.
      */
     public static final Set<String> RETIRED = Set.of("bunker");
@@ -132,8 +132,8 @@ public final class KamerBestand {
 
     private static int buildingRank(String building) {
         return switch (building) {
-            case "tower" -> 0;
-            case "bunker", "raven_bunker" -> 1;
+            case "dla_tower" -> 0;
+            case "bunker", "dla_bunker" -> 1;
             default -> 2;
         };
     }
@@ -146,7 +146,7 @@ public final class KamerBestand {
         if (rules != null && rules.stack.equals("spine")) {
             return rules.rank(room);
         }
-        if (building.equals("tower")) {
+        if (building.equals("dla_tower")) {
             if (room.equals(TowerLayout.LOBBY)) {
                 return 0;
             }

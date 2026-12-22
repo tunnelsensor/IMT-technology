@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Hoofdstuk 165b: de nieuwe bunker van Biebia's blijft helemaal "lopen" zolang er een speler in is. De bunker is ongeveer
+ * Hoofdstuk 165b: de nieuwe bunker van DLA's blijft helemaal "lopen" zolang er een speler in is. De bunker is ongeveer
  * 150 blokken lang; sta je bij het luik, dan ligt de kern (met de programma's die het luik en de poorten openen), de
  * stroomkamer en de serverruimte vaak buiten het stuk wereld dat Minecraft rond jou laat draaien. Dan deed een lezer bij de
  * ingang niets.
@@ -29,7 +29,7 @@ public final class BuildingKeeper {
     private BuildingKeeper() {}
 
     /** De gebouwen die als één geheel draaien zolang er iemand in is. */
-    private static final Set<ResourceLocation> KEPT = Set.of(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "raven_bunker"));
+    private static final Set<ResourceLocation> KEPT = Set.of(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "dla_bunker"));
 
     /** Zo vaak (ticks) kijken we. */
     private static final int EVERY = 20;

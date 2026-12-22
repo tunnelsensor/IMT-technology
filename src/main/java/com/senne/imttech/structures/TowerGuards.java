@@ -8,7 +8,7 @@ import com.senne.imttech.logic.program.GraphConverter;
 import com.senne.imttech.logic.program.LogicProgram;
 import com.senne.imttech.logic.program.ProgramKind;
 import com.senne.imttech.logic.program.ScriptParser;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.registry.ModEntities;
 import com.senne.imttech.registry.ModItems;
 import com.senne.imttech.security.SecurityCoreBlockEntity;
@@ -26,22 +26,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 /**
- * De bewakers van een Biebia's Industries Tower en wat ze op zak hebben (hoofdstuk 54, jouw notitie: "al
+ * De bewakers van een DLA Tower en wat ze op zak hebben (hoofdstuk 54, jouw notitie: "al
  * geconfigureerde keycards die je kunt krijgen van de guards die je toevoegt, makkelijker door de security").
  *
- * - Een <b>guard</b> (de markering "raven_guard" in de lobby en voor de generatorkamer, zie tools/bouwwereld.py)
- *   is een Raven-soldaat die bij zijn dood een keycard van de toren laat vallen: geschreven op de kern van de toren, in de
+ * - Een <b>guard</b> (de markering "dla_guard" in de lobby en voor de generatorkamer, zie tools/bouwwereld.py)
+ *   is een DLA-soldaat die bij zijn dood een keycard van de toren laat vallen: geschreven op de kern van de toren, in de
  *   groep "staff". De kern krijgt die groep en de kaart pas op dat moment (de kern weet pas in de wereld wat zijn IP is).
- * - Biebia's kern (een kern van niemand) krijgt bij zijn eerste tick het diagram <b>"Generator room"</b>: een staff-kaart
+ * - DLA's kern (een kern van niemand) krijgt bij zijn eerste tick het diagram <b>"Generator room"</b>: een staff-kaart
  *   op de lezer "Power door" zet de poort van rayshields "Power gate" acht seconden uit; een andere kaart geeft alarm.
  *   Dat is meteen een voorbeeld van hoe lezers, groepen en diagrammen samenwerken: hack de toren en kijk in de app
  *   Logic. De lezer heet al zo (zijn naam staat in het bouwbestand); de zenders krijgen hun naam hier, want een kern
- *   van niemand heeft geen eigenaar met een apparatenlijst (zie {@link #refreshBiebiaDevices}).
+ *   van niemand heeft geen eigenaar met een apparatenlijst (zie {@link #refreshDlaDevices}).
  */
 public final class TowerGuards {
     private TowerGuards() {}
 
-    public static final String GUARD = "raven_guard";
+    public static final String GUARD = "dla_guard";
     public static final String STAFF = "staff";
     public static final String PROGRAM = "Generator room";
     public static final String POWER_DOOR = "Power door";
@@ -67,7 +67,7 @@ public final class TowerGuards {
 
     /**
      * Een lezer en de poort die hij opent: de zenders binnen GATE_REACH van een lezer met deze naam komen in deze groep, en
-     * het diagram dat de poort opent (null = al geïnstalleerd door {@link #installBiebiaLogic}).
+     * het diagram dat de poort opent (null = al geïnstalleerd door {@link #installDlaLogic}).
      */
     private record Gate(String door, String group, @org.jetbrains.annotations.Nullable String program,
                         @org.jetbrains.annotations.Nullable String source) {}
@@ -76,10 +76,10 @@ public final class TowerGuards {
             new Gate(POWER_DOOR, POWER_GATE, null, null),
             new Gate(LAB_DOOR, LAB_GATE, LAB_DOOR, LAB_SOURCE));
 
-    /** Hoofdstuk 60: Biebia's tweede diagram: een robot of drone meldt "contact" of "man down", en iedereen komt. */
+    /** Hoofdstuk 60: DLA's tweede diagram: een robot of drone meldt "contact" of "man down", en iedereen komt. */
     public static final String SECURITY = "Security";
     public static final String SECURITY_SOURCE = """
-            # Biebia's security: a guard robot or drone that has someone (or finds a body)
+            # DLA's security: a guard robot or drone that has someone (or finds a body)
             # sends a message; every guard and drone of the tower comes to its spot.
             when message("contact"):
                 log("Contact reported by " + sender.name)
@@ -105,7 +105,7 @@ public final class TowerGuards {
                     alarm("Unknown card at the generator room")
             """;
 
-    /** Een bewaker met een keycard op zak, op deze plek (zoals BiebiaBunkerPiece.spawnSoldier, plus de kaart). */
+    /** Een bewaker met een keycard op zak, op deze plek (zoals DlaClassicBunkerPiece.spawnSoldier, plus de kaart). */
     public static void spawnGuard(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
         spawnGuard(level, pos, random, List.of());
     }
@@ -116,10 +116,10 @@ public final class TowerGuards {
     }
 
     /** Hoofdstuk 165a stap 5: een bewaker uit een spawnblok: zijn kijkrichting, route en de kaart die hij draagt. */
-    public static @org.jetbrains.annotations.Nullable RavenSoldierEntity spawnGuard(ServerLevelAccessor level, BlockPos pos, float yaw,
+    public static @org.jetbrains.annotations.Nullable DlaSoldierEntity spawnGuard(ServerLevelAccessor level, BlockPos pos, float yaw,
             List<BlockPos> route, String groups, String label, int colour) {
         ServerLevel serverLevel = level.getLevel();
-        RavenSoldierEntity soldier = ModEntities.RAVEN_SOLDIER.get().create(serverLevel);
+        DlaSoldierEntity soldier = ModEntities.DLA_SOLDIER.get().create(serverLevel);
         if (soldier == null) {
             return null;
         }
@@ -168,7 +168,7 @@ public final class TowerGuards {
             }
         }
         LogicStore.Card card = store.issue(label == null || label.isBlank() ? "Staff pass" : label.strip(),
-                colour >= 1 && colour <= 8 ? colour : 2, "Biebia", wanted.getFirst());
+                colour >= 1 && colour <= 8 ? colour : 2, "DLA", wanted.getFirst());
         if (card == null) {
             return ItemStack.EMPTY;
         }
@@ -181,8 +181,8 @@ public final class TowerGuards {
         return stack;
     }
 
-    /** Het diagram en de groep van Biebia's kern (bij zijn eerste tick, zie SecurityCoreBlockEntity.ensureSystem). */
-    public static void installBiebiaLogic(LogicStore store) {
+    /** Het diagram en de groep van DLA's kern (bij zijn eerste tick, zie SecurityCoreBlockEntity.ensureSystem). */
+    public static void installDlaLogic(LogicStore store) {
         if (!store.hasGroup(STAFF)) {
             store.addGroup(STAFF, "");
         }
@@ -198,12 +198,12 @@ public final class TowerGuards {
 
     /**
      * Het netwerk van een kern van niemand: de laserpoorten bij een lezer "Power door" zitten in de groep "Power gate" (zo
-     * schakelt Biebia's diagram ze). Sinds hoofdstuk 158 staat dat in het netwerkboek van de kern (zie NetworkBooks), dus wie
+     * schakelt DLA's diagram ze). Sinds hoofdstuk 158 staat dat in het netwerkboek van de kern (zie NetworkBooks), dus wie
      * de kern hackt, houdt die groep. Hoofdstuk 164: net zo de lezer "Lab door" en de poort "Lab gate" van het End Lab; staat
      * zo'n lezer bij de kern, dan krijgt de kern ook het diagram dat die poort opent (een toren heeft er geen, en krijgt het
      * dus ook niet).
      */
-    public static void refreshBiebiaDevices(ServerLevel level, SecurityCoreBlockEntity core) {
+    public static void refreshDlaDevices(ServerLevel level, SecurityCoreBlockEntity core) {
         if (core.ownerId() != null || core.systemId() == null) {
             return;
         }

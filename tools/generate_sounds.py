@@ -518,9 +518,9 @@ def comms_message():
     return finish(total, peak=0.5)
 
 
-def raven_radio():
+def dla_radio():
     """
-    De radio van een Raven-soldaat (hoofdstuk 60): een klik, een korte squelch van ruis en een piepje: er begint een
+    De radio van een DLA-soldaat (hoofdstuk 60): een klik, een korte squelch van ruis en een piepje: er begint een
     gesprek. Je hoort hem bij de soldaat die roept, en zachtjes bij jezelf als de coms iets zeggen.
     """
     total = np.zeros(int(RATE * 0.7))
@@ -1696,6 +1696,39 @@ def backpack_zip():
     return finish(total, peak=0.5)
 
 
+def vault_door_slide(opening):
+    """
+    Hoofdstuk 182: de vault door schuift in 1,5 s (VAULT_DOOR_SLIDE_TICKS = 30). Een lage motor die aanloopt,
+    metaal dat over metaal schuurt, en aan het eind een zware klonk (open: de bladen in de zijkant; dicht: de
+    grendels schieten erin, met een tweede, hogere klik).
+    """
+    duration = 1.5
+    t = seconds(duration)
+    n = len(t)
+    ramp = np.sin(np.linspace(0, np.pi, n)) ** 0.7
+    # Motor: een brom die iets omhoog (open) of omlaag (dicht) loopt.
+    hz = np.linspace(48, 62, n) if opening else np.linspace(62, 48, n)
+    motor = np.sin(2 * np.pi * np.cumsum(hz) / RATE) * 0.5 + np.sin(2 * np.pi * np.cumsum(hz * 2.01) / RATE) * 0.2
+    # Schuren: gefilterde ruis met een langzaam trillen, zo lang als de beweging.
+    grind = bandpass(noise(duration), 180, 1400, order=3) * (0.55 + 0.45 * np.sin(2 * np.pi * 9 * t)) * 0.5
+    body = (motor * 0.7 + grind) * ramp
+    thunk_at = duration - 0.18
+    clunk = lowpass(noise(0.22), 420) * decay(0.22, 14) * 1.6 + np.sin(2 * np.pi * 55 * seconds(0.22)) * decay(0.22, 10) * 0.9
+    total = mix(body, place(np.zeros(n), clunk, thunk_at))
+    if not opening:
+        click = bandpass(noise(0.05), 1800, 5200) * decay(0.05, 70) * 0.9
+        total = mix(total, place(np.zeros(n), click, thunk_at + 0.07))
+    return finish(total, peak=0.8)
+
+
+def vault_door_open():
+    return vault_door_slide(True)
+
+
+def vault_door_close():
+    return vault_door_slide(False)
+
+
 SOUNDS = {
     "imt_boot": imt_boot,
     "imt_shutdown": imt_shutdown,
@@ -1720,7 +1753,7 @@ SOUNDS = {
     "satellite_impact": satellite_impact,
     "comms_message": comms_message,
     "comms_ping": comms_ping,
-    "raven_radio": raven_radio,
+    "dla_radio": dla_radio,
     "laser_cannon_arm": laser_cannon_arm,
     "laser_cannon_disarm": laser_cannon_disarm,
     "laser_cannon_fire": laser_cannon_fire,
@@ -1805,6 +1838,8 @@ SOUNDS = {
     "backpack_zip": backpack_zip,
     "plate_hit": plate_hit,
     "plate_crack": plate_crack,
+    "vault_door_open": vault_door_open,
+    "vault_door_close": vault_door_close,
 }
 
 

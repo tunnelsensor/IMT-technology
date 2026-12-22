@@ -49,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
  * hartjes worden groen (het gewone gif-effect, maar zo kort dat het zelf geen schade doet, zie {@link #POISON_LOOK_TICKS}).
  * Een speler met een masker waarvan de filter nog niet op is, merkt niets; zijn filter loopt dan leeg (zie GasMasks).
  *
- * <b>Wie het merkt</b> (mijn invulling): spelers (niet in creative of spectator) en levende wezens zoals de Raven-soldaten,
+ * <b>Wie het merkt</b> (mijn invulling): spelers (niet in creative of spectator) en levende wezens zoals de DLA-soldaten,
  * bewakers, dieren en dorpelingen. Machines niet (robots, drones, de RC Car: alles wat een EMP uitschakelt), en ook wezens die
  * Minecraft immuun maakt voor gif niet (zombies, skeletten, spinnen...). Het gas kiest geen kant: het raakt ook jou en je
  * vrienden (zoals een flashbang).

@@ -167,11 +167,11 @@
       }
     ]
   },
-  "raven.radio": {
-    "subtitle": "subtitles.imttech.raven.radio",
+  "dla.radio": {
+    "subtitle": "subtitles.imttech.dla.radio",
     "sounds": [
       {
-        "name": "imttech:raven_radio"
+        "name": "imttech:dla_radio"
       }
     ]
   },
@@ -220,6 +220,22 @@
     "sounds": [
       {
         "name": "imttech:imt_confirm"
+      }
+    ]
+  },
+  "vault.door_open": {
+    "subtitle": "subtitles.imttech.vault.door_open",
+    "sounds": [
+      {
+        "name": "imttech:vault_door_open"
+      }
+    ]
+  },
+  "vault.door_close": {
+    "subtitle": "subtitles.imttech.vault.door_close",
+    "sounds": [
+      {
+        "name": "imttech:vault_door_close"
       }
     ]
   },

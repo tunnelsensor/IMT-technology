@@ -5,6 +5,7 @@ import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.energy.PowerConnectable;
 import com.senne.imttech.energy.PowerGrid;
 import com.senne.imttech.registry.ModBlocks;
+import com.senne.imttech.registry.ModSounds;
 import com.senne.imttech.shield.ImtSwitchable;
 import java.util.ArrayList;
 import java.util.List;
@@ -353,10 +354,10 @@ public class VaultDoorBlock extends Block implements PowerConnectable, EntityBlo
         }
     }
 
+    /** Hoofdstuk 182: een eigen sleepgeluid (motor, schuren en een klonk aan het eind), zo lang als de beweging. */
     private static void sound(ServerLevel level, BlockPos pos, boolean open) {
-        level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0f,
-                0.5f);
-        level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5f, open ? 0.6f : 0.5f);
+        level.playSound(null, pos, open ? ModSounds.VAULT_DOOR_OPEN.get() : ModSounds.VAULT_DOOR_CLOSE.get(), SoundSource.BLOCKS,
+                1.2f, 1.0f);
     }
 
     private static double upkeep() {

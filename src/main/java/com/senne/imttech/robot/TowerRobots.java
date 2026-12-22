@@ -25,26 +25,26 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * De bewakersrobots van Biebia in een Biebia's Industries Tower (hoofdstuk 60, stap 7, jouw antwoord 6: "in de toren
- * zijn het robots en drones van Biebia met een programma"). Zoals TowerDrones voor de hangar: een kern van niemand zet
+ * De bewakersrobots van DLA in een DLA Tower (hoofdstuk 60, stap 7, jouw antwoord 6: "in de toren
+ * zijn het robots en drones van DLA met een programma"). Zoals TowerDrones voor de hangar: een kern van niemand zet
  * één keer een guard robot op de Robot Docks van de toren (twee in de lobby bij de lift, twee op de
  * beveiligingsverdieping voor de schermenwand), met Scan, Face Recognition, Laser en Pathfinding, in de squad
  * {@link #SQUAD} en met het programma <b>Tower guard</b> (hieronder): rondjes lopen, gaan kijken bij lawaai, "contact"
- * melden aan Biebia's kern als hij iemand heeft (die geeft de hele squad en de drones de opdracht "alarm", zie
+ * melden aan DLA's kern als hij iemand heeft (die geeft de hele squad en de drones de opdracht "alarm", zie
  * TowerGuards.SECURITY_SOURCE), "man down" bij een lichaam. Ze zijn van niemand (iedereen is een vreemde, ze schieten
  * ook zonder PvP), en wie de toren hackt, krijgt ze (TowerHack). Een robot die kapot gaat, komt niet terug.
  */
 public final class TowerRobots {
     private TowerRobots() {}
 
-    /** Hoe Biebia zijn programma noemde (zo staat het in de app Robots). */
+    /** Hoe DLA zijn programma noemde (zo staat het in de app Robots). */
     public static final String PROGRAM_NAME = "Tower guard";
     /** De squad van de bewakersrobots (de drones heten "Tower drones"). */
     public static final String SQUAD = "Tower guards";
 
-    /** Biebia's programma: zoals een bewaker in Hitman, in zijn eigen taal. Hack de toren en lees het in de app Logic. */
+    /** DLA's programma: zoals een bewaker in Hitman, in zijn eigen taal. Hack de toren en lees het in de app Logic. */
     public static final String PROGRAM = """
-            # Biebia's guards: patrol the floor, go and look when you hear something,
+            # DLA's guards: patrol the floor, go and look when you hear something,
             # call the others when you have someone, and report a body.
             facePin = pin(2)
             laserPin = pin(3)
@@ -86,20 +86,20 @@ public final class TowerRobots {
     private static final int REACH_DOWN = 80;
     private static final int REACH_UP = 16;
 
-    /** Wat Biebia op hun printplaat soldeerde (zoals bij de drones): Scan 1, Face Recognition 2, Laser 3, Pathfinding 4. */
+    /** Wat DLA op hun printplaat soldeerde (zoals bij de drones): Scan 1, Face Recognition 2, Laser 3, Pathfinding 4. */
     public static BotBoard board() {
         return BotBoard.EMPTY.with(1, BotModule.SCAN.id()).with(2, BotModule.FACE_RECOGNITION.id())
                 .with(3, BotModule.LASER.id()).with(4, BotModule.PATHFINDING.id());
     }
 
-    /** Biebia's programma, als robotprogramma. */
+    /** DLA's programma, als robotprogramma. */
     public static LogicProgram program() {
         return new LogicProgram(PROGRAM_NAME, true, GraphConverter.toGraph(ScriptParser.parse(PROGRAM, ProgramKind.ROBOT), null),
                 PROGRAM, ProgramKind.ROBOT);
     }
 
     /**
-     * Zet Biebia's robots op de lege Robot Docks rond deze kern (van onder naar boven), hooguit {@code towerRobots}.
+     * Zet DLA's robots op de lege Robot Docks rond deze kern (van onder naar boven), hooguit {@code towerRobots}.
      * Alleen docks in een stuk wereld dat nu geladen is. Geeft hoeveel robots er kwamen.
      */
     public static int fill(ServerLevel level, SecurityCoreBlockEntity core) {
@@ -141,7 +141,7 @@ public final class TowerRobots {
         return placed;
     }
 
-    /** Eén robot van Biebia op dit dock: aan, met een volle batterij, zijn printplaat, zijn squad en zijn programma. */
+    /** Eén robot van DLA op dit dock: aan, met een volle batterij, zijn printplaat, zijn squad en zijn programma. */
     private static GuardRobotEntity place(ServerLevel level, RobotDockBlockEntity dock) {
         BlockPos pos = dock.getBlockPos();
         BlockState state = level.getBlockState(pos);
@@ -150,7 +150,7 @@ public final class TowerRobots {
     }
 
     /**
-     * Een robot van Biebia op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met een volle batterij,
+     * Een robot van DLA op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met een volle batterij,
      * deze printplaat, dit programma (of geen), deze squad en een naam die nog niet bestaat ("Tower guard 3"). Met een dock:
      * daarop, en dat is zijn thuis.
      */
@@ -188,20 +188,20 @@ public final class TowerRobots {
         return robot;
     }
 
-    /** Biebia's robots in het gebied van deze kern (die van niemand zijn). */
+    /** DLA's robots in het gebied van deze kern (die van niemand zijn). */
     private static List<GuardRobotEntity> of(ServerLevel level, SecurityCoreBlockEntity core) {
         return level.getEntitiesOfClass(GuardRobotEntity.class, core.area(),
                 robot -> robot.isAlive() && robot.owner() == null && SecurityCores.coreAt(level, robot.blockPosition()) == core);
     }
 
-    /** Het alarm: iemand begint de kern te hacken. Biebia's robots krijgen de opdracht "alarm", met zijn plek. */
+    /** Het alarm: iemand begint de kern te hacken. DLA's robots krijgen de opdracht "alarm", met zijn plek. */
     public static void alarm(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer intruder) {
         for (GuardRobotEntity robot : of(level, core)) {
             robot.brain().order("alarm", intruder.blockPosition());
         }
     }
 
-    /** De toren is gehackt: Biebia's robots zijn nu van de hacker (zoals de drones, zie TowerDrones.handOver). */
+    /** De toren is gehackt: DLA's robots zijn nu van de hacker (zoals de drones, zie TowerDrones.handOver). */
     public static void handOver(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer player) {
         BotNetwork network = BotNetwork.get(level);
         for (GuardRobotEntity robot : of(level, core)) {

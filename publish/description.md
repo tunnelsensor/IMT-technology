@@ -9,7 +9,7 @@ bunkers to raid.
 ## Getting started
 
 - **The glasses cannot be crafted.** The only pair in your world lies in the vault at the top of
-  a **Biebia's Industries Tower**, a 110-block skyscraper with a glowing logo and a blue beam
+  a **DLA Tower**, a 110-block skyscraper with a glowing logo and a blue beam
   from its crown that you can see from far away.
 - The tower is guarded. A laser hall with rayshields, a detour with hidden switches, security
   turrets, four programmed security drones, and a trap in front of the vault chest stand between
@@ -28,6 +28,10 @@ bunkers to raid.
   report. Ride a transport drone or fly with the autopilot.
 - An orbital satellite with three fire modes (precision missile, bombardment, sweeping laser)
   that you upgrade by sending parts up with drones.
+- The glasses think on **your own datacenter**: satellite strikes, ore scans, drone orders, hacking and
+  navigation use its CPU/GPU and RAM, and waypoints are stored on its SSDs. A busy or too weak datacenter
+  refuses a request (it costs nothing). Above the Nether and End there is no orbit, so only the drones you
+  take through the portal can work there. The ore scan waits a minute.
 - Waypoints, pings and comms between glasses wearers. Illusions: fake walls, a fake army,
   an invisible field.
 

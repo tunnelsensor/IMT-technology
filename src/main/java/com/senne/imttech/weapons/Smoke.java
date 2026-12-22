@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * De rookwolken van de Smoke Grenade (hoofdstuk 35). Jouw keuze: de rook blokkeert het zicht van "alles wat kijkt":
- * robots, turrets en drones (en de Raven-soldaten) zien niemand in of achter de rook. Wat jij ziet, zijn de
+ * robots, turrets en drones (en de DLA-soldaten) zien niemand in of achter de rook. Wat jij ziet, zijn de
  * rookdeeltjes in je spel (zie client/weapons/SmokeView); hier houdt de server bij waar de wolken hangen, zodat
  * machines er niet doorheen kijken (zie {@link #blocks}).
  *

@@ -173,9 +173,9 @@ public final class BackpackScenes {
         s.remove(down);
         Vec3 them = new Vec3(5.2, 1.0, 3.2);
         Vec3 sneak = new Vec3(5.2, 1.0, 4.5);
-        CompoundTag raven = new CompoundTag();
-        raven.putString("Profile", "DLA-2741");
-        s.person("them", raven, HowToSceneBuilder.UNTIL_END, 0, 180.0f, Map.of(),
+        CompoundTag dla = new CompoundTag();
+        dla.putString("Profile", "DLA-2741");
+        s.person("them", dla, HowToSceneBuilder.UNTIL_END, 0, 180.0f, Map.of(),
                 wearing(withPouches(pack(BackpackItem.Size.PATROL, 0x6B5A3A))), them);
         CompoundTag crouch = new CompoundTag();
         crouch.putBoolean("Crouch", true);

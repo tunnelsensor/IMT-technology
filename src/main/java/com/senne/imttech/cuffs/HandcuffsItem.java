@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * De handboeien (hoofdstuk 48). Rechtsklik op een speler, een Raven-soldaat of een guard robot en houd de knop
+ * De handboeien (hoofdstuk 48). Rechtsklik op een speler, een DLA-soldaat of een guard robot en houd de knop
  * ongeveer twee seconden vast ({@code [handcuffs] holdSeconds}): dan gaan de boeien om, en jij houdt hem vast. Is hij
  * weerloos (verblind door een flashbang, in slaap, bijna dood, een robot die neerligt), dan gaat het meteen. Rechtsklik
  * op wie al geboeid is: niets (sinds hoofdstuk 180 houd je niemand meer vast). Eén paar boeien per persoon;

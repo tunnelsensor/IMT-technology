@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
  * schouderbanden over je schouders en voor je borst, met een borstband (en bij de Rucksack een heupband): de modellen
  * models/backpack/straps.json en hip_belt.json.
  *
- * Het lichaam van een speler (stap 4) en een Raven-soldaat met een rugzak (stap 5) tekenen hem met
+ * Het lichaam van een speler (stap 4) en een DLA-soldaat met een rugzak (stap 5) tekenen hem met
  * {@link #renderOnBack}.
  */
 public class BackpackLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {

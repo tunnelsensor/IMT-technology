@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * De puzzel achter de hack van een Biebia's Industries Tower: een nep-terminal waar je commando's in typt
+ * De puzzel achter de hack van een DLA Tower: een nep-terminal waar je commando's in typt
  * (jouw wens, 27 september: typen, zoeken naar de open poort, inbreken, het beveiligingsprogramma
  * vinden en overnemen, met verschillende soorten puzzels).
  *
@@ -81,7 +81,7 @@ public final class HackTerminal {
             "CANNON", "BEACON", "PISTON", "PROTON", "PHOTON", "CARBON", "BUTTON", "LEGION", "FUSION", "VISION",
             "MOTION", "OPTION",
             "SIGNAL", "PORTAL", "NEURAL", "VECTOR", "SENSOR", "DOCTOR", "MIRROR",
-            "BITECH", "BIEBIA", "COFFEE", "TUNNEL", "BUNKER", "STRIKE", "ORBITS", "CIPHER", "SYSTEM", "MATRIX",
+            "BITECH", "DLA", "COFFEE", "TUNNEL", "BUNKER", "STRIKE", "ORBITS", "CIPHER", "SYSTEM", "MATRIX",
             "TITANS", "DRONES", "SECURE", "ACCESS", "BREACH", "KERNEL", "BINARY", "ARMORS", "VAULTS", "LAUNCH"};
     /** Zoveel woorden staan er in een dump (het wachtwoord meegeteld). */
     private static final int DUMP_WORDS = 8;
@@ -127,7 +127,7 @@ public final class HackTerminal {
     /** Hoe de speler heet: dat moet de nieuwe eigenaar worden. */
     private final String playerName;
     private boolean watchdog = true;
-    private String owner = "biebia-industries";
+    private String owner = "dla-industries";
 
     // SHELL
     private final String guard;
@@ -207,7 +207,7 @@ public final class HackTerminal {
             processes.put(proc, pid);
         }
         // De README staat bovenaan in de map waar je binnenkomt: stap voor stap wat je moet doen.
-        // Een briefje van Biebia aan Seppe: geen kant-en-klare commando's, wel alle aanwijzingen.
+        // Een briefje van DLA aan Seppe: geen kant-en-klare commando's, wel alle aanwijzingen.
         if (data != null) {
             files.putAll(data.files());
             dirs.addAll(data.dirs());
@@ -229,18 +229,18 @@ public final class HackTerminal {
                 + "watchdog keeps putting the owner back, so shut that thing up first. Then make\n"
                 + "yourself the owner. Type 'help' in there if you get lost.\n"
                 + "And do NOT kill it. It just comes back angrier.\n"
-                + "- Biebia");
-        files.put("/home/biebia/notes.txt", "TODO: rename the security daemon (again).\n"
+                + "- DLA");
+        files.put("/home/dla/notes.txt", "TODO: rename the security daemon (again).\n"
                 + "Jens keeps killing it by name. New name is in /etc/security.conf.\n"
                 + "Also: stop leaving the maintenance port open. - T");
-        files.put("/etc/security.conf", "# Biebia's Industries tower security\ndaemon = " + guard
+        files.put("/etc/security.conf", "# DLA tower security\ndaemon = " + guard
                 + "\nwatchdog = on\nrestart_on_kill = true\noverride_requires = pid");
-        files.put("/etc/hostname", "biebia-sec-core");
+        files.put("/etc/hostname", "dla-sec-core");
         files.put("/var/log/boot.log", "[ ok ] turret-ctl online\n[ ok ] cam-feed online\n[ ok ] " + guard
                 + " online (watchdog)\n[warn] coffee-maker: low on beans");
         files.put("/opt/bitech/warning.txt", "BiTech maintenance shell. Unauthorized access will be reported to\n"
-                + "Biebia, Lotte and Seppe. Mostly Seppe.");
-        header("BIEBIA'S INDUSTRIES // TOWER SECURITY NODE 10.4.0.1");
+                + "DLA, Lotte and Seppe. Mostly Seppe.");
+        header("DLA'S INDUSTRIES // TOWER SECURITY NODE 10.4.0.1");
         hint("Type 'help' for commands. Tab completes, arrow up repeats.");
     }
 
@@ -259,7 +259,7 @@ public final class HackTerminal {
         return switch (stage) {
             case RECON -> "kali@laptop:~$ ";
             case LOGIN -> "password: ";
-            case SHELL -> "root@" + (data == null ? "biebia-sec-core" : data.hostname()) + ":" + cwd + "# ";
+            case SHELL -> "root@" + (data == null ? "dla-sec-core" : data.hostname()) + ":" + cwd + "# ";
             case OVERRIDE, DONE -> guard + "> ";
         };
     }
@@ -627,10 +627,10 @@ public final class HackTerminal {
             return;
         }
         if (word.equals(password)) {
-            good("ACCESS GRANTED. Welcome back, " + (data == null || data.owner().isEmpty() ? "Biebia" : data.owner()) + ".");
+            good("ACCESS GRANTED. Welcome back, " + (data == null || data.owner().isEmpty() ? "DLA" : data.owner()) + ".");
             stage = Stage.SHELL;
             if (data == null) {
-                hint("You are in. Biebia left a note in README.txt (read a file with: cat <file>)");
+                hint("You are in. DLA left a note in README.txt (read a file with: cat <file>)");
             } else {
                 hint(files.containsKey("/README.txt") ? "You are in. There is a README.txt here (read a file with: cat <file>)"
                         : "You are in. Look around with ls (read a file with: cat <file>)");
@@ -765,7 +765,7 @@ public final class HackTerminal {
                 hint("You're inside " + guard + ". Type 'help' to see what you can change.");
             }
             case "pwd" -> normal(cwd);
-            case "whoami" -> normal("root (probably not Biebia)");
+            case "whoami" -> normal("root (probably not DLA)");
             default -> error(command + ": command not found (try 'help')");
         }
     }

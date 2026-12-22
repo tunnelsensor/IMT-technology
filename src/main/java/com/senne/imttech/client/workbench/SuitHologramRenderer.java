@@ -37,7 +37,7 @@ import org.joml.Matrix4f;
  * Tekent het harnas-hologram boven de werkbank.
  *
  * Het is het echte 3D-model van het tech-harnas (TechSuitModel), op ware grootte en langzaam
- * ronddraaiend, zoals het harnas in Biebia's lab. Sinds hoofdstuk 62 staat er maar één stuk: het
+ * ronddraaiend, zoals het harnas in DLA's lab. Sinds hoofdstuk 62 staat er maar één stuk: het
  * gekozen stuk van de werkbank, en elk stuk zweeft op dezelfde hoogte, met zijn onderkant een halve
  * blok boven de werkbank (zie HoloPiece).
  * - een stuk dat er nog niet is: doorschijnend blauw, met het plaatje van het harnas erin;

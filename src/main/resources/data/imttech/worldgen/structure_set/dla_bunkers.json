@@ -1,0 +1,13 @@
+{
+  "placement": {
+    "type": "imttech:config_spread",
+    "kind": "bunker",
+    "salt": 518246937
+  },
+  "structures": [
+    {
+      "structure": "imttech:dla_bunker",
+      "weight": 1
+    }
+  ]
+}

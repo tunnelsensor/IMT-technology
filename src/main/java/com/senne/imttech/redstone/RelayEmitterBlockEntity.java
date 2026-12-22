@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * vreemde met een emitter vlak bij jouw kern zonder zone jouw relais op hun naam schakelen).
  *
  * <h2>In een gebouw (hoofdstuk 39)</h2>
- * Een emitter die een gebouw neerzet (de val in de kluis van de Biebia's Industries Tower: een drukplaat met vier
+ * Een emitter die een gebouw neerzet (de val in de kluis van de DLA Tower: een drukplaat met vier
  * laserzenders eromheen) heeft geen eigenaar en dus geen lijst. Zijn gebouw zet er "LinkAround" in: dan zoekt hij de
  * eerste keer dat hij tikt (of schakelt) zelf de laserzenders binnen zoveel blokken om hem heen, en die schakelt hij
  * voortaan. Zo werkt de val zonder redstone in de zenders, ook als het gebouw gedraaid is neergezet.

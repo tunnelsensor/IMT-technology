@@ -36,7 +36,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * De beveiligingskern van de Biebia's Industries Tower: een serverkast op de beveiligingsverdieping.
+ * De beveiligingskern van de DLA Tower: een serverkast op de beveiligingsverdieping.
  *
  * Hij beschermt de hele toren (zie SecurityCores): de beveiligingstorentjes en -drones vragen hem
  * wie een indringer is, en hij houdt de drones in de lucht. Zolang niemand hem gehackt heeft,
@@ -77,7 +77,7 @@ public class SecurityCoreBlock extends BaseEntityBlock implements com.senne.imtt
 
     /**
      * Neerzetten. Vlak naast een andere kern mag (hoofdstuk 117); in de zone van een andere kern (ook zonder stroom) of
-     * vlak bij een Biebia's Industries Tower lukt het niet (zie SecurityCores.placementProblem): je krijgt een melding en
+     * vlak bij een DLA Tower lukt het niet (zie SecurityCores.placementProblem): je krijgt een melding en
      * houdt het item. Dat controleert alleen de server, die alle kernen en zones van de wereld kent.
      */
     @Override
@@ -127,7 +127,7 @@ public class SecurityCoreBlock extends BaseEntityBlock implements com.senne.imtt
                 return;
             }
         }
-        // Hoofdstuk 165a stap 3: in de bouwwereld blijft een kern op een kavel van niemand (Biebia's systeem): hij hoort bij het
+        // Hoofdstuk 165a stap 3: in de bouwwereld blijft een kern op een kavel van niemand (DLA's systeem): hij hoort bij het
         // gebouw, niet bij jou, en jouw naam mag niet in de bestanden van de mod komen.
         if (com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, pos)) {
             core.ensureSystem(serverLevel);

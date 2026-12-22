@@ -1,7 +1,7 @@
 package com.senne.imttech.gametest;
 
 import com.senne.imttech.ImtTech;
-import com.senne.imttech.raven.BiebiaBunkerPiece;
+import com.senne.imttech.dla.DlaClassicBunkerPiece;
 import com.senne.imttech.structures.BunkerLayout;
 import com.senne.imttech.structures.TowerLayout;
 import com.senne.imttech.structures.TowerPiece;
@@ -45,12 +45,12 @@ public final class StructureGameTests {
         return helper.getLevel().getStructureManager().get(id).orElseThrow(() -> new GameTestAssertException("Het bestand " + id + " ontbreekt"));
     }
 
-    /** De markeringen van de soldaten in een stuk ("raven_soldier;dx,0,dz;..."). */
+    /** De markeringen van de soldaten in een stuk ("dla_soldier;dx,0,dz;..."). */
     private static List<String> soldierMarkers(StructureTemplate template) {
         List<String> markers = new ArrayList<>();
         for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.STRUCTURE_BLOCK)) {
             String metadata = info.nbt() == null ? "" : info.nbt().getString("metadata");
-            if (com.senne.imttech.raven.RavenRoutes.isSoldier(metadata)) {
+            if (com.senne.imttech.dla.DlaRoutes.isSoldier(metadata)) {
                 markers.add(metadata);
             }
         }
@@ -142,19 +142,19 @@ public final class StructureGameTests {
         List<String> all = new ArrayList<>(BunkerLayout.HALLS);
         all.add(BunkerLayout.REACTOR);
         for (String hall : all) {
-            StructureTemplate piece = template(helper, BiebiaBunkerPiece.template(hall));
+            StructureTemplate piece = template(helper, DlaClassicBunkerPiece.template(hall));
             check(piece.getSize().equals(new Vec3i(35, 8, BunkerLayout.HALL_DEPTH)), hall + " heeft niet de maat van een zaal: " + piece.getSize());
             check(has(piece, Blocks.AIR, new BlockPos(17, 2, 0)) && has(piece, Blocks.AIR, new BlockPos(17, 2, 13)),
                     hall + " zou aan beide kanten open moeten zijn voor de hoofdgang");
             check(contains(piece, Blocks.STRUCTURE_BLOCK), hall + " heeft geen soldaat");
         }
-        StructureTemplate entrance = template(helper, BiebiaBunkerPiece.template(BunkerLayout.ENTRANCE));
+        StructureTemplate entrance = template(helper, DlaClassicBunkerPiece.template(BunkerLayout.ENTRANCE));
         check(entrance.getSize().equals(new Vec3i(35, 8, BunkerLayout.END_DEPTH)) && has(entrance, Blocks.AIR, new BlockPos(17, 2, 14)),
                 "De ingang heeft niet de goede maat, of is achteraan dicht");
-        StructureTemplate reactor = template(helper, BiebiaBunkerPiece.template(BunkerLayout.REACTOR));
+        StructureTemplate reactor = template(helper, DlaClassicBunkerPiece.template(BunkerLayout.REACTOR));
         check(contains(reactor, com.senne.imttech.registry.ModBlocks.POWER_CABINET.get())
                 && contains(reactor, com.senne.imttech.registry.ModBlocks.HEAT_GENERATOR.get()), "De reactor mist zijn stroomkast of generatoren");
-        StructureTemplate vault = template(helper, BiebiaBunkerPiece.template(BunkerLayout.VAULT));
+        StructureTemplate vault = template(helper, DlaClassicBunkerPiece.template(BunkerLayout.VAULT));
         check(vault.getSize().equals(new Vec3i(35, 8, BunkerLayout.END_DEPTH)) && has(vault, Blocks.AIR, new BlockPos(17, 2, 0))
                 && contains(vault, com.senne.imttech.registry.ModBlocks.LASER_EMITTER.get()) && contains(vault, Blocks.CHEST),
                 "De kluis heeft niet de goede maat, is vooraan dicht, of mist de lasers of de kisten");
@@ -169,7 +169,7 @@ public final class StructureGameTests {
             expected.putIfAbsent(hall, 1);
         }
         for (java.util.Map.Entry<String, Integer> piece : expected.entrySet()) {
-            List<String> soldiers = soldierMarkers(template(helper, BiebiaBunkerPiece.template(piece.getKey())));
+            List<String> soldiers = soldierMarkers(template(helper, DlaClassicBunkerPiece.template(piece.getKey())));
             check(soldiers.size() == piece.getValue(), piece.getKey() + " heeft " + soldiers.size() + " soldaten in plaats van " + piece.getValue());
             for (String marker : soldiers) {
                 check(marker.contains(";"), piece.getKey() + " heeft een soldaat zonder route (hij zou stilstaan): " + marker);

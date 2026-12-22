@@ -103,6 +103,33 @@ public final class LogicGameTests {
     }
 
     /** Fouten krijgen het goede regelnummer en uitleg die een beginner snapt. */
+    /** Hoofdstuk 152: elk voorbeeld in de Browser is echte code (de parser neemt het aan) en wordt blokjes; de lijst is niet leeg. */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
+    public static void browser_tutorials_are_valid_code(GameTestHelper helper) {
+        var all = com.senne.imttech.logic.program.Tutorials.all();
+        if (all.size() < 20) {
+            throw new GameTestAssertException("De Browser zou minstens 20 tutorials moeten hebben, niet " + all.size());
+        }
+        StringBuilder problems = new StringBuilder();
+        for (var tutorial : all) {
+            try {
+                Script script = ScriptParser.parse(tutorial.code(), tutorial.kind());
+                if (GraphConverter.toGraph(script, null).size() == 0) {
+                    problems.append("\n'").append(tutorial.title()).append("' geeft geen blokjes");
+                }
+            } catch (LogicException e) {
+                problems.append("\n'").append(tutorial.title()).append("' heeft code die niet klopt: ").append(e.getMessage());
+            }
+            if (tutorial.howTo() != null && com.senne.imttech.howto.HowToTopics.byId(tutorial.howTo()) == null) {
+                problems.append("\n'").append(tutorial.title()).append("' wijst naar een onbekend How it works: ").append(tutorial.howTo());
+            }
+        }
+        if (problems.length() > 0) {
+            throw new GameTestAssertException("Tutorials met een probleem:" + problems);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
     public static void logic_code_errors(GameTestHelper helper) {
         expectError("when keycard(\"Lab\"):\n    opn(\"Door\")", 2, "Did you mean on?");

@@ -1,0 +1,7 @@
+{
+  "type": "imttech:dla_classic_bunker",
+  "biomes": "#imttech:has_structure/dla_classic_bunker",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

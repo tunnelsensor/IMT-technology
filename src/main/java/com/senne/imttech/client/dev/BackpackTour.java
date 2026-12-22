@@ -440,38 +440,38 @@ final class BackpackTour {
             Gear.setBack(player, ItemStack.EMPTY);
         });
 
-        // Stap 5: een wand van Pegboards met de drie rugzakken (met hun pouches) en losse pouches, en een Raven-soldaat met
+        // Stap 5: een wand van Pegboards met de drie rugzakken (met hun pouches) en losse pouches, en een DLA-soldaat met
         // zijn antracietgrijze Assault Pack (van achteren). Hij valt: zijn rugzak zit vol buit in zijn lichaam; je haalt hem
         // eruit en ritst hem open in je hand.
         t.onServer(0, player -> buildPegboard(player.serverLevel(), o));
         t.stand(10, o.getX() + 0.5, o.getY() + 1, o.getZ() + 1.2, 0, 8);
         t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
         t.shot(20, "pk43_pegboard_backpacks");
-        t.onServer(0, player -> spawnPackedRaven(player.serverLevel(), o.getX() + 3.5, o.getY() + 1, o.getZ() - 2.5));
+        t.onServer(0, player -> spawnPackedDla(player.serverLevel(), o.getX() + 3.5, o.getY() + 1, o.getZ() - 2.5));
         t.stand(10, o.getX() + 3.5, o.getY() + 1, o.getZ() + 0.5, 180, 15);
-        t.shot(20, "pk44_raven_soldier_with_pack");
+        t.shot(20, "pk44_dla_soldier_with_pack");
         t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
-        t.onServer(0, BackpackTour::dropRavens);
+        t.onServer(0, BackpackTour::dropDlas);
         t.stand(30, o.getX() + 3.5, o.getY() + 1, o.getZ() - 0.8, 180, 55);
-        t.onServer(0, BackpackTour::searchRavenBody);
-        t.shot(20, "pk45_raven_body_with_pack");
+        t.onServer(0, BackpackTour::searchDlaBody);
+        t.shot(20, "pk45_dla_body_with_pack");
         t.step(0, BackpackTour::takePackFromScreen);
         t.close(10);
         t.onServer(0, BackpackTour::unzipPackInHand);
         t.waitUntil(60, () -> Minecraft.getInstance().screen instanceof BackpackScreen);
-        t.shot(10, "pk46_raven_pack_loot");
+        t.shot(10, "pk46_dla_pack_loot");
         t.close(10);
         t.onServer(0, player -> {
-            player.serverLevel().getEntitiesOfClass(com.senne.imttech.raven.RavenBodyEntity.class, player.getBoundingBox().inflate(10))
+            player.serverLevel().getEntitiesOfClass(com.senne.imttech.dla.DlaBodyEntity.class, player.getBoundingBox().inflate(10))
                     .forEach(net.minecraft.world.entity.Entity::discard);
             player.getInventory().clearContent();
         });
         t.command(10, "gamemode creative @a");
     }
 
-    /** Stap 5: een Raven-soldaat die stilstaat met zijn rug naar het zuiden, met zijn antracietgrijze Assault Pack en een Glock. */
-    static void spawnPackedRaven(ServerLevel level, double x, double y, double z) {
-        com.senne.imttech.raven.RavenSoldierEntity soldier = com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get().create(level);
+    /** Stap 5: een DLA-soldaat die stilstaat met zijn rug naar het zuiden, met zijn antracietgrijze Assault Pack en een Glock. */
+    static void spawnPackedDla(ServerLevel level, double x, double y, double z) {
+        com.senne.imttech.dla.DlaSoldierEntity soldier = com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get().create(level);
         if (soldier == null) {
             return;
         }
@@ -480,23 +480,23 @@ final class BackpackTour {
         soldier.setYBodyRot(180);
         soldier.setNoAi(true);
         soldier.setPersistenceRequired();
-        soldier.setPack(com.senne.imttech.backpack.RavenPacks.pack());
+        soldier.setPack(com.senne.imttech.backpack.DlaPacks.pack());
         soldier.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, com.senne.imttech.guns.FirearmItem.loaded(
                 com.senne.imttech.guns.FirearmType.GLOCK_19, com.senne.imttech.guns.GunMaterial.STEEL));
         level.addFreshEntity(soldier);
     }
 
-    /** Stap 5: de Raven-soldaten bij je vallen (hun lichaam blijft liggen, met hun rugzak erin). */
-    static void dropRavens(ServerPlayer player) {
-        player.serverLevel().getEntitiesOfClass(com.senne.imttech.raven.RavenSoldierEntity.class, player.getBoundingBox().inflate(10),
+    /** Stap 5: de DLA-soldaten bij je vallen (hun lichaam blijft liggen, met hun rugzak erin). */
+    static void dropDlas(ServerPlayer player) {
+        player.serverLevel().getEntitiesOfClass(com.senne.imttech.dla.DlaSoldierEntity.class, player.getBoundingBox().inflate(10),
                 net.minecraft.world.entity.Entity::isAlive).forEach(net.minecraft.world.entity.LivingEntity::kill);
     }
 
-    /** Stap 5: het dichtstbijzijnde Raven-lichaam doorzoeken, zoals een rechtsklik erop. */
-    static void searchRavenBody(ServerPlayer player) {
-        com.senne.imttech.raven.RavenBodyEntity nearest = null;
-        for (com.senne.imttech.raven.RavenBodyEntity body : player.serverLevel().getEntitiesOfClass(
-                com.senne.imttech.raven.RavenBodyEntity.class, player.getBoundingBox().inflate(10))) {
+    /** Stap 5: het dichtstbijzijnde DLA-lichaam doorzoeken, zoals een rechtsklik erop. */
+    static void searchDlaBody(ServerPlayer player) {
+        com.senne.imttech.dla.DlaBodyEntity nearest = null;
+        for (com.senne.imttech.dla.DlaBodyEntity body : player.serverLevel().getEntitiesOfClass(
+                com.senne.imttech.dla.DlaBodyEntity.class, player.getBoundingBox().inflate(10))) {
             if (nearest == null || body.distanceToSqr(player) < nearest.distanceToSqr(player)) {
                 nearest = body;
             }

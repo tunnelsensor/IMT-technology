@@ -129,7 +129,7 @@ public final class ModAttachments {
                     .build());
 
     /**
-     * Handboeien (hoofdstuk 48): of dit wezen (een speler, een Raven-soldaat of een guard robot) geboeid is, en wie hem
+     * Handboeien (hoofdstuk 48): of dit wezen (een speler, een DLA-soldaat of een guard robot) geboeid is, en wie hem
      * vasthoudt. Opgeslagen (na opnieuw inloggen ben je nog geboeid; niet na je dood), en naar iedereen gestuurd die
      * hem ziet, voor het touw en het bandje om zijn polsen.
      */

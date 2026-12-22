@@ -26,7 +26,7 @@ import net.neoforged.neoforge.network.payload.AdvancedOpenScreenPayload;
  * De body armor (hoofdstuk 109): het vest dat je draagt, wat erin zit, en alles wat je ermee doet.
  * <ul>
  *   <li><b>Wie het draagt</b> ({@link #worn}): een speler in zijn eigen vest-vakje (Gear.vest; met Curios het slot "body"), of
- *       een Raven-soldaat (jouw keuze: sommige soldaten dragen er een).</li>
+ *       een DLA-soldaat (jouw keuze: sommige soldaten dragen er een).</li>
  *   <li><b>De magazijnen</b> ({@link #magazines}, {@link #store}): de drie vakjes op je borst. Jouw wens: "deze komen bij de
  *       ander 6 mags van een magpouch". R toont ze na je magazijnpouch en voor de MOLLE-pouches op je rugzak (zie
  *       backpack/Molle.magazines); wegsteken en een leeg magazijn na het herladen gaan in dezelfde volgorde.</li>
@@ -73,7 +73,7 @@ public final class Vests {
         if (entity instanceof Player player) {
             return Gear.vest(player);
         }
-        if (entity instanceof com.senne.imttech.raven.RavenSoldierEntity soldier) {
+        if (entity instanceof com.senne.imttech.dla.DlaSoldierEntity soldier) {
             return soldier.vest();
         }
         return ItemStack.EMPTY;
@@ -83,7 +83,7 @@ public final class Vests {
     public static void setWorn(LivingEntity entity, ItemStack vest) {
         if (entity instanceof Player player) {
             Gear.setVest(player, vest);
-        } else if (entity instanceof com.senne.imttech.raven.RavenSoldierEntity soldier) {
+        } else if (entity instanceof com.senne.imttech.dla.DlaSoldierEntity soldier) {
             soldier.setVest(vest);
         }
     }
@@ -231,17 +231,17 @@ public final class Vests {
                 SoundSource.PLAYERS, 0.5f, 1.3f);
     }
 
-    // ================================================================ De Raven-soldaten
+    // ================================================================ De DLA-soldaten
 
     /**
-     * Een vest voor een Raven-soldaat (jouw keuze: "sommige soldaten dragen een vest met plates"): antracietgrijs zoals hun
-     * rugzakken, RAVEN in rood op zijn rug, voor en achter een stalen plate (soms een polymeren, af en toe titanium), al wat
+     * Een vest voor een DLA-soldaat (jouw keuze: "sommige soldaten dragen een vest met plates"): antracietgrijs zoals hun
+     * rugzakken, DLA in rood op zijn rug, voor en achter een stalen plate (soms een polymeren, af en toe titanium), al wat
      * versleten, en soms een magazijn of twee van zijn wapen.
      */
-    public static ItemStack ravenVest(RandomSource random, ItemStack weapon) {
+    public static ItemStack dlaVest(RandomSource random, ItemStack weapon) {
         ItemStack vest = new ItemStack(ArmorRegistry.PLATE_CARRIER.get());
         vest.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
-                new net.minecraft.world.item.component.DyedItemColor(com.senne.imttech.backpack.RavenPacks.RAVEN_GREY, true));
+                new net.minecraft.world.item.component.DyedItemColor(com.senne.imttech.backpack.DlaPacks.DLA_GREY, true));
         List<ItemStack> magazines = new ArrayList<>();
         com.senne.imttech.guns.FirearmType type = com.senne.imttech.guns.FirearmItem.typeOf(weapon);
         for (int i = 0; i < VestData.MAGS; i++) {
@@ -252,12 +252,12 @@ public final class Vests {
                 magazines.add(ItemStack.EMPTY);
             }
         }
-        VestData data = new VestData(ravenPlate(random), ravenPlate(random), magazines, "DLA", DyeColor.RED.getId());
+        VestData data = new VestData(dlaPlate(random), dlaPlate(random), magazines, "DLA", DyeColor.RED.getId());
         VestItem.setData(vest, data);
         return vest;
     }
 
-    private static ItemStack ravenPlate(RandomSource random) {
+    private static ItemStack dlaPlate(RandomSource random) {
         float roll = random.nextFloat();
         PlateTier tier = roll < 0.25f ? PlateTier.POLYMER : roll < 0.9f ? PlateTier.STEEL : PlateTier.TITANIUM;
         ItemStack plate = new ItemStack(ArmorRegistry.plate(tier));
@@ -265,9 +265,9 @@ public final class Vests {
         return plate;
     }
 
-    /** Een soldaat krijgt bij het verschijnen soms een vest ({@code [armor] ravenVestChance}). */
-    public static boolean ravenGetsVest(RandomSource random) {
-        return random.nextFloat() < ImtConfig.Armor.RAVEN_VEST_CHANCE;
+    /** Een soldaat krijgt bij het verschijnen soms een vest ({@code [armor] dlaVestChance}). */
+    public static boolean dlaGetsVest(RandomSource random) {
+        return random.nextFloat() < ImtConfig.Armor.DLA_VEST_CHANCE;
     }
 
     // ================================================================ Hulpjes

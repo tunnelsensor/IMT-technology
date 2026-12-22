@@ -437,4 +437,47 @@ public final class TrainingGameTests {
             helper.succeed();
         });
     }
+
+    /**
+     * Hoofdstuk 155: spydrone-rapporten en trainingsrapporten blijven op de kern, zonder limiet (MAX_REPORTS 0), ook na het
+     * opnieuw laden; de app krijgt ze van de server, de nieuwste eerst.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "training")
+    public static void reports_stay_on_the_core_without_a_limit(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, com.senne.imttech.registry.ModBlocks.SECURITY_CORE.get());
+        SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(pos);
+        float old = com.senne.imttech.config.ImtConfig.Training.MAX_REPORTS;
+        try {
+            check(com.senne.imttech.config.ImtConfig.Training.MAX_REPORTS == 0.0f, "Standaard heeft een kern een limiet op rapporten");
+            for (int i = 0; i < 25; i++) {
+                core.addTrainingReport(new TrainingReport("Bootcamp", "t" + i, Training.Mode.LETHAL, Training.Result.SURVIVED,
+                        100L, 0, 1, "", 0, 0L));
+                core.addSpyReport(new com.senne.imttech.spy.SpyReport("Target " + i, 1_000_000L + i, java.util.List.of("line a", "line b")));
+            }
+            check(core.trainingReports().size() == 25, "De kern gooide trainingsrapporten weg: " + core.trainingReports().size());
+            check(core.spyReports().size() == 25, "De kern gooide spyrapporten weg");
+            var level = helper.getLevel();
+            net.minecraft.nbt.CompoundTag saved = core.saveWithFullMetadata(level.registryAccess());
+            var loaded = (SecurityCoreBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
+                    core.getBlockPos(), level.getBlockState(core.getBlockPos()), saved, level.registryAccess());
+            check(loaded.spyReports().size() == 25 && loaded.spyReports().getLast().target().equals("Target 24")
+                    && loaded.spyReports().getFirst().lines().equals(java.util.List.of("line a", "line b")),
+                    "Na het laden klopt een spyrapport niet");
+            check(loaded.trainingReports().size() == 25, "Na het laden zijn trainingsrapporten weg");
+            net.minecraft.nbt.CompoundTag data = com.senne.imttech.training.Trainings.snapshot(level, core);
+            net.minecraft.nbt.ListTag spies = data.getList("spy", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            check(spies.size() == 25 && spies.getCompound(0).getString("Target").equals("Target 24"),
+                    "De app krijgt de spyrapporten niet, de nieuwste eerst");
+            // Met een getal erin gaat de oudste eruit (zoals de oude instelling).
+            com.senne.imttech.config.ImtConfig.Training.MAX_REPORTS = 10.0f;
+            core.addTrainingReport(new TrainingReport("Bootcamp", "last", Training.Mode.LETHAL, Training.Result.SURVIVED,
+                    100L, 0, 1, "", 0, 0L));
+            check(core.trainingReports().size() == 10 && core.trainingReports().getLast().trainee().equals("last"),
+                    "Met MAX_REPORTS 10 bleven er " + core.trainingReports().size());
+        } finally {
+            com.senne.imttech.config.ImtConfig.Training.MAX_REPORTS = old;
+        }
+        helper.succeed();
+    }
 }

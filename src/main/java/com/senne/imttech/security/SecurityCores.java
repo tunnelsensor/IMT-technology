@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  *       nooit in de zone van een andere kern. Reiken twee kernen zonder zone tot dezelfde plek, dan hoort die bij de
  *       dichtstbijzijnde.</li>
  *   <li>Kernen mogen vlak bij elkaar staan, maar nooit in de zone van een andere kern (ook niet als die geen stroom
- *       heeft), en niet vlak bij een Biebia's Industries Tower: zie {@link #placementProblem}.</li>
+ *       heeft), en niet vlak bij een DLA Tower: zie {@link #placementProblem}.</li>
  * </ul>
  * Robots, docks, training, laserwanden en wie er vertrouwd is, vragen hier bij welke kern een plek hoort. Torentjes en
  * beveiligingsdrones vragen hier: "is dit een indringer?"
@@ -102,7 +102,7 @@ public final class SecurityCores {
 
     /**
      * Ligt deze plek in het gebied van de kern op {@code corePos}? Zijn eigen gebouw (als hij in een toren of bunker van
-     * Biebia's staat) en zijn zone horen erbij; nooit het gebouw of de zone van een andere kern. Een kern zonder zone reikt
+     * DLA's staat) en zijn zone horen erbij; nooit het gebouw of de zone van een andere kern. Een kern zonder zone reikt
      * REACH_WITHOUT_ZONE blokken ver in elke richting (de kern van een toren of bunker dus ook rond zijn gebouw: daar vliegen
      * zijn drones). (Of een andere kern zonder zone dichterbij staat, telt hier niet mee: zie {@link #ownedBy}.) De getallen
      * staan in de config; verandert er een, dan geldt het meteen.
@@ -206,20 +206,20 @@ public final class SecurityCores {
 
     // ================================================================ Gebouwen van deze mod (hoofdstuk 117)
 
-    /** De gebouwen van deze mod waar een kern in hoort: de Biebia's Industries Tower en de bunker van Biebia's. */
+    /** De gebouwen van deze mod waar een kern in hoort: de DLA Tower en de bunker van DLA's. */
     private static final java.util.Set<net.minecraft.resources.ResourceLocation> CORE_BUILDINGS = java.util.Set.of(
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_tower"),
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "biebia_bunker"),
-            // Hoofdstuk 164: het End Lab van Biebia's.
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "dla_tower"),
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "dla_classic_bunker"),
+            // Hoofdstuk 164: het End Lab van DLA's.
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "end_lab"),
-            // Hoofdstuk 165b: de nieuwe bunker van Biebia's.
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "raven_bunker"));
+            // Hoofdstuk 165b: de nieuwe bunker van DLA's.
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.senne.imttech.ImtTech.MODID, "dla_bunker"));
 
     /** Per kern: de stukken van het gebouw waar hij in staat (leeg als hij nergens in staat). Eén keer opgezocht. Niet bewaard. */
     private static final Map<GlobalPos, java.util.Optional<List<ZoneBox>>> BUILDINGS = new HashMap<>();
 
     /**
-     * De stukken (kamers, verdiepingen) van de toren of bunker van Biebia's waar de kern op deze plek in staat, of null als
+     * De stukken (kamers, verdiepingen) van de toren of bunker van DLA's waar de kern op deze plek in staat, of null als
      * hij niet in zo'n gebouw staat. Zo'n gebouw hoort altijd bij zijn eigen kern, ook als je die gehackt hebt: daar komt
      * geen andere kern en geen zone van een ander (anders zette je er een eigen kern in of een zone overheen, en hoorden
      * zijn docks, laserwanden en kasten bij jou zonder te hacken). Rond het gebouw reikt zijn kern zoals elke kern zonder
@@ -242,7 +242,7 @@ public final class SecurityCores {
         }).orElse(null);
     }
 
-    /** Staat deze kern in een bunker (van Biebia's of de nieuwe bunker)? */
+    /** Staat deze kern in een bunker (van DLA's of de nieuwe bunker)? */
     public static boolean inBunker(ServerLevel level, BlockPos corePos) {
         return level.structureManager().getStructureWithPieceAt(corePos,
                 holder -> holder.unwrapKey().map(id -> CORE_BUILDINGS.contains(id.location())
@@ -282,7 +282,7 @@ public final class SecurityCores {
     }
 
     /**
-     * Een toren of bunker van Biebia's die pas nu opduikt (net gegenereerd, of voor het eerst geladen) binnen de zone van een
+     * Een toren of bunker van DLA's die pas nu opduikt (net gegenereerd, of voor het eerst geladen) binnen de zone van een
      * andere kern: de kubussen van die zone die het gebouw raken, gaan weg (dat had niet gemogen als het gebouw al bekend
      * was, zie {@link #zoneBlocked}). De kern zelf roept dit aan bij zijn eerste tick (SecurityCoreBlockEntity).
      */
@@ -309,7 +309,7 @@ public final class SecurityCores {
             zones.setBoxes(zone.core(), kept);
             if (level.isLoaded(zone.core().pos()) && level.getBlockEntity(zone.core().pos()) instanceof SecurityCoreBlockEntity other) {
                 other.logEvent(com.senne.imttech.security.os.EventLog.Type.ZONE, "Zone: " + removed + (removed == 1 ? " box" : " boxes")
-                        + " removed: a Biebia's Industries building stands there");
+                        + " removed: a DLA building stands there");
             }
         }
     }
@@ -395,7 +395,7 @@ public final class SecurityCores {
      * <ul>
      *   <li>niet over de zone van een andere kern: zones liggen nooit over elkaar;</li>
      *   <li>niet om een andere kern heen: anders kon die zijn eigen kern niet eens meer weghakken;</li>
-     *   <li>niet over een toren of bunker van Biebia's ({@link #buildingOf}): die hoort bij zijn eigen kern, anders waren
+     *   <li>niet over een toren of bunker van DLA's ({@link #buildingOf}): die hoort bij zijn eigen kern, anders waren
      *       zijn docks, laserwanden en kasten van jou zonder dat je hem hackte.</li>
      * </ul>
      * Het stuk rond een kern zonder zone telt niet (kernen mogen vlak bij elkaar staan): wie het eerst een zone tekent,
@@ -405,7 +405,7 @@ public final class SecurityCores {
         return zoneObstacles(level, corePos).blocks(box);
     }
 
-    /** Zo ver (blokken) reikt een toren of bunker van Biebia's hooguit vanaf zijn kern: verder zoeken we geen gebouwen op. */
+    /** Zo ver (blokken) reikt een toren of bunker van DLA's hooguit vanaf zijn kern: verder zoeken we geen gebouwen op. */
     private static final int BUILDING_SIZE = 256;
 
     /**
@@ -447,7 +447,7 @@ public final class SecurityCores {
             this.cores = cores;
         }
 
-        /** Raakt deze kubus een andere zone of een gebouw van Biebia's, of staat er een andere kern in? */
+        /** Raakt deze kubus een andere zone of een gebouw van DLA's, of staat er een andere kern in? */
         public boolean blocks(ZoneBox box) {
             for (ZoneData.Zone zone : zones) {
                 if (zone.touches(box)) {
@@ -560,7 +560,7 @@ public final class SecurityCores {
      * <ul>
      *   <li>Vlak naast een andere kern: mag (tot hoofdstuk 117 moesten twee kernen meer dan 400 blokken uit elkaar).</li>
      *   <li>In de zone van een andere kern: nooit, ook niet als die zone geen stroom heeft (of de kern niet geladen is).</li>
-     *   <li>In een gebouw van deze mod (een toren of bunker van Biebia's, of een wrak): nooit. Zo'n gebouw hoort bij zijn
+     *   <li>In een gebouw van deze mod (een toren of bunker van DLA's, of een wrak): nooit. Zo'n gebouw hoort bij zijn
      *       eigen kern ({@link #buildingOf}); anders zette je er een eigen kern in, en hoorden zijn docks, laserwanden en
      *       kasten bij jou zonder dat je hem hackte.</li>
      * </ul>

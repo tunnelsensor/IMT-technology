@@ -194,8 +194,32 @@ public final class ImtSpy {
         ImtServer.send(owner, Component.translatable(messageKey, mission.targetName), level);
         // Het eindrapport: de client bewaart het en opent het scherm.
         ModNetwork.sendTo(owner, new SpyReportPayload(mission.targetName, List.copyOf(mission.log), true));
+        saveOnCore(owner, mission);
         // En nog één statusbericht, zodat de HUD weet dat er geen opdracht meer is.
         ModNetwork.sendTo(owner, SpyStatusPayload.NONE);
+    }
+
+    /**
+     * Hoofdstuk 155: het rapport komt ook op de kern waarmee de bril van de eigenaar verbonden is (zoals de logs: zoveel als je
+     * wilt), en daar kijk je het terug (de app Training op de desktop). Geen verbonden kern: dan blijft het bij het scherm.
+     */
+    private static void saveOnCore(ServerPlayer owner, Mission mission) {
+        var linked = com.senne.imttech.logic.DatacenterGlasses.linkedDatacenter(owner);
+        if (linked == null) {
+            return;
+        }
+        net.minecraft.core.GlobalPos at = linked.getKey();
+        ServerLevel level = owner.server.getLevel(at.dimension());
+        if (level == null || !(level.getBlockEntity(at.pos()) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core)) {
+            return;
+        }
+        List<String> lines = new ArrayList<>();
+        for (Component line : mission.log) {
+            lines.add(line.getString());
+        }
+        core.addSpyReport(new SpyReport(mission.targetName.getString(), System.currentTimeMillis(), lines));
+        ImtServer.send(owner, Component.translatable("imt.imttech.msg.spy_saved", linked.getValue().host()),
+                ImtMessagePayload.Level.INFO);
     }
 
     /** Stuurt het huidige rapport nog eens naar de speler (menu-optie "Rapport"). */

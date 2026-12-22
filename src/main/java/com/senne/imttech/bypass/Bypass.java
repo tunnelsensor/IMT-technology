@@ -350,7 +350,7 @@ public final class Bypass {
      * vang je het antwoordsignaal op en zet je het om naar "geaccepteerd". Drie rondes: een puls loopt steeds weer over een
      * balk, en je moet drukken als hij in het smalle groene venster staat. De server kiest de golven en het venster, en
      * rekent zelf na wanneer je drukte (met je ping eraf): je spel kan niet valsspelen. Mis je één keer, dan is het antwoord
-     * "geweigerd" (in de bunker van Biebia: lockdown als het alarm op scherp staat).
+     * "geweigerd" (in de bunker van DLA: lockdown als het alarm op scherp staat).
      */
     private static void startSignal(ServerPlayer player, BlockPos pos, InteractionHand hand, InputDeviceBlockEntity device) {
         ServerLevel level = player.serverLevel();

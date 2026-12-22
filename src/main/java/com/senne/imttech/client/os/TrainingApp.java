@@ -37,9 +37,20 @@ final class TrainingApp {
 
     private final SecurityOsScreen screen;
     private int scroll;
+    /** Hoofdstuk 155: de lijst toont de spydrone-rapporten in plaats van de trainingen. */
+    private boolean spyView;
+    /** Hoofdstuk 155: welk spydrone-rapport open staat (de plek in de lijst van de server), -1 = geen. */
+    private int spyOpen = -1;
 
     TrainingApp(SecurityOsScreen screen) {
         this.screen = screen;
+    }
+
+    /** Alleen voor de showcase (hoofdstuk 155): de lijst met spydrone-rapporten, met rapport {@code open} open (-1 = de lijst). */
+    void tourSpy(int open) {
+        spyView = true;
+        spyOpen = open;
+        scroll = 0;
     }
 
     private CompoundTag data() {
@@ -97,6 +108,70 @@ final class TrainingApp {
         return list;
     }
 
+    private List<CompoundTag> spyReports() {
+        List<CompoundTag> list = new ArrayList<>();
+        for (Tag element : data().getList("spy", Tag.TAG_COMPOUND)) {
+            list.add((CompoundTag) element);
+        }
+        return list;
+    }
+
+    /** De hoogte waar de kop REPORTS staat (hangt af van de regels erboven). */
+    private int reportsTop(SecurityOsScreen.Area a) {
+        return a.y() + 4 + (data().getCompound("now").isEmpty() ? 52 : 26);
+    }
+
+    /** De twee knoppen rechts naast de kop REPORTS: Training en Spy drone (index 0 en 1), met hun x en breedte. */
+    private int[] tabBounds(Font font, SecurityOsScreen.Area a, int index) {
+        int w1 = OsDraw.buttonWidth(font, "Training");
+        int w2 = OsDraw.buttonWidth(font, "Spy drone");
+        int x2 = a.x() + a.w() - 4 - w2;
+        return index == 1 ? new int[] {x2, w2} : new int[] {x2 - 3 - w1, w1};
+    }
+
+    private static String clock(long wall) {
+        return java.time.format.DateTimeFormatter.ofPattern("dd/MM/yy - HH:mm")
+                .format(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(wall), java.time.ZoneId.systemDefault()));
+    }
+
+    /** De spydrone-rapporten (hoofdstuk 155): een lijst met datum, doelwit en aantal regels; een klik opent er één. */
+    private void renderSpy(GuiGraphics g, Font font, SecurityOsScreen.Area a, int y) {
+        int x = a.x() + 5;
+        List<CompoundTag> reports = spyReports();
+        if (spyOpen >= reports.size()) {
+            spyOpen = -1;
+        }
+        if (spyOpen >= 0) {
+            CompoundTag report = reports.get(spyOpen);
+            String head = clock(report.getLong("Wall")) + "  " + report.getString("Target");
+            g.drawString(font, OsDraw.fitRight(font, head, a.w() - 50), x, y, HudStyle.argb(255, HudStyle.WHITE), false);
+            OsDraw.button(g, font, a.x() + a.w() - 4 - OsDraw.buttonWidth(font, "Back"), y - 2, "Back", true, HudStyle.CYAN);
+            y += 14;
+            net.minecraft.nbt.ListTag lines = report.getList("Lines", Tag.TAG_STRING);
+            scroll = Math.max(0, Math.min(scroll, Math.max(0, lines.size() - 1)));
+            for (int i = scroll; i < lines.size() && y + 10 <= a.y() + a.h(); i++) {
+                g.drawString(font, OsDraw.fitRight(font, lines.getString(i), a.w() - 12), x + 2, y,
+                        HudStyle.argb(255, 0x9FC9D6), false);
+                y += 10;
+            }
+            return;
+        }
+        if (reports.isEmpty()) {
+            g.drawString(font, "No spy reports yet.", x, y, HudStyle.argb(255, OsDraw.GREY), false);
+            return;
+        }
+        scroll = Math.max(0, Math.min(scroll, reports.size() - 1));
+        for (int i = scroll; i < reports.size() && y + 12 <= a.y() + a.h(); i++) {
+            CompoundTag report = reports.get(i);
+            int count = report.getList("Lines", Tag.TAG_STRING).size();
+            String right = count + (count == 1 ? " line" : " lines");
+            g.drawString(font, clock(report.getLong("Wall")) + "  " + report.getString("Target"), x, y,
+                    HudStyle.argb(255, HudStyle.WHITE), false);
+            g.drawString(font, right, a.x() + a.w() - 5 - font.width(right), y, HudStyle.argb(255, OsDraw.GREY), false);
+            y += 12;
+        }
+    }
+
     void render(GuiGraphics g, Font font, SecurityOsScreen.Area a, int mx, int my) {
         OsDraw.field(g, a.x(), a.y(), a.x() + a.w(), a.y() + a.h(), false);
         int x = a.x() + 5;
@@ -132,7 +207,16 @@ final class TrainingApp {
         }
         y += 26;
         g.drawString(font, "REPORTS", x, y, HudStyle.argb(255, HudStyle.ORANGE), false);
+        for (int tab = 0; tab < 2; tab++) {
+            int[] bounds = tabBounds(font, a, tab);
+            OsDraw.button(g, font, bounds[0], y - 3, tab == 0 ? "Training" : "Spy drone", true,
+                    (tab == 1) == spyView ? HudStyle.GREEN : HudStyle.CYAN);
+        }
         y += 11;
+        if (spyView) {
+            renderSpy(g, font, a, y);
+            return;
+        }
         List<CompoundTag> reports = reports();
         if (reports.isEmpty()) {
             g.drawString(font, "No trainings yet.", x, y, HudStyle.argb(255, OsDraw.GREY), false);
@@ -175,6 +259,34 @@ final class TrainingApp {
     }
 
     void mouseClicked(Font font, SecurityOsScreen.Area a, int mx, int my) {
+        // Hoofdstuk 155: de knoppen Training / Spy drone naast REPORTS, en de lijst met spydrone-rapporten.
+        int top = reportsTop(a);
+        for (int tab = 0; tab < 2; tab++) {
+            int[] bounds = tabBounds(font, a, tab);
+            if (OsDraw.inside(mx, my, bounds[0], top - 3, bounds[1], OsDraw.BUTTON_H)) {
+                spyView = tab == 1;
+                spyOpen = -1;
+                scroll = 0;
+                return;
+            }
+        }
+        if (spyView) {
+            if (spyOpen >= 0) {
+                int w = OsDraw.buttonWidth(font, "Back");
+                if (OsDraw.inside(mx, my, a.x() + a.w() - 4 - w, top - 2, w, OsDraw.BUTTON_H)) {
+                    spyOpen = -1;
+                    scroll = 0;
+                }
+                return;
+            }
+            int row = (my - (top + 11)) / 12;
+            int index = scroll + row;
+            if (my >= top + 11 && index < spyReports().size()) {
+                spyOpen = index;
+                scroll = 0;
+            }
+            return;
+        }
         if (data().getCompound("now").isEmpty()) {
             // De startregel: een klik op een knop kiest de volgende mogelijkheid, Start begint.
             for (StartButton button : startButtons(font, a)) {

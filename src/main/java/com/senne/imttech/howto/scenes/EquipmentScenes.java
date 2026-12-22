@@ -18,7 +18,7 @@ public final class EquipmentScenes {
     private EquipmentScenes() {}
 
     /**
-     * De bril: op je hoofd (alleen te vinden in de kluis van een Biebia's Industries Tower), van wie hem als eerste opzet,
+     * De bril: op je hoofd (alleen te vinden in de kluis van een DLA Tower), van wie hem als eerste opzet,
      * de HUD en het G-menu als plaatje, en laden in het laadstation.
      */
     public static List<HowToScene> glasses() {
@@ -35,7 +35,7 @@ public final class EquipmentScenes {
         s.sound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.5f, 1.0f);
         s.text(90, head, Side.RIGHT,
                 "The *I.M.T glasses* go on your head (the helmet slot). You can't craft them: the only pair in your world lies"
-                        + " in the vault of a *Biebia's Industries Tower*.");
+                        + " in the vault of a *DLA Tower*.");
         s.idle(95);
 
         s.chapter("Yours alone");

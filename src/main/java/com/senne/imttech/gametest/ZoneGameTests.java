@@ -997,7 +997,7 @@ public final class ZoneGameTests {
      *       zonder zone die daar reikt).</li>
      *   <li>A mag zijn zone niet om B heen trekken; vlak ernaast wel.</li>
      *   <li>In de zone van A mag geen kern, ook niet als die geen stroom heeft; naast B (zonder zone) wel.</li>
-     *   <li>Een toren of bunker van Biebia's hoort bij zijn eigen kern (ook gehackt), ook onder een oude zone van een ander:
+     *   <li>Een toren of bunker van DLA's hoort bij zijn eigen kern (ook gehackt), ook onder een oude zone van een ander:
      *       daarin mag geen kern en geen nieuwe zone, vlak ernaast wel; en duikt hij op onder de zone van een ander, dan
      *       gaan de kubussen die hem raken weg.</li>
      * </ul>
@@ -1035,7 +1035,7 @@ public final class ZoneGameTests {
                     "Een kern in de zone van A (zonder stroom) zou niet mogen");
             check(SecurityCores.placementProblem(level, helper.absolutePos(new BlockPos(18, 3, 13))) == null,
                     "Een kern vlak naast B (zonder zone) zou moeten mogen");
-            // B staat nu (voor de test) in een gebouw van Biebia's: de stukken van x 14 tot 18 en z 8 tot 12 (een gehackte
+            // B staat nu (voor de test) in een gebouw van DLA's: de stukken van x 14 tot 18 en z 8 tot 12 (een gehackte
             // toren: hij heeft een eigenaar). A had daar al een kubus liggen, van voor het gebouw bekend was.
             ZoneBox oldBox = box(helper, new BlockPos(14, 2, 11), new BlockPos(15, 4, 12));
             a.setZoneBoxes(List.of(box(helper, new BlockPos(6, 2, 6), new BlockPos(13, 8, 14)), oldBox));
@@ -1045,15 +1045,15 @@ public final class ZoneGameTests {
                 BlockPos building = helper.absolutePos(new BlockPos(14, 3, 11)); // in het gebouw, en in de oude kubus van A
                 check(SecurityCores.coreAt(level, building) == b && SecurityCores.ownedBy(level, b, building)
                         && !SecurityCores.ownedBy(level, a, building),
-                        "Een gebouw van Biebia's zou bij zijn eigen kern moeten horen, ook onder de zone van een ander");
+                        "Een gebouw van DLA's zou bij zijn eigen kern moeten horen, ook onder de zone van een ander");
                 check(SecurityCores.placementProblem(level, helper.absolutePos(new BlockPos(17, 3, 9))) != null,
-                        "Een kern in een gebouw van Biebia's zou niet mogen");
+                        "Een kern in een gebouw van DLA's zou niet mogen");
                 check(SecurityCores.placementProblem(level, helper.absolutePos(new BlockPos(18, 3, 13))) == null,
-                        "Vlak naast een gebouw van Biebia's zou een kern moeten mogen");
+                        "Vlak naast een gebouw van DLA's zou een kern moeten mogen");
                 check(a.zoneBoxBlocked(box(helper, new BlockPos(17, 2, 12), new BlockPos(18, 4, 13))),
-                        "Een nieuwe kubus over een gebouw van Biebia's zou niet mogen");
+                        "Een nieuwe kubus over een gebouw van DLA's zou niet mogen");
                 check(!a.zoneBoxBlocked(box(helper, new BlockPos(16, 2, 13), new BlockPos(17, 4, 14))),
-                        "Een kubus vlak naast een gebouw van Biebia's zou moeten mogen");
+                        "Een kubus vlak naast een gebouw van DLA's zou moeten mogen");
                 // Het gebouw maakt zich vrij: de oude kubus van A eroverheen gaat weg, de rest blijft.
                 SecurityCores.freeBuilding(level, b.getBlockPos());
                 check(a.zoneBoxes().size() == 1 && !a.zoneBoxes().contains(oldBox),

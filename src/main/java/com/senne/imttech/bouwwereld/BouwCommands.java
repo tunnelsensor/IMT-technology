@@ -45,11 +45,11 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class BouwCommands {
     private BouwCommands() {}
 
-    /** De kamers van het gebouw dat je net typte ({@code /bw save raven_bunker <kamer>}). */
+    /** De kamers van het gebouw dat je net typte ({@code /bw save dla_bunker <kamer>}). */
     private static final SuggestionProvider<CommandSourceStack> ROOMS_OF_BUILDING = (context, builder) -> {
         String building = StringArgumentType.getString(context, "building");
         List<String> rooms = KamerBestand.catalog().getOrDefault(building, List.of());
-        return SharedSuggestionProvider.suggest(rooms.stream().map(TestGebouw::roomOf), builder);
+        return SharedSuggestionProvider.suggest(rooms.stream().map(TestGebouw::roomOf).sorted(), builder);
     };
 
     private static final SuggestionProvider<CommandSourceStack> KINDS = (context, builder) ->
@@ -158,7 +158,7 @@ public final class BouwCommands {
         line(source, "/bw gui", "a window with every command as buttons");
         line(source, "/bw list", "all rooms per building (click one to go there)");
         line(source, "/bw go <building> <room>", "go to a room");
-        line(source, "/bw save <building> <room>", "write the room back to its file in the mod (e.g. /bw save raven_bunker servers)");
+        line(source, "/bw save <building> <room>", "write the room back to its file in the mod (e.g. /bw save dla_bunker servers)");
         line(source, "/bw save <building>", "write every room of a building back");
         line(source, "/bw save all", "write every room back");
         line(source, "/bw reset <building> <room>", "put the room back as its file is");
@@ -199,7 +199,7 @@ public final class BouwCommands {
         for (Map.Entry<String, List<String>> building : catalog.entrySet()) {
             MutableComponent text = Component.literal(building.getKey() + ": ").withStyle(ChatFormatting.GOLD);
             boolean first = true;
-            for (String room : building.getValue()) {
+            for (String room : building.getValue().stream().sorted(java.util.Comparator.comparing(TestGebouw::roomOf)).toList()) {
                 if (!first) {
                     text.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
                 }
@@ -219,7 +219,7 @@ public final class BouwCommands {
         Kavels kavels = Kavels.get(context.getSource().getLevel());
         Kavels.Kavel kavel = kavels.get(room.trim());
         if (kavel == null) {
-            // Ook alleen de naam van de kamer ("servers" voor "raven_bunker/servers"), als maar één gebouw er zo een heeft.
+            // Ook alleen de naam van de kamer ("servers" voor "dla_bunker/servers"), als maar één gebouw er zo een heeft.
             List<Kavels.Kavel> matches = kavels.all().stream().filter(k -> k.name().endsWith("/" + room.trim())).toList();
             kavel = matches.size() == 1 ? matches.getFirst() : null;
         }
@@ -409,7 +409,7 @@ public final class BouwCommands {
         return 1;
     }
 
-    /** {@code /bw markers}: de oude markeringen (structure blocks met raven_soldier, raven_guard, raven_entry) worden spawnblokken. */
+    /** {@code /bw markers}: de oude markeringen (structure blocks met dla_soldier, dla_guard, dla_entry) worden spawnblokken. */
     private static int markers(CommandContext<CommandSourceStack> context) {
         int converted = SpawnBlocks.convertMarkers(context.getSource().getLevel());
         context.getSource().sendSystemMessage(Component.literal(converted + " marker(s) became spawn blocks. Use /bw save to keep them.")
@@ -586,7 +586,7 @@ public final class BouwCommands {
     }
 
     /**
-     * Het argument voor een kamer: eerst het gebouw, dan de kamer ({@code /bw go raven_bunker servers}). {@code run} is wat er
+     * Het argument voor een kamer: eerst het gebouw, dan de kamer ({@code /bw go dla_bunker servers}). {@code run} is wat er
      * gebeurt na de kamer zelf (of null), {@code tails} wat er nog achter kan komen.
      */
     @SafeVarargs

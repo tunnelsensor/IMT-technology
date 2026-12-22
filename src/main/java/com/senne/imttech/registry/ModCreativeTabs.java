@@ -32,7 +32,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> RESOURCES = tab("resources", CreativeModeTabs.COMBAT,
             () -> new ItemStack(ModItems.COMPUTER_CHIP.get()), (parameters, output) -> {
                 output.accept(ModItems.COMPUTER_CHIP.get());
-                output.accept(ModItems.RAVEN_CIRCUIT.get());
+                output.accept(ModItems.DLA_CIRCUIT.get());
                 // De upgrades voor de bril (in het laadstation)...
                 output.accept(ModItems.BATTERY_UPGRADE.get());
                 output.accept(ModItems.SCANNER_UPGRADE.get());
@@ -330,7 +330,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SOLDERING_IRON.get());
                 output.accept(ModItems.ROBOT_AMMO.get());
                 output.accept(ModItems.GUARD_ROBOT_SPAWN_EGG.get());
-                output.accept(ModItems.RAVEN_SOLDIER_SPAWN_EGG.get());
+                output.accept(ModItems.DLA_SOLDIER_SPAWN_EGG.get());
             });
 
     /** Het serverrek en alles wat erin gaat. */

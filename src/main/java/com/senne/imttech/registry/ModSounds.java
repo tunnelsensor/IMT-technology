@@ -53,11 +53,14 @@ public final class ModSounds {
     /** De stuwraketten, als lus zolang je vliegt. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SUIT_THRUSTER = register("suit.thruster");
     public static final DeferredHolder<SoundEvent, SoundEvent> COMMS_PING = register("comms.ping");
-    /** Hoofdstuk 60: de radio van een Raven-soldaat (een klik, geknetter, een piepje). */
-    public static final DeferredHolder<SoundEvent, SoundEvent> RAVEN_RADIO = register("raven.radio");
+    /** Hoofdstuk 60: de radio van een DLA-soldaat (een klik, geknetter, een piepje). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DLA_RADIO = register("dla.radio");
     // De rayshields, Star Wars-achtig (jouw wens, 7 oktober; zelf nagemaakt in tools/generate_sounds.py)
     /** Het zoemen van een laserwand of koepel, als lus (zie client/shield/RayshieldHum). */
     public static final DeferredHolder<SoundEvent, SoundEvent> RAYSHIELD_HUM = register("shield.rayshield_hum");
+    /** Hoofdstuk 182: de vault door schuift open of dicht (1,5 s, zo lang als de beweging). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_DOOR_OPEN = register("vault.door_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_DOOR_CLOSE = register("vault.door_close");
     /** "Vwoem": een rayshield gaat aan. */
     public static final DeferredHolder<SoundEvent, SoundEvent> RAYSHIELD_ON = register("shield.rayshield_on");
     /** Een rayshield gaat uit: de zoemtoon zakt weg. */

@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.Blocks;
  * De body armor (hoofdstuk 109) in de rondleiding ({@code gradlew runVisualCheck -Ponly=vest}): het vest op je lijf van
  * achteren (met SWAT) en van voren (met de magazijnen), over een borstplaat, over de Tech Suit, met een rugzak en met
  * geweren aan de slings; het scherm van het vest, het vest-vakje in je inventaris, de plates naast je hartjes (heel en
- * gebarsten), het creative-tabblad, een Raven-soldaat met een vest, het Pegboard en het lichaam van een speler.
+ * gebarsten), het creative-tabblad, een DLA-soldaat met een vest, het Pegboard en het lichaam van een speler.
  * De foto's heten vs01 tot vs20.
  */
 final class VestTour {
@@ -188,10 +188,10 @@ final class VestTour {
         t.close(0);
         t.command(0, "gamemode survival @a");
 
-        // Een Raven-soldaat met een vest (van achteren: RAVEN), het Pegboard, en het lichaam van een speler met zijn vest.
+        // Een DLA-soldaat met een vest (van achteren: DLA), het Pegboard, en het lichaam van een speler met zijn vest.
         t.onServer(0, player -> {
             ServerLevel level = player.serverLevel();
-            spawnRaven(level, o);
+            spawnDla(level, o);
             com.senne.imttech.body.PlayerBodyEntity body = com.senne.imttech.backpack.BackpackRegistry.PLAYER_BODY.get().create(level);
             if (body != null) {
                 body.moveTo(o.getX() - 2.5, o.getY() + 1, o.getZ() - 1.5, 0, 0);
@@ -204,7 +204,7 @@ final class VestTour {
         });
         t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
         t.stand(10, o.getX() + 2.5, sy, o.getZ() - 4.0, 0, 15);
-        t.shot(15, "vs18_raven_soldier_vest");
+        t.shot(15, "vs18_dla_soldier_vest");
         t.stand(0, o.getX() - 2.5, sy + 0.5, o.getZ() - 3.5, 0, 45);
         t.shot(15, "vs19_player_body_vest");
         t.stand(0, sx, sy, o.getZ() + 1.5, 0, 5);
@@ -322,15 +322,15 @@ final class VestTour {
         }
     }
 
-    /** Een Raven-soldaat met een vest, zonder AI, met zijn rug naar het noorden (waar de camera staat): dan zie je RAVEN. */
-    static void spawnRaven(ServerLevel level, BlockPos o) {
-        com.senne.imttech.raven.RavenSoldierEntity soldier = ModEntities.RAVEN_SOLDIER.get().create(level);
+    /** Een DLA-soldaat met een vest, zonder AI, met zijn rug naar het noorden (waar de camera staat): dan zie je DLA. */
+    static void spawnDla(ServerLevel level, BlockPos o) {
+        com.senne.imttech.dla.DlaSoldierEntity soldier = ModEntities.DLA_SOLDIER.get().create(level);
         if (soldier != null) {
             soldier.moveTo(o.getX() + 2.5, o.getY() + 1, o.getZ() - 1.5, 0, 0);
             soldier.setYBodyRot(0);
             soldier.setYHeadRot(0);
             soldier.setNoAi(true);
-            soldier.setVest(Vests.ravenVest(level.getRandom(), ItemStack.EMPTY));
+            soldier.setVest(Vests.dlaVest(level.getRandom(), ItemStack.EMPTY));
             level.addFreshEntity(soldier);
         }
     }
@@ -343,7 +343,7 @@ final class VestTour {
     /** Na de showcase: het vest uit en de soldaten van het veldje weg. */
     static void cleanUp(ServerPlayer player) {
         Gear.setVest(player, ItemStack.EMPTY);
-        player.serverLevel().getEntitiesOfClass(com.senne.imttech.raven.RavenSoldierEntity.class,
+        player.serverLevel().getEntitiesOfClass(com.senne.imttech.dla.DlaSoldierEntity.class,
                 player.getBoundingBox().inflate(16)).forEach(net.minecraft.world.entity.Entity::discard);
     }
 

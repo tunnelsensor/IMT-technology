@@ -13,14 +13,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Op wie een torentje schiet.
  *
- * ROCKET-torentje: monsters (ook raiddrones en Raven-soldaten, dat zijn allemaal "vijanden").
+ * ROCKET-torentje: monsters (ook raiddrones en DLA-soldaten, dat zijn allemaal "vijanden").
  * Spelers alleen als PvP aan staat op de server, en nooit de eigenaar of iemand uit zijn team.
  * Dieren, dorpelingen, je eigen huisdieren en I.M.T-drones laat hij met rust.
  *
- * LASERTURRET (SECURITY; in de Biebia's Industries Tower en de bunker, of van jou): wat zijn beveiligingskern een
+ * LASERTURRET (SECURITY; in de DLA Tower en de bunker, of van jou): wat zijn beveiligingskern een
  * indringer noemt. Een kern van niemand (de toren, de bunker) noemt iedereen een indringer.
  *
- * Staat een Biebia's Industries-torentje in het gebied van een beveiligingskern van ZIJN eigenaar, dan volgt
+ * Staat een DLA-torentje in het gebied van een beveiligingskern van ZIJN eigenaar, dan volgt
  * het de regels van die kern (de Access-app op de desktop): vertrouwde spelers niet, monsters en
  * andere spelers alleen als dat aan staat.
  *

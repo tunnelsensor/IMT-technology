@@ -149,7 +149,7 @@ public final class Bouwwereld {
     }
 
     /**
-     * Staat dit blok op een kavel van de bouwwereld? Daar zet een kern van Biebia geen robots of drones neer (je wil de
+     * Staat dit blok op een kavel van de bouwwereld? Daar zet een kern van DLA geen robots of drones neer (je wil de
      * kamer bewerken, niet bevochten worden); op de testplek ({@code /bw test}) wel.
      */
     public static boolean isRoomPlot(Level level, BlockPos pos) {
@@ -166,7 +166,7 @@ public final class Bouwwereld {
 
     /**
      * Hoofdstuk 165a stap 3: mag deze speler de desktop van deze kern openen en hem programmeren alsof hij de eigenaar is? Alleen
-     * in de bouwwereld, alleen voor een kern van niemand (Biebia's systeem) op een kavel, en alleen met cheats (zoals /bw).
+     * in de bouwwereld, alleen voor een kern van niemand (DLA's systeem) op een kavel, en alleen met cheats (zoals /bw).
      * Buiten de bouwwereld is dit altijd false.
      */
     public static boolean mayEditCore(net.minecraft.server.level.ServerPlayer player,

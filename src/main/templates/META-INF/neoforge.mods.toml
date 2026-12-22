@@ -54,7 +54,7 @@ authors="${mod_authors}"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-I.M.T (I Am Tunnelsensor) is a pair of AR glasses with a HUD, scanners, drones, an orbital satellite, rayshields, holograms and remote redstone. Find the only pair in the vault of a Biebia's Industries Tower, hack its security core, and build your own secured base with power grids, security cameras, turrets, guard robots, programmable drones and server racks.
+I.M.T (I Am Tunnelsensor) is a pair of AR glasses with a HUD, scanners, drones, an orbital satellite, rayshields, holograms and remote redstone. Find the only pair in the vault of a DLA Tower, hack its security core, and build your own secured base with power grids, security cameras, turrets, guard robots, programmable drones and server racks.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -110,3 +110,11 @@ file="META-INF/accesstransformer.cfg"
     versionRange="[9.0,)"
     ordering="NONE"
     side="BOTH"
+
+# JEI (hoofdstuk 153): niet verplicht. Zit het erbij, dan staan de werkbanken en machines in het receptenboek.
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19,)"
+    ordering="NONE"
+    side="CLIENT"

@@ -28,8 +28,8 @@ public final class BeamEffects {
     private static final DustParticleOptions LASER = new DustParticleOptions(color(0x7FE8FF), 0.6f);
     private static final DustParticleOptions TARGETING = new DustParticleOptions(color(0xFF3030), 1.0f);
     private static final DustParticleOptions SWEEP = new DustParticleOptions(color(0xFF7A1F), 2.0f);
-    private static final DustParticleOptions RAVEN = new DustParticleOptions(color(0xFF2A1A), 0.7f);
-    /** De laser van een guard robot: oranjerood, iets dikker dan die van een Raven-soldaat. */
+    private static final DustParticleOptions DLA = new DustParticleOptions(color(0xFF2A1A), 0.7f);
+    /** De laser van een guard robot: oranjerood, iets dikker dan die van een DLA-soldaat. */
     private static final DustParticleOptions ROBOT_LASER = new DustParticleOptions(color(0xFF5A1E), 0.85f);
     /** De straal van de Ion Blaster: dik en lichtblauw. */
     private static final DustParticleOptions ION = new DustParticleOptions(color(0x7FD8FF), 1.1f);
@@ -53,7 +53,7 @@ public final class BeamEffects {
                 shakeNear(payload.to(), 1.5f, 500);
             }
             case LASER_CANNON -> laserCannon(level, payload.from(), payload.to());
-            case RAVEN_LASER -> ravenLaser(level, payload.from(), payload.to());
+            case DLA_LASER -> dlaLaser(level, payload.from(), payload.to());
             case ROBOT_LASER -> robotLaser(level, payload.from(), payload.to());
             case ROBOT_BULLET -> robotBullet(level, payload.from(), payload.to());
             case ION_BEAM -> ionBeam(level, payload.from(), payload.to());
@@ -79,9 +79,9 @@ public final class BeamEffects {
         SuitEffects.addShot(eye, hand, to);
     }
 
-    /** Het lasergeweer van een Raven-soldaat: een rode straal met vonkjes en een rookje waar hij raakt. */
-    private static void ravenLaser(ClientLevel level, Vec3 from, Vec3 to) {
-        line(level, from, to, 0.22, RAVEN, false);
+    /** Het lasergeweer van een DLA-soldaat: een rode straal met vonkjes en een rookje waar hij raakt. */
+    private static void dlaLaser(ClientLevel level, Vec3 from, Vec3 to) {
+        line(level, from, to, 0.22, DLA, false);
         RandomSource random = level.getRandom();
         for (int i = 0; i < 4; i++) {
             level.addParticle(ParticleTypes.SMALL_FLAME, to.x, to.y, to.z,

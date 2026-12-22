@@ -146,7 +146,7 @@ public final class BreachDefenceScenes {
         Vec3 cover = new Vec3(1.5, 1.0, 5.3);
         // Hij staat er tot hij neer is (een wezen "tot het eind" komt na een latere cue terug, dus een vaste duur).
         int guardLife = 20 + seen + 105 + 125 + 62 + 6 + struggle;
-        s.actor("guard", ModEntities.RAVEN_SOLDIER.get(), guardLife, 0, west, new CompoundTag(), guard);
+        s.actor("guard", ModEntities.DLA_SOLDIER.get(), guardLife, 0, west, new CompoundTag(), guard);
         s.player("you", HowToSceneBuilder.UNTIL_END, 20, 270.0f, Map.of(), new Vec3(0.4, 1.0, 1.6), inView);
         s.idle(20);
         s.meter(seen, guard.add(0, 2.3, 0), "Spotted", 0.0f, 0.55f, HowToSceneBuilder.ORANGE);
@@ -180,7 +180,7 @@ public final class BreachDefenceScenes {
                         + " seconds, and he's down. Nobody hears it, but whoever sees the body comes to look.",
                 HowToSceneBuilder.number(ImtConfig.Guards.TAKEDOWN_SECONDS));
         s.idle(struggle);
-        s.actor("body", ModEntities.RAVEN_BODY.get(), HowToSceneBuilder.UNTIL_END, 0, west, new CompoundTag(), guard);
+        s.actor("body", ModEntities.DLA_BODY.get(), HowToSceneBuilder.UNTIL_END, 0, west, new CompoundTag(), guard);
         s.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.5f, 0.8f);
         s.idle(105);
 
@@ -189,7 +189,7 @@ public final class BreachDefenceScenes {
         Vec3 second = new Vec3(2.5, 1.0, 1.4);
         Vec3 behindSecond = new Vec3(2.5, 1.0, 2.6);
         ItemStack cuffs = new ItemStack(ModItems.HANDCUFFS.get());
-        s.actor("guard2", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, new CompoundTag(), second);
+        s.actor("guard2", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, new CompoundTag(), second);
         s.person("you", SecurityItemScenes.who(null, true, false), HowToSceneBuilder.UNTIL_END, 40, 180.0f,
                 Map.of(EquipmentSlot.MAINHAND, cuffs), List.of(), behind, new Vec3(3.6, 1.0, 3.2), behindSecond);
         s.idle(42);
@@ -199,7 +199,7 @@ public final class BreachDefenceScenes {
                 "Or *handcuffs*, also only from behind: hold right-click on him for %s seconds. Cuffed, he can't fight, call"
                         + " or follow you.", HowToSceneBuilder.number(ImtConfig.Handcuffs.HOLD_SECONDS));
         s.idle(hold);
-        s.actor("guard2", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f,
+        s.actor("guard2", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f,
                 SecurityItemScenes.who(null, false, true), second);
         s.sound(SoundEvents.CHAIN_PLACE, 0.6f, 1.0f);
         s.idle(95);

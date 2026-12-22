@@ -41,7 +41,7 @@ public final class CreativeTabGameTests {
     /**
      * Elk item van de mod staat in precies één tabblad, en de tabbladen staan in de goede volgorde.
      * Alleen deze drie staan nergens: een gebarsten blok en blokpoeder bestaan alleen "van" een blok,
-     * en het Raven-geweer hebben alleen de Raven-soldaten.
+     * en het DLA-geweer hebben alleen de DLA-soldaten.
      */
     @GameTest(template = ARENA, timeoutTicks = 20)
     public static void every_item_is_in_one_creative_tab(GameTestHelper helper) {
@@ -60,8 +60,8 @@ public final class CreativeTabGameTests {
             }
         }
 
-        // De oude Raven Turret (hoofdstuk 54: nu een laserturret) blijft bestaan voor oude werelden, maar staat nergens meer.
-        Set<Item> nowhere = Set.of(ModItems.CRACKED_BLOCK.get(), ModItems.BLOCK_POWDER.get(), ModItems.RAVEN_TURRET.get(),
+        // De oude DLA Turret (hoofdstuk 54: nu een laserturret) blijft bestaan voor oude werelden, maar staat nergens meer.
+        Set<Item> nowhere = Set.of(ModItems.CRACKED_BLOCK.get(), ModItems.BLOCK_POWDER.get(), ModItems.DLA_TURRET.get(),
                 ModItems.SPAWN_BLOCK.get(), ModItems.CONNECTOR_BLOCK.get()); // hoofdstuk 165a: het spawnblok krijg je in de bouwwereld met /bw spawn
         for (DeferredHolder<Item, ? extends Item> holder : ModItems.ITEMS.getEntries()) {
             Item item = holder.get();

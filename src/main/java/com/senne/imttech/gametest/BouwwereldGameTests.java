@@ -76,7 +76,7 @@ public final class BouwwereldGameTests {
         chest.put("pos", pos);
         CompoundTag chestNbt = new CompoundTag();
         chestNbt.putString("id", "minecraft:chest");
-        chestNbt.putString("LootTable", "imttech:chests/biebia_tower");
+        chestNbt.putString("LootTable", "imttech:chests/dla_tower");
         chest.put("nbt", chestNbt);
         blocks.add(chest);
         original.put("blocks", blocks);
@@ -108,7 +108,7 @@ public final class BouwwereldGameTests {
                 helper.assertTrue("false".equals(state.getCompound("Properties").getString("claimed")), "De kern staat nog geclaimd");
             } else if (name.equals("minecraft:chest")) {
                 sawChest = true;
-                helper.assertTrue("imttech:chests/biebia_tower".equals(nbt.getString("LootTable")), "De kist verloor zijn loottabel: " + nbt);
+                helper.assertTrue("imttech:chests/dla_tower".equals(nbt.getString("LootTable")), "De kist verloor zijn loottabel: " + nbt);
                 helper.assertTrue(!nbt.contains("LootTableSeed"), "De kist heeft een vast zaadje: elke kist zou dezelfde buit krijgen");
             }
         }
@@ -133,7 +133,7 @@ public final class BouwwereldGameTests {
     }
 
     /**
-     * Stap 3: een kern uit een kamerbestand houdt de programma's, groepen en bestanden uit de bouwwereld (Biebia's standaard
+     * Stap 3: een kern uit een kamerbestand houdt de programma's, groepen en bestanden uit de bouwwereld (DLA's standaard
      * komt er niet bij), krijgt zijn eigen vaste nummer en daemon, en geen kaarten van de kern waar de blauwdruk van kwam.
      */
     @GameTest(template = "empty", timeoutTicks = 40, batch = "rooms")
@@ -227,7 +227,7 @@ public final class BouwwereldGameTests {
                     .setValue(com.senne.imttech.bouwwereld.SpawnBlock.FACING, entry.getKey());
             var block = new com.senne.imttech.bouwwereld.SpawnBlockEntity(pos, state);
             CompoundTag data = new CompoundTag();
-            data.putString("Kind", "RAVEN_SOLDIER");
+            data.putString("Kind", "DLA_SOLDIER");
             ListTag route = new ListTag();
             route.add(new net.minecraft.nbt.IntArrayTag(new int[] {2, 0, 3}));
             data.put("Route", route);
@@ -283,14 +283,14 @@ public final class BouwwereldGameTests {
         helper.setBlock(at, ModBlocks.SPAWN_BLOCK.get());
         var block = (com.senne.imttech.bouwwereld.SpawnBlockEntity) helper.getBlockEntity(at);
         CompoundTag data = new CompoundTag();
-        data.putString("Kind", "BIEBIA_GUARD");
+        data.putString("Kind", "DLA_GUARD");
         data.putString("Label", "Armory pass");
         data.putString("CardGroups", "Armory,Storage");
         data.putInt("CardColour", 4);
         block.loadWithComponents(data, level.registryAccess());
         BlockPos world = helper.absolutePos(at);
         helper.runAfterDelay(25, () -> {
-            var guards = level.getEntitiesOfClass(com.senne.imttech.raven.RavenSoldierEntity.class,
+            var guards = level.getEntitiesOfClass(com.senne.imttech.dla.DlaSoldierEntity.class,
                     new net.minecraft.world.phys.AABB(world).inflate(3));
             helper.assertTrue(guards.size() == 1 && guards.getFirst().isKeycardGuard(), "Er staat geen bewaker");
             var guard = guards.getFirst();

@@ -74,7 +74,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private String daemon = "";
     /** Het getal waar de rest uit komt (procesnummers, het logboek van de statuspagina). */
     private long systemSeed;
-    /** Null = geen wachtwoord: dan heeft het systeem nog het oude geheugenlek van Biebia's firmware. */
+    /** Null = geen wachtwoord: dan heeft het systeem nog het oude geheugenlek van DLA's firmware. */
     private @Nullable SystemPassword password;
     /**
      * Hoofdstuk 169: het wachtwoord ook leesbaar (jouw keuze: het echte wachtwoord staat in de geheugendump van wie de kern
@@ -96,9 +96,9 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
      */
     private net.minecraft.world.item.ItemStack sdCard = net.minecraft.world.item.ItemStack.EMPTY;
     private @Nullable UUID sdCardBy;
-    /** Zette deze kern (van een Biebia's Industries Tower) Biebia's drones al op zijn docks (hoofdstuk 25)? Dat doet hij maar één keer. */
+    /** Zette deze kern (van een DLA Tower) DLA's drones al op zijn docks (hoofdstuk 25)? Dat doet hij maar één keer. */
     private boolean towerDrones;
-    /** Hoofdstuk 60: idem voor Biebia's bewakersrobots (TowerRobots); zolang er geen dock geladen is, proberen we het nog even. */
+    /** Hoofdstuk 60: idem voor DLA's bewakersrobots (TowerRobots); zolang er geen dock geladen is, proberen we het nog even. */
     private boolean towerRobots;
     private int towerRobotTries;
     /**
@@ -110,6 +110,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private boolean bunkerZoned;
     /** De rapporten van de laatste trainingen (hoofdstuk 26), de oudste eerst. */
     private final java.util.List<com.senne.imttech.training.TrainingReport> trainingReports = new java.util.ArrayList<>();
+    /** Hoofdstuk 155: de rapporten van spydrone-opdrachten die op deze kern bewaard zijn (geen limiet), de oudste eerst. */
+    private final java.util.List<com.senne.imttech.spy.SpyReport> spyReports = new java.util.ArrayList<>();
     /**
      * Welke vensters er op de desktop open stonden toen hij dichtging (19 oktober, jouw notitie: "je slaat op wat er
      * vorige keer opstond, tenzij de pc wordt uitgezet met de powerknop"): per venster de app en waar het stond, het
@@ -424,7 +426,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             if (ownerId == null && ownerName.isEmpty()) {
                 ownerName = SystemDefaults.dlaName(level.random);
             }
-            hostname = ownerName.isEmpty() ? SystemDefaults.BIEBIA_HOST : SystemDefaults.hostFor(ownerName);
+            hostname = ownerName.isEmpty() ? SystemDefaults.DLA_HOST : SystemDefaults.hostFor(ownerName);
             if (fs.get("/etc/hostname") != null) {
                 fs.write("/etc/hostname", hostname);
             }
@@ -439,11 +441,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
         fs = new VirtualFs();
         if (ownerId == null) {
-            // Van niemand: dit is de kern van een Biebia's Industries Tower (het systeem van Biebia).
-            hostname = SystemDefaults.BIEBIA_HOST;
-            SystemDefaults.biebiaFiles(fs, daemon);
+            // Van niemand: dit is de kern van een DLA Tower (het systeem van DLA).
+            hostname = SystemDefaults.DLA_HOST;
+            SystemDefaults.dlaFiles(fs, daemon);
             // Hoofdstuk 54: het diagram "Generator room" en de groep "staff" (zie structures/TowerGuards).
-            com.senne.imttech.structures.TowerGuards.installBiebiaLogic(logic);
+            com.senne.imttech.structures.TowerGuards.installDlaLogic(logic);
         } else {
             hostname = SystemDefaults.hostFor(ownerName);
             SystemDefaults.playerFiles(fs, ownerName, daemon);
@@ -800,12 +802,27 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
     }
 
-    /** Een training is voorbij: zijn rapport erbij (hooguit {@code maxReports}; de oudste gaat eruit). */
+    /**
+     * Een training is voorbij: zijn rapport erbij. Hoofdstuk 155: zoveel als je wilt ({@code maxReports} 0, de standaard);
+     * staat er een getal, dan gaat de oudste eruit.
+     */
     public void addTrainingReport(com.senne.imttech.training.TrainingReport report) {
         trainingReports.add(report);
-        while (trainingReports.size() > Math.max(1, Math.round(ImtConfig.Training.MAX_REPORTS))) {
+        int max = Math.round(ImtConfig.Training.MAX_REPORTS);
+        while (max > 0 && trainingReports.size() > max) {
             trainingReports.removeFirst();
         }
+        setChanged();
+    }
+
+    /** Hoofdstuk 155: de bewaarde spydrone-rapporten, de oudste eerst. */
+    public java.util.List<com.senne.imttech.spy.SpyReport> spyReports() {
+        return java.util.Collections.unmodifiableList(spyReports);
+    }
+
+    /** Hoofdstuk 155: een spydrone-opdracht is voorbij en het rapport komt op deze kern. */
+    public void addSpyReport(com.senne.imttech.spy.SpyReport report) {
+        spyReports.add(report);
         setChanged();
     }
 
@@ -882,7 +899,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private @Nullable CompoundTag worldSnapshot;
 
     /**
-     * Valt er iets in te pakken? Een kern van niemand (de Biebia's Industries Tower van Biebia, nog niet gehackt) niet:
+     * Valt er iets in te pakken? Een kern van niemand (de DLA Tower van DLA, nog niet gehackt) niet:
      * die valt als een nieuwe kern, zoals altijd.
      */
     public boolean canPack() {
@@ -1017,7 +1034,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     }
 
     /**
-     * Zit deze kubus een ander in de weg (de zone van een andere kern, een andere kern zelf, of het stuk rond een Biebia's
+     * Zit deze kubus een ander in de weg (de zone van een andere kern, een andere kern zelf, of het stuk rond een DLA's
      * Industries Tower: zie SecurityCores.zoneBlocked)? Dan mag hij niet in de zone.
      */
     public boolean zoneBoxBlocked(ZoneBox box) {
@@ -1201,13 +1218,13 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             com.senne.imttech.logic.LogicDevices.refresh(level, this);
             syncZone();
             showSdCard(); // hoofdstuk 130: na laden klopt het kaartje vooraan weer met wat erin zit
-            // Hoofdstuk 117: een toren of bunker van Biebia's die nu pas opduikt in de zone van een ander, maakt zich vrij.
+            // Hoofdstuk 117: een toren of bunker van DLA's die nu pas opduikt in de zone van een ander, maakt zich vrij.
             SecurityCores.freeBuilding(level, pos);
             // Hoofdstuk 162: een bunker van vóór 1 december miste twee stukken kabel (daar had niets stroom); één keer bijleggen.
             if (!bunkerCablesChecked) {
                 bunkerCablesChecked = true;
                 setChanged();
-                int added = com.senne.imttech.raven.BiebiaBunkerPiece.addMissingCables(level, pos);
+                int added = com.senne.imttech.dla.DlaClassicBunkerPiece.addMissingCables(level, pos);
                 if (added > 0) {
                     com.senne.imttech.ImtTech.LOGGER.info("[bunker] {} missing cable pieces added to the reactor of the bunker at {}",
                             added, pos.toShortString());
@@ -1240,14 +1257,14 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             powerTick(level);
             return;
         }
-        // Een Biebia's Industries Tower van niemand (Biebia's systeem): één keer Biebia's drones op de docks in de hangar (zie TowerDrones).
-        if (ownerId == null && !towerDrones && SystemDefaults.BIEBIA_HOST.equals(hostname)) {
+        // Een DLA Tower van niemand (DLA's systeem): één keer DLA's drones op de docks in de hangar (zie TowerDrones).
+        if (ownerId == null && !towerDrones && SystemDefaults.DLA_HOST.equals(hostname)) {
             towerDrones = true;
             setChanged();
             com.senne.imttech.robot.TowerDrones.fill(level, this);
         }
-        // En één keer Biebia's bewakersrobots op de Robot Docks van de lobby en de beveiligingsverdieping (hoofdstuk 60).
-        if (ownerId == null && !towerRobots && SystemDefaults.BIEBIA_HOST.equals(hostname)) {
+        // En één keer DLA's bewakersrobots op de Robot Docks van de lobby en de beveiligingsverdieping (hoofdstuk 60).
+        if (ownerId == null && !towerRobots && SystemDefaults.DLA_HOST.equals(hostname)) {
             int placed = com.senne.imttech.robot.TowerRobots.fill(level, this);
             if (placed > 0 || ++towerRobotTries >= 10) {
                 towerRobots = true;
@@ -1407,7 +1424,7 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     /**
      * Het gebied van deze kern als één doos, om naar wezens of apparaten te zoeken (zie SecurityCores.inArea voor de echte
      * regel). Hoofdstuk 117: met een zone de doos om zijn kubussen (tot ZONE_RANGE ver) en de kern heen; zonder zone
-     * REACH_WITHOUT_ZONE blokken in elke richting. Staat hij in een toren of bunker van Biebia's, dan ook dat gebouw.
+     * REACH_WITHOUT_ZONE blokken in elke richting. Staat hij in een toren of bunker van DLA's, dan ook dat gebouw.
      */
     public AABB area() {
         ZoneData.Zone zone = zone();
@@ -1549,6 +1566,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             reports.add(report.save());
         }
         tag.put("TrainingReports", reports);
+        net.minecraft.nbt.ListTag spies = new net.minecraft.nbt.ListTag();
+        for (com.senne.imttech.spy.SpyReport report : spyReports) {
+            spies.add(report.save());
+        }
+        tag.put("SpyReports", spies);
         tag.put("TrainingSettings", trainingSettings.save());
         tag.put("Desktop", desktop.copy());
         tag.put("Logic", logic.save());
@@ -1753,6 +1775,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         trainingReports.clear();
         for (net.minecraft.nbt.Tag element : tag.getList("TrainingReports", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             trainingReports.add(com.senne.imttech.training.TrainingReport.load((CompoundTag) element));
+        }
+        spyReports.clear();
+        for (net.minecraft.nbt.Tag element : tag.getList("SpyReports", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            spyReports.add(com.senne.imttech.spy.SpyReport.load((CompoundTag) element));
         }
         // Een kern van vóór hoofdstuk 154 heeft dit niet: dan de standaard (Settings.load geeft die zelf).
         trainingSettings = com.senne.imttech.training.Training.Settings.load(tag.getCompound("TrainingSettings"));

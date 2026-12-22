@@ -1,0 +1,7 @@
+{
+  "type": "imttech:dla_bunker",
+  "biomes": "#imttech:has_structure/dla_bunker",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "encapsulate"
+}
