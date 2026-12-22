@@ -127,7 +127,7 @@ Jouw antwoorden (3 december):
 
 Stappen:
 - [ ] Opruimen: de oude bunker uit de bouwwereld, de tests op de nieuwe bunker.
-- [ ] **Bunkertest rood sinds de DLA-hernoeming (22 december)**: `dla_bunker_whole_runs_on_its_own_power` faalt op master (eda5477, ook zonder de Devices-commits van hoofdstuk 140): een I.M.T relay (kamer hatch 6, 10, 1) en de Keycard Readers "Hatch IN" (hatch 1, 2, 2) en "Hatch OUT" (hatch 3, 11, 4) zijn niet aan de kern gekoppeld, terwijl de kern stroom heeft. De enige rode test van 821.
+- [x] **Bunkertest rood sinds de DLA-hernoeming (22 december, opgelost 22 december)**: `dla_bunker_whole_runs_on_its_own_power` faalt op master (eda5477, ook zonder de Devices-commits van hoofdstuk 140): een I.M.T relay (kamer hatch 6, 10, 1) en de Keycard Readers "Hatch IN" (hatch 1, 2, 2) en "Hatch OUT" (hatch 3, 11, 4) zijn niet aan de kern gekoppeld, terwijl de kern stroom heeft. De enige rode test van 821. Oorzaak: de hernoeming herschreef `dla_bunker/stairs.nbt` met een connectorblok (next: stairs) dat de oude trap niet had, waardoor de trapketen niet meer sloot. Opgelost met het oude trapbestand terug (dae8f89); alle 822 tests groen.
 
 **Tweede ronde (5 tot 11 december, versie 2.32)**, jouw feedback in 13 punten:
 ### 177. De powerbank steek je in je bril, met een draad die je sleept (gebouwd, 19 december, versie 2.45, protocol 64)
