@@ -161,6 +161,12 @@ GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal
 ### 180. Uit je showcase-notities van 19 december, 19:39 (gebouwd 19 december)
 
 
+### 182. Vault door: het sleepgeluid beluisteren (22 december)
+
+Het geluid is gebouwd en gemerged (zie `plan_done.md`), maar niemand heeft het gehoord.
+
+- [ ] **Beluisteren in het spel**: zet de Security door in de showcase ("Vault door") of je eigen wereld en luister naar open en dicht: een lage motor, schuren en een klonk na 1,5 s; bij dicht ook een hoge klik. Klinkt het te hard, te zwaar of te kort, zeg het: de geluiden komen uit `tools/generate_sounds.py` (`py -3.12 tools/generate_sounds.py vault_door_open vault_door_close`) en de luidheid staat in `VaultDoorBlock.sound()` (nu 1,2).
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
