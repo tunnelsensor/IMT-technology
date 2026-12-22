@@ -2529,6 +2529,45 @@ final class ShowcaseFeatures {
         });
 
         // ---- Spydrone-rapporten op de kern (hoofdstuk 155)
+        // ---- Onder water ademen met het harnas (hoofdstuk 181)
+        add("Suit breathes under water", "Hoofdstuk 181: het hele harnas laat je onder water ademen (in survival). Je staat in een glazen "
+                + "bak met water, met je ogen onder water, nog zonder harnas: na een paar seconden verschijnen de luchtbelletjes "
+                + "en loopt je luchtbalk leeg. Dan trek je het hele harnas aan (met stroom in je bril): de luchtbalk loopt weer "
+                + "vol en blijft vol, zolang je bril stroom heeft. Het kost [suit] BREATH_COST_PER_SECOND (40) energie per "
+                + "seconde; is de batterij leeg, dan verdrink je gewoon weer.",
+                GameType.SURVIVAL, Vec3.atBottomCenterOf(ZONE_BASE.offset(2, 0, 23)), 180, 6, s -> {
+            BlockPos tank = ZONE_BASE.offset(0, 0, 30);
+            s.onServer(0, ShowcaseFeatures::buildZoneBase)
+                    .onServer(0, player -> {
+                        ServerLevel level = player.serverLevel();
+                        for (int x = -1; x <= 3; x++) {
+                            for (int z = -1; z <= 3; z++) {
+                                for (int y = 0; y <= 4; y++) {
+                                    boolean wall = x == -1 || x == 3 || z == -1 || z == 3;
+                                    level.setBlockAndUpdate(tank.offset(x, y, z), wall ? Blocks.GLASS.defaultBlockState()
+                                            : y == 4 ? Blocks.AIR.defaultBlockState() : Blocks.WATER.defaultBlockState());
+                                }
+                            }
+                        }
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
+                    })
+                    .pause(40)
+                    // In het water, zonder harnas: de luchtbalk loopt leeg.
+                    .stand(0, tank.getX() + 1.5, tank.getY() + 1, tank.getZ() + 1.5, 180, 15)
+                    .pause(220)
+                    // Het hele harnas aan: de luchtbalk loopt vol en blijft vol.
+                    .onServer(0, ShowcaseFeatures::wearSuit)
+                    .pause(160)
+                    .onServer(0, player -> {
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
+                        player.setAirSupply(player.getMaxAirSupply());
+                    });
+        });
+
         add("Spy reports on the core", "Hoofdstuk 155: rapporten blijven op de kern. Dezelfde werkplaats. Op de kern staan twee "
                 + "spydrone-rapporten (zo komen ze er vanzelf als een spydrone-opdracht eindigt, met 'Report saved on ...' in je "
                 + "chat). Je opent de app Training: onder REPORTS staan rechts de knoppen Training en Spy drone. Spy drone toont "

@@ -4124,6 +4124,9 @@ Met de bril op en energie erin:
   buitenaf zie je geen loopbeweging: wie vooruit vliegt, helt voorover tot bijna liggend, met
   de benen recht, en de vlammen wijzen dan langs je lichaam naar achteren.
 - **Landen**: de laarzen vangen elke val tot 40 blokken helemaal op.
+- **Onder water ademen** (sinds hoofdstuk 181): met het hele harnas (alle drie de stukken) en energie in je bril
+  loopt je luchtbalk niet leeg zolang je ogen onder water zijn. Het kost 40 energie per seconde (`[suit]
+  breathCostPerSecond`, 0 = gratis). Is je batterij leeg, of mis je een stuk, dan verdrink je gewoon weer.
 - **Laser cannon** (G > Combat): zet de laser cannon **aan of uit**. Staat hij aan,
   dan is je aanvalsknop (linkermuisknop) de laser cannon: klikken vuurt, ingedrukt houden vuurt
   elke seconde. Slaan en blokken breken gaat dan niet; zet hem uit om weer te hakken. Rond je
