@@ -76,6 +76,7 @@ public final class ImtSuit {
             FLYING_BY_SUIT.remove(player.getUUID());
             return;
         }
+        breathe(player);
         boolean mayFly = mayFly(player);
         Abilities abilities = player.getAbilities();
 
@@ -114,6 +115,34 @@ public final class ImtSuit {
                 ImtServer.send(player, Component.translatable("suit.imttech.msg.flight_lost"),
                         ImtMessagePayload.Level.ALERT);
             }
+        }
+    }
+
+    /** Wie nu door het harnas van lucht wordt voorzien (voor het afrekenen per seconde). */
+    private static final Set<UUID> BREATHING = new HashSet<>();
+
+    /**
+     * Hoofdstuk 181: met het hele harnas aan, stroom in je bril en je ogen onder water ademt het harnas voor je: je
+     * luchtbalk loopt niet leeg. Het kost elke seconde {@code [suit] BREATH_COST_PER_SECOND}; is de batterij leeg, dan
+     * verdrink je gewoon weer.
+     */
+    private static void breathe(ServerPlayer player) {
+        if (!player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) || !TechSuitItem.fullSet(player)) {
+            BREATHING.remove(player.getUUID());
+            return;
+        }
+        if (player.tickCount % 20 == 0 || !BREATHING.contains(player.getUUID())) {
+            ItemStack glasses = ImtData.getWornGlasses(player);
+            boolean paid = !glasses.isEmpty() && TechSuitItem.isPowered(player)
+                    && (ImtConfig.Suit.BREATH_COST_PER_SECOND <= 0 || ImtData.tryUseEnergy(glasses, ImtConfig.Suit.BREATH_COST_PER_SECOND));
+            if (paid) {
+                BREATHING.add(player.getUUID());
+            } else {
+                BREATHING.remove(player.getUUID());
+            }
+        }
+        if (BREATHING.contains(player.getUUID())) {
+            player.setAirSupply(player.getMaxAirSupply());
         }
     }
 
@@ -353,6 +382,7 @@ public final class ImtSuit {
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         FLYING_BY_SUIT.remove(event.getEntity().getUUID());
         ENGAGED.remove(event.getEntity().getUUID());
+        BREATHING.remove(event.getEntity().getUUID());
         LandingPadBlockEntity.forget(event.getEntity().getUUID());
     }
 

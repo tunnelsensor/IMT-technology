@@ -1083,6 +1083,11 @@ public final class ImtConfig {
         @Tunable(value = "Energy per point of damage the suit stops", energy = true)
         public static float REDUCTION_COST_PER_DAMAGE = 600.0f;
 
+        // ------------------------------------------------------------------------- Onder water ademen (hoofdstuk 181)
+        /** Energie per seconde dat het harnas je onder water van lucht voorziet; 0 = gratis. */
+        @Tunable(value = "Energy per second the full suit keeps you breathing under water (0 = free)", energy = true)
+        public static float BREATH_COST_PER_SECOND = 40.0f;
+
         // ------------------------------------------------------------------------- Vliegen: verbruik
         /** Energie per seconde als je stilhangt. */
         @Tunable(value = "Energy per second while hovering", energy = true)

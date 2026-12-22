@@ -3475,6 +3475,49 @@ public final class ImtTechGameTests {
     }
 
     /**
+     * Hoofdstuk 181: met het hele harnas, stroom en je ogen onder water loopt je luchtbalk niet leeg en kost het energie;
+     * zonder harnas of zonder stroom verdrink je gewoon.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "suit")
+    public static void suit_breathes_under_water(GameTestHelper helper) {
+        ServerPlayer owner = makeSuitOwner(helper, new BlockPos(1, 3, 1));
+        net.minecraft.core.BlockPos feet = owner.blockPosition();
+        for (int dy = 0; dy < 3; dy++) {
+            owner.level().setBlock(feet.above(dy), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+        }
+        owner.updateFluidHeightAndDoFluidPushing();
+        if (!owner.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) {
+            throw new GameTestAssertException("Testopzet: de ogen zitten niet onder water");
+        }
+        // Zonder harnas: geen lucht erbij.
+        owner.setAirSupply(100);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getAirSupply() != 100) {
+            throw new GameTestAssertException("Zonder harnas kreeg je toch lucht");
+        }
+        // Met harnas en stroom: de luchtbalk is vol en er gaat energie af.
+        wearSuit(owner);
+        ItemStack glasses = com.senne.imttech.imt.ImtData.getWornGlasses(owner);
+        com.senne.imttech.imt.ImtData.setEnergy(glasses, 100000);
+        long before = com.senne.imttech.imt.ImtData.getEnergy(glasses);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getAirSupply() != owner.getMaxAirSupply()) {
+            throw new GameTestAssertException("Met het harnas liep je luchtbalk niet vol: " + owner.getAirSupply());
+        }
+        if (com.senne.imttech.imt.ImtData.getEnergy(glasses) >= before) {
+            throw new GameTestAssertException("Ademen onder water kostte geen energie");
+        }
+        // Batterij leeg: geen lucht meer.
+        com.senne.imttech.imt.ImtData.setEnergy(glasses, 0);
+        owner.setAirSupply(100);
+        ImtSuit.onPlayerTick(new PlayerTickEvent.Post(owner));
+        if (owner.getAirSupply() != 100) {
+            throw new GameTestAssertException("Met een lege batterij kreeg je toch lucht");
+        }
+        helper.succeed();
+    }
+
+    /**
      * Met het hele harnas én de bril kun je vliegen; gaat de bril af, dan is het meteen over.
      * Dat is het hele punt van het harnas: zonder I.M.T doet het niets.
      */
