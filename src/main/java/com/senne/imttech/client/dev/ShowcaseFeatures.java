@@ -5100,6 +5100,25 @@ final class ShowcaseFeatures {
                 })
                 .pause(100));
 
+        // ---------------------------------------------------------------- JEI: de werkbanken en machines (hoofdstuk 153)
+        add("JEI: workbenches and machines", "Hoofdstuk 153. Alleen als de mod JEI erbij heeft (zit in de dev-omgeving). Voor "
+                + "je staan een Gunsmith Table en een Polymerizer; in je hotbar de Polymer, de Copper Wire en de Armor "
+                + "Workbench. Druk met je muis op een item in je inventaris op R (recept) en U (gebruik): bij Polymer zie je "
+                + "kool + water in de Polymerizer, bij Copper Wire de Crusher, bij een gun-onderdeel de Gunsmith Table. "
+                + "Zonder JEI doet deze scene niets bijzonders.",
+                at(ShowcaseScene.START), 0, 0, s -> s
+                .onServer(5, player -> {
+                    net.minecraft.core.BlockPos at = player.blockPosition().relative(player.getDirection(), 3);
+                    player.serverLevel().setBlockAndUpdate(at, com.senne.imttech.registry.ModBlocks.GUNSMITH_TABLE.get().defaultBlockState());
+                    player.serverLevel().setBlockAndUpdate(at.relative(player.getDirection().getClockWise()),
+                            com.senne.imttech.registry.ModBlocks.POLYMERIZER.get().defaultBlockState());
+                    player.getInventory().setItem(0, new ItemStack(ModItems.POLYMER.get()));
+                    player.getInventory().setItem(1, new ItemStack(ModItems.COPPER_WIRE.get()));
+                    player.getInventory().setItem(2, new ItemStack(com.senne.imttech.armor.ArmorRegistry.ARMOR_WORKBENCH.get()));
+                    player.getInventory().selected = 0;
+                })
+                .pause(100));
+
         add("DLA soldiers with the new guns", "Hoofdstuk 103. DLA-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
                 + "een rij, van links naar rechts met een Glock 19 (met een demper), een MP5 (red dot), een AK-47 (greep), een "
                 + "AWP (de sluipschutter, altijd met zijn kijker) en een Remington 870. In rust dragen ze een lang wapen met twee "

@@ -110,3 +110,11 @@ file="META-INF/accesstransformer.cfg"
     versionRange="[9.0,)"
     ordering="NONE"
     side="BOTH"
+
+# JEI (hoofdstuk 153): niet verplicht. Zit het erbij, dan staan de werkbanken en machines in het receptenboek.
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19,)"
+    ordering="NONE"
+    side="CLIENT"

@@ -292,15 +292,6 @@ Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanne
 Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
 
 - [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
-### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november)
-
-Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
-
-Huidige stand: er is geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
-
-- [ ] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
-- [ ] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
-- [ ] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
 
 ### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
 
@@ -451,6 +442,7 @@ GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
 eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er raar uitziet.
 
+- [ ] **JEI en de werkbanken (hoofdstuk 153)**: alleen met tests gecontroleerd (JEI draait wel mee in de dev-omgeving, maar ik kan het scherm niet openen). Probeer met JEI erbij: (1) zoek Polymer en druk op R: staat de Polymerizer erbij met kool + water? (2) zoek een gun-onderdeel en druk op R: staat de Gunsmith Table erbij, en passen de vakjes en de pijl? (3) zoek een vest of plate: de Armor Workbench? (4) Copper Wire: de Crusher? (5) druk bij een Electric Furnace op U: zie je de smeltrecepten? (6) Reloading Bench op U: staat er een korte uitleg?
 - [ ] **Een f-tekst in een when-regel (hoofdstuk 135)**: met tests gecontroleerd, niet in het spel gezien. Probeer: (1) zet
       bovenaan `room = "Lab"` en daaronder `when keycard(f"{room} door"):` met `accept()`: werkt je lezer "Lab door"? (2)
       Help in een serverdiagram: staan `say(f"This is test {count}")` en `when keycard(f"{room}"):` er helemaal, en past

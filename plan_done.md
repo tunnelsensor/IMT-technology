@@ -11254,6 +11254,18 @@ Dit is een herontwerp, dus eerst jouw antwoorden op vragen 4 tot 8. Mijn voorste
 
 TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bochten (`BeltBlock.COURSE`, vanzelf gekozen naar de banden eromheen); schermen voor zeef, smelter en gietvorm (`MachineMenu`, `MachineScreen`: vakjes, meter, pijl en statusregel); smelter met stalen platen en een gloeiende ovendeur (`tools/generate_smelter_textures.py`); gietvorm met rand en echte ingot. Nog open: de How it works-scènes van deze onderdelen en van de security door.
 
+### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november, gebouwd 22 december, versie 2.51)
+
+Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
+
+Stand toen: er was geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
+
+- [x] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
+- [x] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
+- [x] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
+
+GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.jei.ImtJeiPlugin` (annotatie `@JeiPlugin`: JEI vindt hem zelf, zonder JEI wordt hij nooit geladen; in `build.gradle` staat JEI als `compileOnly` voor de API en als `localRuntime` voor de dev-omgeving, `jei_version` in `gradle.properties`, en een optionele afhankelijkheid in `neoforge.mods.toml`). Categorieën: **Gunsmith Table** (alle `imttech:gunsmithing`-recepten, ook die van de lasergeweer-onderdelen, met de Laser Workbench als extra plek), **Armor Workbench** (`imttech:armoring`), **Polymerizer** (kool + water uit de config, met de tijd) en **Crusher** (buskruit, koperstaaf, gebarsten blok: dat zit in code, niet in een bestand). De **Electric Furnace** is plek voor de gewone smeltrecepten. De **Reloading Bench, Suit Workbench en Compactor** hebben een uitlegtekst (ze hebben geen receptenlijst). Teksten in `en_us.json` onder `jei.imttech.*`; LEESMIJ.md heeft een stukje 'JEI'; showcase 'JEI: workbenches and machines'. Alle 818 tests groen met JEI in de dev-omgeving. Niet gezien in het spel (ik kan JEI niet openen): kijk of de lijsten en de plaatjes kloppen, en of de pijl niet over de slots valt.
+
 ## Nog nooit in het spel bekeken: nu gezien
 
 - [x] De blauwe straalvlammen onder de laarzen: gezien op 26 september (`47_flight_jets`), in orde

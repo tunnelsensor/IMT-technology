@@ -4292,6 +4292,19 @@ Let op: I.M.T kan alleen nadenken met een **datacenter** (server racks bij een
 beveiligingskern waarmee je je bril verbond, zie "Het datacenter" en "Je bril verbinden met een security core"); zonder
 luistert ze niet. In creative hoeft het niet.
 
+### JEI (het receptenboek)
+
+Heb je de mod **JEI** erbij, dan helpt hij met de dingen van I.M.T die geen gewoon recept hebben (zonder JEI werkt alles zoals altijd):
+
+- **Gunsmith Table**: al haar recepten (de onderdelen van de Glock en andere wapens, ook die van de lasergeweren, de sling, magazijnen). Druk in je inventaris met je muis op een onderdeel op **R**. De Laser Workbench staat erbij als plek om lasergeweer-onderdelen te maken.
+- **Armor Workbench**: de vesten en de plates.
+- **Polymerizer**: kool + water wordt polymeer (de getallen komen uit je config).
+- **Crusher**: buskruit, een koperstaaf en een gebarsten blok.
+- **Electric Furnace**: staat bij alle gewone smeltrecepten (op **U** bij een oven).
+- **Reloading Bench, Suit Workbench en Compactor**: een korte uitleg (op **U** bij het blok).
+
+Alleen een scherm bekijken zonder JEI? Dan zie je er niets van; er staat niets extra in je menu.
+
 ---
 
 ### De Browser (hoofdstuk 152)
