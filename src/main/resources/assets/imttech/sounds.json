@@ -223,6 +223,22 @@
       }
     ]
   },
+  "vault.door_open": {
+    "subtitle": "subtitles.imttech.vault.door_open",
+    "sounds": [
+      {
+        "name": "imttech:vault_door_open"
+      }
+    ]
+  },
+  "vault.door_close": {
+    "subtitle": "subtitles.imttech.vault.door_close",
+    "sounds": [
+      {
+        "name": "imttech:vault_door_close"
+      }
+    ]
+  },
   "shield.rayshield_hum": {
     "subtitle": "subtitles.imttech.shield.rayshield_hum",
     "sounds": [

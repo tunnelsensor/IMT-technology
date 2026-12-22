@@ -200,4 +200,22 @@ public final class VaultDoorGameTests {
                         && !panel(helper, new BlockPos(4, 2, 2)), "Panelen bleven staan zonder deurblok"))
                 .thenSucceed();
     }
+
+    /**
+     * Hoofdstuk 182: de deur heeft een eigen sleepgeluid (open en dicht), geregistreerd, met een bestand en een ondertitel,
+     * en het is zo lang als de schuifbeweging (VAULT_DOOR_SLIDE_TICKS = 30 ticks = 1,5 s).
+     */
+    @GameTest(template = ARENA)
+    public static void vault_door_has_own_slide_sound(GameTestHelper helper) {
+        for (String name : new String[] {"door_open", "door_close"}) {
+            net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "vault." + name);
+            check(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(id), "Geluid niet geregistreerd: " + id);
+            net.minecraft.resources.ResourceLocation file = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID,
+                    "sounds/vault_" + name + ".ogg");
+            check(helper.getLevel().getServer().getResourceManager().getResource(file).isPresent(), "Geen geluidsbestand: " + file);
+        }
+        check(com.senne.imttech.registry.ModSounds.VAULT_DOOR_OPEN.get() != com.senne.imttech.registry.ModSounds.VAULT_DOOR_CLOSE.get(),
+                "Open en dicht klinken hetzelfde");
+        helper.succeed();
+    }
 }

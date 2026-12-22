@@ -1269,6 +1269,8 @@
   "hud.imttech.flight.altitude": "ALT %s",
   "subtitles.imttech.suit.thruster": "Suit thrusters roar",
   "subtitles.imttech.shield.rayshield_hum": "Rayshield hums",
+  "subtitles.imttech.vault.door_open": "Vault door slides open",
+  "subtitles.imttech.vault.door_close": "Vault door slides shut and locks",
   "subtitles.imttech.robot.step": "Robot steps",
   "subtitles.imttech.robot.power_on": "Robot powers up",
   "subtitles.imttech.robot.power_off": "Robot powers down",
