@@ -210,9 +210,9 @@ public final class VaultDoorGameTests {
         for (String name : new String[] {"door_open", "door_close"}) {
             net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "vault." + name);
             check(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(id), "Geluid niet geregistreerd: " + id);
-            net.minecraft.resources.ResourceLocation file = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID,
-                    "sounds/vault_" + name + ".ogg");
-            check(helper.getLevel().getServer().getResourceManager().getResource(file).isPresent(), "Geen geluidsbestand: " + file);
+            // Assets zitten niet in de data van de server: kijk in de jar zelf.
+            check(VaultDoorGameTests.class.getResource("/assets/" + ImtTech.MODID + "/sounds/vault_" + name + ".ogg") != null,
+                    "Geen geluidsbestand: vault_" + name + ".ogg");
         }
         check(com.senne.imttech.registry.ModSounds.VAULT_DOOR_OPEN.get() != com.senne.imttech.registry.ModSounds.VAULT_DOOR_CLOSE.get(),
                 "Open en dicht klinken hetzelfde");
