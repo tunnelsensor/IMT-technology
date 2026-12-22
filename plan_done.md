@@ -4126,6 +4126,10 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       en LEESMIJ.md "Blokken verstevigen: de Block Reinforcer". Test `reinforcer_makes_blocks_strong` (kwarts 2 -> 20,
       één plaat per blok, een tweede keer doet niets, de muur tot de platen op zijn, een frag maakt alleen barsten,
       bewaard na opslaan en laden, een nieuw blok is niet verstevigd).
+- [x] **2. Showcase en screenshots** — showcase **"Block Reinforcer"** (na "Repairing cracks": twee kwartsmuurtjes,
+      links verstevigd met sluipen + klik, dezelfde klap op allebei), screenshots `-Ponly=reinforce`
+      (`rf01_reinforced_outline`, `rf02_same_blast_left_cracks_right_breaks`). Zie de afronding onderaan hoofdstuk 51.
+      Nagekeken 22 december: showcase en schermafdrukken staan in ShowcaseFeatures en VisualCheck.
 ### 45. De Autoscan van een zone (4 november)
 
 - [x] **1. Gebouwd** — `ZoneScan` (vullen, muur, kubussen, samenvoegen, in de zone zetten), de opdracht `zone_scan` in
@@ -4134,6 +4138,10 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       "Je basis beveiligen: zones"). Test `autoscan_finds_rooms_and_buildings` (een dichte kamer om de kern: 244 blokken
       kamer plus de muur, via de app in de zone; een los kwartsbouwsel: een doos met 3 marge via de marker; een tweede
       scan voegt niets toe; steen is geen gebouw).
+- [x] **2. Showcase en screenshots** — showcase **"Zone autoscan"** (na "Protected zones": een bunker naast de basis
+      met de marker, dan de open basis met de knop), screenshots `-Ponly=zones` (`zs01_autoscan_bunker_inside`,
+      `zs02_autoscan_bunker_outside`). Zie de afronding onderaan hoofdstuk 51.
+      Nagekeken 22 december: showcase en schermafdrukken staan in ShowcaseFeatures en VisualCheck.
 ### 46. Alle stroom is Forge Energy (4 november)
 
 Jouw wens: "zorg dat de power samen kan werken met Create Crafts & Additions en ook Mekanism". Op mijn vraag hoe de
