@@ -222,8 +222,6 @@ public class ImtTech {
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.bot.BotNetwork::onServerTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
             com.senne.imttech.training.Training.clear();
-            com.senne.imttech.training.TrainingGoals.clear();
-            com.senne.imttech.training.TrainingEnds.clear();
             com.senne.imttech.car.RcCars.clear(); // hoofdstuk 108: welke RC Cars er reden
         });
         NeoForge.EVENT_BUS.addListener(ImtServer::onServerStopped);

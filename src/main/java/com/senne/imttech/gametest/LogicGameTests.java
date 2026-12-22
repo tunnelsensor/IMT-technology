@@ -504,19 +504,6 @@ public final class LogicGameTests {
         if (!car.source().equals(newCar) || !car.functions().equals(List.of("home"))) {
             throw new GameTestAssertException("Een RC Car uit een oud item werd niet omgezet: " + car.source());
         }
-        // Een Training End-blok.
-        BlockPos endPos = new BlockPos(8, 2, 8);
-        helper.setBlock(endPos, ModBlocks.TRAINING_END.get());
-        var end = (com.senne.imttech.training.TrainingEndBlockEntity) helper.getBlockEntity(endPos);
-        var registries = helper.getLevel().registryAccess();
-        CompoundTag endTag = end.saveWithoutMetadata(registries);
-        endTag.putString("Code", "total: int = 0\n\ndef score(points: int):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n");
-        end.loadWithComponents(endTag, registries);
-        String endCode = "int total = 0\n\ndef score(int points):\n    log(\"hit \" + points)\n\nwhen trainee_hit:\n    score(hits)\n";
-        if (!end.source().equals(endCode)) {
-            throw new GameTestAssertException("Het Training End-blok werd niet omgezet: " + end.source());
-        }
-        ScriptParser.parse(end.source(), ProgramKind.TRAINING_END); // en de omgezette code klopt
         helper.succeed();
     }
 

@@ -246,12 +246,6 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(com.senne.imttech.robot.RobotDockBlockEntity::new,
                             java.util.Set.of(ModBlocks.ROBOT_DOCK.get()), null));
 
-    /** Hoofdstuk 26: de instellingen van een Training Start-blok. */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.training.TrainingStartBlockEntity>> TRAINING_START =
-            BLOCK_ENTITIES.register("training_start",
-                    () -> new BlockEntityType<>(com.senne.imttech.training.TrainingStartBlockEntity::new,
-                            java.util.Set.of(ModBlocks.TRAINING_START.get()), null));
-
     /** Hoofdstuk 165a stap 5: wat een spawnblok neerzet (soort, code, route, kaart). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.bouwwereld.SpawnBlockEntity>> SPAWN_BLOCK =
             BLOCK_ENTITIES.register("spawn_block",
@@ -263,18 +257,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("connector_block",
                     () -> new BlockEntityType<>(com.senne.imttech.bouwwereld.ConnectorBlockEntity::new,
                             java.util.Set.of(ModBlocks.CONNECTOR_BLOCK.get()), null));
-
-    /** Hoofdstuk 26: het programma van een Training End-blok. */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.training.TrainingEndBlockEntity>> TRAINING_END =
-            BLOCK_ENTITIES.register("training_end",
-                    () -> new BlockEntityType<>(com.senne.imttech.training.TrainingEndBlockEntity::new,
-                            java.util.Set.of(ModBlocks.TRAINING_END.get()), null));
-
-    /** Hoofdstuk 26: een Training Goal-blok (meldt zich aan bij TrainingGoals). */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.training.TrainingGoalBlockEntity>> TRAINING_GOAL =
-            BLOCK_ENTITIES.register("training_goal",
-                    () -> new BlockEntityType<>(com.senne.imttech.training.TrainingGoalBlockEntity::new,
-                            java.util.Set.of(ModBlocks.TRAINING_GOAL.get()), null));
 
     /** Hoofdstuk 52: de Gunsmith Table (het pistool dat erop ligt). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.senne.imttech.guns.GunsmithTableBlockEntity>> GUNSMITH_TABLE =

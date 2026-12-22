@@ -418,9 +418,6 @@ final class HowToTour {
     private static final BlockPos ROBOT_DOCK = DEMO_CORE.offset(-2, 0, 2);
     private static final BlockPos DRONE_DOCK = DEMO_CORE.offset(2, 0, 2);
     private static final BlockPos ASSEMBLER = DEMO_CORE.offset(-3, 0, 4);
-    private static final BlockPos TRAINING_START = DEMO_CORE.offset(-1, 0, 5);
-    private static final BlockPos TRAINING_END = DEMO_CORE.offset(1, 0, 5);
-    private static final BlockPos TRAINING_GOAL = DEMO_CORE.offset(3, 0, 5);
 
     /** Het robotprogramma op het plaatje "logic_robot": rondjes lopen, en een opdracht van de server. */
     private static final String PATROL_CODE = String.join("\n",
@@ -458,16 +455,6 @@ final class HowToTour {
             "            charge(50)",
             "        forward(3)",
             "        turn_right()");
-
-    /** Het programmaatje van het Training End-blok op het plaatje "training_end". */
-    private static final String END_CODE = String.join("\n",
-            "# Runs when the trainee is hit.",
-            "when trainee_hit:",
-            "    say(\"You're hit, cadet\")",
-            "    if lives == 0:",
-            "        deactivate(\"Wave 1\")",
-            "        deactivate(\"Wave 2\")",
-            "");
 
     /**
      * De plaatjes van de robots (hoofdstuk 63, de robots): de Robot Assembler met een gemengde robot, het robotscherm, het
@@ -522,16 +509,6 @@ final class HowToTour {
                         com.senne.imttech.training.Training.Result.OUT_OF_LIVES, 1440, 3, 0, "Guard 2 x2, Guard 1 x1", 1, now - 4000));
                 core.addTrainingReport(new com.senne.imttech.training.TrainingReport("Bootcamp", name, shots,
                         com.senne.imttech.training.Training.Result.GOAL, 2680, 1, 2, "Guard 1 x1", 2, now - 1200));
-            }
-            level.setBlockAndUpdate(TRAINING_START, com.senne.imttech.registry.ModBlocks.TRAINING_START.get().defaultBlockState());
-            level.setBlockAndUpdate(TRAINING_END, com.senne.imttech.registry.ModBlocks.TRAINING_END.get().defaultBlockState());
-            level.setBlockAndUpdate(TRAINING_GOAL, com.senne.imttech.registry.ModBlocks.TRAINING_GOAL.get().defaultBlockState());
-            if (level.getBlockEntity(TRAINING_START) instanceof com.senne.imttech.training.TrainingStartBlockEntity be) {
-                be.setSettings(new com.senne.imttech.training.Training.Settings("Bootcamp",
-                        com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 3, 0, com.senne.imttech.training.Training.Kind.TRAINING));
-            }
-            if (level.getBlockEntity(TRAINING_END) instanceof com.senne.imttech.training.TrainingEndBlockEntity be) {
-                be.setSource(END_CODE);
             }
             // De Robot Assembler met dezelfde gemengde robot en een printplaat.
             level.setBlockAndUpdate(ASSEMBLER, com.senne.imttech.registry.ModBlocks.ROBOT_ASSEMBLER.get().defaultBlockState()
@@ -642,26 +619,6 @@ final class HowToTour {
         }));
         t.step(15, () -> captureScreen("training_app"));
         t.close(5);
-        t.close(5);
-        // Het instelscherm van Training Start en de mini-editor van Training End.
-        t.onServer(5, player -> com.senne.imttech.training.TrainingBlocks.useStart(player, TRAINING_START, true));
-        t.step(20, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen != null) {
-                capture("training_start", (mc.screen.width - 316) / 2, Math.max(6, (mc.screen.height - 204) / 2), 316, 204);
-            }
-        });
-        t.close(5);
-        t.onServer(5, player -> com.senne.imttech.training.TrainingBlocks.useEnd(player, TRAINING_END, true));
-        t.step(20, () -> {
-            // Het paneel van de mini-editor met zijn rand (zie TrainingEndScreen: 20 kleiner dan het venster, hooguit 420 x 240).
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen != null) {
-                int pw = Math.min(mc.screen.width - 20, 420);
-                int ph = Math.min(mc.screen.height - 20, 240);
-                capture("training_end", (mc.screen.width - pw) / 2 - 4, (mc.screen.height - ph) / 2 - 4, pw + 8, ph + 8);
-            }
-        });
         t.close(5);
         t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
         t.look(0, 0.0f, 10.0f);

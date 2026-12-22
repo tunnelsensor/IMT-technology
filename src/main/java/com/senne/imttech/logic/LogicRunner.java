@@ -388,29 +388,22 @@ public final class LogicRunner {
     }
 
     /**
-     * De trainee is geraakt (hoofdstuk 26): het programmaatje van een Training End-blok begint bij {@code when trainee_hit:}, op
-     * deze server (met zijn grenzen: draait de server niet, dan gebeurt er niets).
+     * Staat er in een diagram dat nu draait een {@code when <trigger>(<name>):}? (Hoofdstuk 154: heeft deze kern een
+     * {@code when button("endgoal"):}, dan is dat het doel van de training.)
      */
-    public static int trainingEnd(ServerLevel level, SecurityCoreBlockEntity core, LogicProgram program,
-                                  com.senne.imttech.training.Training.Info info, UUID trainee) {
+    public static boolean listensTo(ServerLevel level, SecurityCoreBlockEntity core, Op trigger, String name) {
         LogicServer.Stats stats = LogicServer.stats(level, core);
         if (!stats.online()) {
-            return 0;
+            return false;
         }
-        Runtime runtime = runtime(level, core);
-        long now = level.getGameTime();
-        Context context = new Context(Op.HIT, info.name(), null, trainee, info.trainee(), false, false, null, false, "", info);
-        int matched = 0;
-        for (LogicGraph.Node node : program.graph().nodes()) {
-            if (node.op == Op.HIT) {
-                if (!allowTrigger(level, core, runtime, now)) {
-                    return matched;
+        for (LogicProgram program : runnable(core, stats)) {
+            for (LogicGraph.Node node : program.graph().nodes()) {
+                if (node.op == trigger && node.text.equalsIgnoreCase(name)) {
+                    return true;
                 }
-                enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
-                matched++;
             }
         }
-        return matched;
+        return false;
     }
 
     /**

@@ -95,7 +95,7 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   geven voor hij hem kan overnemen: zet er een generator naast. Weghakken en meenemen kan wel. Valt de stroom weg terwijl je
   hackt, dan gaat de terminal dicht; je voortgang blijft op de laptop. Sinds 1 december doet een kern zonder stroom ook verder
   niets: een **beveiligingstorentje** met zijn eigen generator schiet niet (net als zijn drones en de schermmuur), de
-  telefoon vraagt geen PIN, de Zone Marker en de Autoscan veranderen zijn zone niet, een Training Start-blok begint niets,
+  telefoon vraagt geen PIN, de Zone Marker en de Autoscan veranderen zijn zone niet, de app Training start niets,
   een mislukte hack van een lezer laat geen alarm afgaan, een Relay Emitter en je bril schakelen niets op zijn netwerk, en
   zijn **forwards** werken niet ("its core has no power" in Forward en Devices).
 - **Hacken** doe je met een **Hacking Laptop** (drie zwarte glasruiten, redstone met een
@@ -2897,21 +2897,30 @@ hem op de plek waar je auto thuis staat: dan is zijn cel nooit leeg.
 
 ### Training zoals Rookie squad
 Zoals in een trainingskamp: je laat je eigen beveiliging op jezelf (of een vriend) schieten, met
-**trainingsschoten** die geen schade doen. Daarvoor zijn er drie blokken:
+**trainingsschoten** die geen schade doen. Je start en stelt hem in met de app **Training** op de desktop van je
+beveiligingskern (ook op afstand, met je Hacking Laptop). Sinds hoofdstuk 154 zijn de blokken Training Start, Training
+Goal en Training End weg; ze waren overbodig geworden. Oude blokken in een wereld verdwijnen als je de nieuwe versie laadt.
 
-- **Training Start** (ijzer, een limoengroene kleurstof, redstone en een Computer Chip). Zet hem in het gebied van je
-  beveiligingskern. **Sneak + klik** met een lege hand: de instellingen. **Name** is hoe de training heet in je
-  diagrammen (bijvoorbeeld Bootcamp), **Kind** een gewone *Training* of een oefening (zie onderaan),
-  **Shots** is *Training shots* (geen schade) of *Lethal* (echte schade),
-  **Lives** 1 tot 10 (alleen bij Training shots: Lethal duurt tot je doodgaat), en **Time** geen limiet tot een uur.
-  Gewoon **klikken**: de training begint, en jij bent de
-  **trainee**. I.M.T telt af (3, 2, 1) en zegt "go!". Nog een klik stopt hem.
-- **Training Goal** (witte en zwarte wol en een gouden staaf): een geblokte finishvlag. Stapt de trainee erop, dan
-  is hij geslaagd.
-- **Training End** (ijzer, een rode kleurstof, redstone en een Computer Chip): bij elke treffer een korte
-  redstone-puls (het lampje op zijn zijkanten brandt dan rood), en zijn eigen programmaatje (zie verder).
+**Name** is hoe de training heet in je diagrammen (bijvoorbeeld Bootcamp), **Kind** een gewone *Training* of een oefening
+(zie onderaan), **Shots** is *Training shots* (geen schade) of *Lethal* (echte schade), **Lives** 1 tot 10 (alleen bij
+Training shots: Lethal duurt tot je doodgaat), en **Time** geen limiet tot een uur. Op **Start** klikken: de training
+begint, en jij bent de **trainee**. I.M.T telt af (3, 2, 1) en zegt "go!". **Stop** stopt hem.
 
-Alleen de eigenaar van de basis, zijn team, vertrouwde spelers en wie het blok neerzette, starten een training of
+**Het doel (end goal).** Het einde van de training bepaal je zelf in je serverdiagram. Het gewone doel is een
+**netwerkknop** met de naam `endgoal`:
+
+```
+when button("endgoal"):
+    raportLog("Reached the vault")
+    endGame()
+```
+
+`endGame()` beëindigt de training van deze kern: de trainee is geslaagd en het rapport komt vanzelf. `raportLog("tekst")`
+zet een regel in het rapport (hooguit 50 regels van 200 tekens; je ziet ze in het logboek en achter het rapport in de app
+Training). Allebei doen niets als er geen training loopt. Je kunt ze overal gebruiken waar een `when` je server aanroept,
+dus ook bij een lezer, een hendel of een timer.
+
+Alleen de eigenaar van de basis, zijn team en vertrouwde spelers starten een training of
 stellen hem in. Anders kon een inbreker je verdediging op trainingsschoten zetten. Per kern loopt er één training
 tegelijk. In creative schiet er niemand op je.
 
@@ -2950,27 +2959,24 @@ when training_ended("Bootcamp"):
 Ook `when training_hit("Bootcamp"):` bestaat. Daarin, en in de andere twee, ken je `trainee` (zijn naam), `lives`,
 `hits` en (na het einde) `passed`. In de Help van de app Logic staan ze onder **TRAINING**.
 
-**Het programma van het End-blok.** Sneak + klik met een lege hand (wie hem neerzette of vertrouwd is): een kleine
-code-editor, dezelfde als in de app Logic (kleuren, Ctrl+Spatie, Check). Zo'n programma kent alleen
-`when trainee_hit:`, met `trainee`, `lives` en `hits`, en mag je robots en squads aansturen:
+**Een treffer in je diagram.** `when training_hit("Bootcamp"):` kent `trainee`, `lives` en `hits`, en mag je robots en
+squads aansturen:
 
 ```
-when trainee_hit:
+when training_hit("Bootcamp"):
     say("You're hit, cadet")
     if lives == 0:
         deactivate("Wave 1")
         deactivate("Wave 2")
 ```
 
-Hij bewaart het alleen als het klopt, en het draait op je server (met de grenzen van zijn RAM).
-
 **Het einde.** De training stopt als:
 - de levens op zijn (mislukt);
-- de trainee op het Goal-blok stapt (geslaagd);
-- de tijd om is: zonder Goal-blok in je basis ben je dan geslaagd (je hield het vol), met zo'n blok niet (je moest
-  het doel halen);
+- jouw diagram `endGame()` aanroept, bijvoorbeeld met de knop `endgoal` (geslaagd);
+- de tijd om is: heeft je server geen `when button("endgoal"):`, dan ben je geslaagd (je hield het vol), met zo'n when
+  niet (je moest het doel halen);
 - de trainee doodgaat, uitlogt of het gebied van de kern verlaat (mislukt);
-- iemand hem stopt (het Start-blok of de app Training).
+- iemand hem stopt (de app Training).
 
 Dan staan de robots die neer lagen op en gaan ze uit (naar hun dock), en geeft I.M.T het rapport aan de
 trainee en de eigenaar: "Training Bootcamp: Senne reached the goal after 2:14 (1 hit: Guard 1 x1; 2 robots down)".
@@ -2981,20 +2987,19 @@ bij lethal je gezondheid, treffers, hoe lang al), met een knop **Stop**; daarond
 of STOPPED, hoe lang, en wie er raakte).
 
 De getallen staan in `config/imttech.toml` onder `[training]` (`countdownSeconds`, `hitCooldown`, `slowTicks`,
-`maxReports`, `endPulse`).
+`maxReports`).
 
-**Een training starten vanaf je laptop (sinds 28 november).** Een inbraakoefening moest je starten bij het Training
-Start-blok, en dat staat in je basis: je kon dus niet buiten beginnen. Nu staat in de app **Training** op de desktop van
+**Een training starten vanaf je laptop (sinds 28 november).** Een inbraakoefening moest je vroeger starten bij het Training
+Start-blok, en dat stond in je basis: je kon dus niet buiten beginnen. Nu staat in de app **Training** op de desktop van
 je kern, als er geen training loopt, een startregel: vier knoppen (de soort: Training, Break-in drill of Break-out drill;
 trainingsschoten of Lethal; de levens; de tijdslimiet; een klik kiest de volgende) en rechts **Start**. Wie op Start
 klikt, is de trainee. De desktop open je ook op afstand met je **Hacking Laptop** (rechtsklik in de lucht, het IP en het
 wachtwoord van je kern): ga buiten je basis staan, log in, klik Start, en na het aftellen begint de oefening daar. De
-app begint met de instellingen van de laatste training (ook een die met een blok begon) en onthoudt wat je kiest. Alleen
-de eigenaar van de basis, zijn team en vertrouwde spelers mogen starten, net als bij het blok. De Training Start-blokken
-werken nog zoals ze deden.
+app begint met de instellingen van de laatste training en onthoudt wat je kiest. Alleen
+de eigenaar van de basis, zijn team en vertrouwde spelers mogen starten.
 
 **Inbraak- en uitbraakoefening.** Hoe moeilijk is het om tot bij je kern te geraken en hem te hacken, of om uit je
-gevangenis te ontsnappen? In de instellingen van het Training Start-blok (of in de startregel van de app Training) kies
+gevangenis te ontsnappen? In de startregel van de app Training kies
 je bij **Kind** niet *Training* maar
 **Break-in drill** of **Break-out drill**. Dat kan alleen in survival. Na het aftellen behandelt je hele basis jou
 als **indringer**, ook als het je eigen basis is:
@@ -3011,8 +3016,8 @@ als **indringer**, ook als het je eigen basis is:
 Een **inbraak** is geslaagd als je de kern hackt: zet de Hacking Laptop op je eigen kern (dat mag nu) en speel de
 terminal uit. De kern blijft van jou, je krijgt de laptop terug, en het rapport zegt hoe lang het duurde: "Break-in
 drill Vault: Senne hacked the core after 4:12 (closest 0 blocks from the core; 1 hit: Guard 1 x1)". Haal je het niet,
-dan zegt het hoe dicht je bij de kern kwam. Een **uitbraak** is geslaagd als je het Training Goal-blok buiten je cel
-haalt (zonder zo'n blok in je basis begint hij niet). De tijd uitzitten is bij een oefening niet genoeg. Naar creative
+dan zegt het hoe dicht je bij de kern kwam. Een **uitbraak** is geslaagd als je de knop `endgoal` buiten je cel indrukt
+(met `when button("endgoal"): endGame()` in je server; zonder zo'n when begint hij niet). De tijd uitzitten is bij een oefening niet genoeg. Naar creative
 gaan stopt de oefening. Daarna is alles meteen weer gewoon: niets wordt teruggezet, wat kapot ging, blijft kapot.
 
 ### Torens en bunkers uit kamers

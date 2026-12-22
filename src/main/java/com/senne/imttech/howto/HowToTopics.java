@@ -261,8 +261,7 @@ public final class HowToTopics {
                     com.senne.imttech.storage.StorageRegistry.STORAGE_INTERFACE_ITEM,
                     com.senne.imttech.storage.StorageRegistry.CHEST_SENSOR_ITEM,
                     com.senne.imttech.storage.StorageRegistry.CHARGING_PAD_ITEM),
-            topic("training", "robots", "Training", TrainingScenes::training, ModItems.TRAINING_START, ModItems.TRAINING_END,
-                    ModItems.TRAINING_GOAL),
+            topic("training", "robots", "Training", TrainingScenes::training, ModItems.NETWORK_BUTTON),
             // ------------------------------------------------------------ Datacenter
             topic("server_racks", "datacenter", "Server racks and Logic", DatacenterScenes::racks, ModItems.SERVER_RACK, ModItems.SERVER_CPU,
                     ModItems.SERVER_RAM, ModItems.SERVER_SSD, ModItems.SERVER_GPU),

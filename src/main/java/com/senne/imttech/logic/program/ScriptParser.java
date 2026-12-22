@@ -935,7 +935,7 @@ public final class ScriptParser {
     /** Hoe een when in deze soort programma begint, voor de foutmeldingen. */
     private String exampleWhen() {
         return kind.onBot() || kind == ProgramKind.CAR ? "when started:"
-                : kind == ProgramKind.TRAINING_END ? "when trainee_hit:" : "when keycard(\"Lab door\"):";
+                : "when keycard(\"Lab door\"):";
     }
 
     /** De triggers die in deze soort programma bestaan: "keycard, codepanel, turned_on, turned_off, every, message". */

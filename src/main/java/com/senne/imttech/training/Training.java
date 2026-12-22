@@ -428,8 +428,9 @@ public final class Training {
         if (clean.kind().drill() && (trainee.isCreative() || trainee.isSpectator())) {
             return "A drill only works in survival";
         }
-        if (clean.kind() == Kind.BREAK_OUT && !TrainingGoals.anyNear(level, core.getBlockPos())) {
-            return "A break-out drill needs a Training Goal block outside the cell";
+        if (clean.kind() == Kind.BREAK_OUT && !hasEndGoal(level, core)) {
+            return "A break-out drill needs an end goal: a network button named \"" + END_GOAL + "\" outside the cell, with when button(\""
+                    + END_GOAL + "\"): endGame() in your server";
         }
         long countdown = Math.round(ImtConfig.Training.COUNTDOWN_SECONDS * 20);
         Session session = new Session(key, clean, trainee.getUUID(), trainee.getGameProfile().getName(),
@@ -519,8 +520,6 @@ public final class Training {
         if (core != null) {
             com.senne.imttech.logic.LogicRunner.training(level, core, com.senne.imttech.logic.program.Op.TRAINING_HIT,
                     session.info(false), session.trainee);
-            // De Training End-blokken van deze basis: een puls, en hun programma (when trainee_hit:).
-            TrainingEnds.hit(level, core, session.info(false), session.trainee);
         }
         if (lives && session.lives <= 0) {
             end(level, session, Result.OUT_OF_LIVES);
@@ -588,9 +587,17 @@ public final class Training {
         int seconds = session.settings.seconds();
         if (seconds > 0 && session.ticks(now) >= seconds * 20L) {
             // Een oefening haal je alleen met de hack of het doel: de tijd uitzitten is niet genoeg.
-            boolean mustReach = session.settings.kind().drill() || TrainingGoals.anyNear(level, core.getBlockPos());
+            boolean mustReach = session.settings.kind().drill() || hasEndGoal(level, core);
             end(level, session, mustReach ? Result.TIME_UP : Result.SURVIVED);
         }
+    }
+
+    /** Hoofdstuk 154: de naam van de netwerkknop die het doel van de training is ({@code when button("endgoal"): endGame()}). */
+    public static final String END_GOAL = "endgoal";
+
+    /** Heeft de server van deze kern een {@code when button("endgoal"):}? Dan moest de trainee het doel halen. */
+    public static boolean hasEndGoal(ServerLevel level, SecurityCoreBlockEntity core) {
+        return com.senne.imttech.logic.LogicRunner.listensTo(level, core, com.senne.imttech.logic.program.Op.BUTTON, END_GOAL);
     }
 
     /** Hoeveel regels raportLog in één rapport mag zetten, en hoe lang een regel mag zijn (het rapport blijft klein). */

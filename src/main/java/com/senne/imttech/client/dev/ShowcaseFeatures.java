@@ -2459,45 +2459,33 @@ final class ShowcaseFeatures {
                 + "kofferbak vult zich met tarwe.",
                 RcCarTour.FARM_FROM, 143, 15, RcCarTour::farmShowcase);
 
-        add("Training", "Hoofdstuk 26: training zoals in een trainingskamp. In de werkplaats staat nu vooraan links een Training "
-                + "Start-blok, en achteraan een Training Goal-blok (een geblokte finishvlag) met links een Training End-blok (met "
-                + "een redstonelamp erop) en rechts een donkere Super Battle-robot (squad Wave 2). Links en rechts in het midden "
-                + "staan twee witte Trainer-robots (squad Wave 1). Alle robots staan uit. Eerst het instelscherm van Start (sneak + "
-                + "klik): naam Bootcamp, Training shots, 5 lives, geen tijdslimiet. Dan de mini-editor van End: when trainee_hit: "
-                + "say(\"You're hit, cadet\"). Dan klik jij op Start (in survival): I.M.T telt af (3, 2, 1, go!; met Voice "
+        add("Training", "Hoofdstuk 26 en 154: training zoals in een trainingskamp. In de werkplaats staat achteraan een "
+                + "netwerkknop endgoal (het doel; zonder Training Start-, Goal- en End-blokken, die zijn weg) en rechts een donkere "
+                + "Super Battle-robot (squad Wave 2). Links en rechts in het midden "
+                + "staan twee witte Trainer-robots (squad Wave 1). Alle robots staan uit. De training heet Bootcamp: Training shots, "
+                + "5 lives, geen tijdslimiet (je stelt ze in de app Training in). Dan start jij de training (in survival): I.M.T telt af (3, 2, 1, go!; met Voice "
                 + "text uit hoor je het alleen) en je diagram Waves zegt 'Good luck' en zet Wave 1 aan. De Trainers schieten alleen "
                 + "op de trainee: geen schade, maar een blauwe flits rond je lijf, een 'zap', je bent even trager en een leven eraf "
-                + "(onderaan 'Hit by Trainer 1: 4 lives left'); de lamp op het End-blok knippert en I.M.T zegt 'You're hit, "
-                + "cadet'. Jij schiet ze neer met de Ion Blaster: ze blijven liggen zolang de training duurt. Ligt Wave 1 helemaal "
-                + "neer, dan zet je diagram Wave 2 aan (when squad_down) en schiet de Super Battle ook. Dan sta je op het "
-                + "Goal-blok: geslaagd! I.M.T geeft het rapport (tijd, treffers en door wie, 2 robots down), de Trainers "
+                + "(onderaan 'Hit by Trainer 1: 4 lives left'). Jij schiet ze neer met de Ion Blaster: ze blijven liggen zolang de training duurt. Ligt Wave 1 helemaal "
+                + "neer, dan zet je diagram Wave 2 aan (when squad_down) en schiet de Super Battle ook. Dan druk je op de "
+                + "knop endgoal (when button(\"endgoal\"): raportLog + endGame()): geslaagd! I.M.T geeft het rapport (tijd, treffers en door wie, 2 robots down), de Trainers "
                 + "staan op en de robots gaan uit. Tot slot de app Training op de desktop met dat rapport.", GameType.SURVIVAL,
                 Vec3.atBottomCenterOf(ROBOT_BAY.offset(4, 0, 12)), 180, 15, s -> {
             BlockPos core = ROBOT_BAY.offset(10, 0, 6);
-            BlockPos startBlock = ROBOT_BAY.offset(2, 0, 9);
-            BlockPos endBlock = ROBOT_BAY.offset(3, 0, 0);
             s.onServer(0, ShowcaseFeatures::buildRobotBay)
                     .onServer(0, player -> {
                         buildBayServer(player);
                         buildTraining(player);
                     })
                     .pause(50)
-                    // Het instelscherm van Start (sneak + klik).
-                    .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 11.5, 180, 25)
-                    .onServer(10, player -> com.senne.imttech.training.TrainingBlocks.useStart(player, startBlock, true))
-                    .pause(100)
-                    .close(10)
-                    // Achteraan: het End-blok met zijn lamp, het doel en Wave 2. Dan de mini-editor van End.
+                    // Achteraan: de knop endgoal (het doel) en Wave 2.
                     .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 4.5, 180, 20)
-                    .pause(40)
-                    .onServer(0, player -> com.senne.imttech.training.TrainingBlocks.useEnd(player, endBlock, true))
-                    .pause(100)
-                    .close(10)
-                    // Klik op Start: jij bent de trainee, met de Ion Blaster in je hand. I.M.T telt af (3 seconden).
+                    .pause(60)
+                    // Start (zoals de knop Start in de app Training): jij bent de trainee, met de Ion Blaster in je hand. I.M.T telt af.
                     .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 11.5, 180, 25)
                     .onServer(10, player -> {
                         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.ION_BLASTER.get()));
-                        com.senne.imttech.training.TrainingBlocks.useStart(player, startBlock, false);
+                        startTraining(player);
                     })
                     .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 8.5, 180, 10)
                     // Go: Wave 1 gaat aan en schiet op jou. Na de eerste treffer schiet jij Trainer 1 neer, dan Trainer 2.
@@ -2507,8 +2495,9 @@ final class ShowcaseFeatures {
                     // Wave 1 ligt neer: je diagram zet Wave 2 aan, de Super Battle bij het doel schiet.
                     .look(2, 180, 10)
                     .pause(33)
-                    // Op het doel: geslaagd, het rapport, en de robots staan op.
-                    .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY() + 1, ROBOT_BAY.getZ() + 0.5, 0, 15)
+                    // Bij het doel: de knop endgoal, dan is het geslaagd; het rapport, en de robots staan op.
+                    .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 2.5, 0, 15)
+                    .onServer(10, ShowcaseFeatures::pressEndGoal)
                     .pause(120)
                     // De app Training: het rapport.
                     .stand(0, ROBOT_BAY.getX() + 10.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 8.5, 180, 20)
@@ -2519,8 +2508,8 @@ final class ShowcaseFeatures {
         });
 
         add("Break-in drill", "Hoofdstuk 27: hoe moeilijk is het om in je eigen basis in te breken? Dezelfde werkplaats. In het "
-                + "instelscherm van het Start-blok staat Kind nu op Break-in drill (oranje: 'you are the intruder'), met 10 levens. "
-                + "Dan klik jij op Start (in survival): I.M.T telt af en zegt 'go! Your base treats you as an intruder now. Hack the "
+                + "app Training staat Kind nu op Break-in drill (oranje: 'you are the intruder'), met 10 levens. "
+                + "Dan start jij de oefening (in survival): I.M.T telt af en zegt 'go! Your base treats you as an intruder now. Hack the "
                 + "core with a Hacking Laptop'. Een diagram zet Wave 1 aan: de twee Trainers schieten op jou, hun eigenaar "
                 + "(trainingsschoten: een leven eraf). Jij schiet ze neer met de Ion Blaster. Dan loop je naar de kern: je eigen "
                 + "desktop gaat niet open ('The desktop is locked: you are the intruder in a drill'). Dus zet je de Hacking Laptop "
@@ -2530,7 +2519,6 @@ final class ShowcaseFeatures {
                 + "met dat rapport bovenaan.", GameType.SURVIVAL,
                 Vec3.atBottomCenterOf(ROBOT_BAY.offset(4, 0, 12)), 180, 15, s -> {
             BlockPos core = ROBOT_BAY.offset(10, 0, 6);
-            BlockPos startBlock = ROBOT_BAY.offset(2, 0, 9);
             s.onServer(0, ShowcaseFeatures::buildRobotBay)
                     .onServer(0, player -> {
                         buildBayServer(player);
@@ -2538,15 +2526,11 @@ final class ShowcaseFeatures {
                         buildDrill(player);
                     })
                     .pause(50)
-                    // Het instelscherm: Kind = Break-in drill.
+                    // Start de oefening (Kind = Break-in drill), met de Ion Blaster in je hand. Na het aftellen schiet Wave 1 op jou.
                     .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 11.5, 180, 25)
-                    .onServer(10, player -> com.senne.imttech.training.TrainingBlocks.useStart(player, startBlock, true))
-                    .pause(100)
-                    .close(10)
-                    // Klik op Start, met de Ion Blaster in je hand. Na het aftellen schiet Wave 1 op jou.
                     .onServer(10, player -> {
                         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.ION_BLASTER.get()));
-                        com.senne.imttech.training.TrainingBlocks.useStart(player, startBlock, false);
+                        startTraining(player);
                     })
                     .stand(0, ROBOT_BAY.getX() + 4.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 8.5, 180, 10)
                     .pause(65)
@@ -6527,9 +6511,27 @@ final class ShowcaseFeatures {
                     wait(0.25)
             """;
 
+    /** De instellingen van de training of oefening die de showcase nu start (gezet door buildTraining en buildDrill). */
+    private static com.senne.imttech.training.Training.Settings trainingSettings =
+            com.senne.imttech.training.Training.Settings.DEFAULT;
+
+    /** Begin de training van de werkplaats, zoals de knop Start in de app Training dat doet. */
+    private static void startTraining(net.minecraft.server.level.ServerPlayer player) {
+        if (player.serverLevel().getBlockEntity(ROBOT_BAY.offset(10, 0, 6)) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+            String error = com.senne.imttech.training.Training.start(player.serverLevel(), core, player, trainingSettings, null);
+            if (error != null) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(error), true);
+            }
+        }
+    }
+
+    /** Druk op de knop endgoal van de werkplaats: zijn when roept endGame() aan. */
+    private static void pressEndGoal(net.minecraft.server.level.ServerPlayer player) {
+        com.senne.imttech.logic.LogicEvents.button(player.serverLevel(), ROBOT_BAY.offset(4, 0, 0), player);
+    }
+
     /**
-     * Voor "Training" (hoofdstuk 26), in de werkplaats: vooraan links een Training Start-blok (Bootcamp, trainingsschoten, 5
-     * levens); achteraan een Training Goal-blok, links ervan een Training End-blok met een redstonelamp erop en rechts een
+     * Voor "Training" (hoofdstuk 26), in de werkplaats: achteraan een netwerkknop "endgoal" (het doel, hoofdstuk 154) en een
      * Super Battle in squad "Wave 2"; in het midden links en rechts twee Trainer-robots in squad "Wave 1" (alle drie uit,
      * met Scan, Face Recognition en Laser); en het diagram Waves.
      */
@@ -6539,25 +6541,15 @@ final class ShowcaseFeatures {
         if (old != null) {
             com.senne.imttech.training.Training.end(level, old, com.senne.imttech.training.Training.Result.STOPPED);
         }
-        BlockPos start = ROBOT_BAY.offset(2, 0, 9);
-        level.setBlockAndUpdate(start, ModBlocks.TRAINING_START.get().defaultBlockState());
-        if (level.getBlockEntity(start) instanceof com.senne.imttech.training.TrainingStartBlockEntity be) {
-            be.setOwner(player);
-            be.setSettings(new com.senne.imttech.training.Training.Settings("Bootcamp",
-                    com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 5, 0));
+        trainingSettings = new com.senne.imttech.training.Training.Settings("Bootcamp",
+                com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 5, 0);
+        // Hoofdstuk 154: het doel is een netwerkknop met de naam endgoal (zijn when staat in het diagram Waves).
+        level.setBlockAndUpdate(ROBOT_BAY.offset(4, 0, 0), ModBlocks.NETWORK_BUTTON.get().defaultBlockState()
+                .setValue(com.senne.imttech.logic.NetworkButtonBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        if (level.getBlockEntity(ROBOT_BAY.offset(4, 0, 0)) instanceof com.senne.imttech.logic.InputDeviceBlockEntity button) {
+            button.setOwner(player);
+            button.setName(com.senne.imttech.training.Training.END_GOAL);
         }
-        BlockPos end = ROBOT_BAY.offset(3, 0, 0);
-        level.setBlockAndUpdate(end, ModBlocks.TRAINING_END.get().defaultBlockState());
-        level.setBlockAndUpdate(end.above(), Blocks.REDSTONE_LAMP.defaultBlockState());
-        if (level.getBlockEntity(end) instanceof com.senne.imttech.training.TrainingEndBlockEntity be) {
-            be.setOwner(player);
-            be.setSource("""
-                    # Runs at every hit on the trainee.
-                    when trainee_hit:
-                        say("You're hit, cadet")
-                    """);
-        }
-        level.setBlockAndUpdate(ROBOT_BAY.offset(4, 0, 0), ModBlocks.TRAINING_GOAL.get().defaultBlockState());
         Object[][] robots = {
                 {"Trainer 1", "Wave 1", ROBOT_BAY.offset(0, 0, 5), -90f, com.senne.imttech.robot.RobotStyle.TRAINER},
                 {"Trainer 2", "Wave 1", ROBOT_BAY.offset(8, 0, 5), 90f, com.senne.imttech.robot.RobotStyle.TRAINER},
@@ -6583,6 +6575,10 @@ final class ShowcaseFeatures {
                     when squad_down("Wave 1"):
                         say("Wave 1 is down. Here comes Wave 2")
                         activate("Wave 2")
+
+                    when button("endgoal"):
+                        raportLog("Reached the goal")
+                        endGame()
                     """, com.senne.imttech.logic.program.ProgramKind.SERVER));
         }
     }
@@ -6593,10 +6589,8 @@ final class ShowcaseFeatures {
      */
     private static void buildDrill(net.minecraft.server.level.ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        if (level.getBlockEntity(ROBOT_BAY.offset(2, 0, 9)) instanceof com.senne.imttech.training.TrainingStartBlockEntity be) {
-            be.setSettings(new com.senne.imttech.training.Training.Settings("Vault",
-                    com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 10, 0, com.senne.imttech.training.Training.Kind.BREAK_IN));
-        }
+        trainingSettings = new com.senne.imttech.training.Training.Settings("Vault",
+                com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 10, 0, com.senne.imttech.training.Training.Kind.BREAK_IN);
         robotAt(player, ROBOT_BAY.offset(5, 0, 0), net.minecraft.world.entity.Entity::discard);
         if (level.getBlockEntity(ROBOT_BAY.offset(10, 0, 6)) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
             core.logic().put(null, program("Drill", """

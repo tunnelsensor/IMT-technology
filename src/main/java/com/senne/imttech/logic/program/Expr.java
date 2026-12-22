@@ -276,7 +276,7 @@ public sealed interface Expr {
                 return kind.onBot();
             }
             if (this == TRAINEE || this == LIVES || this == HITS) {
-                return kind == ProgramKind.SERVER || kind == ProgramKind.TRAINING_END;
+                return kind == ProgramKind.SERVER;
             }
             return switch (this) {
                 case IS_NIGHT, IS_DAY -> true;
@@ -309,8 +309,7 @@ public sealed interface Expr {
                 return trigger == null || trigger.knowsPlayer();
             }
             if (this == TRAINEE || this == LIVES || this == HITS) {
-                return trigger == null || trigger == Op.TRAINING_STARTED || trigger == Op.TRAINING_HIT || trigger == Op.TRAINING_ENDED
-                        || trigger == Op.HIT;
+                return trigger == null || trigger == Op.TRAINING_STARTED || trigger == Op.TRAINING_HIT || trigger == Op.TRAINING_ENDED;
             }
             return only == null || trigger == null || only == trigger;
         }
@@ -321,7 +320,7 @@ public sealed interface Expr {
                 return "when button(...), lever(...) or request(...)";
             }
             if (this == TRAINEE || this == LIVES || this == HITS) {
-                return "when training_started(...), training_hit(...), training_ended(...) or (in a Training End block) when trainee_hit:";
+                return "when training_started(...), training_hit(...), training_ended(...)";
             }
             // Een trigger zonder haakjes (when logged:, when started:) schrijven we ook zo in de melding.
             return only == null ? null : only.withoutBrackets() ? "when " + only.code() + ":" : "when " + only.code() + "(...)";
@@ -426,7 +425,7 @@ public sealed interface Expr {
          */
         public boolean allowedIn(ProgramKind kind) {
             return switch (this) {
-                case ACTIVE -> kind == ProgramKind.SERVER || kind == ProgramKind.TRAINING_END;
+                case ACTIVE -> kind == ProgramKind.SERVER;
                 case CARD_IN_GROUP -> kind == ProgramKind.SERVER;
                 case BLOCK, BLOCK_UP, BLOCK_DOWN, ITEM, CHEST_COUNT, TRUNK_COUNT -> kind == ProgramKind.CAR;
                 default -> kind.onBot();

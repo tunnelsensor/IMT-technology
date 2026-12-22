@@ -272,12 +272,6 @@ public final class ModNetwork {
                 com.senne.imttech.bouwwereld.ConnectorBlocks.save(player, payload);
             }
         });
-        // De trainingsblokken (hoofdstuk 26): de instellingen van een Training Start-blok bewaren.
-        registrar.playToServer(TrainingActionPayload.TYPE, TrainingActionPayload.STREAM_CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer player) {
-                com.senne.imttech.training.TrainingBlocks.handleAction(player, payload);
-            }
-        });
         // Het robotscherm (hoofdstuk 21): aan/uit, hernoemen en oppakken.
         registrar.playToServer(RobotActionPayload.TYPE, RobotActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
@@ -375,8 +369,6 @@ public final class ModNetwork {
                 (payload, context) -> ClientPayloadHandlers.onConnectorOpen(payload, context));
         registrar.playToClient(SpawnBlockOpenPayload.TYPE, SpawnBlockOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onSpawnBlockOpen(payload, context));
-        registrar.playToClient(TrainingOpenPayload.TYPE, TrainingOpenPayload.STREAM_CODEC,
-                (payload, context) -> ClientPayloadHandlers.onTrainingOpen(payload, context));
         registrar.playToClient(RcCarOpenPayload.TYPE, RcCarOpenPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandlers.onRcCarOpen(payload, context));
         // Hoofdstuk 119: de RC programs op de server, voor de knop Program op het scherm van een RC Car.

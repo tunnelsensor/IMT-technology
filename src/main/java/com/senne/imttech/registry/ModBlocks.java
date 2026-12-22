@@ -645,15 +645,6 @@ public final class ModBlocks {
                 .isViewBlocking((state, level, pos) -> !state.getValue(net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED));
     }
 
-    /** Hoofdstuk 26: het Training Start-blok (klik = een training beginnen, met jou als trainee). */
-    public static final DeferredBlock<com.senne.imttech.training.TrainingStartBlock> TRAINING_START = BLOCKS.registerBlock(
-            "training_start", com.senne.imttech.training.TrainingStartBlock::new,
-            BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_GREEN)
-                    .strength(3.0f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL));
-
     /**
      * Hoofdstuk 165a stap 5: het spawnblok (alleen voor de bouwwereld en kamerbestanden): onzichtbaar en onbreekbaar in een gewone
      * wereld, je loopt erdoor, en het zet bij zijn eerste tick zijn robot, drone, soldaat of bewaker neer.
@@ -678,24 +669,6 @@ public final class ModBlocks {
                     .noCollission()
                     .noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
-
-    /** Hoofdstuk 26: het Training End-blok (een redstone-puls en zijn programma bij elke treffer). */
-    public static final DeferredBlock<com.senne.imttech.training.TrainingEndBlock> TRAINING_END = BLOCKS.registerBlock(
-            "training_end", com.senne.imttech.training.TrainingEndBlock::new,
-            BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_RED)
-                    .strength(3.0f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL));
-
-    /** Hoofdstuk 26: het Training Goal-blok (de trainee stapt erop: geslaagd). */
-    public static final DeferredBlock<com.senne.imttech.training.TrainingGoalBlock> TRAINING_GOAL = BLOCKS.registerBlock(
-            "training_goal", com.senne.imttech.training.TrainingGoalBlock::new,
-            BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.GOLD)
-                    .strength(3.0f, 6.0f)
-                    .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL));
 
     /** Hoofdstuk 21: de Robot Assembler, de werkbank waarop je een guard robot in elkaar zet. */
     public static final DeferredBlock<com.senne.imttech.robot.RobotAssemblerBlock> ROBOT_ASSEMBLER = BLOCKS.registerBlock(

@@ -309,9 +309,6 @@ public final class ModCreativeTabs {
                 for (com.senne.imttech.bot.BotModule module : com.senne.imttech.bot.BotModule.values()) {
                     output.accept(ModItems.robotModule(module));
                 }
-                output.accept(ModItems.TRAINING_START.get());
-                output.accept(ModItems.TRAINING_END.get());
-                output.accept(ModItems.TRAINING_GOAL.get());
                 output.accept(ModItems.ROBOT_ASSEMBLER.get());
                 output.accept(ModItems.ROBOT_DOCK.get());
                 output.accept(ModItems.GUARD_ROBOT.get());

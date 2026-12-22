@@ -2142,29 +2142,12 @@ public final class VisualCheck {
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
         }
 
-        // --- Hoofdstuk 26: training. De drie trainingsblokken, het instelscherm van Start, de mini-editor van End, het
-        // aftellen, en op de desktop de apps Training (een training bezig, twee rapporten), Robots (met squads) en Logic.
+        // --- Hoofdstuk 26 en 154: training. Het aftellen en op de desktop de apps Training (een training bezig, twee rapporten), Robots (met squads) en Logic.
         if (want("training")) {
-            BlockPos start = new BlockPos(58, -60, 78);
-            BlockPos end = new BlockPos(60, -60, 78);
-            BlockPos goal = new BlockPos(62, -60, 78);
             BlockPos trainingCore = new BlockPos(72, -60, 68);
             t.onServer(20, player -> {
                 ServerLevel level = player.serverLevel();
                 ensureBotCore(level, player, trainingCore);
-                level.setBlockAndUpdate(start, ModBlocks.TRAINING_START.get().defaultBlockState());
-                level.setBlockAndUpdate(end, ModBlocks.TRAINING_END.get().defaultBlockState());
-                level.setBlockAndUpdate(goal, ModBlocks.TRAINING_GOAL.get().defaultBlockState());
-                if (level.getBlockEntity(end) instanceof com.senne.imttech.training.TrainingEndBlockEntity be) {
-                    be.setSource("""
-                            # Runs when the trainee is hit.
-                            when trainee_hit:
-                                say("You're hit, cadet")
-                                if lives == 0:
-                                    deactivate("Wave 1")
-                                    deactivate("Wave 2")
-                            """);
-                }
                 // Een squad van twee robots en een drone ("Wave 1"), en een drone in "Wave 2".
                 for (int i = 0; i < 2; i++) {
                     if (DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.GUARD_ROBOT.get(),
@@ -2194,18 +2177,15 @@ public final class VisualCheck {
                             """, com.senne.imttech.logic.program.ProgramKind.SERVER));
                 }
             });
-            t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
             t.view(0, 60.5, -59, 82.5, 180, 15);
-            t.shot(30, "tr01_training_blocks");
-            t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
-            t.onServer(0, player -> com.senne.imttech.training.TrainingBlocks.useStart(player, start, true));
-            t.shot(20, "tr02_training_start_screen");
-            t.close(0);
-            t.onServer(0, player -> com.senne.imttech.training.TrainingBlocks.useEnd(player, end, true));
-            t.shot(20, "tr03_training_end_editor");
-            t.close(0);
-            // Klik op Start (zonder sneak): jij bent de trainee, I.M.T telt af.
-            t.onServer(0, player -> com.senne.imttech.training.TrainingBlocks.useStart(player, start, false));
+            // Start (zoals de knop Start in de app Training): jij bent de trainee, I.M.T telt af.
+            t.onServer(0, player -> {
+                if (player.serverLevel().getBlockEntity(trainingCore) instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                    com.senne.imttech.training.Training.start(player.serverLevel(), core, player,
+                            new com.senne.imttech.training.Training.Settings("Bootcamp",
+                                    com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 5, 0), null);
+                }
+            });
             t.shot(25, "tr04_training_countdown");
             // De desktop: de app Training (de training is nu bezig), Robots (met squads) en de Help van Logic.
             t.view(0, 67.5, -60, 68.5, 180, 15);
@@ -2237,15 +2217,10 @@ public final class VisualCheck {
                     com.senne.imttech.training.Training.end(player.serverLevel(), session, com.senne.imttech.training.Training.Result.STOPPED);
                 }
             });
-            // Hoofdstuk 27: een inbraakoefening. Het instelscherm met Kind = Break-in drill (eerst weer bij het Start-blok gaan
-            // staan: het scherm opent alleen dichtbij), en in de app Training het rapport van een geslaagde hack (bovenaan).
+            // Hoofdstuk 27: een inbraakoefening: in de app Training het rapport van een geslaagde hack (bovenaan).
             t.view(0, 60.5, -59, 82.5, 180, 15);
             t.onServer(5, player -> {
                 ServerLevel level = player.serverLevel();
-                if (level.getBlockEntity(start) instanceof com.senne.imttech.training.TrainingStartBlockEntity be) {
-                    be.setSettings(new com.senne.imttech.training.Training.Settings("Vault",
-                            com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, 3, 300, com.senne.imttech.training.Training.Kind.BREAK_IN));
-                }
                 if (level.getBlockEntity(trainingCore) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
                     // Hoofdstuk 154: de startregel van de app Training (tr09) met een inbraakoefening erin.
                     be.setTrainingSettings(new com.senne.imttech.training.Training.Settings("Vault",
@@ -2254,10 +2229,7 @@ public final class VisualCheck {
                             com.senne.imttech.training.Training.Mode.TRAINING_SHOTS, com.senne.imttech.training.Training.Result.HACKED,
                             5040, 1, 2, "Guard 1 x1", 0, level.getGameTime(), com.senne.imttech.training.Training.Kind.BREAK_IN, 0));
                 }
-                com.senne.imttech.training.TrainingBlocks.useStart(player, start, true);
             });
-            t.shot(20, "tr08_drill_start_screen");
-            t.close(0);
             t.view(0, 67.5, -60, 68.5, 180, 15);
             t.onServer(10, player -> com.senne.imttech.security.os.SecurityOs.open(player, trainingCore));
             t.step(10, () -> {
@@ -2267,17 +2239,6 @@ public final class VisualCheck {
             });
             t.shot(25, "tr09_os_drill_report");
             t.close(10);
-            // 19 oktober: bij Lethal zijn er geen levens ("none: it lasts until you die"), en dus geen knoppen - en +.
-            t.view(0, 60.5, -59, 82.5, 180, 15);
-            t.onServer(5, player -> {
-                if (player.serverLevel().getBlockEntity(start) instanceof com.senne.imttech.training.TrainingStartBlockEntity be) {
-                    be.setSettings(new com.senne.imttech.training.Training.Settings("Bootcamp",
-                            com.senne.imttech.training.Training.Mode.LETHAL, 3, 0));
-                }
-                com.senne.imttech.training.TrainingBlocks.useStart(player, start, true);
-            });
-            t.shot(20, "tr10_lethal_start_screen");
-            t.close(0);
         }
 
         // --- Mini-raketten: eerst de raketbuizen op de rug (van dichtbij), dan twee gemarkeerde

@@ -54,11 +54,6 @@ public enum Op {
     TRAINING_HIT(Kind.TRIGGER, "training_hit", Arg.TEXT, Arg.NONE, "The trainee of this training is hit"),
     /** {@code when training_ended("Bootcamp"):}: de training is voorbij (passed zegt of hij geslaagd is). */
     TRAINING_ENDED(Kind.TRIGGER, "training_ended", Arg.TEXT, Arg.NONE, "This training is over (passed or not)"),
-    /**
-     * {@code when trainee_hit:} (hoofdstuk 26): in een Training End-blok, de trainee is geraakt. (Niet gewoon "hit": dat
-     * woord gebruik je misschien al als naam in je programma's.)
-     */
-    HIT(Kind.TRIGGER, "trainee_hit", Arg.NONE, Arg.NONE, "The trainee is hit (only in a Training End block)"),
     /** {@code when squad_down("Wave 1"):} (hoofdstuk 26): elke robot en drone van die squad ligt neer (of is kapot). */
     SQUAD_DOWN(Kind.TRIGGER, "squad_down", Arg.TEXT, Arg.NONE, "Every robot and drone of this squad is down, out of power or destroyed"),
     /**
@@ -549,14 +544,13 @@ public enum Op {
             // Hoofdstuk 148: een inbraak op het netwerk en de poorten van een switch horen bij je server.
             case NETWORK_INTRUSION, PORT -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
-            case ORDER, ACTIVATE, DEACTIVATE -> kind == ProgramKind.SERVER || kind == ProgramKind.TRAINING_END;
-            case HIT -> kind == ProgramKind.TRAINING_END;
+            case ORDER, ACTIVATE, DEACTIVATE -> kind == ProgramKind.SERVER;
             // Hoofdstuk 136: de speakers horen bij je server.
             case PLAYSOUND, PLAYTEXT -> kind == ProgramKind.SERVER;
             // Hoofdstuk 154: de training loopt op je server.
             case ENDGAME, RAPORTLOG -> kind == ProgramKind.SERVER;
             // Een Training End-blok doet alleen iets bij een treffer; een RC Car alleen wat jij start.
-            case EVERY -> kind != ProgramKind.TRAINING_END && kind != ProgramKind.CAR;
+            case EVERY -> kind != ProgramKind.CAR;
             // Hoofdstuk 113: een RC Car krijgt zijn opdrachten van een Storage Interface (when ordered("fetch"):).
             case STARTED, FORWARD, BACK, TURN_LEFT, TURN_RIGHT, STOP, ORDERED -> kind.onBot() || kind == ProgramKind.CAR;
             case HEARD, SPOTTED, BODY_SEEN, GOTO, CHARGE, WRITE, AIM, SEND -> kind.onBot();

@@ -177,8 +177,8 @@ public final class DrillGameTests {
     }
 
     /**
-     * De regels: een oefening kan alleen in survival, en een uitbraak heeft een Training Goal-blok nodig (het doel buiten
-     * de cel). Met een doel begint hij wel; wie dan naar creative gaat, stopt ermee.
+     * De regels: een oefening kan alleen in survival, en een uitbraak heeft een end goal nodig (hoofdstuk 154: een diagram
+     * met {@code when button("endgoal"):}). Met een doel begint hij wel; wie dan naar creative gaat, stopt ermee.
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "drill_rules")
     public static void drill_only_in_survival_and_break_out_needs_a_goal(GameTestHelper helper) {
@@ -186,23 +186,30 @@ public final class DrillGameTests {
         boolean[] creativeMode = {false};
         ServerPlayer owner = ImtTechGameTests.makeSwitchablePlayer(helper, new BlockPos(6, 2, 6), "drill-rules", () -> creativeMode[0]);
         SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos rack = new BlockPos(12, 3, 3);
+        ImtTechGameTests.placeServer(helper, rack, core);
         helper.runAfterDelay(5, () -> {
             creativeMode[0] = true;
             String creative = Training.start(level, core, owner, drill("Vault", Training.Kind.BREAK_IN), null);
             check(creative != null && creative.contains("only works in survival"), "In creative begon de oefening toch: " + creative);
             creativeMode[0] = false;
-            // Even een klein gebied: in de testwereld liggen overal nog Goal-blokken van andere tests (binnen 200 blokken).
-            String noGoal = ImtTechGameTests.withReach(8, () -> Training.start(level, core, owner, drill("Cell", Training.Kind.BREAK_OUT), null));
-            check(noGoal != null && noGoal.contains("Training Goal"), "Een uitbraak zonder doel begon toch: " + noGoal);
-            helper.setBlock(new BlockPos(10, 2, 10), ModBlocks.TRAINING_GOAL.get());
+            String noGoal = Training.start(level, core, owner, drill("Cell", Training.Kind.BREAK_OUT), null);
+            check(noGoal != null && noGoal.contains("end goal"), "Een uitbraak zonder doel begon toch: " + noGoal);
         });
-        helper.runAfterDelay(10, () -> check(Training.start(level, core, owner, drill("Cell", Training.Kind.BREAK_OUT), null) == null,
+        helper.runAfterDelay(25, () -> {
+            ImtTechGameTests.startServer(helper, rack, core);
+            String code = "when button(\"endgoal\"):\n    endGame()\n";
+            core.logic().put(null, new com.senne.imttech.logic.program.LogicProgram("Goal", true,
+                    com.senne.imttech.logic.program.GraphConverter.toGraph(com.senne.imttech.logic.program.ScriptParser.parse(code,
+                            com.senne.imttech.logic.program.ProgramKind.SERVER), null), code, com.senne.imttech.logic.program.ProgramKind.SERVER));
+        });
+        helper.runAfterDelay(30, () -> check(Training.start(level, core, owner, drill("Cell", Training.Kind.BREAK_OUT), null) == null,
                 "Met een doel begon de uitbraak niet"));
-        helper.runAfterDelay(10 + afterCountdown(), () -> {
+        helper.runAfterDelay(30 + afterCountdown(), () -> {
             check(Training.of(owner.getUUID()) != null && Training.of(owner.getUUID()).drilling(), "De uitbraak is niet bezig");
             creativeMode[0] = true;
         });
-        helper.runAfterDelay(10 + afterCountdown() + 3, () -> {
+        helper.runAfterDelay(30 + afterCountdown() + 3, () -> {
             check(Training.of(owner.getUUID()) == null, "Naar creative en de oefening liep door");
             TrainingReport report = core.trainingReports().getLast();
             check(report.kind() == Training.Kind.BREAK_OUT && report.result() == Training.Result.LEFT && report.closest() == -1,

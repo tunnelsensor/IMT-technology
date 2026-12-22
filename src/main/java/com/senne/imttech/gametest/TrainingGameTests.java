@@ -141,48 +141,12 @@ public final class TrainingGameTests {
     }
 
     /**
-     * Het Training Start-blok: een vreemde kan geen training beginnen (en de instellingen niet veranderen), de eigenaar
-     * wel (hij is dan de trainee), en een tweede klik stopt hem. Wat hij instelt, bewaart het blok.
-     */
-    @GameTest(template = ARENA, timeoutTicks = 100, batch = "training_start")
-    public static void training_start_block_only_for_trusted(GameTestHelper helper) {
-        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 2, 8), "start-owner");
-        ServerPlayer stranger = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(8, 2, 6), "start-stranger");
-        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
-        BlockPos block = new BlockPos(6, 2, 6);
-        helper.setBlock(block, com.senne.imttech.registry.ModBlocks.TRAINING_START.get());
-        BlockPos abs = helper.absolutePos(block);
-        var start = (com.senne.imttech.training.TrainingStartBlockEntity) helper.getBlockEntity(block);
-        helper.runAfterDelay(5, () -> {
-            Training.Settings waves = new Training.Settings("Waves", Training.Mode.LETHAL, 3, 60);
-            com.senne.imttech.training.TrainingBlocks.handleAction(stranger,
-                    new com.senne.imttech.network.TrainingActionPayload(abs, waves.save()));
-            check(start.settings().equals(Training.Settings.DEFAULT), "Een vreemde veranderde de instellingen");
-            com.senne.imttech.training.TrainingBlocks.handleAction(owner,
-                    new com.senne.imttech.network.TrainingActionPayload(abs, waves.save()));
-            check(start.settings().equals(waves), "De eigenaar kon de instellingen niet bewaren: " + start.settings());
-
-            com.senne.imttech.training.TrainingBlocks.useStart(stranger, abs);
-            check(Training.at(helper.getLevel(), core.getBlockPos()) == null, "Een vreemde begon een training");
-            com.senne.imttech.training.TrainingBlocks.useStart(owner, abs);
-            Training.Session session = Training.at(helper.getLevel(), core.getBlockPos());
-            // (Lives staat op 3 en blijft bewaard, maar Lethal telt geen levens: hij heeft alleen zijn echte leven.)
-            check(session != null && session.trainee().equals(owner.getUUID()) && session.settings().name().equals("Waves")
-                    && session.settings().lives() == 3 && session.lives() == 1, "De eigenaar begon geen training (met zijn instellingen)");
-            com.senne.imttech.training.TrainingBlocks.useStart(owner, abs);
-            check(Training.at(helper.getLevel(), core.getBlockPos()) == null, "Een tweede klik stopte de training niet");
-            check(core.trainingReports().getLast().result() == Training.Result.STOPPED, "Het rapport zegt niet dat hij gestopt is");
-            helper.succeed();
-        });
-    }
-
-    /**
      * De open bug van hoofdstuk 139 ("het inbreekblok start alleen in je eigen basis: je kunt niet buiten starten") en het
      * stuk "remote starten" van hoofdstuk 154. Jouw antwoord: "Vanaf buiten, remote via de laptop".
      *
      * In de app Training op de desktop (die je ook op afstand opent met je laptop) kies je de instellingen en klik je
      * Start: jij bent de trainee, waar je ook staat. Alleen de eigenaar, zijn team en vertrouwde spelers mogen dat, zoals
-     * bij het Training Start-blok: wie met een gestolen wachtwoord op afstand inlogt, kan zichzelf geen trainee maken (dan
+     * zoals vroeger bij het Training Start-blok: wie met een gestolen wachtwoord op afstand inlogt, kan zichzelf geen trainee maken (dan
      * schoot de basis met trainingsschoten op hem). De kern onthoudt de instellingen.
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "training_start")
@@ -256,30 +220,43 @@ public final class TrainingGameTests {
     }
 
     /**
-     * Het Training Goal-blok: stapt de trainee erop, dan is hij geslaagd. Staat er een doel in de basis, dan is de tijd
-     * om wel mislukt (hij moest het doel halen).
+     * Het end goal (hoofdstuk 154): een netwerkknop "endgoal" waarvan het {@code when button("endgoal"):} van je server
+     * {@code raportLog(...)} en {@code endGame()} aanroept. Dan is de trainee geslaagd, met die regel in het rapport. Heeft
+     * je server zo'n when, dan is de tijd om wel mislukt (hij moest het doel halen).
      */
-    @GameTest(template = ARENA, timeoutTicks = 300, batch = "training_goal")
+    @GameTest(template = ARENA, timeoutTicks = 400, batch = "training_goal")
     public static void training_goal_ends_with_success(GameTestHelper helper) {
         ServerPlayer trainee = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 2, 6), "goal-trainee");
         SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), trainee);
-        BlockPos goal = new BlockPos(8, 1, 6);
-        helper.setBlock(goal, com.senne.imttech.registry.ModBlocks.TRAINING_GOAL.get());
-        helper.runAfterDelay(5, () -> check(Training.start(helper.getLevel(), core, trainee,
+        BlockPos rack = new BlockPos(12, 3, 3);
+        ImtTechGameTests.placeServer(helper, rack, core);
+        helper.runAfterDelay(25, () -> {
+            ImtTechGameTests.startServer(helper, rack, core);
+            core.logic().put(null, diagram("Goal", """
+                    when button("endgoal"):
+                        raportLog("Pressed the end goal")
+                        endGame()
+                    """));
+        });
+        helper.runAfterDelay(30, () -> check(Training.start(helper.getLevel(), core, trainee,
                 new Training.Settings("Run", Training.Mode.TRAINING_SHOTS, 1, 0), null) == null, "De training begon niet"));
-        helper.runAfterDelay(5 + afterCountdown(), () -> {
-            var state = helper.getBlockState(goal);
-            state.getBlock().stepOn(helper.getLevel(), helper.absolutePos(goal), state, trainee);
-            check(Training.of(trainee.getUUID()) == null, "Op het doel stappen stopte de training niet");
+        helper.runAfterDelay(30 + afterCountdown(), () -> {
+            com.senne.imttech.logic.LogicRunner.fire(helper.getLevel(), core, com.senne.imttech.logic.program.Op.BUTTON, "endgoal",
+                    new com.senne.imttech.logic.LogicRunner.Context(com.senne.imttech.logic.program.Op.BUTTON, "endgoal", null,
+                            trainee.getUUID(), trainee.getGameProfile().getName(), true, true, null, false, ""));
+        });
+        helper.runAfterDelay(30 + afterCountdown() + 40, () -> {
+            check(Training.of(trainee.getUUID()) == null, "De knop endgoal stopte de training niet");
             TrainingReport report = core.trainingReports().getLast();
             check(report.result() == Training.Result.GOAL && report.result().passed(), "Het rapport klopt niet: " + report.line());
+            check(report.notes().equals(java.util.List.of("Pressed the end goal")), "De regel van raportLog ontbreekt: " + report.notes());
             check(Training.start(helper.getLevel(), core, trainee,
                     new Training.Settings("Run", Training.Mode.TRAINING_SHOTS, 1, 1), null) == null, "De tweede training begon niet");
         });
-        helper.runAfterDelay(5 + 2 * afterCountdown() + 30, () -> {
+        helper.runAfterDelay(30 + 2 * afterCountdown() + 80, () -> {
             TrainingReport report = core.trainingReports().getLast();
             check(report.result() == Training.Result.TIME_UP && !report.result().passed(),
-                    "Met een doel in de basis is de tijd om niet mislukt: " + report.line());
+                    "Met een end goal in je server is de tijd om niet mislukt: " + report.line());
             helper.succeed();
         });
     }
@@ -322,19 +299,15 @@ public final class TrainingGameTests {
     }
 
     /**
-     * Het Training End-blok: zijn programma bewaart hij alleen als het klopt. Bij een treffer geeft hij even redstone,
-     * en zijn {@code when trainee_hit:} loopt op de server: met 0 levens zet het "Wave 1" uit, en het schrijft wie er geraakt is.
+     * Een treffer op de trainee (hoofdstuk 26, sinds hoofdstuk 154 zonder Training End-blok): je server hoort
+     * {@code when training_hit("Bootcamp"):}, met 0 levens zet het "Wave 1" uit, en het schrijft wie er geraakt is.
      */
     @GameTest(template = ARENA, timeoutTicks = 300, batch = "training_end")
-    public static void training_end_block_pulses_and_runs_its_program(GameTestHelper helper) {
+    public static void training_hit_runs_its_program(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 2, 4), "end-owner");
         SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
         BlockPos rack = new BlockPos(14, 3, 3);
         ImtTechGameTests.placeServer(helper, rack, core);
-        BlockPos block = new BlockPos(6, 2, 6);
-        helper.setBlock(block, com.senne.imttech.registry.ModBlocks.TRAINING_END.get());
-        BlockPos abs = helper.absolutePos(block);
-        var end = (com.senne.imttech.training.TrainingEndBlockEntity) helper.getBlockEntity(block);
         java.util.List<com.senne.imttech.robot.GuardRobotEntity> wave = new java.util.ArrayList<>();
         for (BlockPos pos : new BlockPos[] {new BlockPos(9, 2, 8), new BlockPos(11, 2, 8)}) {
             com.senne.imttech.robot.GuardRobotEntity robot = helper.spawn(com.senne.imttech.registry.ModEntities.GUARD_ROBOT.get(), pos);
@@ -342,22 +315,15 @@ public final class TrainingGameTests {
             robot.setSquad("Wave 1");
             wave.add(robot);
         }
-        String code = """
-                when trainee_hit:
-                    if lives == 0:
-                        deactivate("Wave 1")
-                    log("hit " + trainee + " " + hits)
-                """;
         String name = owner.getGameProfile().getName();
         helper.runAfterDelay(25, () -> {
             ImtTechGameTests.startServer(helper, rack, core);
-            net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
-            data.putString("Code", code);
-            com.senne.imttech.training.TrainingBlocks.handleAction(owner, new com.senne.imttech.network.TrainingActionPayload(abs, data));
-            check(end.source().equals(code), "Het programma van het End-blok werd niet bewaard");
-            data.putString("Code", "when every(5):\n    pass\n");
-            com.senne.imttech.training.TrainingBlocks.handleAction(owner, new com.senne.imttech.network.TrainingActionPayload(abs, data));
-            check(end.source().equals(code), "Een programma dat niet klopt (every in een End-blok) werd toch bewaard");
+            core.logic().put(null, diagram("Hits", """
+                    when training_hit("Bootcamp"):
+                        if lives == 0:
+                            deactivate("Wave 1")
+                        log("hit " + trainee + " " + hits)
+                    """));
         });
         helper.runAfterDelay(45, () -> {
             check(com.senne.imttech.bot.BotLink.switchOn(helper.getLevel(), core, "Wave 1", true)
@@ -365,18 +331,12 @@ public final class TrainingGameTests {
             check(Training.start(helper.getLevel(), core, owner,
                     new Training.Settings("Bootcamp", Training.Mode.TRAINING_SHOTS, 1, 0), null) == null, "De training begon niet");
         });
-        helper.runAfterDelay(45 + afterCountdown(), () -> {
-            check(!helper.getBlockState(block).getValue(com.senne.imttech.training.TrainingEndBlock.POWERED), "Het End-blok gaf al redstone");
-            Shots.hit(helper.getLevel(), owner, owner.damageSources().generic(), 5, "Test turret");
-            check(helper.getBlockState(block).getValue(com.senne.imttech.training.TrainingEndBlock.POWERED),
-                    "Bij een treffer gaf het End-blok geen redstone");
-        });
-        helper.runAfterDelay(45 + afterCountdown() + 20, () -> check(
-                !helper.getBlockState(block).getValue(com.senne.imttech.training.TrainingEndBlock.POWERED), "De puls hield niet op"));
+        helper.runAfterDelay(45 + afterCountdown(), () ->
+                Shots.hit(helper.getLevel(), owner, owner.damageSources().generic(), 5, "Test turret"));
         helper.runAfterDelay(45 + afterCountdown() + 22, () -> helper.succeedWhen(() -> {
-            check(logged(core, EventLog.Type.LOGIC, "hit " + name + " 1"), "when trainee_hit: liep niet (of zonder trainee/hits)");
+            check(logged(core, EventLog.Type.LOGIC, "hit " + name + " 1"), "when training_hit: liep niet (of zonder trainee/hits)");
             check(wave.stream().noneMatch(com.senne.imttech.robot.GuardRobotEntity::isActive),
-                    "Met 0 levens zette het End-blok Wave 1 niet uit");
+                    "Met 0 levens zette het diagram Wave 1 niet uit");
         }));
     }
 

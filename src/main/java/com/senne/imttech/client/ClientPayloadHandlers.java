@@ -319,16 +319,6 @@ public final class ClientPayloadHandlers {
         }
     }
 
-    public static void onTrainingOpen(com.senne.imttech.network.TrainingOpenPayload payload, IPayloadContext context) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == null && !payload.end()) {
-            mc.setScreen(new com.senne.imttech.client.training.TrainingStartScreen(payload.pos(),
-                    com.senne.imttech.training.Training.Settings.load(payload.data())));
-        } else if (mc.screen == null) {
-            mc.setScreen(new com.senne.imttech.client.os.TrainingEndScreen(payload.pos(), payload.data()));
-        }
-    }
-
     /**
      * Het scherm van een RC Car openen (sneak + rechtsklik, of de RC Controller; hoofdstuk 108), of zijn code-editor
      * (de knop Program: die komt in de plaats van het scherm dat open stond).
