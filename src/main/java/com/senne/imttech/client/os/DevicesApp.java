@@ -52,8 +52,11 @@ final class DevicesApp {
     private static final int DEVICE_H = 14;
     /** Waar de kolommen beginnen, vanaf de linkerkant van de lijst: naam, plek, toestand. */
     private static final int COL_NAME = 4;
-    private static final int COL_WHERE = 104;
-    private static final int COL_STATUS = 172;
+    private static final int COL_WHERE = 96;
+    /** Hoofdstuk 140: het private IP en het MAC-adres van elk apparaat staan naast elkaar in de tabel (was een tooltip). */
+    private static final int COL_IP = 166;
+    private static final int COL_MAC = 248;
+    private static final int COL_STATUS = 350;
 
     private final SecurityOsScreen screen;
     private int scroll;
@@ -340,9 +343,9 @@ final class DevicesApp {
             return;
         }
         OsDraw.tableHeader(g, font, a.x() + 2, a.x() + a.w() - 2, top + 2,
-                new int[] {a.x() + COL_NAME, a.x() + COL_WHERE, a.x() + COL_STATUS}, new String[] {"NAME", "WHERE", "STATUS"});
+                new int[] {a.x() + COL_NAME, a.x() + COL_WHERE, a.x() + COL_IP, a.x() + COL_MAC, a.x() + COL_STATUS},
+                new String[] {"NAME", "WHERE", "PRIVATE IP", "MAC", "STATUS"});
         scroll = Math.max(0, Math.min(scroll, rows.size() - 1));
-        CompoundTag hovered = null;
         int y = rowsTop(a);
         for (int i = scroll; i < rows.size() && y + height(rows.get(i)) <= bottom; i++) {
             Row row = rows.get(i);
@@ -355,18 +358,9 @@ final class DevicesApp {
                 OsDraw.rowLine(g, a.x() + 2, a.x() + a.w() - 2, y + DEVICE_H - 1);
             } else {
                 renderDevice(g, font, a, y, row.device(), mx, my, partialTick);
-                if (row.device().contains("mac") && mx >= a.x() && mx < a.x() + COL_STATUS && my >= y && my < y + DEVICE_H) {
-                    hovered = row.device(); // hoofdstuk 147: hou je de muis erop, dan zie je zijn IP en MAC-adres
-                }
                 OsDraw.rowLine(g, a.x() + 2, a.x() + a.w() - 2, y + DEVICE_H - 1);
             }
             y += height(row);
-        }
-        if (hovered != null) {
-            g.renderComponentTooltip(font, List.of(
-                    Component.literal(hovered.getString("name")),
-                    Component.literal("Private IP  " + hovered.getString("pip")),
-                    Component.literal("MAC  " + hovered.getString("mac"))), mx, my);
         }
     }
 
@@ -415,6 +409,11 @@ final class DevicesApp {
         g.drawString(font, OsDraw.fitRight(font, device.getString("name"), COL_WHERE - COL_NAME - 6), a.x() + COL_NAME, y + 3,
                 HudStyle.argb(255, HudStyle.WHITE), false);
         g.drawString(font, OsDraw.fitRight(font, where, COL_STATUS - COL_WHERE - 6), a.x() + COL_WHERE, y + 3,
+                HudStyle.argb(255, OsDraw.GREY), false);
+        // Hoofdstuk 140: het private IP en het MAC-adres (hoofdstuk 147), of een streepje als het apparaat er geen heeft.
+        g.drawString(font, device.contains("pip") ? device.getString("pip") : "-", a.x() + COL_IP, y + 3,
+                HudStyle.argb(255, OsDraw.GREY), false);
+        g.drawString(font, device.contains("mac") ? device.getString("mac") : "-", a.x() + COL_MAC, y + 3,
                 HudStyle.argb(255, OsDraw.GREY), false);
         // De toestand, en wat erbij hoort (tot aan de knop).
         String status = device.getString("st");

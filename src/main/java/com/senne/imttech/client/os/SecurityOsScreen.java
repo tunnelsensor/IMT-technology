@@ -33,7 +33,7 @@ public class SecurityOsScreen extends Screen {
         STATUS("Status", "i", 240, 120),
         CAMERAS("Cameras", "C", 336, 196),
         /** Sinds 19 oktober een tabel: wat breder, zodat naam, plek, toestand en knop op één regel passen. */
-        DEVICES("Devices", "D", 360, 196),
+        DEVICES("Devices", "D", 500, 196),
         /** Je relais in groepen, en groepen in groepen (14 oktober). */
         GROUPS("Groups", "G", 340, 186),
         /** De guard robots in het gebied van de kern: aan/uit en hernoemen (hoofdstuk 21). Een tabel sinds 19 oktober. */

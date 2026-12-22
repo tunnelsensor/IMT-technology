@@ -325,8 +325,8 @@ Aanpassingen, geen nieuwe systemen. De bugs staan bij 139; de grote dingen bij 1
 
 - [ ] **Spydrone-rapport op de core**: het rapport van je spydrone komt op de core, en je kunt het daar terugkijken (hoofdstuk 155). Zoveel als je wilt, net als de logs; ze nemen MB/GB in.
       Blijft open: dit hoort bij hoofdstuk 155 (één rapportsysteem op de core, voor de training en de spydrone samen).
-- [ ] **Device-tab: IP en MAC overzichtelijk**: in de device-tab zie je het IP en het MAC-adres van elk apparaat. Die twee staan overzichtelijk naast elkaar (zie hoofdstuk 147 en 148).
-      Blijft open: dit hoort bij hoofdstuk 147 en 148 (een apparaat heeft nu nog geen privaat IP of MAC-adres om te tonen).
+- [x] **Device-tab: IP en MAC overzichtelijk** (GEBOUWD 22 december): in Devices staan het private IP en het MAC-adres als eigen kolommen naast NAME, WHERE en STATUS (de tooltip is weg); het venster is 500 breed. Een apparaat zonder adres (zoals een forward van een andere kern) toont een streepje. Geen nieuwe versie (aanpassing).
+
 ### 144. Vingerscanner, oogscanner, proximity mines, en kopiëren van lezers (19 november)
 
 Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
