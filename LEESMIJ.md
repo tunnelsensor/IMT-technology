@@ -2,7 +2,7 @@
 
 Een mod die je een I.M.T-bril geeft (**I.M.T** = "I Am Tunnelsensor"): een HUD, drones, een
 satelliet, schilden, illusies, redstone op afstand, en zelfs muziek. De gebouwen in je wereld
-(de toren, de bunker en de satelliet) zijn van **Biebia's Industries**. Alles werkt met
+(de toren, de bunker en de satelliet) zijn van **DLA**. Alles werkt met
 **Minecraft 1.21.1** en **NeoForge 21.1.251** (of nieuwer).
 
 ---
@@ -38,7 +38,7 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   ladingen en de banken), **Gun Parts** (de onderdelen van alle geweren en de Gun Sling), **Attachments**, **Power**,
   **Interior**, **Security**, **Robots** en **Datacenter**.
 - **De bril kun je niet maken.** Er bestaat geen recept voor: de enige I.M.T-bril in je
-  wereld ligt in de kluis van een Biebia's Industries Tower. Zoek er dus eerst een (zie hieronder).
+  wereld ligt in de kluis van een DLA Tower. Zoek er dus eerst een (zie hieronder).
 - Craft een **computerchip** (koper, goud, redstone, diamant) — die heb je nodig voor bijna al het
   andere: het laadstation, de relais, de laserzenders en de upgrades.
 - Zet de bril op je hoofd (helm-slot). De eerste die hem opzet is de eigenaar; anderen krijgen
@@ -53,8 +53,8 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   niets meer van de bril, zegt ze niets meer (ook geen meldingen over je basis of je drones), en doen **G** en
   alle andere toetsen van de bril niets. Een verkenningsdrone of spionagebeeld waar je doorkeek, stopt. Laad hem op
   in het laadstation; krijgt hij weer stroom terwijl je hem draagt, dan start hij opnieuw op.
-- Zoek een **Biebia's Industries Tower** in je wereld: een wolkenkrabber van 41 x 110 blokken met een
-  verlicht BIEBIA-logo en een blauwe lichtstraal uit de kroon (die zie je van ver). Binnen: een
+- Zoek een **DLA Tower** in je wereld: een wolkenkrabber van 41 x 110 blokken met een
+  verlicht DLA-logo en een blauwe lichtstraal uit de kroon (die zie je van ver). Binnen: een
   lobby met receptie, een lab, een archief, een hangar, een woonverdieping, de beveiliging,
   een penthouse en een landingsdek op het dak. Naar boven ga je met de glazen liftkoker
   (een ladder) in de lobby. In de gewone kisten vind je materiaal en upgrades — maar
@@ -74,11 +74,11 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
   blokken om zich heen, dus de hele toren (zie "Het bereik van een kern" hieronder):
   - **beveiligingstorentjes** (wit met rood) bij de lift in de lobby, op de
     beveiligingsverdieping en in de kluis schieten op iedereen die binnenkomt (niet in creative);
-  - in de **hangar** vliegen vier **security drones** die Biebia zelf programmeerde (zie "Security
+  - in de **hangar** vliegen vier **security drones** die DLA zelf programmeerde (zie "Security
     drones" hieronder). Ze schieten op iedereen die ze zien (niet in creative), ook zonder PvP.
     Wat je neerschiet, komt niet terug: de kern maakt geen nieuwe.
   De kern is heel sterk (slopen kan met diamant, maar duurt lang). Wie hem **hackt**, krijgt de
-  toren: dan brandt het lampje groen, zijn Biebia's drones van jou, laten torentjes en laserwanden
+  toren: dan brandt het lampje groen, zijn DLA's drones van jou, laten torentjes en laserwanden
   jou en je vrienden met rust, en bewaken ze de toren voor jou. Andere spelers vallen ze dan alleen
   aan als PvP aan staat.
 - Alle beveiliging draait op **stroom** van de verborgen krachtcentrale op de
@@ -101,7 +101,7 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
 - **Hacken** doe je met een **Hacking Laptop** (drie zwarte glasruiten, redstone met een
   computerchip ertussen, drie ijzer; een bril heb je er niet voor nodig). Klik ermee op de kern:
   je zet de laptop **opengeklapt bovenop de kern** (er moet daar dus plek zijn), het alarm gaat
-  af en Biebia's drones komen kijken (als ze bij je kunnen komen). Op je scherm opent de **terminal** van de laptop, waarin je
+  af en DLA's drones komen kijken (als ze bij je kunnen komen). Op je scherm opent de **terminal** van de laptop, waarin je
   commando's typt (Enter = uitvoeren, **Tab** = aanvullen, pijltje omhoog = vorige commando,
   scrollwiel = terug, `help` = wat je hier kunt):
   1. **Recon**: `scan` laat de poorten zien, maar ze staan allemaal op "filtered". Lees het
@@ -113,7 +113,7 @@ Alles testen dat op de server gebeurt: `gradlew runGameTestServer` (445 automati
      woorden door die daardoor niet meer kunnen, en zegt hij welke er nog over zijn ("Still
      possible"). Meestal heb je het in 2 of 3 keer. Na vijf fouten is hij even geblokkeerd en
      krijg je een nieuwe dump.
-  3. **Search**: nu ben je binnen, en Biebia heeft een briefje achtergelaten: `README.txt` (lees het
+  3. **Search**: nu ben je binnen, en DLA heeft een briefje achtergelaten: `README.txt` (lees het
      met `cat README.txt`). Er staan geen kant-en-klare commando's in, wel alle aanwijzingen: de
      geheime naam van het beveiligingsprogramma staat in de security-config in `/etc`, een paar
      programma's in `ps` klinken alleen maar als beveiliging (nep), en je neemt het over met zijn
@@ -258,7 +258,7 @@ Elk item dat meer doet dan in een recept gaan, krijgt een animatie die laat zien
   In de animaties lopen ook wezens rond: jij (met je eigen skin, je holster en pouches, of in het harnas met
   blauwe straalvlammen onder je laarzen), een vreemde in je basis, een husk, een raiddrone, je eigen robots en
   drones (met hun onderdelen, hun modules en hun lichtjes), de drones van je arsenaal (rood als ze aanvallen,
-  blauw als ze je bewaken), mini-raketjes die met hun neus naar hun doel draaien, een geboeide Raven-soldaat met
+  blauw als ze je bewaken), mini-raketjes die met hun neus naar hun doel draaien, een geboeide DLA-soldaat met
   zijn handen op zijn rug, en granaten die stuiteren en piepen; er is een EMP-puls, een rookwolk die niet door
   muren gaat, een flits, barsten in een muur, het hologram van de holotafel en van de harnas-werkbank. Wat
   naar de echte wereld kijkt (de kaart en de ertsen van de holotafel, het licht van de Arc Lamp 's nachts) is
@@ -668,7 +668,7 @@ Kabels zijn **geen blokken**: je **tekent** ze.
   generator naar zich toe lopen, over de kabels (aan of uit met G > Information > Power flow).
 - **Shift + rechtsklik** met kabel in je hand op een kabel: oprapen. Een **schaar** (rechtsklik)
   knipt een kabel door; er valt een stukje uit. Een kabel in een muur moet je eerst vrijhakken.
-- Oude kabelblokken (uit een oudere versie, en in de Biebia's Industries Tower en de Biebia's Industries-bunker) worden
+- Oude kabelblokken (uit een oudere versie, en in de DLA Tower en de DLA-bunker) worden
   vanzelf zo'n getekende kabel.
 - Een **zonnepaneel** werkt alleen overdag onder open hemel. Het is een schuin paneel op een
   paaltje (je loopt er gewoon overheen).
@@ -705,7 +705,7 @@ Kabels zijn **geen blokken**: je **tekent** ze.
 
   Wat je kiest, geldt meteen voor de **hele laserpoort** (alle zenders die eraan vastzitten), en
   een zender die je ertegen zet, neemt die instellingen over. Een zender van vóór 13 oktober wordt
-  van wie hem als eerste opent; in iemands basis, de Biebia's Industries Tower of de Biebia's Industries-bunker kan dat niet.
+  van wie hem als eerste opent; in iemands basis, de DLA Tower of de DLA-bunker kan dat niet.
   Aan met redstone, en hij heeft **stroom** nodig (een beetje per seconde zolang de wand
   staat; om aan te gaan moet het net stroom hebben voor minstens 5 seconden). Zonder stroom
   blijft hij gewoon uit: je hoort één zacht klikje als je de redstone aanzet, en daarna wacht
@@ -789,13 +789,13 @@ gewoon gaan halen. Drones die voor een andere speler kwamen en op die ander mikt
   begint dan opnieuw, dus er komt niet meteen een golf. (`rules.raidsEnabled` in de config zet ze voor elke wereld uit.)
 
 - **Vanzelf**: standaard elke 20 tot 45 minuten, zolang je de bril op hebt.
-- **Omdat je erom vroeg**: sloop je in een Biebia's Industries Tower, dan trek je aandacht. Doe je dat te
+- **Omdat je erom vroeg**: sloop je in een DLA Tower, dan trek je aandacht. Doe je dat te
   vaak, dan komen ze meteen (bij het eerste blok krijg je een waarschuwing).
 - **Bij een wrak**: het wrak van een neergestorte satelliet zendt nog, en zij luisteren mee.
   Kom je er met de bril, dan duiken ze meteen naar beneden (hooguit eens per 10 minuten).
 
 ### Neergestorte satellieten
-Hier en daar is een oude Biebia's Industries-satelliet uit zijn baan gevallen: een krater van zo'n 25
+Hier en daar is een oude DLA-satelliet uit zijn baan gevallen: een krater van zo'n 25
 blokken breed met verschroeide grond, opgeworpen aarde op de rand en aan één kant de voor
 waar hij binnenkwam. Je vindt ze in vlaktes, woestijnen, savannes, badlands, bossen, taiga's
 en sneeuwvlaktes; de rook van de smeulende brokstukken zie je van ver. In het midden ligt de
@@ -808,16 +808,16 @@ een drone). In de kratten eromheen liggen brokstukken. Maar het wrak wordt bewaa
 - **Instellen** in `config/imttech.toml`: aan/uit met `rules.raidsEnabled`, en onder `[raids]`
   `minMinutes`, `maxMinutes` en `size` (hoeveel drones per golf, standaard 4). Zie ook hoofdstuk 6.
 
-### Raven-soldaten
-Raven wil I.M.T-tech. Hun soldaten dragen een zwart tactisch pak met een vest vol magazijntasjes, een radio
+### DLA-soldaten
+DLA wil I.M.T-tech. Hun soldaten dragen een zwart tactisch pak met een vest vol magazijntasjes, een radio
 op de rug, een rode bril met vizier en het rode embleem op borst en helm. Sinds 6 november dragen ze de wapens
 van de mod: een **Glock 19** (echte kogels, met een vliegtijd en hulzen), een **laser rifle** of een **laser
 pistol** (dezelfde stralen als die van jou; een rayshield houdt ze tegen), en sinds versie 2.8 ook een **MP5**, een
-**AK-47**, soms een **AWP** (een sluipschutter) of een **Remington 870** (zie "Raven-soldaten met de nieuwe
+**AK-47**, soms een **AWP** (een sluipschutter) of een **Remington 870** (zie "DLA-soldaten met de nieuwe
 wapens" bij de vuurwapens). Een deel heeft
 ook **granaten** bij zich: verstop je je vlakbij achter een muur, dan gooit hij er een frag of een EMP
-overheen; op een drone gooit hij een EMP. Ze schieten ook op je drones. Ze bewaken de Biebia's
-Industries-bunker (zie hieronder) en sinds 6 november ook de Biebia's Industries Tower uit kamers.
+overheen; op een drone gooit hij een EMP. Ze schieten ook op je drones. Ze bewaken de DLA's
+Industries-bunker (zie hieronder) en sinds 6 november ook de DLA Tower uit kamers.
 
 Ze vechten als **ploeg**: ziet één soldaat je, dan weten de soldaten in de buurt het ook. Ze
 verdelen zich rondom je (omsingelen), stappen tijdens het schieten opzij en lopen achteruit als
@@ -845,20 +845,20 @@ wordt hij slap, zakt door zijn knieën en valt achterover, zonder dat de anderen
 komt hij los en heeft hij je. Kijkt hij naar je, of vecht hij al, dan is het een gewone slag. Alle getallen staan in `config/imttech.toml` onder `[guards]`.
 
 - Versla je er een, dan blijft zijn **lichaam** liggen (vijf minuten), met zijn buit erin: soms een
-  **Raven-onderdeel**, soms zijn wapen, bij een bewaker zijn keycard. Rechtsklik: doorzoeken; sneak + rechtsklik:
+  **DLA-onderdeel**, soms zijn wapen, bij een bewaker zijn keycard. Rechtsklik: doorzoeken; sneak + rechtsklik:
   meeslepen en verstoppen, want wie een lichaam ziet (ook een geboeide soldaat of een gevloerde robot) roept
   versterking ("Man down!"). Dat onderdeel heb je nodig voor de nieuwste tech: het raketpakket (zie Het harnas)
   en de torentjes (zie Torentjes).
-- In een **Biebia's Industries Tower** uit kamers staan **bewakers** (in de lobby en voor de generatorkamer) met
+- In een **DLA Tower** uit kamers staan **bewakers** (in de lobby en voor de generatorkamer) met
   een **staff-keycard** van die toren op zak: die valt als je ze verslaat, en opent de poort van de
-  generatorkamer (zie "Torens en bunkers uit kamers"). De rest van de toren bewaken Biebia's robots en drones.
-- Zelf oproepen om te oefenen: het **Raven Soldier Spawn Egg** in de I.M.T Technology-tab.
+  generatorkamer (zie "Torens en bunkers uit kamers"). De rest van de toren bewaken DLA's robots en drones.
+- Zelf oproepen om te oefenen: het **DLA Soldier Spawn Egg** in de I.M.T Technology-tab.
 
 ### Torentjes
-Een **Rocket Turret** verdedigt je basis. Craft hem met een **Raven-onderdeel** in het midden,
+Een **Rocket Turret** verdedigt je basis. Craft hem met een **DLA-onderdeel** in het midden,
 twee computerchips ernaast, een dispenser erboven, een observer eronder en ijzer in de hoeken.
 Zet hem neer: hij is van jou. De kop kijkt rustig rond; komt er een monster (ook raiddrones en
-Raven-soldaten) binnen zicht, dan draait hij erheen en blijft hij erop schieten tot het neer is.
+DLA-soldaten) binnen zicht, dan draait hij erheen en blijft hij erop schieten tot het neer is.
 
 - **Stroom**: elk torentje heeft stroom van het net nodig. Sluit hem aan met een stroomkabel op
   een zonnepaneel of warmtegenerator (of zet die er direct tegenaan). Zonder stroom doet hij
@@ -880,12 +880,12 @@ Raven-soldaten) binnen zicht, dan draait hij erheen en blijft hij erop schieten 
 Er zijn twee soorten torentjes (6 november): de **Rocket Turret** hierboven, en de **Laser Turret** (wit met
 rood; heette eerst Security Turret). Je maakt hem zoals de Rocket Turret, met **glowstone** in plaats van de dispenser
 (sinds hoofdstuk 140; eerst kon je hem niet maken). Een Laser Turret hoort via zijn **netwerkkabel** bij een
-**beveiligingskern** en schiet op wie die kern een indringer noemt: in de Biebia's Industries Tower en de
-Biebia's Industries-bunker is dat iedereen (de kern is van niemand; hack hem, dan bewaken ze de boel voor jou),
+**beveiligingskern** en schiet op wie die kern een indringer noemt: in de DLA Tower en de
+DLA-bunker is dat iedereen (de kern is van niemand; hack hem, dan bewaken ze de boel voor jou),
 bij jou wat je in de app Access instelt. De bunker heeft daarvoor een eigen kern bij de reactor. Het oude
-Raven-torentje van de bunker bestaat niet meer; staat er nog een in een oude wereld, dan gedraagt hij zich als
+DLA-torentje van de bunker bestaat niet meer; staat er nog een in een oude wereld, dan gedraagt hij zich als
 een Laser Turret. Een Laser Turret die je weghakt, krijg je terug (ook een van de toren of de bunker; eerst gaf hij
-wat ijzer en soms een chip); alleen dat oude Raven-torentje geeft nog ijzer en soms een Raven-onderdeel.
+wat ijzer en soms een chip); alleen dat oude DLA-torentje geeft nog ijzer en soms een DLA-onderdeel.
 
 ### De stroomkast
 Een **Power Cabinet** (ijzer, twee hendels, een computerchip en twee stroomkabel) is een punt waar
@@ -895,10 +895,10 @@ vast; zet je een kant uit, dan krijgt wat daar aan hangt geen stroom meer uit de
 Bijvoorbeeld: generatoren aan de achterkant, torentjes links, lasers rechts.
 - **Rechtsklik** opent het deurtje (iedereen die ervoor staat, kan schakelen). Per kant zie je
   een lampje, of er iets aan hangt ("wired"), en de schakelaar.
-- **Link to I.M.T** (alleen de eigenaar: wie hem neerzette, of in een Biebia's Industries Tower wie de
+- **Link to I.M.T** (alleen de eigenaar: wie hem neerzette, of in een DLA Tower wie de
   toren hackte) zet de zes schakelaars in je redstone-lijst (G > Tech), onder **Power
   cabinets**, zodat je ze op afstand of met je stem schakelt ("turn off cabinet 1 left").
-- In de Biebia's Industries Tower en de Biebia's Industries-bunker staat er een op een goed bewaakte plek.
+- In de DLA Tower en de DLA-bunker staat er een op een goed bewaakte plek.
 
 ### Het netwerk: netwerkkabels, PoE, de switch, knoppen en hendels
 Je beveiliging is echt bekabeld. Een **Network Cable** (wit; koperdraad, een stroomkabel en plastic geven er 4)
@@ -945,7 +945,7 @@ een **Router** (zie hieronder).
 - **Wat je ziet lopen**: een kaart, een code, een knop of een hendel stuurt een **helder vakje** over
   de kabel naar de kern (wit over een netwerkkabel, groen over een PoE-kabel), en het antwoord
   (`accept()`, `deny()`) loopt terug. Aan of uit met **G > Information > Cable signals**.
-- In de **Biebia's Industries Tower** loopt naast elke stroomkabel in de muren een netwerkkabel: knip
+- In de **DLA Tower** loopt naast elke stroomkabel in de muren een netwerkkabel: knip
   er een door en wat erachter zit, valt uit.
 - **Een oude wereld?** Daar hangen je apparaten nog nergens aan. Leg de kabels, of zet in
   `config/imttech.toml` onder `[network]` `required = false`: dan horen apparaten zoals vroeger bij de
@@ -1800,8 +1800,8 @@ Autoscan gaat dat snel) om je basis echt van jou te maken.
 - **Nooit in de zone van een andere kern**, ook niet als die zone **geen stroom** heeft ("This is inside
   the protected zone of ..."): anders haalde je de stroom weg en zette je je eigen kern in zijn basis.
   Ook niet in de zone van je eigen andere kern.
-- **Nooit in een gebouw van Biebia's** (een toren, een bunker, een wrak: "This is inside a building of
-  Biebia's Industries"). De toren en de bunker horen bij hun eigen kern, ook als je die gehackt hebt, en
+- **Nooit in een gebouw van DLA's** (een toren, een bunker, een wrak: "This is inside a building of
+  DLA"). De toren en de bunker horen bij hun eigen kern, ook als je die gehackt hebt, en
   ook als jouw zone eroverheen ligt; een zone mag er niet overheen (duikt zo'n gebouw later op onder je
   zone, dan gaan die kubussen weg). Vlak ernaast mag alles: tot 15 november hield elke kern, ook die van de
   bunkers in de bergen, 400 blokken vrij.
@@ -1924,7 +1924,7 @@ de knoppen van de desktop, zijn zone en de backups die op dit datacenter stonden
 je welke kern het is. Zet hem terug en alles is er weer, met hetzelfde IP als dat nog vrij is (je keycards
 werken sowieso nog: die kennen het verborgen vaste nummer van je kern). Op een andere plek blijft van de zone over wat in het nieuwe gebied past. Ook in
 creative valt hij eruit. Een kern die een ander weghaalt of opblaast, blijft van jou en houdt jouw
-wachtwoord: de dief moet hem nog steeds hacken. De Biebia's Industries Tower die nog van niemand is, valt als een
+wachtwoord: de dief moet hem nog steeds hacken. De DLA Tower die nog van niemand is, valt als een
 nieuwe kern.
 
 **Inbreken met frags.** C4 bestaat niet meer (26 oktober): in de plaats kwam de **Remote Frag** (zie "Wapens"
@@ -2117,7 +2117,7 @@ hij op slot gaat, de schok en hoeveel chips herstellen kost.
 Zie ook de animaties in How it works (W op een item): Scanners, skimmer and motion sensor, en Proximity Mine.
 
 ### Handboeien: iemand vangen en meenemen
-Met **Handcuffs** (vier ijzer en een ketting) neem je een speler, een Raven-soldaat of een guard robot
+Met **Handcuffs** (vier ijzer en een ketting) neem je een speler, een DLA-soldaat of een guard robot
 gevangen:
 
 - **Alleen via zijn rug** (6 november): sta je voor hem, dan lukt het niet ("You can only cuff someone from
@@ -2299,7 +2299,7 @@ binnen zijn bereik (met `sound.x/y/z` en `sound.kind`: "shot", "explosion", "blo
 zolang zijn Scan iemand ziet die door het filter van zijn Face Recognition komt, sneller dichtbij of rennend, trager
 ver weg of sluipend) en `when body_seen:` één keer per lichaam dat hij ziet (met `body.x/y/z`). Ze beginnen zoals een
 opdracht: wat hij deed wacht even en gaat daarna verder; een echte opdracht van de server gaat voor. `read(scanPin)`
-blijft meteen waar. Boven een robot staat hetzelfde **?** of **!** als boven een Raven-soldaat.
+blijft meteen waar. Boven een robot staat hetzelfde **?** of **!** als boven een DLA-soldaat.
 
 Hoe snel hij loopt en hoeveel hij per tick doet, staat in `config/imttech.toml` onder `[robots]`
 (`stepsPerTick`, `maxRuns`, `walkFactor`, `stuckSeconds`, `turnSeconds`, `gotoSeconds`).
@@ -2441,7 +2441,7 @@ Devices zet al je security drones in zijn gebied aan of uit (uit: ze vliegen naa
 **Devices** staan ze bij DRONES, met hun batterij. Oude drones uit een bestaande wereld ("Patrol drone 1")
 blijven werken tot ze neergeschoten worden.
 
-**Biebia's drones.** In de hangar van een Biebia's Industries Tower staan zes Drone Docks; op vier zette Biebia een security drone
+**DLA's drones.** In de hangar van een DLA Tower staan zes Drone Docks; op vier zette DLA een security drone
 ("Tower drone 1" tot 4) met Scan, Face Recognition, Laser en Pathfinding, en zijn programma **Tower patrol**: ze
 vliegen rondjes door de hangar en schieten op iedereen die ze zien (voor een drone van niemand is iedereen een
 vreemde, en het is de toren die schiet, dus ook zonder PvP). Gaat het alarm (iemand begint de kern te hacken), dan
@@ -2668,7 +2668,7 @@ De koppeling blijft als je de auto oppakt en ergens anders neerzet.
 - Hij breekt en plaatst met de rechten van **wie de klus startte**. In een **beschermde zone** dus alleen als die
   speler daar mag bouwen (en uit zo'n zone raapt hij ook niets op, en hij opent er geen kisten: hij neemt er niets
   uit, legt er niets in en ziet niet wat erin zit); de spawnbescherming van een server geldt ook voor
-  hem. Een kist met een slot erop opent hij nooit. Een gebarsten blok blijft gebarsten, slopen in een Biebia's Industries Tower telt voor wie de klus startte, en
+  hem. Een kist met een slot erop opent hij nooit. Een gebarsten blok blijft gebarsten, slopen in een DLA Tower telt voor wie de klus startte, en
   bewakers horen hem boren.
 - **Andermans auto** bestuur je alleen in een basis waar jullie allebei bij horen. Staat hij in jouw beschermde zone,
   dan mag je hem stilzetten en oppakken (**sneak + slaan**): laat je auto dus niet achter in de zone van een ander.
@@ -3016,7 +3016,7 @@ haalt (zonder zo'n blok in je basis begint hij niet). De tijd uitzitten is bij e
 gaan stopt de oefening. Daarna is alles meteen weer gewoon: niets wordt teruggezet, wat kapot ging, blijft kapot.
 
 ### Torens en bunkers uit kamers
-Sinds 4 november is elke Biebia's Industries Tower in de wereld anders: de mod stapelt hem uit losse
+Sinds 4 november is elke DLA Tower in de wereld anders: de mod stapelt hem uit losse
 **kamers**. De lobby (met het plein) ligt altijd onderaan; de lasergang, de kluis, het penthouse en het dak
 altijd bovenaan. Daartussen komen **5 tot 8 verdiepingen** in een willekeurige keuze en volgorde: het lab,
 het archief, de hangar, de woonverdieping, en zes nieuwe (de sportzaal, de kas, de bioscoop, het zwembad,
@@ -3027,20 +3027,20 @@ ook liggen.
 
 **De generatorkamer** voedt de hele toren: achter obsidiaan staan vier reactorcellen (een warmtegenerator in een
 ring van lava, achter glas), de **stroomkast** (trek je die eruit of knip je zijn kabels door, dan valt alles
-uit: de torentjes, de lasergang, de kluis) en een echte serverkast waarop het diagram van Biebia draait. De
+uit: de torentjes, de lasergang, de kluis) en een echte serverkast waarop het diagram van DLA draait. De
 enige doorgang is een **poort van rayshields** met ernaast de keycardlezer "Power door". Erin kom je op drie
 manieren: hack de kern (dan is de poort van jou: zet hem uit in Devices), of versla een **bewaker** (de soldaat
 in de lobby of die voor de poort) en houd zijn **staff-keycard** tegen de lezer (het diagram "Generator room"
 zet de poort acht seconden uit; een andere kaart geeft alarm), of zoek de **zwakke plek**: het luik "VENT 3B"
 van gebarsten tegels in de oostmuur hak je in seconden weg, obsidiaan niet. Elke zender van de poort slopen
-kan ook. De bordjes in de kamer en het briefje `/home/biebia/power.txt` op de kern vertellen het je zonder
+kan ook. De bordjes in de kamer en het briefje `/home/dla/power.txt` op de kern vertellen het je zonder
 het letterlijk uit te leggen; na het hacken zie je het diagram in de app Logic en heten de zenders "Power
 gate" in Devices: zo werken lezers, groepen en diagrammen ook bij jou.
 
-Sinds 7 november bewaken **Biebia's robots** de lobby en de beveiligingsverdieping: op vier **Robot Docks** zet
-Biebia's kern guard robots in de squad "Tower guards" met het programma **"Tower guard"**, in dezelfde taal als
+Sinds 7 november bewaken **DLA's robots** de lobby en de beveiligingsverdieping: op vier **Robot Docks** zet
+DLA's kern guard robots in de squad "Tower guards" met het programma **"Tower guard"**, in dezelfde taal als
 jouw robots (rondjes lopen, `when heard` gaat kijken, `when spotted` meldt "contact" en schiet, `when body_seen`
-meldt "man down"). Biebia's tweede diagram **"Security"** geeft op zo'n melding alle robots ("Tower guards") en
+meldt "man down"). DLA's tweede diagram **"Security"** geeft op zo'n melding alle robots ("Tower guards") en
 drones ("Tower drones") de opdracht "alarm" met de plek van de melder. Hack de toren en je leest het allemaal in
 de app Logic, en de robots en drones zijn dan van jou.
 
@@ -3054,7 +3054,7 @@ bunker uit zalen hadden geen stroom. Een bunker die al in je wereld stond, krijg
 zodra zijn kern weer geladen wordt (daarna niet meer: knip je er een door, dan blijft hij door); dan gaan zijn
 torentjes en laserwanden ook aan.
 
-De klassieke toren en bunker in één stuk bestaan nog (`biebia_tower.nbt`, `biebia_bunker.nbt`): die zie
+De klassieke toren en bunker in één stuk bestaan nog (`dla_tower.nbt`, `dla_classic_bunker.nbt`): die zie
 je in de showcase. De kamers bewerk je in de bouwwereld (`python tools/bouwwereld.py`, `/bw save`) en
 de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 
@@ -3065,7 +3065,7 @@ de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 - **Omtrek** (`/bw outline`, standaard aan): elke kamer heeft dunne lijnen die je door alles heen ziet. Vanuit de
   hoek van de kamer wijst **rood** naar width, **groen** naar height en **blauw** naar depth; sta je in of naast een
   kamer, dan staan de maten erbij. In die richtingen komt er bij een resize ruimte bij (of gaat er af).
-- **Resize**: `/bw resize raven_bunker storage 11 6 11`, of zonder naam voor de kamer waar je in staat:
+- **Resize**: `/bw resize dla_bunker storage 11 6 11`, of zonder naam voor de kamer waar je in staat:
   `/bw resize 11 6 11`. De kamer verhuist naar het eind van haar straat (jij gaat mee); `/bw save` bewaart haar.
 - **Kabels**: `/bw xray` toont alle kabels door muren heen (een kabel in de lucht is rood), `/bw cables [kamer]`
   noemt de losse, `/bw cable <power|network|poe> <van> <tot>` legt ze en `/bw cable clear <van> <tot>` haalt ze weg.
@@ -3080,25 +3080,25 @@ dichte trap, camera's midden aan het plafond, een eigen kluiskamer, een grotere 
 pegboards. De generatorkamer, serverkamer en kern zitten er altijd; de andere zijkamers komen uit een pool. De
 bewakers heten overal in het spel **DLA** (Dark Locked Affiliation), en de kern heeft een eigenaar als "DLA-4821".
 
-### De Biebia's Industries-bunker
-Ergens in de bergen heeft Raven een geheime basis uitgehakt. Je
+### De DLA-bunker
+Ergens in de bergen heeft DLA een geheime basis uitgehakt. Je
 vindt hem in bergachtige streken (pieken, sneeuwhellingen, bosjes op de berg, winderige heuvels):
-een uitsparing in een rotswand met een betonnen gevel en het rode Raven-embleem. Er is geen
+een uitsparing in een rotswand met een betonnen gevel en het rode DLA-embleem. Er is geen
 kaart naartoe: je moet hem zelf vinden.
 
 Wat je binnen tegenkomt:
-- **Bij de deur** twee Raven-torentjes; daarna een gang met een controlepost.
+- **Bij de deur** twee DLA-torentjes; daarna een gang met een controlepost.
 - **De grote hal**: zuilen, kratten met voorraden (buskruit, ijzer, redstone, soms raketten),
-  Raven-vaandels, soldaten en een torentje op een verhoging.
+  DLA-vaandels, soldaten en een torentje op een verhoging.
 - **Links de slaapzaal** (bedden, kisten met wat soldaten bij zich hebben, soms een
-  Raven-onderdeel), **rechts de reactorkamer**: twee warmtegeneratoren in een bak lava, en in de
+  DLA-onderdeel), **rechts de reactorkamer**: twee warmtegeneratoren in een bak lava, en in de
   hoek de **stroomkast**, bewaakt door een soldaat en een torentje. De kast heeft een schakelaar
-  voor de laserwanden (boven) en een voor alle Raven-torentjes (onder; hun kabels lopen door de
+  voor de laserwanden (boven) en een voor alle DLA-torentjes (onder; hun kabels lopen door de
   vloer van de hele bunker).
 - **De kluisgang** met twee rode laserwanden. Die krijgen hun stroom van de reactor, via de
   kabel onder het plafond van de hal. **Zet ze uit in de stroomkast, sloop de generatoren of
   knip de kabel door**, en ze gaan uit. (Of graaf je eromheen: het is een berg.)
-- **De kluis**: twee kisten met altijd 2 à 3 **Raven-onderdelen**, en verder diamanten, goud,
+- **De kluis**: twee kisten met altijd 2 à 3 **DLA-onderdelen**, en verder diamanten, goud,
   raketmunitie, computerchips en soms een raketpakket. Plus twee torentjes en een cryo-cel.
 
 Er staan acht soldaten en vijf torentjes; zonder harnas is dat pittig. Soldaten komen niet
@@ -3109,7 +3109,7 @@ Magie en technologie samen: tien seconden lang ben je een andere speler, en een 
 zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de lasers onder `[power] focusLaser`).
 
 **Wat je nodig hebt**
-- Een **Soul Crystal**. Daar is geen recept voor: het ligt in de machine in de kluis van het **End Lab** van Biebia's
+- Een **Soul Crystal**. Daar is geen recept voor: het ligt in de machine in de kluis van het **End Lab** van DLA's
   Industries, op een buitenste eiland van de End (zie hieronder). Elk lab heeft er één.
 - Een **Blood Drop** van de speler die je wil zijn. Die zit alleen in het **lichaam van een speler die door een andere
   speler gedood is** (de laatste klap, of de speler die hem net daarvoor raakte, zoals "was slain by" in de chat). In het
@@ -3121,7 +3121,7 @@ zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de l
   hoogte, hooguit 4 blokken lucht ertussen, met de lens naar de cradle (de lens wijst van je af als je hem neerzet), elk
   op stroom: **100 FE per tick per laser** zolang de machine aan staat; één warmtegenerator in een ring van lava houdt
   hem draaiende. De machine in het End Lab is compleet en heeft zijn eigen stroom. Wie een kristal heeft, kan er ook
-  thuis een bouwen (recepten met titanium, obsidiaan, een diamantblok en een Raven Circuit; de laser met een laserzender).
+  thuis een bouwen (recepten met titanium, obsidiaan, een diamantblok en een DLA Circuit; de laser met een laserzender).
   De cradle en de lasers zijn zo sterk als obsidiaan en overleven hun eigen ontploffing.
 
 **Hoe het gaat**
@@ -3156,7 +3156,7 @@ zijne. Alle getallen staan in de config onder `[crystal]` (en de stroom van de l
 End City; `/locate structure imttech:end_lab`). Muren, dak en vloer van obsidiaan. Voor de poort loopt een **bewaker met
 een staff-kaart** op zak; de poort is een rayshield met ernaast de lezer **"Lab door"**: een staff-kaart zet hem acht
 seconden uit (het diagram "Lab door" van de kern). Twee torentjes op het dak. Binnen de **hal** met labtafels, kisten,
-twee soldaten en twee bewakersrobots van Biebia; links de **controlekamer** met de beveiligingskern (hack hem met de
+twee soldaten en twee bewakersrobots van DLA; links de **controlekamer** met de beveiligingskern (hack hem met de
 Hacking Laptop zoals in de toren, en het hele lab is van jou), rechts de **generatorkamer** achter obsidiaan (één zwakke
 plek: het luik "VENT 7" van gebarsten tegels), in het midden de **lasergang** met vijf rijen rayshields, en achteraan de
 **kluis** achter de rayshield "Vault gate" (zonder lezer: hack de kern, knip de draden door met de Bypass Kit, of neem de
@@ -3228,7 +3228,7 @@ iemand een Remote Frag van jouw zone, dan verdwijnt het rode bordje, staat het i
 
 **De Smoke Grenade (een bol).** Na 2 seconden sist hij en groeit er een wolk van 4,5 blokken die 18 seconden blijft.
 De rook gaat **niet door blokken**: hij stroomt om muren heen en blijft binnen, glas en een dichte deur houden hem
-tegen, en door een open deur komt er maar een beetje naar buiten. Robots, turrets, drones en Raven-soldaten kijken er
+tegen, en door een open deur komt er maar een beetje naar buiten. Robots, turrets, drones en DLA-soldaten kijken er
 niet doorheen (en schieten dus niet), en een camera die in de rook kijkt, ziet grijs. Grijs, of met een **kleurstof** erbij (los in het raster) in elke kleur. Recept: 2 ijzer, 2 buskruit
 en kolen = 2 Smoke Grenades.
 
@@ -3245,7 +3245,7 @@ en door een lange gang komt het hoogstens 12 blokken ver. Je ziet het als een du
 camera ook; alleen rook houdt het zicht van robots tegen). Wie met zijn hoofd in het gas zit zonder werkend gasmasker,
 krijgt **elke seconde 1 hart schade**, ook tot hij dood is ("choked on poison gas"); je harnas, een schild en betoveringen
 helpen niet, en je hartjes worden groen. Het gas kiest geen kant: het raakt jou en je vrienden ook. Machines (robots,
-drones, de RC Car) en wezens die immuun zijn voor gif (zombies, skeletten, spinnen) merken niets; de Raven-soldaten,
+drones, de RC Car) en wezens die immuun zijn voor gif (zombies, skeletten, spinnen) merken niets; de DLA-soldaten,
 bewakers, dieren en dorpelingen wel. Recept: 2 ijzer, 2 buskruit en een spinnenoog = 2 Poison Grenades.
 - **Het gasmasker** draag je in een **eigen vakje**, links naast je helm (in je inventaris net buiten het scherm, boven het
   vest-vakje; met Curios in het slot "head"). Zo kun je je bril, een helm en het masker tegelijk dragen. Rechtsklik met het
@@ -3675,7 +3675,7 @@ de Gunsmith Table (maken doe je ze op de Gunsmith Table).
   rug, op het Pegboard en op het plaatje in je inventaris (ook een lasergeweer is als item nu getekend uit zijn
   onderdelen).
 
-**Raven-soldaten met de nieuwe wapens, en attachments in buit** (versie 2.8). Jouw keuzes: "Raven-soldaten met de
+**DLA-soldaten met de nieuwe wapens, en attachments in buit** (versie 2.8). Jouw keuzes: "DLA-soldaten met de
 nieuwe wapens" en "attachments in buit".
 - **Wat een soldaat draagt**: niet meer alleen een Glock 19 of een lasergeweer. Van elke honderd soldaten dragen er
   ongeveer 20 een **Glock 19**, 16 een **MP5**, 16 een **AK-47**, 6 een **AWP**, 7 een **Remington 870**, 22 een
@@ -3707,7 +3707,7 @@ nieuwe wapens" en "attachments in buit".
     op de 3: de Sniper Scope, de Rifle of Shotgun Suppressor, de Bipod, de Tube Extension of een leeg Extended
     Magazine), de kisten van de toren (3 op de 10) en de kluis van de toren (2 op de 3: de Sniper Scope, een Red Dot
     Sight, een demper of de Bipod).
-- **De getallen** staan onder `[raven]`: `weaponWeights` (hoe vaak hij welk wapen draagt: zet een getal op 0 en dat
+- **De getallen** staan onder `[dla]`: `weaponWeights` (hoe vaak hij welk wapen draagt: zet een getal op 0 en dat
   wapen komt niet meer voor), en per vuurwapen `gunDamage`, `gunBurst`, `gunInterval`, `gunRange` en `gunSpread`;
   verder `attachmentChance` (iets op zijn wapen) en `packAttachmentChance` (iets in zijn rugzak). De oude getallen
   `laserDamage`, `spread`, `fireInterval` en `attackRange` gelden nu alleen nog voor zijn lasergeweren.
@@ -3731,7 +3731,7 @@ bij Attachments).
 - **De showcase** (`python tools/showcase.py`) heeft zes nieuwe onderdelen, onder "De grote update": de MP5 en de
   AK-47 (de schakelaar, het lange magazijn), de AWP (de grendel, de kijker, de tweepoot), de Remington 870 (de pomp en
   de buis), de attachments (op de Gunsmith Table en op vijf wapens), de attachments op de lasergeweren, en de
-  Raven-soldaten met de nieuwe wapens.
+  DLA-soldaten met de nieuwe wapens.
 - Ook beter: op de Laser Workbench liep "Netherite" rechts een pixel onder het kruisje door; nu past het.
 
 **De getallen** staan in `config/imttech.toml` onder `[guns]`: elk rijtje heeft nu vijf getallen, in de volgorde Glock
@@ -3791,7 +3791,7 @@ geweer het wordt), sleep de rest naar zijn plek: wat ontbreekt staat gestippeld 
 kwaliteit en conditie, en "in" bij de kern en de sling. Een onderdeel eraf slepen (of [x]) geeft het terug met zijn
 conditie; de kern komt terug als Nether Star, de sling als Gun Sling; het frame kan er pas als laatste uit, en dan is het
 geweer weg en krijg je de cel terug. "Take the gun" neemt het mee. Een geweer uit een oude wereld (van voor dit hoofdstuk)
-krijgt vanzelf complete titanium onderdelen en een kern zodra het in je inventaris ligt; de geweren van Raven-soldaten
+krijgt vanzelf complete titanium onderdelen en een kern zodra het in je inventaris ligt; de geweren van DLA-soldaten
 hebben wel onderdelen maar **geen** Nether Star (die haal je niet bij een soldaat).
 
 **Slijtage, zonder storingen.** Elk schot heeft per onderdeel een kans om een punt te slijten: de helft van de Glock
@@ -3962,7 +3962,7 @@ waar je het laatst op de grond stond. Het blijft liggen **tot het leeg is** (ook
 tijd verdwijnt: `bodyMinutes`), en je moet het **zelf terugvinden**: geen coördinaten, geen markering.
 - **Rechtsklik op het lichaam**: doorzoeken. Iedereen mag eruit halen (erin leggen kan niet). Bovenaan het harnas, de andere
   hand, de holster, de pouches en de geweren; eronder de inventaris op dezelfde plekken. **Sneak + rechtsklik**: meeslepen,
-  zoals een Raven-soldaat.
+  zoals een DLA-soldaat.
 - **Rechtsklik op de rugzak** (het bovenste stuk van zijn rug): openritsen, zoals elke rugzak. **Sneak + rechtsklik op de
   rugzak**: hem eraf halen (3 s stilstaan, `bodyTakePackSeconds`); hij gaat op je rug als die leeg is, anders in je
   inventaris. Hetzelfde met een klik op het **rugzakvakje** rechtsboven in het scherm van het lichaam (sinds 12 november):
@@ -3983,7 +3983,7 @@ geen mengkleur. Een camo-rugzak met een andere kleurstof wordt weer gewoon die k
 banden naar je toe en zijn MOLLE-pouches erop; wat erin zit blijft erin. Een Assault Pack neemt 5 x 6 gaatjes, een Patrol
 Pack 6 x 7, een Rucksack 7 x 9, en een losse MOLLE-pouch 3 x 3.
 
-**Raven-soldaten** (stap 5) dragen soms (35 %, `ravenPackChance`) een antracietgrijze Assault Pack. Valt zo'n soldaat, dan
+**DLA-soldaten** (stap 5) dragen soms (35 %, `dlaPackChance`) een antracietgrijze Assault Pack. Valt zo'n soldaat, dan
 zit zijn rugzak in zijn lichaam, vol buit: patronen (en soms een magazijn), of een energiecel als hij een lasergeweer had,
 eten, en soms een onderdeel van een Glock of fakkels.
 
@@ -4066,12 +4066,12 @@ kleurstof mengt erbij zoals bij leer. **Bruin + lichtgroen + groen** is **camo**
 
 **Op het Pegboard**: het vest hangt met zijn rug (en je tekst) naar je toe, 5 x 6 gaatjes; een losse plate 3 x 4.
 
-**Raven-soldaten** dragen soms (30 %, `ravenVestChance`) een antracietgrijs vest met **RAVEN** in het rood op de rug, met
+**DLA-soldaten** dragen soms (30 %, `dlaVestChance`) een antracietgrijs vest met **DLA** in het rood op de rug, met
 twee plates (meestal staal, soms polymeer of titanium, al wat versleten) en soms een magazijn van hun wapen. Hun plates
 vangen jouw schoten op zoals de jouwe: mik op het hoofd. Na hun dood ligt het vest in hun lichaam.
 
 **In de buit**: de kisten van de bunker (polymeer en staal, in de slaapzaal soms een vest), zijn kluis (staal en titanium,
-soms een vest), de toren van Biebia (staal en titanium) en zijn kluis (titanium, zelden netherite, soms een vest).
+soms een vest), de toren van DLA (staal en titanium) en zijn kluis (titanium, zelden netherite, soms een vest).
 
 **Het lichaam van een speler** heeft een vakje voor je vest (naast je keycard), en je ziet het vest op het lichaam liggen,
 met de tekst naar boven. **Everything back** trekt het je weer aan.
@@ -4081,7 +4081,7 @@ Armor Workbench).
 
 ### Prestaties (advancements)
 De mod heeft een eigen prestatieboom die je door het spel leidt, van je eerste computerchip tot
-vliegen met het harnas. Open je prestaties (standaard **L**) en kijk bij **Biebia's Industries**.
+vliegen met het harnas. Open je prestaties (standaard **L**) en kijk bij **DLA**.
 
 Sommige krijg je vanzelf als je iets maakt; andere kent de mod zelf toe op het moment dat het
 gebeurt — je eerste drone de ruimte in sturen, een satellietaanval, een drone verliezen, met het
@@ -4126,7 +4126,7 @@ Met de bril op en energie erin:
   terug. Anderen zien je arm vooruit wijzen en je handpalm oplichten als je schiet.
 - **Mini-raketten** (G > Combat, of zeg "fire rockets"): een salvo van zes
   raketten uit twee buizen op je rug. Daarvoor heb je een **raketpakket** nodig: craft het met
-  een **Raven-onderdeel** in het midden, een computerchip eronder, buskruit en ijzer. Trek de
+  een **DLA-onderdeel** in het midden, een computerchip eronder, buskruit en ijzer. Trek de
   borstplaat aan en klik rechts met het pakket in je hand; dan zit het vast op DIE borstplaat
   (de tooltip zegt "Rocket pack installed") en zie je de buizen op je rug. De raketten gaan
   om de beurt links en rechts weg, waaieren uit en draaien dan naar hun doel: je
@@ -4136,9 +4136,9 @@ Met de bril op en energie erin:
   pakket 12 seconden herladen (links in de HUD: ROCKETS). Munitie is er niet. Meer raketten of
   sterkere raketten? Bouw een **Rocket Magazine** of **Rocket Warhead** in (zie de werkbank).
 
-### De harnas-werkbank (Biebia's lab)
+### De harnas-werkbank (DLA's lab)
 Craft een **Suit Workbench** (computerchips, een redstoneblok, een crafting table, een aambeeld en
-ijzer), of gebruik die in het lab van een Biebia's Industries Tower. Hij heeft **stroom** nodig: een stroomkabel
+ijzer), of gebruik die in het lab van een DLA Tower. Hij heeft **stroom** nodig: een stroomkabel
 naar een zonnepaneel of warmtegenerator, of er direct tegenaan.
 
 Er is **geen scherm**: boven de werkbank zweeft een stuk van het harnas als een blauw **hologram** dat
@@ -4165,7 +4165,7 @@ bij de werkbank laat zien hoe ver hij is).
   laat zien welke upgrades erin zitten.
 - **Upgraden**: houd een upgrade vast en klik op het stuk (dat moet erop liggen). Het kaartje zegt
   of hij past. Het item draait om het stuk en krimpt erin weg, en een ring loopt vol. De upgrades
-  (te craften met computerchips, en soms te vinden in de kisten van een Biebia's Industries Tower):
+  (te craften met computerchips, en soms te vinden in de kisten van een DLA Tower):
   - **Thruster Upgrade** (in de laarzen, tot 3): sneller vliegen en minder energie.
   - **Armor Plating** (in elk stuk, tot 2 per stuk): het harnas houdt meer schade tegen.
   - **Laser Cannon Capacitor** (in de borstplaat, tot 2): een sterkere laser cannon.
@@ -4176,7 +4176,7 @@ bij de werkbank laat zien hoe ver hij is).
     ijzer, blazepoeder, computerchips en TNT.
   - **De bril** (sinds 6 november): leg hem op het hologram (het vierde stuk, na de laarzen) en
     bouw er een **Battery Upgrade**, **Scanner Upgrade** of **Drone Upgrade** in, net zo. Een bril
-    bouwen kan hier niet: die ligt in de kluis van een Biebia's Industries Tower.
+    bouwen kan hier niet: die ligt in de kluis van een DLA Tower.
   In de tooltip van een stuk harnas zie je ook welke upgrades erin zitten.
 - De werkbank doet één ding tegelijk. Breek je hem af, dan vallen alle stukken eruit, en ook de
   upgrade of de materialen van wat hij aan het maken was.
@@ -4184,7 +4184,7 @@ bij de werkbank laat zien hoe ver hij is).
   en laat de rest van zijn spullen eruit vallen.
 
 ### De HomeChargingPad (vroeger: Landing Pad)
-Een **HomeChargingPad** zet je neer en is van jou (die op het dak van een Biebia's Industries Tower is van
+Een **HomeChargingPad** zet je neer en is van jou (die op het dak van een DLA Tower is van
 wie de toren gehackt heeft). Het groene ruitje met de afstand in je HUD is weg (hoofdstuk 140);
 land je erop met de stuwraketten aan, dan zegt I.M.T "Welcome home". Zolang je erop staat
 (5 x 5 blokken), laadt je bril op en wordt je harnas gerepareerd.
@@ -4299,7 +4299,7 @@ luistert ze niet. In creative hoeft het niet.
 
 | Bestand | Wat |
 |---------|-----|
-| `config/imttech.toml` | **Alle getallen van de mod** (ruim 390), in hoofdstukken: wat mag er (`[rules]`: hacken, zakkenrollen, raids aan/uit), de bril, **alle stroom** (`[power]`: wat elk blok opwekt, opslaat en gebruikt), drones, de satelliet **per upgrade-niveau**, harnas, torentjes, beveiliging, datacenter, wat de bril van je datacenter vraagt (`[uplink]`), granaten en lasers, de Glock 19 (`[guns]`), guard robots, Raven, de bewakers zoals in Hitman (`[guards]`: zien, horen, de radio, het team, lichamen, de sluipaanval), de rugzakken (`[backpacks]`: de rits, traag lopen met de rugzak open), raids... |
+| `config/imttech.toml` | **Alle getallen van de mod** (ruim 390), in hoofdstukken: wat mag er (`[rules]`: hacken, zakkenrollen, raids aan/uit), de bril, **alle stroom** (`[power]`: wat elk blok opwekt, opslaat en gebruikt), drones, de satelliet **per upgrade-niveau**, harnas, torentjes, beveiliging, datacenter, wat de bril van je datacenter vraagt (`[uplink]`), granaten en lasers, de Glock 19 (`[guns]`), guard robots, DLA, de bewakers zoals in Hitman (`[guards]`: zien, horen, de radio, het team, lichamen, de sluipaanval), de rugzakken (`[backpacks]`: de rits, traag lopen met de rugzak open), raids... |
 | `config/imttech-client.toml` | Stem, spraaktekst, Spotify Client ID, GPU voor de AI, hoe stroom en grote getallen eruitzien (`powerUnit`, `numberStyle`), hoe hard alle geluiden van de mod zijn (`imtVolume`: de balk I.M.T Technology in Opties > Muziek & geluid; 0,5 = standaard, 1 = zo hard als vroeger, 0 = uit), de Speakers (`customAlarmSounds = false`: altijd de ingebouwde sirene), de rand van zones (`zoneBorder`) |
 | `config/imttech-voice.json` | Alle spraakcommando's (zelf uit te breiden) |
 | `config/imttech-spotify.json` | Je Spotify-token (niet delen) |
@@ -4444,20 +4444,20 @@ showcase en staat hij bij NIEUW.
   bouwdoos in `tools/gunmesh.py`, en `python tools/preview_obj.py --out glock.png models/item/glock_19.json` tekent
   het vanuit zes hoeken zonder het spel te starten (`--views left,top,fp`, of `--crop` om in te zoomen).
 - **De toren verbouwen**: `python tools/generate_structure.py`, of bouw hem in het spel met een
-  structuurblok en sla hem op als `imttech:biebia_tower`.
+  structuurblok en sla hem op als `imttech:dla_tower`.
 - **Het satellietwrak verbouwen**: in de bouwwereld (`python tools/bouwwereld.py`, `/bw save crashed_satellite`), of in het spel opslaan
   als `imttech:crashed_satellite`).
 - **Komen de structuren echt in de wereld?** `gradlew runStructureCheck` start een server met
-  een gewone wereld (in `run-structures`), zoekt de dichtstbijzijnde Biebia's Industries Tower, het
-  dichtstbijzijnde satellietwrak en de dichtstbijzijnde Biebia's Industries-bunker, en schrijft in het log
+  een gewone wereld (in `run-structures`), zoekt de dichtstbijzijnde DLA Tower, het
+  dichtstbijzijnde satellietwrak en de dichtstbijzijnde DLA-bunker, en schrijft in het log
   (`[structures]`) waar ze liggen, waar de kisten staan,
   hoeveel soldaten en torentjes er in de bunker staan en hoe je er met `/tp` komt. Daarna stopt
   hij vanzelf. Wil je een andere wereld, gooi dan `run-structures/world` weg.
 - **De bunker verbouwen**: `python tools/generate_bunker.py`.
 - **Tests**: `gradlew runGameTestServer` — 445 tests over de toren en zijn kluis, het
-  satellietwrak, de Biebia's Industries-bunker, de drones en het arsenaal, zelf vliegen en landen, de satelliet, navigatie,
+  satellietwrak, de DLA-bunker, de drones en het arsenaal, zelf vliegen en landen, de satelliet, navigatie,
   spion, de bril, het laadstation, de rayshields, de relais, de holotafel, het harnas en de
-  mini-raketten, de Raven-soldaten, de torentjes, de spraakcommando's, en alles wat erna kwam
+  mini-raketten, de DLA-soldaten, de torentjes, de spraakcommando's, en alles wat erna kwam
   (beveiliging, zones, de frags, barsten, servers, robots, security drones, trainingen, wapens en
   het netwerk).
   Let op: ze draaien in `run/` met jouw `run/config/imttech.toml`. Staan daar andere getallen
@@ -4467,7 +4467,7 @@ showcase en staat hij bij NIEUW.
   alle schermen, de holotafel, het harnas, een testvlucht en de satelliet, en sluit weer af. De
   plaatjes staan in `run-visual/screenshots`. Alleen een stuk ervan: `gradlew runVisualCheck
   -Ponly=satellite` (of `boot`, `holo`, `screens`, `hud`, `suit`, `flight`, `drones`,
-  `laser`, `bridge`, `commands`, `illusion`, `power`, `dome`, `models`, `tower`, `crash`, `raven`,
+  `laser`, `bridge`, `commands`, `illusion`, `power`, `dome`, `models`, `tower`, `crash`, `dla`,
   `rockets`, `turrets`, `menu`, `bunker`, `missile`, `padscreen`, `cabinet`, `security`, `hack`, `os`, `cameras`, `towercams`,
   `racks`, `keycards`, `logic`, `lab`, `bypass`, `light`, `network`, `camerawall`, `glock`, `gear`, `skills`,
   `laserparts`, `sling`, `armory`; meerdere met komma's). Op een ander

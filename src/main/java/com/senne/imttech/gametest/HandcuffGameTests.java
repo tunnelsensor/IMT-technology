@@ -5,7 +5,7 @@ import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.cuffs.HandcuffKeyItem;
 import com.senne.imttech.cuffs.Handcuffs;
 import com.senne.imttech.cuffs.HandcuffsItem;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.registry.ModEntities;
 import com.senne.imttech.registry.ModItems;
 import com.senne.imttech.robot.GuardRobotEntity;
@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Tests voor de handboeien (hoofdstuk 48, 4 november): twee seconden vasthouden, dan niets meer met je handen, meetrekken
- * aan de lijn, los met de sleutel of door te worstelen; meteen bij wie weerloos is; ook een robot en een Raven-soldaat.
+ * aan de lijn, los met de sleutel of door te worstelen; meteen bij wie weerloos is; ook een robot en een DLA-soldaat.
  */
 @GameTestHolder(ImtTech.MODID)
 @PrefixGameTestTemplate(false)
@@ -186,7 +186,7 @@ public final class HandcuffGameTests {
         robot.standUp();
         check(robot.state() == RobotState.CUFFED, "Een geboeide robot die opstaat zou Handcuffed moeten zijn, niet " + robot.state());
         // Een soldaat: gezond niet meteen, bijna dood wel. Niemand houdt hem vast (hoofdstuk 180).
-        RavenSoldierEntity soldier = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), new BlockPos(14, 3, 7));
+        DlaSoldierEntity soldier = helper.spawn(ModEntities.DLA_SOLDIER.get(), new BlockPos(14, 3, 7));
         soldier.setYRot(0); // naar het zuiden, met zijn rug naar de vanger (die ten noorden van hem komt)
         soldier.yBodyRot = 0;
         check(!Handcuffs.instant(soldier), "Een gezonde soldaat zou je moeten vasthouden");

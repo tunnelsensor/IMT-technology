@@ -227,7 +227,7 @@ def crystal_cradle():
     loot_table("crystal_cradle")
     recipe("crystal_cradle", ["TET", "ODO", "TCT"], {
         "T": {"item": "imttech:titanium_ingot"}, "E": {"item": "minecraft:ender_eye"},
-        "O": {"tag": "c:obsidians"}, "D": {"tag": "c:storage_blocks/diamond"}, "C": {"item": "imttech:raven_circuit"},
+        "O": {"tag": "c:obsidians"}, "D": {"tag": "c:storage_blocks/diamond"}, "C": {"item": "imttech:dla_circuit"},
     }, unlock="imttech:soul_crystal")
 
 

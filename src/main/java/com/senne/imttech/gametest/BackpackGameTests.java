@@ -946,19 +946,19 @@ public final class BackpackGameTests {
         });
     }
 
-    // ================================================================ Stap 5: Raven-soldaten en het Pegboard
+    // ================================================================ Stap 5: DLA-soldaten en het Pegboard
 
-    /** Een Raven-soldaat met een Assault Pack valt: de rugzak zit vol buit in zijn lichaam. */
+    /** Een DLA-soldaat met een Assault Pack valt: de rugzak zit vol buit in zijn lichaam. */
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "bodies")
-    public static void raven_soldier_pack_goes_into_his_body(GameTestHelper helper) {
+    public static void dla_soldier_pack_goes_into_his_body(GameTestHelper helper) {
         floor(helper, new BlockPos(3, 2, 3));
-        com.senne.imttech.raven.RavenSoldierEntity soldier = helper.spawn(com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
+        com.senne.imttech.dla.DlaSoldierEntity soldier = helper.spawn(com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(),
                 new BlockPos(3, 2, 3));
-        soldier.setPack(com.senne.imttech.backpack.RavenPacks.pack());
+        soldier.setPack(com.senne.imttech.backpack.DlaPacks.pack());
         soldier.kill();
         helper.succeedWhen(() -> {
-            List<com.senne.imttech.raven.RavenBodyEntity> bodies = helper.getLevel().getEntitiesOfClass(
-                    com.senne.imttech.raven.RavenBodyEntity.class, helper.getBounds().inflate(2));
+            List<com.senne.imttech.dla.DlaBodyEntity> bodies = helper.getLevel().getEntitiesOfClass(
+                    com.senne.imttech.dla.DlaBodyEntity.class, helper.getBounds().inflate(2));
             check(!bodies.isEmpty(), "De soldaat liet geen lichaam achter");
             ItemStack found = ItemStack.EMPTY;
             for (int i = 0; i < bodies.getFirst().loot().getContainerSize(); i++) {

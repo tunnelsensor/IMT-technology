@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * Het End Lab van Biebia's Industries (hoofdstuk 164, jouw wens: "je moet naar de end om een crystal te halen, dit vind je
+ * Het End Lab van DLA (hoofdstuk 164, jouw wens: "je moet naar de end om een crystal te halen, dit vind je
  * in een kamer in een nieuwe structure die heel goed beveiligd is"). In de kluis staat de machine met het Soul Crystal.
  *
  * <b>Waar</b>: alleen op de buitenste eilanden van de End (verder dan MIN_DISTANCE blokken van het midden: niet op het

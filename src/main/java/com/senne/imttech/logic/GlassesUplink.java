@@ -85,7 +85,7 @@ public final class GlassesUplink {
             return; // SecurityOs.connect zei al waarom niet (geen systeem, geen stroom, fout wachtwoord...)
         }
         if (core.ownerId() == null) {
-            // Een kern van niemand (de toren van Biebia, nog niet gehackt) is niemands datacenter.
+            // Een kern van niemand (de toren van DLA, nog niet gehackt) is niemands datacenter.
             reply(player, false, "This system has no owner, so there is no datacenter to connect to.");
             return;
         }

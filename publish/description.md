@@ -9,7 +9,7 @@ bunkers to raid.
 ## Getting started
 
 - **The glasses cannot be crafted.** The only pair in your world lies in the vault at the top of
-  a **Biebia's Industries Tower**, a 110-block skyscraper with a glowing logo and a blue beam
+  a **DLA Tower**, a 110-block skyscraper with a glowing logo and a blue beam
   from its crown that you can see from far away.
 - The tower is guarded. A laser hall with rayshields, a detour with hidden switches, security
   turrets, four programmed security drones, and a trap in front of the vault chest stand between

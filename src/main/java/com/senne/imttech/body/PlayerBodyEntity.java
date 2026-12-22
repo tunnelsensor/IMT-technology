@@ -60,7 +60,7 @@ import org.jetbrains.annotations.Nullable;
  *       een knop "Everything back").</li>
  *   <li><b>Rechtsklik op de rugzak</b>: openritsen (1,5 s), dan het scherm van de rugzak.</li>
  *   <li><b>Sneak + rechtsklik op de rugzak</b>: de hele rugzak eraf halen (3 s stilstaan, jouw keuze).</li>
- *   <li><b>Sneak + rechtsklik op het lichaam</b>: meeslepen (zoals een Raven-soldaat; nog eens = loslaten).</li>
+ *   <li><b>Sneak + rechtsklik op het lichaam</b>: meeslepen (zoals een DLA-soldaat; nog eens = loslaten).</li>
  * </ul>
  * Het blijft liggen <b>tot het leeg is</b> (jouw keuze; {@code bodyMinutes} in de config als je wil dat het verdwijnt,
  * standaard nooit), ook als niemand in de buurt is: de wereld bewaart het. Geen coördinaten, geen markering: je zoekt het
@@ -273,10 +273,10 @@ public class PlayerBodyEntity extends LivingEntity {
     private void toggleDrag(ServerPlayer player) {
         if (holder != null && holder.equals(player.getUUID())) {
             holder = null;
-            player.displayClientMessage(Component.translatable("raven.imttech.body.let_go").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("dla.imttech.body.let_go").withStyle(ChatFormatting.GRAY), true);
         } else {
             holder = player.getUUID();
-            player.displayClientMessage(Component.translatable("raven.imttech.body.drag").withStyle(ChatFormatting.AQUA), true);
+            player.displayClientMessage(Component.translatable("dla.imttech.body.drag").withStyle(ChatFormatting.AQUA), true);
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, 0.7f);
         }
     }
@@ -327,7 +327,7 @@ public class PlayerBodyEntity extends LivingEntity {
         }
     }
 
-    /** Achter wie het vasthoudt aan slepen (zoals het lichaam van een Raven-soldaat). */
+    /** Achter wie het vasthoudt aan slepen (zoals het lichaam van een DLA-soldaat). */
     private void drag(ServerLevel level) {
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(holder);
         if (player == null || !player.isAlive() || player.level() != level || player.isSpectator() || player.distanceTo(this) > DRAG_LOST) {

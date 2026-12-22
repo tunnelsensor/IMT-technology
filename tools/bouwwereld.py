@@ -5,10 +5,10 @@ Gebruik (vanuit de projectmap):
     python tools/bouwwereld.py            # de wereld openen (de eerste keer: maken)
     python tools/bouwwereld.py --nieuw    # de oude wereld weggooien en opnieuw beginnen
     python tools/bouwwereld.py --proef 165   # een GEWONE wereld met zaadje 165 (elke keer nieuw), om te zien hoe het
-                                             # spel de gebouwen echt neerzet (/locate structure imttech:raven_bunker)
+                                             # spel de gebouwen echt neerzet (/locate structure imttech:dla_bunker)
 
 Wat je krijgt: een platte wereld (creative, altijd dag, geen mobs) met elke kamer van elk gebouw van de mod op een
-eigen kavel. Per gebouw een straat: de toren, de bunker van Biebia's (raven_bunker), en de gebouwen uit één stuk (het
+eigen kavel. Per gebouw een straat: de toren, de bunker van DLA's (dla_bunker), en de gebouwen uit één stuk (het
 End Lab, het satellietwrak). Voor elke kamer staat een bordje; alles binnen de grijze rand hoort bij de kamer.
 De oude bunker (structure/bunker/) staat er niet meer: die komt niet meer in nieuwe stukken wereld.
 
@@ -16,14 +16,14 @@ De wereld blijft bewaard in run-bouwwereld/saves/Bouwwereld: wat je bouwt, staat
 
 In het spel (typ /bw voor de hulp):
     /bw list                     alle kamers per gebouw (klik op een kamer om erheen te gaan)
-    /bw go tower lobby           naar een kamer
-    /bw save tower lobby         de kamer terug in zijn bestand in de mod
+    /bw go dla_tower lobby           naar een kamer
+    /bw save dla_tower lobby         de kamer terug in zijn bestand in de mod
     /bw save all                 alle kamers terug
-    /bw reset tower lobby        de kamer terug zoals zijn bestand
-    /bw new raven_bunker lab 11 6 11   een nieuwe, lege kamer (breed, hoog, diep); zet ze daarna in building.json
-    /bw test tower               een hele toren in elkaar zetten uit je kamers (willekeurige verdiepingen)
-    /bw test tower lab gym       een toren met precies deze verdiepingen (lobby en top komen er vanzelf bij)
-    /bw test raven_bunker        de bunker van Biebia's (ondergronds); met "mountain" erachter: de ingang in een berg
+    /bw reset dla_tower lobby        de kamer terug zoals zijn bestand
+    /bw new dla_bunker lab 11 6 11   een nieuwe, lege kamer (breed, hoog, diep); zet ze daarna in building.json
+    /bw test dla_tower               een hele toren in elkaar zetten uit je kamers (willekeurige verdiepingen)
+    /bw test dla_tower lab gym       een toren met precies deze verdiepingen (lobby en top komen er vanzelf bij)
+    /bw test dla_bunker        de bunker van DLA's (ondergronds); met "mountain" erachter: de ingang in een berg
     /bw goto corridor 2          naar binnen in een kamer van de testopbouw (hier: de tweede gang)
     /bw test clear               de testplek weer leeg
     /bw resize [kamer] 11 6 11   groter of kleiner (zonder naam: de kamer waar je in staat)

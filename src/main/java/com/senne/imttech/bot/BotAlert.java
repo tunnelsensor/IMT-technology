@@ -2,9 +2,9 @@ package com.senne.imttech.bot;
 
 import com.senne.imttech.config.ImtConfig;
 import com.senne.imttech.logic.program.Op;
-import com.senne.imttech.raven.Bodies;
-import com.senne.imttech.raven.Noises;
-import com.senne.imttech.raven.RavenAlert;
+import com.senne.imttech.dla.Bodies;
+import com.senne.imttech.dla.Noises;
+import com.senne.imttech.dla.DlaAlert;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * De meter van een robot of drone (hoofdstuk 60, stap 6, jouw antwoord 7: dezelfde nieuwe woorden voor je eigen robots).
- * Net als bij een Raven-soldaat (RavenSenses) loopt een meter (0-100, {@code robot.alert} / {@code drone.alert}) vol
+ * Net als bij een DLA-soldaat (DlaSenses) loopt een meter (0-100, {@code robot.alert} / {@code drone.alert}) vol
  * zolang zijn Scan iemand ziet die door het filter van zijn Face Recognition komt: sneller dichtbij of rennend, trager
  * ver weg of sluipend (dezelfde getallen uit {@code [guards]}, met zijn eigen Scan-bereik als afstand). Is hij vol, dan
  * begint {@code when spotted:} één keer (met target.name en target.x/y/z), tot de meter weer leeg was. Verder:
@@ -49,8 +49,8 @@ public final class BotAlert {
         return level;
     }
 
-    public RavenAlert state() {
-        return level >= 100.0f ? RavenAlert.COMBAT : level >= ImtConfig.Guards.SUSPICIOUS_AT ? RavenAlert.SUSPICIOUS : RavenAlert.CALM;
+    public DlaAlert state() {
+        return level >= 100.0f ? DlaAlert.COMBAT : level >= ImtConfig.Guards.SUSPICIOUS_AT ? DlaAlert.SUSPICIOUS : DlaAlert.CALM;
     }
 
     /** Elke tick terwijl hij aan staat, stroom heeft en zijn programma draait. */
@@ -98,7 +98,7 @@ public final class BotAlert {
         }
     }
 
-    /** Hoeveel de meter per tick stijgt voor deze speler (zoals RavenSenses.rate, met zijn Scan-bereik als afstand). */
+    /** Hoeveel de meter per tick stijgt voor deze speler (zoals DlaSenses.rate, met zijn Scan-bereik als afstand). */
     private double rate(Player player) {
         double range = Math.max(1.0, bot.scanRange());
         double seconds = Mth.lerp(Mth.clamp(bot.distanceTo(player) / range, 0.0, 1.0),

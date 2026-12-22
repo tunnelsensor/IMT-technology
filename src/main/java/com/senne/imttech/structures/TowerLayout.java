@@ -8,11 +8,11 @@ import java.util.function.Function;
 import net.minecraft.core.Vec3i;
 
 /**
- * Welke kamers een Biebia's Industries Tower krijgt, en in welke volgorde (hoofdstuk 51, 4 november). Jouw wens: "elke
+ * Welke kamers een DLA Tower krijgt, en in welke volgorde (hoofdstuk 51, 4 november). Jouw wens: "elke
  * toren is anders"; jouw antwoorden: de lobby, de kluis en het dak liggen vast, de rest is een willekeurige keuze,
  * volgorde en aantal (5 tot 8 verdiepingen), en er mochten een stuk of zes nieuwe kamers bij.
  *
- * <p>Sinds hoofdstuk 165a stap 6 (4 december) staan de regels in {@code data/imttech/structure/tower/building.json} (zie
+ * <p>Sinds hoofdstuk 165a stap 6 (4 december) staan de regels in {@code data/imttech/structure/dla_tower/building.json} (zie
  * {@link BuildingRules}): welke kamer onderaan en bovenaan komt, welke er altijd bij moeten (security, en sinds hoofdstuk 54
  * power: jouw notitie "zorg dat er altijd 1 generator room sowieso is"), waaruit gekozen wordt en hoeveel. Hoe hoog elke
  * verdieping is, komt uit haar eigen bestand. De getallen hieronder gelden alleen nog als dat bestand ontbreekt.
@@ -20,7 +20,7 @@ import net.minecraft.core.Vec3i;
 public final class TowerLayout {
     private TowerLayout() {}
 
-    public static final String BUILDING = "tower";
+    public static final String BUILDING = "dla_tower";
     public static final String LOBBY = "lobby";
     public static final String TOP = "top";
     public static final String SECURITY = "security";

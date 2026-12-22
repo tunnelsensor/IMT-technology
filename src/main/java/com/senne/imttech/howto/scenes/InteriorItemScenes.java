@@ -441,7 +441,7 @@ public final class InteriorItemScenes {
         s.idle(14);
         s.outline(110, new BlockPos(0, 1, 0), new BlockPos(4, 1, 4), HowToSceneBuilder.CYAN);
         s.text(105, HowToSceneBuilder.top(pad), Side.RIGHT,
-                "A *HomeChargingPad* is yours when you place it (the one on a Biebia's Industries Tower belongs to whoever hacked"
+                "A *HomeChargingPad* is yours when you place it (the one on a DLA Tower belongs to whoever hacked"
                         + " the tower). It hangs on your power grid, like any machine.");
         s.idle(110);
 

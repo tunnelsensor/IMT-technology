@@ -283,10 +283,10 @@ final class PromoSets {
         return null;
     }
 
-    static com.senne.imttech.raven.RavenSoldierEntity raven(ServerLevel level, Vec3 at, float yaw,
+    static com.senne.imttech.dla.DlaSoldierEntity dla(ServerLevel level, Vec3 at, float yaw,
                                                            com.senne.imttech.guns.FirearmType gun) {
-        if (!(DevWorld.spawnStill(level, ModEntities.RAVEN_SOLDIER.get(), BlockPos.containing(at), yaw)
-                instanceof com.senne.imttech.raven.RavenSoldierEntity soldier)) {
+        if (!(DevWorld.spawnStill(level, ModEntities.DLA_SOLDIER.get(), BlockPos.containing(at), yaw)
+                instanceof com.senne.imttech.dla.DlaSoldierEntity soldier)) {
             return null;
         }
         soldier.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)),
@@ -389,13 +389,13 @@ final class PromoSets {
                 level.setBlock(pos, Blocks.CHISELED_DEEPSLATE.defaultBlockState(), 2);
             }
         }
-        // Geen koe of husk, maar indringers: twee Raven-soldaten die de camera's zien.
+        // Geen koe of husk, maar indringers: twee DLA-soldaten die de camera's zien.
         for (Entity old : level.getEntities((Entity) null, new AABB(core).inflate(12),
                 e -> e instanceof net.minecraft.world.entity.animal.Cow || e instanceof net.minecraft.world.entity.monster.Husk)) {
             old.discard();
         }
-        raven(level, new Vec3(x + 5.5, y, z - 2.5), 90, com.senne.imttech.guns.FirearmType.MP5);
-        raven(level, new Vec3(x - 4.5, y, z - 2.5), -90, com.senne.imttech.guns.FirearmType.AK_47);
+        dla(level, new Vec3(x + 5.5, y, z - 2.5), 90, com.senne.imttech.guns.FirearmType.MP5);
+        dla(level, new Vec3(x - 4.5, y, z - 2.5), -90, com.senne.imttech.guns.FirearmType.AK_47);
         for (int dz = -1; dz <= 1; dz++) {
             level.setBlock(new BlockPos(x + 7, y, z - 3 + dz), Blocks.BARREL.defaultBlockState(), 3);
             level.setBlock(new BlockPos(x - 7, y, z - 3 + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);

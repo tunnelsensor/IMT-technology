@@ -167,11 +167,11 @@
       }
     ]
   },
-  "raven.radio": {
-    "subtitle": "subtitles.imttech.raven.radio",
+  "dla.radio": {
+    "subtitle": "subtitles.imttech.dla.radio",
     "sounds": [
       {
-        "name": "imttech:raven_radio"
+        "name": "imttech:dla_radio"
       }
     ]
   },

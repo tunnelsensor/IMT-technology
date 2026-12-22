@@ -19,7 +19,7 @@ The big update: four new firearms, an attachment system, and enemies who carry t
 - **Extended magazines** for the Glock 19, MP5, AK-47 and AWP.
 - The Red Dot Sight, the Sniper Scope and the grips also go on the laser guns, at the Laser Workbench.
 
-**Raven soldiers**
+**DLA soldiers**
 - Soldiers now carry the MP5, AK-47, AWP and Remington 870 too. Each fights differently: bursts, a sniper who
   aims first and shoots from far away, a shotgunner who closes in.
 - What is mounted on a soldier's gun stays on it when he drops it. Their backpacks hold ammo for their own gun.
@@ -27,6 +27,6 @@ The big update: four new firearms, an attachment system, and enemies who carry t
 
 **Also**
 - "How it works" (hold W on an item) explains the new guns and the attachments.
-- New settings under `[guns]` and `[raven]` in `config/imttech.toml`.
+- New settings under `[guns]` and `[dla]` in `config/imttech.toml`.
 
 Install it on both the client and the server.

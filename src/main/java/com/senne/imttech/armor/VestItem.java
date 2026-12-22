@@ -138,7 +138,7 @@ public class VestItem extends Item {
         return Component.translatable("tooltip.imttech.vest." + side, what).withStyle(colour);
     }
 
-    /** Een nieuw vest met deze tekst (voor de tests, de showcase en de Raven-soldaten). */
+    /** Een nieuw vest met deze tekst (voor de tests, de showcase en de DLA-soldaten). */
     public static ItemStack withText(ItemStack vest, String text, DyeColor colour) {
         return with(vest, data(vest).withText(text, colour.getId()));
     }

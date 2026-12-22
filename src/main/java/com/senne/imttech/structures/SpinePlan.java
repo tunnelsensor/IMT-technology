@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * Hoe een gebouw met een "ruggengraat" in elkaar past (hoofdstuk 165b: de nieuwe bunker van Biebia's), uit de regels in
+ * Hoe een gebouw met een "ruggengraat" in elkaar past (hoofdstuk 165b: de nieuwe bunker van DLA's), uit de regels in
  * building.json en de maten van de kamerbestanden.
  *
  * <p><b>De afspraken voor een kamer</b> (zodat je ze in de bouwwereld kunt maken zonder Java):
@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * </ul>
  *
  * <p>Het plan staat in een eigen "plan-ruimte": de ingang van de eerste kamer op (0, 0, 0), de ruggengraat naar het zuiden
- * (+z). De structuur (RavenBunkerStructure) draait en verschuift dat plan naar zijn plek in de wereld.
+ * (+z). De structuur (DlaBunkerStructure) draait en verschuift dat plan naar zijn plek in de wereld.
  */
 public final class SpinePlan {
     private SpinePlan() {}

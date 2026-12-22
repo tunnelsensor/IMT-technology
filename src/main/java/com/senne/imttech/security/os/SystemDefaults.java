@@ -5,7 +5,7 @@ package com.senne.imttech.security.os;
  *
  * Twee soorten systemen:
  * <ul>
- *   <li>Het systeem van Biebia (de kern in een Biebia's Industries Tower): een briefje van Biebia aan Seppe
+ *   <li>Het systeem van DLA (de kern in een DLA Tower): een briefje van DLA aan Seppe
  *       (README.txt) met aanwijzingen, en wat rommel die het echt laat lijken.</li>
  *   <li>Een systeem dat een speler zelf neerzette: een lege thuismap en een kort welkom.</li>
  * </ul>
@@ -20,11 +20,11 @@ public final class SystemDefaults {
     /** De namen die het beveiligingsprogramma kan hebben (in de proceslijst staan er ook nep-versies). */
     public static final String[] DAEMONS = {"sentinel", "aegis", "warden", "argus", "vigil", "bastion", "citadel"};
 
-    /** De hostnaam van de kern in een Biebia's Industries Tower. */
-    public static final String BIEBIA_HOST = "biebia-sec-core";
+    /** De hostnaam van de kern in een DLA Tower. */
+    public static final String DLA_HOST = "dla-sec-core";
 
     /**
-     * Jouw wens (5 december): de eigenaar van een gebouw van DLA (Dark Locked Affiliation, vroeger Raven) is altijd een
+     * Jouw wens (5 december): de eigenaar van een gebouw van DLA (Dark Locked Affiliation, vroeger DLA) is altijd een
      * willekeurige naam als "DLA-4821". Alleen een naam: er hoort geen speler bij.
      */
     public static String dlaName(net.minecraft.util.RandomSource random) {
@@ -33,13 +33,13 @@ public final class SystemDefaults {
 
     /** Het systeembestand: zegt hoe het beveiligingsprogramma echt heet. */
     public static String securityConf(String daemon) {
-        return "# Biebia's Industries security network\ndaemon = " + daemon
+        return "# DLA security network\ndaemon = " + daemon
                 + "\nwatchdog = on\nrestart_on_kill = true\noverride_requires = pid";
     }
 
-    /** De bestanden van Biebia's systeem (de kern in een Biebia's Industries Tower). */
-    public static void biebiaFiles(VirtualFs fs, String daemon) {
-        // De README staat bovenaan in de map waar je binnenkomt. Een briefje van Biebia aan Seppe:
+    /** De bestanden van DLA's systeem (de kern in een DLA Tower). */
+    public static void dlaFiles(VirtualFs fs, String daemon) {
+        // De README staat bovenaan in de map waar je binnenkomt. Een briefje van DLA aan Seppe:
         // geen kant-en-klare commando's, wel alle aanwijzingen.
         fs.write("/README.txt", "Seppe,\n"
                 + "Yes, this is the maintenance shell. No, you can't break anything. Probably.\n"
@@ -53,14 +53,14 @@ public final class SystemDefaults {
                 + "watchdog keeps putting the owner back, so shut that thing up first. Then make\n"
                 + "yourself the owner. Type 'help' in there if you get lost.\n"
                 + "And do NOT kill it. It just comes back angrier.\n"
-                + "- Biebia");
-        fs.mkdirs("/home/biebia");
-        fs.write("/home/biebia/notes.txt", "TODO: rename the security daemon (again).\n"
+                + "- DLA");
+        fs.mkdirs("/home/dla");
+        fs.write("/home/dla/notes.txt", "TODO: rename the security daemon (again).\n"
                 + "Jens keeps killing it by name. New name is in /etc/security.conf.\n"
                 + "Also: stop leaving the maintenance port open. - T");
         // Hoofdstuk 54: een briefje over de generatorkamer. Niet de uitleg, wel alle aanwijzingen (de zwakke plek, de
         // staff-kaarten van de bewakers, het diagram dat de poort opent).
-        fs.write("/home/biebia/power.txt", "Generator room, for whoever has night shift:\n"
+        fs.write("/home/dla/power.txt", "Generator room, for whoever has night shift:\n"
                 + "- The gate is a rayshield. Staff card on the reader = 8 seconds open. Don't\n"
                 + "  lose your card: the guards carry spares.\n"
                 + "- The diagram that opens it is called 'Generator room' (Logic app). Do not\n"
@@ -70,13 +70,13 @@ public final class SystemDefaults {
                 + "- Pull the main cabinet and EVERYTHING goes dark: turrets, lasers, the vault.\n"
                 + "  So don't. - T");
         fs.putSystemFile("/etc/security.conf", securityConf(daemon));
-        fs.write("/etc/hostname", BIEBIA_HOST);
+        fs.write("/etc/hostname", DLA_HOST);
         fs.mkdirs("/var/log");
         fs.write("/var/log/boot.log", "[ ok ] turret-ctl online\n[ ok ] cam-feed online\n[ ok ] " + daemon
                 + " online (watchdog)\n[warn] coffee-maker: low on beans");
         fs.mkdirs("/opt/bitech");
         fs.write("/opt/bitech/warning.txt", "BiTech maintenance shell. Unauthorized access will be reported to\n"
-                + "Biebia, Lotte and Seppe. Mostly Seppe.");
+                + "DLA, Lotte and Seppe. Mostly Seppe.");
     }
 
     /** De bestanden van een systeem dat een speler zelf neerzette. */

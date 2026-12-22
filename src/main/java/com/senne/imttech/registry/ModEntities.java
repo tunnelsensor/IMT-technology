@@ -2,7 +2,7 @@ package com.senne.imttech.registry;
 
 import com.senne.imttech.ImtTech;
 import com.senne.imttech.drone.DroneEntity;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.raid.RaidDroneEntity;
 import com.senne.imttech.robot.GuardRobotEntity;
 import com.senne.imttech.suit.MiniRocketEntity;
@@ -41,23 +41,23 @@ public final class ModEntities {
                     .fireImmune()
                     .build("raid_drone"));
 
-    /** Hoofdstuk 60: het lichaam van een gevallen Raven-soldaat (plat op de grond, onkwetsbaar, met zijn buit erin). */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.senne.imttech.raven.RavenBodyEntity>> RAVEN_BODY = ENTITIES.register(
-            "raven_body", () -> EntityType.Builder.of(com.senne.imttech.raven.RavenBodyEntity::new, MobCategory.MISC)
+    /** Hoofdstuk 60: het lichaam van een gevallen DLA-soldaat (plat op de grond, onkwetsbaar, met zijn buit erin). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.senne.imttech.dla.DlaBodyEntity>> DLA_BODY = ENTITIES.register(
+            "dla_body", () -> EntityType.Builder.of(com.senne.imttech.dla.DlaBodyEntity::new, MobCategory.MISC)
                     .sized(0.9f, 0.45f)
                     .eyeHeight(0.3f)
                     .clientTrackingRange(8)
-                    .build("raven_body"));
+                    .build("dla_body"));
 
-    /** De soldaten van Raven, die de bunker bewaken. */
-    public static final DeferredHolder<EntityType<?>, EntityType<RavenSoldierEntity>> RAVEN_SOLDIER = ENTITIES.register(
-            "raven_soldier", () -> EntityType.Builder.of(RavenSoldierEntity::new, MobCategory.MONSTER)
+    /** De soldaten van DLA, die de bunker bewaken. */
+    public static final DeferredHolder<EntityType<?>, EntityType<DlaSoldierEntity>> DLA_SOLDIER = ENTITIES.register(
+            "dla_soldier", () -> EntityType.Builder.of(DlaSoldierEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f)        // zo groot als een speler
                     .eyeHeight(1.62f)
                     .clientTrackingRange(8)
-                    .build("raven_soldier"));
+                    .build("dla_soldier"));
 
-    /** Een beveiligingsdrone van de Biebia's Industries Tower (hoort bij een beveiligingskern). */
+    /** Een beveiligingsdrone van de DLA Tower (hoort bij een beveiligingskern). */
     public static final DeferredHolder<EntityType<?>, EntityType<com.senne.imttech.security.SecurityDroneEntity>> SECURITY_DRONE =
             ENTITIES.register("security_drone", () -> EntityType.Builder
                     .of(com.senne.imttech.security.SecurityDroneEntity::new, MobCategory.MISC)
@@ -200,8 +200,8 @@ public final class ModEntities {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(DRONE.get(), DroneEntity.createAttributes().build());
         event.put(RAID_DRONE.get(), RaidDroneEntity.createAttributes().build());
-        event.put(RAVEN_SOLDIER.get(), RavenSoldierEntity.createAttributes().build());
-        event.put(RAVEN_BODY.get(), com.senne.imttech.raven.RavenBodyEntity.createAttributes().build());
+        event.put(DLA_SOLDIER.get(), DlaSoldierEntity.createAttributes().build());
+        event.put(DLA_BODY.get(), com.senne.imttech.dla.DlaBodyEntity.createAttributes().build());
         event.put(SECURITY_DRONE.get(), com.senne.imttech.security.SecurityDroneEntity.createAttributes().build());
         event.put(GUARD_ROBOT.get(), GuardRobotEntity.createAttributes().build());
         event.put(GUARD_DRONE.get(), com.senne.imttech.robot.GuardDroneEntity.createAttributes().build());

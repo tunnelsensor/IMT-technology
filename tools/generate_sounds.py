@@ -518,9 +518,9 @@ def comms_message():
     return finish(total, peak=0.5)
 
 
-def raven_radio():
+def dla_radio():
     """
-    De radio van een Raven-soldaat (hoofdstuk 60): een klik, een korte squelch van ruis en een piepje: er begint een
+    De radio van een DLA-soldaat (hoofdstuk 60): een klik, een korte squelch van ruis en een piepje: er begint een
     gesprek. Je hoort hem bij de soldaat die roept, en zachtjes bij jezelf als de coms iets zeggen.
     """
     total = np.zeros(int(RATE * 0.7))
@@ -1720,7 +1720,7 @@ SOUNDS = {
     "satellite_impact": satellite_impact,
     "comms_message": comms_message,
     "comms_ping": comms_ping,
-    "raven_radio": raven_radio,
+    "dla_radio": dla_radio,
     "laser_cannon_arm": laser_cannon_arm,
     "laser_cannon_disarm": laser_cannon_disarm,
     "laser_cannon_fire": laser_cannon_fire,

@@ -1,7 +1,0 @@
-{
-  "type": "imttech:biebia_tower",
-  "biomes": "#imttech:has_structure/biebia_tower",
-  "step": "surface_structures",
-  "spawn_overrides": {},
-  "terrain_adaptation": "beard_thin"
-}

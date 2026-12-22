@@ -7,8 +7,8 @@ import static com.senne.imttech.client.hud.HudStyle.argb;
 
 import com.senne.imttech.client.WorldProjection;
 import com.senne.imttech.config.ImtConfig;
-import com.senne.imttech.raven.RavenAlert;
-import com.senne.imttech.raven.Watcher;
+import com.senne.imttech.dla.DlaAlert;
+import com.senne.imttech.dla.Watcher;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * (jouw opmerking: "je ziet dit enkel met je bril"): het tekent in een eigen laag, GuardLayer, en niet meer op de HUD
  * van de bril; en het is kleiner ("de iconen iets kleiner": het oog 11 bij 5 in plaats van 17 bij 7; het teken eerst anderhalf
  * keer zo groot als gewone tekst in plaats van twee keer, en na je tweede opmerking "de ? en ! kleiner" zo groot als
- * gewone tekst). Voor elke bewaker (een Raven-soldaat, en sinds stap 6
+ * gewone tekst). Voor elke bewaker (een DLA-soldaat, en sinds stap 6
  * een robot of drone) die JOU in de gaten begint te krijgen, tekenen we een oog dat van links naar rechts volloopt met
  * zijn meter: wit zolang hij alleen maar kijkt, oranje als hij achterdochtig is, rood als hij je heeft. Staat hij op je
  * scherm, dan zweeft het oog boven zijn hoofd; staat hij erbuiten (achter je), dan staat het op het ovaal rond het
@@ -74,8 +74,8 @@ public final class DetectionWidget implements HudWidget {
 
     private void draw(HudContext c, Entity guard, Watcher watcher, boolean watchingMe) {
         float fraction = Mth.clamp(watcher.suspicion() / 100.0f, 0.0f, 1.0f);
-        RavenAlert alert = watcher.alertState();
-        int colour = alert == RavenAlert.COMBAT || alert == RavenAlert.CALLING || fraction >= 1.0f ? RED
+        DlaAlert alert = watcher.alertState();
+        int colour = alert == DlaAlert.COMBAT || alert == DlaAlert.CALLING || fraction >= 1.0f ? RED
                 : fraction * 100 >= ImtConfig.Guards.SUSPICIOUS_AT || alert.alerted() ? ORANGE : WHITE;
         // Hoe voller, hoe duidelijker: een oog dat net begint is nog half doorzichtig.
         int alpha = 140 + Math.round(115 * fraction);
@@ -112,8 +112,8 @@ public final class DetectionWidget implements HudWidget {
     }
 
     /** Het teken boven een bewaker: een geel "?" of een rood "!", {@link #MARK_SCALE} keer zo groot als gewone tekst, met een schaduw. */
-    private static void mark(HudContext c, int cx, int bottom, RavenAlert alert) {
-        boolean danger = alert == RavenAlert.COMBAT || alert == RavenAlert.CALLING;
+    private static void mark(HudContext c, int cx, int bottom, DlaAlert alert) {
+        boolean danger = alert == DlaAlert.COMBAT || alert == DlaAlert.CALLING;
         String text = danger ? "!" : "?";
         int colour = danger ? RED : 0xF0C040;
         // Een lichte pulse zodat het opvalt.

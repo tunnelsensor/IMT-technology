@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Het vest op een lijf (hoofdstuk 109): voor spelers (voor anderen, en voor jezelf met F5 en in je inventaris), de
- * Raven-soldaten met een vest, en het lichaam van een speler (daar ligt het op zijn rug, met de tekst naar boven). Het vest
+ * DLA-soldaten met een vest, en het lichaam van een speler (daar ligt het op zijn rug, met de tekst naar boven). Het vest
  * beweegt mee met het lijf (bukken, zwemmen, op je buik liggen).
  *
  * @param <T> het soort wezen

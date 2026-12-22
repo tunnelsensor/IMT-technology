@@ -64,7 +64,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Tests voor de body armor (hoofdstuk 109). Jouw wens: "body armor waar je plates in kunt steken, hoe sterker de plate hoe
  * minder damage je neemt, de bodyarmor kan ook mags hebben (3) deze komen bij de ander 6 mags van een magpouch, je kunt op
  * de achterkant van je vest zelf een tekst zetten zoals 'SWAT'". Jouw keuzes: een eigen vest-vakje over je borstplaat, een
- * plate voor en een achter (een headshot gaat erlangs), slijten per treffer, en als extra's Raven-soldaten met een vest,
+ * plate voor en een achter (een headshot gaat erlangs), slijten per treffer, en als extra's DLA-soldaten met een vest,
  * kleuren en camo, het Pegboard en plates in de buit.
  *
  * De tests gebruiken bestaande batches ("backpacks" en "bodies"): een nieuwe batchnaam verandert de volgorde van alle
@@ -334,21 +334,21 @@ public final class ArmorGameTests {
 
     // ================================================================ De extra's
 
-    /** Jouw keuze: een Raven-soldaat met een vest laat het na zijn dood in zijn lichaam achter (met RAVEN op de rug). */
+    /** Jouw keuze: een DLA-soldaat met een vest laat het na zijn dood in zijn lichaam achter (met DLA op de rug). */
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "bodies")
-    public static void raven_soldier_vest_goes_into_his_body(GameTestHelper helper) {
+    public static void dla_soldier_vest_goes_into_his_body(GameTestHelper helper) {
         helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
-        com.senne.imttech.raven.RavenSoldierEntity soldier = helper.spawn(com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
+        com.senne.imttech.dla.DlaSoldierEntity soldier = helper.spawn(com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(),
                 new BlockPos(3, 2, 3));
-        soldier.setVest(Vests.ravenVest(net.minecraft.util.RandomSource.create(42), ItemStack.EMPTY));
+        soldier.setVest(Vests.dlaVest(net.minecraft.util.RandomSource.create(42), ItemStack.EMPTY));
         check(VestItem.isVest(Vests.worn(soldier)) && VestItem.data(Vests.worn(soldier)).text().equals("DLA"),
-                "De soldaat draagt geen vest met RAVEN op zijn rug");
+                "De soldaat draagt geen vest met DLA op zijn rug");
         check(PlateItem.works(VestItem.data(soldier.vest()).front()) && PlateItem.works(VestItem.data(soldier.vest()).back()),
                 "Het vest van de soldaat heeft geen twee werkende plates");
         soldier.kill();
         helper.succeedWhen(() -> {
-            List<com.senne.imttech.raven.RavenBodyEntity> bodies = helper.getLevel().getEntitiesOfClass(
-                    com.senne.imttech.raven.RavenBodyEntity.class, helper.getBounds().inflate(2));
+            List<com.senne.imttech.dla.DlaBodyEntity> bodies = helper.getLevel().getEntitiesOfClass(
+                    com.senne.imttech.dla.DlaBodyEntity.class, helper.getBounds().inflate(2));
             check(!bodies.isEmpty(), "De soldaat liet geen lichaam achter");
             boolean found = false;
             for (int i = 0; i < bodies.getFirst().loot().getContainerSize(); i++) {
@@ -528,7 +528,7 @@ public final class ArmorGameTests {
     public static void plates_in_loot_and_recipes(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ResourceKey<LootTable> vault = ResourceKey.create(Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "chests/raven_vault"));
+                ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "chests/dla_vault"));
         LootTable table = level.getServer().reloadableRegistries().getLootTable(vault);
         int found = 0;
         for (int i = 0; i < 60; i++) {

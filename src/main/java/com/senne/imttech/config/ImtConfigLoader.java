@@ -75,7 +75,7 @@ public final class ImtConfigLoader {
             ImtConfig.Robots.class,
             ImtConfig.Training.class,
             ImtConfig.RcCar.class,
-            ImtConfig.Raven.class,
+            ImtConfig.Dla.class,
             ImtConfig.Guards.class,
             ImtConfig.Raids.class,
             ImtConfig.Weapons.class,

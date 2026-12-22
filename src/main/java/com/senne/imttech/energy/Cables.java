@@ -38,7 +38,7 @@ public final class Cables {
     /**
      * Hoofdstuk 134: waar terwijl store() de nieuwe lijst in de chunk zet. NeoForge stuurt bij elke setData en removeData
      * meteen de HELE lijst van die chunk naar iedereen die de chunk in zijn zicht heeft, ook naar wie hem nog niet heeft
-     * gekregen ("Received synced attachments from unknown chunk" bij die spelers). Een Biebia-gebouw legt honderden kabels
+     * gekregen ("Received synced attachments from unknown chunk" bij die spelers). Een DLA-gebouw legt honderden kabels
      * tegelijk, dus dat werden honderden steeds langere lijsten in één tik (jouw 1120 meldingen van 16 november). Zolang
      * dit waar is, zegt de sync van de kabels "naar niemand" (zie ModAttachments.cableCells); syncChanged stuurt de lijst
      * daarna één keer per chunk en soort.

@@ -213,8 +213,8 @@ public final class Firearms {
         shotSound(level, player, type, FirearmItem.suppressed(gun), player.getX(), player.getEyeY(), player.getZ(),
                 SoundSource.PLAYERS, 0.95f + random.nextFloat() * 0.1f);
         // Hoofdstuk 60: de bewakers horen het (door de hele bunker); met een demper veel minder ver (stap 6).
-        com.senne.imttech.raven.Noises.make(level, player.position(), type.noise() * FirearmItem.noiseFactor(gun),
-                com.senne.imttech.raven.Noises.Kind.SHOT, player);
+        com.senne.imttech.dla.Noises.make(level, player.position(), type.noise() * FirearmItem.noiseFactor(gun),
+                com.senne.imttech.dla.Noises.Kind.SHOT, player);
         if (player.isSprinting()) {
             player.setSprinting(false);
         }

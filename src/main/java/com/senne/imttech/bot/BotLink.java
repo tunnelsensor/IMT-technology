@@ -35,7 +35,7 @@ public final class BotLink {
         if (core == null) {
             return null;
         }
-        // Hoofdstuk 60: een robot van niemand (Biebia's bewakers en drones) hoort bij een kern van niemand (Biebia's
+        // Hoofdstuk 60: een robot van niemand (DLA's bewakers en drones) hoort bij een kern van niemand (DLA's
         // systeem): zo melden ze "contact" aan zijn diagram "Security", en geeft dat ze de opdracht "alarm".
         boolean belongs = bot.owner() == null ? core.ownerId() == null : belongs(core, bot.owner());
         if (!belongs) {

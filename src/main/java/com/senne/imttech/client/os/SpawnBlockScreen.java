@@ -171,7 +171,7 @@ public class SpawnBlockScreen extends Screen {
         int row1 = top + 26;
         int row2 = top + 46;
         int third = (inner - 2 * 6) / 3;
-        labelBox = box(x, row1, third, label, 24, kind == SpawnKind.BIEBIA_GUARD ? "Card label" : "Name");
+        labelBox = box(x, row1, third, label, 24, kind == SpawnKind.DLA_GUARD ? "Card label" : "Name");
         if (kind.isBot()) {
             squadBox = box(x + third + 6, row1, third, squad, 24, "Squad");
             programBox = box(x + 2 * (third + 6), row1, third, programName, 24, "Program name");
@@ -184,7 +184,7 @@ public class SpawnBlockScreen extends Screen {
             editor.setBounds(x, top + 68, inner, panelH - 68 - 32);
             editor.setFocused(true);
         } else if (kind.hasRoute()) {
-            if (kind == SpawnKind.BIEBIA_GUARD) {
+            if (kind == SpawnKind.DLA_GUARD) {
                 groupsBox = box(x + third + 6, row1, third, cardGroups, 120, "Card groups (a, b)");
                 addRenderableWidget(Button.builder(Component.literal("Card: " + COLOURS[cardColour]), b -> {
                     remember();
@@ -210,8 +210,8 @@ public class SpawnBlockScreen extends Screen {
     private boolean check() {
         if (!kind.isBot()) {
             status = switch (kind) {
-                case RAVEN_ENTRY -> "DLA backup comes in here when a soldier calls the alarm";
-                case BIEBIA_GUARD -> "Drops a keycard in these groups when he dies";
+                case DLA_ENTRY -> "DLA backup comes in here when a soldier calls the alarm";
+                case DLA_GUARD -> "Drops a keycard in these groups when he dies";
                 default -> "Walks this route (empty = stays here)";
             };
             statusError = false;
@@ -345,10 +345,10 @@ public class SpawnBlockScreen extends Screen {
 
     private List<String> explanation() {
         return switch (kind) {
-            case RAVEN_SOLDIER -> List.of("A DLA soldier appears here when the building generates.",
+            case DLA_SOLDIER -> List.of("A DLA soldier appears here when the building generates.",
                     "Route: the points he walks, as steps from this block (x east, z south).",
                     "In a building that is turned, the route turns with it.");
-            case BIEBIA_GUARD -> List.of("A guard with a keycard of the building: when he dies, his card",
+            case DLA_GUARD -> List.of("A guard with a keycard of the building: when he dies, his card",
                     "is written on the building's core, in these keycard groups (new groups are added).",
                     "Card label: the name on his card. Route: like a soldier's.");
             default -> List.of("DLA backup teams come in here when a soldier calls the alarm.",

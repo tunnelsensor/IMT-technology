@@ -273,9 +273,9 @@ public final class HowToTopics {
      * hoofdstuk 63). De spawn-eieren doen wel iets, maar dat is gewoon vanilla.
      */
     public static Set<Item> craftingOnly() {
-        return Set.of(ModItems.COMPUTER_CHIP.get(), ModItems.RAVEN_CIRCUIT.get(), ModItems.STEEL_BLEND.get(),
+        return Set.of(ModItems.COMPUTER_CHIP.get(), ModItems.DLA_CIRCUIT.get(), ModItems.STEEL_BLEND.get(),
                 ModItems.STEEL_INGOT.get(), ModItems.TITANIUM_BLEND.get(), ModItems.TITANIUM_INGOT.get(),
-                ModItems.GUARD_ROBOT_SPAWN_EGG.get(), ModItems.RAVEN_SOLDIER_SPAWN_EGG.get(), ModItems.RAVEN_TURRET.get(),
+                ModItems.GUARD_ROBOT_SPAWN_EGG.get(), ModItems.DLA_SOLDIER_SPAWN_EGG.get(), ModItems.DLA_TURRET.get(),
                 ModItems.SPAWN_BLOCK.get(), ModItems.CONNECTOR_BLOCK.get());
     }
 

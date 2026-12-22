@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SpawnBlockEntity extends BlockEntity {
     public static final int MAX_ROUTE = 16;
 
-    private SpawnKind kind = SpawnKind.RAVEN_SOLDIER;
+    private SpawnKind kind = SpawnKind.DLA_SOLDIER;
     private String label = "";
     private String squad = "";
     private String programName = "";
@@ -144,7 +144,7 @@ public class SpawnBlockEntity extends BlockEntity {
 
     /** Alles behalve de standaard (zodat een nieuw blok "geen gegevens" heeft). */
     void write(CompoundTag tag) {
-        if (kind != SpawnKind.RAVEN_SOLDIER) {
+        if (kind != SpawnKind.DLA_SOLDIER) {
             tag.putString("Kind", kind.name());
         }
         putIfSet(tag, "Label", label);
@@ -186,7 +186,7 @@ public class SpawnBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        kind = tag.contains("Kind") ? SpawnKind.of(tag.getString("Kind")) : SpawnKind.RAVEN_SOLDIER;
+        kind = tag.contains("Kind") ? SpawnKind.of(tag.getString("Kind")) : SpawnKind.DLA_SOLDIER;
         label = tag.getString("Label");
         squad = tag.getString("Squad");
         programName = tag.getString("ProgName");

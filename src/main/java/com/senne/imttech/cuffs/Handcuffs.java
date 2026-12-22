@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.senne.imttech.bot.BotEntity;
 import com.senne.imttech.config.ImtConfig;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.registry.ModAttachments;
 import com.senne.imttech.registry.ModItems;
 import com.senne.imttech.weapons.Emp;
@@ -55,7 +55,7 @@ import org.jetbrains.annotations.Nullable;
  * Handboeien (hoofdstuk 48, 4 november). Jouw antwoorden: rechtsklik ongeveer twee seconden vasthouden (meteen als hij
  * verblind is door een flashbang, slaapt of bijna dood is); geboeid = niets gebruiken, niet bouwen, geen kisten, en
  * traag; los met een Handcuff Key of door 30 seconden sluipen (instelbaar); vastpakken en meetrekken zoals aan een lijn
- * (tot 3 blokken); ook Raven-soldaten en guard robots.
+ * (tot 3 blokken); ook DLA-soldaten en guard robots.
  *
  * Wie geboeid is, draagt dat als attachment ({@link ModAttachments#CUFFS}, {@link State}): opgeslagen met de speler of
  * het wezen (na opnieuw inloggen ben je nog geboeid) en naar iedereen gestuurd die hem ziet (voor het touw, zie
@@ -85,7 +85,7 @@ public final class Handcuffs {
 
     /** Per wereld: wie er geboeid is (de server loopt die elke tick langs). Wie uit beeld raakt, komt via onJoin terug. */
     private static final Map<ResourceKey<Level>, Set<UUID>> CUFFED = new HashMap<>();
-    /** Hoe ver iemand is met worstelen (ticks sluipen; een Raven-soldaat: ticks zonder dat iemand hem vasthoudt). */
+    /** Hoe ver iemand is met worstelen (ticks sluipen; een DLA-soldaat: ticks zonder dat iemand hem vasthoudt). */
     private static final Map<UUID, Integer> STRUGGLE = new HashMap<>();
     /** Wanneer een geboeide speler voor het laatst te horen kreeg dat hij niets kan (niet elke klik opnieuw). */
     private static final Map<UUID, Long> LAST_HINT = new HashMap<>();
@@ -116,12 +116,12 @@ public final class Handcuffs {
         return STRUGGLE.getOrDefault(entity.getUUID(), 0);
     }
 
-    /** Wie je kunt boeien: spelers (niet in creative of spectator), Raven-soldaten en guard robots. */
+    /** Wie je kunt boeien: spelers (niet in creative of spectator), DLA-soldaten en guard robots. */
     public static boolean canBeCuffed(Entity target) {
         if (target instanceof Player player) {
             return !player.isCreative() && !player.isSpectator();
         }
-        return target instanceof BotEntity || target instanceof RavenSoldierEntity;
+        return target instanceof BotEntity || target instanceof DlaSoldierEntity;
     }
 
     /** Waarom {@code captor} {@code target} nu niet kan boeien, of null als het kan. */
@@ -164,7 +164,7 @@ public final class Handcuffs {
 
     /**
      * Gaan de boeien meteen om, zonder twee seconden vasthouden? Een speler die verblind is door een flashbang, slaapt of
-     * bijna dood is; een robot die neerligt (Ion Blaster of EMP); een Raven-soldaat die bijna dood is.
+     * bijna dood is; een robot die neerligt (Ion Blaster of EMP); een DLA-soldaat die bijna dood is.
      */
     public static boolean instant(LivingEntity target) {
         if (target instanceof ServerPlayer player) {
@@ -333,7 +333,7 @@ public final class Handcuffs {
                             .withStyle(ChatFormatting.RED), true);
                 }
             }
-        } else if (living instanceof RavenSoldierEntity soldier) {
+        } else if (living instanceof DlaSoldierEntity soldier) {
             // Een soldaat wurmt zich los (even lang als een speler erover doet).
             int struggle = struggle(soldier) + 1;
             if (struggle >= needed) {

@@ -1,6 +1,6 @@
 package com.senne.imttech.structures;
 
-import com.senne.imttech.raven.BiebiaBunkerPiece;
+import com.senne.imttech.dla.DlaClassicBunkerPiece;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -16,8 +16,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 /**
  * Een toren of een bunker uit kamers neerzetten in een wereld die er al is (hoofdstuk 51): voor de showcase, de
- * screenshots en de tests. Bij het bouwen van de wereld gaat het via de structuren zelf (BiebiaTowerStructure en
- * BiebiaBunkerStructure); dit doet hetzelfde stapelen, maar dan meteen.
+ * screenshots en de tests. Bij het bouwen van de wereld gaat het via de structuren zelf (DlaTowerStructure en
+ * DlaClassicBunkerStructure); dit doet hetzelfde stapelen, maar dan meteen.
  */
 public final class RoomPlacer {
     private RoomPlacer() {}
@@ -34,24 +34,24 @@ public final class RoomPlacer {
     }
 
     /**
-     * Hoofdstuk 165b: een nieuwe bunker van Biebia's neerzetten met zijn ingang (plan-punt (0, 0, 0): het midden van de
+     * Hoofdstuk 165b: een nieuwe bunker van DLA's neerzetten met zijn ingang (plan-punt (0, 0, 0): het midden van de
      * noordkant van de eerste kamer, op de loophoogte) op {@code entrance}, gedraaid met {@code turn}. Het gesteente eromheen
      * zet de oproeper zelf neer (voor de tests: een blok steen). Geeft de geplaatste kamers terug.
      */
-    public static List<SpinePlan.Placed> placeRavenBunker(ServerLevel level, BlockPos entrance, Rotation turn, String variant,
+    public static List<SpinePlan.Placed> placeDlaBunker(ServerLevel level, BlockPos entrance, Rotation turn, String variant,
                                                          Random random) {
-        BuildingRules rules = BuildingRules.get(RavenBunkerPiece.BUILDING);
+        BuildingRules rules = BuildingRules.get(DlaBunkerPiece.BUILDING);
         if (rules == null) {
             return List.of();
         }
         java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf =
-                room -> level.getStructureManager().getOrCreate(RavenBunkerPiece.template(room)).getSize();
+                room -> level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)).getSize();
         java.util.function.Function<String, List<Connectors.Connector>> connectorsOf =
-                room -> Connectors.of(level.getStructureManager().getOrCreate(RavenBunkerPiece.template(room)));
-        List<SpinePlan.Placed> placed = RavenBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf, connectorsOf),
+                room -> Connectors.of(level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)));
+        List<SpinePlan.Placed> placed = DlaBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf, connectorsOf),
                 entrance, turn);
         for (SpinePlan.Placed piece : placed) {
-            placeTemplate(level, level.getStructureManager().getOrCreate(RavenBunkerPiece.template(piece.room())), piece.pos(),
+            placeTemplate(level, level.getStructureManager().getOrCreate(DlaBunkerPiece.template(piece.room())), piece.pos(),
                     piece.rotation(), piece.keepBoxes(placed, sizeOf));
         }
         return placed;
@@ -60,11 +60,11 @@ public final class RoomPlacer {
     /** Zet een willekeurige bunker neer met zijn ingang op {@code entrance}, de berg in naar {@code rotation}. */
     public static List<String> placeBunker(ServerLevel level, BlockPos entrance, Rotation rotation, Random random) {
         List<String> layout = BunkerLayout.random(random);
-        BlockPos origin = com.senne.imttech.raven.BiebiaBunkerStructure.originFor(entrance, rotation);
+        BlockPos origin = com.senne.imttech.dla.DlaClassicBunkerStructure.originFor(entrance, rotation);
         for (int i = 0; i < layout.size(); i++) {
             BlockPos shift = StructureTemplate.transform(new BlockPos(0, 0, BunkerLayout.offsetOf(layout, i)), Mirror.NONE, rotation,
                     BlockPos.ZERO);
-            place(level, BiebiaBunkerPiece.template(layout.get(i)), origin.offset(shift), rotation);
+            place(level, DlaClassicBunkerPiece.template(layout.get(i)), origin.offset(shift), rotation);
         }
         return layout;
     }
@@ -79,7 +79,7 @@ public final class RoomPlacer {
         place(level, TowerPiece.template(room), at, rotation);
     }
 
-    /** Eén stuk neerzetten, en de soldaten uit zijn markeringen erbij (zoals BiebiaBunkerPiece dat bij het bouwen doet). */
+    /** Eén stuk neerzetten, en de soldaten uit zijn markeringen erbij (zoals DlaClassicBunkerPiece dat bij het bouwen doet). */
     private static void place(ServerLevel level, ResourceLocation template, BlockPos at, Rotation rotation) {
         placeTemplate(level, level.getStructureManager().getOrCreate(template), at, rotation);
     }
@@ -106,17 +106,17 @@ public final class RoomPlacer {
                 continue;
             }
             String metadata = nbt.getString("metadata");
-            if (com.senne.imttech.raven.RavenRoutes.isSoldier(metadata)) {
+            if (com.senne.imttech.dla.DlaRoutes.isSoldier(metadata)) {
                 level.setBlock(info.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                BiebiaBunkerPiece.spawnSoldier(level, info.pos(), level.random,
-                        com.senne.imttech.raven.RavenRoutes.route(metadata, info.pos(), rotation));
-            } else if (com.senne.imttech.raven.RavenRoutes.isGuard(metadata)) {
+                DlaClassicBunkerPiece.spawnSoldier(level, info.pos(), level.random,
+                        com.senne.imttech.dla.DlaRoutes.route(metadata, info.pos(), rotation));
+            } else if (com.senne.imttech.dla.DlaRoutes.isGuard(metadata)) {
                 level.setBlock(info.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 TowerGuards.spawnGuard(level, info.pos(), level.random,
-                        com.senne.imttech.raven.RavenRoutes.route(metadata, info.pos(), rotation));
-            } else if (com.senne.imttech.raven.RavenRoutes.isEntry(metadata)) {
+                        com.senne.imttech.dla.DlaRoutes.route(metadata, info.pos(), rotation));
+            } else if (com.senne.imttech.dla.DlaRoutes.isEntry(metadata)) {
                 level.setBlock(info.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                com.senne.imttech.raven.RavenSites.placeEntry(level, info.pos());
+                com.senne.imttech.dla.DlaSites.placeEntry(level, info.pos());
             }
         }
     }

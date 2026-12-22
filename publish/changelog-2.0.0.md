@@ -4,7 +4,7 @@ First public release.
 
 - The I.M.T glasses with their HUD, scanners, drone arsenal, orbital satellite, illusions,
   navigation and comms.
-- Biebia's Industries Tower, bunker and crashed satellites in the world, with the only pair of
+- DLA Tower, bunker and crashed satellites in the world, with the only pair of
   glasses in the tower's vault.
 - Power grids, wireless redstone, the Arc Lamp, rayshields, shield domes and turrets.
 - Security cores with Security OS, cameras, keycards, code panels, protected zones and remote charges.

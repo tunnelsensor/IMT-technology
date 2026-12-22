@@ -101,7 +101,7 @@ public final class BotNetwork extends SavedData {
         }
         // Nieuw in de lijst (of terug na Delete), met een naam die een andere robot van zijn eigenaar al heeft? Dan krijgt
         // hij een vrije naam: in je code noem je een robot bij zijn naam, dus die mag maar één keer bestaan. (Robots van
-        // niemand, zoals die van Biebia, krijgen hun naam al van TowerDrones.)
+        // niemand, zoals die van DLA, krijgen hun naam al van TowerDrones.)
         if (bot.owner() != null && !robots.containsKey(bot.getUUID()) && bot.hasCustomName()
                 && nameTaken(bot.owner(), bot.getName().getString(), bot.getUUID())) {
             bot.entity().setCustomName(net.minecraft.network.chat.Component.literal(freeName(bot.owner(), bot.programKind())));

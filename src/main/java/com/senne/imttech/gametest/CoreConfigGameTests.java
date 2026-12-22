@@ -65,7 +65,7 @@ public final class CoreConfigGameTests {
         }
     }
 
-    /** Een kern op {@code pos}, van {@code owner} (of van niemand, zoals de Biebia's Industries Tower), met een systeem. */
+    /** Een kern op {@code pos}, van {@code owner} (of van niemand, zoals de DLA Tower), met een systeem. */
     private static SecurityCoreBlockEntity core(GameTestHelper helper, BlockPos pos, @Nullable ServerPlayer owner) {
         helper.setBlock(pos, ModBlocks.SECURITY_CORE.get());
         SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(pos);
@@ -198,7 +198,7 @@ public final class CoreConfigGameTests {
         ServerPlayer owner = player(helper, "test-core-owner");
         ServerPlayer thief = player(helper, "test-core-thief");
         SecurityCoreBlockEntity core = core(helper, CORE, owner);
-        core.setPassword("biebia42", level.random);
+        core.setPassword("dla42", level.random);
 
         ItemStack stack = mine(helper, thief, CORE);
         check(stack.has(ModDataComponents.PACKED_CORE.get()), "Een gestolen kern viel leeg uit");
@@ -208,7 +208,7 @@ public final class CoreConfigGameTests {
         check(owner.getUUID().equals(stolen.ownerId()) && !thief.getUUID().equals(stolen.ownerId()),
                 "De dief kreeg de kern door hem weg te hakken en neer te zetten");
         helper.assertBlockProperty(away, SecurityCoreBlock.CLAIMED, true);
-        check(stolen.checkPassword("biebia42"), "Het wachtwoord van de eigenaar ging niet mee");
+        check(stolen.checkPassword("dla42"), "Het wachtwoord van de eigenaar ging niet mee");
         check(stolen.log().entries().stream().anyMatch(entry -> entry.text().contains("re-installed by test-core-thief")),
                 "Het logboek zegt niet wie de kern neerzette");
         finish(helper, away);
@@ -217,7 +217,7 @@ public final class CoreConfigGameTests {
     /**
      * Opgeblazen (een frag breekt de kern zoals {@code destroyBlock}: eerst valt het item, dan is de kern
      * weg, andersom dan bij hakken): ook dan gaan de zone en de rest mee. Een kern van niemand (de
-     * Biebia's Industries Tower van Biebia, nog niet gehackt) valt als een nieuwe kern, zoals altijd: wie die neerzet,
+     * DLA Tower van DLA, nog niet gehackt) valt als een nieuwe kern, zoals altijd: wie die neerzet,
      * is de eigenaar.
      */
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "core_config_blast")

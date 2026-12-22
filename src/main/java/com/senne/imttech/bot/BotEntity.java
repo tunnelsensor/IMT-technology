@@ -48,7 +48,7 @@ import org.jetbrains.annotations.Nullable;
  * regel als bij de laserzender, zie BaseTrust).
  */
 public abstract class BotEntity extends PathfinderMob implements Bot, BaseTrust.Placed, com.senne.imttech.weapons.EmpTarget,
-        com.senne.imttech.raven.Watcher {
+        com.senne.imttech.dla.Watcher {
     /** Hoofdstuk 60: hoe alert hij is, zijn meter en wie hem vult (BotAlert), voor het "?"/"!" en het oogje op je bril. */
     private static final EntityDataAccessor<Byte> ALERT = SynchedEntityData.defineId(BotEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SUSPICION = SynchedEntityData.defineId(BotEntity.class, EntityDataSerializers.BYTE);
@@ -405,7 +405,7 @@ public abstract class BotEntity extends PathfinderMob implements Bot, BaseTrust.
     }
 
     /** Van zijn meter naar je spel (alleen als er iets veranderde), zie Watcher. */
-    void syncAlert(com.senne.imttech.raven.RavenAlert state, int suspicion, int suspectId) {
+    void syncAlert(com.senne.imttech.dla.DlaAlert state, int suspicion, int suspectId) {
         byte alertByte = (byte) state.ordinal();
         if (entityData.get(ALERT) != alertByte) {
             entityData.set(ALERT, alertByte);
@@ -420,8 +420,8 @@ public abstract class BotEntity extends PathfinderMob implements Bot, BaseTrust.
     }
 
     @Override
-    public com.senne.imttech.raven.RavenAlert alertState() {
-        return com.senne.imttech.raven.RavenAlert.byOrdinal(entityData.get(ALERT));
+    public com.senne.imttech.dla.DlaAlert alertState() {
+        return com.senne.imttech.dla.DlaAlert.byOrdinal(entityData.get(ALERT));
     }
 
     @Override

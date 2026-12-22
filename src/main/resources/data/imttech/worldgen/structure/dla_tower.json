@@ -1,0 +1,7 @@
+{
+  "type": "imttech:dla_tower",
+  "biomes": "#imttech:has_structure/dla_tower",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}
