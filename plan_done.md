@@ -10994,6 +10994,19 @@ Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, tr
 - [x] Wat krijg je aan het eind: een score, een rapport, of niets? → Een rapport, op de core.
 - [x] Welke blokken van de training vind je raar? → De blokken voor start, stop en de end goal gaan weg.
 
+- [x] **Twee nieuwe script-acties**: `endGame()` (beëindigt de game en de training) en `raportLog("tekst")` (zet extra tekst in het rapport). Ze werken alleen als er een game actief is. Er is geen `make report`: het rapport komt vanzelf als een game eindigt. De endgoal van de speler is een netwerkknop (bijvoorbeeld "endgoal") met in zijn script `when button("endgoal"):`, en daarin `endGame()`.
+- [x] **Geen terugzetten en geen eindscherm**: spelers worden nooit teruggezet en krijgen geen eindscherm. Het einde staat alleen in het rapport.
+- [x] **Wat in het rapport staat**: de tijd, hoeveel er geraakt is, en of de oefening gehaald is (jouw "goed rapport"), plus wat je met `raportLog` toevoegt.
+- [x] **Wavesysteem blijft zoals het is**: de trainingsmodus "Waves" (squads "Wave 1", aanzetten met `activate("Wave 1")`, `when squad_down("Wave 1")`) blijft configureerbaar en werkt zoals nu.
+- [x] **Rapport na elke oefening**: het rapport staat op de core/server, neemt MB's in, en je kunt het later terugkijken (hoofdstuk 155).
+
+Vragen (de vragen uit mijn lijst, met jouw antwoorden):
+      GEBOUWD (22 december, branch feature/plan-154): `endGame()` (de training van deze kern is gehaald; het rapport komt vanzelf) en `raportLog("tekst")` (een regel in het rapport, hooguit 50 regels van 200 tekens) zijn script-acties voor je server (Op.ENDGAME en Op.RAPORTLOG, in het palet onder TRAINING). Ze doen niets zonder lopende training. `TrainingReport` heeft een nieuw veld `notes` (lijst regels, opgeslagen als "Notes"; oude rapporten hebben er geen); de regels staan in het logboek en achter het rapport in de app Training. Er wordt nergens iemand teruggezet en er is geen eindscherm; het einde staat alleen in het rapport. Test: `training_end_game_and_report_log`.
+
+- [x] **Oefening 1: trainingsruimte zoals in Star Wars**: de speler bouwt die zelf; ik doe alleen het wavesysteem (hierboven).
+- [x] **Oefening 2: pentest, inbreken**: een basis testen, en proberen erin te komen.
+- [x] **Oefening 3: uitbreken**: je zit vast en probeert eruit te komen. Bestond al (hoofdstuk 26 waves, 27 inbreken en uitbreken); hier alleen nagekeken.
+
 ### 156. Lag in je basis (20 november)
 
 - [x] **De omtrek als lintje** (`armory/PegboardOutline`, `client/armory/PegboardOutlines`): de vorm van elk wapen (van voren gezien) wordt één keer opgevangen, met precies dezelfde code als het echte tekenen, en op de achtergrond omgerekend naar lussen langs zijn rand (een fijn raster, trapjes gladgestreken). Elk beeld tekent alleen nog een dun lintje langs die lussen, naar buiten toe, met hoekstukjes in de bolle hoeken. Dezelfde kleur en dezelfde haardunne lijn als eerst (ook om een gat zoals de trekkerbeugel), voor een fractie van het werk. Tot de vorm uitgerekend is (een paar beelden), heeft een wapen nog geen omtrek. Een plat plaatje (de Ion Blaster) en een item waarvan het opvangen niet lukt, gaan op de oude manier. Test: `pegboard_outline_follows_the_shape`.

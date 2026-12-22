@@ -25,7 +25,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 751 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 817 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -88,16 +88,12 @@ Jouw woorden over de blokken: "de blocken voor staren en stoppen van training mo
 Huidige stand: training zoals Rookie squad (hoofdstuk 26) en de inbraak- en uitbraakoefening (hoofdstuk 27). Het eindblok (`TrainingEndBlock`) en het start- en stopblok gaan weg. Het eindscherm van de training (`TrainingEndScreen`) verdwijnt ook. Het wavesysteem bestaat al: de trainingsmodus "Waves" met de squads "Wave 1" (zie `TrainingGameTests`). De twee nieuwe script-acties bestaan nog niet.
 
 - [ ] **Blokken voor start, stop en de end goal weg**: die verdwijnen uit de training, inclusief het eindblok (`TrainingEndBlock`).
-- [ ] **Twee nieuwe script-acties**: `endGame()` (beëindigt de game en de training) en `raportLog("tekst")` (zet extra tekst in het rapport). Ze werken alleen als er een game actief is. Er is geen `make report`: het rapport komt vanzelf als een game eindigt. De endgoal van de speler is een netwerkknop (bijvoorbeeld "endgoal") met in zijn script `when button("endgoal"):`, en daarin `endGame()`.
-- [ ] **Geen terugzetten en geen eindscherm**: spelers worden nooit teruggezet en krijgen geen eindscherm. Het einde staat alleen in het rapport.
-- [ ] **Wat in het rapport staat**: de tijd, hoeveel er geraakt is, en of de oefening gehaald is (jouw "goed rapport"), plus wat je met `raportLog` toevoegt.
-- [ ] **Wavesysteem blijft zoals het is**: de trainingsmodus "Waves" (squads "Wave 1", aanzetten met `activate("Wave 1")`, `when squad_down("Wave 1")`) blijft configureerbaar en werkt zoals nu.
 - [ ] **Oefening 1: trainingsruimte zoals in Star Wars**: de speler bouwt die zelf; ik doe alleen het wavesysteem (hierboven).
 - [ ] **Oefening 2: pentest, inbreken**: een basis testen, en proberen erin te komen.
 - [ ] **Oefening 3: uitbreken**: je zit vast en probeert eruit te komen.
-- [ ] **Rapport na elke oefening**: het rapport staat op de core/server, neemt MB's in, en je kunt het later terugkijken (hoofdstuk 155).
 
-Vragen (de vragen uit mijn lijst, met jouw antwoorden):
+- [ ] **Open vraag voor jou (blokken weghalen)**: de uitbraakoefening slaagt nu alleen via het Training Goal-blok buiten de cel, en een training in een basis met een Goal-blok mislukt als de tijd om is. Haal ik het Goal-blok weg, dan moet die oefening op een andere manier geslaagd zijn. Mijn voorstel: de end goal is een netwerkknop met `when button("endgoal"): endGame()` (zoals je schreef), een uitbraak heeft dan een knop met die naam nodig, en de tijd om = mislukt voor oefeningen en trainingen met zo'n knop. Zeg ja of nee; daarna haal ik Start-, Stop-, End- en Goal-blok, `TrainingEndScreen` en `ProgramKind.TRAINING_END` weg (oude blokken in een wereld worden lucht).
+
 ### 155. Rapporten op de core: training en spydrone, opslag in MB, en terugkijken (19 november)
 
 Jouw wensen: "dit raport word opgeslagen op de core/server en neemt MB's in je kunt dus raporten terug kijken" (training), en "Kun je ook zorgen dat het spydrone raport op de core komt en je dat kunt herbekijken" (spydrone). Jouw antwoord op de hoeveelheid: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in". Het zijn dezelfde rapporten, dus één systeem.
