@@ -745,6 +745,19 @@ Kabels zijn **geen blokken**: je **tekent** ze.
   seconden weg. Aanzetten is een show: een straal omhoog, dan vouwt hij bovenin open en zakt
   als koepel naar beneden. De straal uit de generator blijft staan zolang de koepel aan is.
 
+### Security door (de vault door)
+- **Wat het is** (hoofdstuk 167 en 179): een beveiligingsdeur van 1x1 tot 20x20. Links en rechts van het gat staat een
+  kolom deurblokken die naar elkaar kijken (tot 20 blokken uit elkaar); samen zijn ze één deur met één naam ("Security
+  door 1"). Open, dicht, stroom en je diagrammen werken voor de hele deur: `on("Security door 1")`. Zonder stroom sluit
+  hij zichzelf.
+- **Het geluid** (hoofdstuk 182, 22 december): de deur heeft een eigen sleepgeluid, geen ijzeren-deur-klik meer. Bij open
+  hoor je een lage motor en metaal dat schuurt, en een zware klonk als de bladen in de zijkanten zitten. Bij dicht is
+  het dezelfde beweging, met aan het eind de klonk en een tweede, hogere klik van de grendels. Beide duren 1,5 seconde,
+  zo lang als het schuiven (`[power] vaultDoorSlideTicks` = 30). Het komt uit `vault_door_open.ogg` en
+  `vault_door_close.ogg`; het ondertitel-record heet "Vault door slides open" / "slides shut and locks".
+- **Zelf aanpassen**: de geluiden zijn gemaakt met `py -3.12 tools/generate_sounds.py vault_door_open vault_door_close`
+  (altijd met namen; een volledige run codeert alle geluiden opnieuw).
+
 ### Illusies (cloakingdrones)
 Een onzichtbare drone projecteert een beeld in een bol van 16 blokken. Alles is **nep**: in de
 wereld verandert niets.
