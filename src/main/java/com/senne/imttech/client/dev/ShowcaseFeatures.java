@@ -3228,7 +3228,7 @@ final class ShowcaseFeatures {
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
                 + "naam (\"Security door\" in de bril, de stem of een diagram): twee bladen schuiven terug naar de zijkanten; dan gaat hij "
-                + "weer dicht: de bladen schuiven vloeiend van beide kanten naar het midden en pas daarna staat de deur dicht.",
+                + "weer dicht: de bladen schuiven vloeiend van beide kanten naar het midden en pas daarna staat de deur dicht. Nieuw (hoofdstuk 182): luister erbij, open en dicht hebben een eigen sleepgeluid van 1,5 seconde (een lage motor, metaal dat schuurt en aan het eind een zware klonk; bij dicht ook een hoge klik van de grendels).",
                 yard(1), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
