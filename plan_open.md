@@ -360,16 +360,6 @@ Gemeten, niet geraden: een opname van 60 seconden van je eigen spel (Java Flight
 
 Mijn invullingen (zeg het als je iets anders wil): het chunk-laden heb ik niet veranderd, want in je spel kwam het niet voor en de server kon ik niet meten; de omtrek ontbreekt in camerabeelden; geen nieuwe versie (het is een fix).
 
-### 157. De Hacking Laptop in een zone (21 november)
-
-Jouw melding: "Omdat je niet kunt bouwen in een zone kun je ook geen laptop gebruiken om te hacken kun je dat fixen"
-
-Wat er misging: met de laptop op een kern klikken zet hem opengeklapt bovenop die kern. NeoForge meldt elk blok dat een item zo verandert als "een blok plaatsen" (het plaats-event), en in een zone draaide `Zones.onPlace` dat voor een vreemde meteen terug ("Protected zone"). De tests van de hack zetten de laptop rechtstreeks neer (`TowerHack.placeLaptop`), niet met een klik met het item, en zagen het daarom niet. Inloggen op afstand (IP en wachtwoord) had er geen last van.
-
-- [ ] **Nog te doen in het spel**: zet de nieuwe jar op de server (de zone kijkt alleen op de server; wie nog de vorige jar heeft, kan gewoon verbinden) en hack de kern.
-
-Mijn invullingen (zeg het als je iets anders wil): iedereen mag een laptop van een kern in een zone halen, ook een andere vreemde (en een RC Car namens iemand), net als een Remote Frag; de eigenaar kon dat al. Geen nieuwe versie (het is een fix), protocol blijft 54.
-
 ### 158. Eén netwerk per kern, IP forwarding en de Interdimensional Transmitter (21 november)
 
 Jouw wens: "zorg dat je IP forwarding kunt instellen, vanaf nu moet alles bij 1 netwerk horen, ben je niet verbonden met dat netwerk dan heb je die dingen niet: een relay van een van jou cores maar niet de core waarmee je bril verbonden is kun je niet aan, je moet in je core kunnen instellen per relay, lasergate... dat die moet geforward worden naar een ander ip, dit is een nieuwe app op de seccore namelijk forward. Hier geef je dan per device een IP en PASSWORD in om het te forwarden naar een andere core. Dit betekend dus ook dat je bijvoorbeeld een core in de overworld hebt en die iets laat triggeren via een forward naar de end."
