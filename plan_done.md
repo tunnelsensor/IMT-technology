@@ -10724,6 +10724,17 @@ Huidige stand: de kern schrijft nu zelf logs (login, login_fail, trap, entry, de
 
 Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, trap, ...) komen er allemaal; welke precies, bepalen we bij de bouw.
 
+### 152. Een browser op de core, met de tutorials (19 november) ✅ GEBOUWD (22 december)
+
+Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
+
+- [x] **De browser staat op de security core**: de app **Browser** (icoontje W) in de Security OS-desktop, niet op een Computer of de telefoon (die kennen hem niet in hun lijst). Het Help-paneel van de app Logic is weg, met de knop, de code en het hernoemen van lezers daarin (dat kan in Devices).
+- [x] **How it works blijft**: een tutorial met een onderwerp heeft een knop **How it works** die er heen springt.
+- [x] **Elke tutorial: blokken én lijncode**: 27 tutorials in 8 groepen (`Tutorials.java`, pakket `logic.program`), elk met één voorbeeld; de knoppen **Code** en **Blocks** tonen dezelfde code (GraphConverter). De test `browser_tutorials_are_valid_code` haalt elk voorbeeld door de echte parser, zet het om naar blokjes en controleert de How it works-verwijzing.
+- [x] **Opslag programmeren makkelijker**: mijn invulling: de tutorial "Fill a chest: a whole storage program" in RC Car and storage.
+
+Mijn invullingen (zeg het als je iets anders wil): alleen lezen (je kopieert niets uit de Browser, je typt het zelf in Logic met Ctrl+Spatie); geen protocol (alles zit in de client en de gedeelde tutorialtekst). Daardoor is de lijst met alle functies per soort programma (wat een RC Car of robot kent, de pinnen van je robots) uit het Help-paneel niet in de Browser terug: de Browser heeft per onderwerp één voorbeeld. Wil je ook een overzicht van alle functies, dan is dat een vervolg.
+
 ### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
 
 - [x] **Remote starten vanaf je laptop**: je start een training vanaf de Hacking Laptop, ook van buiten de basis.
@@ -11258,6 +11269,18 @@ GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de Belt heeft een b
 Dit is een herontwerp, dus eerst jouw antwoorden op vragen 4 tot 8. Mijn voorstel voor de volgorde: eerst de banden (bewegende items, stroom per blok), dan pomp en zeef met duidelijke How it works-animaties, dan smelter en gietvorm.
 
 TWEEDE RONDE GEBOUWD (19 december): Belt met hellingen omhoog en omlaag en bochten (`BeltBlock.COURSE`, vanzelf gekozen naar de banden eromheen); schermen voor zeef, smelter en gietvorm (`MachineMenu`, `MachineScreen`: vakjes, meter, pijl en statusregel); smelter met stalen platen en een gloeiende ovendeur (`tools/generate_smelter_textures.py`); gietvorm met rand en echte ingot. Nog open: de How it works-scènes van deze onderdelen en van de security door.
+
+### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november, gebouwd 22 december, versie 2.51)
+
+Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
+
+Stand toen: er was geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
+
+- [x] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
+- [x] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
+- [x] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
+
+GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.jei.ImtJeiPlugin` (annotatie `@JeiPlugin`: JEI vindt hem zelf, zonder JEI wordt hij nooit geladen; in `build.gradle` staat JEI als `compileOnly` voor de API en als `localRuntime` voor de dev-omgeving, `jei_version` in `gradle.properties`, en een optionele afhankelijkheid in `neoforge.mods.toml`). Categorieën: **Gunsmith Table** (alle `imttech:gunsmithing`-recepten, ook die van de lasergeweer-onderdelen, met de Laser Workbench als extra plek), **Armor Workbench** (`imttech:armoring`), **Polymerizer** (kool + water uit de config, met de tijd) en **Crusher** (buskruit, koperstaaf, gebarsten blok: dat zit in code, niet in een bestand). De **Electric Furnace** is plek voor de gewone smeltrecepten. De **Reloading Bench, Suit Workbench en Compactor** hebben een uitlegtekst (ze hebben geen receptenlijst). Teksten in `en_us.json` onder `jei.imttech.*`; LEESMIJ.md heeft een stukje 'JEI'; showcase 'JEI: workbenches and machines'. Alle 818 tests groen met JEI in de dev-omgeving. Niet gezien in het spel (ik kan JEI niet openen): kijk of de lijsten en de plaatjes kloppen, en of de pijl niet over de slots valt.
 
 ## Nog nooit in het spel bekeken: nu gezien
 

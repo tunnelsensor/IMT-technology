@@ -25,7 +25,7 @@ Afspraken die overal gelden:
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
-**Stand van zaken:** 751 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
+**Stand van zaken:** 820 automatische tests (`gradlew runGameTestServer`). Met de standaardwaarden uit
 de code allemaal groen; met jouw tragere waarden in `run/config/imttech.toml` (zonnepaneel 0.3, warmte 0.7
 per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaardwaarden uit de code
 (jouw keuze, 17 oktober).
@@ -292,26 +292,6 @@ Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanne
 Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
 
 - [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
-### 152. Een browser op de core, met de tutorials (19 november)
-
-Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.
-
-Huidige stand: het Help-menu zit in de Logic-app. "How it works" (hoofdstuk 63) is de animatie-uitleg.
-
-- [ ] **De browser staat op de security core**: je opent de tutorials vanaf de core; het Help-menu voor de code gaat weg.
-- [ ] **How it works blijft**: de browser is een makkelijke weg ernaartoe.
-- [ ] **Elke tutorial: blokken én lijncode**: voor elk ding één nuttig voorbeeld, in beide vormen.
-- [ ] **Opslag programmeren makkelijker**: het opslagsysteem (hoofdstuk 113) vanzelfsprekender maken. Mijn invulling: eerst een voorbeeld van het hele opslagprogramma in de browser, en de blokken zo dat je ze vanzelf vindt.
-
-### 153. JEI: de werkbanken en de Polymerizer in het receptenboek (19 november)
-
-Jouw wens: "jei implementatie zodat als je de jei mod hebt alle worktables ook gebruikt kunnen worden om recepten op te zoeken; nu kun je in JEI niet zien hoe je polymer maakt." Jouw antwoord: JEI alleen gebruiken als het er is; het is geen verlies als het er niet is.
-
-Huidige stand: er is geen JEI-koppeling. JEI komt in het plan alleen voor als inventaris-scherm (hoofdstuk 63).
-
-- [ ] **Optionele JEI-koppeling**: werkt alleen als JEI er is; zonder JEI werkt de mod zoals nu.
-- [ ] **De werkbanken in JEI**: Gunsmith Table (hoofdstuk 78), Reloading Bench (79), Laser Workbench (55), Suit Workbench (62) en Armor Workbench (111).
-- [ ] **De machines in JEI**: de Polymerizer (hoofdstuk 85), de Crusher en de Electric Furnace (87).
 
 ### 154. Training: remote starten vanaf je laptop, met drie oefeningen, een rapport, en de endgoal van de speler (20 november)
 
@@ -449,6 +429,7 @@ GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
 eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er raar uitziet.
 
+- [ ] **JEI en de werkbanken (hoofdstuk 153)**: alleen met tests gecontroleerd (JEI draait wel mee in de dev-omgeving, maar ik kan het scherm niet openen). Probeer met JEI erbij: (1) zoek Polymer en druk op R: staat de Polymerizer erbij met kool + water? (2) zoek een gun-onderdeel en druk op R: staat de Gunsmith Table erbij, en passen de vakjes en de pijl? (3) zoek een vest of plate: de Armor Workbench? (4) Copper Wire: de Crusher? (5) druk bij een Electric Furnace op U: zie je de smeltrecepten? (6) Reloading Bench op U: staat er een korte uitleg?
 - [ ] **Een f-tekst in een when-regel (hoofdstuk 135)**: met tests gecontroleerd, niet in het spel gezien. Probeer: (1) zet
       bovenaan `room = "Lab"` en daaronder `when keycard(f"{room} door"):` met `accept()`: werkt je lezer "Lab door"? (2)
       Help in een serverdiagram: staan `say(f"This is test {count}")` en `when keycard(f"{room}"):` er helemaal, en past

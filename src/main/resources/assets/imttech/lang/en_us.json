@@ -2935,5 +2935,13 @@
   "screen.imttech.machine.melting": "Melting...",
   "screen.imttech.machine.ingot_ready": "The ingot is ready: take it.",
   "screen.imttech.machine.cooling": "Cooling...",
-  "screen.imttech.machine.cast_empty": "Empty: it fills with molten iron through a pipe."
+  "screen.imttech.machine.cast_empty": "Empty: it fills with molten iron through a pipe.",
+  "jei.imttech.gunsmithing": "Gunsmith Table",
+  "jei.imttech.armoring": "Armor Workbench",
+  "jei.imttech.polymerizing": "Polymerizer",
+  "jei.imttech.polymerizing.time": "%s seconds, on grid power",
+  "jei.imttech.crushing": "Crusher",
+  "jei.imttech.info.reloading_bench": "Fills 9mm cartridges with Crushed Gunpowder (from a Crusher), a casing and a bullet. Right-click it to fill magazines. It has no recipe list: everything happens in its screen.",
+  "jei.imttech.info.suit_workbench": "Fits modules to your Tech Suit and refits its rockets. It has no recipe list: open it and drop a suit in.",
+  "jei.imttech.info.compactor": "Turns Block Powder (from a Crusher, made of a cracked block) back into the block it came from: this repairs a crack."
 }

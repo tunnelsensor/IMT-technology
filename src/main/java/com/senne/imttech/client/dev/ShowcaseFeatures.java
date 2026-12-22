@@ -1243,6 +1243,27 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // ---- De Browser op de core (hoofdstuk 152)
+        add("Browser app", "Hoofdstuk 152. De app Browser op de beveiligingskern (het Help-paneel van Logic is weg). Links de "
+                + "tutorials per groep, rechts wat het doet en het ene voorbeeld, als Code en als Blocks. Eerst een tutorial voor "
+                + "een deur met een keycard (met een knop naar How it works), daarna dezelfde code als blokjes, en dan een "
+                + "tutorial van de RC Car met het opslagprogramma.",
+                towerPoint(12.5, 57, 20.5), 90, 12, s -> {
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
+            s.onServer(0, player -> {
+                claimTowerCore(player, core);
+                com.senne.imttech.security.os.SecurityOs.open(player, core);
+            })
+                    .pause(60)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Open a door for a valid card")))
+                    .pause(110)
+                    .step(0, () -> desktop(os -> os.tourBrowserBlocks(true)))
+                    .pause(110)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Fill a chest: a whole storage program")))
+                    .pause(110)
+                    .close(20);
+        });
+
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
                 + "Rechtsklik met een lege hand op de kern opent hem: sleepbare vensters, icoontjes links en een "
                 + "taakbalk. Achter elkaar: Files met de map /etc (security.conf is een systeembestand: SYS, "
@@ -5105,6 +5126,25 @@ final class ShowcaseFeatures {
                     player.getInventory().setItem(1, new ItemStack(ModItems.AI_CHIP.get()));
                     player.getInventory().setItem(2, new ItemStack(ModItems.PHOTO_CAMERA.get()));
                     player.getInventory().setItem(3, new ItemStack(ModItems.PHOTO.get()));
+                    player.getInventory().selected = 0;
+                })
+                .pause(100));
+
+        // ---------------------------------------------------------------- JEI: de werkbanken en machines (hoofdstuk 153)
+        add("JEI: workbenches and machines", "Hoofdstuk 153. Alleen als de mod JEI erbij heeft (zit in de dev-omgeving). Voor "
+                + "je staan een Gunsmith Table en een Polymerizer; in je hotbar de Polymer, de Copper Wire en de Armor "
+                + "Workbench. Druk met je muis op een item in je inventaris op R (recept) en U (gebruik): bij Polymer zie je "
+                + "kool + water in de Polymerizer, bij Copper Wire de Crusher, bij een gun-onderdeel de Gunsmith Table. "
+                + "Zonder JEI doet deze scene niets bijzonders.",
+                at(ShowcaseScene.START), 0, 0, s -> s
+                .onServer(5, player -> {
+                    net.minecraft.core.BlockPos at = player.blockPosition().relative(player.getDirection(), 3);
+                    player.serverLevel().setBlockAndUpdate(at, com.senne.imttech.registry.ModBlocks.GUNSMITH_TABLE.get().defaultBlockState());
+                    player.serverLevel().setBlockAndUpdate(at.relative(player.getDirection().getClockWise()),
+                            com.senne.imttech.registry.ModBlocks.POLYMERIZER.get().defaultBlockState());
+                    player.getInventory().setItem(0, new ItemStack(ModItems.POLYMER.get()));
+                    player.getInventory().setItem(1, new ItemStack(ModItems.COPPER_WIRE.get()));
+                    player.getInventory().setItem(2, new ItemStack(com.senne.imttech.armor.ArmorRegistry.ARMOR_WORKBENCH.get()));
                     player.getInventory().selected = 0;
                 })
                 .pause(100));

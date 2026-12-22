@@ -381,14 +381,18 @@ public final class DlaBunkerGameTests {
             wanted.addAll(part.sideRequired());
             wanted.addAll(part.sidePool());
         });
+        // De kamers hebben connectors (/bw connector): het plan houdt er net zo rekening mee als de wereldgenerator.
+        Function<String, List<com.senne.imttech.structures.Connectors.Connector>> connectorsOf = room ->
+                com.senne.imttech.structures.Connectors.of(level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)));
         long seed = 165L;
-        while (!SpinePlan.plan(rules, "underground", new Random(seed), sizeOf).stream().map(SpinePlan.Placed::room).toList()
+        while (!SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, connectorsOf).stream().map(SpinePlan.Placed::room).toList()
                 .containsAll(wanted)) {
             seed++;
             check(seed < 1165L, "Geen zaadje met elke zijkamer: " + wanted);
         }
         List<SpinePlan.Placed> plan = DlaBunkerStructure.placedAt(
-                SpinePlan.plan(rules, "underground", new Random(seed), sizeOf), entrance, net.minecraft.world.level.block.Rotation.NONE);
+                SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, connectorsOf), entrance,
+                net.minecraft.world.level.block.Rotation.NONE);
         BoundingBox all = SpinePlan.bounds(plan, sizeOf);
         for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++) {
             for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++) {

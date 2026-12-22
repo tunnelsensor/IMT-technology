@@ -1445,8 +1445,8 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    spelers).
 4. **Programmeren**: de app **Logic** op de desktop. Links je diagrammen, rechts de code; de knop
    **Blocks** toont hetzelfde als blokjes met draadjes (en **Code** weer terug). **Check** zoekt
-   fouten, **Save** zet het op de server, **Help** toont alles wat je kunt gebruiken (klik erop en
-   het komt in je code). **Ctrl+Spatie** in de code toont wat je op die plek kunt typen: aan de
+   fouten, **Save** zet het op de server, de app **Browser** op de core heeft de tutorials (er is
+   geen Help-paneel meer in Logic: zie hoofdstuk 152). **Ctrl+Spatie** in de code toont wat je op die plek kunt typen: aan de
    linkerkant de whens en `def`, in een blok de acties en je eigen defs, na `if` de gegevens die bij
    de trigger passen, en tussen aanhalingstekens de namen van je apparaten, lezers en panelen.
    Pijltjes kiezen, Enter of Tab vult in, Esc sluit; verder typen maakt de lijst korter. Na `card.`
@@ -1627,7 +1627,7 @@ when keycard("Lab door"):
   het). Maak er een met **+ > Global script** in de app Logic (hij begint met alleen de regel `global`); in de lijst
   staat er een oranje **G** bij,
   en in de blokjes is het een vinkje **global script** bovenaan het palet (alleen DEF-blokken en AT
-  START-namen). Help toont onder GLOBAL SCRIPTS de defs en de gedeelde namen met hun waarde van nu.
+  START-namen). Ctrl+Spatie toont de defs en gedeelde namen van je global scripts.
   Een robot- of droneprogramma mag een global def ook gebruiken (als er niets in staat dat alleen de
   server kan) en leest en schrijft de gedeelde namen via zijn verbinding met de kern.
   ```
@@ -2271,8 +2271,8 @@ when ordered("attack"):
   was. Daarna gaat zijn programma verder.
 - `stop()`: hij zet zichzelf uit en loopt naar zijn dock.
 - `scanPin = pin(1)` geeft pin 1 een naam (zoals in C++); `read(scanPin)` en `write(laserPin, true)` gebruiken
-  de modules op zijn pinnen (zie hieronder, "Zien en schieten"). In de Help van de app Logic staat bij **YOUR
-  ROBOTS** wat er op de pinnen van je robots zit: klik erop en de regels met `pin(...)` staan in je code.
+  de modules op zijn pinnen (zie hieronder, "Zien en schieten"). In de app Robots staat wat er op de pinnen
+  van je robots zit; typ `scanPin = pin(1)` zelf in je code (de Browser heeft een tutorial voor een robot).
 - Gegevens: `robot.battery` (0-100), `robot.x`, `robot.y`, `robot.z`, `robot.facing`, `robot.name`,
   `robot.blocked` en `robot.connected`.
 
@@ -2307,8 +2307,7 @@ Hoe snel hij loopt en hoeveel hij per tick doet, staat in `config/imttech.toml` 
 ### Zien en schieten: de modules in je programma
 Wat er op de pinnen van een robot gesoldeerd zit, gebruik je in zijn programma met `read(pin)` (wat zegt de
 module?) en `write(pin, true)` of `write(pin, false)` (zet hem aan of uit). Geef de pin eerst een naam:
-`scanPin = pin(1)`. In de Help van de app Logic staat bij **YOUR ROBOTS** wat er op de pinnen van je robots zit (klik
-erop) en bij **MODULES** een voorbeeld per module.
+`scanPin = pin(1)`. In de app Robots staat wat er op de pinnen van je robots zit, en de Browser heeft voorbeelden voor robots.
 
 Sensoren beginnen aan, wapens uit. Start de robot opnieuw (uit en aan, neergeschoten, een nieuw programma), dan staat
 alles weer zo.
@@ -2524,8 +2523,8 @@ alleen oppakken, de cel eruit halen en de arm eraf halen moet van dichtbij (8 bl
 
 **Zijn programma** (sinds versie 2.18 op je server). Je schrijft het in de app **Logic** op de desktop van je Security
 Core: **+** en dan **RC program** (in de lijst met een groene **C**). Het is de editor die je kent: kleuren,
-**Ctrl+Spatie** toont wat je kunt typen, **Check** kijkt het na, **Save** bewaart het op de server, en met **Help** staat
-rechts alles wat de auto kent (klik op een regel en hij staat in je code). Een RC program neemt evenveel plaats in als
+**Ctrl+Spatie** toont wat je kunt typen, **Check** kijkt het na, **Save** bewaart het op de server, en de app **Browser**
+heeft tutorials voor de auto (Ctrl+Spatie in de editor toont alles wat de auto kent). Een RC program neemt evenveel plaats in als
 een serverdiagram of een robot- of droneprogramma: dezelfde ruimte op de SSD. Een maximum van 16 per server is er
 sinds 27 november niet meer: je maakt er zoveel als je opslag toelaat (alleen een veiligheidsgrens van 1000, `[logic]
 maxPrograms` in `imttech.toml`, en die haal je niet). Het is
@@ -2948,7 +2947,7 @@ when training_ended("Bootcamp"):
 ```
 
 Ook `when training_hit("Bootcamp"):` bestaat. Daarin, en in de andere twee, ken je `trainee` (zijn naam), `lives`,
-`hits` en (na het einde) `passed`. In de Help van de app Logic staan ze onder **TRAINING**.
+`hits` en (na het einde) `passed`. In de Browser staat een tutorial **Training result**.
 
 **Het programma van het End-blok.** Sneak + klik met een lege hand (wie hem neerzette of vertrouwd is): een kleine
 code-editor, dezelfde als in de app Logic (kleuren, Ctrl+Spatie, Check). Zo'n programma kent alleen
@@ -4297,7 +4296,30 @@ Let op: I.M.T kan alleen nadenken met een **datacenter** (server racks bij een
 beveiligingskern waarmee je je bril verbond, zie "Het datacenter" en "Je bril verbinden met een security core"); zonder
 luistert ze niet. In creative hoeft het niet.
 
+### JEI (het receptenboek)
+
+Heb je de mod **JEI** erbij, dan helpt hij met de dingen van I.M.T die geen gewoon recept hebben (zonder JEI werkt alles zoals altijd):
+
+- **Gunsmith Table**: al haar recepten (de onderdelen van de Glock en andere wapens, ook die van de lasergeweren, de sling, magazijnen). Druk in je inventaris met je muis op een onderdeel op **R**. De Laser Workbench staat erbij als plek om lasergeweer-onderdelen te maken.
+- **Armor Workbench**: de vesten en de plates.
+- **Polymerizer**: kool + water wordt polymeer (de getallen komen uit je config).
+- **Crusher**: buskruit, een koperstaaf en een gebarsten blok.
+- **Electric Furnace**: staat bij alle gewone smeltrecepten (op **U** bij een oven).
+- **Reloading Bench, Suit Workbench en Compactor**: een korte uitleg (op **U** bij het blok).
+
+Alleen een scherm bekijken zonder JEI? Dan zie je er niets van; er staat niets extra in je menu.
+
 ---
+
+### De Browser (hoofdstuk 152)
+
+Op de beveiligingskern (niet op een Computer of de telefoon) staat de app **Browser**, het icoontje met de **W**. Hij
+vervangt het Help-paneel van de app Logic. Links staan de tutorials per groep (Doors and readers, Devices, Alarms and
+messages, Names and repeating, Robots, squads and training, Watching your base, RC Car and storage); scrol met het muiswiel.
+Rechts staat wat de tutorial doet en **het ene nuttige voorbeeld**, als **Code** of als **Blocks** (dezelfde code, door het
+spel omgezet in blokjes). Heeft een tutorial een onderwerp in **How it works**, dan staat er een knop naar toe. Je kunt de
+code niet aanpassen of kopieren: typ hem zelf in Logic (Ctrl+Spatie helpt je daar). Elk voorbeeld wordt door een test door
+dezelfde parser gehaald als je eigen code, dus het werkt altijd.
 
 ## 6. Waar staan de instellingen?
 
