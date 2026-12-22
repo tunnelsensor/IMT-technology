@@ -50,7 +50,7 @@ import org.jetbrains.annotations.Nullable;
  * Alles kost stroom uit zijn energiecel (zie de getallen in [rcCar]).
  *
  * Hij breekt zonder het event van "een speler breekt een blok" (er is geen speler). Wat de mod zelf aan dat event
- * hangt, doet {@link #breakBlock} daarom rechtstreeks: de zone (hierboven), gebarsten blokken, de Biebia's Industries
+ * hangt, doet {@link #breakBlock} daarom rechtstreeks: de zone (hierboven), gebarsten blokken, de DLA
  * Tower die het merkt, en het lawaai dat bewakers horen.
  */
 public final class CarWork {
@@ -187,7 +187,7 @@ public final class CarWork {
         ItemStack tool = car.drill().toolFor(state);
         BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
         // Twee regels van de mod gelden ook voor een auto: een gebarsten blok geeft een gebarsten blok (hoofdstuk 11), en
-        // slopen in een Biebia's Industries Tower valt op: dat komt op rekening van wie de klus startte (als die nu op de
+        // slopen in een DLA Tower valt op: dat komt op rekening van wie de klus startte (als die nu op de
         // server is; in welke wereld hij zelf staat, maakt niet uit: we kijken in de wereld van de auto).
         com.senne.imttech.repair.CrackDrops.breaking(level, pos, state);
         // Hoofdstuk 159: een verstevigd blok geeft ook in de kofferbak een verstevigd blok (of de plaat terug).
@@ -203,8 +203,8 @@ public final class CarWork {
         collect(level, car, new AABB(pos).inflate(0.75));
         car.spend(mineCost(hardness));
         // Bewakers en robots horen het boren, zoals ze jou een blok horen kapotslaan (hoofdstuk 60).
-        com.senne.imttech.raven.Noises.make(level, net.minecraft.world.phys.Vec3.atCenterOf(pos), ImtConfig.Guards.NOISE_BLOCK,
-                com.senne.imttech.raven.Noises.Kind.BLOCK, car);
+        com.senne.imttech.dla.Noises.make(level, net.minecraft.world.phys.Vec3.atCenterOf(pos), ImtConfig.Guards.NOISE_BLOCK,
+                com.senne.imttech.dla.Noises.Kind.BLOCK, car);
     }
 
     /**

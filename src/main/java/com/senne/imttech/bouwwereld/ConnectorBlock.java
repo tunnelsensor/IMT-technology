@@ -82,6 +82,7 @@ public class ConnectorBlock extends BaseEntityBlock {
                 }
             }
         }
+        java.util.Collections.sort(rooms); // alfabetisch (next staat er gewoon tussen)
         return rooms;
     }
 

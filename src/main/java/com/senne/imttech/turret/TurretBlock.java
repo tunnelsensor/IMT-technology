@@ -51,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
  * redstone doet niets meer): het staat in je I.M.T-lijst ("Turret 3"), dus met je bril, je stem, een diagram
  * ({@code off("Turret 3")}) of de knop in Devices op de desktop.
  *
- * De LASERTURRET (SECURITY) staat in de Biebia's Industries Tower en de bunker (van niemand: hij schiet op iedereen tot
+ * De LASERTURRET (SECURITY) staat in de DLA Tower en de bunker (van niemand: hij schiet op iedereen tot
  * je de kern hackt), of bij jou: hij hoort via zijn netwerkkabel bij een beveiligingskern en volgt haar regels.
  *
  * Het blok zelf is alleen de voet; de draaiende kop tekent TurretRenderer.
@@ -141,7 +141,7 @@ public class TurretBlock extends BaseEntityBlock implements ImtSwitchable, Power
     // ================================================================ Neerzetten en gebruiken
 
     /**
-     * Een Biebia's Industries-torentje is van wie het neerzet. Wie een raketturretje of (hoofdstuk 39) een
+     * Een DLA-torentje is van wie het neerzet. Wie een raketturretje of (hoofdstuk 39) een
      * beveiligingstorentje neerzet, krijgt het in zijn I.M.T-lijst ("Turret 3"): zo schakel je het op zijn naam.
      */
     @Override

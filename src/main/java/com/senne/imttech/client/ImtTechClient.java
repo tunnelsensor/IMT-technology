@@ -235,7 +235,7 @@ public class ImtTechClient {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "imt_hud"), new ImtHud());
         // Hoofdstuk 60 / 8 november: het oog en het "?"/"!" van de bewakers, en "Takedown" onder je vizier, ook zonder bril.
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "guards"),
-                new com.senne.imttech.client.raven.GuardLayer());
+                new com.senne.imttech.client.dla.GuardLayer());
         // Het kaartje naast je vizier als je naar het werkbank-hologram kijkt.
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "workbench_hint"),
                 com.senne.imttech.client.workbench.WorkbenchHologram::renderHint);
@@ -268,8 +268,8 @@ public class ImtTechClient {
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DRONE.get(), DroneRenderer::new);
         event.registerEntityRenderer(ModEntities.RAID_DRONE.get(), RaidDroneRenderer::new);
-        event.registerEntityRenderer(ModEntities.RAVEN_SOLDIER.get(), com.senne.imttech.client.raven.RavenSoldierRenderer::new);
-        event.registerEntityRenderer(ModEntities.RAVEN_BODY.get(), com.senne.imttech.client.raven.RavenBodyRenderer::new);
+        event.registerEntityRenderer(ModEntities.DLA_SOLDIER.get(), com.senne.imttech.client.dla.DlaSoldierRenderer::new);
+        event.registerEntityRenderer(ModEntities.DLA_BODY.get(), com.senne.imttech.client.dla.DlaBodyRenderer::new);
         event.registerEntityRenderer(ModEntities.MINI_ROCKET.get(), com.senne.imttech.client.suit.MiniRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.ORBITAL_MISSILE.get(), com.senne.imttech.client.satellite.OrbitalMissileRenderer::new);
         event.registerEntityRenderer(ModEntities.SECURITY_DRONE.get(), com.senne.imttech.client.drone.SecurityDroneRenderer::new);
@@ -312,8 +312,8 @@ public class ImtTechClient {
                 com.senne.imttech.client.robot.GuardDroneModel::createBodyLayer);
         event.registerLayerDefinition(com.senne.imttech.client.car.RcCarModel.LAYER,
                 com.senne.imttech.client.car.RcCarModel::createBodyLayer);
-        event.registerLayerDefinition(com.senne.imttech.client.raven.RavenSoldierRenderer.LAYER,
-                com.senne.imttech.client.raven.RavenSoldierRenderer::createLayer);
+        event.registerLayerDefinition(com.senne.imttech.client.dla.DlaSoldierRenderer.LAYER,
+                com.senne.imttech.client.dla.DlaSoldierRenderer::createLayer);
         event.registerLayerDefinition(com.senne.imttech.client.suit.MiniRocketRenderer.LAYER,
                 com.senne.imttech.client.suit.MiniRocketRenderer::createLayer);
         event.registerLayerDefinition(com.senne.imttech.client.satellite.OrbitalMissileRenderer.LAYER,

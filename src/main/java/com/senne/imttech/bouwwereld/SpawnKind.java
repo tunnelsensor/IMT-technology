@@ -7,16 +7,16 @@ import java.util.Locale;
  * zetten." De namen staan in het Engels, zoals alles in het spel.
  */
 public enum SpawnKind {
-    /** Een bewakersrobot van Biebia, met zijn printplaat, programma en squad (zie TowerRobots). */
+    /** Een bewakersrobot van DLA, met zijn printplaat, programma en squad (zie TowerRobots). */
     GUARD_ROBOT("Guard robot"),
-    /** Een beveiligingsdrone van Biebia, met zijn printplaat, programma en squad (zie TowerDrones). */
+    /** Een beveiligingsdrone van DLA, met zijn printplaat, programma en squad (zie TowerDrones). */
     SECURITY_DRONE("Security drone"),
-    /** Een DLA-soldaat met zijn route (zie BiebiaBunkerPiece.spawnSoldier). */
-    RAVEN_SOLDIER("DLA soldier"),
+    /** Een DLA-soldaat met zijn route (zie DlaClassicBunkerPiece.spawnSoldier). */
+    DLA_SOLDIER("DLA soldier"),
     /** Een bewaker met een keycard van het gebouw op zak, in de groepen die je kiest (zie TowerGuards). */
-    BIEBIA_GUARD("Biebia guard"),
-    /** De plek waar DLA-versterking binnenkomt als een soldaat alarm slaat (zie RavenSites). */
-    RAVEN_ENTRY("DLA entry");
+    DLA_GUARD("DLA guard"),
+    /** De plek waar DLA-versterking binnenkomt als een soldaat alarm slaat (zie DlaSites). */
+    DLA_ENTRY("DLA entry");
 
     private final String label;
 
@@ -35,7 +35,7 @@ public enum SpawnKind {
 
     /** Heeft een route (een soldaat of bewaker loopt die af). */
     public boolean hasRoute() {
-        return this == RAVEN_SOLDIER || this == BIEBIA_GUARD;
+        return this == DLA_SOLDIER || this == DLA_GUARD;
     }
 
     public SpawnKind next() {
@@ -46,7 +46,7 @@ public enum SpawnKind {
         try {
             return valueOf(name.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            return RAVEN_SOLDIER;
+            return DLA_SOLDIER;
         }
     }
 }

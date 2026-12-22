@@ -14,9 +14,9 @@ import com.senne.imttech.logic.program.ScriptParser;
 import com.senne.imttech.network.ModNetwork;
 import com.senne.imttech.network.SpawnBlockOpenPayload;
 import com.senne.imttech.network.SpawnBlockSavePayload;
-import com.senne.imttech.raven.BiebiaBunkerPiece;
-import com.senne.imttech.raven.RavenRoutes;
-import com.senne.imttech.raven.RavenSites;
+import com.senne.imttech.dla.DlaClassicBunkerPiece;
+import com.senne.imttech.dla.DlaRoutes;
+import com.senne.imttech.dla.DlaSites;
 import com.senne.imttech.registry.ModBlocks;
 import com.senne.imttech.robot.RobotDockBlock;
 import com.senne.imttech.robot.RobotDockBlockEntity;
@@ -70,7 +70,7 @@ public final class SpawnBlocks {
         block.write(data);
         data.putString("Kind", block.kind().name());
         data.putString("Facing", block.getBlockState().getValue(SpawnBlock.FACING).getSerializedName());
-        // Waar de editor mee begint als er nog geen code is: Biebia's programma's van de toren.
+        // Waar de editor mee begint als er nog geen code is: DLA's programma's van de toren.
         data.putString("DefaultRobot", TowerRobots.PROGRAM);
         data.putString("DefaultDrone", TowerDrones.PROGRAM);
         ModNetwork.sendTo(player, new SpawnBlockOpenPayload(pos.immutable(), data));
@@ -120,8 +120,8 @@ public final class SpawnBlocks {
         }
         Direction facing = block.getBlockState().getValue(SpawnBlock.FACING);
         block.apply(kind, label, squad, programName, kind.isBot() ? code : "", kind.isBot() ? pins : BotBoard.EMPTY.pins(),
-                kind.isBot() && data.getBoolean("Dock"), kind == SpawnKind.BIEBIA_GUARD ? groups : "",
-                kind == SpawnKind.BIEBIA_GUARD ? colour : 0, kind.hasRoute() ? route : List.of(), facing);
+                kind.isBot() && data.getBoolean("Dock"), kind == SpawnKind.DLA_GUARD ? groups : "",
+                kind == SpawnKind.DLA_GUARD ? colour : 0, kind.hasRoute() ? route : List.of(), facing);
         tell(player, "Spawn block saved: " + kind.label() + (label.isEmpty() ? "" : " \"" + label + "\""), false);
     }
 
@@ -228,7 +228,7 @@ public final class SpawnBlocks {
         return Rotation.NONE;
     }
 
-    /** De route op zijn plek in de wereld, even ver gedraaid als het gebouw (zoals RavenRoutes het voor de oude markeringen doet). */
+    /** De route op zijn plek in de wereld, even ver gedraaid als het gebouw (zoals DlaRoutes het voor de oude markeringen doet). */
     public static List<BlockPos> worldRoute(BlockPos pos, Direction facing, SpawnBlockEntity block) {
         Rotation turn = turnBetween(block.facing0(), facing);
         List<BlockPos> route = new ArrayList<>();
@@ -266,10 +266,10 @@ public final class SpawnBlocks {
                         program(block, ProgramKind.DRONE, TowerDrones.program()), or(block.squad(), TowerDrones.SQUAD),
                         or(block.label(), "Tower drone"), dock);
             }
-            case RAVEN_SOLDIER -> BiebiaBunkerPiece.spawnSoldier(level, pos, level.random, route);
-            case BIEBIA_GUARD -> TowerGuards.spawnGuard(level, pos, facing.toYRot(), route, block.cardGroups(), block.label(),
+            case DLA_SOLDIER -> DlaClassicBunkerPiece.spawnSoldier(level, pos, level.random, route);
+            case DLA_GUARD -> TowerGuards.spawnGuard(level, pos, facing.toYRot(), route, block.cardGroups(), block.label(),
                     block.cardColour());
-            case RAVEN_ENTRY -> RavenSites.placeEntry(level, pos);
+            case DLA_ENTRY -> DlaSites.placeEntry(level, pos);
         }
     }
 
@@ -300,8 +300,8 @@ public final class SpawnBlocks {
     // ---------------------------------------------------------------- de oude markeringen
 
     /**
-     * {@code /bw markers}: de oude markeringen (structure blocks in DATA-modus met "raven_soldier", "raven_guard" of
-     * "raven_entry" en hun route) op alle kavels worden spawnblokken met dezelfde route. Geeft hoeveel.
+     * {@code /bw markers}: de oude markeringen (structure blocks in DATA-modus met "dla_soldier", "dla_guard" of
+     * "dla_entry" en hun route) op alle kavels worden spawnblokken met dezelfde route. Geeft hoeveel.
      */
     public static int convertMarkers(ServerLevel level) {
         int converted = 0;
@@ -316,13 +316,13 @@ public final class SpawnBlocks {
                 if (!"DATA".equals(data.getString("mode"))) {
                     continue;
                 }
-                SpawnKind kind = RavenRoutes.isSoldier(metadata) ? SpawnKind.RAVEN_SOLDIER
-                        : RavenRoutes.isGuard(metadata) ? SpawnKind.BIEBIA_GUARD
-                        : RavenRoutes.isEntry(metadata) ? SpawnKind.RAVEN_ENTRY : null;
+                SpawnKind kind = DlaRoutes.isSoldier(metadata) ? SpawnKind.DLA_SOLDIER
+                        : DlaRoutes.isGuard(metadata) ? SpawnKind.DLA_GUARD
+                        : DlaRoutes.isEntry(metadata) ? SpawnKind.DLA_ENTRY : null;
                 if (kind == null) {
                     continue;
                 }
-                List<BlockPos> route = RavenRoutes.route(metadata, BlockPos.ZERO, Rotation.NONE);
+                List<BlockPos> route = DlaRoutes.route(metadata, BlockPos.ZERO, Rotation.NONE);
                 BlockPos at = pos.immutable();
                 level.setBlock(at, ModBlocks.SPAWN_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (level.getBlockEntity(at) instanceof SpawnBlockEntity block) {

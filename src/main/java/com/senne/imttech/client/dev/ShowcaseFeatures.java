@@ -10,7 +10,7 @@ import static com.senne.imttech.client.dev.ShowcaseScene.FAR_TARGET;
 import static com.senne.imttech.client.dev.ShowcaseScene.FRIEND_SPOT;
 import static com.senne.imttech.client.dev.ShowcaseScene.GRID_CUT;
 import static com.senne.imttech.client.dev.ShowcaseScene.HEAT_GENERATOR;
-import static com.senne.imttech.client.dev.ShowcaseScene.BIEBIA_BUNKER;
+import static com.senne.imttech.client.dev.ShowcaseScene.DLA_CLASSIC_BUNKER;
 import static com.senne.imttech.client.dev.ShowcaseScene.HOLO_TABLE;
 import static com.senne.imttech.client.dev.ShowcaseScene.HOME;
 import static com.senne.imttech.client.dev.ShowcaseScene.HUT;
@@ -19,7 +19,7 @@ import static com.senne.imttech.client.dev.ShowcaseScene.LASER_A;
 import static com.senne.imttech.client.dev.ShowcaseScene.LASER_POWER;
 import static com.senne.imttech.client.dev.ShowcaseScene.PYRAMID;
 import static com.senne.imttech.client.dev.ShowcaseScene.SOLAR_PANEL;
-import static com.senne.imttech.client.dev.ShowcaseScene.BIEBIA_TOWER;
+import static com.senne.imttech.client.dev.ShowcaseScene.DLA_TOWER;
 import static com.senne.imttech.client.dev.ShowcaseScene.TARGETS;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -47,7 +47,7 @@ import com.senne.imttech.drone.DroneEntity;
 import com.senne.imttech.imt.ImtAction;
 import com.senne.imttech.imt.ImtData;
 import com.senne.imttech.imt.ImtOwner;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.holo.HoloMode;
 import com.senne.imttech.network.CommsPayload;
 import com.senne.imttech.network.HoloActionPayload;
@@ -228,7 +228,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.TOGGLE_NIGHT_VISION)
                 .command(10, "time set noon"));
 
-        add("Zoom (V)", "Inzoomen op de Biebia's Industries Tower in de verte, met een afstandsmeter naast het vizier.",
+        add("Zoom (V)", "Inzoomen op de DLA Tower in de verte, met een afstandsmeter naast het vizier.",
                 start, -90, 0, s -> s
                 .lookAt(5, towerCentre().add(0, 10, 0))
                 .pause(30)
@@ -735,7 +735,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(30));
 
-        add("Suit workbench hologram", "Biebia's lab: boven de harnas-werkbank zweeft het harnas als hologram "
+        add("Suit workbench hologram", "DLA's lab: boven de harnas-werkbank zweeft het harnas als hologram "
                 + "(de werkbank heeft stroom van de warmtegenerator ernaast). Er is geen scherm meer. Kijk naar een "
                 + "stuk: het licht op, en naast je vizier staat wat een klik doet en wat het kost (groen = genoeg bij "
                 + "je, rood = te weinig). Rechtsklik op de borstplaat: de materialen gaan uit je rugzak, de borstplaat "
@@ -1062,14 +1062,14 @@ final class ShowcaseFeatures {
                 .look(0, 0, -45)
                 .pause(80));
 
-        add("DLA soldiers", "Nieuwe vijanden: DLA-soldaten, die de Biebia's Industries-bunker bewaken. Zwart tactisch "
+        add("DLA soldiers", "Nieuwe vijanden: DLA-soldaten, die de DLA bunker bewaken. Zwart tactisch "
                 + "pak met vest, magazijntasjes, een radio op de rug en een vizier op de helm. Sinds hoofdstuk 54 dragen ze de "
                 + "wapens van de mod: de helft een Glock 19 (echte kogels), de rest een laser rifle of laser pistol, en sommigen "
                 + "gooien frag- of EMP-granaten als je je verstopt. Zien ze je, dan leggen ze aan (twee handen) en schieten ze. "
                 + "Ze schieten ook op je drones, en raak je er één, dan komen de anderen ook. Soms laten ze een DLA-onderdeel "
                 + "of hun wapen vallen.",
                 GameType.SURVIVAL, start, 180, 0, s -> s
-                .onServer(10, ShowcaseFeatures::spawnRavenSquad)
+                .onServer(10, ShowcaseFeatures::spawnDlaSquad)
                 .pause(80)
                 .camera(0, CameraType.THIRD_PERSON_BACK)
                 .pause(80)
@@ -1086,8 +1086,8 @@ final class ShowcaseFeatures {
                 GameType.SURVIVAL, start, 180, 0, s -> s
                 .onServer(10, ShowcaseFeatures::spawnHitmanGuard)
                 .pause(90)
-                .onServer(0, player -> com.senne.imttech.raven.Noises.make(player.serverLevel(), player.position().add(0, 0.5, -4), 12,
-                        com.senne.imttech.raven.Noises.Kind.BLOCK, player))
+                .onServer(0, player -> com.senne.imttech.dla.Noises.make(player.serverLevel(), player.position().add(0, 0.5, -4), 12,
+                        com.senne.imttech.dla.Noises.Kind.BLOCK, player))
                 .pause(220)
                 .onServer(0, ShowcaseFeatures::dropHitmanGuard)
                 .camera(0, CameraType.THIRD_PERSON_BACK)
@@ -1095,13 +1095,13 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(40));
 
-        add("Automatic turrets", "Een Biebia's Industries-torentje (gemaakt met een DLA-onderdeel) met een warmtegenerator "
+        add("Automatic turrets", "Een DLA-torentje (gemaakt met een DLA-onderdeel) met een warmtegenerator "
                 + "ernaast: de kop kijkt rustig rond tot er monsters komen (eerst misschien een slijmpje), "
                 + "draait dan naar het dichtstbijzijnde en blijft daarop schieten tot het neer is: een blauwe "
                 + "laser (60 stroom per schot). Er zitten 16 raketten in (Rocket Ammo, met "
                 + "rechtsklik of een trechter), dus om de paar seconden gaat er ook een raket in een boogje op "
                 + "af. Jou raakt hij nooit. Dan zet I.M.T hem uit op zijn naam (hoofdstuk 39: redstone doet niets "
-                + "meer; hij staat in je I.M.T-lijst): de loop hangt omlaag. Rechts een laserturret van Biebia's aan een kern van "
+                + "meer; hij staat in je I.M.T-lijst): de loop hangt omlaag. Rechts een laserturret van DLA's aan een kern van "
                 + "niemand (hoofdstuk 54: er zijn nog maar twee soorten, de raketturret en de laserturret, allebei via een "
                 + "security OS): die schiet op jou.",
                 GameType.SURVIVAL, at(ShowcaseScene.TURRET.offset(-4, 0, 3)), 200, 10, s -> s
@@ -1130,15 +1130,15 @@ final class ShowcaseFeatures {
                 .pause(110)
                 .command(0, "gamerule imttechRaidGriefing false"));
 
-        add("Biebia's Industries Tower", "Het gebouw waar je de bril vindt: rondvliegen om de Biebia's Industries Tower. Let op het "
-                + "BIEBIA-logo van koperen lampen op de gevel, de lampjes langs elk terras, de kluis bovenin "
+        add("DLA Tower", "Het gebouw waar je de bril vindt: rondvliegen om de DLA Tower. Let op het "
+                + "DLA-logo van koperen lampen op de gevel, de lampjes langs elk terras, de kluis bovenin "
                 + "(donker, maar met hetzelfde ritme als de rest) en de blauwe lichtstraal uit de kroon.",
-                new Vec3(BIEBIA_TOWER.getX() - 30, -20, BIEBIA_TOWER.getZ() + 20), -90, 10, s -> {
+                new Vec3(DLA_TOWER.getX() - 30, -20, DLA_TOWER.getZ() + 20), -90, 10, s -> {
             Vec3 centre = towerCentre();
             double[][] around = {{-30, 20}, {20, -45}, {70, 20}, {20, 85}};
             for (double[] spot : around) {
-                double x = BIEBIA_TOWER.getX() + spot[0];
-                double z = BIEBIA_TOWER.getZ() + spot[1];
+                double x = DLA_TOWER.getX() + spot[0];
+                double z = DLA_TOWER.getZ() + spot[1];
                 double y = -10;
                 float yaw = (float) Math.toDegrees(Math.atan2(-(centre.x - x), centre.z - z));
                 s.view(0, x, y, z, yaw, 5).pause(80);
@@ -1146,18 +1146,18 @@ final class ShowcaseFeatures {
             s.view(0, centre.x, 60, centre.z - 60, 0, 30).pause(80);
         });
 
-        add("Biebia's Industries Tower: laser corridor", "Binnen in de toren: de lasergang naar de kluis (acht rijen "
+        add("DLA Tower: laser corridor", "Binnen in de toren: de lasergang naar de kluis (acht rijen "
                 + "rayshields). Ze draaien op stroom van een verborgen krachtcentrale een verdieping lager: "
                 + "daarna zie je het dichtgemetselde blok in de hoek en de kabels in het plafond. Knip je "
                 + "die door, dan gaan de lasers uit.", towerPoint(20.5, 68, 30.2), 180, 0, s -> s
                 .pause(120)
-                .view(0, BIEBIA_TOWER.getX() + 22.5, BIEBIA_TOWER.getY() + 57, BIEBIA_TOWER.getZ() + 18.5, 180, 0)
+                .view(0, DLA_TOWER.getX() + 22.5, DLA_TOWER.getY() + 57, DLA_TOWER.getZ() + 18.5, 180, 0)
                 .lookAt(10, towerPoint(27.5, 62, 12.5))
                 .pause(80)
                 .lookAt(10, towerPoint(21, 66.5, 14))
                 .pause(80));
 
-        add("Biebia's Industries Tower: floors", "Elke verdieping van binnen, van onder naar boven: lobby (receptie met "
+        add("DLA Tower: floors", "Elke verdieping van binnen, van onder naar boven: lobby (receptie met "
                 + "logowand, vitrines, zithoeken, de glazen liftkoker), lab (watertanks, pakstelling, "
                 + "teslaspoel, werkbanken), archief, hangar (landingscirkel, dockingstations, hangardeur), "
                 + "woonverdieping, beveiliging (serverkasten, schermenwand, holotafel), lasergang, kluis, "
@@ -1169,25 +1169,25 @@ final class ShowcaseFeatures {
             int[] insets = {2, 4, 5, 6, 7, 8, 9, 9, 10, 10};
             for (int i = 0; i < floors.length; i++) {
                 double corner = 41 - 1 - insets[i] - 1.5;
-                s.title(0, names[i], "").view(0, BIEBIA_TOWER.getX() + corner, BIEBIA_TOWER.getY() + floors[i] + 1,
-                        BIEBIA_TOWER.getZ() + corner, 135, 12).pause(70);
+                s.title(0, names[i], "").view(0, DLA_TOWER.getX() + corner, DLA_TOWER.getY() + floors[i] + 1,
+                        DLA_TOWER.getZ() + corner, 135, 12).pause(70);
             }
         });
 
-        add("Biebia's Industries Tower: vault trap", "De val in de kluis: voor de kluiskist ligt een drukplaat, met in de "
+        add("DLA Tower: vault trap", "De val in de kluis: voor de kluiskist ligt een drukplaat, met in de "
                 + "vloer eromheen vier laserzenders die omhoog kijken. Stap je erop, dan schieten er vier rode "
                 + "laserzuilen tot aan het plafond: je staat in een kooi. Eruit door een zender uit de vloer "
                 + "te hakken, of door de stroom af te snijden (ze hangen aan de krachtcentrale).",
                 towerPoint(20.5, 79, 13.5), 0, 15, s -> s
                 .pause(60)
-                .stand(0, BIEBIA_TOWER.getX() + 20.5, BIEBIA_TOWER.getY() + 79.1, BIEBIA_TOWER.getZ() + 23.5, 0, 10)
+                .stand(0, DLA_TOWER.getX() + 20.5, DLA_TOWER.getY() + 79.1, DLA_TOWER.getZ() + 23.5, 0, 10)
                 .pause(60)
                 .look(30, 0, -55)
                 .pause(60)
-                .view(20, BIEBIA_TOWER.getX() + 20.5, BIEBIA_TOWER.getY() + 80, BIEBIA_TOWER.getZ() + 15.5, 0, 25)
+                .view(20, DLA_TOWER.getX() + 20.5, DLA_TOWER.getY() + 80, DLA_TOWER.getZ() + 15.5, 0, 25)
                 .pause(80));
 
-        add("Biebia's Industries Tower: security and hack", "De beveiliging van de toren, in survival. Je staat op de "
+        add("DLA Tower: security and hack", "De beveiliging van de toren, in survival. Je staat op de "
                 + "beveiligingsverdieping naast de Security Core (de serverkast met het rode lampje, in de rij "
                 + "serverkasten). De kern stuurt vier beveiligingsdrones met rode lampjes de lucht in, en die en de "
                 + "beveiligingstorentjes schieten op je (hier ben je onkwetsbaar). Dan klik je met de Hacking Laptop op "
@@ -1196,7 +1196,7 @@ final class ShowcaseFeatures {
                 + "de console van het beveiligingsprogramma de waakhond uit en jezelf eigenaar. Halverwege gaat het "
                 + "scherm even dicht (Esc) en weer open: je gaat verder waar je was. Daarna is de toren van jou: het "
                 + "lampje wordt groen, de drones worden blauw en laten je met rust, en je krijgt de laptop terug.", GameType.SURVIVAL, towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
             s.onServer(0, player -> {
                 if (player.serverLevel().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
                     be.clearOwner();
@@ -1224,7 +1224,7 @@ final class ShowcaseFeatures {
                 + "fout wachtwoord in het logboek van de kern (geen melding aan de eigenaar). Daarna kun je er ook ter "
                 + "plekke mee inloggen. De terminal draait nu op de server: je spel krijgt alleen de regels die je zelf zag.",
                 GameType.SURVIVAL, towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
             s.onServer(0, player -> {
                 if (player.serverLevel().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
                     be.clearOwner();
@@ -1246,14 +1246,14 @@ final class ShowcaseFeatures {
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
                 + "Rechtsklik met een lege hand op de kern opent hem: sleepbare vensters, icoontjes links en een "
                 + "taakbalk. Achter elkaar: Files met de map /etc (security.conf is een systeembestand: SYS, "
-                + "verplaatsen en hernoemen mag, weggooien niet), Biebia's map met het rechtsklik-menu (Open, "
+                + "verplaatsen en hernoemen mag, weggooien niet), DLA's map met het rechtsklik-menu (Open, "
                 + "Rename, Delete, Mark as trap), zijn notitie in Notes, dan Devices (de torentjes, drones, "
                 + "laserpoorten en camera's van de toren, met hun status en schakelaars), Access (monsters en "
                 + "spelers aanvallen, vertrouwde spelers) en Logs (wat er op het systeem gebeurde). In Settings kies je sinds "
                 + "hoofdstuk 54 welke apps op het bureaublad staan (een vinkje per app: installeren en verwijderen); alleen "
                 + "Settings zelf blijft altijd.",
                 towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
             s.onServer(0, player -> {
                 claimTowerCore(player, core);
                 com.senne.imttech.security.os.SecurityOs.open(player, core);
@@ -1261,11 +1261,11 @@ final class ShowcaseFeatures {
                     .pause(60)
                     .step(0, () -> desktop(os -> os.tourFiles("/etc", "/etc/security.conf", false)))
                     .pause(90)
-                    .step(0, () -> desktop(os -> os.tourFiles("/home/biebia", "/home/biebia/notes.txt", true)))
+                    .step(0, () -> desktop(os -> os.tourFiles("/home/dla", "/home/dla/notes.txt", true)))
                     .pause(80)
                     .onServer(0, player -> {
                         net.minecraft.nbt.CompoundTag args = new net.minecraft.nbt.CompoundTag();
-                        args.putString("path", "/home/biebia/notes.txt");
+                        args.putString("path", "/home/dla/notes.txt");
                         com.senne.imttech.security.os.SecurityOs.handleAction(player,
                                 new com.senne.imttech.network.OsActionPayload(core, "fs_open", args));
                     })
@@ -1286,9 +1286,9 @@ final class ShowcaseFeatures {
                 + "terug (dat kan met de pijltjes of door het beeld te slepen). Daarna gaan de camera's uit "
                 + "(Devices > Cameras): overal NO SIGNAL. Tot slot een camera van dichtbij, aan het plafond: een wit "
                 + "huisje met een rode streep.", towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
-            BlockPos lobby = BIEBIA_TOWER.offset(25, 7, 14);
-            BlockPos vault = BIEBIA_TOWER.offset(20, 82, 10);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
+            BlockPos lobby = DLA_TOWER.offset(25, 7, 14);
+            BlockPos vault = DLA_TOWER.offset(20, 82, 10);
             s.onServer(0, player -> {
                 claimTowerCore(player, core);
                 networkSwitch(player, core, "cameras", true);
@@ -2599,8 +2599,8 @@ final class ShowcaseFeatures {
                     .close(10);
         });
 
-        add("Biebia's Industries Tower: hangar and HomeChargingPad", "De toren is van jou (gehackt). In de hangar staan zes Drone Docks "
-                + "langs de muur; op vier staan de security drones die Biebia programmeerde (hoofdstuk 25: Tower drone 1 tot 4, "
+        add("DLA Tower: hangar and HomeChargingPad", "De toren is van jou (gehackt). In de hangar staan zes Drone Docks "
+                + "langs de muur; op vier staan de security drones die DLA programmeerde (hoofdstuk 25: Tower drone 1 tot 4, "
                 + "programma Tower patrol, met Scan, Face Recognition, Laser en Pathfinding). Na de hack zijn ze van jou: ze "
                 + "stijgen op en vliegen hun rondjes door de hangar, en op jou schieten ze niet. (Zonder eigen server in de "
                 + "toren hebben ze geen verbinding, en dan schieten ze op niemand.) Dan het dak: in het harnas stijg je op (het "
@@ -2608,7 +2608,7 @@ final class ShowcaseFeatures {
                 + "HomeChargingPad (vroeger: Landing Pad): I.M.T zegt 'Welcome home', en je bril "
                 + "laadt op (kijk naar het percentage linksboven).", GameType.SURVIVAL,
                 towerPoint(20.5, 34, 17.5), 180, 8, s -> {
-            BlockPos core = BIEBIA_TOWER.offset(10, 57, 20);
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
             Vec3 pad = towerPoint(35.5, 100, 20.5);
             s.onServer(0, player -> {
                 if (player.serverLevel().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
@@ -2623,7 +2623,7 @@ final class ShowcaseFeatures {
                         ImtData.setEnergy(ImtData.getWornGlasses(player),
                                 ImtData.getMaxEnergy(ImtData.getWornGlasses(player)) / 3);
                     })
-                    .stand(0, BIEBIA_TOWER.getX() + 24.5, BIEBIA_TOWER.getY() + 100, BIEBIA_TOWER.getZ() + 12.5, 90, 0)
+                    .stand(0, DLA_TOWER.getX() + 24.5, DLA_TOWER.getY() + 100, DLA_TOWER.getZ() + 12.5, 90, 0)
                     .key(30, () -> Minecraft.getInstance().options.keyJump, true)
                     .key(2, () -> Minecraft.getInstance().options.keyJump, false)
                     .key(2, () -> Minecraft.getInstance().options.keyJump, true)
@@ -2637,7 +2637,7 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
-        add("Crashed satellite", "Een nieuwe structuur: het wrak van een oude Biebia's Industries-satelliet in een krater. "
+        add("Crashed satellite", "Een nieuwe structuur: het wrak van een oude DLA-satelliet in een krater. "
                 + "Eerst van boven: de rook (blauw uit de romp, van de reactor), de voor aan de oostkant waar hij "
                 + "binnenkwam, het zonnepaneel dat nog schuin omhoog steekt, het afgebroken paneel op de helling, "
                 + "de schotel op de noordhelling en overal brokstukken. Dan open je de zwarte doos in de romp: "
@@ -2663,7 +2663,7 @@ final class ShowcaseFeatures {
                     .close(0);
         });
 
-        add("Biebia's Industries bunker", "De geheime DLA-basis, uitgehakt in een berg (Winter Soldier). In een echte "
+        add("DLA bunker", "De geheime DLA-basis, uitgehakt in een berg (Winter Soldier). In een echte "
                 + "wereld zoekt de mod een steile helling in de bergen; hier staat hij in een zelfgebouwde berg. "
                 + "Buiten: de betonnen gevel met het rode embleem en twee DLA-torentjes. Binnen: de gang met "
                 + "een controlepost, de grote hal (zuilen, kratten, vaandels, soldaten, een torentje achterin), "
@@ -2672,9 +2672,9 @@ final class ShowcaseFeatures {
                 + "een cryo-cel. De laserwanden gaan uit als je de generatoren sloopt of de kabel doorknipt. "
                 + "Hier in creative laten de soldaten en torentjes je met rust. Vinden doe je hem door te "
                 + "zoeken in de bergen (er ligt geen kaart meer in het satellietwrak).",
-                new Vec3(BIEBIA_BUNKER.getX() + 0.5, -52, BIEBIA_BUNKER.getZ() - 22), 0, 12, s -> {
-            BlockPos b = BIEBIA_BUNKER;
-            s.onServer(0, player -> DevWorld.placeBiebiaBunker(player.serverLevel(), b))
+                new Vec3(DLA_CLASSIC_BUNKER.getX() + 0.5, -52, DLA_CLASSIC_BUNKER.getZ() - 22), 0, 12, s -> {
+            BlockPos b = DLA_CLASSIC_BUNKER;
+            s.onServer(0, player -> DevWorld.placeDlaClassicBunker(player.serverLevel(), b))
                     .pause(70)
                     .view(0, b.getX() + 0.5, b.getY() + 1, b.getZ() - 3.5, 0, 8)
                     .pause(60)
@@ -2718,7 +2718,7 @@ final class ShowcaseFeatures {
                 }
             });
             for (String said : new String[] {"hoeveel energie heb ik nog", "zet nachtzicht aan en scan naar ertsen",
-                    "onthoud dat mijn basis Biebia Hoeve heet", "hoe heet mijn basis?", "doe iets met de ding",
+                    "onthoud dat mijn basis DLA Hoeve heet", "hoe heet mijn basis?", "doe iets met de ding",
                     "what time is it and is it going to rain"}) {
                 s.step(0, () -> {
                     if (com.senne.imttech.client.voice.ImtBrain.mode() == com.senne.imttech.client.voice.BrainMode.LOCAL) {
@@ -2738,7 +2738,7 @@ final class ShowcaseFeatures {
                 .pause(120)
                 .close(0));
 
-        add("Advancements", "De prestaties onder 'Biebia's Industries': de rode draad door de mod.",
+        add("Advancements", "De prestaties onder 'DLA': de rode draad door de mod.",
                 start, 180, 0, s -> s
                 .step(10, ShowcaseFeatures::openAdvancements)
                 .pause(140)
@@ -3487,16 +3487,16 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.ROBOT_AMMO.get()));
                 })
                 .pause(160));
-        // ---------------------------------------------------------------- Raven (hoofdstuk 54)
-        add("Raven turret and Raven spawn eggs", "Hoofdstuk 54. Een Raven Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een Raven Circuit en de spawn eggs van de Raven-soldaat en de bewakingsrobot in je hotbar.",
+        // ---------------------------------------------------------------- DLA (hoofdstuk 54)
+        add("DLA turret and DLA spawn eggs", "Hoofdstuk 54. Een DLA Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een DLA Circuit en de spawn eggs van de DLA-soldaat en de bewakingsrobot in je hotbar.",
                 yard(12), 180, 10, s -> s
                 .onServer(0, player -> {
                     ServerLevel level = player.serverLevel();
                     BlockPos at = player.blockPosition().offset(0, 0, -3);
                     level.setBlockAndUpdate(at.below(), Blocks.STONE_BRICKS.defaultBlockState());
-                    level.setBlockAndUpdate(at.offset(0, 0, 0), ModBlocks.RAVEN_TURRET.get().defaultBlockState());
-                    player.getInventory().add(new ItemStack(ModItems.RAVEN_CIRCUIT.get()));
-                    player.getInventory().add(new ItemStack(ModItems.RAVEN_SOLDIER_SPAWN_EGG.get()));
+                    level.setBlockAndUpdate(at.offset(0, 0, 0), ModBlocks.DLA_TURRET.get().defaultBlockState());
+                    player.getInventory().add(new ItemStack(ModItems.DLA_CIRCUIT.get()));
+                    player.getInventory().add(new ItemStack(ModItems.DLA_SOLDIER_SPAWN_EGG.get()));
                     player.getInventory().add(new ItemStack(ModItems.GUARD_ROBOT_SPAWN_EGG.get()));
                 })
                 .pause(160));
@@ -3633,7 +3633,7 @@ final class ShowcaseFeatures {
                 .key(25, () -> Minecraft.getInstance().options.keyDown, false)
                 .pause(60)
                 .onServer(0, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HANDCUFF_KEY.get())))
-                .step(10, () -> lookAtNearest(RavenSoldierEntity.class))
+                .step(10, () -> lookAtNearest(DlaSoldierEntity.class))
                 .tap(15, () -> Minecraft.getInstance().options.keyUse)
                 .pause(40)
                 // Terug naar Bram.
@@ -3754,7 +3754,7 @@ final class ShowcaseFeatures {
     private static void addRooms() {
         // ---------------------------------------------------------------- Torens en bunkers uit kamers (hoofdstuk 51)
         BlockPos y = ROOMS_YARD;
-        add("Towers and bunkers built from rooms", "Hoofdstuk 51. In de wereld wordt elke Biebia's Industries Tower nu uit kamers "
+        add("Towers and bunkers built from rooms", "Hoofdstuk 51. In de wereld wordt elke DLA Tower nu uit kamers "
                 + "gestapeld: de lobby onderaan en de lasergang, de kluis en het dak bovenaan liggen vast; daartussen 5 tot 8 "
                 + "verdiepingen in een willekeurige keuze en volgorde (de beveiliging met de kern zit er altijd bij, en sinds "
                 + "hoofdstuk 54 ook de generatorkamer), uit het lab, het archief, de hangar, de woonverdieping en zes nieuwe: de "
@@ -4273,14 +4273,14 @@ final class ShowcaseFeatures {
                 .lookAt(0, new Vec3(tb.getX() + 10.0, tb.getY() + 3.0, tb.getZ() + 2.5))
                 .tap(0, () -> Minecraft.getInstance().options.keyUse)
                 .pause(60)
-                // Een Remote Frag van Raven op de muur: eraf, en verderop weer op.
+                // Een Remote Frag van DLA op de muur: eraf, en verderop weer op.
                 .onServer(0, player -> {
                     var level = player.serverLevel();
                     BlockPos frag = tb.offset(9, 2, 2);
                     level.setBlockAndUpdate(frag, ModBlocks.REMOTE_FRAG.get().defaultBlockState()
                             .setValue(com.senne.imttech.weapons.RemoteChargeBlock.FACING, net.minecraft.core.Direction.WEST));
                     if (level.getBlockEntity(frag) instanceof com.senne.imttech.weapons.RemoteChargeBlockEntity charge) {
-                        charge.restore(new com.senne.imttech.weapons.LiveCharge(RAVEN_TRIGGER, java.util.Optional.empty(), "DLA-2741",
+                        charge.restore(new com.senne.imttech.weapons.LiveCharge(DLA_TRIGGER, java.util.Optional.empty(), "DLA-2741",
                                 java.util.Optional.empty()));
                     }
                 })
@@ -4303,7 +4303,7 @@ final class ShowcaseFeatures {
                 .onServer(30, player -> {
                     ItemStack trigger = new ItemStack(ModItems.FRAG_TRIGGER.get());
                     trigger.set(com.senne.imttech.registry.ModDataComponents.FRAG_TRIGGER.get(),
-                            new com.senne.imttech.weapons.TriggerData(RAVEN_TRIGGER, List.of()));
+                            new com.senne.imttech.weapons.TriggerData(DLA_TRIGGER, List.of()));
                     com.senne.imttech.weapons.TriggerItem.fire(player.serverLevel(), player, trigger);
                 })
                 .pause(80)
@@ -4675,15 +4675,15 @@ final class ShowcaseFeatures {
                 .lookAt(0, new Vec3(packs.getX() - 0.45, packs.getY() + 2.3, packs.getZ() + 4.9))
                 .pause(70)
                 // Een DLA-soldaat met zijn rug naar je toe; hij valt, en je doorzoekt zijn lichaam.
-                .onServer(0, player -> BackpackTour.spawnPackedRaven(player.serverLevel(), packs.getX() + 3.5, packs.getY() + 1,
+                .onServer(0, player -> BackpackTour.spawnPackedDla(player.serverLevel(), packs.getX() + 3.5, packs.getY() + 1,
                         packs.getZ() - 2.5))
                 .stand(10, packs.getX() + 3.5, packs.getY() + 1, packs.getZ() + 0.5, 180, 15)
                 .pause(70)
-                .onServer(0, BackpackTour::dropRavens)
+                .onServer(0, BackpackTour::dropDlas)
                 .pause(30)
                 .stand(0, packs.getX() + 3.5, packs.getY() + 1, packs.getZ() - 0.8, 180, 55)
                 .pause(30)
-                .onServer(0, BackpackTour::searchRavenBody)
+                .onServer(0, BackpackTour::searchDlaBody)
                 .pause(60)
                 .step(0, BackpackTour::takePackFromScreen)
                 .pause(30)
@@ -4698,7 +4698,7 @@ final class ShowcaseFeatures {
                 .pause(300)
                 .close(10)
                 .onServer(0, player -> {
-                    player.serverLevel().getEntitiesOfClass(com.senne.imttech.raven.RavenBodyEntity.class,
+                    player.serverLevel().getEntitiesOfClass(com.senne.imttech.dla.DlaBodyEntity.class,
                             player.getBoundingBox().inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
                     player.getInventory().clearContent();
                 }));
@@ -4749,7 +4749,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(70)
                 .close(10)
-                .onServer(0, player -> VestTour.spawnRaven(player.serverLevel(), vests))
+                .onServer(0, player -> VestTour.spawnDla(player.serverLevel(), vests))
                 .stand(10, vests.getX() + 2.5, vy, vests.getZ() - 4.0, 0, 15)
                 .pause(70)
                 .stand(0, vx, vy, vests.getZ() + 1.5, 0, 5)
@@ -5084,7 +5084,7 @@ final class ShowcaseFeatures {
                 .pause(20)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
-        BlockPos yard = VisualCheck.RAVEN_YARD;
+        BlockPos yard = VisualCheck.DLA_YARD;
         double yardX = yard.getX() + 0.5;
         double yardY = yard.getY() + 1;
         add("Camera chips", "Hoofdstuk 146. Een bewakingscamera vlak voor je, en in je hotbar een Face Chip, een AI Chip, een "
@@ -5120,23 +5120,23 @@ final class ShowcaseFeatures {
                 new Vec3(yardX, yardY, yard.getZ() - 1.5), 0, 0, s -> s
                 .view(0, yardX, yardY, yard.getZ() - 1.5, 0, 0)
                 .waitUntil(200, () -> VisualCheck.raidLeaveTicking(yard))
-                .onServer(5, VisualCheck::buildRavenYard)
+                .onServer(5, VisualCheck::buildDlaYard)
                 .pause(80)
-                .onServer(0, player -> VisualCheck.ravenRowAims(player, true))
+                .onServer(0, player -> VisualCheck.dlaRowAims(player, true))
                 .pause(70)
-                .onServer(0, VisualCheck::clearRavenYard)
+                .onServer(0, VisualCheck::clearDlaYard)
                 // Een echte soldaat met een MP5: salvo's van drie.
                 .view(0, yardX, yardY, yard.getZ() + 10.5, 0, 0)
-                .onServer(5, player -> VisualCheck.ravenLive(player, com.senne.imttech.guns.FirearmType.MP5, 9))
+                .onServer(5, player -> VisualCheck.dlaLive(player, com.senne.imttech.guns.FirearmType.MP5, 9))
                 .pause(150)
-                .onServer(0, VisualCheck::clearRavenYard)
+                .onServer(0, VisualCheck::clearDlaYard)
                 // Een sluipschutter op 30 blokken.
                 .view(0, yardX, yardY, yard.getZ() - 1.5, 0, 0)
-                .onServer(5, player -> VisualCheck.ravenLive(player, com.senne.imttech.guns.FirearmType.AWP, 30))
+                .onServer(5, player -> VisualCheck.dlaLive(player, com.senne.imttech.guns.FirearmType.AWP, 30))
                 .pause(200)
-                .onServer(0, VisualCheck::clearRavenYard)
+                .onServer(0, VisualCheck::clearDlaYard)
                 // Een gevallen soldaat en zijn buit.
-                .onServer(0, player -> VisualCheck.ravenFalls(player, new BlockPos(yard.getX(), yard.getY() + 1, yard.getZ() + 8)))
+                .onServer(0, player -> VisualCheck.dlaFalls(player, new BlockPos(yard.getX(), yard.getY() + 1, yard.getZ() + 8)))
                 .view(10, yardX, yardY + 1.5, yard.getZ() + 5.5, 0, 38)
                 .pause(50)
                 .onServer(0, VisualCheck::searchNearestBody)
@@ -5144,13 +5144,13 @@ final class ShowcaseFeatures {
                 .close(0)
                 // De kisten.
                 .view(0, yardX, yardY, yard.getZ() + 26.5, 0, 10)
-                .onServer(5, player -> VisualCheck.ravenChest(player, 0, "raven_barracks"))
+                .onServer(5, player -> VisualCheck.dlaChest(player, 0, "dla_barracks"))
                 .pause(70)
                 .close(0)
-                .onServer(5, player -> VisualCheck.ravenChest(player, 4, "biebia_vault"))
+                .onServer(5, player -> VisualCheck.dlaChest(player, 4, "dla_tower_vault"))
                 .pause(70)
                 .close(0)
-                .onServer(0, VisualCheck::clearRavenYard));
+                .onServer(0, VisualCheck::clearDlaYard));
     }
 
     /**
@@ -5229,7 +5229,7 @@ final class ShowcaseFeatures {
     }
 
     /** Hoofdstuk 69: de Frag Trigger van "DLA-2741" in de showcase (altijd hetzelfde nummer). */
-    static final java.util.UUID RAVEN_TRIGGER = java.util.UUID.nameUUIDFromBytes("imttech-showcase-raven-frag-trigger".getBytes());
+    static final java.util.UUID DLA_TRIGGER = java.util.UUID.nameUUIDFromBytes("imttech-showcase-dla-frag-trigger".getBytes());
 
     /** Hoofdstuk 67: het veldje van de armory (zie VisualCheck.buildArmoryAt). */
     static final BlockPos ARMORY_YARD = new BlockPos(-130, -61, 330);
@@ -5833,9 +5833,9 @@ final class ShowcaseFeatures {
         return new Vec3(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5);
     }
 
-    /** Een punt in de Biebia's Industries Tower, gemeten vanaf de hoek van het gebouw (zoals in generate_structure.py). */
+    /** Een punt in de DLA Tower, gemeten vanaf de hoek van het gebouw (zoals in generate_structure.py). */
     private static Vec3 towerPoint(double x, double y, double z) {
-        return new Vec3(BIEBIA_TOWER.getX() + x, BIEBIA_TOWER.getY() + y, BIEBIA_TOWER.getZ() + z);
+        return new Vec3(DLA_TOWER.getX() + x, DLA_TOWER.getY() + y, DLA_TOWER.getZ() + z);
     }
 
     /**
@@ -6051,7 +6051,7 @@ final class ShowcaseFeatures {
         var inventory = seppe.getInventory();
         inventory.selected = 0;
         inventory.setItem(0, new ItemStack(Items.COOKIE));
-        String[][] cards = {{"9", "Biebia's Industries Tower", "5"}, {"10", "Garage", "2"}};
+        String[][] cards = {{"9", "DLA Tower", "5"}, {"10", "Garage", "2"}};
         for (String[] card : cards) {
             ItemStack stack = new ItemStack(ModItems.KEYCARD.get());
             com.senne.imttech.logic.KeycardItem.write(stack, new com.senne.imttech.logic.KeycardData(
@@ -6525,18 +6525,18 @@ final class ShowcaseFeatures {
     }
 
     /**
-     * Biebia's drones in de hangar van de toren (hoofdstuk 25), van deze speler: weg met die van een vorige keer, de docks
+     * DLA's drones in de hangar van de toren (hoofdstuk 25), van deze speler: weg met die van een vorige keer, de docks
      * weer vrij, de kern zet er nieuwe op, en ze zijn van jou (alsof je de toren net gehackt hebt).
      */
     private static void towerDrones(net.minecraft.server.level.ServerPlayer player,
                                     com.senne.imttech.security.SecurityCoreBlockEntity core) {
         ServerLevel level = player.serverLevel();
-        net.minecraft.world.phys.AABB tower = new net.minecraft.world.phys.AABB(BIEBIA_TOWER).expandTowards(41, 110, 55);
+        net.minecraft.world.phys.AABB tower = new net.minecraft.world.phys.AABB(DLA_TOWER).expandTowards(41, 110, 55);
         for (com.senne.imttech.robot.GuardDroneEntity old : level.getEntitiesOfClass(com.senne.imttech.robot.GuardDroneEntity.class, tower)) {
             old.discard();
         }
         for (int x = 10; x <= 30; x += 4) {
-            if (level.getBlockEntity(BIEBIA_TOWER.offset(x, 34, 7)) instanceof com.senne.imttech.arsenal.DroneDockBlockEntity dock) {
+            if (level.getBlockEntity(DLA_TOWER.offset(x, 34, 7)) instanceof com.senne.imttech.arsenal.DroneDockBlockEntity dock) {
                 dock.setBot(null);
             }
         }
@@ -6928,7 +6928,7 @@ final class ShowcaseFeatures {
     }
 
     private static Vec3 towerCentre() {
-        return new Vec3(BIEBIA_TOWER.getX() + 20.5, BIEBIA_TOWER.getY() + 20, BIEBIA_TOWER.getZ() + 20.5);
+        return new Vec3(DLA_TOWER.getX() + 20.5, DLA_TOWER.getY() + 20, DLA_TOWER.getZ() + 20.5);
     }
 
     private static Supplier<KeyMapping> key(Supplier<KeyMapping> key) {
@@ -7079,7 +7079,7 @@ final class ShowcaseFeatures {
     /** Hoofdstuk 60: één bewaker twaalf blokken voor je, met zijn rug naar je toe, die een route van tien blokken breed loopt. */
     private static void spawnHitmanGuard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        RavenSoldierEntity soldier = com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get().create(level);
+        DlaSoldierEntity soldier = com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get().create(level);
         if (soldier == null) {
             return;
         }
@@ -7093,9 +7093,9 @@ final class ShowcaseFeatures {
 
     /** Hoofdstuk 60: de dichtstbijzijnde bewaker valt (zijn lichaam blijft liggen). */
     private static void dropHitmanGuard(ServerPlayer player) {
-        RavenSoldierEntity nearest = null;
-        for (RavenSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(RavenSoldierEntity.class,
-                player.getBoundingBox().inflate(40), RavenSoldierEntity::isAlive)) {
+        DlaSoldierEntity nearest = null;
+        for (DlaSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(DlaSoldierEntity.class,
+                player.getBoundingBox().inflate(40), DlaSoldierEntity::isAlive)) {
             if (nearest == null || soldier.distanceToSqr(player) < nearest.distanceToSqr(player)) {
                 nearest = soldier;
             }
@@ -7106,10 +7106,10 @@ final class ShowcaseFeatures {
     }
 
     /** Twee DLA-soldaten een eind voor je, met hun geweer, die jou als doelwit hebben. */
-    private static void spawnRavenSquad(ServerPlayer player) {
+    private static void spawnDlaSquad(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (int side = -1; side <= 1; side += 2) {
-            RavenSoldierEntity soldier = com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get().create(level);
+            DlaSoldierEntity soldier = com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get().create(level);
             if (soldier == null) {
                 continue;
             }

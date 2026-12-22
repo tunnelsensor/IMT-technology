@@ -50,7 +50,7 @@ import org.jetbrains.annotations.Nullable;
  *        cow        kist    Seppe
  *   toren          JIJ (0,0)          piramide
  *      laadstation, zonnepaneel, holotafel, relais+lamp    laserpoort
- *   koepel                                          Biebia's Industries Tower (ver naar het oosten)
+ *   koepel                                          DLA Tower (ver naar het oosten)
  *            zuid (+z)
  * </pre>
  */
@@ -89,8 +89,8 @@ final class ShowcaseScene {
     static final BlockPos DOME_POWER = new BlockPos(-22, -60, 19);
     static final BlockPos PYRAMID = new BlockPos(24, -60, -8);
     static final BlockPos IRON_TOWER = new BlockPos(-16, -60, -2);
-    /** De Biebia's Industries Tower: een hoek van het gebouw (41 x 110 x 41 blokken). */
-    static final BlockPos BIEBIA_TOWER = new BlockPos(90, -61, -20);
+    /** De DLA Tower: een hoek van het gebouw (41 x 110 x 41 blokken). */
+    static final BlockPos DLA_TOWER = new BlockPos(90, -61, -20);
     static final BlockPos HOME = new BlockPos(34, -60, 30);
     static final BlockPos MINE = new BlockPos(-34, -60, 26);
     /** Het midden van een dichte hut waar je je verstopt voor raiddrones (ze breken erin). */
@@ -100,12 +100,12 @@ final class ShowcaseScene {
     /** De zwarte doos in de romp van het wrak (plek 15, 2, 16 in crashed_satellite.nbt). */
     static final BlockPos BLACK_BOX = CRASH_SITE.offset(-1, 0, 0);
     /**
-     * Waar je voor de deur van de Biebia's Industries-bunker staat (de ingang kijkt naar het noorden, de bunker
+     * Waar je voor de deur van de DLA bunker staat (de ingang kijkt naar het noorden, de bunker
      * loopt de berg in naar het zuiden). Een plek (x, y, z) uit tools/generate_bunker.py ligt in
      * de wereld op (23 + x, -61 + y, 80 + z).
      */
-    static final BlockPos BIEBIA_BUNKER = new BlockPos(40, -60, 80);
-    /** Het Biebia's Industries-torentje van de demo (de warmtegenerator staat ernaast, het Raven-torentje rechts). */
+    static final BlockPos DLA_CLASSIC_BUNKER = new BlockPos(40, -60, 80);
+    /** Het DLA-torentje van de demo (de warmtegenerator staat ernaast, het DLA-torentje rechts). */
     static final BlockPos TURRET = new BlockPos(0, -60, 40);
     /**
      * De laserbrug (hoofdstuk 34): de middelste van drie brugzenders in de grond, aan de westkant van een gracht. De
@@ -203,10 +203,10 @@ final class ShowcaseScene {
         friend.onUpdateAbilities();
     }
 
-    /** De Biebia's Industries Tower komt later: dan zijn de stukken wereld waar hij komt al geladen. */
+    /** De DLA Tower komt later: dan zijn de stukken wereld waar hij komt al geladen. */
     static void placeTower() {
-        DevWorld.command("place template imttech:biebia_tower " + BIEBIA_TOWER.getX() + " "
-                + BIEBIA_TOWER.getY() + " " + BIEBIA_TOWER.getZ());
+        DevWorld.command("place template imttech:dla_tower " + DLA_TOWER.getX() + " "
+                + DLA_TOWER.getY() + " " + DLA_TOWER.getZ());
     }
 
     // ================================================================ Voor elke functie: opruimen
@@ -239,12 +239,12 @@ final class ShowcaseScene {
                         || e instanceof com.senne.imttech.raid.RaidDroneEntity
                         || e instanceof net.minecraft.world.entity.item.ItemEntity
                         || e instanceof net.minecraft.world.entity.projectile.AbstractArrow
-                        || e instanceof com.senne.imttech.raven.RavenSoldierEntity
+                        || e instanceof com.senne.imttech.dla.DlaSoldierEntity
                         || e instanceof com.senne.imttech.suit.MiniRocketEntity)) {
             entity.discard();
         }
         ImtServer.resetForShowcase(player);
-        // De torentjes van de demo weg, anders schiet het Raven-torentje ook in andere functies.
+        // De torentjes van de demo weg, anders schiet het DLA-torentje ook in andere functies.
         fill(level, TURRET.offset(-2, 0, -4), TURRET.offset(9, 1, 1), Blocks.AIR.defaultBlockState());
         level.getEntitiesOfClass(Husk.class, new AABB(TURRET).inflate(24)).forEach(Entity::discard);
 
@@ -446,7 +446,7 @@ final class ShowcaseScene {
 
     /**
      * De torentjes-demo: een raketturret met een volle warmtegenerator ernaast en 16 raketten erin (van jou), en
-     * rechts daarvan een laserturret van Biebia's aan een kern van niemand.
+     * rechts daarvan een laserturret van DLA's aan een kern van niemand.
      */
     static void buildTurrets(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -459,7 +459,7 @@ final class ShowcaseScene {
         if (level.getBlockEntity(TURRET.east()) instanceof com.senne.imttech.station.ChargerBlockEntity generator) {
             generator.fill(100_000);
         }
-        // Rechts een laserturret van Biebia's (hoofdstuk 54: het Raven-torentje is er niet meer), aan een kern van
+        // Rechts een laserturret van DLA's (hoofdstuk 54: het DLA-torentje is er niet meer), aan een kern van
         // niemand met een generator eronder: die schiet op iedereen, ook op jou.
         BlockPos laser = TURRET.offset(7, 0, -2);
         level.setBlockAndUpdate(laser, ModBlocks.SECURITY_TURRET.get().defaultBlockState());

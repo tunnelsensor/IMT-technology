@@ -424,7 +424,7 @@ public final class SecurityItemScenes {
         CompoundTag free = new CompoundTag();
         CompoundTag cuffed = who(null, false, true);
         s.idle(6);
-        s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, free, soldier);
+        s.actor("soldier", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, free, soldier);
         s.chapter("From behind");
         s.player("you", HowToSceneBuilder.UNTIL_END, 30, 180.0f, Map.of(EquipmentSlot.MAINHAND, cuffs), new Vec3(4.6, 1.0, 4.4), behind);
         s.idle(32);
@@ -434,7 +434,7 @@ public final class SecurityItemScenes {
                 "With *Handcuffs* you capture a player, a DLA soldier or a guard robot. Only *from behind*: hold right-click"
                         + " on him for about %s seconds.", HowToSceneBuilder.number(ImtConfig.Handcuffs.HOLD_SECONDS));
         s.idle(hold);
-        s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, cuffed, soldier);
+        s.actor("soldier", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 180.0f, cuffed, soldier);
         s.sound(SoundEvents.CHAIN_PLACE, 0.6f, 1.0f);
         s.idle(75);
 
@@ -454,7 +454,7 @@ public final class SecurityItemScenes {
         Vec3 himTo = youTo.add(WeaponScenes.ahead(west).scale(gap));
         int walk = 50;
         s.player("you", HowToSceneBuilder.UNTIL_END, walk, west, Map.of(EquipmentSlot.MAINHAND, cuffs), youFrom, youTo);
-        s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, walk, west, cuffed, himFrom, himTo);
+        s.actor("soldier", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, walk, west, cuffed, himFrom, himTo);
         // Ze lopen naar links: de ballon rechts, anders stond hij voor de soldaat.
         s.text(walk + 60, himTo.add(0, 2.1, 0), Side.RIGHT,
                 "Whoever cuffs him holds on: he stands right in front of you, back to you, and comes along exactly as you walk"
@@ -475,7 +475,7 @@ public final class SecurityItemScenes {
         s.idle(6);
         s.rightClick(himTo.add(0, 1.1, 0), key);
         s.idle(14);
-        s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, west, free, himTo);
+        s.actor("soldier", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, west, free, himTo);
         s.sound(SoundEvents.CHAIN_BREAK, 0.6f, 1.2f);
         s.text(110, himTo.add(0, 2.1, 0), Side.RIGHT,
                 "A *Handcuff Key* opens them, and you get the cuffs back. Or he struggles free: %s seconds of sneaking, and"

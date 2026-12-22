@@ -1,31 +1,31 @@
 """
-Bouwt de Biebia's Industries-bunker als Minecraft-structuurbestand (.nbt).
+Bouwt de DLA-bunker als Minecraft-structuurbestand (.nbt).
 
 Gebruik (vanuit de hoofdmap van het project):
     python tools/generate_bunker.py
 
-Het resultaat komt in src/main/resources/data/imttech/structure/biebia_bunker.nbt.
+Het resultaat komt in src/main/resources/data/imttech/structure/dla_classic_bunker.nbt.
 
-Een geheime Raven-basis, uitgehakt in een berg (zoals in The Winter Soldier). De mod zoekt
+Een geheime DLA-basis, uitgehakt in een berg (zoals in The Winter Soldier). De mod zoekt
 zelf een steile berghelling en zet hem daar zo neer dat de ingang in de rotswand zit en de
-rest ín de berg (zie BiebiaBunkerStructure). Wat je vindt, van voor naar achter:
+rest ín de berg (zie DlaClassicBunkerStructure). Wat je vindt, van voor naar achter:
 
-- de INGANG: een uitsparing in de rots, een betonnen gevel met het rode Raven-embleem, en
-  links en rechts van de deur een Raven-torentje op een zuil;
+- de INGANG: een uitsparing in de rots, een betonnen gevel met het rode DLA-embleem, en
+  links en rechts van de deur een DLA-torentje op een zuil;
 - de GANG met een controlepost (een bureau en een soldaat);
-- de GROTE HAL: zuilen, kratten met voorraden, Raven-vaandels, een kaartentafel, soldaten en
+- de GROTE HAL: zuilen, kratten met voorraden, DLA-vaandels, een kaartentafel, soldaten en
   een torentje op een verhoging achterin;
 - links de SLAAPZAAL (bedden, kisten), rechts de REACTORKAMER: twee warmtegeneratoren in een
   bak lava achter glas. Hun kabels lopen zichtbaar over het plafond van de hal en verdwijnen
   achterin in de muur, naar...
 - ...de KLUISGANG, met twee rode laserwanden (drie rijen hoog). Die staan aan zolang de
   reactor stroom geeft: knip de kabels door of sloop de generatoren, en ze gaan uit;
-- de KLUIS: twee kisten met Raven-onderdelen (altijd een paar), een cryo-cel (Winter Soldier)
+- de KLUIS: twee kisten met DLA-onderdelen (altijd een paar), een cryo-cel (Winter Soldier)
   en twee torentjes.
 
 Soldaten staan er niet als blokken in, maar als "data-markeringen" (een structuurblok met de
-tekst raven_soldier). Bij het bouwen van de wereld zet de mod daar een Raven-soldaat neer die
-nooit verdwijnt (zie BiebiaBunkerPiece).
+tekst dla_soldier). Bij het bouwen van de wereld zet de mod daar een DLA-soldaat neer die
+nooit verdwijnt (zie DlaClassicBunkerPiece).
 
 De voorkant (de ingang) ligt aan de kant z = 0 en kijkt naar -z (noord); de bunker loopt naar
 +z de berg in. Laag y = 0 is de vloer, y = 1 de eerste laag lucht. Blokken die we hier niet
@@ -35,19 +35,19 @@ from pathlib import Path
 
 from generate_structure import DATA_VERSION, Double, Int, write_nbt
 
-OUT = Path(__file__).resolve().parent.parent / "src" / "main" / "resources" / "data" / "imttech" / "structure" / "biebia_bunker.nbt"
+OUT = Path(__file__).resolve().parent.parent / "src" / "main" / "resources" / "data" / "imttech" / "structure" / "dla_classic_bunker.nbt"
 
 SIZE_X, SIZE_Y, SIZE_Z = 35, 8, 44
 MID = 17
 
-LOOT_VAULT = "imttech:chests/raven_vault"
-LOOT_BARRACKS = "imttech:chests/raven_barracks"
-LOOT_SUPPLIES = "imttech:chests/raven_supplies"
+LOOT_VAULT = "imttech:chests/dla_vault"
+LOOT_BARRACKS = "imttech:chests/dla_barracks"
+LOOT_SUPPLIES = "imttech:chests/dla_supplies"
 
 # Waar dingen staan die de gametest nakijkt.
 VAULT_CHESTS = [(13, 1, 42), (21, 1, 42)]
 LASER_ROWS = [32, 35]
-SOLDIER = "raven_soldier"
+SOLDIER = "dla_soldier"
 
 POWER_BLOCKS = {"imttech:cable", "imttech:laser_emitter", "imttech:heat_generator"}
 
@@ -92,12 +92,12 @@ def air(x0, y0, z0, x1, y1, z1):
 
 def soldier(x, y, z, route=None):
     """
-    Hier komt bij het bouwen van de wereld een Raven-soldaat (zie BiebiaBunkerPiece). Hoofdstuk 60 (bewakers zoals in
+    Hier komt bij het bouwen van de wereld een DLA-soldaat (zie DlaClassicBunkerPiece). Hoofdstuk 60 (bewakers zoals in
     Hitman): met een route (plekken (x, z) op dezelfde hoogte) loopt hij die rond en kijkt hij bij elk punt even om zich
     heen; zonder route staat hij op zijn post (in de bunker heeft sinds 8 november elke soldaat een route, zie
     check_routes). De route staat als verschuivingen in de markering
-    ("raven_soldier;2,0,0;2,0,5"), zodat ze meeschuiven met shift() in de bunker-kamers (tools/bouwwereld.py) en de mod ze mee kan
-    draaien met het stuk (RavenRoutes).
+    ("dla_soldier;2,0,0;2,0,5"), zodat ze meeschuiven met shift() in de bunker-kamers (tools/bouwwereld.py) en de mod ze mee kan
+    draaien met het stuk (DlaRoutes).
     """
     put(x, y, z, "minecraft:structure_block", {"mode": "data"},
         {"id": "minecraft:structure_block", "mode": "DATA", "metadata": marker_text(SOLDIER, x, z, route)})
@@ -144,9 +144,9 @@ def check_routes(name):
 
 
 def entry(x, y, z):
-    """De ingang van de bunker (hoofdstuk 60, stap 4): hier komt de versterking binnen (zie RavenSites)."""
+    """De ingang van de bunker (hoofdstuk 60, stap 4): hier komt de versterking binnen (zie DlaSites)."""
     put(x, y, z, "minecraft:structure_block", {"mode": "data"},
-        {"id": "minecraft:structure_block", "mode": "DATA", "metadata": "raven_entry"})
+        {"id": "minecraft:structure_block", "mode": "DATA", "metadata": "dla_entry"})
 
 
 def marker_text(kind, x, z, route=None):
@@ -155,7 +155,7 @@ def marker_text(kind, x, z, route=None):
 
 
 def turret(x, y, z):
-    """Een laserturret (hoofdstuk 54: er is geen Raven-torentje meer); via de kabel in de vloer hangt hij aan de kern."""
+    """Een laserturret (hoofdstuk 54: er is geen DLA-torentje meer); via de kabel in de vloer hangt hij aan de kern."""
     put(x, y, z, "imttech:security_turret", {"enabled": "true"})
 
 
@@ -178,7 +178,7 @@ def barrel(x, y, z):
 
 
 def banner(x, y, z, facing):
-    """Een rood Raven-vaandel met een zwarte schedel en rand, aan de muur."""
+    """Een rood DLA-vaandel met een zwarte schedel en rand, aan de muur."""
     put(x, y, z, "minecraft:red_wall_banner", {"facing": facing},
         {"id": "minecraft:banner", "patterns": [
             {"color": "black", "pattern": "minecraft:skull"},
@@ -216,7 +216,7 @@ def build_entrance():
     # De deuropening met een zwarte omlijsting.
     fill(MID - 2, 1, 3, MID + 2, 5, 3, TRIM)
     air(MID - 1, 1, 3, MID + 1, 4, 3)
-    # Het Raven-embleem boven de deur: een schedel met tentakels, rood op zwart.
+    # Het DLA-embleem boven de deur: een schedel met tentakels, rood op zwart.
     fill(MID - 2, 6, 3, MID + 2, 6, 3, BLACK)
     for x in (MID - 2, MID, MID + 2):
         put(x, 6, 3, RED)
@@ -273,7 +273,7 @@ def build_hall():
     put(MID - 1, 1, 20, "minecraft:cartography_table")
     put(MID + 1, 1, 20, "minecraft:cartography_table")
     put(MID, 1, 20, "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"})
-    # Raven-vaandels aan de voor- en achtermuur.
+    # DLA-vaandels aan de voor- en achtermuur.
     for x in (MID - 5, MID + 5):
         banner(x, 4, z1, "north")
         banner(x, 4, z0, "south")
@@ -374,7 +374,7 @@ def build_vault():
     put(MID, 1, 41, "minecraft:light_blue_stained_glass")
     put(MID, 2, 41, "minecraft:light_blue_stained_glass")
     put(MID, 3, 41, "minecraft:iron_block")
-    # Wat Raven nog meer weggestopt heeft.
+    # Wat DLA nog meer weggestopt heeft.
     put(x0, 1, 42, "minecraft:gold_block")
     put(x1, 1, 42, "minecraft:gold_block")
     for x in (x0 + 2, x1 - 2):
@@ -408,12 +408,12 @@ def route(*points):
 def wire_reactor():
     """
     De stroomkast in de hoek van de reactorkamer (jouw wens, 27 september: alle torentjes op
-    stroom, en een kast met schakelaars op een goed bewaakte plek). Een Raven-torentje en een
+    stroom, en een kast met schakelaars op een goed bewaakte plek). Een DLA-torentje en een
     soldaat staan ernaast.
 
     - noordkant (de kant van de lavabak): de stroom van de twee generatoren, langs de oostmuur;
     - boven: de laserwanden in de kluisgang (de kabel onder het plafond door de hal);
-    - onder: de vijf Raven-torentjes (en die in de reactorkamer), in de vloer door de hele bunker.
+    - onder: de vijf DLA-torentjes (en die in de reactorkamer), in de vloer door de hele bunker.
     """
     cabinet = (33, 1, 26)
     put(*cabinet, "imttech:power_cabinet", {"facing": "west"})
@@ -477,7 +477,7 @@ def to_nbt():
 
 if __name__ == "__main__":
     build()
-    check_routes("biebia_bunker")
+    check_routes("dla_classic_bunker")
     write_nbt(OUT, to_nbt())
     soldiers = sum(1 for b in blocks.values() if b[0] == "minecraft:structure_block" and b[2]["metadata"].startswith(SOLDIER))
     print(f"geschreven: {OUT} ({len(blocks)} blokken, {soldiers} soldaten)")

@@ -113,15 +113,15 @@ public class LaserWallBlock extends Block {
     }
 
     /**
-     * Staat deze wand in een Biebia's Industries Tower die van jou is (of van je team)? Dan loop je er gewoon
+     * Staat deze wand in een DLA Tower die van jou is (of van je team)? Dan loop je er gewoon
      * doorheen. Een toren van niemand, of een wand buiten een toren: dan brand je.
      */
     private static boolean friendOfTheTower(ServerLevel level, BlockPos pos, LivingEntity entity) {
         var core = com.senne.imttech.security.SecurityCores.coreAt(level, pos);
-        if (entity instanceof com.senne.imttech.raven.RavenSoldierEntity) {
-            // Hoofdstuk 54: de bewakers van Biebia's lopen door de wanden van hun eigen toren of bunker (van niemand); in
+        if (entity instanceof com.senne.imttech.dla.DlaSoldierEntity) {
+            // Hoofdstuk 54: de bewakers van DLA's lopen door de wanden van hun eigen toren of bunker (van niemand); in
             // een gehackte toren (van jou) branden ze net als ieder ander. Hoofdstuk 117: een plek zonder kern is niet
-            // meer vanzelf van Biebia (een kern met een zone reikt alleen nog tot zijn zone): daar alleen in een gebouw
+            // meer vanzelf van DLA (een kern met een zone reikt alleen nog tot zijn zone): daar alleen in een gebouw
             // van deze mod (waarvan de kern nu niet geladen is), anders branden ze ook aan jouw wand buiten je zone.
             return core == null ? com.senne.imttech.security.BaseTrust.inBuilding(level, pos) : core.ownerId() == null;
         }

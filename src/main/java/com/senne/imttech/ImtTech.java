@@ -106,7 +106,7 @@ public class ImtTech {
         com.senne.imttech.alarm.AlarmSpeakers.register(modEventBus);
 
         modEventBus.addListener(ModEntities::registerAttributes);
-        // Een trechter kan raketten in een Biebia's Industries-torentje doen.
+        // Een trechter kan raketten in een DLA-torentje doen.
         modEventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                         ModBlockEntities.TURRET.get(), (turret, side) -> turret.kind().usesAmmo() ? turret.ammo() : null));
@@ -270,7 +270,7 @@ public class ImtTech {
         // Hoofdstuk 94: camerabeelden van overal (de wereld rond de camera's die je bekijkt naar je spel sturen), en het net
         // van een kern geladen houden zolang iemand het gebruikt (een camera aan een lange kabel blijft eraan hangen).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.NetworkKeeper::onServerTick);
-        // Hoofdstuk 165b: de nieuwe bunker van Biebia's draait helemaal zolang er een speler in is.
+        // Hoofdstuk 165b: de nieuwe bunker van DLA's draait helemaal zolang er een speler in is.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.structures.BuildingKeeper::onServerTick);
         // Hoofdstuk 158: een Interdimensional Transmitter met stroom houdt zijn stuk wereld en dat van zijn kern draaiend.
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.lan.Transmitters::onServerTick);
@@ -408,19 +408,19 @@ public class ImtTech {
         // lava (vuur: zie FireBlockMixin).
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.security.zone.Zones::onExplosion);
         // Hoofdstuk 60: lawaai dat de bewakers horen (rennen, blokken, deuren, vallen, ontploffingen).
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Noises::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Noises::onBlockBreak);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Noises::onRightClickBlock);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Noises::onFall);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Noises::onExplosion);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.RavenSites::onServerTick);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Noises::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Noises::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Noises::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Noises::onFall);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Noises::onExplosion);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.DlaSites::onServerTick);
         // Hoofdstuk 60, stap 5: een dode soldaat laat een lichaam liggen met zijn buit erin.
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Bodies::onLivingDrops);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Bodies::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Bodies::onLivingDrops);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Bodies::onServerStopped);
         // 8 november: met een zwaard langs achter een bewaker neersteken (stil, in één keer).
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Takedown::onAttack);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Takedown::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(com.senne.imttech.raven.Takedown::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Takedown::onAttack);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Takedown::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.senne.imttech.dla.Takedown::onServerStopped);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.security.zone.Zones::onPiston);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.security.zone.Zones::onMobGriefing);
         NeoForge.EVENT_BUS.addListener(com.senne.imttech.security.zone.Zones::onFluidPlace);

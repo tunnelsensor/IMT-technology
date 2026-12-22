@@ -173,13 +173,13 @@ public final class ArmorScenes {
         s.chapter("DLA soldiers");
         Vec3 soldier = new Vec3(3.6, 1.0, 3.0);
         CompoundTag data = new CompoundTag();
-        data.put("Vest", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, com.senne.imttech.armor.Vests.ravenVest(
+        data.put("Vest", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, com.senne.imttech.armor.Vests.dlaVest(
                 net.minecraft.util.RandomSource.create(109), ItemStack.EMPTY)).getOrThrow());
-        s.actor("soldier", ModEntities.RAVEN_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 225.0f, data, soldier);
+        s.actor("soldier", ModEntities.DLA_SOLDIER.get(), HowToSceneBuilder.UNTIL_END, 0, 225.0f, data, soldier);
         s.idle(10);
         s.text(140, soldier.add(0, 2.2, 0), Side.RIGHT,
                 "Some *DLA soldiers* wear a vest too (%s %% of them), with plates: aim for the head. After the fight, their vest"
-                        + " lies in their body.", HowToSceneBuilder.number(Math.round(ImtConfig.Armor.RAVEN_VEST_CHANCE * 100)));
+                        + " lies in their body.", HowToSceneBuilder.number(Math.round(ImtConfig.Armor.DLA_VEST_CHANCE * 100)));
         s.idle(145);
         return List.of(s.build());
     }

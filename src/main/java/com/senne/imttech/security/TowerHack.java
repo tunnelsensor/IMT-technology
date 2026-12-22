@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * De Biebia's Industries Tower overnemen met een laptop.
+ * De DLA Tower overnemen met een laptop.
  *
  * 1. Je klikt met de laptop op de beveiligingskern: je zet hem opengeklapt bovenop de kern
  *    (HackingLaptopBlock) en de hack begint. Het alarm gaat af, en alle beveiligingsdrones van de
@@ -185,7 +185,7 @@ public final class TowerHack {
                     drone -> corePos.equals(drone.home()))) {
                 drone.setTarget(player);
             }
-            // Biebia's security drones (hoofdstuk 25) krijgen de opdracht "alarm": ze komen kijken.
+            // DLA's security drones (hoofdstuk 25) krijgen de opdracht "alarm": ze komen kijken.
             com.senne.imttech.robot.TowerDrones.alarm(level, core, player);
             com.senne.imttech.robot.TowerRobots.alarm(level, core, player);
         }
@@ -332,7 +332,7 @@ public final class TowerHack {
             core.logEvent(com.senne.imttech.security.os.EventLog.Type.SYSTEM, forwards + (forwards == 1 ? " device of this system is"
                     : " devices of this system are") + " forwarded to other systems: see the app Forward");
         }
-        // Biebia's drones (hoofdstuk 25) zijn nu van jou.
+        // DLA's drones (hoofdstuk 25) zijn nu van jou.
         com.senne.imttech.robot.TowerDrones.handOver(level, core, player);
         com.senne.imttech.robot.TowerRobots.handOver(level, core, player); // en zijn bewakersrobots (hoofdstuk 60)
         level.playSound(null, corePos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.4f);

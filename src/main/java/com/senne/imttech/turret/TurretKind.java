@@ -14,10 +14,10 @@ import net.minecraft.util.StringRepresentable;
  * - ROCKET:   raketten als munitie, en een laser. Hangt hij met een netwerkkabel aan jouw kern, dan volgt hij de regels
  *             van die kern (de app Access); los werkt hij op zichzelf: monsters, en spelers alleen met PvP.
  * - SECURITY: de <b>Laser Turret</b>: alleen een laser. Hij hoort altijd bij een beveiligingskern (via zijn netwerkkabel)
- *             en schiet op wie die kern een indringer noemt: in de Biebia's Industries Tower en de bunker is dat iedereen
+ *             en schiet op wie die kern een indringer noemt: in de DLA Tower en de bunker is dat iedereen
  *             (de kern is van niemand tot je hem hackt), bij jou wat je in de app Access instelt.
  *
- * Het oude Raven-torentje van de bunker is sinds hoofdstuk 54 ook een laserturret (het blok raven_turret bestaat nog
+ * Het oude DLA-torentje van de bunker is sinds hoofdstuk 54 ook een laserturret (het blok dla_turret bestaat nog
  * voor oude werelden en gedraagt zich precies zo).
  *
  * ALLE torentjes hebben stroom van het net nodig (jouw wens, 27 september): zonder stroom

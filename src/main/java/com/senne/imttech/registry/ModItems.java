@@ -187,7 +187,7 @@ public final class ModItems {
                     com.senne.imttech.workbench.SuitModuleItem.Kind.MAGAZINE, properties),
             new Item.Properties().rarity(Rarity.RARE));
 
-    /** Mini-raketten voor op de borstplaat (te maken met een Raven-onderdeel). */
+    /** Mini-raketten voor op de borstplaat (te maken met een DLA-onderdeel). */
     public static final DeferredItem<RocketPackItem> ROCKET_PACK = ITEMS.registerItem("rocket_pack",
             RocketPackItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
@@ -198,8 +198,8 @@ public final class ModItems {
     /** Het automatische torentje, en de raketten die je erin stopt. */
     public static final DeferredItem<BlockItem> ROCKET_TURRET = ITEMS.registerSimpleBlockItem("rocket_turret",
             ModBlocks.ROCKET_TURRET, new Item.Properties().rarity(Rarity.EPIC));
-    public static final DeferredItem<BlockItem> RAVEN_TURRET = ITEMS.registerSimpleBlockItem("raven_turret",
-            ModBlocks.RAVEN_TURRET, new Item.Properties().rarity(Rarity.RARE));
+    public static final DeferredItem<BlockItem> DLA_TURRET = ITEMS.registerSimpleBlockItem("dla_turret",
+            ModBlocks.DLA_TURRET, new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> SECURITY_TURRET = ITEMS.registerSimpleBlockItem("security_turret",
             ModBlocks.SECURITY_TURRET, new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> SECURITY_CAMERA = ITEMS.registerSimpleBlockItem("security_camera",
@@ -276,7 +276,7 @@ public final class ModItems {
             "block_reinforcer", com.senne.imttech.breach.BlockReinforcerItem::new, new Item.Properties().stacksTo(1));
     /** Een Reinforcement Plate (hoofdstuk 44): wat de Block Reinforcer per blok verbruikt (ijzer en obsidiaan). */
     public static final DeferredItem<Item> REINFORCEMENT_PLATE = ITEMS.registerSimpleItem("reinforcement_plate");
-    /** Handboeien (hoofdstuk 48): rechtsklik twee seconden vasthouden op een speler, een Raven-soldaat of een guard robot. */
+    /** Handboeien (hoofdstuk 48): rechtsklik twee seconden vasthouden op een speler, een DLA-soldaat of een guard robot. */
     public static final DeferredItem<com.senne.imttech.cuffs.HandcuffsItem> HANDCUFFS = ITEMS.registerItem(
             "handcuffs", com.senne.imttech.cuffs.HandcuffsItem::new, new Item.Properties().stacksTo(16));
     /** De sleutel van de handboeien (hoofdstuk 48): rechtsklik op wie geboeid is, en hij is los. */
@@ -323,7 +323,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem("light_switch",
             ModBlocks.LIGHT_SWITCH, new Item.Properties());
 
-    /** De laptop waarmee je de beveiliging van een Biebia's Industries Tower hackt. */
+    /** De laptop waarmee je de beveiliging van een DLA Tower hackt. */
     public static final DeferredItem<com.senne.imttech.security.HackingLaptopItem> HACKING_LAPTOP = ITEMS.registerItem(
             "hacking_laptop", com.senne.imttech.security.HackingLaptopItem::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
@@ -347,15 +347,15 @@ public final class ModItems {
     public static final DeferredItem<Item> ROCKET_AMMO = ITEMS.registerSimpleItem("rocket_ammo",
             new Item.Properties());
 
-    // ---------------------------------------------------------------- Raven
+    // ---------------------------------------------------------------- DLA
 
-    /** Raven-tech uit de bunker: nodig voor het raketpakket en de torentjes. */
-    public static final DeferredItem<Item> RAVEN_CIRCUIT = ITEMS.registerSimpleItem("raven_circuit",
+    /** DLA-tech uit de bunker: nodig voor het raketpakket en de torentjes. */
+    public static final DeferredItem<Item> DLA_CIRCUIT = ITEMS.registerSimpleItem("dla_circuit",
             new Item.Properties().rarity(Rarity.RARE));
 
-    /** Om een Raven-soldaat neer te zetten (creative). */
-    public static final DeferredItem<DeferredSpawnEggItem> RAVEN_SOLDIER_SPAWN_EGG = ITEMS.register(
-            "raven_soldier_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.RAVEN_SOLDIER, 0x18191C, 0xCD2020,
+    /** Om een DLA-soldaat neer te zetten (creative). */
+    public static final DeferredItem<DeferredSpawnEggItem> DLA_SOLDIER_SPAWN_EGG = ITEMS.register(
+            "dla_soldier_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.DLA_SOLDIER, 0x18191C, 0xCD2020,
                     new Item.Properties()));
 
     /** Hoofdstuk 21: een guard robot met willekeurige onderdelen (creative). */

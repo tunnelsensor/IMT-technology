@@ -178,7 +178,7 @@ public final class Bugs162GameTests {
     }
 
     /**
-     * Nalezing van hoofdstuk 162: de Raven-bunker die de wereld bouwt, bestaat uit zalen (hoofdstuk 51), en de stroom komt uit
+     * Nalezing van hoofdstuk 162: de DLA-bunker die de wereld bouwt, bestaat uit zalen (hoofdstuk 51), en de stroom komt uit
      * het reactorstuk. Daar ontbrak het knooppunt boven de twee generatoren (en het torentje op de zuil had geen kabel): de
      * kern, de torentjes en de laserwanden van elke gebouwde bunker hadden geen stroom, en sinds hoofdstuk 162 kun je een kern
      * zonder stroom niet hacken. De andere tests van de bunker zetten het oude bestand in één stuk neer, dat wel klopte. Deze
@@ -240,8 +240,8 @@ public final class Bugs162GameTests {
             core.powerTick(level);
             check(!core.isOnline(), "Zonder de twee stukken kabel heeft de kern toch stroom (de test doet geen oude bunker na)");
             // Het reactorstuk zoals de wereld het neerzette (hier zonder draaien, op de plek van de test).
-            var piece = new com.senne.imttech.raven.BiebiaBunkerPiece(level.getStructureManager(),
-                    com.senne.imttech.raven.BiebiaBunkerPiece.REACTOR, origin, net.minecraft.world.level.block.Rotation.NONE);
+            var piece = new com.senne.imttech.dla.DlaClassicBunkerPiece(level.getStructureManager(),
+                    com.senne.imttech.dla.DlaClassicBunkerPiece.REACTOR, origin, net.minecraft.world.level.block.Rotation.NONE);
             int added = piece.addMissingCables(level);
             check(added == 6, "Er kwamen " + added + " stukken kabel bij in plaats van 6 (drie plekken, stroom en netwerk)");
             core.powerTick(level);

@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
- * Eén stuk van een toren uit kamers (hoofdstuk 51): een bestand uit data/imttech/structure/tower/ (de lobby, een
+ * Eén stuk van een toren uit kamers (hoofdstuk 51): een bestand uit data/imttech/structure/dla_tower/ (de lobby, een
  * tussenverdieping of de top), gedraaid zoals de hele toren. Alle stukken van één toren delen dezelfde hoek en dezelfde
  * x en z; alleen de hoogte verschilt (zie TowerLayout.baseOf).
  */
@@ -31,7 +31,7 @@ public class TowerPiece extends TemplateStructurePiece {
     }
 
     public static ResourceLocation template(String room) {
-        return ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "tower/" + room);
+        return ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "dla_tower/" + room);
     }
 
     static StructurePlaceSettings settings(Rotation rotation) {
@@ -46,17 +46,17 @@ public class TowerPiece extends TemplateStructurePiece {
 
     @Override
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
-        // Biebia's drones komen via de docks in de hangar (zie TowerDrones); sinds hoofdstuk 54 staan er wel soldaten:
+        // DLA's drones komen via de docks in de hangar (zie TowerDrones); sinds hoofdstuk 54 staan er wel soldaten:
         // gewone (zoals in de bunker) en bewakers met een keycard van de toren op zak (zie TowerGuards).
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        // Hoofdstuk 60: achter het woord kan een route staan (zie RavenRoutes), gedraaid zoals dit stuk.
-        java.util.List<BlockPos> route = com.senne.imttech.raven.RavenRoutes.route(name, pos, placeSettings.getRotation());
-        if (com.senne.imttech.raven.RavenRoutes.isSoldier(name)) {
-            com.senne.imttech.raven.BiebiaBunkerPiece.spawnSoldier(level, pos, random, route);
-        } else if (com.senne.imttech.raven.RavenRoutes.isGuard(name)) {
+        // Hoofdstuk 60: achter het woord kan een route staan (zie DlaRoutes), gedraaid zoals dit stuk.
+        java.util.List<BlockPos> route = com.senne.imttech.dla.DlaRoutes.route(name, pos, placeSettings.getRotation());
+        if (com.senne.imttech.dla.DlaRoutes.isSoldier(name)) {
+            com.senne.imttech.dla.DlaClassicBunkerPiece.spawnSoldier(level, pos, random, route);
+        } else if (com.senne.imttech.dla.DlaRoutes.isGuard(name)) {
             TowerGuards.spawnGuard(level, pos, random, route);
-        } else if (com.senne.imttech.raven.RavenRoutes.isEntry(name)) {
-            com.senne.imttech.raven.RavenSites.placeEntry(level, pos);
+        } else if (com.senne.imttech.dla.DlaRoutes.isEntry(name)) {
+            com.senne.imttech.dla.DlaSites.placeEntry(level, pos);
         }
     }
 }

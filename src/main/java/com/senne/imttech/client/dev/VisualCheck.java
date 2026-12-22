@@ -276,11 +276,11 @@ public final class VisualCheck {
             t.onServer(0, DevWorld::wearGlasses);
         }
 
-        // --- De Biebia's Industries-bunker in een (zelfgebouwde) berg: van buiten, en dan kamer voor kamer.
+        // --- De DLA bunker in een (zelfgebouwde) berg: van buiten, en dan kamer voor kamer.
         // De ingang staat op (20, -60, 100) en kijkt naar het noorden; de bunker loopt naar het
         // zuiden. Een plek in het bestand (x, y, z) ligt in de wereld op (3 + x, -61 + y, 100 + z).
         if (want("bunker")) {
-            t.onServer(0, player -> DevWorld.placeBiebiaBunker(player.serverLevel(), new BlockPos(20, -60, 100)));
+            t.onServer(0, player -> DevWorld.placeDlaClassicBunker(player.serverLevel(), new BlockPos(20, -60, 100)));
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
             t.view(40, 20.5, -52, 76, 0, 12);
             t.shot(20, "b01_bunker_outside");
@@ -303,7 +303,7 @@ public final class VisualCheck {
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
         }
 
-        // --- De beveiliging van de Biebia's Industries Tower: een kern met twee torentjes, en de drones die hij
+        // --- De beveiliging van de DLA Tower: een kern met twee torentjes, en de drones die hij
         // de lucht in stuurt. Eerst van niemand (rood), dan "gehackt" door jou (groen en blauw).
         if (want("security")) {
             BlockPos core = new BlockPos(-40, -60, 60);
@@ -359,7 +359,7 @@ public final class VisualCheck {
             t.shot(15, "k026_hack_restored");
             t.waitUntil(600, () -> said.test("Still possible"));
             t.shot(5, "k03_hack_login");
-            t.waitUntil(600, () -> said.test("- Biebia"));
+            t.waitUntil(600, () -> said.test("- DLA"));
             t.shot(5, "k035_hack_readme");
             t.shot(70, "k04_hack_shell");
             t.waitUntil(900, () -> Minecraft.getInstance().screen instanceof com.senne.imttech.client.HackScreen hack
@@ -812,7 +812,7 @@ public final class VisualCheck {
             String[] said = {
                     "hoeveel energie heb ik nog",
                     "zet nachtzicht aan en scan naar ertsen",
-                    "onthoud dat mijn basis Biebia Hoeve heet",
+                    "onthoud dat mijn basis DLA Hoeve heet",
                     "hoe heet mijn basis?",
                     "doe iets met de ding",
                     "send the drones after that zombie",
@@ -866,16 +866,16 @@ public final class VisualCheck {
             t.close(0);
         }
 
-        // --- De HomeChargingPad (was: Landing Pad) op de Biebia's Industries Tower: van buiten, van onderen, en tijdens het
+        // --- De HomeChargingPad (was: Landing Pad) op de DLA Tower: van buiten, van onderen, en tijdens het
         //     vliegen. Sinds hoofdstuk 140 staat er geen groen ruitje met de afstand meer in je HUD: p03 en p04 laten zien
         //     dat het weg is, ook met het platform op je lijst.
         if (want("pad")) {
-            int x = BIEBIA_TOWER.getX();
-            int y = BIEBIA_TOWER.getY();
-            int z = BIEBIA_TOWER.getZ();
+            int x = DLA_TOWER.getX();
+            int y = DLA_TOWER.getY();
+            int z = DLA_TOWER.getZ();
             Vec3 pad = new Vec3(x + 35.5, y + 100, z + 20.5);
             t.view(0, x + 20.5, y + 40, z - 40, 0, 0);
-            t.command(60, "place template imttech:biebia_tower " + x + " " + y + " " + z);
+            t.command(60, "place template imttech:dla_tower " + x + " " + y + " " + z);
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
             t.view(40, x + 62, y + 108, z + 2, 0, 0);
             t.lookAt(2, pad);
@@ -1568,20 +1568,20 @@ public final class VisualCheck {
             t.step(0, () -> com.senne.imttech.lan.LanGrid.overrideRequired(false));
         }
 
-        // --- De Biebia's Industries Tower: van buiten (drie kanten, en 's nachts) en elke verdieping van binnen.
+        // --- De DLA Tower: van buiten (drie kanten, en 's nachts) en elke verdieping van binnen.
         if (want("tower")) {
             tower(t);
         }
 
-        // --- De zes bewakingscamera's van de Biebia's Industries Tower op de bewakingsmuur (jij neemt de kern even
+        // --- De zes bewakingscamera's van de DLA Tower op de bewakingsmuur (jij neemt de kern even
         // over), en het grote beeld van de lobby en de kluis.
         if (want("towercams")) {
-            int x = BIEBIA_TOWER.getX();
-            int y = BIEBIA_TOWER.getY();
-            int z = BIEBIA_TOWER.getZ();
+            int x = DLA_TOWER.getX();
+            int y = DLA_TOWER.getY();
+            int z = DLA_TOWER.getZ();
             BlockPos core = new BlockPos(x + 10, y + 57, z + 20);
             t.view(0, x + 20.5, y + 40, z - 40, 0, 0);
-            t.command(60, "place template imttech:biebia_tower " + x + " " + y + " " + z);
+            t.command(60, "place template imttech:dla_tower " + x + " " + y + " " + z);
             t.view(20, x + 12.5, y + 57, z + 20.5, 270, 0);
             t.onServer(100, player -> {
                 ServerLevel level = player.serverLevel();
@@ -1616,13 +1616,13 @@ public final class VisualCheck {
         }
 
         // --- Een DLA-soldaat van dichtbij: in rust en met zijn geweer in de aanslag.
-        if (want("raven")) {
+        if (want("dla")) {
             t.view(0, 60.5, -60, 60.5, 180, 5);
             t.onServer(20, player -> {
                 ServerLevel level = player.serverLevel();
-                Entity calm = DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
+                Entity calm = DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(),
                         new BlockPos(59, -60, 57), 0);
-                Entity aiming = DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
+                Entity aiming = DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(),
                         new BlockPos(62, -60, 57), 0);
                 for (Entity soldier : new Entity[] {calm, aiming}) {
                     if (soldier instanceof net.minecraft.world.entity.Mob mob) {
@@ -1636,11 +1636,11 @@ public final class VisualCheck {
                 }
             });
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
-            t.shot(20, "h01_raven_front");
+            t.shot(20, "h01_dla_front");
             t.view(0, 66.5, -60, 58.5, 90, 5);
-            t.shot(20, "h02_raven_side");
+            t.shot(20, "h02_dla_side");
             t.view(0, 60.5, -60, 53.5, 0, 5);
-            t.shot(20, "h03_raven_back");
+            t.shot(20, "h03_dla_back");
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
         }
 
@@ -1662,11 +1662,11 @@ public final class VisualCheck {
             });
             t.shot(40, "hg01_guard_patrol");
             // Lawaai tien blokken voor je: hij kijkt ernaar ("?") en komt kijken, en dan ziet hij jou (het oog loopt vol).
-            t.onServer(0, player -> com.senne.imttech.raven.Noises.make(player.serverLevel(), new Vec3(100.5, -59.5, 72.5), 16,
-                    com.senne.imttech.raven.Noises.Kind.BLOCK, player));
+            t.onServer(0, player -> com.senne.imttech.dla.Noises.make(player.serverLevel(), new Vec3(100.5, -59.5, 72.5), 16,
+                    com.senne.imttech.dla.Noises.Kind.BLOCK, player));
             t.shot(12, "hg02_guard_suspicious");
             t.shot(55, "hg03_guard_eye");
-            t.waitUntil(300, () -> guardAlert() == com.senne.imttech.raven.RavenAlert.CALLING);
+            t.waitUntil(300, () -> guardAlert() == com.senne.imttech.dla.DlaAlert.CALLING);
             t.shot(10, "hg04_guard_calling");
             t.onServer(60, VisualCheck::dropNearestGuard);
             t.view(0, 100.5, -58.5, 75.5, 180, 38);
@@ -1679,7 +1679,7 @@ public final class VisualCheck {
             t.onServer(0, player -> {
                 GUARD_HAND_BEFORE = player.getMainHandItem().copy();
                 player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-                Entity guard = DevWorld.spawnStill(player.serverLevel(), com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(),
+                Entity guard = DevWorld.spawnStill(player.serverLevel(), com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(),
                         new BlockPos(112, -60, 60), 180);
                 if (guard instanceof net.minecraft.world.entity.Mob mob) {
                     mob.finalizeSpawn(player.serverLevel(), player.serverLevel().getCurrentDifficultyAt(mob.blockPosition()),
@@ -2331,8 +2331,8 @@ public final class VisualCheck {
             t.shot(40, "r06_rockets_hud");
         }
 
-        // --- Torentjes: een Biebia's Industries-torentje op stroom dat op twee monsters richt, een Raven-torentje
-        // (dat jou in creative negeert en rondkijkt) en een Biebia's Industries-torentje dat uit staat (redstone).
+        // --- Torentjes: een DLA-torentje op stroom dat op twee monsters richt, een DLA-torentje
+        // (dat jou in creative negeert en rondkijkt) en een DLA-torentje dat uit staat (redstone).
         if (want("turrets")) {
             t.onServer(0, VisualCheck::buildTurrets);
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
@@ -2701,8 +2701,8 @@ public final class VisualCheck {
             t.look(0, -90, -8);
             t.tap(2, () -> Minecraft.getInstance().options.keyUse);
             t.shot(6, "tb08_sticky_thrown");
-            // Een Remote Frag van iemand anders (Raven) op de muur: sneak + rechtsklik met een lege hand, en hij hangt nu
-            // op de vloer, nog altijd aan de trigger van Raven.
+            // Een Remote Frag van iemand anders (DLA) op de muur: sneak + rechtsklik met een lege hand, en hij hangt nu
+            // op de vloer, nog altijd aan de trigger van Dla.
             t.onServer(40, player -> {
                 ServerLevel level = player.serverLevel();
                 BlockPos frag = WEAPON_YARD.offset(6, 2, 2);
@@ -5380,55 +5380,55 @@ public final class VisualCheck {
         // AK-47, AWP, Remington 870), in rust en met het wapen aangelegd. Dan elk wapen apart bij één soldaat: aangelegd
         // schuin van voren en van opzij, en in rust van opzij. Een soldaat met een MP5 die echt op je schiet, het lichaam
         // van een gevallen soldaat met zijn buit, en de kisten van de bunker en de toren met wat erin kan zitten.
-        if (want("ravenguns")) {
-            BlockPos y = RAVEN_YARD;
+        if (want("dlaguns")) {
+            BlockPos y = DLA_YARD;
             double cx = y.getX() + 0.5;
             double floor = y.getY() + 1;
             t.view(0, cx, floor, y.getZ() - 1.5, 0, 0);
-            t.waitUntil(200, () -> raidLeaveTicking(RAVEN_YARD));
-            t.onServer(5, VisualCheck::buildRavenYard);
+            t.waitUntil(200, () -> raidLeaveTicking(DLA_YARD));
+            t.onServer(5, VisualCheck::buildDlaYard);
             t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
             t.step(0, () -> Minecraft.getInstance().options.fov().set(50));
             t.shot(25, "rg01_soldiers_calm");
-            t.onServer(0, player -> ravenRowAims(player, true));
+            t.onServer(0, player -> dlaRowAims(player, true));
             t.shot(15, "rg02_soldiers_aiming");
-            t.onServer(0, player -> ravenRowAims(player, false));
+            t.onServer(0, player -> dlaRowAims(player, false));
             // Elk wapen apart, bij de soldaat verderop.
             Vec3 solo = new Vec3(cx, floor, y.getZ() + 20.5);
             com.senne.imttech.guns.FirearmType[] types = com.senne.imttech.guns.FirearmType.values();
             for (int i = 0; i < types.length; i++) {
                 com.senne.imttech.guns.FirearmType type = types[i];
                 String number = "0" + (i + 3);
-                t.onServer(0, player -> ravenSolo(player, type, true));
+                t.onServer(0, player -> dlaSolo(player, type, true));
                 viewAt(t, 0, solo.add(1.7, 1.45, -2.7), solo.add(0, 1.2, 0));
                 t.shot(12, "rg" + number + "a_" + type.id + "_aiming");
                 viewAt(t, 0, solo.add(3.0, 1.35, -0.4), solo.add(0, 1.15, -0.4));
                 t.shot(8, "rg" + number + "b_" + type.id + "_aiming_side");
-                t.onServer(0, player -> ravenSolo(player, type, false));
+                t.onServer(0, player -> dlaSolo(player, type, false));
                 t.shot(12, "rg" + number + "c_" + type.id + "_calm_side");
                 viewAt(t, 0, solo.add(1.7, 1.45, -2.7), solo.add(0, 1.2, 0));
                 t.shot(8, "rg" + number + "d_" + type.id + "_calm");
             }
             // Een echte soldaat (hij denkt zelf) met een MP5: hij legt aan en lost salvo's van drie. De rij gaat eerst weg:
             // een echte soldaat waarschuwt zijn maten, en dan leggen die ook aan.
-            t.onServer(0, VisualCheck::clearRavenYard);
+            t.onServer(0, VisualCheck::clearDlaYard);
             t.view(0, cx, floor, y.getZ() + 10.5, 0, 0);
-            t.onServer(5, player -> ravenLive(player, com.senne.imttech.guns.FirearmType.MP5, 9));
+            t.onServer(5, player -> dlaLive(player, com.senne.imttech.guns.FirearmType.MP5, 9));
             t.shot(24, "rg10_mp5_soldier_fires_a");
             t.shot(3, "rg10_mp5_soldier_fires_b");
             t.shot(3, "rg10_mp5_soldier_fires_c");
             t.shot(30, "rg10_mp5_soldier_fires_d");
             // Een sluipschutter met een AWP, 30 blokken verder: hij legt een seconde aan en schiet.
-            t.onServer(0, VisualCheck::ravenSoloAway);
+            t.onServer(0, VisualCheck::dlaSoloAway);
             t.view(0, cx, floor, y.getZ() - 1.5, 0, 0);
-            t.onServer(5, player -> ravenLive(player, com.senne.imttech.guns.FirearmType.AWP, 30));
+            t.onServer(5, player -> dlaLive(player, com.senne.imttech.guns.FirearmType.AWP, 30));
             t.step(0, () -> Minecraft.getInstance().options.fov().set(30));
             t.shot(30, "rg11_sniper_far_a");
             t.shot(40, "rg11_sniper_far_b");
             t.step(0, () -> Minecraft.getInstance().options.fov().set(50));
-            t.onServer(0, VisualCheck::ravenSoloAway);
+            t.onServer(0, VisualCheck::dlaSoloAway);
             // Een gevallen soldaat (een AK-47 met een greep, en een rugzak): zijn lichaam en wat erin zit.
-            t.onServer(0, player -> ravenFalls(player, new BlockPos(y.getX(), y.getY() + 1, y.getZ() + 8)));
+            t.onServer(0, player -> dlaFalls(player, new BlockPos(y.getX(), y.getY() + 1, y.getZ() + 8)));
             t.view(10, cx, floor + 1.5, y.getZ() + 5.5, 0, 38);
             t.shot(20, "rg12_fallen_soldier");
             t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
@@ -5437,16 +5437,16 @@ public final class VisualCheck {
             t.close(0);
             // De kisten: de slaapzaal, een voorraadton en de kluis van de bunker, een kist en de kluis van de toren.
             t.view(0, cx, floor, y.getZ() + 26.5, 0, 10);
-            String[] chests = {"raven_barracks", "raven_supplies", "raven_vault", "biebia_tower", "biebia_vault"};
+            String[] chests = {"dla_barracks", "dla_supplies", "dla_vault", "dla_tower", "dla_tower_vault"};
             for (int i = 0; i < chests.length; i++) {
                 int index = i;
-                t.onServer(5, player -> ravenChest(player, index, chests[index]));
+                t.onServer(5, player -> dlaChest(player, index, chests[index]));
                 t.step(0, () -> HowToTour.mouseTo(1, 1));
                 t.shot(12, "rg1" + (4 + i) + "_loot_" + chests[i]);
                 t.close(0);
             }
             t.step(0, () -> Minecraft.getInstance().options.fov().set(70));
-            t.onServer(0, VisualCheck::clearRavenYard);
+            t.onServer(0, VisualCheck::clearDlaYard);
         }
 
         // --- De skilltree (hoofdstuk 52, stap 3): leeg, en met een paar niveaus geleerd.
@@ -6828,7 +6828,7 @@ public final class VisualCheck {
     static void buildCuffYard(ServerPlayer player, BlockPos base) {
         ServerLevel level = player.serverLevel();
         net.minecraft.world.phys.AABB area = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(base.offset(-2, -1, -2), base.offset(8, 4, 14));
-        for (Entity old : level.getEntities((Entity) null, area, e -> e instanceof com.senne.imttech.raven.RavenSoldierEntity
+        for (Entity old : level.getEntities((Entity) null, area, e -> e instanceof com.senne.imttech.dla.DlaSoldierEntity
                 || e instanceof com.senne.imttech.robot.GuardRobotEntity)) {
             old.discard();
         }
@@ -6848,8 +6848,8 @@ public final class VisualCheck {
         bram.yBodyRotO = 180;
         bram.yHeadRotO = 180;
         com.senne.imttech.cuffs.Handcuffs.release(bram, null, false);
-        if (DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(), base.offset(4, 0, 4), 180)
-                instanceof com.senne.imttech.raven.RavenSoldierEntity soldier) {
+        if (DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(), base.offset(4, 0, 4), 180)
+                instanceof com.senne.imttech.dla.DlaSoldierEntity soldier) {
             soldier.setHealth(1.0f);
         }
         if (DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.GUARD_ROBOT.get(), base.offset(0, 0, 6), 90)
@@ -7861,8 +7861,8 @@ public final class VisualCheck {
         level.addFreshEntity(arrow);
     }
 
-    /** Waar de rondleiding de Biebia's Industries Tower neerzet (ver van de rest, op de vlakte). */
-    private static final BlockPos BIEBIA_TOWER = new BlockPos(200, -61, 200);
+    /** Waar de rondleiding de DLA Tower neerzet (ver van de rest, op de vlakte). */
+    private static final BlockPos DLA_TOWER = new BlockPos(200, -61, 200);
     /** Waar het wrak van de satelliet komt (het midden, op het gras). */
     private static final BlockPos CRASH_SITE = new BlockPos(-150, -61, 150);
 
@@ -7926,14 +7926,14 @@ public final class VisualCheck {
     }
 
     /**
-     * De Biebia's Industries Tower: neerzetten, dan foto's van buiten en van elke verdieping van binnen. Binnen
+     * De DLA Tower: neerzetten, dan foto's van buiten en van elke verdieping van binnen. Binnen
      * staan we in de zuidoosthoek (met een wijde blik) en kijken we schuin naar het midden.
      */
-    /** Waar de camera met deze naam in de neergezette Biebia's Industries Tower hangt (zie tools/generate_structure.py). */
+    /** Waar de camera met deze naam in de neergezette DLA Tower hangt (zie tools/generate_structure.py). */
     private static @org.jetbrains.annotations.Nullable BlockPos towerCamera(String name) {
-        int x = BIEBIA_TOWER.getX();
-        int y = BIEBIA_TOWER.getY();
-        int z = BIEBIA_TOWER.getZ();
+        int x = DLA_TOWER.getX();
+        int y = DLA_TOWER.getY();
+        int z = DLA_TOWER.getZ();
         return switch (name) {
             case "Lobby" -> new BlockPos(x + 25, y + 7, z + 14);
             case "Laser hall" -> new BlockPos(x + 20, y + 75, z + 29);
@@ -7943,12 +7943,12 @@ public final class VisualCheck {
     }
 
     private static void tower(DevScript t) {
-        int x = BIEBIA_TOWER.getX();
-        int y = BIEBIA_TOWER.getY();
-        int z = BIEBIA_TOWER.getZ();
+        int x = DLA_TOWER.getX();
+        int y = DLA_TOWER.getY();
+        int z = DLA_TOWER.getZ();
         // Eerst ernaartoe, zodat dat stuk wereld geladen is, dan pas neerzetten.
         t.view(0, x + 20.5, y + 40, z - 40, 0, 0);
-        t.command(60, "place template imttech:biebia_tower " + x + " " + y + " " + z);
+        t.command(60, "place template imttech:dla_tower " + x + " " + y + " " + z);
         t.step(0, () -> Minecraft.getInstance().options.hideGui = true);
         t.view(40, x + 20.5, y + 45, z + 90, 180, 8);
         t.shot(40, "t01_outside_south");
@@ -7985,9 +7985,9 @@ public final class VisualCheck {
         t.shot(30, "t23_aquarium");
         t.view(0, x + 12.5, y + 25, z + 22.5, 0, -10);
         t.shot(30, "t24_globe");
-        // Hoofdstuk 25: de hangar, met Biebia's security drones die rondvliegen (de kern zette ze op de docks).
+        // Hoofdstuk 25: de hangar, met DLA's security drones die rondvliegen (de kern zette ze op de docks).
         t.view(0, x + 20.5, y + 36, z + 22.5, 180, 12);
-        t.shot(40, "t25_hangar_biebia_drones");
+        t.shot(40, "t25_hangar_dla_drones");
         t.step(0, () -> Minecraft.getInstance().options.fov().set(70));
         t.step(0, () -> Minecraft.getInstance().options.hideGui = false);
     }
@@ -8508,9 +8508,9 @@ public final class VisualCheck {
 
     /** 8 november: je grijpt de dichtstbijzijnde bewaker van achteren met je zwaard (een gewone klik: Takedown). */
     static void takeDownNearestGuard(ServerPlayer player) {
-        com.senne.imttech.raven.RavenSoldierEntity nearest = null;
-        for (com.senne.imttech.raven.RavenSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(
-                com.senne.imttech.raven.RavenSoldierEntity.class, player.getBoundingBox().inflate(6), Entity::isAlive)) {
+        com.senne.imttech.dla.DlaSoldierEntity nearest = null;
+        for (com.senne.imttech.dla.DlaSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(
+                com.senne.imttech.dla.DlaSoldierEntity.class, player.getBoundingBox().inflate(6), Entity::isAlive)) {
             if (nearest == null || soldier.distanceToSqr(player) < nearest.distanceToSqr(player)) {
                 nearest = soldier;
             }
@@ -8524,10 +8524,10 @@ public final class VisualCheck {
     /** Hoofdstuk 60: een bewaker met zijn rug naar het zuiden (naar jou), die een route van tien blokken breed loopt. */
     static void spawnPatrollingGuard(ServerLevel level, BlockPos post) {
         for (Entity old : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(post).inflate(16),
-                e -> e instanceof com.senne.imttech.raven.RavenSoldierEntity || e instanceof com.senne.imttech.raven.RavenBodyEntity)) {
+                e -> e instanceof com.senne.imttech.dla.DlaSoldierEntity || e instanceof com.senne.imttech.dla.DlaBodyEntity)) {
             old.discard();
         }
-        com.senne.imttech.raven.RavenSoldierEntity soldier = com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get().create(level);
+        com.senne.imttech.dla.DlaSoldierEntity soldier = com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get().create(level);
         if (soldier == null) {
             return;
         }
@@ -8539,28 +8539,28 @@ public final class VisualCheck {
     }
 
     /** Hoe alert de dichtstbijzijnde bewaker is, zoals je spel het ziet (voor waitUntil). */
-    private static com.senne.imttech.raven.RavenAlert guardAlert() {
+    private static com.senne.imttech.dla.DlaAlert guardAlert() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
-            return com.senne.imttech.raven.RavenAlert.CALM;
+            return com.senne.imttech.dla.DlaAlert.CALM;
         }
-        com.senne.imttech.raven.RavenSoldierEntity nearest = null;
+        com.senne.imttech.dla.DlaSoldierEntity nearest = null;
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (entity instanceof com.senne.imttech.raven.RavenSoldierEntity soldier
+            if (entity instanceof com.senne.imttech.dla.DlaSoldierEntity soldier
                     && (nearest == null || soldier.distanceToSqr(mc.player) < nearest.distanceToSqr(mc.player))) {
                 nearest = soldier;
             }
         }
-        return nearest == null ? com.senne.imttech.raven.RavenAlert.CALM : nearest.alertState();
+        return nearest == null ? com.senne.imttech.dla.DlaAlert.CALM : nearest.alertState();
     }
 
     // ================================================================ DLA-soldaten met de nieuwe wapens (hoofdstuk 103, stap 8)
 
     /** Het veldje van de DLA-soldaten met de nieuwe wapens: de vloer. */
-    static final BlockPos RAVEN_YARD = new BlockPos(-460, -61, -200);
+    static final BlockPos DLA_YARD = new BlockPos(-460, -61, -200);
     /** De vijf soldaten op een rij, en de ene soldaat verderop die elk wapen apart laat zien. */
-    private static final java.util.List<com.senne.imttech.raven.RavenSoldierEntity> RAVEN_ROW = new java.util.ArrayList<>();
-    private static com.senne.imttech.raven.RavenSoldierEntity RAVEN_SOLO;
+    private static final java.util.List<com.senne.imttech.dla.DlaSoldierEntity> DLA_ROW = new java.util.ArrayList<>();
+    private static com.senne.imttech.dla.DlaSoldierEntity DLA_SOLO;
 
     /** De camera (jij, zwevend) met je ogen op {@code eye}, kijkend naar {@code to}. */
     private static void viewAt(DevScript t, int wait, Vec3 eye, Vec3 to) {
@@ -8571,7 +8571,7 @@ public final class VisualCheck {
     }
 
     /** Het wapen van een soldaat voor de rondleiding: elk vuurwapen met iets erop, zodat je dat ook bij hem ziet. */
-    private static ItemStack ravenGun(com.senne.imttech.guns.FirearmType type) {
+    private static ItemStack dlaGun(com.senne.imttech.guns.FirearmType type) {
         ItemStack gun = com.senne.imttech.guns.FirearmItem.loaded(type, com.senne.imttech.guns.GunMaterial.STEEL);
         switch (type) {
             case GLOCK_19 -> com.senne.imttech.guns.FirearmItem.setAttachment(gun, com.senne.imttech.guns.Attachment.SUPPRESSOR_9MM);
@@ -8587,9 +8587,9 @@ public final class VisualCheck {
     }
 
     /** Een stilstaande soldaat (hij denkt niet) met dit wapen, zonder rugzak, kijkend naar het noorden (naar de camera). */
-    private static com.senne.imttech.raven.RavenSoldierEntity ravenStill(ServerLevel level, BlockPos pos, ItemStack weapon) {
-        if (!(DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(), pos, 180)
-                instanceof com.senne.imttech.raven.RavenSoldierEntity soldier)) {
+    private static com.senne.imttech.dla.DlaSoldierEntity dlaStill(ServerLevel level, BlockPos pos, ItemStack weapon) {
+        if (!(DevWorld.spawnStill(level, com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(), pos, 180)
+                instanceof com.senne.imttech.dla.DlaSoldierEntity soldier)) {
             return null;
         }
         soldier.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
@@ -8599,25 +8599,25 @@ public final class VisualCheck {
     }
 
     /** Alles wat er van een vorige keer nog staat of ligt, gaat weg. */
-    static void clearRavenYard(ServerPlayer player) {
+    static void clearDlaYard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         net.minecraft.world.phys.AABB area = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
-                RAVEN_YARD.offset(-14, 0, -10), RAVEN_YARD.offset(14, 8, 44));
+                DLA_YARD.offset(-14, 0, -10), DLA_YARD.offset(14, 8, 44));
         for (Entity old : level.getEntities((Entity) null, area, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
             old.discard();
         }
-        RAVEN_ROW.clear();
-        RAVEN_SOLO = null;
+        DLA_ROW.clear();
+        DLA_SOLO = null;
     }
 
     /**
      * Een vloer van gladde steen met vijf stilstaande soldaten op een rij, elk met een ander vuurwapen (van links naar
      * rechts zoals jij ze ziet: Glock 19, MP5, AK-47, AWP, Remington 870), en veertien blokken verder één soldaat alleen.
      */
-    static void buildRavenYard(ServerPlayer player) {
+    static void buildDlaYard(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        BlockPos y = RAVEN_YARD;
-        clearRavenYard(player);
+        BlockPos y = DLA_YARD;
+        clearDlaYard(player);
         for (BlockPos pos : BlockPos.betweenClosed(y.offset(-10, 1, -6), y.offset(10, 6, 40))) {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
@@ -8627,54 +8627,54 @@ public final class VisualCheck {
         // Je kijkt naar het zuiden: links op je scherm is het oosten (+x).
         com.senne.imttech.guns.FirearmType[] types = com.senne.imttech.guns.FirearmType.values();
         for (int i = 0; i < types.length; i++) {
-            com.senne.imttech.raven.RavenSoldierEntity soldier = ravenStill(level, y.offset(4 - 2 * i, 1, 6), ravenGun(types[i]));
+            com.senne.imttech.dla.DlaSoldierEntity soldier = dlaStill(level, y.offset(4 - 2 * i, 1, 6), dlaGun(types[i]));
             if (soldier != null) {
-                RAVEN_ROW.add(soldier);
+                DLA_ROW.add(soldier);
             }
         }
-        RAVEN_SOLO = ravenStill(level, y.offset(0, 1, 20), ravenGun(com.senne.imttech.guns.FirearmType.GLOCK_19));
+        DLA_SOLO = dlaStill(level, y.offset(0, 1, 20), dlaGun(com.senne.imttech.guns.FirearmType.GLOCK_19));
     }
 
     /** De vijf soldaten leggen aan op jou (of niet meer). */
-    static void ravenRowAims(ServerPlayer player, boolean aiming) {
-        for (com.senne.imttech.raven.RavenSoldierEntity soldier : RAVEN_ROW) {
+    static void dlaRowAims(ServerPlayer player, boolean aiming) {
+        for (com.senne.imttech.dla.DlaSoldierEntity soldier : DLA_ROW) {
             soldier.setTarget(aiming ? player : null);
         }
     }
 
     /** De soldaat alleen krijgt dit wapen, en legt aan op jou (of niet). */
-    private static void ravenSolo(ServerPlayer player, com.senne.imttech.guns.FirearmType type, boolean aiming) {
-        if (RAVEN_SOLO == null || !RAVEN_SOLO.isAlive()) {
-            RAVEN_SOLO = ravenStill(player.serverLevel(), RAVEN_YARD.offset(0, 1, 20), ravenGun(type));
+    private static void dlaSolo(ServerPlayer player, com.senne.imttech.guns.FirearmType type, boolean aiming) {
+        if (DLA_SOLO == null || !DLA_SOLO.isAlive()) {
+            DLA_SOLO = dlaStill(player.serverLevel(), DLA_YARD.offset(0, 1, 20), dlaGun(type));
         }
-        if (RAVEN_SOLO != null) {
-            RAVEN_SOLO.arm(ravenGun(type));
-            RAVEN_SOLO.setTarget(aiming ? player : null);
+        if (DLA_SOLO != null) {
+            DLA_SOLO.arm(dlaGun(type));
+            DLA_SOLO.setTarget(aiming ? player : null);
         }
     }
 
     /** De soldaat alleen (of de echte soldaat die er stond) gaat weg, met de kogels en de hulzen die er nog liggen. */
-    static void ravenSoloAway(ServerPlayer player) {
+    static void dlaSoloAway(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         net.minecraft.world.phys.AABB area = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
-                RAVEN_YARD.offset(-14, 0, 9), RAVEN_YARD.offset(14, 8, 44));
+                DLA_YARD.offset(-14, 0, 9), DLA_YARD.offset(14, 8, 44));
         for (Entity old : level.getEntities((Entity) null, area, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
             old.discard();
         }
-        RAVEN_SOLO = null;
+        DLA_SOLO = null;
     }
 
     /** Een echte soldaat (hij denkt zelf) met dit wapen, {@code blocks} blokken voor je, die jou als doelwit heeft. */
-    static void ravenLive(ServerPlayer player, com.senne.imttech.guns.FirearmType type, int blocks) {
+    static void dlaLive(ServerPlayer player, com.senne.imttech.guns.FirearmType type, int blocks) {
         ServerLevel level = player.serverLevel();
-        com.senne.imttech.raven.RavenSoldierEntity soldier = com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get().create(level);
+        com.senne.imttech.dla.DlaSoldierEntity soldier = com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get().create(level);
         if (soldier == null) {
             return;
         }
         BlockPos pos = BlockPos.containing(player.getX(), player.getY(), player.getZ() + blocks);
         soldier.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
         soldier.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
-        soldier.arm(ravenGun(type));
+        soldier.arm(dlaGun(type));
         soldier.setPack(ItemStack.EMPTY);
         soldier.setPersistenceRequired();
         level.addFreshEntity(soldier);
@@ -8682,14 +8682,14 @@ public final class VisualCheck {
     }
 
     /** Een soldaat met een AK-47 (met een greep) en een rugzak valt hier: zijn lichaam blijft liggen, met zijn wapen erin. */
-    static void ravenFalls(ServerPlayer player, BlockPos pos) {
+    static void dlaFalls(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
-        clearRavenYard(player);
-        com.senne.imttech.raven.RavenSoldierEntity soldier = ravenStill(level, pos, ravenGun(com.senne.imttech.guns.FirearmType.AK_47));
+        clearDlaYard(player);
+        com.senne.imttech.dla.DlaSoldierEntity soldier = dlaStill(level, pos, dlaGun(com.senne.imttech.guns.FirearmType.AK_47));
         if (soldier == null) {
             return;
         }
-        soldier.setPack(com.senne.imttech.backpack.RavenPacks.pack());
+        soldier.setPack(com.senne.imttech.backpack.DlaPacks.pack());
         soldier.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 2.0f); // zijn wapen zit dan zeker in het lichaam
         soldier.kill();
     }
@@ -8698,10 +8698,10 @@ public final class VisualCheck {
      * Een kist (voor de voorraad een ton) met deze loot table, en hij gaat voor je open. De rondleiding zoekt een worp
      * waar iets van hoofdstuk 103 in zit (een attachment, een lang magazijn of munitie), zodat je ziet hoe dat eruitziet.
      */
-    static void ravenChest(ServerPlayer player, int index, String table) {
+    static void dlaChest(ServerPlayer player, int index, String table) {
         ServerLevel level = player.serverLevel();
-        BlockPos pos = RAVEN_YARD.offset(4 - 2 * index, 1, 30);
-        boolean barrel = table.equals("raven_supplies");
+        BlockPos pos = DLA_YARD.offset(4 - 2 * index, 1, 30);
+        boolean barrel = table.equals("dla_supplies");
         level.setBlockAndUpdate(pos, (barrel ? Blocks.BARREL : Blocks.CHEST).defaultBlockState());
         net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> key = net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.LOOT_TABLE,
@@ -8731,9 +8731,9 @@ public final class VisualCheck {
 
     /** De dichtstbijzijnde bewaker valt: zijn lichaam blijft liggen (hoofdstuk 60, stap 5). */
     static void dropNearestGuard(ServerPlayer player) {
-        com.senne.imttech.raven.RavenSoldierEntity nearest = null;
-        for (com.senne.imttech.raven.RavenSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(
-                com.senne.imttech.raven.RavenSoldierEntity.class, player.getBoundingBox().inflate(40), Entity::isAlive)) {
+        com.senne.imttech.dla.DlaSoldierEntity nearest = null;
+        for (com.senne.imttech.dla.DlaSoldierEntity soldier : player.serverLevel().getEntitiesOfClass(
+                com.senne.imttech.dla.DlaSoldierEntity.class, player.getBoundingBox().inflate(40), Entity::isAlive)) {
             if (nearest == null || soldier.distanceToSqr(player) < nearest.distanceToSqr(player)) {
                 nearest = soldier;
             }
@@ -8743,8 +8743,8 @@ public final class VisualCheck {
             nearest.kill();
         }
         // Het lichaam op een vaste plek voor de camera, dwars (het ligt waar hij viel, maar daar kijkt de rondleiding niet).
-        for (com.senne.imttech.raven.RavenBodyEntity body : player.serverLevel().getEntitiesOfClass(
-                com.senne.imttech.raven.RavenBodyEntity.class, player.getBoundingBox().inflate(40))) {
+        for (com.senne.imttech.dla.DlaBodyEntity body : player.serverLevel().getEntitiesOfClass(
+                com.senne.imttech.dla.DlaBodyEntity.class, player.getBoundingBox().inflate(40))) {
             body.moveTo(100.5, -60, 70.5, 90, 0);
             body.setYBodyRot(90);
             body.setYHeadRot(90);
@@ -8753,8 +8753,8 @@ public final class VisualCheck {
 
     /** Het dichtstbijzijnde lichaam doorzoeken (het scherm "Search the body"). */
     static void searchNearestBody(ServerPlayer player) {
-        for (com.senne.imttech.raven.RavenBodyEntity body : player.serverLevel().getEntitiesOfClass(
-                com.senne.imttech.raven.RavenBodyEntity.class, player.getBoundingBox().inflate(40))) {
+        for (com.senne.imttech.dla.DlaBodyEntity body : player.serverLevel().getEntitiesOfClass(
+                com.senne.imttech.dla.DlaBodyEntity.class, player.getBoundingBox().inflate(40))) {
             body.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
             return;
         }

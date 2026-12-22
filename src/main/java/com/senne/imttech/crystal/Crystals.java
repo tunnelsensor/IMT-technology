@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *   <li>{@link SoulLink}: de overname zelf, en de vraag "is deze speler de eigenaar?" voor de rest van de mod.</li>
  *   <li>{@link StolenChest}: de ender chest van de ander.</li>
  *   <li>body/PlayerBodies.takeBlood: het bloed uit het lichaam van een speler die door een speler gedood is.</li>
- *   <li>structures/EndLabStructure: het End Lab van Biebia's, waar het kristal ligt.</li>
+ *   <li>structures/EndLabStructure: het End Lab van DLA's, waar het kristal ligt.</li>
  * </ul>
  * Deze klasse meldt alleen alles aan bij het opstarten.
  */

@@ -279,10 +279,10 @@ public final class LaserGuns {
                 1.0f, 0.95f + random.nextFloat() * 0.1f);
         ModNetwork.sendNear(level, eye, VISIBLE, new GunShotPayload(player.getId(), type.ordinal(), ends, hits));
         // Hoofdstuk 60: de bewakers horen het (een pistool zacht, de rest wat verder).
-        com.senne.imttech.raven.Noises.make(level, player.position(), type == GunType.PISTOL
+        com.senne.imttech.dla.Noises.make(level, player.position(), type == GunType.PISTOL
                 ? com.senne.imttech.config.ImtConfig.Guards.NOISE_LASER_PISTOL * com.senne.imttech.guns.FirearmItem.noiseFactor(gun)
                 : com.senne.imttech.config.ImtConfig.Guards.NOISE_LASER_RIFLE * com.senne.imttech.guns.FirearmItem.noiseFactor(gun),
-                com.senne.imttech.raven.Noises.Kind.SHOT, player);
+                com.senne.imttech.dla.Noises.Kind.SHOT, player);
         wear(player, gun, parts, random);
         return Result.FIRED;
     }
@@ -306,7 +306,7 @@ public final class LaserGuns {
     }
 
     /**
-     * Een schot van een wezen dat geen speler is (hoofdstuk 54: de Raven-soldaten): dezelfde stralen, treffers, koepels en
+     * Een schot van een wezen dat geen speler is (hoofdstuk 54: de DLA-soldaten): dezelfde stralen, treffers, koepels en
      * effecten als bij jou, maar zonder cel, zonder onderdelen en zonder de controle op je kijkrichting. {@code extraSpread}
      * (radialen) komt bij de spreiding van het geweer.
      */

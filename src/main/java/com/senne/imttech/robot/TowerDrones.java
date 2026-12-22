@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * De drones van Biebia in een Biebia's Industries Tower (hoofdstuk 25, jouw antwoord van 14 oktober: "de Biebia's Industries Tower krijgt docks
- * met drones die Biebia al geprogrammeerd heeft"). Een kern van niemand (Biebia's systeem) zet één keer een security
+ * De drones van DLA in een DLA Tower (hoofdstuk 25, jouw antwoord van 14 oktober: "de DLA Tower krijgt docks
+ * met drones die DLA al geprogrammeerd heeft"). Een kern van niemand (DLA's systeem) zet één keer een security
  * drone op de eerste {@code TOWER_DRONES} Drone Docks van de toren (die staan in de hangar): met Scan, Face
  * Recognition, Laser en Pathfinding gesoldeerd, en het programma "Tower patrol" (hieronder).
  * <ul>
@@ -42,12 +42,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class TowerDrones {
     private TowerDrones() {}
 
-    /** Hoe Biebia zijn programma noemde (zo staat het in de app Robots). */
+    /** Hoe DLA zijn programma noemde (zo staat het in de app Robots). */
     public static final String PROGRAM_NAME = "Tower patrol";
 
-    /** Biebia's programma: de hangar rondvliegen, op vreemden schieten, en komen kijken als het alarm gaat. */
+    /** DLA's programma: de hangar rondvliegen, op vreemden schieten, en komen kijken als het alarm gaat. */
     public static final String PROGRAM = """
-            # Biebia's drones: patrol the hangar, shoot strangers, and come when the alarm goes off.
+            # DLA's drones: patrol the hangar, shoot strangers, and come when the alarm goes off.
             facePin = pin(2)
             laserPin = pin(3)
 
@@ -75,7 +75,7 @@ public final class TowerDrones {
                 goto(order.x, order.y + 2, order.z)
             """;
 
-    /** De squad van Biebia's drones (hoofdstuk 60; de robots heten "Tower guards"). */
+    /** De squad van DLA's drones (hoofdstuk 60; de robots heten "Tower guards"). */
     public static final String SQUAD = "Tower drones";
 
     /** Zo ver (blokken) van de kern zoeken we docks: de toren is 41 breed, en de hangar ligt 22 blokken lager. */
@@ -83,20 +83,20 @@ public final class TowerDrones {
     private static final int REACH_DOWN = 40;
     private static final int REACH_UP = 16;
 
-    /** Wat Biebia op hun printplaat soldeerde: Scan op pin 1, Face Recognition op 2, Laser op 3, Pathfinding op 4. */
+    /** Wat DLA op hun printplaat soldeerde: Scan op pin 1, Face Recognition op 2, Laser op 3, Pathfinding op 4. */
     public static BotBoard board() {
         return BotBoard.EMPTY.with(1, BotModule.SCAN.id()).with(2, BotModule.FACE_RECOGNITION.id())
                 .with(3, BotModule.LASER.id()).with(4, BotModule.PATHFINDING.id());
     }
 
-    /** Biebia's programma, als droneprogramma. */
+    /** DLA's programma, als droneprogramma. */
     public static LogicProgram program() {
         return new LogicProgram(PROGRAM_NAME, true, GraphConverter.toGraph(ScriptParser.parse(PROGRAM, ProgramKind.DRONE), null),
                 PROGRAM, ProgramKind.DRONE);
     }
 
     /**
-     * Zet Biebia's drones op de lege Drone Docks rond deze kern (van west naar oost, van noord naar zuid), hooguit
+     * Zet DLA's drones op de lege Drone Docks rond deze kern (van west naar oost, van noord naar zuid), hooguit
      * {@code TOWER_DRONES}. De kern doet dit één keer (zie SecurityCoreBlockEntity). Alleen docks in een stuk wereld
      * dat nu geladen is. Geeft hoeveel drones er kwamen.
      */
@@ -136,7 +136,7 @@ public final class TowerDrones {
         return placed;
     }
 
-    /** Eén drone van Biebia op dit dock: aan, met een volle batterij, zijn printplaat en zijn programma. */
+    /** Eén drone van DLA op dit dock: aan, met een volle batterij, zijn printplaat en zijn programma. */
     private static GuardDroneEntity place(ServerLevel level, DroneDockBlockEntity dock) {
         BlockPos pos = dock.getBlockPos();
         BlockState state = level.getBlockState(pos);
@@ -145,7 +145,7 @@ public final class TowerDrones {
     }
 
     /**
-     * Een drone van Biebia op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met deze printplaat,
+     * Een drone van DLA op deze plek (hoofdstuk 165a stap 5: ook uit een spawnblok): van niemand, aan, met deze printplaat,
      * dit programma (of geen), deze squad en een naam die nog niet bestaat. Met een dock: daarop, en dat is zijn thuis.
      */
     public static @org.jetbrains.annotations.Nullable GuardDroneEntity spawn(ServerLevel level, BlockPos pos, Direction facing,
@@ -179,13 +179,13 @@ public final class TowerDrones {
         return drone;
     }
 
-    /** Biebia's drones in het gebied van deze kern (die van niemand zijn). */
+    /** DLA's drones in het gebied van deze kern (die van niemand zijn). */
     private static List<GuardDroneEntity> of(ServerLevel level, SecurityCoreBlockEntity core) {
         return level.getEntitiesOfClass(GuardDroneEntity.class, core.area(),
                 drone -> drone.isAlive() && drone.owner() == null && SecurityCores.coreAt(level, drone.blockPosition()) == core);
     }
 
-    /** Het alarm: iemand begint de kern te hacken. Biebia's drones krijgen de opdracht "alarm", met zijn plek. */
+    /** Het alarm: iemand begint de kern te hacken. DLA's drones krijgen de opdracht "alarm", met zijn plek. */
     public static void alarm(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer intruder) {
         for (GuardDroneEntity drone : of(level, core)) {
             drone.brain().order("alarm", intruder.blockPosition());
@@ -193,7 +193,7 @@ public final class TowerDrones {
     }
 
     /**
-     * De toren is gehackt: Biebia's drones zijn nu van de hacker (en volgen zijn regels voor vrienden). Heeft hij al
+     * De toren is gehackt: DLA's drones zijn nu van de hacker (en volgen zijn regels voor vrienden). Heeft hij al
      * een robot of drone met dezelfde naam, dan krijgt de drone een nieuwe ("Drone 3").
      */
     public static void handOver(ServerLevel level, SecurityCoreBlockEntity core, ServerPlayer player) {

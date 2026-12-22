@@ -203,7 +203,7 @@ final class SceneLife {
 
     /**
      * Hoe een wezen erbij staat (hoofdstuk 63, de beveiliging): {@code "Crouch"} in zijn gegevens = sluipen, {@code "Cuffed"}
-     * = geboeid (de handen op de rug, zoals het spel een geboeide speler of Raven-soldaat tekent: zie CuffRenderer).
+     * = geboeid (de handen op de rug, zoals het spel een geboeide speler of DLA-soldaat tekent: zie CuffRenderer).
      */
     private static void pose(Entity entity, HowToCue.Actor actor) {
         boolean crouch = actor.data().getBoolean("Crouch");

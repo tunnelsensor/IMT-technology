@@ -40,7 +40,7 @@ public final class CrystalRegistry {
     // ================================================================ Het kristal en het bloed
 
     /**
-     * Het Soul Crystal (jouw wens: "je moet naar de end om een crystal te halen"): je vindt het in het End Lab van Biebia's,
+     * Het Soul Crystal (jouw wens: "je moet naar de end om een crystal te halen"): je vindt het in het End Lab van DLA's,
      * in de machine in de kluis. Er is geen recept: wie er een wil, moet er een gaan halen. Zie SoulCrystalItem.
      */
     public static final DeferredItem<SoulCrystalItem> SOUL_CRYSTAL = ITEMS.registerItem("soul_crystal", SoulCrystalItem::new,

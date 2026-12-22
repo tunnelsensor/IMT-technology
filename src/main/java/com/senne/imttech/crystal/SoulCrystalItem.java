@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Het Soul Crystal (hoofdstuk 164, jouw wens: "magie gecombineerd met technologie, je moet naar de end om een crystal te
- * halen"). Het ligt in de machine in de kluis van het End Lab van Biebia's; er is geen recept. Leg het in een Crystal Cradle
+ * halen"). Het ligt in de machine in de kluis van het End Lab van DLA's; er is geen recept. Leg het in een Crystal Cradle
  * met vier Focus Lasers eromheen, zet de machine aan, en gooi er een Blood Drop in.
  *
  * <b>Zijn kracht</b> (jouw antwoord van 1 december: "het moet niet kapot gaan maar zijn kracht is weg, je moet het rechargen

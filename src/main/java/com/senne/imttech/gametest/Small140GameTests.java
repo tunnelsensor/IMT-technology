@@ -71,7 +71,7 @@ public final class Small140GameTests {
 
     /**
      * Jouw wens: "je moet laser turrets kunnen maken". Het recept is dat van de Rocket Turret, met glowstone (de lens van de
-     * laser) in plaats van de dispenser; het Raven Circuit blijft erin (jouw keuze van 25 september: een torentje maak je
+     * laser) in plaats van de dispenser; het DLA Circuit blijft erin (jouw keuze van 25 september: een torentje maak je
      * met een onderdeel uit de bunker).
      *
      * Een Laser Turret die je weghakt, geeft zichzelf terug. Vroeger gaf hij wat ijzer en soms een chip: toen kon je hem
@@ -84,23 +84,23 @@ public final class Small140GameTests {
         ItemStack chip = new ItemStack(ModItems.COMPUTER_CHIP.get());
         CraftingInput grid = CraftingInput.of(3, 3, List.of(
                 iron, new ItemStack(Items.GLOWSTONE), iron,
-                chip, new ItemStack(ModItems.RAVEN_CIRCUIT.get()), chip,
+                chip, new ItemStack(ModItems.DLA_CIRCUIT.get()), chip,
                 iron, new ItemStack(Items.OBSERVER), iron));
         ItemStack made = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
                 .map(recipe -> recipe.value().assemble(grid, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);
         check(made.is(ModItems.SECURITY_TURRET.get()) && made.getCount() == 1,
-                "De crafting table maakt geen Laser Turret van ijzer, glowstone, chips, een Raven Circuit en een observer: " + made);
+                "De crafting table maakt geen Laser Turret van ijzer, glowstone, chips, een DLA Circuit en een observer: " + made);
         check(level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "security_turret")).isPresent(),
                 "Het recept security_turret bestaat niet");
 
-        // Zonder het Raven Circuit (een redstoneblok in het midden) lukt het niet: het torentje blijft achter de bunker.
+        // Zonder het DLA Circuit (een redstoneblok in het midden) lukt het niet: het torentje blijft achter de bunker.
         CraftingInput withoutCircuit = CraftingInput.of(3, 3, List.of(
                 iron, new ItemStack(Items.GLOWSTONE), iron,
                 chip, new ItemStack(Items.REDSTONE_BLOCK), chip,
                 iron, new ItemStack(Items.OBSERVER), iron));
         check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, withoutCircuit, level).isEmpty(),
-                "Een Laser Turret lukt ook zonder Raven Circuit");
+                "Een Laser Turret lukt ook zonder DLA Circuit");
 
         // Weghakken geeft het torentje zelf terug (één stuk), geen schroot.
         BlockPos pos = new BlockPos(3, 2, 3);

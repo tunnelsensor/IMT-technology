@@ -80,8 +80,8 @@ final class PromoTour {
         if (has("bunker")) {
             PromoAction.bunkerLook(t);
         }
-        if (has("ravens")) {
-            PromoAction.ravens(t);
+        if (has("dlas")) {
+            PromoAction.dlas(t);
         }
         t.pause(40);
     }
@@ -418,7 +418,7 @@ final class PromoTour {
     static net.minecraft.world.level.levelgen.structure.BoundingBox bunkerBox;
 
     static void findTower(DevScript t) {
-        findStructure(t, "biebia_tower", new BlockPos(-864, 100, 448), box -> towerBox = box);
+        findStructure(t, "dla_tower", new BlockPos(-864, 100, 448), box -> towerBox = box);
     }
 
     /** De dichtstbijzijnde structuur van de mod bij {@code near}; de omvang gaat naar {@code keep}. */
@@ -485,8 +485,8 @@ final class PromoTour {
             PromoStudio.chunks(t, 10);
             t.shot(2, String.format(Locale.ROOT, "s2_tower_night_%03d", angle));
         }
-        // De dichtstbijzijnde Raven-bunker die de wereld zelf maakte: van vier kanten, vlak boven de grond.
-        findStructure(t, "biebia_bunker", new BlockPos(-300, 80, 200), box -> bunkerBox = box);
+        // De dichtstbijzijnde DLA-bunker die de wereld zelf maakte: van vier kanten, vlak boven de grond.
+        findStructure(t, "dla_classic_bunker", new BlockPos(-300, 80, 200), box -> bunkerBox = box);
         t.command(0, "time set 12300");
         for (int angle = 0; angle < 360; angle += 45) {
             int look = angle;

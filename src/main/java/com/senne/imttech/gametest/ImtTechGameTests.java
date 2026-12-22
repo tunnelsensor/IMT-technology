@@ -13,7 +13,7 @@ import com.senne.imttech.arsenal.ImtArsenal;
 import com.senne.imttech.drone.DroneFormation;
 import com.senne.imttech.drone.ImtDrones;
 import com.senne.imttech.drone.DroneEntity;
-import com.senne.imttech.raven.RavenSoldierEntity;
+import com.senne.imttech.dla.DlaSoldierEntity;
 import com.senne.imttech.imt.ImtAction;
 import com.senne.imttech.holo.HoloMode;
 import com.senne.imttech.holo.HoloTables;
@@ -127,7 +127,7 @@ import org.jetbrains.annotations.Nullable;
  * Dat is belangrijk, want de explosies van de satelliettest mogen de drones van een andere
  * test niet raken.
  *
- * - biebia_tower: bouwt de Biebia's Industries Tower na, controleert de kist en kijkt of het laadstation
+ * - dla_tower: bouwt de DLA Tower na, controleert de kist en kijkt of het laadstation
  *   een bril echt oplaadt en een upgrade inbouwt.
  * - drone_swarm: een zwerm drones schakelt een vijand uit.
  * - satellite_strike: de satelliet wacht eerst en slaat dan in.
@@ -141,9 +141,9 @@ import org.jetbrains.annotations.Nullable;
 public final class ImtTechGameTests {
     private ImtTechGameTests() {}
 
-    // Posities in de Biebia's Industries Tower (zie tools/generate_structure.py). In een gametest ligt de
+    // Posities in de DLA Tower (zie tools/generate_structure.py). In een gametest ligt de
     // structuur één blok boven het "structuurblok", dus tellen we bij y altijd 1 op.
-    // Plekken in de Biebia's Industries Tower (zie tools/generate_structure.py; in de test ligt alles
+    // Plekken in de DLA Tower (zie tools/generate_structure.py; in de test ligt alles
     // één blok hoger dan in het bouwscript, want de structuur staat op de testvloer).
     private static final BlockPos STATION_POS = new BlockPos(20, 2, 5);
     private static final BlockPos CHEST_POS = new BlockPos(5, 2, 32);
@@ -155,8 +155,8 @@ public final class ImtTechGameTests {
 
     // ================================================================ De tests
 
-    @GameTest(template = "biebia_tower", timeoutTicks = 200, batch = "station")
-    public static void biebia_tower(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 200, batch = "station")
+    public static void dla_tower(GameTestHelper helper) {
         towerAndStation(helper);
     }
 
@@ -464,7 +464,7 @@ public final class ImtTechGameTests {
 
     /**
      * Een bewaker van de toren (TowerGuards) laat bij zijn dood een keycard vallen die op de kern van de toren is
-     * geschreven, in de groep "staff": daarmee opent het diagram van Biebia de generatorkamer.
+     * geschreven, in de groep "staff": daarmee opent het diagram van DLA de generatorkamer.
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "tower_guards")
     public static void tower_guard_drops_a_staff_keycard(GameTestHelper helper) {
@@ -473,18 +473,18 @@ public final class ImtTechGameTests {
         // kaart hoort bij de dichtstbijzijnde.
         var core = placeCore(helper, new BlockPos(12, 3, 12), null);
         core.ensureSystem(level);
-        var guard = helper.spawn(com.senne.imttech.registry.ModEntities.RAVEN_SOLDIER.get(), new BlockPos(12, 3, 13));
+        var guard = helper.spawn(com.senne.imttech.registry.ModEntities.DLA_SOLDIER.get(), new BlockPos(12, 3, 13));
         guard.setKeycardGuard(true);
         // Een kern meldt zich pas een tick na het neerzetten aan (SecurityCores.loaded): dus even wachten met doodgaan.
         helper.runAfterDelay(5, guard::kill);
         helper.succeedWhen(() -> {
-            // Hoofdstuk 60: zijn buit zit in zijn lichaam (RavenBodyEntity); op de grond ligt hij pas als het lichaam verdwijnt.
+            // Hoofdstuk 60: zijn buit zit in zijn lichaam (DlaBodyEntity); op de grond ligt hij pas als het lichaam verdwijnt.
             java.util.List<net.minecraft.world.item.ItemStack> found = new java.util.ArrayList<>();
             for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                     helper.getBounds().inflate(2))) {
                 found.add(drop.getItem());
             }
-            for (com.senne.imttech.raven.RavenBodyEntity body : level.getEntitiesOfClass(com.senne.imttech.raven.RavenBodyEntity.class,
+            for (com.senne.imttech.dla.DlaBodyEntity body : level.getEntitiesOfClass(com.senne.imttech.dla.DlaBodyEntity.class,
                     helper.getBounds().inflate(2))) {
                 for (int slot = 0; slot < body.loot().getContainerSize(); slot++) {
                     found.add(body.loot().getItem(slot));
@@ -509,29 +509,29 @@ public final class ImtTechGameTests {
         });
     }
 
-    /** Biebia's kern (van niemand) krijgt bij zijn eerste tick het diagram "Generator room" en de groep "staff". */
+    /** DLA's kern (van niemand) krijgt bij zijn eerste tick het diagram "Generator room" en de groep "staff". */
     @GameTest(template = ARENA, timeoutTicks = 60, batch = "tower_guards")
-    public static void biebia_core_installs_the_generator_room_logic(GameTestHelper helper) {
+    public static void dla_core_installs_the_generator_room_logic(GameTestHelper helper) {
         var core = placeCore(helper, new BlockPos(12, 3, 12), null);
         core.ensureSystem(helper.getLevel());
         var program = core.logic().program(com.senne.imttech.structures.TowerGuards.PROGRAM);
         if (program == null || !program.enabled()) {
-            throw new GameTestAssertException("Biebia's kern heeft het diagram Generator room niet (of het staat uit)");
+            throw new GameTestAssertException("DLA's kern heeft het diagram Generator room niet (of het staat uit)");
         }
         if (!core.logic().hasGroup(com.senne.imttech.structures.TowerGuards.STAFF)) {
-            throw new GameTestAssertException("Biebia's kern heeft de groep staff niet");
+            throw new GameTestAssertException("DLA's kern heeft de groep staff niet");
         }
         // Een kern van jou krijgt dat niet: dat zijn jouw diagrammen.
         ServerPlayer owner = makeSurvivalOwner(helper, new BlockPos(4, 3, 4));
         var own = placeCore(helper, new BlockPos(2, 3, 2), owner);
         own.ensureSystem(helper.getLevel());
         if (own.logic().program(com.senne.imttech.structures.TowerGuards.PROGRAM) != null) {
-            throw new GameTestAssertException("Jouw eigen kern kreeg het diagram van Biebia");
+            throw new GameTestAssertException("Jouw eigen kern kreeg het diagram van DLA");
         }
         helper.succeed();
     }
 
-    // ================================================================ De beveiliging van de Biebia's Industries Tower
+    // ================================================================ De beveiliging van de DLA Tower
 
     /** Zet een beveiligingskern neer (zonder eigenaar, of met de gegeven eigenaar). */
     static com.senne.imttech.security.SecurityCoreBlockEntity placeCore(GameTestHelper helper, BlockPos pos,
@@ -664,7 +664,7 @@ public final class ImtTechGameTests {
         hacker.getAbilities().invulnerable = true;
         hacker.getAbilities().instabuild = false; // anders blijft de laptop (zoals in creative) in je hand
         // Hoofdstuk 122: wat de vorige eigenaar instelde (een wachtwoord, een vertrouwde speler) is na de overname weg.
-        core.setPassword("biebia1", helper.getLevel().random);
+        core.setPassword("dla1", helper.getLevel().random);
         core.addTrusted(UUID.randomUUID(), "old-friend");
         ItemStack laptopItem = new ItemStack(ModItems.HACKING_LAPTOP.get());
         if (!com.senne.imttech.security.TowerHack.placeLaptop(hacker, helper.absolutePos(pos), laptopItem)) {
@@ -742,7 +742,7 @@ public final class ImtTechGameTests {
 
     /**
      * Elke kern is een klein systeem: twee kernen krijgen elk een eigen IP, een kern van niemand is
-     * Biebia's systeem (met zijn README en het systeembestand security.conf), en breek je een kern
+     * DLA's systeem (met zijn README en het systeembestand security.conf), en breek je een kern
      * af, dan is zijn IP weer vrij.
      */
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "security")
@@ -759,8 +759,8 @@ public final class ImtTechGameTests {
         if (!helper.absolutePos(new BlockPos(4, 3, 4)).equals(network.find(first.ip()).pos())) {
             throw new GameTestAssertException("Het netwerk vindt de kern niet terug op zijn IP");
         }
-        if (!first.hostname().equals("biebia-sec-core") || !first.fs().isFile("/README.txt")) {
-            throw new GameTestAssertException("Een kern van niemand is niet het systeem van Biebia");
+        if (!first.hostname().equals("dla-sec-core") || !first.fs().isFile("/README.txt")) {
+            throw new GameTestAssertException("Een kern van niemand is niet het systeem van DLA");
         }
         var conf = first.fs().get("/etc/security.conf");
         if (conf == null || !conf.isSystem() || !conf.content().contains("daemon = " + first.daemon())) {
@@ -793,7 +793,7 @@ public final class ImtTechGameTests {
         ServerLevel level = helper.getLevel();
         core.ensureSystem(level);
         String home = "/home/" + com.senne.imttech.security.os.SystemDefaults.homeName(owner.getGameProfile().getName());
-        if (!core.fs().isDir(home) || core.hostname().equals("biebia-sec-core")) {
+        if (!core.fs().isDir(home) || core.hostname().equals("dla-sec-core")) {
             throw new GameTestAssertException("Een kern van een speler kreeg geen thuismap of eigen naam");
         }
         core.setPassword("senne123", level.random);
@@ -845,18 +845,18 @@ public final class ImtTechGameTests {
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "security")
     public static void virtual_fs_rules(GameTestHelper helper) {
         var fs = new com.senne.imttech.security.os.VirtualFs();
-        com.senne.imttech.security.os.SystemDefaults.biebiaFiles(fs, "aegis");
+        com.senne.imttech.security.os.SystemDefaults.dlaFiles(fs, "aegis");
         if (fs.delete("/etc/security.conf") == null || fs.delete("/etc") == null || !fs.isFile("/etc/security.conf")) {
             throw new GameTestAssertException("security.conf (of de map erom) kon weg");
         }
         if (fs.write("/etc/security.conf", "daemon = nope") == null) {
             throw new GameTestAssertException("security.conf kon overschreven worden");
         }
-        if (fs.mkdir("/home/biebia/deep") != null || fs.move("/etc/security.conf", "/home/biebia/deep/cake.txt") != null
-                || !"/home/biebia/deep/cake.txt".equals(fs.systemFile())) {
+        if (fs.mkdir("/home/dla/deep") != null || fs.move("/etc/security.conf", "/home/dla/deep/cake.txt") != null
+                || !"/home/dla/deep/cake.txt".equals(fs.systemFile())) {
             throw new GameTestAssertException("security.conf verstoppen lukte niet");
         }
-        if (fs.move("/home", "/home/biebia/deep") == null) {
+        if (fs.move("/home", "/home/dla/deep") == null) {
             throw new GameTestAssertException("Een map ging in zichzelf");
         }
         if (fs.mkdir("/bad name") == null || fs.mkdir("/..") == null || fs.mkdir("/notes") != null) {
@@ -865,11 +865,11 @@ public final class ImtTechGameTests {
         if (fs.write("/big.txt", "x".repeat(com.senne.imttech.security.os.VirtualFs.MAX_FILE_LENGTH + 1)) == null) {
             throw new GameTestAssertException("Een te groot bestand paste toch");
         }
-        if (fs.setTrap("/home/biebia/deep/cake.txt", true) == null || fs.setTrap("/README.txt", true) != null
+        if (fs.setTrap("/home/dla/deep/cake.txt", true) == null || fs.setTrap("/README.txt", true) != null
                 || fs.delete("/README.txt") != null || fs.isFile("/README.txt")) {
             throw new GameTestAssertException("Valstrik zetten of een gewoon bestand weggooien liep fout");
         }
-        if (!com.senne.imttech.security.os.VirtualFs.resolve("/home/biebia", "../../etc/./x").equals("/etc/x")) {
+        if (!com.senne.imttech.security.os.VirtualFs.resolve("/home/dla", "../../etc/./x").equals("/etc/x")) {
             throw new GameTestAssertException("Paden met .. en . kloppen niet");
         }
         helper.succeed();
@@ -1028,7 +1028,7 @@ public final class ImtTechGameTests {
     /**
      * De Devices- en Access-apps: een torentje dat je op de desktop uitzet schiet niet meer, met de
      * drones uit vliegen er geen, met de lasers uit gaat een laserpoort niet aan (en weer aan als
-     * je ze aanzet), en een Biebia's Industries-torentje van de eigenaar volgt "attack mobs" van zijn kern. Een
+     * je ze aanzet), en een DLA-torentje van de eigenaar volgt "attack mobs" van zijn kern. Een
      * onbekende naam vertrouwen lukt niet.
      */
     @GameTest(template = ARENA, timeoutTicks = 240, batch = "security_devices")
@@ -1077,17 +1077,17 @@ public final class ImtTechGameTests {
             throw new GameTestAssertException("Een onbekende naam kwam toch op de vertrouwde lijst");
         }
         helper.runAfterDelay(80, () -> {
-            // Een Biebia's Industries-torentje van de eigenaar in zijn eigen gebied volgt de kern. (Pas nu: een
+            // Een DLA-torentje van de eigenaar in zijn eigen gebied volgt de kern. (Pas nu: een
             // kern meldt zich een tick na het neerzetten aan.)
             var rocketKind = com.senne.imttech.turret.TurretKind.ROCKET;
             String ownerName = owner.getGameProfile().getName();
             if (!com.senne.imttech.turret.TurretTargeting.isTarget(level, rocketKind, owner.getUUID(), ownerName, monster, turretAbs)) {
-                throw new GameTestAssertException("Het Biebia's Industries-torentje van de eigenaar ziet het monster niet als doelwit");
+                throw new GameTestAssertException("Het DLA-torentje van de eigenaar ziet het monster niet als doelwit");
             }
             osAction(owner, coreAbs, "flag", "name", "mobs", "on", "false");
             if (core.attackMobs() || com.senne.imttech.turret.TurretTargeting.isTarget(level, rocketKind, owner.getUUID(),
                     ownerName, monster, turretAbs)) {
-                throw new GameTestAssertException("Met 'attack mobs' uit schiet het Biebia's Industries-torentje van de eigenaar toch");
+                throw new GameTestAssertException("Met 'attack mobs' uit schiet het DLA-torentje van de eigenaar toch");
             }
             if (monster.getHealth() < monster.getMaxHealth()) {
                 throw new GameTestAssertException("Het uitgezette torentje (of een drone) raakte het monster toch");
@@ -2020,11 +2020,11 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * De hangar van de Biebia's Industries Tower: zes drone-docks langs de noordmuur, en ze krijgen stroom van
+     * De hangar van de DLA Tower: zes drone-docks langs de noordmuur, en ze krijgen stroom van
      * de warmtegenerator in de hoek (via de kabel langs de muur).
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 100, batch = "tower_hangar")
-    public static void biebia_tower_hangar_has_powered_docks(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 100, batch = "tower_hangar")
+    public static void dla_tower_hangar_has_powered_docks(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             List<BlockPos> docks = new java.util.ArrayList<>();
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -2246,11 +2246,11 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Het dak van de Biebia's Industries Tower: één landingsplatform, en het heeft stroom van de generator
+     * Het dak van de DLA Tower: één landingsplatform, en het heeft stroom van de generator
      * eronder.
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 100, batch = "tower_pad")
-    public static void biebia_tower_has_a_powered_landing_pad(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 100, batch = "tower_pad")
+    public static void dla_tower_has_a_powered_landing_pad(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             List<BlockPos> pads = new java.util.ArrayList<>();
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -2273,7 +2273,7 @@ public final class ImtTechGameTests {
         });
     }
 
-    // ================================================================ De Biebia's Industries-bunker
+    // ================================================================ De DLA bunker
     // In de test ligt alles één blok hoger dan in tools/generate_bunker.py (y + 1).
 
     /** Telt in de hele bunker de blokken waarvoor {@code test} klopt. */
@@ -2293,15 +2293,15 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * De kluis heeft twee kisten met Raven-buit, er staan vijf Raven-torentjes, en op acht plekken
+     * De kluis heeft twee kisten met DLA-buit, er staan vijf DLA-torentjes, en op acht plekken
      * een markering waar bij het maken van de wereld een soldaat komt.
      */
-    @GameTest(template = "biebia_bunker", timeoutTicks = 60, batch = "bunker")
-    public static void biebia_bunker_vault_and_guards(GameTestHelper helper) {
+    @GameTest(template = "dla_classic_bunker", timeoutTicks = 60, batch = "bunker")
+    public static void dla_classic_bunker_vault_and_guards(GameTestHelper helper) {
         for (BlockPos pos : List.of(new BlockPos(13, 2, 42), new BlockPos(21, 2, 42))) {
             helper.assertBlockPresent(Blocks.CHEST, pos);
             ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(pos);
-            if (chest.getLootTable() == null || !chest.getLootTable().location().getPath().endsWith("raven_vault")) {
+            if (chest.getLootTable() == null || !chest.getLootTable().location().getPath().endsWith("dla_vault")) {
                 throw new GameTestAssertException("Een kluiskist heeft niet de goede buit: " + chest.getLootTable());
             }
         }
@@ -2315,14 +2315,14 @@ public final class ImtTechGameTests {
         }
         int soldiers = countInBunker(helper, pos -> helper.getLevel().getBlockEntity(helper.absolutePos(pos))
                 instanceof net.minecraft.world.level.block.entity.StructureBlockEntity marker
-                && com.senne.imttech.raven.RavenRoutes.isSoldier(marker.getMetaData()));
+                && com.senne.imttech.dla.DlaRoutes.isSoldier(marker.getMetaData()));
         // 8 november (jouw wens: "minder guards en ze moeten echt een pad afwandelen"): vijf in plaats van acht, elk met een route.
         if (soldiers != 5) {
             throw new GameTestAssertException("Er zijn " + soldiers + " plekken voor een soldaat in plaats van 5");
         }
         int standing = countInBunker(helper, pos -> helper.getLevel().getBlockEntity(helper.absolutePos(pos))
                 instanceof net.minecraft.world.level.block.entity.StructureBlockEntity marker
-                && com.senne.imttech.raven.RavenRoutes.isSoldier(marker.getMetaData()) && !marker.getMetaData().contains(";"));
+                && com.senne.imttech.dla.DlaRoutes.isSoldier(marker.getMetaData()) && !marker.getMetaData().contains(";"));
         if (standing != 0) {
             throw new GameTestAssertException(standing + " soldaten in de bunker hebben geen route (ze zouden stilstaan)");
         }
@@ -2333,8 +2333,8 @@ public final class ImtTechGameTests {
      * Alle laserturrets hangen via verborgen kabels aan de stroomkast in de reactorkamer, en
      * hebben dus stroom.
      */
-    @GameTest(template = "biebia_bunker", timeoutTicks = 100, batch = "bunker")
-    public static void biebia_bunker_turrets_have_power(GameTestHelper helper) {
+    @GameTest(template = "dla_classic_bunker", timeoutTicks = 100, batch = "bunker")
+    public static void dla_classic_bunker_turrets_have_power(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             int cabinets = countInBunker(helper, pos -> helper.getBlockState(pos).is(ModBlocks.POWER_CABINET.get()));
             if (cabinets != 1) {
@@ -2377,8 +2377,8 @@ public final class ImtTechGameTests {
      * De laserwanden in de kluisgang (twee wanden van 3 x 3) gaan aan met stroom uit de reactor.
      * Sloop je de twee warmtegeneratoren, dan valt de stroom weg en gaan ze uit: zo kom je erdoor.
      */
-    @GameTest(template = "biebia_bunker", timeoutTicks = 400, batch = "bunker")
-    public static void biebia_bunker_lasers_need_the_reactor(GameTestHelper helper) {
+    @GameTest(template = "dla_classic_bunker", timeoutTicks = 400, batch = "bunker")
+    public static void dla_classic_bunker_lasers_need_the_reactor(GameTestHelper helper) {
         java.util.function.IntSupplier walls = () -> countInBunker(helper,
                 pos -> helper.getBlockState(pos).is(ModBlocks.LASER_WALL.get()));
         // Net als in de wereld: de zenders gaan aan bij een willekeurige tik; die doen we na.
@@ -2408,11 +2408,11 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * De lasergang in de Biebia's Industries Tower gaat aan met stroom uit de verborgen krachtcentrale: na het
+     * De lasergang in de DLA Tower gaat aan met stroom uit de verborgen krachtcentrale: na het
      * neerzetten van de toren moeten er laserwanden in de gang staan (acht rijen van drie).
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 100, batch = "tower_power")
-    public static void biebia_tower_security_has_power(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 100, batch = "tower_power")
+    public static void dla_tower_security_has_power(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             var level = helper.getLevel();
             List<BlockPos> security = new java.util.ArrayList<>();
@@ -2464,12 +2464,12 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * De bewakingscamera's van de Biebia's Industries Tower: zes stuks (drie op de beveiligingsverdieping, de
+     * De bewakingscamera's van de DLA Tower: zes stuks (drie op de beveiligingsverdieping, de
      * lobby, de lasergang en de kluis), elk met stroom en een naam, en de kern van de toren (met
-     * een IP, maar zonder wachtwoord: Biebia's oude systeem) ziet ze alle zes.
+     * een IP, maar zonder wachtwoord: DLA's oude systeem) ziet ze alle zes.
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 100, batch = "tower_cameras")
-    public static void biebia_tower_has_powered_cameras(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 100, batch = "tower_cameras")
+    public static void dla_tower_has_powered_cameras(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             var level = helper.getLevel();
             List<BlockPos> cameras = new java.util.ArrayList<>();
@@ -2498,7 +2498,7 @@ public final class ImtTechGameTests {
             }
             var coreEntity = (com.senne.imttech.security.SecurityCoreBlockEntity) helper.getBlockEntity(core);
             coreEntity.ensureSystem(level);
-            if (coreEntity.ip().isEmpty() || coreEntity.hasPassword() || !coreEntity.hostname().equals("biebia-sec-core")) {
+            if (coreEntity.ip().isEmpty() || coreEntity.hasPassword() || !coreEntity.hostname().equals("dla-sec-core")) {
                 throw new GameTestAssertException("De kern van de toren heeft geen IP, of al een wachtwoord");
             }
             // De kern van een andere test (zoals de toren van de batch hiervoor, die er vlak naast kan staan)
@@ -2526,8 +2526,8 @@ public final class ImtTechGameTests {
         });
     }
 
-    @GameTest(template = "biebia_tower", timeoutTicks = 300, batch = "tower_power")
-    public static void biebia_tower_lasers_have_power(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 300, batch = "tower_power")
+    public static void dla_tower_lasers_have_power(GameTestHelper helper) {
         // Een toren uit de wereldgeneratie krijgt geen "je bent geplaatst"-seintje: de zenders
         // gaan aan bij een willekeurige tik (gemiddeld om de minuut). Die doen we hier na, zodra
         // de krachtcentrale een beetje stroom heeft.
@@ -2567,8 +2567,8 @@ public final class ImtTechGameTests {
      * schieten er uit de vloer eromheen vier laserzuilen omhoog: een kooi. Ze draaien op stroom
      * van de krachtcentrale, via een kabel door de muur van de lasergang.
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 200, batch = "tower_trap")
-    public static void biebia_tower_vault_trap(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 200, batch = "tower_trap")
+    public static void dla_tower_vault_trap(GameTestHelper helper) {
         // De krachtcentrale eerst even laten opwarmen, dan de staaf op de plaat.
         helper.runAfterDelay(20, () -> helper.spawnItem(Items.IRON_INGOT, 20.5f, 79.1f, 23.5f));
         helper.succeedWhen(() -> {
@@ -3936,7 +3936,7 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Een Biebia's Industries-torentje op stroom schiet het monster neer, maar niet de koe die dichterbij
+     * Een DLA-torentje op stroom schiet het monster neer, maar niet de koe die dichterbij
      * staat, en ook niet zijn eigenaar.
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "turret")
@@ -4013,17 +4013,17 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Een laserturret aan een kern van niemand (zoals in de bunker, hoofdstuk 54: het oude Raven-torentje is ook een
-     * laserturret) schiet op elke speler; het oude blok raven_turret doet precies hetzelfde.
+     * Een laserturret aan een kern van niemand (zoals in de bunker, hoofdstuk 54: het oude DLA-torentje is ook een
+     * laserturret) schiet op elke speler; het oude blok dla_turret doet precies hetzelfde.
      */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "turret")
     public static void laser_turret_of_nobody_shoots_players(GameTestHelper helper) {
         BlockPos pos = new BlockPos(12, 3, 12);
         placeCore(helper, new BlockPos(2, 3, 2), null);
-        helper.setBlock(pos, ModBlocks.RAVEN_TURRET.get());
+        helper.setBlock(pos, ModBlocks.DLA_TURRET.get());
         if (!(helper.getBlockState(pos).getBlock() instanceof com.senne.imttech.turret.TurretBlock turret)
                 || turret.kind() != com.senne.imttech.turret.TurretKind.SECURITY) {
-            throw new GameTestAssertException("Het oude Raven-torentje is geen laserturret meer");
+            throw new GameTestAssertException("Het oude DLA-torentje is geen laserturret meer");
         }
         powerTurret(helper, pos.east());
         ServerPlayer player = makeSurvivalOwner(helper, new BlockPos(12, 3, 18));
@@ -4035,7 +4035,7 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Zonder stroom doet geen enkel torentje iets (ook Raven's niet): de loop hangt omlaag en er
+     * Zonder stroom doet geen enkel torentje iets (ook DLA's niet): de loop hangt omlaag en er
      * valt geen schot. En een beveiligingskern zonder stroom stuurt geen drones.
      */
     @GameTest(template = ARENA, timeoutTicks = 120, batch = "turrets")
@@ -5098,13 +5098,13 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Een Raven-soldaat met een wapen van de mod (hoofdstuk 54: een Glock 19, een laser rifle of een laser pistol): hij
+     * Een DLA-soldaat met een wapen van de mod (hoofdstuk 54: een Glock 19, een laser rifle of een laser pistol): hij
      * legt aan op een speler in survival en raakt hem.
      */
-    @GameTest(template = ARENA, timeoutTicks = 200, batch = "raven")
-    public static void raven_soldier_shoots(GameTestHelper helper) {
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "dla")
+    public static void dla_soldier_shoots(GameTestHelper helper) {
         ServerPlayer player = makeSurvivalOwner(helper, new BlockPos(4, 3, 4));
-        RavenSoldierEntity soldier = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), new BlockPos(14, 3, 12));
+        DlaSoldierEntity soldier = helper.spawn(ModEntities.DLA_SOLDIER.get(), new BlockPos(14, 3, 12));
         soldier.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(soldier.blockPosition()),
                 net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
         ItemStack weapon = soldier.getMainHandItem();
@@ -5121,11 +5121,11 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * Verstop je je achter een muur, dan blijft een Raven-soldaat daar niet staan wachten: hij
+     * Verstop je je achter een muur, dan blijft een DLA-soldaat daar niet staan wachten: hij
      * zoekt een plek om de muur heen van waaruit hij je wél ziet, en schiet dan.
      */
-    @GameTest(template = ARENA, timeoutTicks = 500, batch = "raven")
-    public static void raven_soldier_flanks_around_a_wall(GameTestHelper helper) {
+    @GameTest(template = ARENA, timeoutTicks = 500, batch = "dla")
+    public static void dla_soldier_flanks_around_a_wall(GameTestHelper helper) {
         // Een muur van drie hoog midden in de arena, met aan beide kanten een doorgang.
         for (int z = 5; z <= 19; z++) {
             for (int y = 2; y <= 4; y++) {
@@ -5133,7 +5133,7 @@ public final class ImtTechGameTests {
             }
         }
         ServerPlayer player = makeSurvivalOwner(helper, new BlockPos(19, 2, 12));
-        RavenSoldierEntity soldier = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), new BlockPos(5, 2, 12));
+        DlaSoldierEntity soldier = helper.spawn(ModEntities.DLA_SOLDIER.get(), new BlockPos(5, 2, 12));
         soldier.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(soldier.blockPosition()),
                 net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null);
         if (soldier.hasLineOfSight(player)) {
@@ -5156,8 +5156,8 @@ public final class ImtTechGameTests {
      * Ziet één soldaat je, dan weten zijn maten in de buurt het ook, zelfs een maat die je zelf
      * niet kan zien (hier: in een dicht hokje).
      */
-    @GameTest(template = ARENA, timeoutTicks = 60, batch = "raven")
-    public static void raven_soldiers_alert_each_other(GameTestHelper helper) {
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "dla")
+    public static void dla_soldiers_alert_each_other(GameTestHelper helper) {
         BlockPos hut = new BlockPos(18, 2, 18);
         for (BlockPos pos : BlockPos.betweenClosed(hut.offset(-1, 0, -1), hut.offset(1, 2, 1))) {
             if (!(pos.getX() == hut.getX() && pos.getZ() == hut.getZ() && pos.getY() < hut.getY() + 2)) {
@@ -5165,8 +5165,8 @@ public final class ImtTechGameTests {
             }
         }
         ServerPlayer player = makeSurvivalOwner(helper, new BlockPos(4, 2, 4));
-        RavenSoldierEntity first = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), new BlockPos(8, 2, 6));
-        RavenSoldierEntity mate = helper.spawn(ModEntities.RAVEN_SOLDIER.get(), hut);
+        DlaSoldierEntity first = helper.spawn(ModEntities.DLA_SOLDIER.get(), new BlockPos(8, 2, 6));
+        DlaSoldierEntity mate = helper.spawn(ModEntities.DLA_SOLDIER.get(), hut);
         if (mate.hasLineOfSight(player)) {
             throw new GameTestAssertException("De soldaat in het hokje ziet de speler toch (test klopt niet)");
         }
@@ -5289,7 +5289,7 @@ public final class ImtTechGameTests {
     }
 
     /**
-     * De bril hoort alleen uit de kluis van een Biebia's Industries Tower te komen. Zolang er geen recept
+     * De bril hoort alleen uit de kluis van een DLA Tower te komen. Zolang er geen recept
      * voor bestaat, kun je hem in survival nergens anders vandaan halen.
      */
     @GameTest(template = ARENA, timeoutTicks = 100, batch = "voice")

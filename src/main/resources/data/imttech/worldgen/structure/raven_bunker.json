@@ -1,7 +1,0 @@
-{
-  "type": "imttech:raven_bunker",
-  "biomes": "#imttech:has_structure/raven_bunker",
-  "step": "underground_structures",
-  "spawn_overrides": {},
-  "terrain_adaptation": "encapsulate"
-}

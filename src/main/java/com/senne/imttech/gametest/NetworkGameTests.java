@@ -1202,13 +1202,13 @@ public final class NetworkGameTests {
     // ================================================================ Stap 3: de toren bekabeld
 
     /**
-     * De Biebia's Industries Tower: elke stroomkabel in de muren heeft een netwerkkabel ernaast (zie
+     * De DLA Tower: elke stroomkabel in de muren heeft een netwerkkabel ernaast (zie
      * tools/generate_structure.py), dus al zijn beveiligingstorentjes, camera's en laserzenders hangen met een netwerkkabel
      * aan zijn kern (ook de lasers achter de stroomkast, via het stukje kabel om de kast heen). In Devices staan de negen
      * torentjes en de zes camera's. (De "serverkasten" van de toren zijn decoratie: geen echte racks.)
      */
-    @GameTest(template = "biebia_tower", timeoutTicks = 200, batch = "lan")
-    public static void biebia_tower_is_wired_with_network_cables(GameTestHelper helper) {
+    @GameTest(template = "dla_tower", timeoutTicks = 200, batch = "lan")
+    public static void dla_tower_is_wired_with_network_cables(GameTestHelper helper) {
         helper.runAfterDelay(40, () -> {
             ServerLevel level = helper.getLevel();
             List<BlockPos> turrets = new java.util.ArrayList<>();

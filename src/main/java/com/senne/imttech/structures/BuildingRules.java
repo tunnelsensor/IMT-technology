@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@code "stack": "up"} (de toren): {@code first}, dan {@code middle} (een aantal uit {@code pool}, met elke kamer uit
  *   {@code required} precies één keer), dan {@code last}, op elkaar gestapeld. Een kamer begint {@code hoogte - overlap}
  *   hoger dan de vorige (de vloerplaat wordt gedeeld), of zoveel als bij {@code steps} staat.</li>
- *   <li>{@code "stack": "spine"} (de bunker van Biebia's): een rij kamers achter elkaar (de "ruggengraat"), met per
+ *   <li>{@code "stack": "spine"} (de bunker van DLA's): een rij kamers achter elkaar (de "ruggengraat"), met per
  *   variant een eigen begin (ondergronds een luik en een lange trap, in de bergen een deur in de rotswand). Een kamer met
  *   {@code slots} heeft links en rechts een plek voor een zijkamer, gekozen uit {@code sides}. Zie {@link SpinePlan}.</li>
  * </ul>
@@ -106,7 +106,7 @@ public final class BuildingRules {
 
     // ================================================================ inlezen
 
-    /** De regels van dit gebouw ("tower", "raven_bunker"), of null als het gebouw geen regelbestand heeft. */
+    /** De regels van dit gebouw ("tower", "dla_bunker"), of null als het gebouw geen regelbestand heeft. */
     public static @Nullable BuildingRules get(String building) {
         if (Bouwwereld.ENABLED) {
             BuildingRules fresh = readSource(building);

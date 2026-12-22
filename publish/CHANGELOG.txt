@@ -7,7 +7,7 @@ VERSIONS 2.0 TO 2.9 - THE FIREARMS UPDATE
 -----------------------------------------
 - Firearms built at the Gunsmith Table from parts: MP5, AK-47, AWP and Remington 870, next to the Glock 19.
 - Attachments: Red Dot Sight, Sniper Scope, suppressors, grips, bipod and extended magazines.
-- Raven soldiers carry the new guns.
+- DLA soldiers carry the new guns.
 
 
 VERSION 2.10

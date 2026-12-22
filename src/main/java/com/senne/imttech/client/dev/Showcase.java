@@ -105,7 +105,7 @@ public final class Showcase {
         }
     }
 
-    /** De wereld inrichten; de Biebia's Industries Tower pas als de stukken wereld daar geladen zijn. */
+    /** De wereld inrichten; de DLA Tower pas als de stukken wereld daar geladen zijn. */
     private static void buildSetup() {
         SETUP.command(0, "time set noon")
                 .command(0, "weather clear")

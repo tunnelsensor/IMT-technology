@@ -96,7 +96,7 @@ public final class CrystalScenes {
         s.blockData(center, cradle(true, CrystalCradleBlockEntity.Phase.IDLE, 0, false));
         s.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 0.8f);
         s.text(130, crystalAt.add(0, 0.6, 0), Side.RIGHT,
-                "Right-click it with a *Soul Crystal*. There is no recipe: it lies in the vault of Biebia's End Lab, an outer"
+                "Right-click it with a *Soul Crystal*. There is no recipe: it lies in the vault of DLA's End Lab, an outer"
                         + " island of the End.");
         s.idle(135);
 

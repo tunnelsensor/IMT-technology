@@ -712,8 +712,8 @@ public final class LogicRunner {
     public static void tick(ServerLevel level, SecurityCoreBlockEntity core) {
         long now = level.getGameTime();
         if ((now + core.getBlockPos().hashCode()) % REFRESH_DEVICES == 0) {
-            // Hoofdstuk 158: eerst de namen van Biebia's poort in het netwerkboek, dan het telefoonboek daaruit.
-            com.senne.imttech.structures.TowerGuards.refreshBiebiaDevices(level, core); // een kern van niemand (hoofdstuk 54)
+            // Hoofdstuk 158: eerst de namen van DLA's poort in het netwerkboek, dan het telefoonboek daaruit.
+            com.senne.imttech.structures.TowerGuards.refreshDlaDevices(level, core); // een kern van niemand (hoofdstuk 54)
             LogicDevices.refresh(level, core);
         }
         boolean hasPrograms = !core.logic().programs().isEmpty();

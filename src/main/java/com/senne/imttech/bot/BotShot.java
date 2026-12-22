@@ -24,10 +24,10 @@ import org.jetbrains.annotations.Nullable;
  * doelwit; zonder doelwit schiet hij recht vooruit en raakt hij wat daar staat, en met {@code aim(x, y, z)} (zie
  * {@link #fireAt}) richting die plek.
  * <ul>
- *   <li>Een muur houdt het schot tegen, en een schildkoepel ook (zoals bij de Raven-soldaat; de koepels van zijn
+ *   <li>Een muur houdt het schot tegen, en een schildkoepel ook (zoals bij de DLA-soldaat; de koepels van zijn
  *       eigenaar niet).</li>
  *   <li>Spelers raakt hij alleen als PvP aan staat, en niet in creative of als toeschouwer (net als torentjes). Een bot
- *       van niemand (Biebia's drones in een Biebia's Industries Tower) raakt ze ook zonder PvP: dan schiet de toren, geen speler.</li>
+ *       van niemand (DLA's drones in een DLA Tower) raakt ze ook zonder PvP: dan schiet de toren, geen speler.</li>
  *   <li>De laser komt uit zijn rechterarm, het geweer uit zijn linker (daar zitten ze op het model).</li>
  * </ul>
  */
@@ -96,9 +96,9 @@ public final class BotShot {
         }
         bot.playSound(laser ? ModSounds.ROBOT_LASER.get() : ModSounds.ROBOT_GUN.get(), 1.0f, 0.95f + bot.getRandom().nextFloat() * 0.1f);
         // Hoofdstuk 60: de bewakers horen het schot van een robot (zijn laser zacht als een laserpistool, zijn geweer als de rest).
-        com.senne.imttech.raven.Noises.make(level, bot.position(), laser
+        com.senne.imttech.dla.Noises.make(level, bot.position(), laser
                 ? ImtConfig.Guards.NOISE_LASER_PISTOL : ImtConfig.Guards.NOISE_LASER_RIFLE,
-                com.senne.imttech.raven.Noises.Kind.SHOT, bot.entity());
+                com.senne.imttech.dla.Noises.Kind.SHOT, bot.entity());
         ModNetwork.sendNear(level, bot.position(), 64, new BeamEffectPayload(from, to,
                 laser ? BeamEffectPayload.Kind.ROBOT_LASER : BeamEffectPayload.Kind.ROBOT_BULLET));
         if (hit == null || !mayHurt(level, bot, hit)) {

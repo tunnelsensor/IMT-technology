@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
- * Het End Lab van Biebia's (hoofdstuk 164) als één stuk: data/imttech/structure/end_lab.nbt (zie tools/bouwwereld.py),
+ * Het End Lab van DLA's (hoofdstuk 164) als één stuk: data/imttech/structure/end_lab.nbt (zie tools/bouwwereld.py),
  * gedraaid zoals EndLabStructure het koos. De soldaten en de bewaker met de staff-kaart staan erin als markeringen, net als
  * in de toren (zie TowerPiece).
  */
@@ -47,10 +47,10 @@ public class EndLabPiece extends TemplateStructurePiece {
     @Override
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        java.util.List<BlockPos> route = com.senne.imttech.raven.RavenRoutes.route(name, pos, placeSettings.getRotation());
-        if (com.senne.imttech.raven.RavenRoutes.isSoldier(name)) {
-            com.senne.imttech.raven.BiebiaBunkerPiece.spawnSoldier(level, pos, random, route);
-        } else if (com.senne.imttech.raven.RavenRoutes.isGuard(name)) {
+        java.util.List<BlockPos> route = com.senne.imttech.dla.DlaRoutes.route(name, pos, placeSettings.getRotation());
+        if (com.senne.imttech.dla.DlaRoutes.isSoldier(name)) {
+            com.senne.imttech.dla.DlaClassicBunkerPiece.spawnSoldier(level, pos, random, route);
+        } else if (com.senne.imttech.dla.DlaRoutes.isGuard(name)) {
             TowerGuards.spawnGuard(level, pos, random, route);
         }
     }

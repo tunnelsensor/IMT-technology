@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  * het mag (cheats, creative).
  *
  * @param pos  het blok
- * @param data wat erin staat (zie SpawnBlockEntity), plus de kant waar het naar kijkt en Biebia's standaardprogramma's
+ * @param data wat erin staat (zie SpawnBlockEntity), plus de kant waar het naar kijkt en DLA's standaardprogramma's
  */
 public record SpawnBlockOpenPayload(BlockPos pos, CompoundTag data) implements CustomPacketPayload {
     public static final Type<SpawnBlockOpenPayload> TYPE =

@@ -162,7 +162,7 @@ final class PromoAction {
             ServerLevel level = player.serverLevel();
             for (int i = 0; i < 5; i++) {
                 Vec3 spot = onGround(level, -9 + (i % 2) * 3, -76 + i * 2.6);
-                PromoSets.raven(level, spot, -125, com.senne.imttech.guns.FirearmType.values()[i % 5]);
+                PromoSets.dla(level, spot, -125, com.senne.imttech.guns.FirearmType.values()[i % 5]);
             }
             SatelliteStrikes.start(level, onGround(level, -13, -78), player.getUUID(), SatelliteMode.SWEEP, null,
                     onGround(level, -3, -66));
@@ -474,11 +474,11 @@ final class PromoAction {
             PromoTour.photo(t, 1, "gun_inspect_" + i);
         }
         t.pause(80);
-        // Twee Raven-soldaten voor je, dan richten en schieten.
+        // Twee DLA-soldaten voor je, dan richten en schieten.
         t.onServer(0, player -> {
             ServerLevel level = player.serverLevel();
-            PromoSets.raven(level, onGround(level, 54.5, 20.0), -90, com.senne.imttech.guns.FirearmType.MP5);
-            PromoSets.raven(level, onGround(level, 52.0, 24.5), -90, com.senne.imttech.guns.FirearmType.AK_47);
+            PromoSets.dla(level, onGround(level, 54.5, 20.0), -90, com.senne.imttech.guns.FirearmType.MP5);
+            PromoSets.dla(level, onGround(level, 52.0, 24.5), -90, com.senne.imttech.guns.FirearmType.AK_47);
         });
         stand(t, 10, 66, 22, 54.5, 1.4, 20.0);
         t.pause(30);
@@ -533,8 +533,8 @@ final class PromoAction {
         t.pause(150);
         t.onServer(0, player -> {
             ServerLevel level = player.serverLevel();
-            Entity soldier = PromoSets.raven(level, onGround(level, 58.0, -25.0), -50, com.senne.imttech.guns.FirearmType.AK_47);
-            Entity second = PromoSets.raven(level, onGround(level, 51.5, -26.0), -55, com.senne.imttech.guns.FirearmType.MP5);
+            Entity soldier = PromoSets.dla(level, onGround(level, 58.0, -25.0), -50, com.senne.imttech.guns.FirearmType.AK_47);
+            Entity second = PromoSets.dla(level, onGround(level, 51.5, -26.0), -55, com.senne.imttech.guns.FirearmType.MP5);
             Entity husk = DevWorld.spawnStill(level, EntityType.HUSK, BlockPos.containing(onGround(level, 55.5, -33.5)), -40);
             Entity drone = DevWorld.spawnStill(level, ModEntities.RAID_DRONE.get(),
                     BlockPos.containing(onGround(level, 53.5, -31.0)).above(4), -50);
@@ -650,9 +650,9 @@ final class PromoAction {
         t.onServer(0, player -> removeCreatures(player, 100));
     }
 
-    // ================================================================ De bunker van Raven (die de wereld zelf maakte)
+    // ================================================================ De bunker van DLA (die de wereld zelf maakte)
 
-    static void ravens(DevScript t) {
+    static void dlas(DevScript t) {
         t.command(0, "time set 23250");
         PromoTour.big(t, 9, 16, true);
         t.onServer(0, player -> player.teleportTo(player.serverLevel(), 2820, 140, -1688, -90, 15));
@@ -669,16 +669,16 @@ final class PromoAction {
             for (int i = 0; i < squad.length; i++) {
                 int ground = PromoLand.solid(level, (int) Math.floor(squad[i][0]), (int) Math.floor(squad[i][1]));
                 heights.append(ground).append(' ');
-                PromoSets.raven(level, new Vec3(squad[i][0], ground, squad[i][1]), 90, guns[i]);
+                PromoSets.dla(level, new Vec3(squad[i][0], ground, squad[i][1]), 90, guns[i]);
             }
             ImtTech.LOGGER.info("[promo] soldaten op hoogte {}", heights);
         });
-        squadCam(t, 2841.4, 0.9, -1687.0, 2852, 3.4, -1688.4, 66, "ravens_a");
-        squadCam(t, 2842.6, 0.7, -1690.2, 2850, 3.2, -1686.6, 70, "ravens_b");
-        squadCam(t, 2843.3, 1.5, -1686.1, 2850, 2.6, -1689.4, 64, "ravens_c");
+        squadCam(t, 2841.4, 0.9, -1687.0, 2852, 3.4, -1688.4, 66, "dlas_a");
+        squadCam(t, 2842.6, 0.7, -1690.2, 2850, 3.2, -1686.6, 70, "dlas_b");
+        squadCam(t, 2843.3, 1.5, -1686.1, 2850, 2.6, -1689.4, 64, "dlas_c");
         t.command(0, "time set 12700");
-        squadCam(t, 2841.4, 0.9, -1687.0, 2852, 3.4, -1688.4, 66, "ravens_dusk_a");
-        squadCam(t, 2842.6, 0.7, -1690.2, 2850, 3.2, -1686.6, 70, "ravens_dusk_b");
+        squadCam(t, 2841.4, 0.9, -1687.0, 2852, 3.4, -1688.4, 66, "dlas_dusk_a");
+        squadCam(t, 2842.6, 0.7, -1690.2, 2850, 3.2, -1686.6, 70, "dlas_dusk_b");
         t.onServer(0, player -> PromoSets.clearEntities(player.serverLevel(), new AABB(2830, 100, -1706, 2850, 140, -1670)));
     }
 
@@ -702,7 +702,7 @@ final class PromoAction {
     static void bunkerLook(DevScript t) {
         t.command(0, "time set 12300");
         PromoTour.big(t, 9, 14, true);
-        PromoTour.findStructure(t, "biebia_bunker", new BlockPos(-300, 80, 200), box -> PromoTour.bunkerBox = box);
+        PromoTour.findStructure(t, "dla_classic_bunker", new BlockPos(-300, 80, 200), box -> PromoTour.bunkerBox = box);
         t.onServer(0, player -> {
             if (PromoTour.bunkerBox != null) {
                 var box = PromoTour.bunkerBox;
@@ -717,7 +717,7 @@ final class PromoAction {
             ServerLevel level = player.serverLevel();
             var box = PromoTour.bunkerBox;
             var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-            var structure = registry.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "biebia_bunker"));
+            var structure = registry.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "dla_classic_bunker"));
             var start = level.getChunk((box.minX() + box.maxX()) >> 5, (box.minZ() + box.maxZ()) >> 5)
                     .getStartForStructure(structure);
             var found = level.structureManager().startsForStructure(

@@ -40,7 +40,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "imttech:raven_circuit",
+          "name": "imttech:dla_circuit",
           "weight": 4,
           "functions": [
             {

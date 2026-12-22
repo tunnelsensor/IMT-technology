@@ -24,7 +24,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "structures": "imttech:biebia_tower"
+                "structures": "imttech:dla_tower"
               }
             }
           }

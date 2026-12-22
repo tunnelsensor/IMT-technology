@@ -8,7 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Waar en hoe vaak Biebia's gebouwen in een wereld komen (12 december). */
+/** Waar en hoe vaak DLA's gebouwen in een wereld komen (12 december). */
 @GameTestHolder("imttech")
 @PrefixGameTestTemplate(false)
 public final class WorldgenGameTests {

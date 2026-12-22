@@ -76,7 +76,7 @@ package com.senne.imttech.config;
  *   Holo ......... de holotafel
  *   Suit ......... het harnas: bescherming, vliegen, laser cannon, raketten
  *   Workbench .... de harnas-werkbank en de upgrades van het harnas
- *   Turrets ...... torentjes (raket, Raven, beveiliging)
+ *   Turrets ...... torentjes (raket, DLA, beveiliging)
  *   Security ..... de beveiligingskern: zone, drones, systeem
  *   Network ...... netwerkkabels: welke apparaten er een nodig hebben (hoofdstuk 38)
  *   Alarms ....... de Alarm Speaker: eigen geluiden uploaden, hoe lang, hoe ver (hoofdstuk 126)
@@ -89,7 +89,7 @@ package com.senne.imttech.config;
  *   Lights ....... de Arc Lamp
  *   Robots ....... guard robots: wat elk onderdeel doet (hoofdstuk 21)
  *   RcCar ........ de RC Car: het autootje dat je programmeert om te mijnen en te bouwen (hoofdstuk 108)
- *   Raven ........ Raven-soldaten
+ *   DLA ........ DLA-soldaten
  *   Guards ....... bewakers zoals in Hitman: zien, horen, de radio, zoeken, lichamen (hoofdstuk 60)
  *   Raids ........ vijandige raiddrones
  *   Weapons ...... granaten, de Remote EMP en Remote Frag, lasergeweren en energiecellen (hoofdstuk 35)
@@ -346,10 +346,10 @@ public final class ImtConfig {
         @Tunable(value = "Energy per tick a shield dome uses PER STRENGTH LEVEL, for each of its 5 sizes (see dome.radii). "
                 + "A 16-block dome on strength 2 uses 4 x 2 = 8 per tick", max = 10_000, energy = true)
         public static float[] DOME_UPKEEP = {20.0f, 30.0f, 40.0f, 60.0f, 80.0f};
-        /** Stroom die één laserschot van een Biebia's Industries-torentje van het net haalt. */
+        /** Stroom die één laserschot van een DLA-torentje van het net haalt. */
         @Tunable(value = "Grid energy one rocket turret laser shot uses", energy = true)
         public static float TURRET_LASER_SHOT = 600.0f;
-        /** Stroom per raket die een Biebia's Industries-torentje afvuurt. */
+        /** Stroom per raket die een DLA-torentje afvuurt. */
         @Tunable(value = "Grid energy per rocket a rocket turret fires", energy = true)
         public static float TURRET_ROCKET = 200.0f;
         /** Stroom die de beveiligingskern elke twee seconden van het net haalt (zonder staan hij en zijn drones uit). */
@@ -1271,12 +1271,12 @@ public final class ImtConfig {
 
     // =============================================================================================== Turrets
 
-    @Section("Turrets: the rocket turret and the laser turret (security turret; in the Biebia's Industries Tower, the bunker, "
+    @Section("Turrets: the rocket turret and the laser turret (security turret; in the DLA Tower, the bunker, "
             + "and yours). The rocket turret's power use is under [power]")
     public static final class Turrets {
         private Turrets() {}
 
-        // ------------------------------------------------------------------------- Biebia's Industries-torentje
+        // ------------------------------------------------------------------------- DLA-torentje
         /** Tot hoe ver hij doelwitten ziet en met de laser raakt. */
         @Tunable("How far a rocket turret's laser reaches (blocks)")
         public static double RANGE = 16.0;
@@ -1318,7 +1318,7 @@ public final class ImtConfig {
 
     // =============================================================================================== Security
 
-    @Section("The security core (Biebia's Industries Tower or your own): its zone and reach, its drones and its computer system. "
+    @Section("The security core (DLA Tower or your own): its zone and reach, its drones and its computer system. "
             + "Its power use is under [power]")
     public static final class Security {
         private Security() {}
@@ -1337,7 +1337,7 @@ public final class ImtConfig {
          *   - een kern ZONDER zone reikt REACH_WITHOUT_ZONE blokken ver, zoals vroeger; staat er een andere kern dichterbij,
          *     dan hoort die plek bij die kern;
          *   - een kern mag overal staan, ook vlak naast een andere, behalve in de zone van een andere kern (ook als die zone
-         *     geen stroom heeft), en niet vlak bij een Biebia's Industries Tower (zie SecurityCores.placementProblem).
+         *     geen stroom heeft), en niet vlak bij een DLA Tower (zie SecurityCores.placementProblem).
          */
         /** Zo ver mag de zone van een kern liggen, in elke richting (ook omhoog en omlaag). Was 200 en heette zoneReach. */
         @Tunable(value = "How far (blocks, in every direction, also up and down) the protected zone of a security core may "
@@ -1349,7 +1349,7 @@ public final class ImtConfig {
         @Tunable(value = "How far (blocks, in every direction) a security core WITHOUT a zone reaches: its robots, docks, "
                 + "drones, training and trusted players, as every core did before zones decided it. Where another core "
                 + "without a zone stands closer, that core has the spot, and the zone of another core always belongs to that "
-                + "core. A Biebia's Industries Tower keeps twice this much room: no other core can be placed that close to it",
+                + "core. A DLA Tower keeps twice this much room: no other core can be placed that close to it",
                 min = 1, max = 1_000)
         public static float REACH_WITHOUT_ZONE = 200.0f;
 
@@ -1370,12 +1370,12 @@ public final class ImtConfig {
         @Tunable(value = "How long a phone stays locked after too many wrong PINs (seconds)", min = 1, max = 3600)
         public static float PHONE_PIN_LOCK_SECONDS = 60.0f;
 
-        // ------------------------------------------------------------------------- Biebia's drones (hoofdstuk 25)
-        /** Zoveel geprogrammeerde security drones zette Biebia in een Biebia's Industries Tower (op de docks in de hangar). */
-        @Tunable(value = "How many programmed security drones Biebia left in a Biebia's Industries Tower (on the drone docks of its hangar)", max = 16)
+        // ------------------------------------------------------------------------- DLA's drones (hoofdstuk 25)
+        /** Zoveel geprogrammeerde security drones zette DLA in een DLA Tower (op de docks in de hangar). */
+        @Tunable(value = "How many programmed security drones DLA left in a DLA Tower (on the drone docks of its hangar)", max = 16)
         public static float TOWER_DRONES = 4.0f;
-        /** Hoofdstuk 60: zoveel bewakersrobots zette Biebia op de Robot Docks van de lobby en de beveiligingsverdieping. */
-        @Tunable(value = "How many programmed guard robots Biebia left in a Biebia's Industries Tower (on the robot docks of the lobby and the security floor)", max = 16)
+        /** Hoofdstuk 60: zoveel bewakersrobots zette DLA op de Robot Docks van de lobby en de beveiligingsverdieping. */
+        @Tunable(value = "How many programmed guard robots DLA left in a DLA Tower (on the robot docks of the lobby and the security floor)", max = 16)
         public static float TOWER_ROBOTS = 4.0f;
 
         // ------------------------------------------------------------------------- De oude drones van de kern
@@ -2411,11 +2411,11 @@ public final class ImtConfig {
         public static float PAD_RATE = 50.0f;
     }
 
-    // =============================================================================================== Raven
+    // =============================================================================================== DLA
 
     @Section("DLA soldiers (in the bunker)")
-    public static final class Raven {
-        private Raven() {}
+    public static final class Dla {
+        private Dla() {}
 
         /** Schade van één laserschot (4 = 2 hartjes). Zijn vuurwapens staan in gunDamage (hoofdstuk 103). */
         @Tunable("Damage of one shot from a DLA soldier's laser gun (his firearms use gunDamage)")
@@ -2436,7 +2436,7 @@ public final class ImtConfig {
         @Tunable("How far a DLA soldier shoots with a laser gun (blocks; his firearms use gunRange)")
         public static float ATTACK_RANGE = 18.0f;
 
-        // Hoofdstuk 103, stap 8 (jouw keuze: "Raven-soldaten met de nieuwe wapens"): elke soldaat draagt een eigen wapen.
+        // Hoofdstuk 103, stap 8 (jouw keuze: "DLA-soldaten met de nieuwe wapens"): elke soldaat draagt een eigen wapen.
         // De rijtjes per vuurwapen staan in de volgorde van [guns]: Glock 19, MP5, AK-47, AWP, Remington 870.
         /** Hoe vaak hij welk wapen draagt (gewichten, samen hoeven ze geen 100 te zijn; 0 = nooit). */
         @Tunable(value = "How often a DLA soldier carries each weapon (weights; 0 = never): Glock 19, MP5, AK-47, AWP, "
@@ -2605,8 +2605,8 @@ public final class ImtConfig {
         /** Hoeveel drones er in één raid komen. */
         @Tunable(value = "How many drones come in one raid", min = 1, max = 32)
         public static float SIZE = 4.0f;
-        /** Hoeveel "aandacht" je trekt door een blok weg te halen in een Biebia's Industries Tower... */
-        @Tunable("Attention you draw by breaking one block of a Biebia's Industries Tower")
+        /** Hoeveel "aandacht" je trekt door een blok weg te halen in een DLA Tower... */
+        @Tunable("Attention you draw by breaking one block of a DLA Tower")
         public static float HEAT_PER_TOWER_BLOCK = 4.0f;
         /** ...bij zoveel aandacht komen ze meteen... */
         @Tunable(value = "How much attention it takes before a raid comes at once", min = 1)
@@ -3155,10 +3155,10 @@ public final class ImtConfig {
         @Tunable(value = "Seconds 'Everything back' takes at your own body (stand still)", min = 0, max = 30)
         public static float BODY_RESTORE_SECONDS = 3.0f;
 
-        // Stap 5: de Raven-soldaten.
-        /** Zoveel kans (0 tot 1) heeft een Raven-soldaat op een antracietgrijze Assault Pack vol buit. */
+        // Stap 5: de DLA-soldaten.
+        /** Zoveel kans (0 tot 1) heeft een DLA-soldaat op een antracietgrijze Assault Pack vol buit. */
         @Tunable(value = "Chance (0 to 1) that a DLA soldier carries a charcoal Assault Pack full of loot", min = 0, max = 1)
-        public static float RAVEN_PACK_CHANCE = 0.35f;
+        public static float DLA_PACK_CHANCE = 0.35f;
     }
 
     // =============================================================================================== Armor
@@ -3185,25 +3185,25 @@ public final class ImtConfig {
          */
         @Tunable(value = "How much damage (half hearts) a plate can stop in total before it cracks, per plate", min = 1, max = 100_000)
         public static float[] PLATE_DURABILITY = {50.0f, 80.0f, 120.0f, 200.0f};
-        /** Jouw keuze (extra's): zoveel kans (0 tot 1) heeft een Raven-soldaat op een vest met twee plates. */
+        /** Jouw keuze (extra's): zoveel kans (0 tot 1) heeft een DLA-soldaat op een vest met twee plates. */
         @Tunable(value = "Chance (0 to 1) that a DLA soldier wears a Plate Carrier with two plates", min = 0, max = 1)
-        public static float RAVEN_VEST_CHANCE = 0.3f;
+        public static float DLA_VEST_CHANCE = 0.3f;
     }
 
     // =============================================================================================== Crystal
 
     /**
-     * Hoofdstuk 164: de e-chest hack. Het Soul Crystal uit het End Lab van Biebia's, de machine (een Crystal Cradle met vier
+     * Hoofdstuk 164: de e-chest hack. Het Soul Crystal uit het End Lab van DLA's, de machine (een Crystal Cradle met vier
      * Focus Lasers), de Blood Drop uit het lichaam van een speler, en de Soul Link: tien seconden lang ben je die speler.
      * Wat de lasers aan stroom kosten staat bij [power] (focusLaser).
      */
-    /** Hoe vaak en waar Biebia's gebouwen in een nieuwe wereld komen (12 december). Geldt voor chunks die nog niet bestaan. */
+    /** Hoe vaak en waar DLA's gebouwen in een nieuwe wereld komen (12 december). Geldt voor chunks die nog niet bestaan. */
     @Section("World generation (12 December): how many towers, bunkers, satellites and End Labs per 5000 x 5000 blocks, and how flat the ground under a tower must be. Only chunks that do not exist yet follow a change")
     public static final class Worldgen {
         private Worldgen() {}
 
         /** Jouw wens: "10 per 5000x5000". Een gebouw komt niet overal terecht (water, de verkeerde biome), dus je ziet er soms minder. */
-        @Tunable(value = "How many Biebia's Industries Towers per 5000 x 5000 blocks (biome and terrain checks can leave a few out)", min = 0.1, max = 10_000)
+        @Tunable(value = "How many DLA Towers per 5000 x 5000 blocks (biome and terrain checks can leave a few out)", min = 0.1, max = 10_000)
         public static float TOWERS_PER_5000 = 10.0f;
         @Tunable(value = "How many DLA bunkers per 5000 x 5000 blocks", min = 0.1, max = 10_000)
         public static float BUNKERS_PER_5000 = 10.0f;

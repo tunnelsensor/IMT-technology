@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  *       laserpistool in de holster met een Laser Rifle en een Laser Sniper; de AK-47 en de Remington 870.</li>
  *   <li>Op de grond (gs25): elk wapen naast elkaar.</li>
  * </ol>
- * De soldaten met hun wapens staan in {@code -Ponly=ravenguns} (rg01 tot rg07). Aan het eind gaat Bram weg: een latere
+ * De soldaten met hun wapens staan in {@code -Ponly=dlaguns} (rg01 tot rg07). Aan het eind gaat Bram weg: een latere
  * ronde (de handboeien) maakt hem opnieuw, in survival; bleef hij, dan zette de sling-ronde hem in creative.
  */
 final class GunScaleTour {

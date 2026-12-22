@@ -17,11 +17,11 @@ Afspraken die overal gelden:
   eigen bril, arsenaal en spraakcommando's.
 - I.M.T mag **overpowered** zijn; de moeilijkheid zit in het verkrijgen ervan.
 - **Eigen namen** (17 oktober): de mod heet **I.M.T Technology** (mod-id `imttech`), de bril
-  **I.M.T** ("I Am Tunnelsensor"); de toren, de bunker en de satelliet zijn van **Biebia's
+  **I.M.T** ("I Am Tunnelsensor"); de toren, de bunker en de satelliet zijn van **DLA's
   Industries**, en spullen heten naar wat ze zijn (Computer Chip, Power Cable, Drone, Hacking
   Laptop, Rocket Turret, Tech Chestplate, Security OS). Niets meer van Stark of E.D.I.T.H.
-  Ronde 2 (17 oktober): de vijanden heten **Raven** (was Hydra), de repulsor is de **laser
-  cannon**, de AI van de toren heet **BiTech** (Biebia Technologie), en de training heet
+  Ronde 2 (17 oktober): de vijanden heten **DLA** (was Hydra), de repulsor is de **laser
+  cannon**, de AI van de toren heet **BiTech** (DLA Technologie), en de training heet
   **Rookie squad** met als voorbeeldnaam **Bootcamp**. Rayshield, de robotstijlen en de Ion
   Blaster blijven zo (jouw keuze).
 
@@ -136,14 +136,14 @@ pool, museum, server_farm) en `top` (41 x 44 x 41: de lasergang, de kluis, het p
 tussenverdieping heeft dezelfde liftkoker en in de koperen zuil een kabel over de volle hoogte (stroom en netwerk); de
 beveiligingsverdieping hangt haar stroomkast eraan, de lobby (torentjes, camera) en de top (de lasers en de kluis)
 halen er hun stroom uit. Met vijf verdiepingen is de toren precies de klassieke 110 hoog. `TowerLayout.random` kiest
-(security altijd, elke kamer hooguit één keer), `BiebiaTowerStructure` (een eigen structuursoort in plaats van de
+(security altijd, elke kamer hooguit één keer), `DlaTowerStructure` (een eigen structuursoort in plaats van de
 jigsaw) stapelt de `TowerPiece`s op het oppervlak met één willekeurige draaiing. De bunker: `generate_bunker_rooms.py`
 schrijft `structure/bunker/`: `entrance` (35 x 8 x 15), acht zalen van 14 diep (hall en reactor uit de klassieke bunker,
 opgeschoven; nieuw armory, lab, cells, garage, mess, comms) en `vault` (15 diep); door elke zaal lopen twee kabels (het
 plafond van de hoofdgang voor de lasers, de vloer voor de torentjes). `BunkerLayout.random` kiest (reactor altijd),
-`BiebiaBunkerStructure` zoekt de berg zoals vroeger maar met de echte diepte, en probeert bij te weinig berg een zaal
-minder; `BiebiaBunkerPiece` kreeg een parameter voor het bestand (de soldaten-markeringen werken in elke zaal). De
-klassieke `biebia_tower.nbt` en `biebia_bunker.nbt` blijven (showcase, tests, een oude wereld). `furnish()` in
+`DlaClassicBunkerStructure` zoekt de berg zoals vroeger maar met de echte diepte, en probeert bij te weinig berg een zaal
+minder; `DlaClassicBunkerPiece` kreeg een parameter voor het bestand (de soldaten-markeringen werken in elke zaal). De
+klassieke `dla_tower.nbt` en `dla_classic_bunker.nbt` blijven (showcase, tests, een oude wereld). `furnish()` in
 `generate_structure.py` is per verdieping gesplitst (de klassieke toren blijft byte voor byte gelijk).
 
 - [ ] **3. In een echte wereld** — alleen op vlak land bekeken: `gradlew runStructureCheck` (of `/locate`) in een nieuwe
@@ -171,7 +171,7 @@ programatie neem je ook over."
    zonder contact zoeken ze nog even en gaan ze terug naar hun routes.
 5. **Lichamen**: een dode soldaat blijft liggen; zijn buit zit **in het lichaam** (doorzoeken met rechtsklik).
 6. **De toren**: alleen de twee bewakers met een staff-keycard blijven soldaat; de rest van de bewaking zijn guard robots
-   van Biebia op docks (lobby en beveiligingsverdieping) met het programma "Tower guard", plus de drones.
+   van DLA op docks (lobby en beveiligingsverdieping) met het programma "Tower guard", plus de drones.
 7. **Nieuwe woorden**: `when heard:` (sound.x/y/z/kind), `when spotted:` (target.name/x/y/z), `when body_seen:`
    (body.x/y/z) en `robot.alert`; versterking via `order(...)` en `send(...)`, die bestaan al.
 8. **Vermomming** (het pak van een soldaat aantrekken): in het plan, maar er nog niet aan beginnen.
@@ -182,7 +182,7 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
 
 **Mijn invulling** (alle getallen in de nieuwe config-sectie `[guards]`):
 - **Vier toestanden** per soldaat: *rustig* (route of post), *achterdochtig* (iets gehoord of een halfvolle meter: hij
-  gaat kijken), *zoekend* (hij is je kwijt) en *gevecht* (het bestaande RavenCombatGoal). Hij kijkt in een kegel
+  gaat kijken), *zoekend* (hij is je kwijt) en *gevecht* (het bestaande DlaCombatGoal). Hij kijkt in een kegel
   (`viewAngle` 140 graden, `viewRange` 28 blokken) en niet door muren of rook. De meter: van 0 naar 100 in
   `spotSecondsNear` (1 s) als je vlak voor hem staat, tot `spotSecondsFar` (8 s) aan de rand; sluipen x0,5, rennen x1,6,
   in zijn ooghoek x0,5; zoekend ziet hij x3; na een alarm `memoryMinutes` lang x2. Uit het zicht zakt hij in
@@ -194,20 +194,20 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
   soldaat heeft een roepnaam BB-xxxx). Afgemaakt = alarm voor de hele **site** (de bunker of toren: alle soldaten binnen
   `siteRange` 160 blokken van de ingangsmarkering), een "Contact!"-bericht, en na `backupDelaySeconds` (10) komt een
   team van `backupSize` (4) soldaten door de ingang gerend naar je laatste plek; `backupWaves` (2) teams per alarm. De
-  ingang is een nieuwe markering `raven_entry` in de ingang van de bunker en de lobby van de toren (een nieuwe SavedData
-  `RavenSites` onthoudt ze, ook het alarm en de teams). Zonder ingang in de buurt (een spawn egg, een oude wereld) komt er
+  ingang is een nieuwe markering `dla_entry` in de ingang van de bunker en de lobby van de toren (een nieuwe SavedData
+  `DlaSites` onthoudt ze, ook het alarm en de teams). Zonder ingang in de buurt (een spawn egg, een oude wereld) komt er
   geen team, de rest werkt wel.
 - **Zoeken**: na `lostSeconds` (10) zonder zicht gaat hij naar je laatste plek en kijkt dan `searchSeconds` (120) lang op
   willekeurige bereikbare plekken binnen 12 blokken (deuren doet hij open); daarna terug naar zijn route. Het alarm van de
   site loopt `alarmSeconds` (120) na het laatste contact af.
-- **Geluid**: één plek (`raven/Noises`) waar alles wat lawaai maakt zich meldt met een straal: de Glock 48, een laser
+- **Geluid**: één plek (`dla/Noises`) waar alles wat lawaai maakt zich meldt met een straal: de Glock 48, een laser
   rifle 16, een laserpistool 12, een ontploffing 56, een flashbang 24, een blok kapotslaan 14, rennen 8 (elke zes ticks),
   een deur 8, een val van meer dan drie blokken 12. Door een muur heen telt de helft. Alleen lawaai van spelers (en
   van hun robots) telt; soldaten horen hun eigen schoten niet als "lawaai", die weten het al. Een rustige soldaat die iets
   hoort, loopt ernaartoe (gewoon tempo), kijkt vier seconden rond en gaat terug; een zoekende neemt de plek over als
   laatste plek.
-- **Lichamen**: een nieuw wezen `RavenBodyEntity` met het model van de soldaat plat op de grond (zoals een gevloerde
-  robot). Alles wat de soldaat zou laten vallen (zijn Raven-onderdeel, soms zijn wapen, de staff-keycard) gaat erin;
+- **Lichamen**: een nieuw wezen `DlaBodyEntity` met het model van de soldaat plat op de grond (zoals een gevloerde
+  robot). Alles wat de soldaat zou laten vallen (zijn DLA-onderdeel, soms zijn wapen, de staff-keycard) gaat erin;
   rechtsklik opent "Search the body" (negen vakjes); sneak + rechtsklik pakt het lichaam vast en sleept het achter je
   aan (nog eens = loslaten). Na `bodyMinutes` (5) verdwijnt het en valt wat erin zat op de grond. Een geboeide soldaat
   en een gevloerde robot tellen ook als lichaam. Een bewaker die een lichaam ziet, gaat erheen en roept via de radio
@@ -218,13 +218,13 @@ Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen
   opdracht, en daarna gaat hij verder. Ook boven een robot staat "?" of "!", en ook een robot staat in het oogje op je
   bril. `read(scanPin)` blijft meteen waar (oude programma's veranderen niet).
 - **De toren**: de gewone soldaat op de beveiligingsverdieping gaat weg; in de lobby en op de beveiligingsverdieping komen
-  Robot Docks aan de kabel, en Biebia's kern zet er (één keer, zoals bij de drones) guard robots op in de squad "Tower
+  Robot Docks aan de kabel, en DLA's kern zet er (één keer, zoals bij de drones) guard robots op in de squad "Tower
   guards" met het programma **Tower guard** (patrouille langs de punten van die verdieping, `when heard` gaat kijken,
   `when spotted` meldt "contact" aan de kern en schiet, `when body_seen` meldt "man down", `when ordered("alarm")` komt
-  eraan). De drones ("Tower drones") krijgen dezelfde whens erbij in "Tower patrol". Biebia's kern krijgt het diagram
+  eraan). De drones ("Tower drones") krijgen dezelfde whens erbij in "Tower patrol". DLA's kern krijgt het diagram
   **"Security"**: `when message("contact")` en `when message("man down")` geven de squads de opdracht "alarm" met de plek.
-  Daarvoor hoort een robot van niemand voortaan bij een kern van niemand (BotLink): Biebia's robots zijn verbonden met
-  Biebia's kern, en na de hack met die van jou. Wie de toren hackt, krijgt de robots zoals de drones.
+  Daarvoor hoort een robot van niemand voortaan bij een kern van niemand (BotLink): DLA's robots zijn verbonden met
+  DLA's kern, en na de hack met die van jou. Wie de toren hackt, krijgt de robots zoals de drones.
 - **Vermomming** en **demper**: staan onderaan als open stappen, nog niet begonnen.
 
 - [ ] **9. Vermomming** (nog niet beginnen, jouw keuze) — het pak van een dode soldaat aantrekken: bewakers zien je dan
@@ -245,40 +245,6 @@ met veel dreun en een galm van een seconde; hun mechanische geluiden zijn helder
 - [ ] **Nog door jou te beluisteren** — ik kan geen geluid horen: ik heb de geluiden gemeten en als spectrogram
       vergeleken met die van TACZ (de verhoudingen kloppen), maar of ze echt goed klinken moet jij zeggen. Zeg welk geluid
       te dof, te schel, te luid of te lang is, dan stel ik het bij.
-
-### 106. I.M.T minder sterk: de scan wacht langer, geen drones uit je baan in de Nether en het End, en de bril draait op je datacenter (13 november)
-
-Jouw wens: "IMT is te OP: scan cooldown omhoog, drones kun je niet in nether of end gebruiken tenzij je met een bepaalde
-drone vb escord drones naar daar gaat dan blijf het aantal drones dat je meenam voor elke ander drone actie beschikbaar,
-je hebt een datacenter nodig voor de IMT glases zen data. Elke satelliet request, waypoint gebruikt wat van de server:
-waypoint neemt enkel ssd en ram cpu en/of gpu als je navigeert. Ander dingen die soort van nadenken gebruikt dus altijd
-cpu en of gpu en ram. Data opslag moet op een ssd. De dingen die spelers nu al in IMT glasses hebben bewaard zonder
-datacenter blijven, nieuwe dingen moet dit toepassen. Voor bijvoorbeeld satelliet gebruik moet dit al toegepast worden
-want dat heeft geen ssd nodig en onthoud niets."
-
-Drie dingen, elk met een schakelaar in `config/imttech.toml`.
-
-- [ ] **Niet gedaan**: een review door andere lezers (drie stonden klaar, maar je gebruikslimiet was op), een plaatje van
-      de app Monitor met een bril die bezig is, een onderdeel in de showcase, en de teksten voor CurseForge (`publish/`).
-- **Mijn invullingen** (zeg het als je het anders wilt):
-  - De scan: **1 minuut**. Jij zei alleen "omhoog".
-  - Welke drones meegaan: **je escorte en je zwerm** (wat om je heen vliegt), niet een vrachtdrone, een spion, een
-    illusie of een verkenner. Een Drone-item daar lanceren telt ook als meenemen.
-  - Wat er gebeurt als je datacenter te zwak of te druk is: het verzoek wordt **geweigerd** (zoals een wachttijd), niet
-    vertraagd. Bij je diagrammen en het brein koos jij "trager"; hier vond ik weigeren duidelijker ("past er niet
-    bij"), en vertragen zou elke actie een wachtrij geven. Wil je liever trager, dan pas ik dat aan.
-  - Alle getallen (0,5 / 0,25 kracht, de GB's, de seconden, 250 MB per waypoint), en dat één CPU genoeg is voor gewoon
-    gebruik maar niet voor alles tegelijk.
-  - Wat ik wel en niet "nadenken" noem (de lijsten hierboven). Twijfelgevallen: **markeren** heeft een datacenter nodig
-    maar neemt er niets van; **berichten en pings** hebben er geen nodig; het **arsenaalscherm** (Recall, Launch) ook
-    niet.
-  - Alleen **waypoints** tellen als bewaarde data. Je relais, je satelliet-upgrades, je arsenaal en je landingsplatforms
-    niet: dat zijn dingen in de wereld, geen data van de bril.
-  - Alleen **je eigen** datacenter telt, niet dat van een vriend die je vertrouwt (zoals bij het brein).
-  - Een SSD die verbrandt, wist je waypoints **niet** (wel je diagrammen en keycards, zoals altijd).
-  - De **satelliet** zelf heb ik niet aangeraakt: in de Nether kon hij al niet (geen open lucht), in het End wel.
-    (Dat laatste klopte niet, en jij wilde hem daar ook dicht: zie hoofdstuk 107.)
-  - Versie **2.10**: het is een nieuw systeem.
 
 ### 134. Lag op de server en "Connection reset" (16 november)
 
@@ -317,8 +283,8 @@ Aanpassingen, geen nieuwe systemen. De bugs staan bij 139; de grote dingen bij 1
 
 - [ ] **Spydrone-rapport op de core**: het rapport van je spydrone komt op de core, en je kunt het daar terugkijken (hoofdstuk 155). Zoveel als je wilt, net als de logs; ze nemen MB/GB in.
       Blijft open: dit hoort bij hoofdstuk 155 (één rapportsysteem op de core, voor de training en de spydrone samen).
-- [ ] **Device-tab: IP en MAC overzichtelijk**: in de device-tab zie je het IP en het MAC-adres van elk apparaat. Die twee staan overzichtelijk naast elkaar (zie hoofdstuk 147 en 148).
-      Blijft open: dit hoort bij hoofdstuk 147 en 148 (een apparaat heeft nu nog geen privaat IP of MAC-adres om te tonen).
+- [x] **Device-tab: IP en MAC overzichtelijk** (GEBOUWD 22 december): in Devices staan het private IP en het MAC-adres als eigen kolommen naast NAME, WHERE en STATUS (de tooltip is weg); het venster is 500 breed. Een apparaat zonder adres (zoals een forward van een andere kern) toont een streepje. Geen nieuwe versie (aanpassing).
+
 ### 144. Vingerscanner, oogscanner, proximity mines, en kopiëren van lezers (19 november)
 
 Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
@@ -390,7 +356,7 @@ Jouw wens: "bij deze update wil ik ook een volledige rework van de structures, z
 
 Voorbeeld: de bunker die jij zelf in de MC-server hebt gebouwd (de survival-wereld). Wanneer de fabel-sessie hieraan begint, vraagt die eerst om de wereld en de coördinaten van die bunker, en gebruikt die als maatstaf voor het beveiligingsniveau en de bouw (zie showcase-notities.md).
 
-Mijn plan: eerst de bunker nakijken, daarna de structuren één voor één herontwerpen: de Biebia's Industries-toren, de bunker, de satelliet en de nieuwe End-structuur uit 164.
+Mijn plan: eerst de bunker nakijken, daarna de structuren één voor één herontwerpen: de DLA-toren, de bunker, de satelliet en de nieuwe End-structuur uit 164.
 
 #### 165a. De bouwwereld: alle gebouwen in kamers, om te bewerken (3 december)
 
@@ -406,16 +372,16 @@ Hoe het werkt (mijn ontwerp):
 Stappen:
 - [ ] **4. Kabels tussen kamers**: vaste aansluitpunten op de naad tussen twee kamers (zoals de kabelkoker in de liftschacht van de toren), met een kleur in de bouwwereld. Een kabel die op een aansluitpunt eindigt, loopt in het echte gebouw door in de volgende kamer.
 - [ ] **7. End Lab en satelliet in kamers**: beide gesneden in kamers, met eigen regels zoals de toren en de bunker.
-- [ ] **8. Jouw bunker**: de coördinaten en de wereld van de server krijg ik later; dan zet ik een kopie in de bouwwereld als voorbeeld, en werk ik de bunker van Biebia bij (de rest van hoofdstuk 165).
+- [ ] **8. Jouw bunker**: de coördinaten en de wereld van de server krijg ik later; dan zet ik een kopie in de bouwwereld als voorbeeld, en werk ik de bunker van DLA bij (de rest van hoofdstuk 165).
   - **Wereld gekregen** (3 december): `temp/world`, de kern op -3393 -46 -3367 (alles ligt in regio r.-7.-7). Nagelezen met een eigen lezer van de wereldbestanden; plattegrond met legende in `temp/bunker-analyse/bunker_plan.png`. Opbouw: een verborgen zuigerdeur in de jungle (y 115-124), een rechte trap van ongeveer 165 blokken, de voorpoort met drie laserwanden na elkaar, en één lange gang met kamers. Elke kamer heeft een eigen laserpoort, een IN- en een OUT-lezer en een eigen kaartgroep (opslag, werkplaats, arsenaal; daarnaast de camerawand). Dan de beveiligde vleugel: 3-factor-toegang (auth-verzoek, auth-code, keycard), een laserbrug over een kuil, vier laserpoorten die na elkaar opengaan, de stroom- en serverruimte, en de kern achter nog een poort. Lockdown met de mastercard; alarm op scherp met drie codepanelen, aftellen via de speakers, daarna lockdown en een eigen alarmgeluid; een bericht bij elke foute poging.
   - **Jouw antwoorden** (3 december): de vaste volgorde van de 3-factor (auth, code, kaart; elke andere volgorde zet het alarm af) is bewust. De kuil onder de laserbrug is 6 diep, zonder lava of dripstone; in de rework mag daar lava of dripstone in. De melding "security room" in het programma Armory is een kopieerfoutje. Hoofdletters: in de rework schrijf ik elke naam overal hetzelfde, in de code en op het apparaat (jouw bunker heeft bijvoorbeeld "PowerRoom Gate" in de code en "Powerroom Gate" op het apparaat; de mod negeert hoofdletters, maar het hoort gelijk).
-- [ ] **9. Opruimen**: de oude bestanden uit één stuk (`biebia_tower.nbt`, `biebia_bunker.nbt`) en de tests die ze gebruiken, overzetten naar de kamers (zie de les van hoofdstuk 162: de tests keken naar het verkeerde bestand).
+- [ ] **9. Opruimen**: de oude bestanden uit één stuk (`dla_tower.nbt`, `dla_classic_bunker.nbt`) en de tests die ze gebruiken, overzetten naar de kamers (zie de les van hoofdstuk 162: de tests keken naar het verkeerde bestand).
 
 Stap 1 en 2 gebouwd (3 december), stap 3, 5 en 6 op 4 december. Nog open: stap 4 (kabels tussen kamers: voor de nieuwe bunker niet nodig, die sluit op vaste plekken aan), 7 (End Lab en satelliet in kamers), 8 (jouw bunker als kopie in de bouwwereld) en 9 (opruimen).
 
 **Opgelost (4 december)**: de test `BouwwereldGameTests` staat weer aan; de oorzaak van de mislukte torentest was dat een Robot Dock in de testserver bij de dichtstbijzijnde kern hoorde (zie stap 3).
 
-#### 165b. De bunker van Biebia opnieuw, zoals jouw eigen bunker (3 december)
+#### 165b. De bunker van DLA opnieuw, zoals jouw eigen bunker (3 december)
 
 Jouw wens (3 december): "Nu je deze hele analyse hebt kun je de hele bestaande bunker reworken naar hoe al dit wekt. Gebruik ook cleane blockpatronen voor de grond 1 a 2 voor de muur 1 met een lage boder en een dag kleur."
 
@@ -428,18 +394,18 @@ Jouw antwoorden (3 december):
 
 **Het ontwerp** (4 december, na het nalezen van de code door zes helpers; mijn invullingen staan erbij, zeg het als je iets anders wil):
 
-- **Een nieuw gebouw naast het oude**: `imttech:raven_bunker`, met zijn kamers in `structure/raven_bunker/` (in de bouwwereld een eigen straat). De oude bunker (`biebia_bunker`, `structure/bunker/`) komt niet meer in nieuwe stukken wereld, maar blijft bestaan voor werelden waar hij half gegenereerd is (anders vallen daar stukken weg). In de bouwwereld zie je de oude kamers niet meer. Zijn naam in het spel blijft "Biebia's Industries bunker".
+- **Een nieuw gebouw naast het oude**: `imttech:dla_bunker`, met zijn kamers in `structure/dla_bunker/` (in de bouwwereld een eigen straat). De oude bunker (`dla_classic_bunker`, `structure/bunker/`) komt niet meer in nieuwe stukken wereld, maar blijft bestaan voor werelden waar hij half gegenereerd is (anders vallen daar stukken weg). In de bouwwereld zie je de oude kamers niet meer. Zijn naam in het spel blijft "DLA bunker".
 - **Opbouw**, van buiten naar binnen, allemaal stukken die op vaste naden aansluiten (vloer, deur en kabels op dezelfde plek):
   1. De ingang: ondergronds een verborgen luik met een zuigerdeur in de grond, of (in de bergen) een deur in een bergwand. Daarna een rechte trap van 3 breed naar beneden (stukken van 8 diep).
-  2. De voorpoort: drie laserwanden na elkaar, een lezer binnen (IN) en buiten (OUT), het alarmpaneel, een speaker, camera's, en de plek waar Raven-versterking binnenkomt.
+  2. De voorpoort: drie laserwanden na elkaar, een lezer binnen (IN) en buiten (OUT), het alarmpaneel, een speaker, camera's, en de plek waar DLA-versterking binnenkomt.
   3. De gang (3 breed, 4 hoog) in stukken van 11 lang. Aan elk stuk links en rechts een plek voor een kamer, willekeurig gekozen: opslag, werkplaats, arsenaal (pegboards), barak, kantine, en altijd de beveiligingsruimte (camerawand, de pc). Elke kamer heeft zijn eigen laserpoort, een lezer binnen en buiten, en een eigen keycardgroep.
   4. De beveiligde vleugel: de 3-factor (auth-verzoek, auth-code, keycard, in die volgorde, anders alarm), een laserbrug over een kuil van 6 diep met lava of dripstone, vier laserpoorten die na elkaar opengaan, de stroomkamer en de serverruimte, en de kern achter nog een poort, met een kluis.
-- **Waarom korter dan jouw bunker**: Minecraft bouwt een gebouw alleen tot 8 chunks (ongeveer 130 blokken) van zijn startpunt. Jouw bunker is met de trap ongeveer 300 blokken lang; Biebia's bunker wordt ongeveer 150 (trap 30 tot 50 diep, gang en vleugel samen ongeveer 100).
+- **Waarom korter dan jouw bunker**: Minecraft bouwt een gebouw alleen tot 8 chunks (ongeveer 130 blokken) van zijn startpunt. Jouw bunker is met de trap ongeveer 300 blokken lang; DLA's bunker wordt ongeveer 150 (trap 30 tot 50 diep, gang en vleugel samen ongeveer 100).
 - **Diepte**: de vloer ligt 30 tot 50 blokken onder de grond bij de ingang, nooit dieper dan y -40 (de lavazee begint op -54) en nooit in de deep dark (geen wardens, geen ancient city erdoorheen). Rondom wordt het gesteente dicht gemaakt (geen grotten die in de gang uitkomen), behalve bij de ingang (anders een heuvel).
 - **Blokken** (jouw keuze "Tuff"): vloer van gepolijst tuff met banen tuff bricks, muren van smooth stone met onderaan een rand van gepolijst deepslate, plafond van gepolijst deepslate. Allemaal blokken die het spel niet als natuursteen ziet (anders groeien er ertsen en sculk in).
 - **Stroom en netwerk**: generatoren en een batterij in de stroomkamer, een stroomkabel naar de kern, en vanaf de kern één PoE-net door de hele bunker tot het luik.
-- **Verdedigers**: Raven-soldaten met routes, bewakers met een keycard van hun kamer (een officier met de kaart van de vleugel), bewakersrobots met een programma, torentjes, camera's. Allemaal met het spawnblok van stap 5.
-- **De kern**: zijn programma's zijn Biebia's versie van de jouwe: per kamer een poort met IN en OUT, de voorpoort in drie stappen, het luik, het alarm (standaard op scherp; uitzetten met een codepaneel), de lockdown (na drie minuten vanzelf voorbij, ook na een herstart), de 3-factor, en de vleugel. Een kern van niemand hoort say() niet; daarom zegt de bunker het ook via de speakers. Valt een soldaat je aan of meldt een robot "contact", dan gaat het alarm.
+- **Verdedigers**: DLA-soldaten met routes, bewakers met een keycard van hun kamer (een officier met de kaart van de vleugel), bewakersrobots met een programma, torentjes, camera's. Allemaal met het spawnblok van stap 5.
+- **De kern**: zijn programma's zijn DLA's versie van de jouwe: per kamer een poort met IN en OUT, de voorpoort in drie stappen, het luik, het alarm (standaard op scherp; uitzetten met een codepaneel), de lockdown (na drie minuten vanzelf voorbij, ook na een herstart), de 3-factor, en de vleugel. Een kern van niemand hoort say() niet; daarom zegt de bunker het ook via de speakers. Valt een soldaat je aan of meldt een robot "contact", dan gaat het alarm.
 - **Een hack voor elke beveiliging** (jouw antwoord): de lezers met de Bypass Kit of een gestolen kaart, de codepanelen met vingerafdrukken, de laserpoorten met draadknippen, de kern met de laptop, en de nieuwe hoofdstukken 172 tot 174: het auth-verzoek via het wachtwoord van de pc in de beveiligingsruimte (zoals bij de kern) of door het signaal op te vangen (een timingspel met veel kans op mislukken), en een computer en een gsm kraken met de Bypass Kit.
 - **De kern blijft lopen** zolang er een speler in de bunker is (anders deed het luik, 150 blokken van de kern, niets).
 
@@ -492,7 +458,7 @@ eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er
       echt spel. Probeer op je server met de nieuwe jar: (1) staat in het logboek van je spel bij het joinen
       "[config] ... numbers from imttech.toml loaded" (en niet meer "Cannot call getFullPath()")? (2) Vlieg naar een plek
       waar nog geen wereld is: komen er nog "Received synced attachments from unknown chunk"-meldingen als er een
-      Biebia-toren of -bunker ontstaat? En zie je de kabels in zo'n gebouw wel gewoon liggen? (3) Kabels trekken en
+      DLA-toren of -bunker ontstaat? En zie je de kabels in zo'n gebouw wel gewoon liggen? (3) Kabels trekken en
       weghalen in je basis: verschijnen en verdwijnen ze bij een vriend die ernaast staat? (4) Kabels achter je: kijk
       snel om (ook in F5), verdwijnt er nergens een kabel die je zou moeten zien? (5) Een Arc Lamp aan te weinig
       zonnepanelen: knippert hij nog maar zelden? En een lichtschakelaar werkt toch meteen? (6) Een raid met Threat Scan
@@ -596,7 +562,7 @@ eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er
       gespeeld en nooit met een vriend. Probeer: (1) luister naar de drie **gedempte schoten** (9mm, rifle en shotgun):
       die heb ik gemeten (dof en kort) maar niet kunnen beluisteren; (2) schiet met elk nieuw wapen en zeg het als de
       terugslag, de schade of het herladen niet goed voelt (de getallen staan onder `[guns]`); (3) ga een bunker in:
-      zijn de soldaten met een MP5, een AK-47, een AWP of een Remington 870 te sterk of te zwak (`[raven]`)? (4) op het
+      zijn de soldaten met een MP5, een AK-47, een AWP of een Remington 870 te sterk of te zwak (`[dla]`)? (4) op het
       plaatje in je inventaris steekt een wapen met een lang magazijn, een kijker of een demper een pixel buiten zijn
       vakje: stoort dat, dan maak ik het plaatje kleiner.
 - [ ] **De keycard aan je nek (hoofdstuk 100)**: gezien op screenshots (`-Ponly=neck`), niet met de muis gespeeld en nooit
@@ -694,20 +660,20 @@ eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er
 
 - [ ] **De generatorkamer van de toren, de bewakers en het diagram (hoofdstuk 54)**: gezien op screenshots (`-Ponly=powerroom`)
       als los stuk, en met tests, maar niet in een echte toren gespeeld. Probeer: een nieuwe wereld, `/locate structure
-      imttech:biebia_tower`, versla de bewaker in de lobby, houd zijn staff-kaart tegen de lezer "Power door" (de poort
+      imttech:dla_tower`, versla de bewaker in de lobby, houd zijn staff-kaart tegen de lezer "Power door" (de poort
       moet acht seconden uitgaan en in het logboek van de kern komt "Staff card at the generator room"), hak het luik
       VENT 3B weg, en trek de stroomkast eruit (de hele toren moet donker worden). Hack de kern en kijk of "Generator
       room" in de app Logic staat en de zenders "Power gate" heten in Devices.
 - [ ] **Raiddrones tegen een zone (hoofdstuk 54)**: alleen met tests. Probeer: een zone met torentjes, wacht op een raid
       (of `/imttech raid`), en kijk of de drones buiten je basis aankomen, sticky frags op je muur gooien en EMP's op je
       torentjes.
-- [ ] **Raven-soldaten met de wapens van de mod (hoofdstuk 54)**: gezien op screenshots, de bunker niet opnieuw gespeeld.
+- [ ] **DLA-soldaten met de wapens van de mod (hoofdstuk 54)**: gezien op screenshots, de bunker niet opnieuw gespeeld.
       Probeer: de bunker, en kijk of de soldaten met Glocks en lasergeweren je raken, of de granaten over muren komen,
       en of de Laser Turrets van de bunker op je schieten tot je de kern bij de reactor hackt.
 - [ ] **Torens en bunkers uit kamers (hoofdstuk 51)**: gezien op screenshots (`-Ponly=rooms`, en showcase 112) op vlak land,
-      maar niet in een echte wereld. Probeer: `/locate structure imttech:biebia_tower` in een nieuwe wereld en kijk of de
+      maar niet in een echte wereld. Probeer: `/locate structure imttech:dla_tower` in een nieuwe wereld en kijk of de
       verdiepingen netjes op elkaar staan (de terrassen, de liftkoker), of de kern het hele gebouw beveiligt en of de
-      lasers in de lasergang aan staan; `/locate structure imttech:biebia_bunker` en kijk of de zalen aansluiten en de
+      lasers in de lasergang aan staan; `/locate structure imttech:dla_classic_bunker` en kijk of de zalen aansluiten en de
       laserwanden stroom hebben. Een oude wereld houdt zijn oude toren en bunker.
 - [ ] **De I.M.T Phone (hoofdstuk 50)**: gezien op screenshots (`-Ponly=phone`, en showcase 111), maar niet zelf gespeeld.
       Probeer: een telefoon verbinden, een PIN kiezen, hem ver van je basis openen en een verzoek beantwoorden; een vriend
@@ -802,8 +768,8 @@ raiddrones eruitzien.
 
 Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 
-- [ ] Raiddrones die komen omdat je in een Biebia's Industries Tower sloopt. Dat kan de test niet nadoen:
-      een testwereld weet niet dat een geplaatst gebouw een "Biebia's Industries Tower" is.
+- [ ] Raiddrones die komen omdat je in een DLA Tower sloopt. Dat kan de test niet nadoen:
+      een testwereld weet niet dat een geplaatst gebouw een "DLA Tower" is.
 - [ ] **De Arc Lamp (9 oktober)**: gezien op screenshots en in de showcase, op een vlak veld. Kijk zelf
       in je eigen wereld (heuvels, grotten, een huis) of het licht er goed uitziet, of het opnieuw meten
       na bouwen snel genoeg gaat, en of je spel niet hapert als je de lamp aan- of uitzet. (De gloed: "mag
@@ -833,7 +799,7 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
       laadzoemen op het dock. Probeer zelf: hoe het vliegen
       eruitziet (3 blokken per seconde, `droneSpeed`; blok voor blok met een klein stopje in elk midden), opstijgen
       en landen op het dock (ook als je hem uitzet terwijl hij ver weg is), `goto` rond een muur, een drone met
-      lege batterij die valt, en of Biebia's drones in de hangar van een echte toren lastig genoeg (of te lastig)
+      lege batterij die valt, en of DLA's drones in de hangar van een echte toren lastig genoeg (of te lastig)
       zijn. Ook: een drone op een dock van een vriend zetten (in zijn basis, als hij je vertrouwt).
 - [ ] **Zien en schieten (16 oktober)**: gezien op screenshots (`rb20`-`rb25`) en in de showcase (85), getest met 7
       nieuwe tests. Probeer zelf: of de laser en het geweer goed voelen (schade, hoe snel, de geluiden "pew" en de
@@ -902,7 +868,7 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
 - [ ] **Hoofdstuk 179: telt de dikte mee in het gat?** Een 3x3 gat heeft 6 deurblokken (3 links, 3 rechts): sluit hij dan in het midden op een naad? En mag het gat ook 4x4, 2x3 enzovoort blijven (mijn voorstel: ja, links en rechts evenveel)? Antwoord (19 december): elke vorm van 1x1 tot 20x20, ook oneven of ongelijk (zie hoofdstuk 179). Nog open: komen er aparte deurblokken links en rechts van het gat, of is één motor met de muur als behuizing goed? Antwoord (19 december): aparte blokken links en rechts, zoals een laserpoort (zie hoofdstuk 179, opnieuw gebouwd).
 - [ ] **Hoofdstuk 179: kunnen oude vault doors in je werelden blijven?** Mijn voorstel: ze krijgen de nieuwe naam en werken door als security door; de dikte verandert dan wel. Antwoord (19 december): goed.
 
-- [ ] **Hoofdstuk 180: wat doen geboeide Raven-soldaten en robots zonder vasthouder?** Nu wurmt een soldaat zich los als niemand hem vasthoudt (30 seconden). Zonder vasthouder bestaat die regel niet meer. Mijn voorstel: ze wurmen zich na dezelfde tijd (instelbaar) nog steeds los, tenzij je ze met een Handcuff Key of door een nieuwe boei vastzet; een robot blijft geboeid tot hij een sleutel krijgt. Klopt dat? Antwoord (19 december): goed.
+- [ ] **Hoofdstuk 180: wat doen geboeide DLA-soldaten en robots zonder vasthouder?** Nu wurmt een soldaat zich los als niemand hem vasthoudt (30 seconden). Zonder vasthouder bestaat die regel niet meer. Mijn voorstel: ze wurmen zich na dezelfde tijd (instelbaar) nog steeds los, tenzij je ze met een Handcuff Key of door een nieuwe boei vastzet; een robot blijft geboeid tot hij een sleutel krijgt. Klopt dat? Antwoord (19 december): goed.
 - [ ] **Hoofdstuk 180: wil je de scanners op 16x16, zoals de lezers, en hoeveel detail?** Mijn voorstel: 16x16 met dezelfde opbouw als de keycardlezer en een simpel maar herkenbaar symbool. Je wilde eerder juist veel detail (kleine pixels); zeg als je een tussenweg wilt (bijvoorbeeld 16x16 voor het blok en alleen in de GUI meer detail). Antwoord (19 december): ja.
 ## Ideeën die we nog niet gekozen hebben
 
@@ -928,7 +894,7 @@ Wel besproken, maar niet ingepland. Hier zodat ze niet verdwijnen.
 - Betere foutmeldingen bij Spotify en de stem-installatie
 
 **Wereld**
-- ~~Een tweede soort structuur met de onderdelen voor de volgende fase~~ (gebouwd: de Biebia's Industries-bunker, `163771b`)
+- ~~Een tweede soort structuur met de onderdelen voor de volgende fase~~ (gebouwd: de DLA-bunker, `163771b`)
 
 ---
 
