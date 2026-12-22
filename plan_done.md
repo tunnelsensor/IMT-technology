@@ -3962,6 +3962,18 @@ Ik bouw het in deze volgorde, één stap per commit:
       het direct in Devices staat). **Test**: `cameras_and_turrets_switch_and_rename_by_name`; de test van het torentje met
       redstone is nu `turret_ignores_redstone_and_switches_by_name`. 362 tests, allemaal groen. **Screenshot**
       `-Ponly=network`: `nw12_devices_named`.
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "Ik wil dat alles vanaf nu niet meer met redstone wordt geschakeld maar allemaal met stroom: als het stroom
+heeft gaat het aan, zonder stroom uit, voor de rayshield en de raybridge" en "behoud hoe relays nu werken, zorg dat elke
+device een eigen naam krijgt die je kunt on/off/pulse/toggle net zoals een relay ... je kunt de poort dan toggelen via
+bijvoorbeeld on("poort1"), poort1 is dan de naam die je in de GUI van de rayshield hebt ingesteld. De relays gebruik je dus
+enkel nog voor redstone, de security dingen van de mod doe je via script, voice, enzovoort."
+
+- [x] **3. LEESMIJ, showcase en screenshots** (Rayshield, Laserbrug, Torentjes, Redstone-relais: "relais zijn alleen
+      voor redstone").
+
 ### 40. De laptop overal, en een Computer met Monitor (30 oktober)
 
 Jouw wens: "Ik wil dat je laptops overal kunt gebruiken om je security core te configureren ook wil ik dat je een desktop
@@ -4118,6 +4130,35 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       diagram ziet het, bewaard na opslaan en laden) en `logic_def_params_run` (`open_door("Lamp", 2)` pulst het apparaat
       dat je meegeeft, en `total: int` rondt 2,5 af naar 2, dan 4). Vijf oude tests verwachtten het oude gedrag (een
       apparaat moest letterlijk zijn, een def zonder parameters) en zijn aangepast. 381 tests, allemaal groen.
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Hoofdstukken 43 tot en met 51 komen uit één lijst ideeën van 4 november (negen onderwerpen, één vragenronde, daarna
+alles bouwen). Jouw wens voor de taal: "variabelen: string, int, bool, hierdoor kun je vb baseLockdown = true dan kun je
+met een if kijken of een keycard reader mag werken als base in lockdown is; parameters naar functies: OpenDeur("box")
+opent de deur box maar logt en accepteert ook ineens; global functions: een optie in het script dat het global is, dan
+mogen er enkel functies in staan maar kun je die overal gebruiken, vb ActivateAlarm()".
+
+**Jouw antwoorden**: soorten **zoals in Python** (`lockdown: bool = false`, `def open_door(door: string):`); gedeelde
+namen leven **in een global script**; een script is global door het **woord `global`** op de eerste regel, en er mogen
+**meerdere** global scripts zijn.
+
+**Mijn invulling** (zeg het als je het anders wil): vier soorten, `int` (heel getal, rondt af naar beneden zoals in C++),
+`float`, `string` en `bool`; zonder soort-woord raadt de taal de soort zoals vroeger. Een parameter zonder soort-woord
+neemt elke waarde. Een apparaat mag voortaan ook code zijn (`pulse(door, 3)`, `on("Lamp " + i)`); `on(Lamp)` zonder
+waarde krijgt de tip om aanhalingstekens te zetten. Gedeelde namen blijven bewaard met de kern (ook na een herstart en
+na opnieuw bewaren; een nieuwe naam of een andere soort begint opnieuw bij zijn eerste waarde). Een gewoon diagram mag
+een gedeelde naam of global def niet zelf nog eens maken (Check zegt in welk script hij al staat). Een def uit een global
+script die `accept()` gebruikt, werkt nog steeds alleen onder een lezer of paneel; een robot- of droneprogramma mag een
+global def gebruiken als er niets in staat dat alleen de server kan, en leest en schrijft gedeelde namen via zijn
+verbinding met de kern. De app Logic toont de gedeelde namen met hun waarde van nu in Help (GLOBAL SCRIPTS), heeft
+**+ > Global script**, een oranje **G** in de lijst, en in de blokjes een vinkje **global script** bovenaan het palet,
+een vak **Type** bij SET en AT START, een vak **Parameters** bij DEF, een vak **Values** bij use def, en bij een apparaat
+een schakelaar **[as code]**.
+
+- [x] **5. LEESMIJ, showcase en screenshots** — LEESMIJ.md "De server" heeft de stukken Soorten, Parameters en Global
+      scripts. Showcase en screenshots: zie de afronding onderaan hoofdstuk 51.
+
 ### 44. De Block Reinforcer (4 november)
 
 - [x] **1. Gebouwd** — `BlockReinforcerItem`, de vlag `reinforced` in `CrackData.Crack`, `Cracks.reinforce/isReinforced/
@@ -4126,6 +4167,27 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       en LEESMIJ.md "Blokken verstevigen: de Block Reinforcer". Test `reinforcer_makes_blocks_strong` (kwarts 2 -> 20,
       één plaat per blok, een tweede keer doet niets, de muur tot de platen op zijn, een frag maakt alleen barsten,
       bewaard na opslaan en laden, een nieuw blok is niet verstevigd).
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "block reinforcer zodat je base mooi is en ook sterk voor c4".
+
+**Jouw antwoorden**: een **handgereedschap** per blok (sluipen + klik doet de hele muur), een versteviging is **zo sterk
+als obsidiaan**, en je ziet het alleen **met de bril en het gereedschap in je hand** (een dun randje).
+
+**Mijn invulling** (zeg het als je het anders wil): de **Block Reinforcer** (drie ijzer, een obsidiaan, een computerchip)
+verbruikt per blok één **Reinforcement Plate** (twee ijzer en een obsidiaan = vier platen); sluipen verstevigt alle
+aaneengesloten blokken van dezelfde soort, tot `[breach] reinforcerWall` (64), zolang je platen hebt; alleen waar je
+mag bouwen (zone); alles wat te breken is behalve bedrock, lucht en vloeistof. Een verstevigd blok telt minstens
+`[breach] reinforced` (20) breekpunten; barsten en plamuurbeurten tellen gewoon mee; een ander blok op die plek is de
+versteviging kwijt (zelfde regel als barsten, via `CrackData`). De server stuurt wie het gereedschap vasthoudt elke
+seconde de verstevigde blokken binnen 24 blokken; de bril tekent er een staalblauw randje om (`ReinforcedRenderer`).
+Allebei in de tab Security, na de Zone Marker.
+
+- [x] **2. Showcase en screenshots** — showcase **"Block Reinforcer"** (na "Repairing cracks": twee kwartsmuurtjes,
+      links verstevigd met sluipen + klik, dezelfde klap op allebei), screenshots `-Ponly=reinforce`
+      (`rf01_reinforced_outline`, `rf02_same_blast_left_cracks_right_breaks`). Zie de afronding onderaan hoofdstuk 51.
+
 ### 45. De Autoscan van een zone (4 november)
 
 - [x] **1. Gebouwd** — `ZoneScan` (vullen, muur, kubussen, samenvoegen, in de zone zetten), de opdracht `zone_scan` in
@@ -4134,6 +4196,31 @@ vast op 2.0.0 in `gradle.properties`, dus elke jar heette `imttech-2.0.0.jar`, w
       "Je basis beveiligen: zones"). Test `autoscan_finds_rooms_and_buildings` (een dichte kamer om de kern: 244 blokken
       kamer plus de muur, via de app in de zone; een los kwartsbouwsel: een doos met 3 marge via de marker; een tweede
       scan voegt niets toe; steen is geen gebouw).
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "Autoscan zodat je makkelijk je bunker kunt scannen en protecten, doet altijd 3 blokken in de muur zodat
+eventuele redstone ook wordt meegenomen; als het geen bunker is, is het moeilijker, maar probeer hier ook iets goeds voor
+te zoeken."
+
+**Jouw antwoorden**: de knop **Autoscan in de app Zone** (vanaf de kern) én **sluipen + klik met de Zone Marker** (vanaf
+die kamer); een open basis krijgt **een doos om de gebouwde blokken** (alles wat geen natuur is) met 3 blokken marge.
+
+**Mijn invulling** (zeg het als je het anders wil): met de marker is het sluipen + rechtsklik **zonder hoeken** (met hoeken
+blijft dat "de doos toevoegen"); de scan vult alle kamers die open met elkaar verbonden zijn (lucht en alles zonder
+botsing: een open deur, tapijt, een knop; een dichte deur houdt tegen) tot `[security] zoneScanMax` (60.000) blokken en
+nooit verder dan het bereik van de kern; loopt hij weg naar buiten, dan is het een open basis en volgt hij de gebouwde
+blokken vanaf het aangeklikte blok (de tag `imttech:natural` zegt wat natuur is: steen, aarde, zand, erts, bomen, ook
+zandsteen en obsidiaan); de muur is `[security] zoneScanWall` (3) blokken; de kubussen komen uit een gretige verdeling
+(eerst oost, dan zuid, dan omhoog) en worden samengevoegd als het er meer dan 48 zijn (de twee die samen het minste lucht
+erbij nemen); een zone heeft nu hooguit **48** kubussen (was 16); nog eens scannen voegt alleen toe wat er nog niet in
+zat en haalt oude kubussen weg die helemaal in een nieuwe vallen; een kubus die een andere kern in de weg zit, wordt
+overgeslagen (dat zegt de melding).
+
+- [x] **2. Showcase en screenshots** — showcase **"Zone autoscan"** (na "Protected zones": een bunker naast de basis
+      met de marker, dan de open basis met de knop), screenshots `-Ponly=zones` (`zs01_autoscan_bunker_inside`,
+      `zs02_autoscan_bunker_outside`). Zie de afronding onderaan hoofdstuk 51.
+
 ### 46. Alle stroom is Forge Energy (4 november)
 
 Jouw wens: "zorg dat de power samen kan werken met Create Crafts & Additions en ook Mekanism". Op mijn vraag hoe de
@@ -4311,6 +4398,36 @@ In **Access** staan de telefoons van de kern met Block/Unblock (`phone_block`).
       maten, de liftkoker, de kern, de docks, de kluis, de lasers, de doorgangen, de soldaten).
 - [x] **2. Showcase en screenshots** — showcase 112 **"Towers and bunkers built from rooms"** (twee torens naast elkaar
       en een bunker op vlak land), screenshots `-Ponly=rooms` (`rm01` de torens, `rm02` de bunker van voren, `rm03` van opzij).
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "laat de structures kamer per kamer generen zodat elk gebouw anders is".
+
+**Jouw antwoorden**: **de toren én de bunker**; de lobby, de kluis en het dak (toren) en de ingang en de kluis (bunker)
+liggen vast; de rest een willekeurige **keuze, volgorde en aantal** (toren 5-8 verdiepingen, bunker 3-6 zalen);
+ongeveer **zes nieuwe kamers** mochten erbij; het satellietwrak blijft zoals het is.
+
+**Mijn invulling** (zeg het als je het anders wil): de klassieke scripts bouwen voortaan ook losse stukken.
+`tools/generate_tower_rooms.py` laat `generate_structure.py` elke verdieping apart bouwen (de vloer op 1, de volgende
+op 12, de gevel overal op inset 6, zodat ze in elke volgorde passen) en schrijft `structure/tower/`: `lobby` (41 x 13 x
+55), elf tussenverdiepingen (41 x 12 x 41: lab, archive, hangar, living, security en de nieuwe gym, greenhouse, cinema,
+pool, museum, server_farm) en `top` (41 x 44 x 41: de lasergang, de kluis, het penthouse, het dak en de antennes). Elke
+tussenverdieping heeft dezelfde liftkoker en in de koperen zuil een kabel over de volle hoogte (stroom en netwerk); de
+beveiligingsverdieping hangt haar stroomkast eraan, de lobby (torentjes, camera) en de top (de lasers en de kluis)
+halen er hun stroom uit. Met vijf verdiepingen is de toren precies de klassieke 110 hoog. `TowerLayout.random` kiest
+(security altijd, elke kamer hooguit één keer), `BiebiaTowerStructure` (een eigen structuursoort in plaats van de
+jigsaw) stapelt de `TowerPiece`s op het oppervlak met één willekeurige draaiing. De bunker: `generate_bunker_rooms.py`
+schrijft `structure/bunker/`: `entrance` (35 x 8 x 15), acht zalen van 14 diep (hall en reactor uit de klassieke bunker,
+opgeschoven; nieuw armory, lab, cells, garage, mess, comms) en `vault` (15 diep); door elke zaal lopen twee kabels (het
+plafond van de hoofdgang voor de lasers, de vloer voor de torentjes). `BunkerLayout.random` kiest (reactor altijd),
+`BiebiaBunkerStructure` zoekt de berg zoals vroeger maar met de echte diepte, en probeert bij te weinig berg een zaal
+minder; `BiebiaBunkerPiece` kreeg een parameter voor het bestand (de soldaten-markeringen werken in elke zaal). De
+klassieke `biebia_tower.nbt` en `biebia_bunker.nbt` blijven (showcase, tests, een oude wereld). `furnish()` in
+`generate_structure.py` is per verdieping gesplitst (de klassieke toren blijft byte voor byte gelijk).
+
+- [x] **3. In een echte wereld** — alleen op vlak land bekeken: `gradlew runStructureCheck` (of `/locate`) in een nieuwe
+      wereld om te zien of de toren op het oppervlak komt en de bunker een berg vindt.
+
 ### 52. Vuurwapens: de Glock 19 uit onderdelen (6 november)
 
 Jouw wens: "Ik wil dat je guns toevoegd, begin eerst met enkel een Glock. De bedoeling is dat het supper realistisch is":
@@ -4981,6 +5098,89 @@ is. Kun je ingame controleren en dan alles oplossen."
       Hitman" en het lichaam onder Raven-soldaten, Biebia's robots en het diagram "Security" bij de toren, de drie whens
       en `robot.alert` bij "Robots programmeren", `[guards]` in de tabel van de instellingen. 441 tests, allemaal groen.
       Het jar gebouwd (2.1.24).
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw vraag: "Ik wil guards zoals in hitman, de bewaking van de bunker die guards werken zoals hitman, ze lopen een
+bepaald pad, reageren om geluid en het duurt even voor ze je zien, als ze je zien roepen ze tactis versterking, zien
+ze een body roepen ze versterking. In de starktower is dit ook maar dan geprogrameert op robots en drones. Deze
+programatie neem je ook over."
+
+**Jouw antwoorden** (7 november) op mijn negen vragen:
+1. **Routes**: per kamer getekend in de kamerbestanden; een soldaat zonder route staat op een post en draait zijn hoofd;
+   je eigen robots schrijven hun route als een lus van goto's.
+2. **Zien duurt even**: een meter die volloopt (sneller dichtbij, recht voor hem of rennend; trager ver weg of sluipend),
+   halfvol = achterdochtig en komen kijken, vol = gezien. Op je bril een oogje met een pijl naar de bewaker dat volloopt,
+   boven zijn hoofd een "?" en dan een "!". "Ja ook volledig wat ik wil."
+3. **Geluid**: schoten, ontploffingen, blokken kapotslaan, rennen, deuren, vallen; sluipen is stil; de Glock luid, een
+   laserpistool zacht; ze gaan kijken en keren terug. Een demper als Glock-onderdeel: later.
+4. **Versterking roepen**, jouw eigen variant: de radio pakken duurt **één seconde**, het hele oproepen **drie**. Stop je
+   hem binnen die seconde, dan gebeurt er niets. Stop je hem daarna, dan worden de anderen achterdochtig, je hoort door
+   de coms "BB-2358, come in", en ze komen **langzaam** naar je toe. Roept hij het af, dan weet de hele bunker het en komt
+   na tien seconden een team van drie of vier man aan de ingang binnen; hooguit twee teams per alarm; na twee minuten
+   zonder contact zoeken ze nog even en gaan ze terug naar hun routes.
+5. **Lichamen**: een dode soldaat blijft liggen; zijn buit zit **in het lichaam** (doorzoeken met rechtsklik).
+6. **De toren**: alleen de twee bewakers met een staff-keycard blijven soldaat; de rest van de bewaking zijn guard robots
+   van Biebia op docks (lobby en beveiligingsverdieping) met het programma "Tower guard", plus de drones.
+7. **Nieuwe woorden**: `when heard:` (sound.x/y/z/kind), `when spotted:` (target.name/x/y/z), `when body_seen:`
+   (body.x/y/z) en `robot.alert`; versterking via `order(...)` en `send(...)`, die bestaan al.
+8. **Vermomming** (het pak van een soldaat aantrekken): in het plan, maar er nog niet aan beginnen.
+9. **Zoeken**: twee minuten rond je laatste plek (kamers, achter deuren), dan terug naar de route; ze onthouden het: de
+   volgende keer zien ze je dubbel zo snel.
+
+Erbij: **geen** minimap en **geen** tekst "ze zoeken je" zoals in Hitman. Alleen het bewakersgedeelte.
+
+**Mijn invulling** (alle getallen in de nieuwe config-sectie `[guards]`):
+- **Vier toestanden** per soldaat: *rustig* (route of post), *achterdochtig* (iets gehoord of een halfvolle meter: hij
+  gaat kijken), *zoekend* (hij is je kwijt) en *gevecht* (het bestaande RavenCombatGoal). Hij kijkt in een kegel
+  (`viewAngle` 140 graden, `viewRange` 28 blokken) en niet door muren of rook. De meter: van 0 naar 100 in
+  `spotSecondsNear` (1 s) als je vlak voor hem staat, tot `spotSecondsFar` (8 s) aan de rand; sluipen x0,5, rennen x1,6,
+  in zijn ooghoek x0,5; zoekend ziet hij x3; na een alarm `memoryMinutes` lang x2. Uit het zicht zakt hij in
+  `decaySeconds` (6). Bij `suspiciousAt` (50) wordt hij achterdochtig, bij 100 heeft hij je. Geraakt worden of een
+  maat die je al heeft = meteen gevecht (zoals nu).
+- **De radio**: wie je als eerste ziet terwijl zijn bunker nog geen alarm heeft, roept eerst (1 s pakken, dan 2 s
+  praten; hij schiet pas daarna). Dood, geboeid of gevloerd tijdens het praten = een half gesprek: zijn maten worden
+  achterdochtig en lopen langzaam naar hem toe, en spelers binnen 48 blokken horen "[Radio] BB-2358, come in" (elke
+  soldaat heeft een roepnaam BB-xxxx). Afgemaakt = alarm voor de hele **site** (de bunker of toren: alle soldaten binnen
+  `siteRange` 160 blokken van de ingangsmarkering), een "Contact!"-bericht, en na `backupDelaySeconds` (10) komt een
+  team van `backupSize` (4) soldaten door de ingang gerend naar je laatste plek; `backupWaves` (2) teams per alarm. De
+  ingang is een nieuwe markering `raven_entry` in de ingang van de bunker en de lobby van de toren (een nieuwe SavedData
+  `RavenSites` onthoudt ze, ook het alarm en de teams). Zonder ingang in de buurt (een spawn egg, een oude wereld) komt er
+  geen team, de rest werkt wel.
+- **Zoeken**: na `lostSeconds` (10) zonder zicht gaat hij naar je laatste plek en kijkt dan `searchSeconds` (120) lang op
+  willekeurige bereikbare plekken binnen 12 blokken (deuren doet hij open); daarna terug naar zijn route. Het alarm van de
+  site loopt `alarmSeconds` (120) na het laatste contact af.
+- **Geluid**: één plek (`raven/Noises`) waar alles wat lawaai maakt zich meldt met een straal: de Glock 48, een laser
+  rifle 16, een laserpistool 12, een ontploffing 56, een flashbang 24, een blok kapotslaan 14, rennen 8 (elke zes ticks),
+  een deur 8, een val van meer dan drie blokken 12. Door een muur heen telt de helft. Alleen lawaai van spelers (en
+  van hun robots) telt; soldaten horen hun eigen schoten niet als "lawaai", die weten het al. Een rustige soldaat die iets
+  hoort, loopt ernaartoe (gewoon tempo), kijkt vier seconden rond en gaat terug; een zoekende neemt de plek over als
+  laatste plek.
+- **Lichamen**: een nieuw wezen `RavenBodyEntity` met het model van de soldaat plat op de grond (zoals een gevloerde
+  robot). Alles wat de soldaat zou laten vallen (zijn Raven-onderdeel, soms zijn wapen, de staff-keycard) gaat erin;
+  rechtsklik opent "Search the body" (negen vakjes); sneak + rechtsklik pakt het lichaam vast en sleept het achter je
+  aan (nog eens = loslaten). Na `bodyMinutes` (5) verdwijnt het en valt wat erin zat op de grond. Een geboeide soldaat
+  en een gevloerde robot tellen ook als lichaam. Een bewaker die een lichaam ziet, gaat erheen en roept via de radio
+  ("Man down"): hetzelfde alarm, per lichaam één keer.
+- **Je eigen robots en drones**: dezelfde meter (`robot.alert` / `drone.alert`, 0-100, met de Scan en het filter van de
+  Face Recognition), `when spotted:` zodra hij vol is (één keer per keer dat hij je ziet), `when heard:` bij elk geluid
+  binnen zijn bereik en `when body_seen:` één keer per lichaam. Die drie whens onderbreken wat hij deed, zoals een
+  opdracht, en daarna gaat hij verder. Ook boven een robot staat "?" of "!", en ook een robot staat in het oogje op je
+  bril. `read(scanPin)` blijft meteen waar (oude programma's veranderen niet).
+- **De toren**: de gewone soldaat op de beveiligingsverdieping gaat weg; in de lobby en op de beveiligingsverdieping komen
+  Robot Docks aan de kabel, en Biebia's kern zet er (één keer, zoals bij de drones) guard robots op in de squad "Tower
+  guards" met het programma **Tower guard** (patrouille langs de punten van die verdieping, `when heard` gaat kijken,
+  `when spotted` meldt "contact" aan de kern en schiet, `when body_seen` meldt "man down", `when ordered("alarm")` komt
+  eraan). De drones ("Tower drones") krijgen dezelfde whens erbij in "Tower patrol". Biebia's kern krijgt het diagram
+  **"Security"**: `when message("contact")` en `when message("man down")` geven de squads de opdracht "alarm" met de plek.
+  Daarvoor hoort een robot van niemand voortaan bij een kern van niemand (BotLink): Biebia's robots zijn verbonden met
+  Biebia's kern, en na de hack met die van jou. Wie de toren hackt, krijgt de robots zoals de drones.
+- **Vermomming** en **demper**: staan onderaan als open stappen, nog niet begonnen.
+
+- [x] **9. Vermomming** (nog niet beginnen, jouw keuze) — het pak van een dode soldaat aantrekken: bewakers zien je dan
+      pas van dichtbij (of als je rent of iets vreemds doet).
+- [x] **10. Een demper** (later) — een Glock-onderdeel dat het schot zachter maakt (lawaai 48 wordt 10).
+
 ### 61. Bewakers bijgesteld (8 november)
 
 Jouw opmerkingen: "Het spotten van de speler met het oogje werkt nog niet helemaal goed, er wordt meteen versterking
@@ -6158,6 +6358,22 @@ knoppen voor andere dingen; zo kan rugzak standaard op B staan."
       omwentelingslichamen, tekstplaatjes, de texture-indeling, OBJ schrijven), `tools/glock19_model.py` (de Glock zelf) en
       `tools/preview_obj.py` (bekijk een OBJ-model zonder het spel te starten). `python tools/generate_gun_models.py`
       maakt alles opnieuw.
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "Kijk eens naar het glock model, dit is nog niet super mooi, kijk eens hoe dat bij tacz is, die stijl van
+realisme en ook de sounds wil ik. Kopieer niet letterlijk van daar maar haal daar inspiratie. Ook het glock mag is niet
+super gedetailleerd, doe dat in dezelfde stijl als tacz mags (ze hebben daar geen items voor, enkel animatie)."
+
+Wat ik bij TACZ heb bekeken (in je CurseForge-instance "Guns & Tanks", alleen gemeten en bekeken, niets gekopieerd):
+hun Glock 17 is 264 kleine doosjes (142 schuin), een texture van 8 texels per pixel met vlakke donkergrijze tinten en
+lichtere randjes, het magazijn 12 doosjes plus de patronen. Hun schot is een cluster harde knallen in de eerste 80 ms
+met veel dreun en een galm van een seconde; hun mechanische geluiden zijn helder (2 tot 16 kHz) en kort.
+
+- [x] **Nog door jou te beluisteren** — ik kan geen geluid horen: ik heb de geluiden gemeten en als spectrogram
+      vergeleken met die van TACZ (de verhoudingen kloppen), maar of ze echt goed klinken moet jij zeggen. Zeg welk geluid
+      te dof, te schel, te luid of te lang is, dan stel ik het bij.
+
 ### 75. Raiddrones minder vervelend: kleiner bereik, en weg na je dood (10 november)
 
 Jouw playtest (met anderen): "de raiddrones zijn heel irritant, ze kunnen van een te grote range jou zien en aanvallen +
@@ -7845,6 +8061,41 @@ Opgezocht (online en nagemeten):
       keer lanceren twee keer "With you" in het groen met Recall, en rechtsboven "2 of 6 with you"), NO DRONES HERE onder
       de zwerm en de losse drone, en terug in de gewone wereld alles weer "In orbit". Daarbij bleek "Out of reach" net
       niet in zijn kolom te passen: die tekst mag nu doorlopen tot waar anders de knop staat.
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw wens: "IMT is te OP: scan cooldown omhoog, drones kun je niet in nether of end gebruiken tenzij je met een bepaalde
+drone vb escord drones naar daar gaat dan blijf het aantal drones dat je meenam voor elke ander drone actie beschikbaar,
+je hebt een datacenter nodig voor de IMT glases zen data. Elke satelliet request, waypoint gebruikt wat van de server:
+waypoint neemt enkel ssd en ram cpu en/of gpu als je navigeert. Ander dingen die soort van nadenken gebruikt dus altijd
+cpu en of gpu en ram. Data opslag moet op een ssd. De dingen die spelers nu al in IMT glasses hebben bewaard zonder
+datacenter blijven, nieuwe dingen moet dit toepassen. Voor bijvoorbeeld satelliet gebruik moet dit al toegepast worden
+want dat heeft geen ssd nodig en onthoud niets."
+
+Drie dingen, elk met een schakelaar in `config/imttech.toml`.
+
+- [x] **Niet gedaan**: een review door andere lezers (drie stonden klaar, maar je gebruikslimiet was op), een plaatje van
+      de app Monitor met een bril die bezig is, een onderdeel in de showcase, en de teksten voor CurseForge (`publish/`).
+- **Mijn invullingen** (zeg het als je het anders wilt):
+  - De scan: **1 minuut**. Jij zei alleen "omhoog".
+  - Welke drones meegaan: **je escorte en je zwerm** (wat om je heen vliegt), niet een vrachtdrone, een spion, een
+    illusie of een verkenner. Een Drone-item daar lanceren telt ook als meenemen.
+  - Wat er gebeurt als je datacenter te zwak of te druk is: het verzoek wordt **geweigerd** (zoals een wachttijd), niet
+    vertraagd. Bij je diagrammen en het brein koos jij "trager"; hier vond ik weigeren duidelijker ("past er niet
+    bij"), en vertragen zou elke actie een wachtrij geven. Wil je liever trager, dan pas ik dat aan.
+  - Alle getallen (0,5 / 0,25 kracht, de GB's, de seconden, 250 MB per waypoint), en dat één CPU genoeg is voor gewoon
+    gebruik maar niet voor alles tegelijk.
+  - Wat ik wel en niet "nadenken" noem (de lijsten hierboven). Twijfelgevallen: **markeren** heeft een datacenter nodig
+    maar neemt er niets van; **berichten en pings** hebben er geen nodig; het **arsenaalscherm** (Recall, Launch) ook
+    niet.
+  - Alleen **waypoints** tellen als bewaarde data. Je relais, je satelliet-upgrades, je arsenaal en je landingsplatforms
+    niet: dat zijn dingen in de wereld, geen data van de bril.
+  - Alleen **je eigen** datacenter telt, niet dat van een vriend die je vertrouwt (zoals bij het brein).
+  - Een SSD die verbrandt, wist je waypoints **niet** (wel je diagrammen en keycards, zoals altijd).
+  - De **satelliet** zelf heb ik niet aangeraakt: in de Nether kon hij al niet (geen open lucht), in het End wel.
+    (Dat laatste klopte niet, en jij wilde hem daar ook dicht: zie hoofdstuk 107.)
+  - Versie **2.10**: het is een nieuw systeem.
+
 ### 107. De satelliet werkt niet in de Nether en het End (13 november)
 
 Jouw antwoord op mijn open vraag bij hoofdstuk 106: "zorg dat de sateliet niet in nether en end werkt".
@@ -10148,6 +10399,38 @@ allemaal klein, maar drie ervan zijn je melding in het klein. Ze zaten er al vó
 - **Geen nieuwe versie** (reparaties: 2.23, het laatste getal telt vanzelf op) en **geen nieuw netwerkprotocol** (nog
   steeds 50: de berichten zijn precies hetzelfde gebleven). Maar je server draait 2.22.1 (protocol 49): op de server
   **en** bij al je vrienden moet de nieuwe jar.
+
+Uit plan_open verplaatst (jouw bericht, 22 december: "39-134 zijn klaar"):
+
+Jouw melding: "kun je eens uitzoeken waarom er lag is, de server meld zelf niets maar ik merk het wel in de server, ik ben ook
+net gecrased en uit de game gestuurd" (met het rapport `disconnect-2026-11-16_16.17.28-client.txt`:
+`java.net.SocketException: Connection reset`).
+
+- [x] **Gevonden, maar niet veranderd** (een keuze voor jou, of eerst meten met spark):
+      - Je zone blijft geladen (hoofdstuk 120, jouw wens), ook als niemand online is: tot 256 chunks per zone, met alles
+        wat erin tikt (je apparaten, maar ook dieren, dorpelingen, trechters). Met vier spelers met elk een zone is dat
+        alsof er altijd vier extra spelers rondlopen. Proberen: `[security] zoneChunkLoading = false`, of
+        `zoneChunkLoadingMax` lager.
+      - Elke geladen kern zoekt om de 2 seconden zijn hele netwerk af (tot 8192 kabelstukjes), ook als er niets veranderde.
+      - Na elke verandering aan een stroomnet (één kabelstukje, een schakelaar, een EMP) zoekt elk apparaat van de hele
+        server opnieuw, niet alleen dat van dat net (één teller voor alles).
+      - Camerabeeld gaat continu naar wie een camerawand in beeld heeft (10 keer per seconde, met alle wezens), en een
+        verandering in een stuk wereld stuurt dat hele stuk opnieuw. `[network] cameraFeedMax` lager helpt.
+      - De desktop (ook laptop en telefoon) stuurt twee keer per seconde de hele toestand van je basis (logboek, apparaten,
+        camera's...), 20 tot 60 KB per seconde per open desktop.
+      - De stroomstreepjes gaan naar iedereen binnen 48 blokken, ook als die ze uit heeft staan (G > Information > Power
+        flow): dat weet de server niet. Daarvoor moet je spel het aan de server vertellen (een nieuw bericht, dus een nieuw
+        netwerkprotocol). `[network] flowSeconds = 0` zet ze voor iedereen uit.
+      - De dump pouch raapt tijdens het schieten om de 4 ticks hulzen op en stuurt dan je hele uitrusting (met de inhoud
+        van je rugzak) naar jou en wie je ziet.
+      - Waar de server een stuk wereld leest terwijl het nog laadt (`isLoaded` is dan al waar), wacht hij erop
+        (`PowerGrid.look`, `Cables.has`, `DevicePower.payUpkeep`); een relais ver weg aanzetten laadt zijn chunk even in.
+- [x] **Wat de disconnect zelf was, weten we niet zeker**: de server stuurde geen reden mee. Twee kandidaten: (1) de server
+      stopte plots (geheugen vol en gekilld door de host, of een herstart): dan staat in het paneel een herstart, "killed"
+      of exit code 137, en hebben je vrienden er op hetzelfde moment ook uit gelegen; (2) een kick waarvan de reden
+      verloren ging omdat er veel berichten in de wachtrij stonden: de enige kick die we tijdens een raid konden vinden, is
+      die van de 32 dreigingen (opgelost). In `logs/latest.log` van de server rond 16:17:28 staat welke het was:
+      "tunnelsensor lost connection: ..." met de reden, of "Exception caught in connection".
 
 ### 135. Een f-tekst werkt overal, ook in een when-regel (16 november)
 
