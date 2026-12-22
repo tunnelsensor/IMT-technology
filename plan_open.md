@@ -100,10 +100,6 @@ versteviging kwijt (zelfde regel als barsten, via `CrackData`). De server stuurt
 seconde de verstevigde blokken binnen 24 blokken; de bril tekent er een staalblauw randje om (`ReinforcedRenderer`).
 Allebei in de tab Security, na de Zone Marker.
 
-- [ ] **2. Showcase en screenshots** — showcase **"Block Reinforcer"** (na "Repairing cracks": twee kwartsmuurtjes,
-      links verstevigd met sluipen + klik, dezelfde klap op allebei), screenshots `-Ponly=reinforce`
-      (`rf01_reinforced_outline`, `rf02_same_blast_left_cracks_right_breaks`). Zie de afronding onderaan hoofdstuk 51.
-
 ### 45. De Autoscan van een zone (4 november)
 
 Jouw wens: "Autoscan zodat je makkelijk je bunker kunt scannen en protecten, doet altijd 3 blokken in de muur zodat
@@ -123,10 +119,6 @@ zandsteen en obsidiaan); de muur is `[security] zoneScanWall` (3) blokken; de ku
 erbij nemen); een zone heeft nu hooguit **48** kubussen (was 16); nog eens scannen voegt alleen toe wat er nog niet in
 zat en haalt oude kubussen weg die helemaal in een nieuwe vallen; een kubus die een andere kern in de weg zit, wordt
 overgeslagen (dat zegt de melding).
-
-- [ ] **2. Showcase en screenshots** — showcase **"Zone autoscan"** (na "Protected zones": een bunker naast de basis
-      met de marker, dan de open basis met de knop), screenshots `-Ponly=zones` (`zs01_autoscan_bunker_inside`,
-      `zs02_autoscan_bunker_outside`). Zie de afronding onderaan hoofdstuk 51.
 
 ### 51. Torens en bunkers uit kamers (4 november)
 
