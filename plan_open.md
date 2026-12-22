@@ -53,13 +53,6 @@ Aanpassingen, geen nieuwe systemen. De bugs staan bij 139; de grote dingen bij 1
       Blijft open: dit hoort bij hoofdstuk 155 (één rapportsysteem op de core, voor de training en de spydrone samen).
 - [ ] **Device-tab: IP en MAC overzichtelijk**: in de device-tab zie je het IP en het MAC-adres van elk apparaat. Die twee staan overzichtelijk naast elkaar (zie hoofdstuk 147 en 148).
       Blijft open: dit hoort bij hoofdstuk 147 en 148 (een apparaat heeft nu nog geen privaat IP of MAC-adres om te tonen).
-### 144. Vingerscanner, oogscanner, proximity mines, en kopiëren van lezers (19 november)
-
-Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
-
-Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
-
-- [ ] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
 ### 152. Een browser op de core, met de tutorials (19 november)
 
 Jouw wens: "Het help menu voor de code moet weg, ik wil een nieuw ding een browser, hier vind je al de tutorials, ... met blokken en lijnen, voor elk ding code 1 nuttig voorbeeld". Jouw antwoord: de browser staat alleen op de core, en is een leuke manier om naar How it works te gaan. How it works blijft. Elke tutorial laat zowel het blok als de lijncode zien.

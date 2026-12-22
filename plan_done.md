@@ -10866,6 +10866,13 @@ Gebouwd (17 december, mijn invullingen):
 - Een scanner heeft geen eigen minigame: de Bypass Kit en de Remote werken erop zoals op elke lezer (mijn invulling: een scanner kraken is dus even moeilijk als een lezer).
 - **Motion Sensor** (de beweginssensor): een lezer die niemand aanraakt. Elke halve seconde ziet hij wie binnen 8 blokken beweegt (niet door muren, niet als je sluipt); je diagram krijgt `when keycard("naam")` met `card.valid` = die speler is vertrouwd in deze basis, dus een vreemde is ongeldig en daar zet je een alarm op. Mijn invulling: de herkenning (speler of niet, en wie) zit er al in doordat hij de naam van de speler kent; een eigen AI-camera (hoofdstuk 146) is er niet voor nodig.
 
+Uit plan_open verplaatst (jouw bericht, 22 december: "144 is ook klaar"):
+
+Jouw lijst begon met drie woorden zonder categorie: "fingerscanner", "eye scanner", "proxymity mines". Jouw antwoorden maken er een hack-kant bij: je kunt vingerafdrukken en ogen namaken, en keycard-signalen kopiëren.
+
+Huidige stand: het codepaneel heeft vingerafdrukken als hack-minigame (hoofdstuk 12). De basis hacking kit bestaat al.
+
+- [x] **Wat blijft zoals het is**: de code van het codepaneel en het doorknippen van gates (hoofdstuk 33) blijven zoals ze nu zijn.
 
 ### 145. De security core: 20 MB eigen opslag, de rest op SSD's (19 november)
 
