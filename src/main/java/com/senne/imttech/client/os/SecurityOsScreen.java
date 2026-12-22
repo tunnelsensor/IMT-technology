@@ -730,9 +730,10 @@ public class SecurityOsScreen extends Screen {
     private Win placed(App app, int open) {
         int offset = open * 16;
         int left = iconsRight() + 8;
-        int x = Math.max(0, Math.min(left + offset, width - app.w - 4));
+        // Nooit breder dan het scherm (Devices is 500 breed; op een klein scherm viel de rechterkant er anders af).
+        int w = Math.min(app.w, Math.max(200, width - 8));
+        int x = Math.max(0, Math.min(left + offset, width - w - 4));
         int y = Math.min(30 + offset, Math.max(24, height - app.h - TASKBAR_H - 4));
-        int w = app.w;
         // Hoofdstuk 163: nooit hoger dan wat er boven de taakbalk past. Op een klein scherm (720p met GUI-schaal 3 is
         // 240 hoog) viel de onderste knoppenrij van Forward (210 hoog) anders achter de taakbalk.
         int h = Math.min(app.h, Math.max(120, height - TASKBAR_H - 4 - y));

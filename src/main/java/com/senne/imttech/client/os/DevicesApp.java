@@ -53,10 +53,21 @@ final class DevicesApp {
     /** Waar de kolommen beginnen, vanaf de linkerkant van de lijst: naam, plek, toestand. */
     private static final int COL_NAME = 4;
     private static final int COL_WHERE = 96;
+    /** Zo breed moet het venster zijn voor alle vijf de kolommen; smaller (een klein scherm) valt WHERE weg. */
+    private static final int WIDE = 490;
     /** Hoofdstuk 140: het private IP en het MAC-adres van elk apparaat staan naast elkaar in de tabel (was een tooltip). */
     private static final int COL_IP = 166;
     private static final int COL_MAC = 248;
     private static final int COL_STATUS = 350;
+    /** Dezelfde kolommen zonder WHERE, voor een smal venster. */
+    private static final int NARROW_IP = 92;
+    private static final int NARROW_MAC = 168;
+    private static final int NARROW_STATUS = 254;
+
+    /** De kolommen van dit venster: plek (-1 = weggelaten), IP, MAC en toestand, vanaf de linkerkant van de lijst. */
+    private static int[] columns(SecurityOsScreen.Area a) {
+        return a.w() >= WIDE ? new int[] {COL_WHERE, COL_IP, COL_MAC, COL_STATUS} : new int[] {-1, NARROW_IP, NARROW_MAC, NARROW_STATUS};
+    }
 
     private final SecurityOsScreen screen;
     private int scroll;
@@ -342,9 +353,16 @@ final class DevicesApp {
             }
             return;
         }
-        OsDraw.tableHeader(g, font, a.x() + 2, a.x() + a.w() - 2, top + 2,
-                new int[] {a.x() + COL_NAME, a.x() + COL_WHERE, a.x() + COL_IP, a.x() + COL_MAC, a.x() + COL_STATUS},
-                new String[] {"NAME", "WHERE", "PRIVATE IP", "MAC", "STATUS"});
+        int[] c = columns(a);
+        if (c[0] >= 0) {
+            OsDraw.tableHeader(g, font, a.x() + 2, a.x() + a.w() - 2, top + 2,
+                    new int[] {a.x() + COL_NAME, a.x() + c[0], a.x() + c[1], a.x() + c[2], a.x() + c[3]},
+                    new String[] {"NAME", "WHERE", "PRIVATE IP", "MAC", "STATUS"});
+        } else {
+            OsDraw.tableHeader(g, font, a.x() + 2, a.x() + a.w() - 2, top + 2,
+                    new int[] {a.x() + COL_NAME, a.x() + c[1], a.x() + c[2], a.x() + c[3]},
+                    new String[] {"NAME", "PRIVATE IP", "MAC", "STATUS"});
+        }
         scroll = Math.max(0, Math.min(scroll, rows.size() - 1));
         int y = rowsTop(a);
         for (int i = scroll; i < rows.size() && y + height(rows.get(i)) <= bottom; i++) {
@@ -392,28 +410,31 @@ final class DevicesApp {
             buttonX -= OsDraw.buttonWidth(font, extra) + 4;
             OsDraw.button(g, font, buttonX, y + 1, extra, true, HudStyle.CYAN);
         }
+        int[] c = columns(a);
         if (isRenaming(device)) {
             // Het vak waar je de nieuwe naam typt (over de naam en de plek), en in de kolom ernaast hoe het werkt.
-            int right = a.x() + COL_STATUS - 6;
+            int right = a.x() + c[3] - 6;
             OsDraw.field(g, a.x() + COL_NAME - 1, y, right, y + DEVICE_H - 2, true);
             EditBox box = nameBox();
             box.setX(a.x() + COL_NAME + 2);
             box.setY(y + 2);
             box.setWidth(right - a.x() - COL_NAME - 4);
             box.render(g, mx, my, partialTick);
-            g.drawString(font, OsDraw.fitRight(font, "Enter: save, Esc: cancel", buttonX - a.x() - COL_STATUS - 4),
-                    a.x() + COL_STATUS, y + 3, HudStyle.argb(255, OsDraw.GREY), false);
+            g.drawString(font, OsDraw.fitRight(font, "Enter: save, Esc: cancel", buttonX - a.x() - c[3] - 4),
+                    a.x() + c[3], y + 3, HudStyle.argb(255, OsDraw.GREY), false);
             return;
         }
         String where = device.getInt("x") + " " + device.getInt("y") + " " + device.getInt("z");
-        g.drawString(font, OsDraw.fitRight(font, device.getString("name"), COL_WHERE - COL_NAME - 6), a.x() + COL_NAME, y + 3,
+        g.drawString(font, OsDraw.fitRight(font, device.getString("name"), (c[0] >= 0 ? c[0] : c[1]) - COL_NAME - 6), a.x() + COL_NAME, y + 3,
                 HudStyle.argb(255, HudStyle.WHITE), false);
-        g.drawString(font, OsDraw.fitRight(font, where, COL_STATUS - COL_WHERE - 6), a.x() + COL_WHERE, y + 3,
-                HudStyle.argb(255, OsDraw.GREY), false);
+        if (c[0] >= 0) {
+            g.drawString(font, OsDraw.fitRight(font, where, c[1] - c[0] - 6), a.x() + c[0], y + 3,
+                    HudStyle.argb(255, OsDraw.GREY), false);
+        }
         // Hoofdstuk 140: het private IP en het MAC-adres (hoofdstuk 147), of een streepje als het apparaat er geen heeft.
-        g.drawString(font, device.contains("pip") ? device.getString("pip") : "-", a.x() + COL_IP, y + 3,
+        g.drawString(font, device.contains("pip") ? device.getString("pip") : "-", a.x() + c[1], y + 3,
                 HudStyle.argb(255, OsDraw.GREY), false);
-        g.drawString(font, device.contains("mac") ? device.getString("mac") : "-", a.x() + COL_MAC, y + 3,
+        g.drawString(font, device.contains("mac") ? device.getString("mac") : "-", a.x() + c[2], y + 3,
                 HudStyle.argb(255, OsDraw.GREY), false);
         // De toestand, en wat erbij hoort (tot aan de knop).
         String status = device.getString("st");
@@ -445,10 +466,10 @@ final class DevicesApp {
             int uses = device.getInt("uses");
             details.append(uses == 0 ? "  in no diagram" : uses == 1 ? "  in 1 diagram" : "  in " + uses + " diagrams");
         }
-        int room = buttonX - a.x() - COL_STATUS - 4;
+        int room = buttonX - a.x() - c[3] - 4;
         String shownStatus = OsDraw.fitRight(font, status, room);
-        g.drawString(font, shownStatus, a.x() + COL_STATUS, y + 3, HudStyle.argb(255, colour), false);
-        int detailsX = a.x() + COL_STATUS + font.width(shownStatus);
+        g.drawString(font, shownStatus, a.x() + c[3], y + 3, HudStyle.argb(255, colour), false);
+        int detailsX = a.x() + c[3] + font.width(shownStatus);
         g.drawString(font, OsDraw.fitRight(font, details.toString(), Math.max(0, buttonX - detailsX - 4)), detailsX, y + 3,
                 HudStyle.argb(255, OsDraw.GREY), false);
     }
@@ -561,7 +582,7 @@ final class DevicesApp {
                 }
             }
             if (device != null && isRenaming(device)
-                    && OsDraw.inside(mx, my, a.x() + COL_NAME - 1, y, COL_STATUS - COL_NAME - 5, DEVICE_H - 2)) {
+                    && OsDraw.inside(mx, my, a.x() + COL_NAME - 1, y, columns(a)[3] - COL_NAME - 5, DEVICE_H - 2)) {
                 nameBox().mouseClicked(mx, my, 0); // de cursor verplaatsen
                 return;
             }
