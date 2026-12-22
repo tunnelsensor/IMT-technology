@@ -1506,6 +1506,9 @@ final class LogicApp {
                     Expr.Function.ACTIVE.help(), HudStyle.WHITE, null));
             // Trainingen (hoofdstuk 26).
             lines.add(header("TRAINING"));
+            // Hoofdstuk 154: het einde van de training doe je zelf, bijvoorbeeld met een netwerkknop als end goal.
+            lines.add(item("endGame()", "when button(\"endgoal\"):\n    endGame()\n", Op.ENDGAME));
+            lines.add(item("raportLog(...)", "raportLog(\"Reached the vault\")", Op.RAPORTLOG));
             lines.add(item("training_started(...)", "when training_started(\"Bootcamp\"):\n    say(\"Good luck, \" + trainee)\n",
                     Op.TRAINING_STARTED));
             lines.add(item("training_hit(...)", "when training_hit(\"Bootcamp\"):\n    say(trainee + \" has \" + lives + \" lives left\")\n",

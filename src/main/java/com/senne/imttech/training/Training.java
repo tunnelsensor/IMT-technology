@@ -233,6 +233,8 @@ public final class Training {
         private double closest = Double.MAX_VALUE;
         /** Een oefening: de keycards die hij bij het begin bij zich had (hun nummer); die werken nu niet. */
         private final Set<Integer> cardsAtStart = new HashSet<>();
+        /** Hoofdstuk 154: de regels die het diagram met raportLog(...) in het rapport zet. */
+        private final List<String> notes = new ArrayList<>();
 
         private Session(GlobalPos core, Settings settings, UUID trainee, String traineeName, @Nullable BlockPos startBlock,
                         long countdownEnd) {
@@ -591,6 +593,34 @@ public final class Training {
         }
     }
 
+    /** Hoeveel regels raportLog in één rapport mag zetten, en hoe lang een regel mag zijn (het rapport blijft klein). */
+    public static final int MAX_NOTES = 50;
+    public static final int MAX_NOTE_LENGTH = 200;
+
+    /**
+     * {@code endGame()} (hoofdstuk 154): de training van deze kern is gehaald; het rapport komt vanzelf. Zonder training
+     * (of tijdens het aftellen) gebeurt er niets. Spelers worden niet teruggezet en krijgen geen eindscherm: het einde staat
+     * alleen in het rapport.
+     */
+    public static void endGame(ServerLevel level, SecurityCoreBlockEntity core) {
+        Session session = at(level, core.getBlockPos());
+        if (session != null && session.running) {
+            end(level, session, Result.GOAL);
+        }
+    }
+
+    /** {@code raportLog("tekst")} (hoofdstuk 154): een regel in het rapport van de training die nu op deze kern loopt. */
+    public static void reportLog(SecurityCoreBlockEntity core, String text) {
+        if (!(core.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        Session session = at(level, core.getBlockPos());
+        if (session == null || !session.running || text.isBlank() || session.notes.size() >= MAX_NOTES) {
+            return;
+        }
+        session.notes.add(text.length() > MAX_NOTE_LENGTH ? text.substring(0, MAX_NOTE_LENGTH) : text);
+    }
+
     /** De kern van deze training (als zijn stuk wereld geladen is). */
     private static @Nullable SecurityCoreBlockEntity core(ServerLevel level, Session session) {
         return level.isLoaded(session.core.pos()) && level.getBlockEntity(session.core.pos()) instanceof SecurityCoreBlockEntity core
@@ -613,7 +643,7 @@ public final class Training {
         Kind kind = session.settings.kind();
         TrainingReport report = new TrainingReport(session.settings.name(), session.traineeName, session.settings.mode(),
                 result, session.ticks(now), session.hits, session.lives, hitsByText(session), session.downed.size(), now,
-                kind, kind == Kind.BREAK_IN ? session.closest() : -1);
+                kind, kind == Kind.BREAK_IN ? session.closest() : -1, List.copyOf(session.notes));
         if (kind.drill()) {
             returnLaptop(level, session);
         }
@@ -623,7 +653,9 @@ public final class Training {
                         session.info(result.passed()), session.trainee);
             }
             core.addTrainingReport(report);
-            core.logEvent(EventLog.Type.TRAINING, report.line());
+            for (String line : report.lines()) {
+                core.logEvent(EventLog.Type.TRAINING, line);
+            }
         }
         TrainingBots.standUp(level, session);
         ServerPlayer trainee = level.getServer().getPlayerList().getPlayer(session.trainee);

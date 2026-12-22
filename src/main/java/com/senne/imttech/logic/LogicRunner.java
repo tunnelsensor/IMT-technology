@@ -1016,6 +1016,9 @@ public final class LogicRunner {
             case ORDER -> order(level, core, runtime, run, node);
             case PLAYSOUND, PLAYTEXT -> speaker(level, core, runtime, run, node);
             case PORT -> port(level, core, runtime, run, node);
+            // Hoofdstuk 154: de training van deze kern beeindigen (geslaagd) of een regel in zijn rapport zetten.
+            case ENDGAME -> com.senne.imttech.training.Training.endGame(level, core);
+            case RAPORTLOG -> com.senne.imttech.training.Training.reportLog(core, message(level, core, run, node));
             case ACTIVATE, DEACTIVATE -> {
                 String robot = deviceName(level, core, run, node);
                 BotLink.Result result = BotLink.switchOn(level, core, robot, node.op == Op.ACTIVATE);

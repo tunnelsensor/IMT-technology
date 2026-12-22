@@ -220,6 +220,9 @@ public enum Op {
     ORDER(Kind.ACTION, "order", Arg.VALUES, Arg.NONE, "Give a robot (or drone) an order: its when ordered(...) starts"),
     ACTIVATE(Kind.ACTION, "activate", Arg.ROBOT, Arg.NONE, "Switch a robot, drone or squad on: it leaves its dock"),
     DEACTIVATE(Kind.ACTION, "deactivate", Arg.ROBOT, Arg.NONE, "Switch a robot, drone or squad off: it goes back to its dock"),
+    // Hoofdstuk 154: een training eindig je zelf vanuit je script (de end goal is een netwerkknop met when button("endgoal"):).
+    ENDGAME(Kind.ACTION, "endGame", Arg.NONE, Arg.NONE, "End the training that runs on this core: the trainee passed, and the report is made"),
+    RAPORTLOG(Kind.ACTION, "raportLog", Arg.TEXT, Arg.NONE, "Add a line to the report of the training that runs on this core"),
 
     // ---------------------------------------------------------------- Namen (variabelen, hoofdstuk 20)
     /**
@@ -395,6 +398,7 @@ public enum Op {
             case TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED -> "Bootcamp";
             case SQUAD_DOWN -> "Wave 1";
             case ACTIVATE, DEACTIVATE -> "Guard 1";
+            case RAPORTLOG -> "Reached the vault";
             case FLAG -> "Wrong password";
             default -> "Someone is at the door";
         };
@@ -549,6 +553,8 @@ public enum Op {
             case HIT -> kind == ProgramKind.TRAINING_END;
             // Hoofdstuk 136: de speakers horen bij je server.
             case PLAYSOUND, PLAYTEXT -> kind == ProgramKind.SERVER;
+            // Hoofdstuk 154: de training loopt op je server.
+            case ENDGAME, RAPORTLOG -> kind == ProgramKind.SERVER;
             // Een Training End-blok doet alleen iets bij een treffer; een RC Car alleen wat jij start.
             case EVERY -> kind != ProgramKind.TRAINING_END && kind != ProgramKind.CAR;
             // Hoofdstuk 113: een RC Car krijgt zijn opdrachten van een Storage Interface (when ordered("fetch"):).

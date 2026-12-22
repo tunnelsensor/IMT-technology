@@ -164,6 +164,11 @@ final class TrainingApp {
             String details = (closest >= 0 ? "closest " + closest + (closest == 1 ? " block" : " blocks") + " from the core; " : "")
                     + hits + (hits == 1 ? " hit" : " hits") + (report.getString("HitsBy").isEmpty() ? "" : ": " + report.getString("HitsBy"))
                     + (report.getInt("Downed") > 0 ? "; " + report.getInt("Downed") + (report.getInt("Downed") == 1 ? " robot down" : " robots down") : "");
+            // Hoofdstuk 154: de regels die je diagram met raportLog(...) toevoegde, erachter.
+            net.minecraft.nbt.ListTag notes = report.getList("Notes", 8);
+            for (int n = 0; n < notes.size(); n++) {
+                details += " | " + notes.getString(n);
+            }
             g.drawString(font, OsDraw.fitRight(font, details, a.w() - 18), x + 8, y + 10, HudStyle.argb(255, 0x9FC9D6), false);
             y += REPORT_H;
         }

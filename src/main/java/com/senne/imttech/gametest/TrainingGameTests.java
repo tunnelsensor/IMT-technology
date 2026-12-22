@@ -228,6 +228,34 @@ public final class TrainingGameTests {
     }
 
     /**
+     * Hoofdstuk 154: {@code raportLog("...")} zet een regel in het rapport en {@code endGame()} beeindigt de training als
+     * gehaald, zonder eindscherm. Zonder lopende training doen ze niets, en het rapport onthoudt de regels ook na opslaan.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "training")
+    public static void training_end_game_and_report_log(GameTestHelper helper) {
+        ServerPlayer trainee = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(6, 2, 6), "endgame-trainee");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), trainee);
+        Training.reportLog(core, "Nobody trains yet");
+        Training.endGame(helper.getLevel(), core);
+        check(core.trainingReports().isEmpty(), "endGame() maakte een rapport zonder training");
+        helper.runAfterDelay(5, () -> check(Training.start(helper.getLevel(), core, trainee,
+                new Training.Settings("Run", Training.Mode.TRAINING_SHOTS, 3, 0), null) == null, "De training begon niet"));
+        helper.runAfterDelay(5 + afterCountdown(), () -> {
+            Training.reportLog(core, "Reached the vault");
+            Training.reportLog(core, "  ");
+            Training.reportLog(core, "Took the keycard");
+            Training.endGame(helper.getLevel(), core);
+            check(Training.of(trainee.getUUID()) == null, "endGame() stopte de training niet");
+            TrainingReport report = core.trainingReports().getLast();
+            check(report.result() == Training.Result.GOAL && report.result().passed(), "Het rapport klopt niet: " + report.line());
+            check(report.notes().equals(java.util.List.of("Reached the vault", "Took the keycard")), "De regels kloppen niet: " + report.notes());
+            check(TrainingReport.load(report.save()).notes().equals(report.notes()), "Na opslaan en laden zijn de regels weg");
+            check(logged(core, EventLog.Type.TRAINING, "Reached the vault"), "De regel staat niet in het logboek");
+            helper.succeed();
+        });
+    }
+
+    /**
      * Het Training Goal-blok: stapt de trainee erop, dan is hij geslaagd. Staat er een doel in de basis, dan is de tijd
      * om wel mislukt (hij moest het doel halen).
      */
