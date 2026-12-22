@@ -11991,5 +11991,6 @@ De vault door heeft een eigen sleepgeluid voor open en dicht, met ondertitels en
 
 - [x] **Geluiden**: `vault_door_open.ogg` en `vault_door_close.ogg`, gemaakt in `tools/generate_sounds.py`, geregistreerd in `sounds.json` en `ModSounds`; `VaultDoorBlock` speelt ze bij open en dicht.
 - [x] **Test**: `VaultDoorGameTests` zoekt het geluidsbestand in de jar.
-- [ ] **Beluisteren**: het geluid is nog niet in het spel beluisterd; jij beoordeelt of het goed klinkt.
+- [x] **LEESMIJ en showcase** (22 december, `0b3e2cc`): LEESMIJ heeft de sectie "Security door (de vault door)" met het geluid; de showcase "Vault door" noemt het sleepgeluid. Wie de showcase al zag, moet "Vault door" uit `showcase-gezien.json` halen (dat bestand zit niet in git) om hem weer als nieuw te zien.
+- [ ] **Beluisteren**: het geluid is nog niet in het spel beluisterd; staat in `plan_open.md` als hoofdstuk 182.
 
