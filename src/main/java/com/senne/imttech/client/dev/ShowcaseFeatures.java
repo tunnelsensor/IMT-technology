@@ -2518,6 +2518,36 @@ final class ShowcaseFeatures {
                     .close(10);
         });
 
+        // ---- Spydrone-rapporten op de kern (hoofdstuk 155)
+        add("Spy reports on the core", "Hoofdstuk 155: rapporten blijven op de kern. Dezelfde werkplaats. Op de kern staan twee "
+                + "spydrone-rapporten (zo komen ze er vanzelf als een spydrone-opdracht eindigt, met 'Report saved on ...' in je "
+                + "chat). Je opent de app Training: onder REPORTS staan rechts de knoppen Training en Spy drone. Spy drone toont "
+                + "de lijst (datum en tijd, het doelwit, hoeveel regels), de nieuwste bovenaan; een klik opent het hele logboek "
+                + "binnen de app, met Back terug. Er is geen limiet meer (maxReports 0): ze nemen gewoon opslag in, net als de logs.",
+                GameType.SURVIVAL, Vec3.atBottomCenterOf(ROBOT_BAY.offset(4, 0, 12)), 180, 15, s -> {
+            BlockPos core = ROBOT_BAY.offset(10, 0, 6);
+            s.onServer(0, ShowcaseFeatures::buildRobotBay)
+                    .onServer(0, player -> {
+                        buildBayServer(player);
+                        if (player.level().getBlockEntity(core) instanceof com.senne.imttech.security.SecurityCoreBlockEntity be) {
+                            long now = System.currentTimeMillis();
+                            be.addSpyReport(new com.senne.imttech.spy.SpyReport("Intruder", now - 3_600_000L, java.util.List.of(
+                                    "Drone launched, tailing Intruder", "Intruder entered the base", "Intruder opened the vault door",
+                                    "Signal lost")));
+                            be.addSpyReport(new com.senne.imttech.spy.SpyReport("Visitor", now, java.util.List.of(
+                                    "Drone launched, tailing Visitor", "Visitor walked around the base", "Surveillance complete")));
+                        }
+                    })
+                    .pause(50)
+                    .stand(0, ROBOT_BAY.getX() + 10.5, ROBOT_BAY.getY(), ROBOT_BAY.getZ() + 8.5, 180, 20)
+                    .onServer(5, player -> com.senne.imttech.security.os.SecurityOs.open(player, core))
+                    .step(30, () -> desktop(os -> os.tourSpyReports(-1)))
+                    .pause(100)
+                    .step(5, () -> desktop(os -> os.tourSpyReports(0)))
+                    .pause(100)
+                    .close(10);
+        });
+
         add("Break-in drill", "Hoofdstuk 27: hoe moeilijk is het om in je eigen basis in te breken? Dezelfde werkplaats. In het "
                 + "instelscherm van het Start-blok staat Kind nu op Break-in drill (oranje: 'you are the intruder'), met 10 levens. "
                 + "Dan klik jij op Start (in survival): I.M.T telt af en zegt 'go! Your base treats you as an intruder now. Hack the "

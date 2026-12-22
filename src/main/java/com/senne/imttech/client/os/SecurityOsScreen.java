@@ -648,6 +648,12 @@ public class SecurityOsScreen extends Screen {
         openApp(app);
     }
 
+    /** Alleen voor de showcase (hoofdstuk 155): de app Training met de spydrone-rapporten (open = welk rapport, -1 = de lijst). */
+    public void tourSpyReports(int open) {
+        openApp(App.TRAINING);
+        training.tourSpy(open);
+    }
+
     /** Alleen voor de rondleiding en de showcase: de app Monitor met het rack met deze naam gekozen (null = de hele server). */
     public void tourMonitorRack(@Nullable String name) {
         openApp(App.MONITOR);

@@ -110,6 +110,8 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
     private boolean bunkerZoned;
     /** De rapporten van de laatste trainingen (hoofdstuk 26), de oudste eerst. */
     private final java.util.List<com.senne.imttech.training.TrainingReport> trainingReports = new java.util.ArrayList<>();
+    /** Hoofdstuk 155: de rapporten van spydrone-opdrachten die op deze kern bewaard zijn (geen limiet), de oudste eerst. */
+    private final java.util.List<com.senne.imttech.spy.SpyReport> spyReports = new java.util.ArrayList<>();
     /**
      * Welke vensters er op de desktop open stonden toen hij dichtging (19 oktober, jouw notitie: "je slaat op wat er
      * vorige keer opstond, tenzij de pc wordt uitgezet met de powerknop"): per venster de app en waar het stond, het
@@ -800,12 +802,27 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         }
     }
 
-    /** Een training is voorbij: zijn rapport erbij (hooguit {@code maxReports}; de oudste gaat eruit). */
+    /**
+     * Een training is voorbij: zijn rapport erbij. Hoofdstuk 155: zoveel als je wilt ({@code maxReports} 0, de standaard);
+     * staat er een getal, dan gaat de oudste eruit.
+     */
     public void addTrainingReport(com.senne.imttech.training.TrainingReport report) {
         trainingReports.add(report);
-        while (trainingReports.size() > Math.max(1, Math.round(ImtConfig.Training.MAX_REPORTS))) {
+        int max = Math.round(ImtConfig.Training.MAX_REPORTS);
+        while (max > 0 && trainingReports.size() > max) {
             trainingReports.removeFirst();
         }
+        setChanged();
+    }
+
+    /** Hoofdstuk 155: de bewaarde spydrone-rapporten, de oudste eerst. */
+    public java.util.List<com.senne.imttech.spy.SpyReport> spyReports() {
+        return java.util.Collections.unmodifiableList(spyReports);
+    }
+
+    /** Hoofdstuk 155: een spydrone-opdracht is voorbij en het rapport komt op deze kern. */
+    public void addSpyReport(com.senne.imttech.spy.SpyReport report) {
+        spyReports.add(report);
         setChanged();
     }
 
@@ -1549,6 +1566,11 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
             reports.add(report.save());
         }
         tag.put("TrainingReports", reports);
+        net.minecraft.nbt.ListTag spies = new net.minecraft.nbt.ListTag();
+        for (com.senne.imttech.spy.SpyReport report : spyReports) {
+            spies.add(report.save());
+        }
+        tag.put("SpyReports", spies);
         tag.put("TrainingSettings", trainingSettings.save());
         tag.put("Desktop", desktop.copy());
         tag.put("Logic", logic.save());
@@ -1753,6 +1775,10 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         trainingReports.clear();
         for (net.minecraft.nbt.Tag element : tag.getList("TrainingReports", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             trainingReports.add(com.senne.imttech.training.TrainingReport.load((CompoundTag) element));
+        }
+        spyReports.clear();
+        for (net.minecraft.nbt.Tag element : tag.getList("SpyReports", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            spyReports.add(com.senne.imttech.spy.SpyReport.load((CompoundTag) element));
         }
         // Een kern van vóór hoofdstuk 154 heeft dit niet: dan de standaard (Settings.load geeft die zelf).
         trainingSettings = com.senne.imttech.training.Training.Settings.load(tag.getCompound("TrainingSettings"));

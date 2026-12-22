@@ -371,19 +371,6 @@ Huidige stand: training zoals Rookie squad (hoofdstuk 26) en de inbraak- en uitb
 - [ ] **Rapport na elke oefening**: het rapport staat op de core/server, neemt MB's in, en je kunt het later terugkijken (hoofdstuk 155).
 
 Vragen (de vragen uit mijn lijst, met jouw antwoorden):
-### 155. Rapporten op de core: training en spydrone, opslag in MB, en terugkijken (19 november)
-
-Jouw wensen: "dit raport word opgeslagen op de core/server en neemt MB's in je kunt dus raporten terug kijken" (training), en "Kun je ook zorgen dat het spydrone raport op de core komt en je dat kunt herbekijken" (spydrone). Jouw antwoord op de hoeveelheid: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in". Het zijn dezelfde rapporten, dus één systeem.
-
-Huidige stand: het spydrone-rapport bestaat (hoofdstuk 129), maar het wordt niet op de core opgeslagen. De training heeft nog geen rapport.
-
-- [ ] **Eén rapportsysteem op de core**: training-rapporten en spydrone-rapporten worden op de core of de server opgeslagen.
-- [ ] **Automatisch**: het rapport wordt gemaakt als een game eindigt, ook als dat met `endGame()` gebeurt. Je hoeft er niets voor te doen; er is geen `make report`.
-- [ ] **Geen limiet op het aantal**: zoveel rapporten als je wilt, net als de logs. Elk rapport neemt MB's of GB in.
-- [ ] **Terugkijken**: je opent een rapport later weer. Mijn invulling: een lijst met datum en tijd, in dezelfde notatie als de logs (bijvoorbeeld `19/11/26 - 22:18`).
-- [ ] **Spydrone-rapporten op de core**: het spydrone-rapport komt op de core, en je kunt het daar herbekijken.
-- [ ] **Extra tekst met `raportLog("tekst")`**: zet iets extra in het rapport (zie hoofdstuk 154).
-
 ### 156. Lag in je basis (20 november)
 
 Jouw melding: "In mijn base is er veel lag, ik denk dat dat komt door de chunkload, kun je dit nakijken en als dat zo is het verhelpen."

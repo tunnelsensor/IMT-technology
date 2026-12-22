@@ -10712,6 +10712,22 @@ Mijn invulling: de when-triggers voor de oude automatische logs (login, hack, tr
 - [x] Wat krijg je aan het eind: een score, een rapport, of niets? → Een rapport, op de core.
 - [x] Welke blokken van de training vind je raar? → De blokken voor start, stop en de end goal gaan weg.
 
+### 155. Rapporten op de core: training en spydrone, opslag in MB, en terugkijken (19 november)
+
+Jouw wensen: "dit raport word opgeslagen op de core/server en neemt MB's in je kunt dus raporten terug kijken" (training), en "Kun je ook zorgen dat het spydrone raport op de core komt en je dat kunt herbekijken" (spydrone). Jouw antwoord op de hoeveelheid: "je kunt zoveel spydrone raporten op je core/server zettten als je wilt net zoals de logs enzo ze nemen gewoon meer MB / GB in". Het zijn dezelfde rapporten, dus één systeem.
+
+Huidige stand: het spydrone-rapport bestaat (hoofdstuk 129), maar het wordt niet op de core opgeslagen. De training heeft nog geen rapport.
+
+- [x] **Eén rapportsysteem op de core**: training-rapporten en spydrone-rapporten worden op de core of de server opgeslagen.
+- [ ] **Automatisch**: het rapport wordt gemaakt als een game eindigt, ook als dat met `endGame()` gebeurt. Je hoeft er niets voor te doen; er is geen `make report`. Wacht op hoofdstuk 154 (`endGame()` en `raportLog` bouwt die sessie); het rapport dat dan ontstaat komt vanzelf op de kern.
+- [x] **Geen limiet op het aantal**: zoveel rapporten als je wilt, net als de logs. Elk rapport neemt MB's of GB in.
+- [x] **Terugkijken**: je opent een rapport later weer. Mijn invulling: een lijst met datum en tijd, in dezelfde notatie als de logs (bijvoorbeeld `19/11/26 - 22:18`).
+- [x] **Spydrone-rapporten op de core**: het spydrone-rapport komt op de core, en je kunt het daar herbekijken.
+- [ ] **Extra tekst met `raportLog("tekst")`**: zet iets extra in het rapport (zie hoofdstuk 154). Wacht op hoofdstuk 154 (`endGame()` en `raportLog` bouwt die sessie); het rapport dat dan ontstaat komt vanzelf op de kern.
+
+**Gebouwd (22 december, geen versie-bump, geen protocol)**: `SpyReport` (record: doelwit, echte tijd, regels) wordt door `ImtSpy` bewaard op de kern waarmee de bril verbonden is (`SecurityCoreBlockEntity.addSpyReport`, NBT `SpyReports`; bericht "Report saved on ..."). `Training.MAX_REPORTS` staat nu op 0 = geen limiet (was 10). De snapshot van de app Training stuurt `spy` mee, de nieuwste eerst. In de app Training staan naast REPORTS de knoppen Training en Spy drone; een rij opent het logboek binnen de app (Back terug; geen apart scherm, want sluiten van het OS-scherm stuurt "close"). Test `reports_stay_on_the_core_without_a_limit` (819 tests groen), showcase "Spy reports on the core", LEESMIJ. Mijn invulling: de lijst toont datum en tijd als `dd/MM/yy - HH:mm`, zoals de logs. Trainingsrapporten staan al in dezelfde lijst; hun tijd/geraakt/gehaald-velden en `endGame`/`raportLog` volgen met hoofdstuk 154. Nog niet in het spel bekeken.
+
+
 ### 156. Lag in je basis (20 november)
 
 - [x] **De omtrek als lintje** (`armory/PegboardOutline`, `client/armory/PegboardOutlines`): de vorm van elk wapen (van voren gezien) wordt één keer opgevangen, met precies dezelfde code als het echte tekenen, en op de achtergrond omgerekend naar lussen langs zijn rand (een fijn raster, trapjes gladgestreken). Elk beeld tekent alleen nog een dun lintje langs die lussen, naar buiten toe, met hoekstukjes in de bolle hoeken. Dezelfde kleur en dezelfde haardunne lijn als eerst (ook om een gat zoals de trekkerbeugel), voor een fractie van het werk. Tot de vorm uitgerekend is (een paar beelden), heeft een wapen nog geen omtrek. Een plat plaatje (de Ion Blaster) en een item waarvan het opvangen niet lukt, gaan op de oude manier. Test: `pegboard_outline_follows_the_shape`.

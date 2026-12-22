@@ -54,6 +54,13 @@ public final class Trainings {
             reports.add(tag);
         }
         data.put("reports", reports);
+        // Hoofdstuk 155: de spydrone-rapporten op deze kern, de nieuwste eerst (zoveel als je wilt).
+        ListTag spies = new ListTag();
+        List<com.senne.imttech.spy.SpyReport> spyList = core.spyReports();
+        for (int i = spyList.size() - 1; i >= 0; i--) {
+            spies.add(spyList.get(i).save());
+        }
+        data.put("spy", spies);
         // Hoofdstuk 154: waarmee de knop Start een training begint.
         data.put("start", core.trainingSettings().save());
         return data;

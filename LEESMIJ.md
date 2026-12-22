@@ -2977,11 +2977,15 @@ trainee en de eigenaar: "Training Bootcamp: Senne reached the goal after 2:14 (1
 **Er wordt niets teruggezet**: wat kapot ging, blijft kapot.
 
 **De app Training** op de desktop: bovenaan de training die nu bezig is (wie, trainingsschoten of lethal, levens of
-bij lethal je gezondheid, treffers, hoe lang al), met een knop **Stop**; daaronder de rapporten van de laatste tien trainingen (PASSED, FAILED
-of STOPPED, hoe lang, en wie er raakte).
+bij lethal je gezondheid, treffers, hoe lang al), met een knop **Stop**; daaronder de rapporten van alle trainingen (PASSED, FAILED
+of STOPPED, hoe lang, en wie er raakte). Hoofdstuk 155: er is geen limiet meer; `maxReports` 0 (de standaard) bewaart ze
+allemaal, en elk rapport neemt wat opslag in de kern in, net als de logs. Rechts naast **REPORTS** staan de knoppen
+**Training** en **Spy drone**: Spy drone toont de rapporten van je spydrone-opdrachten (datum, doelwit, aantal regels), en een
+klik op een rij opent het hele logboek binnen de app (**Back** gaat terug). Zo'n rapport komt vanzelf op de kern waarmee je
+bril verbonden is, zodra de opdracht eindigt ("Report saved on ...").
 
 De getallen staan in `config/imttech.toml` onder `[training]` (`countdownSeconds`, `hitCooldown`, `slowTicks`,
-`maxReports`, `endPulse`).
+`maxReports` (0 = geen limiet), `endPulse`).
 
 **Een training starten vanaf je laptop (sinds 28 november).** Een inbraakoefening moest je starten bij het Training
 Start-blok, en dat staat in je basis: je kon dus niet buiten beginnen. Nu staat in de app **Training** op de desktop van

@@ -2335,9 +2335,9 @@ public final class ImtConfig {
         /** Zo lang (ticks) is de trainee trager na een treffer met trainingsschoten. */
         @Tunable(value = "Ticks the trainee is slower after a hit with training shots", max = 200)
         public static float SLOW_TICKS = 20.0f;
-        /** Zoveel rapporten bewaart een kern (de app Training). */
-        @Tunable(value = "How many training reports a security core keeps (the Training app)", min = 1, max = 100)
-        public static float MAX_REPORTS = 10.0f;
+        /** Zoveel trainingsrapporten bewaart een kern (de app Training); 0 = geen limiet (hoofdstuk 155). */
+        @Tunable(value = "How many training reports a security core keeps (0 = no limit, the Training app)", min = 0, max = 10000)
+        public static float MAX_REPORTS = 0.0f;
         /** Zo lang (ticks) geeft een Training End-blok redstone na een treffer. */
         @Tunable(value = "Ticks a Training End block gives a redstone signal after each hit", min = 1, max = 200)
         public static float END_PULSE = 10.0f;
