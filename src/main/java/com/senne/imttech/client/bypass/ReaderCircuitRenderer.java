@@ -171,18 +171,10 @@ public final class ReaderCircuitRenderer {
             }
         }
         if (hovered >= 0 && hovered < puzzle.cells()) {
-            // De rand van het vakje onder de muis, bovenop alles (hoger dan de kabels, de punten en de alarmgloed).
+            // Het vakje onder de muis: de achtergrond wordt iets donkerder (onder de kabels, zodat je alles blijft zien).
             float[] centre = centre(puzzle, hovered);
-            float edge = Math.max(0.25f, size * 0.07f);
-            float x0 = centre[0] - half;
-            float x1 = centre[0] + half;
-            float y0 = centre[1] - half;
-            float y1 = centre[1] + half;
-            int white = HudStyle.argb(255, 0xFFFFFF);
-            quad(flat, matrix, x0, y0, x1, y0 + edge, white, 0.1f);
-            quad(flat, matrix, x0, y1 - edge, x1, y1, white, 0.1f);
-            quad(flat, matrix, x0, y0, x0 + edge, y1, white, 0.1f);
-            quad(flat, matrix, x1 - edge, y0, x1, y1, white, 0.1f);
+            quad(flat, matrix, centre[0] - half, centre[1] - half, centre[0] + half, centre[1] + half,
+                    HudStyle.argb(40, 0x000000), 0.015f);
         }
         // De aansluitpunten aan de rand.
         terminal(flat, matrix, puzzle, new CircuitPuzzle.Terminal(puzzle.cardRow() * puzzle.columns(), CircuitPuzzle.W), 0xE8F4FF);

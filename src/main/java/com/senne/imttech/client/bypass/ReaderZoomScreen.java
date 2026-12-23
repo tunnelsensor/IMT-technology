@@ -195,6 +195,10 @@ public class ReaderZoomScreen extends BlockZoomScreen implements BypassScreen {
         } else {
             help = "Left click: turn right    Right click: turn left";
             help2 = repair ? "Esc: stop" : "Esc: give up (alarm)";
+            if (signal.accepted() && signal.alarms().isEmpty() && signal.receiverNeeded() && !signal.receiverReached()) {
+                help = "ACCEPT is reached, but you carry a Receiver: lead the signal to RECEIVER (yellow) too!";
+                colour = 0xFFE46A;
+            }
         }
         helpLines(g, help, help2, colour);
     }
@@ -317,10 +321,22 @@ public class ReaderZoomScreen extends BlockZoomScreen implements BypassScreen {
         if (signal.solved()) {
             phase = Phase.WAIT;
             resultTicks = 0;
+            sendSolve();
             play(ModSounds.IMT_CONFIRM.get(), 1.4f, 0.6f);
         } else if (!wasLit && signal.lit()[cell]) {
             play(ModSounds.IMT_BLIP.get(), 1.8f, 0.2f);
         }
+    }
+
+    /** Meldt de server de hele stand van het circuit; die controleert het zelf en antwoordt "ok" of "retry". */
+    private void sendSolve() {
+        byte[] sent = new byte[rotations.length];
+        for (int i = 0; i < sent.length; i++) {
+            sent[i] = (byte) rotations[i];
+        }
+        CompoundTag args = new CompoundTag();
+        args.putByteArray("rot", sent);
+        PacketDistributor.sendToServer(new BypassPayload(reader, "solve", args));
     }
 
     // ================================================================ Elke tick
@@ -358,6 +374,9 @@ public class ReaderZoomScreen extends BlockZoomScreen implements BypassScreen {
                 }
             }
             case WAIT -> {
+                if (resultTicks % 20 == 19) {
+                    sendSolve(); // het "rot"-bericht kan verloren zijn: stuur de hele stand nog eens
+                }
                 if (++resultTicks > 100) {
                     onClose(); // geen antwoord van de server
                 }
