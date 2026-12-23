@@ -6658,7 +6658,7 @@ public final class VisualCheck {
             when codepanel("Vault"):
                 if auth.valid:
                     accept()
-                    say("Vault open for " + player.name)
+                    say("Vault open")
                 else:
                     deny()
                     say("Wrong code at the vault")
