@@ -137,16 +137,17 @@ Drie notities (feature 75, 97 en 100). Ik heb ze met de code vergeleken: geen is
 - [ ] **Break-in drill (100): ook niet alles voorlezen, en geen voorgemaakte programma's.** Zelfde stilte voor de oefenmeldingen. En de showcase zet nu zelf een diagram "Drill" op de kern (`ShowcaseFeatures.buildDrill`, `when training_started(...)`): dat moet weg. Je maakt het zelf in je core-programmering, en de uitleg zegt dat in plaats van het er al te hebben staan.
 
 
-### 133 en 137. Stilgelegd: staan niet op master
+### 133. Stilgelegd: staat niet op master
 
 - [ ] **133, malware** (tak `feature/malware-133`, commit 0807d9c): gebouwd maar niet nagekeken genoeg (34 punten open). Pas verder als jij dat kiest.
-- [ ] **137, robots zien je alleen met een Scan** (tak `feature/scan-137`, commit 0a376c5): onaf bewaard.
 
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
 eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er raar uitziet.
 
+- [ ] **Robots zien je alleen met een Scan (hoofdstuk 137)**: met tests gecontroleerd, niet in het spel gezien. Probeer de
+      showcase "Robots only see you with a Scan": alleen de robot die zijn Scan leest krijgt een ? en !.
 - [ ] **JEI en de werkbanken (hoofdstuk 153)**: alleen met tests gecontroleerd (JEI draait wel mee in de dev-omgeving, maar ik kan het scherm niet openen). Probeer met JEI erbij: (1) zoek Polymer en druk op R: staat de Polymerizer erbij met kool + water? (2) zoek een gun-onderdeel en druk op R: staat de Gunsmith Table erbij, en passen de vakjes en de pijl? (3) zoek een vest of plate: de Armor Workbench? (4) Copper Wire: de Crusher? (5) druk bij een Electric Furnace op U: zie je de smeltrecepten? (6) Reloading Bench op U: staat er een korte uitleg?
 - [ ] **Een f-tekst in een when-regel (hoofdstuk 135)**: met tests gecontroleerd, niet in het spel gezien. Probeer: (1) zet
       bovenaan `room = "Lab"` en daaronder `when keycard(f"{room} door"):` met `accept()`: werkt je lezer "Lab door"? (2)

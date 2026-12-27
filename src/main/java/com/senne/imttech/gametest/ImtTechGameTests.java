@@ -3037,6 +3037,10 @@ public final class ImtTechGameTests {
             throw new GameTestAssertException("De raiddrone begon in of vlak bij de basis: x " + Math.round(drone.getX())
                     + " in plaats van minstens " + Math.round(edge));
         }
+        // Hij begint ruim honderd blokken van de arena. In het spel houdt de speler die wereld draaiende; een testspeler niet
+        // altijd (dat hing af van waar de arena toevallig lag: dan tikte de drone nooit). Dus houden we zijn chunk zelf vast.
+        net.minecraft.world.level.ChunkPos far = drone.chunkPosition();
+        helper.getLevel().setChunkForced(far.x, far.z, true);
         helper.succeedWhen(() -> {
             if (drone.getTarget() != owner) {
                 net.minecraft.world.entity.LivingEntity other = drone.getTarget();
@@ -3046,6 +3050,7 @@ public final class ImtTechGameTests {
                         + " op " + Math.round(drone.distanceTo(other)) + " blokken (jij: " + Math.round(drone.distanceTo(owner)) + ")"));
             }
             core.setZoneBoxes(List.of());
+            helper.getLevel().setChunkForced(far.x, far.z, false);
             drone.discard();
         });
     }

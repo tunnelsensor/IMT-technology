@@ -12042,3 +12042,71 @@ De vault door heeft een eigen sleepgeluid voor open en dicht, met ondertitels en
 - [x] **LEESMIJ en showcase** (22 december, `0b3e2cc`): LEESMIJ heeft de sectie "Security door (de vault door)" met het geluid; de showcase "Vault door" noemt het sleepgeluid. Wie de showcase al zag, moet "Vault door" uit `showcase-gezien.json` halen (dat bestand zit niet in git) om hem weer als nieuw te zien.
 - [ ] **Beluisteren**: het geluid is nog niet in het spel beluisterd; staat in `plan_open.md` als hoofdstuk 182.
 
+
+### 137. Robots en drones zien je alleen met een Scan die hun code leest (17 november)
+
+Jouw wens: "Kun je zorgen dat drones of robots je nooit spotten tenzij in hun code een scan pin word gebruikt en ze in de
+range staan, maak de scan range ook veel groter (30 blokken) en in elke richting: voor links recht onder en boven, niet
+achter." Je antwoorden op mijn vragen: de code moet de Scan echt **lezen** (ergens staat `read(scanPin)`; alleen
+`scanPin = pin(1)` bovenaan is niet genoeg); "de dingen when spotted moeten weg, het oogje komt er enkel bij een
+scanpin"; de hoofden blijven verschillen; alleen robots en drones met code (raiddrones, de oude patrouilledrones van de
+kern, DLA-soldaten en torentjes blijven zoals ze waren); een lichaam zien gaat ook via de Scan, horen blijft.
+
+- [x] **Wat er mis was.** Een robot of drone zonder Scan-module zag iedereen (`BotPins.targets` gaf dan gewoon wie hij
+      zag), en zijn meter liep vol zodra zijn programma draaide, ook als dat programma niets met de Scan deed: dan hing
+      er een oogje en een "?" of "!" boven bijvoorbeeld een mijnrobot.
+- [x] **Alleen met een Scan die de code leest** (`BotPins.scanWorks`): op een pin zit een Scan-module, die staat aan, en
+      het programma leest die pin. `ScanReads` ziet dat meteen aan de code: `read(1)`, `read(pin(1))`, of `read(scanPin)`
+      met `scanPin = pin(1)` (of `= 1`) bovenaan of in een when; ook in een def die je nooit gebruikt, of in een naam
+      bovenaan. Een pinnummer dat pas tijdens het draaien uitgerekend wordt (`read(p)` met p uit een lus of een def),
+      telt vanaf de eerste keer dat die read echt draait (`BotBrain.facts` → `BotPins.noteRead`; een read vanuit de code
+      van de mod zelf, zoals in een test, telt niet). Zonder zo'n Scan: geen meter, geen oogje en geen ? of ! (het oogje
+      komt er alleen bij een gelezen scan pin), `read(facePin)` is `""`, zijn wapens hebben geen doel (ze schieten recht
+      vooruit, zoals al zonder Scan-module; het logboek zegt één keer per minuut "its program never reads its Scan
+      (read(scanPin)), so it sees nobody and fires straight ahead"), `aim()` richt op niemand, en `when body_seen:`
+      begint niet. `when heard:` blijft zoals het was: dat zijn zijn oren, geen Scan.
+- [x] **30 blokken, de hele voorkant** (`BotSense.FRONT_HALF`, 90 graden opzij, plat gemeten): voor, links, rechts,
+      recht boven en recht onder hem; nooit achter hem. Per hoofd: Commando 30, Trainer 26, Battle 22, Super Battle 26
+      (was 14, 12, 10 en 12); een drone 30 (was 16). Geen hoofd kijkt nog rondom (de Trainer en de drone deden dat). In
+      de config heten ze `headScanReach` en `droneScanReach`: nieuwe namen, zodat ook een bestaand configbestand de nieuwe
+      getallen krijgt (een oud getal onder de oude naam laat NeoForge vallen; `headScanAngle` en `droneScanAngle` zijn
+      weg). Richt hij met `aim(x, y, z)` op een plek, dan kijkt zijn Scan die kant op (daar staat zijn hoofd dan ook).
+- [x] **Hij schiet niet in het wilde weg op wie te ver staat.** Een schot gaat 24 blokken (`SHOT_RANGE`, niet veranderd),
+      zijn Scan kijkt nu tot 30. Ziet hij alleen iemand die verder staat dan zijn wapen reikt, dan wacht hij
+      (`BotShot.inReach`); eerst schoot hij dan recht vooruit.
+- [x] **`when spotted:` is weg**, met `target.name` en `target.x/y/z`. Een programma kijkt zelf met `if read(scanPin):`
+      (meteen waar), en `robot.alert` / `drone.alert` zegt hoe ver zijn meter is (alleen met een gelezen Scan, anders 0).
+      Nieuwe code met `when spotted:` geeft bij Check "when spotted: is gone: a robot or drone only sees players with a
+      Scan its code reads. Put scanPin = pin(1) at the top and use if read(scanPin): in a when"; `target.x` zegt dat het
+      met when spotted verdween. `spotted` blijft een bezet woord. Een **oud programma blijft laden**
+      (`CodeUpgrade.spotted`): die hele when wordt commentaar (`# ` ervoor), met twee regels uitleg erboven, en zijn
+      blokjes vallen weg (`LogicGraph.load`), zodat code en blokjes nog bij elkaar passen en er geen losse blokjes
+      blijven liggen. De rest van het programma doet wat het deed. Een template op je pc wordt net zo omgezet.
+- [x] **DLA's toren** (`TowerRobots`, `TowerDrones`): nieuwe programma's die hun Scan lezen. Elke halve seconde kijken
+      ze (`def look()`); is hun meter vol, dan gaat de laser van een robot aan en melden ze één keer "contact" (pas
+      opnieuw als hun meter weer leeg was: elke melding stuurt de hele toren op pad). Zolang hun Scan iemand ziet, lopen
+      of vliegen ze niet verder, zodat ze je voor zich houden. Robots en drones die al in een oude wereld staan (ook
+      gehackte, die nog DLA's code draaien) krijgen het nieuwe programma bij het laden en als ze uit een item komen
+      (`BotEntity.refreshTowerProgram`, `TowerRobots.upgrade`, `TowerDrones.upgrade`): herkend aan de naam en de eerste
+      regel ("# DLA's guards:" / "# DLA's drones:", ook de oude kopregels met "Biebia"); een programma dat je zelf schreef, raakt dat nooit. Zonder dat
+      zag een oude torenbot niemand meer, en schoot een oude torendrone om de anderhalve seconde recht vooruit.
+- [x] **Uitleg**: Help in de app Logic (de regel `spotted` is weg; in de plaats `every(1) + read(scanPin)`, "Instead of
+      when spotted: look every second"; de uitleg bij de Scan wordt "true if it sees a player in front; never read:
+      nobody"; met de breedtes van het lettertype nagerekend: past op de twee regels onder het paneel), de uitleg van
+      `robot.alert`, de tooltip van de Scan-module ("if its program reads it: read(scanPin)") en van een hoofd ("Head: its
+      Scan sees 30 blocks far (front half, never behind)"), How it works (wat elk onderdeel doet, Friend or stranger, de
+      drone, de training) en LEESMIJ.
+- [x] **Tests**: 827 game tests groen (27 december), onder andere: alleen een gelezen scan pin telt, opzij, boven en achter,
+      wachten op wie verder dan 24 blokken staat, oude torenprogramma's met beide kopregels. Geen test voor net buiten 30
+      blokken (de testarena is daarvoor te klein). De test raid_starts_outside_a_base houdt nu zelf de chunk van zijn drone
+      geladen (die tikte niet, afhankelijk van waar de arena lag). Showcase: "Robots only see you with a Scan".
+- **Geen nieuwe versie**: een verandering van wat er al was (op master gezet bij 2.53). Het netwerkprotocol is niet veranderd.
+- **Nog niet in het spel bekeken** (zie "Nog nooit in het spel bekeken").
+
+Mijn invullingen (zeg het als je iets anders wil): "leest" betekent dat `read(...)` op die pin in de code staat (ook in een
+def die je nooit gebruikt), met het vangnet voor een uitgerekend pinnummer; zonder gelezen Scan schieten wapens recht
+vooruit (zoals al zonder Scan-module), en het logboek zegt waarom; wie verder dan 24 blokken staat, wordt niet beschoten
+(hij wacht); de meter (`robot.alert`, het oogje) loopt zoals vroeger, alleen nog met een gelezen Scan, en met het grotere
+bereik loopt hij op dezelfde afstand sneller vol (een Commando op 10 blokken: 3,3 in plaats van 6 seconden); een nieuw
+programma begint met een lege meter; DLA's robots zetten hun laser pas aan als hun meter vol is (zoals vroeger bij
+when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte torenbots krijgen het nieuwe programma.
