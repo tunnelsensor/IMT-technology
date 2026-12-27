@@ -6,7 +6,7 @@ Het plan staat sinds 19 december in twee bestanden:
   met `- [ ]`, "Nog nooit in het spel bekeken", "Open vragen", ideeën en wat we besloten niet te doen.
 - **[plan_done.md](plan_done.md)** — alles wat afgevinkt (`- [x]`) is, per hoofdstuk.
 
-Laatst gebruikte hoofdstuknummer: **180** (volgende: 181). Bij een nieuw hoofdstuk dit getal ophogen.
+Laatst gebruikte hoofdstuknummer: **183** (volgende: 184). Bij een nieuw hoofdstuk dit getal ophogen.
 
 ## Regels voor elke sessie (verplicht)
 

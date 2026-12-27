@@ -23,8 +23,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *  [+ Add room]                      [Save] [Cancel]
  * </pre>
  * Width (x), Height (y) en Depth (z) zijn de afstand van dit blok tot de ingang van die kamer (het midden van haar noordkant); negatief mag, dan steken de
- * kamers in elkaar. Entry is de hoogte waarop je die kamer binnenkomt (leeg = 1). De kamer "next" is waar de volgende kamer van
- * de ruggengraat begint. Er gaat gewoon tekst naar de server ("kamer dx dy dz [in]" per regel), die hem nakijkt.
+ * kamers in elkaar. Entry is de hoogte waarop je die kamer binnenkomt (leeg = 1). De kamer "next" is geen plek maar een
+ * correctie: de volgende kamer van de ruggengraat komt op de gewone plek, en Width/Height/Depth schuiven haar daar vandaan. Er gaat gewoon tekst naar de server ("kamer dx dy dz [in]" per regel), die hem nakijkt.
  */
 public class ConnectorScreen extends Screen {
     private static final int ROW = 22;
@@ -66,7 +66,7 @@ public class ConnectorScreen extends Screen {
 
     private static final String INTRO = "Each row is a room that hangs on this block. Width, Height and Depth = how far from this block to "
             + "that room's entrance (its north side, middle; width = x, height = y, depth = z). Negative is fine: the rooms then overlap. Entry = the height you walk in at "
-            + "(empty = 1). The room 'next' = where the next room of the building's spine starts.";
+            + "(empty = 1). The room 'next' is only a nudge: the next spine room still goes where the normal rule puts it, and Width/Height/Depth shift it from there.";
 
     /** De uitleg, afgebroken op de breedte van de tabel (anders loopt hij van het scherm). */
     private List<net.minecraft.util.FormattedCharSequence> intro() {

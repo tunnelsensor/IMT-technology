@@ -405,7 +405,7 @@ public final class BouwCommands {
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.CONNECTOR_BLOCK.get()));
         context.getSource().sendSystemMessage(Component.literal("Connector: place it in a room, right-click it and list the rooms "
                 + "that hang on it as 'room dx dy dz' (dx dy dz = from the connector to that room's entrance; negative is fine). "
-                + "'next' sets where the next spine room starts.").withStyle(ChatFormatting.GREEN));
+                + "'next' only nudges the next spine room away from its normal place (an offset, not a replacement).").withStyle(ChatFormatting.GREEN));
         return 1;
     }
 
