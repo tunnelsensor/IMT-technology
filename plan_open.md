@@ -142,12 +142,6 @@ Drie notities (feature 75, 97 en 100). Ik heb ze met de code vergeleken: geen is
 - [ ] **133, malware** (tak `feature/malware-133`, commit 0807d9c): gebouwd maar niet nagekeken genoeg (34 punten open). Pas verder als jij dat kiest.
 - [ ] **137, robots zien je alleen met een Scan** (tak `feature/scan-137`, commit 0a376c5): onaf bewaard.
 
-### 165b. Open: DLA-bunkertest rood met het niet-gecommitte werk (27 december)
-
-- [ ] **`dla_bunker_whole_runs_on_its_own_power` faalt** (821 van 822 groen) met de niet-gecommitte wijzigingen van 23 december:
-      `next` in een connector is daarin een verschuiving in plaats van een plek, en `dla_bunker/stairs.nbt` heeft een andere
-      waarde (dy -14, was -9). Lezers, relais en zenders hangen niet aan de kern. Die wijzigingen staan nog niet op master.
-
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het

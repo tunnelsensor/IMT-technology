@@ -11989,6 +11989,9 @@ GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.
 
 #### 165b. De bunker van DLA opnieuw (klaar gedeelte)
 
+- [x] **Jouw bouwwereld-aanpassingen van 23 december staan op master (27 december)**: lezers en zenders aan de andere kant van de
+      deuren, `next` in een connector is een verschuiving, de nieuwe waarde in de trap. De bunkertest was rood omdat de kabels
+      niet mee verhuisd waren en de twee kabelcellen in de trap weg waren; die zijn bijgelegd. Alle 822 tests groen.
 - [x] **Bunkertest rood sinds de DLA-hernoeming (22 december, opgelost 22 december)**: `dla_bunker_whole_runs_on_its_own_power` faalt op master (eda5477, ook zonder de Devices-commits van hoofdstuk 140): een I.M.T relay (kamer hatch 6, 10, 1) en de Keycard Readers "Hatch IN" (hatch 1, 2, 2) en "Hatch OUT" (hatch 3, 11, 4) zijn niet aan de kern gekoppeld, terwijl de kern stroom heeft. De enige rode test van 821. Oorzaak: de hernoeming herschreef `dla_bunker/stairs.nbt` met een connectorblok (next: stairs) dat de oude trap niet had, waardoor de trapketen niet meer sloot. Opgelost met het oude trapbestand terug (dae8f89); alle 822 tests groen.
 
 ### 177. De powerbank steek je in je bril, met een draad die je sleept (gebouwd, 19 december, versie 2.45, protocol 64)
