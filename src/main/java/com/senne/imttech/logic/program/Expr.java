@@ -327,7 +327,7 @@ public sealed interface Expr {
             if (this == TRAINEE || this == LIVES || this == HITS) {
                 return trigger == null || trigger == Op.TRAINING_STARTED || trigger == Op.TRAINING_HIT || trigger == Op.TRAINING_ENDED;
             }
-            return only == null || trigger == null || only == trigger;
+            return only == null || trigger == null || only == trigger || only == Op.LOGGED && trigger.isLogEvent();
         }
 
         /** Waar dit gegeven wel werkt, voor de foutmeldingen: "when keycard(...)". Null = overal. */

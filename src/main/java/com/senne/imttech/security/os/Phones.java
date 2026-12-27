@@ -228,7 +228,8 @@ public final class Phones {
             tell(player, Component.literal("The phone does not answer anymore."), ChatFormatting.RED);
             return;
         }
-        core.logEvent(EventLog.Type.LOGIN_FAIL, player.getGameProfile().getName() + " cracked the phone of " + core.phone(phoneId).name());
+        core.logEvent(EventLog.Type.LOGIN_FAIL, player.getGameProfile().getName() + " cracked the phone of " + core.phone(phoneId).name(),
+                "", java.util.List.of(), com.senne.imttech.logic.program.Op.WEIRD_CONNECTION);
         open(player, core, phoneId);
     }
 

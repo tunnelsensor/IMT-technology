@@ -209,7 +209,7 @@ public final class SdDesktop {
         }
         changed(level, view, card);
         core.logEvent(EventLog.Type.DEVICE, who + " copied the program \"" + program.name() + "\" to an SD card"
-                + (locked ? " (locked)" : ""));
+                + (locked ? " (locked)" : ""), "", java.util.List.of(), com.senne.imttech.logic.program.Op.FILE_COPIED);
         String what = malware == null ? "" : program.kind() == ProgramKind.MALWARE ? " (locked, disguised as a diagram)"
                 : " (locked, with " + malware.name() + " hidden inside)";
         return Result.ok((replaces ? "Replaced " : "Copied ") + program.name() + " on the SD card"
@@ -320,7 +320,7 @@ public final class SdDesktop {
         com.senne.imttech.logic.LogicDevices.refresh(level, core, player);
         String who = player.getGameProfile().getName();
         core.logEvent(EventLog.Type.DEVICE, who + " installed the program \"" + newName + "\" from an SD card"
-                + (program.locked() ? " (locked by " + program.author() + ")" : ""));
+                + (program.locked() ? " (locked by " + program.author() + ")" : ""), "", java.util.List.of(), com.senne.imttech.logic.program.Op.PROGRAM_INSTALLED);
         StringBuilder text = new StringBuilder("Installed ").append(newName);
         if (!newName.equals(program.name())) {
             text.append(" (that name was taken)");
@@ -580,7 +580,7 @@ public final class SdDesktop {
             if (error != null) {
                 return Result.fail(error);
             }
-            core.logEvent(EventLog.Type.SYSTEM, player.getGameProfile().getName() + " copied " + fromPath + " to an SD card");
+            core.logEvent(EventLog.Type.SYSTEM, player.getGameProfile().getName() + " copied " + fromPath + " to an SD card", "", java.util.List.of(), com.senne.imttech.logic.program.Op.FILE_COPIED);
             return Result.ok("Copied " + node.name() + " to the SD card");
         }
         if (!target.isDir(dir)) {

@@ -12209,3 +12209,8 @@ vooruit (zoals al zonder Scan-module), en het logboek zegt waarom; wie verder da
 bereik loopt hij op dezelfde afstand sneller vol (een Commando op 10 blokken: 3,3 in plaats van 6 seconden); een nieuw
 programma begint met een lege meter; DLA's robots zetten hun laser pas aan als hun meter vol is (zoals vroeger bij
 when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte torenbots krijgen het nieuwe programma.
+
+### 184. Niets wordt vanzelf gelogd: gebeurtenissen om zelf te loggen (27 december)
+
+- [x] Alleen `log(...)` en `flag(...)` van een diagram of robot bewaren een regel (ook alarm, `say` en server offline niet meer; de optie `automaticLogs` is weg).
+- [x] Nieuwe triggers: entry, connected, weird_connection, wrong_password, too_many_passwords, trap_opened, file_copied, program_installed, system_changed, changed, zone_changed, emergency. `when logged:` vangt alles. Versie 2.55 / protocol 69.

@@ -845,37 +845,47 @@ public class SecurityCoreBlockEntity extends BlockEntity implements com.senne.im
         logEvent(type, text, "", java.util.List.of());
     }
 
+    public void logEvent(EventLog.Type type, String text, String device, java.util.List<String> groups) {
+        logEvent(type, text, device, groups, com.senne.imttech.logic.LogicRunner.eventOf(type));
+    }
+
     /**
-     * Een regel in het logboek, met het apparaat waar het gebeurde ("" = geen) en de groepen van de keycard (leeg = geen
-     * kaart). Hoofdstuk 140: daarop sorteert en zoekt de app Logs. De regel krijgt ook de echte tijd van nu mee.
+     * Er gebeurde iets. Dat komt niet vanzelf in het logboek (jouw wens van 27 december: "no log can go automatically"):
+     * een serverdiagram hoort het via {@code when logged:} of de gebeurtenis zelf ({@code event}, null = geen) en schrijft
+     * zelf met {@code log(...)} of {@code flag(...)}. Alleen de gametests houden elke regel bij, want zij kijken ernaar.
      * <p>
      * Geef hier nooit een speler of de naam van een kaart mee: een lezer weet niet wie de kaart vasthoudt (hoofdstuk 115).
      */
-    public void logEvent(EventLog.Type type, String text, String device, java.util.List<String> groups) {
-        EventLog.Entry entry = new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text, "",
-                System.currentTimeMillis(), device == null ? "" : device, groups);
-        // Hoofdstuk 151: een regel die de kern zelf schreef, blijft alleen staan als automatische logs aan staan. Wat een
-        // diagram schrijft (LOGIC) en wat een alarm meldt (ALARM) altijd. De gametests houden ze aan (behalve als een test
-        // ze uitzet met EventLog.automatic), want zij kijken naar die regels.
-        if (automaticLogs() || type == EventLog.Type.LOGIC || type == EventLog.Type.ALARM) {
+    public void logEvent(EventLog.Type type, String text, String device, java.util.List<String> groups,
+                         com.senne.imttech.logic.program.@org.jetbrains.annotations.Nullable Op event) {
+        EventLog.Entry entry = entry(type, text, device, groups);
+        if (keepsEverything()) {
             log.append(entry);
         }
         setChanged();
-        // Hoofdstuk 138: een diagram met when logged: kijkt de nieuwe regel na (en kan hem markeren).
-        if (level instanceof ServerLevel server && !isRemoved()) {
-            com.senne.imttech.logic.LogicRunner.logged(server, this, entry);
+        if (event != null && level instanceof ServerLevel server && !isRemoved()) {
+            com.senne.imttech.logic.LogicRunner.logged(server, this, entry, event);
         }
-        // Een alarm in het logboek laat de Alarm Speakers NIET afgaan (hoofdstuk 128): die gaan alleen af als een script
+        // Een alarm laat de Alarm Speakers NIET afgaan (hoofdstuk 128): die gaan alleen af als een script
         // ze op hun naam aanzet.
     }
 
-    /** Hoofdstuk 151: schrijft de kern zijn eigen regels? (Config, of in de gametests tenzij een test het uitzet.) */
-    private boolean automaticLogs() {
+    /** {@code log(...)} van een diagram of robot: de enige gewone manier waarop een regel in het logboek komt. */
+    public void writeLog(String text, String device, java.util.List<String> groups) {
+        log.append(entry(EventLog.Type.LOGIC, text, device, groups));
+        setChanged();
+    }
+
+    private EventLog.Entry entry(EventLog.Type type, String text, String device, java.util.List<String> groups) {
+        return new EventLog.Entry(level == null ? 0 : level.getGameTime(), type, text, "",
+                System.currentTimeMillis(), device == null ? "" : device, groups);
+    }
+
+    private boolean keepsEverything() {
         if (EventLog.automaticOverride != null) {
             return EventLog.automaticOverride;
         }
-        return com.senne.imttech.config.ImtConfig.Logic.AUTOMATIC_LOGS
-                || level != null && level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer;
+        return level != null && level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer;
     }
 
     /** De kern is afgebroken: zijn IP is weer vrij. */

@@ -1749,13 +1749,11 @@ public final class ImtConfig {
         /** Hoofdstuk 151: zoveel opslag neemt één bewaarde logregel in, van de ruimte voor diagrammen. */
         @Tunable(value = "Storage (MB) one kept log line takes from the room for diagrams", min = 0, max = 1000)
         public static float LOG_LINE_MB = 0.5f;
-        /**
-         * Hoofdstuk 151: schrijft de kern zelf regels in het logboek (login, hack, trap, ...)? Standaard niet: je schrijft zelf
-         * wat je wilt bewaren (log("...") of flag(...) in een when logged:). De events bestaan nog wel: when logged: ziet ze.
-         */
-        @Tunable("Does the security core write its own log lines (logins, hacks, traps ...)? "
-                + "Off: only lines your own diagrams write with log(...) or flag(...) are kept; when logged: still sees every event")
-        public static boolean AUTOMATIC_LOGS = false;
+        /** when too_many_passwords: na zoveel foute wachtwoorden binnen de tijd hieronder. */
+        @Tunable(value = "Wrong passwords needed for when too_many_passwords:", min = 2, max = 50)
+        public static float TOO_MANY_PASSWORDS = 3.0f;
+        @Tunable(value = "Seconds in which those wrong passwords have to happen", min = 5, max = 600)
+        public static float PASSWORD_WINDOW_SECONDS = 60.0f;
         /**
          * Hoofdstuk 140 (jouw wens: "max 16 diagrams, haal dit maximum weg ... zoveel scripts als je wilt"): een server
          * houdt zoveel programma's als je opslag toelaat (elk blokje kost ruimte op je SSD's). Dit getal is alleen een

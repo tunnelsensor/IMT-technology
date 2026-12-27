@@ -135,7 +135,7 @@ public final class GlassesUplink {
         GlobalPos where = CoreNetworkData.get(player.server).find(uplink.ip());
         ServerLevel level = where == null ? null : player.server.getLevel(where.dimension());
         if (level != null && level.isLoaded(where.pos()) && level.getBlockEntity(where.pos()) instanceof SecurityCoreBlockEntity core) {
-            core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " disconnected I.M.T glasses");
+            core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " disconnected I.M.T glasses", "", java.util.List.of(), com.senne.imttech.logic.program.Op.CHANGED);
         }
         reply(player, true, "");
         ImtServer.send(player, Component.translatable("imt.imttech.msg.uplink_disconnected", uplink.host()),

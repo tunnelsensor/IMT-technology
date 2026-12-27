@@ -149,10 +149,10 @@ public final class LogWatchGameTests {
                 .thenWaitUntil(() -> check(flagOf(core, "probe system").equals("seen"),
                         "De SYSTEM-regel werd niet nagekeken: " + flagOf(core, "probe system")))
                 .thenExecute(() -> {
-                    // De runs gaan in volgorde: is de SYSTEM-regel (als laatste geschreven) nagekeken, dan zouden de LOGIC- en
-                    // ALARM-regels het ook al zijn, als ze when logged: startten.
-                    check(flagOf(core, "probe logic").isEmpty() && flagOf(core, "probe alarm").isEmpty(),
-                            "Een LOGIC- of ALARM-regel startte when logged:");
+                    // De runs gaan in volgorde: is de SYSTEM-regel (als laatste geschreven) nagekeken, dan zou de LOGIC-regel het
+                    // ook al zijn, als die when logged: startte. Een brand (ALARM) is wel een gebeurtenis.
+                    check(flagOf(core, "probe logic").isEmpty(), "Een LOGIC-regel startte when logged:");
+                    check(flagOf(core, "probe alarm").equals("seen"), "Een alarm werd niet nagekeken");
                     long alerts = core.messages().stream().filter(message -> message.text().startsWith("Flagged on")).count();
                     check(alerts == 1, "I.M.T waarschuwde " + alerts + " keer in plaats van één keer");
                     CompoundTag shown = SecurityOs.snapshot(core, level, SecurityOs.session(owner), true);
@@ -222,11 +222,13 @@ public final class LogWatchGameTests {
         EventLog.automaticOverride = false;
         try {
             core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password from 1.2.3.4");
-            core.logEvent(EventLog.Type.LOGIC, "my own line");
+            core.logEvent(EventLog.Type.ALARM, "fire by itself");
+            core.writeLog("my own line", "", java.util.List.of());
             boolean autoKept = core.log().entries().stream().anyMatch(e -> e.type() == EventLog.Type.LOGIN_FAIL);
             boolean ownKept = core.log().entries().stream().anyMatch(e -> e.text().equals("my own line"));
             check(!autoKept, "Een automatische regel is toch bewaard");
             check(ownKept, "Een regel van een diagram is niet bewaard");
+            check(core.log().entries().stream().noneMatch(e -> e.text().equals("fire by itself")), "Een alarm is vanzelf gelogd");
             EventLog.automaticOverride = true;
             core.logEvent(EventLog.Type.LOGIN_FAIL, "Wrong password again");
             check(core.log().entries().stream().anyMatch(e -> e.text().equals("Wrong password again")),
@@ -235,6 +237,68 @@ public final class LogWatchGameTests {
             EventLog.automaticOverride = null;
         }
         helper.succeed();
+    }
+
+    /** Elke gebeurtenis start zijn eigen when; zonder log(...) komt er niets bij, en te veel foute wachtwoorden gaat één keer af. */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "security_os")
+    public static void log_events_only_save_what_you_write(GameTestHelper helper) {
+        ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 3, 4), "le-owner");
+        SecurityCoreBlockEntity core = ImtTechGameTests.placeCore(helper, new BlockPos(2, 3, 2), owner);
+        BlockPos rack = new BlockPos(4, 3, 2);
+        ImtTechGameTests.placeServer(helper, rack, core);
+        BlockPos abs = core.getBlockPos();
+        String[] events = {"connected", "weird_connection", "wrong_password", "too_many_passwords", "trap_opened",
+                "system_changed", "changed", "zone_changed", "emergency", "entry"};
+        StringBuilder code = new StringBuilder();
+        for (String event : events) {
+            code.append("when ").append(event).append(":\n    log(\"").append(event).append("\")\n");
+        }
+        code.append("when file_copied:\n    log(log.text)\nwhen program_installed:\n    log(log.text)\n");
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    ImtTechGameTests.startServer(helper, rack, core);
+                    SecurityOs.open(owner, abs);
+                    save(owner, abs, "Events", code.toString());
+                    check(core.logic().program("Events") != null, "Het diagram met de gebeurtenissen werd niet bewaard");
+                })
+                .thenExecuteAfter(2, () -> {
+                    core.log().clear();
+                    EventLog.automaticOverride = false;
+                    try {
+                        for (EventLog.Type type : new EventLog.Type[] {EventLog.Type.LOGIN, EventLog.Type.NET, EventLog.Type.TRAP,
+                                EventLog.Type.SYSTEM, EventLog.Type.DEVICE, EventLog.Type.ZONE, EventLog.Type.ENTRY, EventLog.Type.ALARM}) {
+                            core.logEvent(type, "raw " + type);
+                        }
+                    } finally {
+                        EventLog.automaticOverride = null;
+                    }
+                })
+                // Een seconde later: anders zit alles samen boven de grens van nieuwe regels per seconde.
+                .thenExecuteAfter(25, () -> {
+                    EventLog.automaticOverride = false;
+                    try {
+                        for (int i = 0; i < 3; i++) {
+                            core.logEvent(EventLog.Type.LOGIN_FAIL, "raw wrong " + i);
+                        }
+                        core.logEvent(EventLog.Type.DEVICE, "copied", "", java.util.List.of(),
+                                com.senne.imttech.logic.program.Op.FILE_COPIED);
+                        core.logEvent(EventLog.Type.DEVICE, "installed", "", java.util.List.of(),
+                                com.senne.imttech.logic.program.Op.PROGRAM_INSTALLED);
+                    } finally {
+                        EventLog.automaticOverride = null;
+                    }
+                })
+                .thenExecuteAfter(100, () -> {
+                    java.util.List<String> lines = core.log().entries().stream().map(EventLog.Entry::text).toList();
+                    for (String event : events) {
+                        int want = event.equals("wrong_password") ? 3 : 1;
+                        long got = lines.stream().filter(event::equals).count();
+                        check(got == want, "when " + event + ": " + got + " regels in plaats van " + want + " in " + lines);
+                    }
+                    check(lines.contains("copied") && lines.contains("installed"), "file_copied of program_installed ontbreekt: " + lines);
+                    check(lines.stream().noneMatch(text -> text.startsWith("raw")), "Er is iets vanzelf gelogd: " + lines);
+                })
+                .thenSucceed();
     }
 
     /** Hoofdstuk 151: elke bewaarde logregel neemt opslag in, dus de ruimte voor diagrammen wordt kleiner. */

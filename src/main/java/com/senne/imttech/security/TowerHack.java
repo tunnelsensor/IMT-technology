@@ -145,7 +145,7 @@ public final class TowerHack {
         }
         level.playSound(null, top, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 1.0f, 1.2f);
         core.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL, "Someone is breaking into " + computer.name(),
-                computer.name(), List.of());
+                computer.name(), List.of(), com.senne.imttech.logic.program.Op.WEIRD_CONNECTION);
         open(player, top);
         return true;
     }

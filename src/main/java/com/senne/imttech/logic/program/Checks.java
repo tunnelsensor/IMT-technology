@@ -511,8 +511,8 @@ public final class Checks {
             return action.code() + "() only works inside when keycard(...) or when codepanel(...)";
         }
         // Hoofdstuk 138: flag(...) markeert de nieuwe regel van het logboek, en die is er alleen na when logged:.
-        if (action == Op.FLAG && trigger != null && trigger != Op.LOGGED) {
-            return "flag(...) only works inside when logged:";
+        if (action == Op.FLAG && trigger != null && !trigger.isLogEvent()) {
+            return "flag(...) only works inside when logged: or another log event";
         }
         return null;
     }

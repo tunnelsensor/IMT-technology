@@ -86,7 +86,7 @@ public final class CableTaps {
         boolean realDevice = !spoofed.isEmpty() && sniffed.contains(DeviceAddresses.normalize(spoofed));
         if (!core.allowsMac(mac)) {
             core.logEvent(EventLog.Type.SYSTEM, "Unknown device " + mac + " tried to join the network at a cable near "
-                    + hit.pos().getX() + " " + hit.pos().getY() + " " + hit.pos().getZ() + ": port closed (MAC filter)");
+                    + hit.pos().getX() + " " + hit.pos().getY() + " " + hit.pos().getZ() + ": port closed (MAC filter)", "", java.util.List.of(), com.senne.imttech.logic.program.Op.WEIRD_CONNECTION);
             alertOwner(level, core, "An unknown device (" + mac + ") was refused by the MAC filter");
             com.senne.imttech.logic.LogicRunner.networkIntrusion(level, core, mac, "refused", hit.pos()); // jouw lockdown (when network_intrusion:)
             say(player, "Port closed: your MAC " + mac + " is not on the list. You read " + sniffed.size()
@@ -94,7 +94,7 @@ public final class CableTaps {
             return true;
         }
         core.logEvent(EventLog.Type.SYSTEM, "A laptop (" + mac + ") joined the network at a cable near " + hit.pos().getX() + " "
-                + hit.pos().getY() + " " + hit.pos().getZ() + (realDevice ? " using the MAC of another device" : ""));
+                + hit.pos().getY() + " " + hit.pos().getZ() + (realDevice ? " using the MAC of another device" : ""), "", java.util.List.of(), com.senne.imttech.logic.program.Op.WEIRD_CONNECTION);
         alertOwner(level, core, "A laptop joined your network through a cable"
                 + (realDevice ? " using a copied MAC address" : ""));
         com.senne.imttech.logic.LogicRunner.networkIntrusion(level, core, mac, realDevice ? "copied" : "joined", hit.pos());

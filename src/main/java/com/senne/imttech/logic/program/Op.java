@@ -71,6 +71,30 @@ public enum Op {
      * ({@code device.name}, {@code device.status}). Een apparaat dat je zelf uitzette, telt niet.
      */
     DEVICE_OFFLINE(Kind.TRIGGER, "device_offline", Arg.NONE, Arg.NONE, "A device lost power or its network: device.name, device.status"),
+    /** {@code when entry:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    ENTRY_EVENT(Kind.TRIGGER, "entry", Arg.NONE, Arg.NONE, "Someone used a reader, panel, button or lever of this system: log.text, log.kind"),
+    /** {@code when connected:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    CONNECTED(Kind.TRIGGER, "connected", Arg.NONE, Arg.NONE, "Someone logged in or connected (core, computer, phone, glasses, from far away): log.text, log.kind"),
+    /** {@code when weird_connection:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    WEIRD_CONNECTION(Kind.TRIGGER, "weird_connection", Arg.NONE, Arg.NONE, "A strange connection: an unknown laptop on a cable, a back door, something sent out, a break-in on a computer or phone: log.text, log.kind"),
+    /** {@code when wrong_password:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    WRONG_PASSWORD(Kind.TRIGGER, "wrong_password", Arg.NONE, Arg.NONE, "Someone typed a wrong password, code or PIN: log.text, log.kind"),
+    /** {@code when too_many_passwords:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    TOO_MANY_PASSWORDS(Kind.TRIGGER, "too_many_passwords", Arg.NONE, Arg.NONE, "Several wrong passwords shortly after each other: log.text, log.kind"),
+    /** {@code when trap_opened:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    TRAP_OPENED(Kind.TRIGGER, "trap_opened", Arg.NONE, Arg.NONE, "Someone opened a trap file: log.text, log.kind"),
+    /** {@code when file_copied:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    FILE_COPIED(Kind.TRIGGER, "file_copied", Arg.NONE, Arg.NONE, "Someone copied a file or program to an SD card: log.text, log.kind"),
+    /** {@code when program_installed:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    PROGRAM_INSTALLED(Kind.TRIGGER, "program_installed", Arg.NONE, Arg.NONE, "Someone installed a program from an SD card: log.text, log.kind"),
+    /** {@code when system_changed:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    SYSTEM_CHANGED(Kind.TRIGGER, "system_changed", Arg.NONE, Arg.NONE, "The system changed: password, IP, backup, merge, forward or owner: log.text, log.kind"),
+    /** {@code when changed:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    CHANGED(Kind.TRIGGER, "changed", Arg.NONE, Arg.NONE, "A device, camera, diagram, keycard or setting was changed: log.text, log.kind"),
+    /** {@code when zone_changed:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    ZONE_CHANGED(Kind.TRIGGER, "zone_changed", Arg.NONE, Arg.NONE, "The protected zone changed: log.text, log.kind"),
+    /** {@code when emergency:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
+    EMERGENCY(Kind.TRIGGER, "emergency", Arg.NONE, Arg.NONE, "Fire, heat, a burned part or a blast: log.text, log.kind"),
     /**
      * {@code when seen:} (hoofdstuk 146): een bewakingscamera met een face chip ziet een speler ({@code seen.name},
      * {@code seen.trusted}, {@code seen.camera}). Het diagram beslist zelf met if/else wie erdoor mag.
@@ -577,7 +601,8 @@ public enum Op {
             case KEYCARD, CODEPANEL, BUTTON, LEVER, REQUEST, TURNED_ON, TURNED_OFF, ACCEPT, DENY, MESSAGE,
                  TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED, SQUAD_DOWN -> kind == ProgramKind.SERVER;
             // Hoofdstuk 138: het logboek nakijken doet de server.
-            case LOGGED, FLAG, SEEN, RECOGNIZED, DEVICE_OFFLINE -> kind == ProgramKind.SERVER;
+            case LOGGED, FLAG, SEEN, RECOGNIZED, DEVICE_OFFLINE,
+                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> kind == ProgramKind.SERVER;
             // Hoofdstuk 148: een inbraak op het netwerk en de poorten van een switch horen bij je server.
             case NETWORK_INTRUSION, PORT -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
@@ -621,8 +646,17 @@ public enum Op {
             // Hoofdstuk 138: logged en flag ook niet (een oud programma mag een naam flag of een def flag() hebben).
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
             case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, DEVICE_OFFLINE, SEEN, RECOGNIZED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT,
-                    INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD -> false;
+                    INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD,
+                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> false;
             default -> true;
+        };
+    }
+
+    /** Een gebeurtenis van het logboek: hier bestaan log.text, log.kind en flag(...). */
+    public boolean isLogEvent() {
+        return switch (this) {
+            case LOGGED, ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> true;
+            default -> false;
         };
     }
 

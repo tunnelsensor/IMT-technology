@@ -1285,6 +1285,23 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // ---- Loggen doe je zelf (hoofdstuk 184)
+        add("Log events", "Hoofdstuk 184. Niets komt nog vanzelf in het logboek. Je schrijft zelf een diagram met een "
+                + "gebeurtenis (wrong_password, too_many_passwords, weird_connection, file_copied, entry, changed ...) en "
+                + "log(...). De vier voorbeelden staan in IMT BrowsingPower, onder Logs.",
+                towerPoint(12.5, 57, 20.5), 90, 12, s -> {
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
+            s.onServer(0, player -> {
+                claimTowerCore(player, core);
+                com.senne.imttech.security.os.SecurityOs.open(player, core);
+            }).pause(60);
+            for (String title : new String[] {"Nothing is logged by itself", "Wrong passwords and traps",
+                    "Strange connections and copies", "Changes and emergencies"}) {
+                s.step(0, () -> desktop(os -> os.tourLogicHelpAt(title))).pause(140);
+            }
+            s.close(20);
+        });
+
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
                 + "Rechtsklik met een lege hand op de kern opent hem: sleepbare vensters, icoontjes links en een "
                 + "taakbalk. Achter elkaar: Files met de map /etc (security.conf is een systeembestand: SYS, "

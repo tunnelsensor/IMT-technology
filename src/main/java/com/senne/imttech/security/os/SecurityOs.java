@@ -881,7 +881,7 @@ public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, Str
                     }
                 } else {
                     core.setDesktop(new ListTag());
-                    core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " shut down the desktop");
+                    core.logEvent(EventLog.Type.LOGIN, player.getGameProfile().getName() + " shut down the desktop", "", java.util.List.of(), com.senne.imttech.logic.program.Op.CHANGED);
                 }
                 close(player);
             }

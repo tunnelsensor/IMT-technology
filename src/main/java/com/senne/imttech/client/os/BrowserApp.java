@@ -36,10 +36,9 @@ import org.jetbrains.annotations.Nullable;
  */
 final class BrowserApp {
     private static final String NAME = "IMT BrowsingPower";
-    private static final int[] LOGO_COLOURS = {0x4AA3FF, 0xFF5A4F, 0xFFC93C, 0x4AA3FF, 0x3DDC84, 0xFF5A4F};
     private static final int BAR_H = 16;
     private static final int RESULT_H = 33;
-    private static final int LINK = 0x6FB7FF;
+    private static final int LINK = HudStyle.CYAN;
     private static final int MAX_QUERY = 60;
 
     private enum View { HOME, RESULTS, PAGE }
@@ -222,7 +221,7 @@ final class BrowserApp {
         int lx = 0;
         for (int i = 0; i < NAME.length(); i++) {
             String letter = NAME.substring(i, i + 1);
-            lx = g.drawString(font, letter, lx, 0, HudStyle.argb(255, LOGO_COLOURS[i % LOGO_COLOURS.length]), true) - 1;
+            lx = g.drawString(font, letter, lx, 0, HudStyle.argb(255, i < 3 ? HudStyle.CYAN : HudStyle.WHITE), true) - 1;
         }
         g.pose().popPose();
         int w = Math.min(260, a.w() - 20);

@@ -40,6 +40,55 @@ public final class Tutorials {
     }
 
     static {
+        String logs = "Logs";
+        add(logs, "Nothing is logged by itself",
+                "The core keeps no line on its own. An event runs your lines, and log(...) writes what you want. log.text says what happened. flag(...) keeps the line itself, in red.",
+                """
+                when entry:
+                    log(log.text)
+
+                when connected:
+                    log(log.text)
+                """, null);
+        add(logs, "Wrong passwords and traps",
+                "wrong_password runs for every wrong password, code or PIN. too_many_passwords runs when several come shortly after each other.",
+                """
+                when wrong_password:
+                    log(log.text)
+
+                when too_many_passwords:
+                    alarm("Someone is guessing passwords")
+
+                when trap_opened:
+                    flag("Trap")
+                """, null);
+        add(logs, "Strange connections and copies",
+                "weird_connection: an unknown laptop, a back door or something sent out. file_copied: a file or program goes to an SD card.",
+                """
+                when weird_connection:
+                    flag("Strange connection")
+
+                when file_copied:
+                    log(log.text)
+
+                when program_installed:
+                    log(log.text)
+                """, null);
+        add(logs, "Changes and emergencies",
+                "system_changed: password, IP, backups or owner. changed: devices, diagrams, keycards and settings. zone_changed: your zone. emergency: fire, heat or a blast.",
+                """
+                when system_changed:
+                    log(log.text)
+
+                when changed:
+                    log(log.text)
+
+                when zone_changed:
+                    log(log.text)
+
+                when emergency:
+                    log(log.text)
+                """, null);
         String doors = "Doors and readers";
         add(doors, "Open a door for a valid card",
                 "A when line starts a row of blocks. keycard(\"Reader 1\") runs when someone holds a card to that reader; card.valid is true for a card that works here. accept() lets them in, deny() sends them away.",

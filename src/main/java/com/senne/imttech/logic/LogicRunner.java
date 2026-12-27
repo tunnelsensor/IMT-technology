@@ -303,6 +303,7 @@ public final class LogicRunner {
         /** Per programma (naam) het diagram samengevoegd met de global scripts (hoofdstuk 43). */
         final Map<String, Merged> merged = new HashMap<>();
         /** Hoofdstuk 138: de eigen grens van when logged: (los van de andere triggers). */
+        final List<Long> wrongPasswords = new ArrayList<>();
         long loggedWindowStart;
         int loggedWindowCount;
         /** Hoofdstuk 151: per apparaat ("soort x y z") of het online was bij de laatste meting, voor when device_offline:. */
@@ -432,8 +433,8 @@ public final class LogicRunner {
      * server) en ALARM niet: zo kan een diagram zichzelf nooit eindeloos starten. Het heeft zijn eigen grens per seconde
      * ([logic] loggedPerSecond), los van de andere triggers: een drukke minuut in je logboek houdt je deuren niet tegen.
      */
-    public static void logged(ServerLevel level, SecurityCoreBlockEntity core, EventLog.Entry entry) {
-        if (entry.type() == EventLog.Type.LOGIC || entry.type() == EventLog.Type.ALARM || !listensToLog(core)) {
+    public static void logged(ServerLevel level, SecurityCoreBlockEntity core, EventLog.Entry entry, Op event) {
+        if (!listensToLog(core)) {
             return;
         }
         LogicServer.Stats stats = LogicServer.stats(level, core);
@@ -442,13 +443,16 @@ public final class LogicRunner {
         }
         Runtime runtime = runtime(level, core);
         long now = level.getGameTime();
-        Context context = new Context(Op.LOGGED, entry.text(), null, null, "", false, false, null, false,
-                entry.type().name().toLowerCase(java.util.Locale.ROOT), null, List.of(), false, false, false, "", false, entry);
         int limit = Math.max(1, Math.round(com.senne.imttech.config.ImtConfig.Logic.LOGGED_PER_SECOND));
-        boolean counted = false;
+        // Vooraf tellen: ook als de grens hieronder een regel overslaat, telt een fout wachtwoord mee.
+        boolean many = event == Op.WRONG_PASSWORD && tooMany(runtime, now);
+        // too_many_passwords gaat hooguit eens per paar pogingen af, dus die houdt de grens niet tegen.
+        boolean counted = event == Op.TOO_MANY_PASSWORDS;
+        boolean full = false;
         for (LogicProgram program : runnable(core, stats)) {
             for (LogicGraph.Node node : program.graph().nodes()) {
-                if (node.op != Op.LOGGED) {
+                if (node.op != Op.LOGGED && node.op != event
+                        && !(node.op == Op.TOO_MANY_PASSWORDS && event == Op.WRONG_PASSWORD)) {
                     continue;
                 }
                 // De grens telt regels, niet when-blokken (de nalezing): een regel die erdoor mag, zien alle when logged:.
@@ -460,12 +464,48 @@ public final class LogicRunner {
                     }
                     if (++runtime.loggedWindowCount > limit) {
                         report(level, core, runtime, EventLog.Type.LOGIC, "Too many new log lines at once: when logged: skipped some");
-                        return;
+                        full = true;
                     }
                 }
+                if (full || node.op == Op.TOO_MANY_PASSWORDS && event == Op.WRONG_PASSWORD) {
+                    continue; // die gaat hieronder, als het er genoeg zijn
+                }
+                Context context = new Context(node.op, entry.text(), null, null, "", false, false, null, false,
+                        entry.type().name().toLowerCase(java.util.Locale.ROOT), null, List.of(), false, false, false, "", false, entry);
                 enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
             }
         }
+        if (many) {
+            logged(level, core, entry, Op.TOO_MANY_PASSWORDS);
+        }
+    }
+
+    /** Zoveelste foute wachtwoord binnen de tijd? Dan opnieuw beginnen met tellen. */
+    private static boolean tooMany(Runtime runtime, long now) {
+        long window = Math.round(com.senne.imttech.config.ImtConfig.Logic.PASSWORD_WINDOW_SECONDS * 20);
+        runtime.wrongPasswords.removeIf(time -> now - time > window || time > now);
+        runtime.wrongPasswords.add(now);
+        if (runtime.wrongPasswords.size() < Math.round(com.senne.imttech.config.ImtConfig.Logic.TOO_MANY_PASSWORDS)) {
+            return false;
+        }
+        runtime.wrongPasswords.clear();
+        return true;
+    }
+
+    /** Bij welke gebeurtenis hoort dit soort regel? null = geen (wat een diagram of robot zelf meldt, en training). */
+    public static @Nullable Op eventOf(EventLog.Type type) {
+        return switch (type) {
+            case ENTRY -> Op.ENTRY_EVENT;
+            case LOGIN -> Op.CONNECTED;
+            case LOGIN_FAIL -> Op.WRONG_PASSWORD;
+            case TRAP -> Op.TRAP_OPENED;
+            case NET, HACK, SHOT -> Op.WEIRD_CONNECTION;
+            case SYSTEM, OWNER -> Op.SYSTEM_CHANGED;
+            case DEVICE -> Op.CHANGED;
+            case ZONE -> Op.ZONE_CHANGED;
+            case HEAT, ALARM -> Op.EMERGENCY;
+            case LOGIC, TRAINING -> null;
+        };
     }
 
     /**
@@ -574,7 +614,7 @@ public final class LogicRunner {
         for (LogicProgram program : core.logic().programs()) {
             if (program.enabled() && program.kind() == com.senne.imttech.logic.program.ProgramKind.SERVER) {
                 for (LogicGraph.Node node : program.graph().nodes()) {
-                    if (node.op == Op.LOGGED) {
+                    if (node.op.isLogEvent()) {
                         return true;
                     }
                 }
@@ -984,8 +1024,8 @@ public final class LogicRunner {
                     case "hits" -> context.training() != null ? (Object) (double) context.training().hits() : own(run, variable, 0.0);
                     case "passed" -> context.training() != null ? (Object) context.training().passed() : own(run, variable, false);
                     // Na when logged: (hoofdstuk 138): de nieuwe regel en zijn soort ("login_fail", "trap", ...).
-                    case "log.text" -> context.trigger() == Op.LOGGED ? context.source() : "";
-                    case "log.kind" -> context.trigger() == Op.LOGGED ? context.code() : "";
+                    case "log.text" -> context.trigger().isLogEvent() ? context.source() : "";
+                    case "log.kind" -> context.trigger().isLogEvent() ? context.code() : "";
                     // Na when device_offline: (hoofdstuk 151).
                     case "device.name" -> context.trigger() == Op.DEVICE_OFFLINE ? context.source() : "";
                     case "device.status" -> context.trigger() == Op.DEVICE_OFFLINE ? context.code() : "";
@@ -1102,7 +1142,7 @@ public final class LogicRunner {
                 }
             }
             // Hoofdstuk 140: je eigen regel hoort bij het apparaat waar dit when mee begon (en bij de groepen van de kaart).
-            case LOG -> core.logEvent(EventLog.Type.LOGIC, message(level, core, run, node), context.device(), context.cardGroups());
+            case LOG -> core.writeLog(message(level, core, run, node), context.device(), context.cardGroups());
             case ALARM -> alarm(level, core, context, message(level, core, run, node));
             // Hoofdstuk 138: in when logged: deze regel markeren (rood in Logs, en I.M.T waarschuwt).
             case FLAG -> flag(level, core, context.logEntry(), message(level, core, run, node));
@@ -1291,7 +1331,8 @@ public final class LogicRunner {
      */
     static void alarm(ServerLevel level, SecurityCoreBlockEntity core, Context context, String text) {
         String who = context.player() != null && !context.playerName().isEmpty() ? " (" + context.playerName() + ")" : "";
-        core.logEvent(EventLog.Type.ALARM, text + who, context.device(), context.cardGroups());
+        // Geen gebeurtenis: anders kon when emergency: met alarm() zichzelf eindeloos starten.
+        core.logEvent(EventLog.Type.ALARM, text + who, context.device(), context.cardGroups(), null);
         core.addMessage(text + who, true);
         level.playSound(null, core.getBlockPos(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 0.6f);
         ServerPlayer owner = owner(level, core);
@@ -1312,6 +1353,7 @@ public final class LogicRunner {
     private static void report(ServerLevel level, SecurityCoreBlockEntity core, Runtime runtime, EventLog.Type type, String text) {
         if (runtime.reported.add(text)) {
             core.logEvent(type, text);
+            core.addMessage(text, false); // niet in het logboek, maar je moet een fout in je code wel zien
         }
     }
 
@@ -1332,7 +1374,7 @@ public final class LogicRunner {
                     ImtServer.send(owner, Component.literal(line), ImtMessagePayload.Level.INFO);
                 }
             }
-            case LOG -> core.logEvent(EventLog.Type.LOGIC, line, robot, java.util.List.of());
+            case LOG -> core.writeLog(line, robot, java.util.List.of());
             case ALARM -> alarm(level, core, Context.plain(Op.ALARM, robot), line);
             default -> { }
         }

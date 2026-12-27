@@ -4465,6 +4465,25 @@ Alleen een scherm bekijken zonder JEI? Dan zie je er niets van; er staat niets e
 
 ---
 
+### Loggen doe je zelf (hoofdstuk 184)
+
+Niets komt vanzelf in Logs: geen kaartlezers, camera's, deuren, logins, alarmen of fouten. Alleen `log("...")` en
+`flag("...")` in een diagram bewaren een regel. Een gebeurtenis start je regels, met `log.text` (wat er gebeurde) en `log.kind`:
+
+| Gebeurtenis | Wanneer |
+|---|---|
+| `when entry:` | een lezer, paneel, knop of hendel wordt gebruikt |
+| `when connected:` | iemand logt in of verbindt (kern, computer, telefoon, bril, van ver) |
+| `when weird_connection:` | onbekende laptop aan een kabel, achterdeur, iets wat naar buiten gaat, inbraak |
+| `when wrong_password:` / `when too_many_passwords:` | een fout wachtwoord, code of PIN / 3 binnen 60 s (instelbaar) |
+| `when trap_opened:` | een valstrikbestand gaat open |
+| `when file_copied:` / `when program_installed:` | naar of van een SD-kaart |
+| `when system_changed:` / `when changed:` / `when zone_changed:` | systeem / apparaten, diagrammen, keycards / de zone |
+| `when emergency:` | brand, hitte, een doorgebrand onderdeel of een explosie |
+
+`when logged:` vangt alles. Camera's hebben ook `when seen:` en `when recognized:`. Een fout in je eigen code zie je in
+Messages op de kern, niet in Logs.
+
 ### De Browser: IMT BrowsingPower (hoofdstuk 152 en 183)
 
 Hij begint op een startpagina met een zoekbalk. Typ woorden en druk op Enter (of klik **All tutorials**): je ziet de tutorials die
