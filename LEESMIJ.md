@@ -1340,7 +1340,7 @@ spel**: de woorden werken alleen op Security Cores van deze mod en lijken op nie
   (de namen van de apparaten), `victim.trusted` (wie de kern vertrouwt), en na `when password_typed:` het wachtwoord in
   `typed_password`. Malware kent geen `say`, `log` of `alarm` (die zou zijn slachtoffer meteen zien), en geen global
   scripts (die heeft de kern van een ander niet; hun namen leest hij ook niet). Op jouw eigen kern draait hij nooit.
-  Voorbeelden staan in de app **Browser**, onder "Malware (only in this game)". Zet je slachtoffer het programma uit,
+  Voorbeelden staan in de app **Browser**, onder "Malware (game only)". Zet je slachtoffer het programma uit,
   dan stopt alles, ook wat nog moest gebeuren en de achterdeur.
 - **Op iemands kern krijgen.** Vier manieren:
   1. **Los op een SD-kaart**: Copy locked (of Copy) zet hem erop als een gewoon diagram op slot, met dezelfde naam, waar
