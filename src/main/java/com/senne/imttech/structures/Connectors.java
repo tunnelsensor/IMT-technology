@@ -14,9 +14,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * Het connectorblok (/bw connector): in een kamerbestand zegt het "aan mij hangen deze kamers, met deze offset". Een regel is
  * {@code kamer dx dy dz [in]}:
  * <ul>
- *   <li>{@code kamer}: de kamer die eraan komt (een andere kamer van hetzelfde gebouw, bv. "stairs"), of {@code next}: waar de
- *       volgende kamer van de ruggengraat begint (die wint dan van de in/out van building.json).</li>
- *   <li>{@code dx dy dz}: van het connectorblok tot de ingang van die kamer (het midden van haar noordkant, op hoogte
+ *   <li>{@code kamer}: de kamer die eraan komt (een andere kamer van hetzelfde gebouw, bv. "stairs"), of {@code next}: een
+ *       correctie op de volgende kamer van de ruggengraat. Die komt gewoon op de plek van de standaardregel (in/out van
+ *       building.json); {@code next} schuift haar daar alleen een stukje vandaan, voor als de aansluiting niet precies
+ *       klopt. Het connectorblok vervangt de standaardregel dus niet.</li>
+ *   <li>{@code dx dy dz}: bij {@code next} de verschuiving ten opzichte van de standaardplek (x, y, z in de maten van dit
+ *       bestand); bij een andere kamer van het connectorblok tot de ingang van die kamer (het midden van haar noordkant, op hoogte
  *       {@code in}), in de maten van dit bestand. Negatief mag: de kamers steken dan in elkaar.</li>
  *   <li>{@code in}: op welke hoogte je die kamer binnenkomt (standaard 1, zoals in building.json).</li>
  * </ul>

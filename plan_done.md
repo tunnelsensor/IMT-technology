@@ -793,7 +793,7 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
       De overname met de laptop uit hoofdstuk 6 blijft gewoon werken en staat in git; die gebruik
       je nog steeds. De herschreven server-terminal hiervoor (netscan/ssh/dump) werd telkens door
       een geautomatiseerd veiligheidsfilter tegengehouden, dus die staat buiten de build in
-      `chapter7-wip/` (SystemShell.java, DumpPuzzle.java, TermLine.java).
+      `chapter7-wip/` (SystemShell.java, DumpPuzzle.java, TermLine.java). Opgeruimd op 27 december; staat nog in git (db02658).
 - [~] **3. Een wachtwoord kraken** (raden, woordenlijst, bruteforce) — om dezelfde reden niet
       gebouwd. Een wachtwoord *zetten* en met het goede wachtwoord *inloggen* kan wél (stap 4 en 9).
 - [x] **4. De Security OS-desktop** — `78916d6` (met de toegang/gegevens eronder: `20d2b34`)
@@ -860,7 +860,7 @@ Het volledige plan: `C:\Users\senne\.claude\plans\ik-wil-de-starktower-zesty-eic
 - [~] **9. SSH van overal** — opzijgezet, net als stap 2 en 3.
       Het inlogvenster hiervoor werd door hetzelfde geautomatiseerde veiligheidsfilter
       tegengehouden. Wat er al was (de serverkant), staat buiten de build in
-      `chapter7-wip/step9/` (een patch en twee netwerkberichten).
+      `chapter7-wip/step9/` (een patch en twee netwerkberichten). Opgeruimd op 27 december; staat nog in git (db02658).
 - [x] **10. Camerabeeld van ver** — eerst opzijgezet (alleen nuttig met een sessie op afstand, stap 9);
       gebouwd in hoofdstuk 94, zonder mixins in het tekenen: de server stuurt de wereld rond de camera's die
       je bekijkt, en je spel bouwt het beeld zelf (ook met Sodium).
@@ -10777,6 +10777,9 @@ Mijn invullingen (zeg het als je iets anders wil): de receiver van de AWP is de 
 Mijn invullingen: het spydrone-rapport houdt de rapporten per spydrone bij op de security core/datacenter, zoveel als je wilt (net als de logs, ze nemen MB/GB in), nieuwste bovenaan; de Laser Turret krijgt een recept in dezelfde orde als de andere torens.
 
 Bij het bouwen (27 november) kwamen erbij, zeg het als je iets anders wil: (1) de tijd in Logs komt van de klok van de server, maar je spel toont hem in de tijdzone van je eigen pc; (2) het zoekvak van Logs kijkt ook in de tekst en de groepen, niet alleen in de naam van het apparaat; (3) Logs houdt nog altijd 64 regels bij (hoeveel het er worden, hoort bij hoofdstuk 151); (4) de namen RC-Charger en HomeChargingPad staan in het spel precies zoals jij ze typte (met spaties, "Home Charging Pad", is één regel werk); (5) het recept van de Laser Turret heeft een DLA Circuit, zoals de Rocket Turret (jouw keuze van 25 september: een torentje maak je met een onderdeel uit de bunker); (6) ook een Laser Turret uit de toren of de bunker geeft zichzelf terug als je hem weghakt; (7) de lijst van je platforms blijft bij je speler bewaard, al toont niets hem nog (hem weghalen gaf bij elke speler een foutregel in het logboek van de server). Bij de taal: (8) `int count` zonder waarde blijft een fout, zoals vroeger ("Give count a value"); (9) na een wijziging in de blokjes toont de code `x = x + 1` in plaats van `x += 1`; (10) een veiligheidsgrens van 1000 programma's per server (`[logic] maxPrograms`, 0 = geen), die je in een gewoon spel niet haalt; (11) van heel veel RC programs gaat niet alle code mee naar het scherm van de auto (laden kan altijd). Bij de keycards en camera's: (12) een groep waar een kaart alleen via een andere groep in zit, heeft geen Remove (haal hem uit de groep eronder); (13) alle camera's kijken wijder (90 graden), er is geen zoom die je per camera bewaart; zoomen met het wiel is alleen in je eigen spel, en helemaal uitgezoomd (110 graden) zie je onderaan de voet van de camera zelf. Bij de drones: (14) de spionagedrone hangt 10 blokken achter je en 6 erboven, met zijn lampje aan, en maakt geen geluid; (15) je eigen bril markeert een spionagedrone niet (je moet hem zelf zien), en een zwerm of de satelliet kun je er niet op afsturen; (16) het rapport zegt wie hem neerhaalde; (17) loopt je doelwit door een portaal, dan stuurt I.M.T daar nog altijd een andere drone heen (zoals het was; een drone die zelf door het portaal vliegt, is niet gebouwd); (18) de naam "Fly with drones" blijft, ook al is het nu één drone. Bij de AWP: (19) alleen de AWP is aangepast; bij de Glock, de MP5 en de AK-47 verschillen het gewone en het lange magazijn in je inventaris nog in breedte (zeg het als die ook moeten); (20) het lange AWP-magazijn is in je inventaris in de hoogte samengedrukt, en lijkt daardoor sterk op het gewone (langere ribbels, een plattere patroon bovenop); (21) op het Pegboard is het lange magazijn nog een fractie smaller dan het gewone (3,0 tegen 3,4 pixels): niet aangepast. Bij de volumebalk: (22) de balk staat standaard op 50%, en 100% is zo hard als vroeger (dus niet: 100% is de nieuwe, zachtere stand); (23) het heel zachte zoemen van rayshields, ladende robots en drone-rotors is op 50% precies zo hard als het was (jij koos dat op 7 oktober), en volgt de balk vanaf daar; (24) de stem van I.M.T volgt de balk ook, naast de schuif Stem/Spraak, en is dus standaard half zo hard; (25) geluiden die de mod van Minecraft leent (de klik van een hendel, de bel van een alarm, een harnas aantrekken) volgen de balk niet: je spel kan ze niet onderscheiden van datzelfde geluid uit Minecraft (zeg het als de alarmbel mee moet, dan krijgt die een eigen naam); (26) een Speaker is standaard ook half zo hard; zijn eigen volume en bereik blijven. Bij de stemcommando's: (27) "rayshield" is je eigen schild, niet een emitter; (28) geen enkele naam wordt geweigerd: heet een apparaat zoals een functie van je bril ("shield"), dan wint de bril, het scherm Commands zegt dat bovenaan, en "device shield on" bereikt altijd het apparaat; (29) "lights on/off" is geen nachtzicht meer; (30) eigendom overdragen kan met je stem ("transfer ownership"), maar het AI-brein kiest dat nooit zelf; (31) zonder stemcommando, met opzet: spraakbesturing zelf uitzetten, inzoomen (een toets die je vasthoudt) en de wapentoetsen (wiel, trekken, herladen: geen functies van de bril); (32) kabel-xray, kabelsignalen, stroom, zonerand, coördinaten en voice text hebben één zin die ze omzet, geen aparte aan- en uit-zin; (33) "voice on" start nooit een download: is de stem niet geïnstalleerd, dan zegt ze dat; (34) met het AI-brein aan gaat een zin nog altijd naar het brein, behalve de elf commando's die het brein niet kent (de zeven schermen, voice text, stem aan/uit, eigendom overdragen): die werken als je de zin zegt zoals hij in de lijst staat. De lijst van het brein is 14 acties langer geworden (ongeveer 270 tokens); of dat bij het lokale model nog ruim past, heb ik niet kunnen meten (het lokale model is hier niet geïnstalleerd); (35) een dubbele zin blokkeert opslaan, een zin die ze nooit herkent (alleen vulwoorden) niet: die staat wel in het oranje.
+- [x] **Spydrone-rapport op de core**: het rapport van je spydrone komt op de core, en je kunt het daar terugkijken (hoofdstuk 155). Zoveel als je wilt, net als de logs; ze nemen MB/GB in.
+      GEBOUWD met hoofdstuk 155 (app Training, knop Spy drone).
+- [x] **Device-tab: IP en MAC overzichtelijk** (GEBOUWD 22 december): in Devices staan het private IP en het MAC-adres als eigen kolommen naast NAME, WHERE en STATUS (de tooltip is weg); het venster is 500 breed. Een apparaat zonder adres (zoals een forward van een andere kern) toont een streepje. Geen nieuwe versie (aanpassing).
 
 ### 141. De RC Car: drie soorten, drie tabs, en programma's op de auto zelf (19 november)
 
@@ -11568,6 +11571,16 @@ GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.
       niet meer. Twee nieuwe tests.
 ## Open vragen: beantwoord
 
+- [x] **Hoofdstuk 177: werkt de bril helemaal niet tijdens het laden?** Mijn voorstel: de bril is uit zolang de powerbank is ingestoken (geen HUD, geen stem), en de draad haal je er weer uit via hetzelfde scherm. Antwoord (19 december): goed.
+- [x] **Hoofdstuk 177: waar open je dat scherm?** Mijn voorstel: powerbank in je hand en rechtsklikken. Of via het G-wiel (dat staat zonder toets, zie "geen standaardtoetsen"). Antwoord (19 december): goed.
+- [x] **Hoofdstuk 179: telt de dikte mee in het gat?** Een 3x3 gat heeft 6 deurblokken (3 links, 3 rechts): sluit hij dan in het midden op een naad? En mag het gat ook 4x4, 2x3 enzovoort blijven (mijn voorstel: ja, links en rechts evenveel)? Antwoord (19 december): elke vorm van 1x1 tot 20x20, ook oneven of ongelijk (zie hoofdstuk 179). Nog open: komen er aparte deurblokken links en rechts van het gat, of is één motor met de muur als behuizing goed? Antwoord (19 december): aparte blokken links en rechts, zoals een laserpoort (zie hoofdstuk 179, opnieuw gebouwd).
+- [x] **Hoofdstuk 179: kunnen oude vault doors in je werelden blijven?** Mijn voorstel: ze krijgen de nieuwe naam en werken door als security door; de dikte verandert dan wel. Antwoord (19 december): goed.
+- [x] **Hoofdstuk 180: wat doen geboeide DLA-soldaten en robots zonder vasthouder?** Nu wurmt een soldaat zich los als niemand hem vasthoudt (30 seconden). Zonder vasthouder bestaat die regel niet meer. Mijn voorstel: ze wurmen zich na dezelfde tijd (instelbaar) nog steeds los, tenzij je ze met een Handcuff Key of door een nieuwe boei vastzet; een robot blijft geboeid tot hij een sleutel krijgt. Klopt dat? Antwoord (19 december): goed.
+- [x] **Hoofdstuk 180: wil je de scanners op 16x16, zoals de lezers, en hoeveel detail?** Mijn voorstel: 16x16 met dezelfde opbouw als de keycardlezer en een simpel maar herkenbaar symbool. Je wilde eerder juist veel detail (kleine pixels); zeg als je een tussenweg wilt (bijvoorbeeld 16x16 voor het blok en alleen in de GUI meer detail). Antwoord (19 december): ja.
+- [x] **Hoofdstuk 183: Browser: wat zoek je en wat vind je?** Mijn voorstel: de zoekbalk filtert de tutorials op woorden (zoek "keycard" en je krijgt de pagina's erover), met een startpagina "IMT BrowsingPower" met logo en zoekbalk in het midden, een terugknop en een lijst met resultaten. Geen echt internet. Klopt dat, of wil je ook tabbladen, een geschiedenis en bladwijzers? **Antwoord (23 december): ja.** Bouw het voorstel: zoekbalk filtert de tutorials, startpagina IMT BrowsingPower, terugknop, resultatenlijst; geen tabs, geschiedenis of bladwijzers.
+- [x] **Hoofdstuk 183: Voorlezen: wat blijft wel gesproken?** Mijn voorstel voor training en drill: het aftellen en "go!" blijven gesproken (korte zinnen), de rapporten (tijd, treffers, afstand tot de kern) en alle uitleg worden stil: alleen tekst en logboek. Klopt dat, of moet ook het aftellen stil? **Antwoord (23 december): niets voorlezen.** Ook het aftellen en "go!" zijn stil bij training en drill: alleen tekst in de HUD en het logboek (bijvoorbeeld via het niveau SETTING).
+- [x] **Hoofdstuk 183: Voorgemaakte programma's: alleen in de showcase?** Ik las "geen voorgemaakte programma's" als: de showcase en de oefening zetten niets meer voor je klaar. Bedoel je ook de sjablonen die je zelf kunt kiezen (hoofdstuk 125, `Tutorials`)? Mijn voorstel: die blijven, want je kiest ze zelf. **Antwoord (23 december): "gewoon niets voorlezen"; ik lees dat als: niets in de oefening wordt gesproken en de showcase zet niets meer voor je klaar. De sjablonen die je zelf kiest blijven (aanname, zeg het als het anders is).**
+
 - [x] **Moeten de getallen uit `ImtBalance.java` naar een configbestand?** Ja, per wereld
       (jouw keuze op 26 september) — `d26a25e`
       120 getallen staan nu in `config/imttech-balance.toml` (kosten, schade, bereik,
@@ -11972,6 +11985,41 @@ GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.
 - [x] **Hoofdstuk 178: wat doet de zeef, en waar komt het filter?** Nu zeeft hij onderdelen uit grind of zand met een mesh. Wat is niet duidelijk: wat erin moet, wat eruit komt, of het filter? Mijn voorstel: een scherm met erin, eruit, filter en voortgang, en een How it works-animatie. Antwoord (19 december): zoals bij Create en Mekanism; uitgewerkt in hoofdstuk 178 (mijn invulling).
 - [x] **Hoofdstuk 178: hoe moet de ijzerketen lopen?** Mijn voorstel: erts in de smelter (stroom), vloeibaar ijzer door een pijp naar de gietvorm, de gietvorm geeft een staaf. Wat werkt nu niet goed voor jou: de volgorde, de bediening, of het zien? Antwoord (19 december): zoals bij Create en Mekanism; uitgewerkt in hoofdstuk 178 (mijn invulling).
 - [x] **Hoofdstuk 178: welke mods nemen we als voorbeeld?** Create (banden, pomp), Mekanism (machines met scherm), Tinkers' Construct (smelter + gietvorm)? Zeg per onderdeel welke. Antwoord (19 december): zoals bij andere mods, zoals Create en Mekanism (zie hoofdstuk 178).
+### 165. Alle structuren opnieuw, veel beter beveiligd (groot)
+
+#### 165b. De bunker van DLA opnieuw (klaar gedeelte)
+
+- [x] **Jouw bouwwereld-aanpassingen van 23 december staan op master (27 december)**: lezers en zenders aan de andere kant van de
+      deuren, `next` in een connector is een verschuiving, de nieuwe waarde in de trap. De bunkertest was rood omdat de kabels
+      niet mee verhuisd waren en de twee kabelcellen in de trap weg waren; die zijn bijgelegd. Alle 822 tests groen.
+- [x] **Bunkertest rood sinds de DLA-hernoeming (22 december, opgelost 22 december)**: `dla_bunker_whole_runs_on_its_own_power` faalt op master (eda5477, ook zonder de Devices-commits van hoofdstuk 140): een I.M.T relay (kamer hatch 6, 10, 1) en de Keycard Readers "Hatch IN" (hatch 1, 2, 2) en "Hatch OUT" (hatch 3, 11, 4) zijn niet aan de kern gekoppeld, terwijl de kern stroom heeft. De enige rode test van 821. Oorzaak: de hernoeming herschreef `dla_bunker/stairs.nbt` met een connectorblok (next: stairs) dat de oude trap niet had, waardoor de trapketen niet meer sloot. Opgelost met het oude trapbestand terug (dae8f89); alle 822 tests groen.
+
+### 177. De powerbank steek je in je bril, met een draad die je sleept (gebouwd, 19 december, versie 2.45, protocol 64)
+
+Jouw wens (showcase 152): de powerbank laadt niet altijd vanzelf op; je steekt hem in de bril, de bril werkt zolang hij laadt niet, en het insteken gaat via een GUI waarin je het draadje er echt naartoe sleept. Nu (hoofdstuk 150) vult een powerbank in je inventaris je bril elke seconde bij.
+
+Mijn lezing: een scherm waar je de powerbank en de bril ziet, en een draad van de powerbank naar de aansluiting van de bril trekt (zoals de kabels in de Groups-app). Zolang hij verbonden is, laadt de bril en doet hij verder niets (geen HUD, geen stem). Een powerbank in je inventaris laadt niet meer vanzelf.
+
+
+GEBOUWD (19 december): een powerbank laadt alleen als de draad in je bril zit. Rechtsklik met de powerbank in je hand opent `PowerBankScreen`: sleep de draad van de powerbank naar de aansluiting van de bril; sleep de stekker bij de bril weg om hem eruit te halen. Zolang hij laadt is de bril uit (geen HUD, geen stem, geen verbruik, zonder laatste zin of uitvalbeeld) en hij gaat er zelf uit als de powerbank leeg is of de bril vol. Eén draad tegelijk. Mijn voorstellen voor vraag 2 en 3 zijn dus gebouwd. Berichten `PowerBankOpenPayload` en `PowerBankPlugPayload` (protocol 64), data component `powerbank_plugged`, test `power_bank_tops_up_glasses` bijgewerkt.
+
+### 179. De vault door wordt een beveiligingsdeur met aparte deurblokken links en rechts, zoals een laserpoort (groot, gebouwd 19 december, versie 2.48)
+
+Jouw wens (showcase 150): geen "vault door" meer maar een security door. Meer een blok zoals de laser doors, met een soepele sluiting, pixel per pixel, en de dikte van een laser-door-paneel. De deur heeft aan beide kanten een deurblok en de panelen schuiven van de zijkanten naar het midden. Een 3x3 heeft dus 6 deurblokken. Vervolg: 3 op elkaar links en 3 op elkaar rechts.
+
+Nu (hoofdstuk 167, `vault`-pakket): een motorblok naast het gat plus panelen van obsidiaan-sterkte, alle maten 1x1 tot 4x4, hij opent op zijn naam, open kost stroom en zonder stroom sluit hij. Mijn bevinding: de motor staat nu aan één kant en de panelen zijn volle blokken; voor de nieuwe deur komen er twee motoren (links en rechts van het gat, op elke 3 hoogte één per kant), de panelen worden dunne schuifdelen (zoals de Laser Door) die per tick een paar pixels bewegen, en het sluiten stopt als iemand in de weg staat. Config: `[vault]` krijgt een schuifsnelheid; de naam Vault Door verhuist naar Security Door in taalbestanden, How it works en showcase.
+
+Mijn lezing: per rij van de opening (of per 3 hoog) een motorblok links en rechts; de panelen zijn dun (de dikte van een Laser Door-paneel) en schuiven vloeiend naar het midden. Naam, stroom, "sluit zonder stroom" en de diagrammen blijven zoals ze zijn. De naam verandert overal van Vault Door naar Security Door.
+
+
+Antwoord (19 december): elke vorm van 1x1 tot 20x20, ook oneven of ongelijk (13x10, 5x3, ...). Gevolg voor het ontwerp: `MAX_SIZE` gaat van 4 naar 20 en de eigenschappen WIDTH en HEIGHT lopen tot 20; de sneak-cyclus langs 400 maten is dan onbruikbaar, dus de maat stel je in op een klein scherm met twee getallen (breed en hoog) in plaats van door te klikken. Een gat van 20x20 is 400 panelen: de bladen tekenen we per rij in één stuk (geen 400 aparte tekeningen), en een paneel dat de motor neerzet gaat per tick in groepen. Bovendien past de maat niet in een blokstand: hij komt in het blok-entity (de blokstand houdt alleen de richting en open of dicht).
+
+Antwoord (19 december, tweede ronde): "bouw het zoals bij een rayshield emitter: per rij bouw je het, het kan van 1 tot 20 blokken ver gaan en moet aan beide kanten staan, de ene gaat max 10 blokken van de rand tot het midden en de ander van de andere kant tot het midden". Aparte blokken dus; oude vault doors blijven werken met hun nieuwe naam.
+
+OPNIEUW GEBOUWD (19 december, versie 2.48): de deurmotor met maat (WIDTH/HEIGHT) is weg. Een deurblok (`VaultDoorBlock`, blok-id `vault_door`) kijkt, net als een laserzender, naar het gat; recht tegenover hem, tot 20 blokken verder, staat een deurblok dat terugkijkt. Ieder schuift een dun blad (2 pixels) van zijn kant tot de helft van het gat (hooguit 10 blokken); de panelen in het gat zijn dun (`AXIS`). Een rij is één paar; een kolom van drie deurblokken links en drie rechts is een deur van drie hoog (zes blokken in totaal). Deurblokken die elkaar raken, en elk paar tegenover elkaar, zijn samen één deur met één naam ("Security door 1", zoals een laserpoort: `Networks.members`, `DeviceNames`); open, dicht, stroom en de diagrammen werken voor de hele deur. Elk open deurblok betaalt zijn eigen stroom (`vaultDoorUpkeep`), dus een grotere deur kost meer; zonder stroom sluit de hele deur. Een gat is dicht als de panelen er staan; iemand in het gat = wachten. Sneak + lege hand zegt hoe breed het gat is of dat de overkant ontbreekt. Een deurblok weghalen haalt de panelen van zijn gat weg. Zonder overkant of verder dan 20 blokken: geen gat, geen panelen. Tests: negen (`VaultDoorGameTests`). Let op: de How it works-scène "The vault door" (`DefenceScenes.vaultDoor`, in de werkboom van een andere sessie) toont nog de oude motor met panelen en moet opnieuw gemaakt worden.
+
+GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal Security Door (de blok-id's blijven `vault_door` en `vault_door_panel`, zodat oude werelden blijven werken). Het paneel is nu een dunne plaat van 2 pixels (`AXIS`, de goede kant op; een oud paneel wordt bij het vullen vervangen). Bij open en dicht schuiven twee bladen (`VaultDoorRenderer`): één vanaf de linkerkant van de opening en één vanaf de rechterkant, elk tot het midden, in `[power] vaultDoorSlideTicks` (30 ticks). Open haalt de panelen meteen weg en de bladen schuiven terug; dicht laat de bladen eerst naar het midden schuiven en zet dan pas de panelen neer (iemand in de weg: wachten, zoals voorheen). Mijn lezing van de zes deurblokken: er is nog steeds één motor (die de naam, de stroom en de diagrammen heeft); de muur aan beide kanten is de behuizing. Aparte behuizingsblokken links en rechts komen er alleen als jij dat wilt (vraag 9). Tests: `vault_door_opens_and_closes_by_name` wacht nu op het schuiven.
+
 ### 180. Uit je showcase-notities van 19 december, 19:39 (gebouwd 19 december)
 
 - [x] **Handboeien: geen lead meer** (showcase 119): "ik wil dat de handcuff lead er niet meer is, ik wil dat je gewoon geboeid wordt maar de persoon niet meer vast hebt". Dus: geen vasthouder, geen ketting naar de handen van de ander, geen handen-vooruit-pose voor wie vasthoudt. Je boeit iemand en klaar; de geboeide loopt vrij rond met zijn handen op de rug. Wat vervalt: `Handcuffs.toggleHold`, de `holder` in `Handcuffs.State`, het stuk ketting in `CuffRenderer`, de pose `CuffArmPoses.HOLDING`, en in de config `holdDistance` en `letGo`. Los komt hij met een Handcuff Key of door lang sluipen (zoals nu). GEBOUWD: `toggleHold`, de vasthouder-logica, `hold()`, het stuk ketting in `CuffRenderer` en de handen-vooruit-pose zijn weg (`State.holder` blijft in het opgeslagen formaat, maar is altijd leeg); rechtsklik met de boeien op een geboeide doet niets; een soldaat wurmt zich na `struggleSeconds` los (jouw antwoord: goed); `holdDistance` en `letGo` zijn geen instellingen meer. Tests bijgewerkt.
@@ -11994,3 +12042,71 @@ De vault door heeft een eigen sleepgeluid voor open en dicht, met ondertitels en
 - [x] **LEESMIJ en showcase** (22 december, `0b3e2cc`): LEESMIJ heeft de sectie "Security door (de vault door)" met het geluid; de showcase "Vault door" noemt het sleepgeluid. Wie de showcase al zag, moet "Vault door" uit `showcase-gezien.json` halen (dat bestand zit niet in git) om hem weer als nieuw te zien.
 - [ ] **Beluisteren**: het geluid is nog niet in het spel beluisterd; staat in `plan_open.md` als hoofdstuk 182.
 
+
+### 137. Robots en drones zien je alleen met een Scan die hun code leest (17 november)
+
+Jouw wens: "Kun je zorgen dat drones of robots je nooit spotten tenzij in hun code een scan pin word gebruikt en ze in de
+range staan, maak de scan range ook veel groter (30 blokken) en in elke richting: voor links recht onder en boven, niet
+achter." Je antwoorden op mijn vragen: de code moet de Scan echt **lezen** (ergens staat `read(scanPin)`; alleen
+`scanPin = pin(1)` bovenaan is niet genoeg); "de dingen when spotted moeten weg, het oogje komt er enkel bij een
+scanpin"; de hoofden blijven verschillen; alleen robots en drones met code (raiddrones, de oude patrouilledrones van de
+kern, DLA-soldaten en torentjes blijven zoals ze waren); een lichaam zien gaat ook via de Scan, horen blijft.
+
+- [x] **Wat er mis was.** Een robot of drone zonder Scan-module zag iedereen (`BotPins.targets` gaf dan gewoon wie hij
+      zag), en zijn meter liep vol zodra zijn programma draaide, ook als dat programma niets met de Scan deed: dan hing
+      er een oogje en een "?" of "!" boven bijvoorbeeld een mijnrobot.
+- [x] **Alleen met een Scan die de code leest** (`BotPins.scanWorks`): op een pin zit een Scan-module, die staat aan, en
+      het programma leest die pin. `ScanReads` ziet dat meteen aan de code: `read(1)`, `read(pin(1))`, of `read(scanPin)`
+      met `scanPin = pin(1)` (of `= 1`) bovenaan of in een when; ook in een def die je nooit gebruikt, of in een naam
+      bovenaan. Een pinnummer dat pas tijdens het draaien uitgerekend wordt (`read(p)` met p uit een lus of een def),
+      telt vanaf de eerste keer dat die read echt draait (`BotBrain.facts` → `BotPins.noteRead`; een read vanuit de code
+      van de mod zelf, zoals in een test, telt niet). Zonder zo'n Scan: geen meter, geen oogje en geen ? of ! (het oogje
+      komt er alleen bij een gelezen scan pin), `read(facePin)` is `""`, zijn wapens hebben geen doel (ze schieten recht
+      vooruit, zoals al zonder Scan-module; het logboek zegt één keer per minuut "its program never reads its Scan
+      (read(scanPin)), so it sees nobody and fires straight ahead"), `aim()` richt op niemand, en `when body_seen:`
+      begint niet. `when heard:` blijft zoals het was: dat zijn zijn oren, geen Scan.
+- [x] **30 blokken, de hele voorkant** (`BotSense.FRONT_HALF`, 90 graden opzij, plat gemeten): voor, links, rechts,
+      recht boven en recht onder hem; nooit achter hem. Per hoofd: Commando 30, Trainer 26, Battle 22, Super Battle 26
+      (was 14, 12, 10 en 12); een drone 30 (was 16). Geen hoofd kijkt nog rondom (de Trainer en de drone deden dat). In
+      de config heten ze `headScanReach` en `droneScanReach`: nieuwe namen, zodat ook een bestaand configbestand de nieuwe
+      getallen krijgt (een oud getal onder de oude naam laat NeoForge vallen; `headScanAngle` en `droneScanAngle` zijn
+      weg). Richt hij met `aim(x, y, z)` op een plek, dan kijkt zijn Scan die kant op (daar staat zijn hoofd dan ook).
+- [x] **Hij schiet niet in het wilde weg op wie te ver staat.** Een schot gaat 24 blokken (`SHOT_RANGE`, niet veranderd),
+      zijn Scan kijkt nu tot 30. Ziet hij alleen iemand die verder staat dan zijn wapen reikt, dan wacht hij
+      (`BotShot.inReach`); eerst schoot hij dan recht vooruit.
+- [x] **`when spotted:` is weg**, met `target.name` en `target.x/y/z`. Een programma kijkt zelf met `if read(scanPin):`
+      (meteen waar), en `robot.alert` / `drone.alert` zegt hoe ver zijn meter is (alleen met een gelezen Scan, anders 0).
+      Nieuwe code met `when spotted:` geeft bij Check "when spotted: is gone: a robot or drone only sees players with a
+      Scan its code reads. Put scanPin = pin(1) at the top and use if read(scanPin): in a when"; `target.x` zegt dat het
+      met when spotted verdween. `spotted` blijft een bezet woord. Een **oud programma blijft laden**
+      (`CodeUpgrade.spotted`): die hele when wordt commentaar (`# ` ervoor), met twee regels uitleg erboven, en zijn
+      blokjes vallen weg (`LogicGraph.load`), zodat code en blokjes nog bij elkaar passen en er geen losse blokjes
+      blijven liggen. De rest van het programma doet wat het deed. Een template op je pc wordt net zo omgezet.
+- [x] **DLA's toren** (`TowerRobots`, `TowerDrones`): nieuwe programma's die hun Scan lezen. Elke halve seconde kijken
+      ze (`def look()`); is hun meter vol, dan gaat de laser van een robot aan en melden ze één keer "contact" (pas
+      opnieuw als hun meter weer leeg was: elke melding stuurt de hele toren op pad). Zolang hun Scan iemand ziet, lopen
+      of vliegen ze niet verder, zodat ze je voor zich houden. Robots en drones die al in een oude wereld staan (ook
+      gehackte, die nog DLA's code draaien) krijgen het nieuwe programma bij het laden en als ze uit een item komen
+      (`BotEntity.refreshTowerProgram`, `TowerRobots.upgrade`, `TowerDrones.upgrade`): herkend aan de naam en de eerste
+      regel ("# DLA's guards:" / "# DLA's drones:", ook de oude kopregels met "Biebia"); een programma dat je zelf schreef, raakt dat nooit. Zonder dat
+      zag een oude torenbot niemand meer, en schoot een oude torendrone om de anderhalve seconde recht vooruit.
+- [x] **Uitleg**: Help in de app Logic (de regel `spotted` is weg; in de plaats `every(1) + read(scanPin)`, "Instead of
+      when spotted: look every second"; de uitleg bij de Scan wordt "true if it sees a player in front; never read:
+      nobody"; met de breedtes van het lettertype nagerekend: past op de twee regels onder het paneel), de uitleg van
+      `robot.alert`, de tooltip van de Scan-module ("if its program reads it: read(scanPin)") en van een hoofd ("Head: its
+      Scan sees 30 blocks far (front half, never behind)"), How it works (wat elk onderdeel doet, Friend or stranger, de
+      drone, de training) en LEESMIJ.
+- [x] **Tests**: 827 game tests groen (27 december), onder andere: alleen een gelezen scan pin telt, opzij, boven en achter,
+      wachten op wie verder dan 24 blokken staat, oude torenprogramma's met beide kopregels. Geen test voor net buiten 30
+      blokken (de testarena is daarvoor te klein). De test raid_starts_outside_a_base houdt nu zelf de chunk van zijn drone
+      geladen (die tikte niet, afhankelijk van waar de arena lag). Showcase: "Robots only see you with a Scan".
+- **Geen nieuwe versie**: een verandering van wat er al was (op master gezet bij 2.53). Het netwerkprotocol is niet veranderd.
+- **Nog niet in het spel bekeken** (zie "Nog nooit in het spel bekeken").
+
+Mijn invullingen (zeg het als je iets anders wil): "leest" betekent dat `read(...)` op die pin in de code staat (ook in een
+def die je nooit gebruikt), met het vangnet voor een uitgerekend pinnummer; zonder gelezen Scan schieten wapens recht
+vooruit (zoals al zonder Scan-module), en het logboek zegt waarom; wie verder dan 24 blokken staat, wordt niet beschoten
+(hij wacht); de meter (`robot.alert`, het oogje) loopt zoals vroeger, alleen nog met een gelezen Scan, en met het grotere
+bereik loopt hij op dezelfde afstand sneller vol (een Commando op 10 blokken: 3,3 in plaats van 6 seconden); een nieuw
+programma begint met een lege meter; DLA's robots zetten hun laser pas aan als hun meter vol is (zoals vroeger bij
+when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte torenbots krijgen het nieuwe programma.

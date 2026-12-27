@@ -9,7 +9,7 @@ import net.minecraft.util.RandomSource;
  *
  * Elk onderdeel doet een beetje iets anders (de getallen staan in de config onder {@code [robots]}, één
  * per stijl): het lijf geeft leven, pantser en batterij, de benen de snelheid, de armen hoe snel hij
- * schiet, en het hoofd hoe ver en hoe breed hij kijkt.
+ * schiet, en het hoofd hoe ver zijn Scan kijkt (sinds hoofdstuk 137 altijd de voorste helft, voor elk hoofd).
  */
 public record RobotParts(RobotStyle head, RobotStyle body, RobotStyle arms, RobotStyle legs) {
     /** Een robot zonder bijzondere keuze: helemaal Battle. */
@@ -74,14 +74,12 @@ public record RobotParts(RobotStyle head, RobotStyle body, RobotStyle arms, Robo
         return value(ImtConfig.Robots.ARMS_FIRE_INTERVAL, arms);
     }
 
-    /** Hoe ver hij ziet (blokken): van het hoofd. */
+    /**
+     * Hoe ver zijn Scan kijkt (blokken): van het hoofd. Hoe breed hangt niet meer van het hoofd af (hoofdstuk 137): elke
+     * Scan ziet de voorste helft, nooit achter zich (BotSense.FRONT_HALF).
+     */
     public double scanRange() {
-        return value(ImtConfig.Robots.HEAD_SCAN_RANGE, head);
-    }
-
-    /** Hoe breed hij kijkt (graden; 360 = rondom): van het hoofd. */
-    public double scanAngle() {
-        return value(ImtConfig.Robots.HEAD_SCAN_ANGLE, head);
+        return value(ImtConfig.Robots.HEAD_SCAN_REACH, head);
     }
 
     /** Het getal voor deze stijl uit een lijst van de config (te kort? dan het laatste getal). */

@@ -14,9 +14,12 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Wat een robot ziet (hoofdstuk 24): de zintuigen achter de modules Scan en Distance.
  * <ul>
- *   <li><b>Scan</b>: de spelers binnen het bereik en de kijkhoek van zijn hoofd (zie RobotParts.scanRange en
- *       scanAngle; een Trainer-hoofd kijkt rondom), met niets ertussen: niet door muren. Spelers in creative of
- *       die alleen toekijken (spectator) ziet hij niet, net als monsters en torentjes.</li>
+ *   <li><b>Scan</b>: de spelers binnen het bereik van zijn hoofd (zie RobotParts.scanRange; een drone: zie
+ *       GuardDroneEntity), alleen aan de voorkant, met niets ertussen: niet door muren. Hoofdstuk 137 (jouw wens: "in elke
+ *       richting: voor, links, rechts, onder en boven, niet achter"): hij ziet de hele voorste helft, dus ook recht boven
+ *       en recht onder zich, maar nooit iets achter zich; geen hoofd kijkt nog rondom. Of hij überhaupt kijkt, beslist
+ *       BotPins: alleen met een Scan die zijn programma leest ({@code read(scanPin)}). Spelers in creative of die alleen
+ *       toekijken (spectator) ziet hij niet, net als monsters en torentjes.</li>
  *   <li><b>Distance</b>: hoeveel blokken het is tot wat recht voor hem staat (een blok, een speler, een dier),
  *       op de hoogte van zijn sensor (een robot: heuphoogte). Een muur in het blok vlak voor hem is 1; niets binnen {@link #MAX_DISTANCE} blokken is
  *       {@link #NOTHING}.</li>
@@ -29,13 +32,20 @@ public final class BotSense {
     public static final int MAX_DISTANCE = 16;
     /** Wat de afstandssensor zegt als er niets is. */
     public static final double NOTHING = 99;
+    /**
+     * Hoofdstuk 137: zo ver opzij kijkt een Scan, in graden van recht vooruit (plat gemeten): 90 is tot recht links en
+     * recht rechts, dus de hele voorste helft. Omhoog en omlaag telt niet mee: recht boven of onder hem ziet hij ook.
+     */
+    public static final double FRONT_HALF = 90;
 
-    /** De spelers die deze robot nu ziet, de dichtste eerst. */
-    public static List<Player> seen(Bot bot) {
+    /**
+     * De spelers die deze robot nu ziet als hij in deze richting kijkt (yaw, zoals zijn hoofd), de dichtste eerst. Of
+     * zijn Scan werkt (een Scan-module die aan staat en die zijn programma leest), kijkt BotPins eerst na.
+     */
+    public static List<Player> seen(Bot bot, float yaw) {
         double range = bot.scanRange();
-        double half = bot.scanAngle() / 2.0;
         Vec3 eye = bot.getEyePosition();
-        Vec3 look = Vec3.directionFromRotation(0, bot.getYHeadRot());
+        Vec3 look = Vec3.directionFromRotation(0, yaw);
         List<Player> seen = new ArrayList<>();
         for (Player player : bot.level().players()) {
             if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
@@ -45,8 +55,8 @@ public final class BotSense {
             if (to.lengthSqr() > range * range) {
                 continue;
             }
-            if (half < 180 && angle(look, to) > half) {
-                continue;
+            if (angle(look, to) > FRONT_HALF) {
+                continue; // achter hem
             }
             if (!bot.hasLineOfSight(player)) {
                 continue;

@@ -189,8 +189,15 @@ public class GuardRobotEntity extends BotEntity {
         net.minecraft.nbt.CompoundTag program = com.senne.imttech.logic.LockedPrograms.fromItem(
                 level() instanceof net.minecraft.server.level.ServerLevel server ? server : null, data.program());
         brain.setProgram(program.isEmpty() ? null : LogicProgram.load(program));
+        refreshTowerProgram(); // hoofdstuk 137: een opgepakte torenrobot met DLA's oude programma
         setAmmo(data.ammo());
         updateState(false);
+    }
+
+    /** Hoofdstuk 137: DLA's oude "Tower guard" wordt het nieuwe, dat zijn Scan leest (zie TowerRobots.upgrade). */
+    @Override
+    protected @Nullable LogicProgram newerTowerProgram(LogicProgram program) {
+        return TowerRobots.upgrade(program);
     }
 
     /** Wat er in zijn item komt als je hem oppakt (zijn programma, kogels en schade gaan mee). */
@@ -268,15 +275,10 @@ public class GuardRobotEntity extends BotEntity {
         return isSteppingOut();
     }
 
-    /** Hoe ver hij kijkt: van zijn hoofd. */
+    /** Hoe ver zijn Scan kijkt: van zijn hoofd (altijd alleen de voorste helft, hoofdstuk 137). */
     @Override
     public double scanRange() {
         return parts().scanRange();
-    }
-
-    @Override
-    public double scanAngle() {
-        return parts().scanAngle();
     }
 
     /** Hoe snel hij opnieuw schiet: van zijn armen. */

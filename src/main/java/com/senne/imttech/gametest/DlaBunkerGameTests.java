@@ -144,12 +144,14 @@ public final class DlaBunkerGameTests {
         int stairs = (int) plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).count();
         List<SpinePlan.Placed> extra = plan.stream().filter(p -> p.room().equals("corridor") && p.side() && !p.keep().isEmpty()).toList();
         check(stairs >= 1 && extra.size() == 1, "alleen de eerste trap hangt een gang aan zich (geen stapeling): " + extra.size() + " voor " + stairs + " trappen");
-        // De kamer na de eerste trap begint op de offset van "next" (en niet meer op de out van de regels).
+        // De kamer na de eerste trap begint op de gewone plek (in/out van de regels), verschoven met de offset van "next".
         SpinePlan.Placed lastStairs = plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).findFirst().orElseThrow();
         SpinePlan.Placed after = plan.get(plan.indexOf(lastStairs) + 1);
         Vec3i afterSize = sizeOf.apply(after.room());
         BlockPos entry = after.pos().offset((afterSize.getX() - 1) / 2, after.room().equals("stairs") ? 9 : 1, 0);
-        check(entry.equals(lastStairs.pos().offset(at).offset(0, -2, 7)), "de volgende kamer moet op de offset van next beginnen: " + entry);
+        Vec3i stairsSize = sizeOf.apply("stairs");
+        BlockPos normal = lastStairs.pos().offset((stairsSize.getX() - 1) / 2, 1, stairsSize.getZ()); // out = 1 van de trap
+        check(entry.equals(normal.offset(0, -2, 7)), "de volgende kamer moet op de standaardplek + offset van next beginnen: " + entry);
         check(!plain.equals(plan), "het plan moet door de connector veranderen");
         // De gang die erin steekt: haar lucht blijft binnen de kubus van de eerdere kamers weg (KeepAir).
         check(!extra.getFirst().keepBoxes(plan, sizeOf).isEmpty(), "keepBoxes is leeg");

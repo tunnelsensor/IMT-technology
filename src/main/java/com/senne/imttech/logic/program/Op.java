@@ -42,9 +42,13 @@ public enum Op {
      */
     ORDERED(Kind.TRIGGER, "ordered", Arg.TEXT, Arg.NONE, "The server gives this robot (or drone) an order with order(...). An RC car: "
             + "its Storage Interface asks it to fetch (when ordered(\"fetch\"):) or to store (when ordered(\"store\"):) an item"),
-    /** Hoofdstuk 60: de zintuigen van een bewaker, voor je eigen robots en drones (zie bot/BotAlert). */
+    /**
+     * Hoofdstuk 60: de zintuigen van een bewaker, voor je eigen robots en drones (zie bot/BotAlert). {@code when spotted:}
+     * hoorde erbij tot hoofdstuk 137 (jouw antwoord: "de dingen when spotted moeten weg"): een robot ziet je nu alleen met
+     * een Scan die zijn code leest, met {@code read(scanPin)}. Een oud programma krijgt zijn {@code when spotted:} als
+     * commentaar (CodeUpgrade), en in nieuwe code zegt de controle wat je in de plaats schrijft (ScriptParser).
+     */
     HEARD(Kind.TRIGGER, "heard", Arg.NONE, Arg.NONE, "The robot (or drone) hears a noise: a shot, an explosion, a block, running, a door or a fall (sound.x/y/z, sound.kind)"),
-    SPOTTED(Kind.TRIGGER, "spotted", Arg.NONE, Arg.NONE, "The robot (or drone) watched a player long enough to be sure: its meter is full (target.name, target.x/y/z)"),
     BODY_SEEN(Kind.TRIGGER, "body_seen", Arg.NONE, Arg.NONE, "The robot (or drone) sees a body: a fallen soldier, a handcuffed one or a downed robot (body.x/y/z)"),
     /** {@code when message("intruder"):} (hoofdstuk 23): een robot stuurt de server een bericht met send(...). */
     MESSAGE(Kind.TRIGGER, "message", Arg.TEXT, Arg.NONE, "One of your robots or drones sends this message with send(...)"),
@@ -586,7 +590,7 @@ public enum Op {
             case EVERY -> kind != ProgramKind.CAR;
             // Hoofdstuk 113: een RC Car krijgt zijn opdrachten van een Storage Interface (when ordered("fetch"):).
             case STARTED, FORWARD, BACK, TURN_LEFT, TURN_RIGHT, STOP, ORDERED -> kind.onBot() || kind == ProgramKind.CAR;
-            case HEARD, SPOTTED, BODY_SEEN, GOTO, CHARGE, WRITE, AIM -> kind.onBot();
+            case HEARD, BODY_SEEN, GOTO, CHARGE, WRITE, AIM -> kind.onBot();
             // Hoofdstuk 133: malware stuurt naar wie hem maakte.
             case SEND -> kind.onBot() || kind == ProgramKind.MALWARE;
             case INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD -> kind == ProgramKind.MALWARE;

@@ -32,7 +32,7 @@ per tick) 3 rood (zie hoofdstuk 14, stap 2). Voor de release blijven de standaar
 **Publiceren:** klaar voor CurseForge (17 oktober), onder **All Rights Reserved** (sinds 11 november, daarvoor
 MIT): de beschrijving, het logo, de changelog en een stappenplan staan in `publish/` (begin bij
 `publish/HOE-PUBLICEREN.md`).
-Alles zelf bekijken: `python tools/showcase.py` laat alle 139 functies één voor één zien (of een
+Alles zelf bekijken: `python tools/showcase.py` laat alle functies één voor één zien (of een
 stukje: `--vanaf 30 --tot 34`), met een
 pauze tussen elke functie om notities te maken (zie LEESMIJ.md, hoofdstuk 7).
 Wat je moet *zien*, controleer ik met `gradlew runVisualCheck`: het spel start zelf, bouwt een
@@ -44,14 +44,6 @@ Alleen een stuk fotograferen kan ook: `gradlew runVisualCheck -Ponly=satellite` 
 ---
 
 ## Nog te doen, in deze volgorde
-
-### 140. Kleine dingen uit jouw lijst van 19 november
-
-Aanpassingen, geen nieuwe systemen. De bugs staan bij 139; de grote dingen bij 141 t/m 155.
-
-- [ ] **Spydrone-rapport op de core**: het rapport van je spydrone komt op de core, en je kunt het daar terugkijken (hoofdstuk 155). Zoveel als je wilt, net als de logs; ze nemen MB/GB in.
-      Blijft open: dit hoort bij hoofdstuk 155 (één rapportsysteem op de core, voor de training en de spydrone samen).
-- [x] **Device-tab: IP en MAC overzichtelijk** (GEBOUWD 22 december): in Devices staan het private IP en het MAC-adres als eigen kolommen naast NAME, WHERE en STATUS (de tooltip is weg); het venster is 500 breed. Een apparaat zonder adres (zoals een forward van een andere kern) toont een streepje. Geen nieuwe versie (aanpassing).
 
 ### 156. Lag in je basis (20 november)
 
@@ -127,39 +119,8 @@ Jouw antwoorden (3 december):
 
 Stappen:
 - [ ] Opruimen: de oude bunker uit de bouwwereld, de tests op de nieuwe bunker.
-- [x] **Bunkertest rood sinds de DLA-hernoeming (22 december, opgelost 22 december)**: `dla_bunker_whole_runs_on_its_own_power` faalt op master (eda5477, ook zonder de Devices-commits van hoofdstuk 140): een I.M.T relay (kamer hatch 6, 10, 1) en de Keycard Readers "Hatch IN" (hatch 1, 2, 2) en "Hatch OUT" (hatch 3, 11, 4) zijn niet aan de kern gekoppeld, terwijl de kern stroom heeft. De enige rode test van 821. Oorzaak: de hernoeming herschreef `dla_bunker/stairs.nbt` met een connectorblok (next: stairs) dat de oude trap niet had, waardoor de trapketen niet meer sloot. Opgelost met het oude trapbestand terug (dae8f89); alle 822 tests groen.
 
-**Tweede ronde (5 tot 11 december, versie 2.32)**, jouw feedback in 13 punten:
-### 177. De powerbank steek je in je bril, met een draad die je sleept (gebouwd, 19 december, versie 2.45, protocol 64)
-
-Jouw wens (showcase 152): de powerbank laadt niet altijd vanzelf op; je steekt hem in de bril, de bril werkt zolang hij laadt niet, en het insteken gaat via een GUI waarin je het draadje er echt naartoe sleept. Nu (hoofdstuk 150) vult een powerbank in je inventaris je bril elke seconde bij.
-
-Mijn lezing: een scherm waar je de powerbank en de bril ziet, en een draad van de powerbank naar de aansluiting van de bril trekt (zoals de kabels in de Groups-app). Zolang hij verbonden is, laadt de bril en doet hij verder niets (geen HUD, geen stem). Een powerbank in je inventaris laadt niet meer vanzelf.
-
-- [ ] Open: zie vragen 2 en 3.
-
-GEBOUWD (19 december): een powerbank laadt alleen als de draad in je bril zit. Rechtsklik met de powerbank in je hand opent `PowerBankScreen`: sleep de draad van de powerbank naar de aansluiting van de bril; sleep de stekker bij de bril weg om hem eruit te halen. Zolang hij laadt is de bril uit (geen HUD, geen stem, geen verbruik, zonder laatste zin of uitvalbeeld) en hij gaat er zelf uit als de powerbank leeg is of de bril vol. Eén draad tegelijk. Mijn voorstellen voor vraag 2 en 3 zijn dus gebouwd. Berichten `PowerBankOpenPayload` en `PowerBankPlugPayload` (protocol 64), data component `powerbank_plugged`, test `power_bank_tops_up_glasses` bijgewerkt.
-
-### 179. De vault door wordt een beveiligingsdeur met aparte deurblokken links en rechts, zoals een laserpoort (groot, gebouwd 19 december, versie 2.48)
-
-Jouw wens (showcase 150): geen "vault door" meer maar een security door. Meer een blok zoals de laser doors, met een soepele sluiting, pixel per pixel, en de dikte van een laser-door-paneel. De deur heeft aan beide kanten een deurblok en de panelen schuiven van de zijkanten naar het midden. Een 3x3 heeft dus 6 deurblokken. Vervolg: 3 op elkaar links en 3 op elkaar rechts.
-
-Nu (hoofdstuk 167, `vault`-pakket): een motorblok naast het gat plus panelen van obsidiaan-sterkte, alle maten 1x1 tot 4x4, hij opent op zijn naam, open kost stroom en zonder stroom sluit hij. Mijn bevinding: de motor staat nu aan één kant en de panelen zijn volle blokken; voor de nieuwe deur komen er twee motoren (links en rechts van het gat, op elke 3 hoogte één per kant), de panelen worden dunne schuifdelen (zoals de Laser Door) die per tick een paar pixels bewegen, en het sluiten stopt als iemand in de weg staat. Config: `[vault]` krijgt een schuifsnelheid; de naam Vault Door verhuist naar Security Door in taalbestanden, How it works en showcase.
-
-Mijn lezing: per rij van de opening (of per 3 hoog) een motorblok links en rechts; de panelen zijn dun (de dikte van een Laser Door-paneel) en schuiven vloeiend naar het midden. Naam, stroom, "sluit zonder stroom" en de diagrammen blijven zoals ze zijn. De naam verandert overal van Vault Door naar Security Door.
-
-- [ ] Open: zie vragen 9 en 10.
-
-Antwoord (19 december): elke vorm van 1x1 tot 20x20, ook oneven of ongelijk (13x10, 5x3, ...). Gevolg voor het ontwerp: `MAX_SIZE` gaat van 4 naar 20 en de eigenschappen WIDTH en HEIGHT lopen tot 20; de sneak-cyclus langs 400 maten is dan onbruikbaar, dus de maat stel je in op een klein scherm met twee getallen (breed en hoog) in plaats van door te klikken. Een gat van 20x20 is 400 panelen: de bladen tekenen we per rij in één stuk (geen 400 aparte tekeningen), en een paneel dat de motor neerzet gaat per tick in groepen. Bovendien past de maat niet in een blokstand: hij komt in het blok-entity (de blokstand houdt alleen de richting en open of dicht).
-
-Antwoord (19 december, tweede ronde): "bouw het zoals bij een rayshield emitter: per rij bouw je het, het kan van 1 tot 20 blokken ver gaan en moet aan beide kanten staan, de ene gaat max 10 blokken van de rand tot het midden en de ander van de andere kant tot het midden". Aparte blokken dus; oude vault doors blijven werken met hun nieuwe naam.
-
-OPNIEUW GEBOUWD (19 december, versie 2.48): de deurmotor met maat (WIDTH/HEIGHT) is weg. Een deurblok (`VaultDoorBlock`, blok-id `vault_door`) kijkt, net als een laserzender, naar het gat; recht tegenover hem, tot 20 blokken verder, staat een deurblok dat terugkijkt. Ieder schuift een dun blad (2 pixels) van zijn kant tot de helft van het gat (hooguit 10 blokken); de panelen in het gat zijn dun (`AXIS`). Een rij is één paar; een kolom van drie deurblokken links en drie rechts is een deur van drie hoog (zes blokken in totaal). Deurblokken die elkaar raken, en elk paar tegenover elkaar, zijn samen één deur met één naam ("Security door 1", zoals een laserpoort: `Networks.members`, `DeviceNames`); open, dicht, stroom en de diagrammen werken voor de hele deur. Elk open deurblok betaalt zijn eigen stroom (`vaultDoorUpkeep`), dus een grotere deur kost meer; zonder stroom sluit de hele deur. Een gat is dicht als de panelen er staan; iemand in het gat = wachten. Sneak + lege hand zegt hoe breed het gat is of dat de overkant ontbreekt. Een deurblok weghalen haalt de panelen van zijn gat weg. Zonder overkant of verder dan 20 blokken: geen gat, geen panelen. Tests: negen (`VaultDoorGameTests`). Let op: de How it works-scène "The vault door" (`DefenceScenes.vaultDoor`, in de werkboom van een andere sessie) toont nog de oude motor met panelen en moet opnieuw gemaakt worden.
-
-GEBOUWD (19 december, eerste ronde, zonder jouw antwoorden): de deur heet overal Security Door (de blok-id's blijven `vault_door` en `vault_door_panel`, zodat oude werelden blijven werken). Het paneel is nu een dunne plaat van 2 pixels (`AXIS`, de goede kant op; een oud paneel wordt bij het vullen vervangen). Bij open en dicht schuiven twee bladen (`VaultDoorRenderer`): één vanaf de linkerkant van de opening en één vanaf de rechterkant, elk tot het midden, in `[power] vaultDoorSlideTicks` (30 ticks). Open haalt de panelen meteen weg en de bladen schuiven terug; dicht laat de bladen eerst naar het midden schuiven en zet dan pas de panelen neer (iemand in de weg: wachten, zoals voorheen). Mijn lezing van de zes deurblokken: er is nog steeds één motor (die de naam, de stroom en de diagrammen heeft); de muur aan beide kanten is de behuizing. Aparte behuizingsblokken links en rechts komen er alleen als jij dat wilt (vraag 9). Tests: `vault_door_opens_and_closes_by_name` wacht nu op het schuiven.
-
-### 180. Uit je showcase-notities van 19 december, 19:39 (gebouwd 19 december)
-
+**Tweede ronde (5 tot 11 december, versie 2.32)**, jouw feedback in 13 punten: gebouwd en op master.
 
 ### 182. Vault door: het sleepgeluid beluisteren (22 december)
 
@@ -167,11 +128,26 @@ Het geluid is gebouwd en gemerged (zie `plan_done.md`), maar niemand heeft het g
 
 - [ ] **Beluisteren in het spel**: zet de Security door in de showcase ("Vault door") of je eigen wereld en luister naar open en dicht: een lage motor, schuren en een klonk na 1,5 s; bij dicht ook een hoge klik. Klinkt het te hard, te zwaar of te kort, zeg het: de geluiden komen uit `tools/generate_sounds.py` (`py -3.12 tools/generate_sounds.py vault_door_open vault_door_close`) en de luidheid staat in `VaultDoorBlock.sound()` (nu 1,2).
 
+### 183. Uit je showcase-notities van 23 december, 17:10 (nog niet gebouwd: coderen doet een andere sessie)
+
+Drie notities (feature 75, 97 en 100). Ik heb ze met de code vergeleken: geen is al gebouwd.
+
+- [ ] **Browser (75): echt een browser, genaamd IMT BrowsingPower.** Nu is `BrowserApp` een lijst tutorials links met één voorbeeld rechts, zonder zoekbalk. Wens: een zoekbalk waar je iets in typt zoals in Chrome, en de app heet IMT BrowsingPower. Antwoord: zie plan_done.md, Open vragen (zoekbalk over de tutorials, startpagina, terugknop, resultaten).
+- [ ] **Training (97): rapporten en info niet meer voorlezen.** Nu gaat alles van `Training.java` (aftellen, "go!", het rapport) als INFO/WARNING-melding naar de bril, en die spreekt I.M.T uit. Alleen het niveau SETTING is stil (`ImtMessagePayload.Level.spoken()`). Voorstel: rapporten en uitleg stil (alleen tekst in de HUD en het logboek), beantwoord: niets voorlezen, ook het aftellen en "go!" niet.
+- [ ] **Break-in drill (100): ook niet alles voorlezen, en geen voorgemaakte programma's.** Zelfde stilte voor de oefenmeldingen. En de showcase zet nu zelf een diagram "Drill" op de kern (`ShowcaseFeatures.buildDrill`, `when training_started(...)`): dat moet weg. Je maakt het zelf in je core-programmering, en de uitleg zegt dat in plaats van het er al te hebben staan.
+
+
+### 133. Stilgelegd: staat niet op master
+
+- [ ] **133, malware** (tak `feature/malware-133`, commit 0807d9c): gebouwd maar niet nagekeken genoeg (34 punten open). Pas verder als jij dat kiest.
+
 ## Nog nooit in het spel bekeken
 
 De automatische tests draaien zonder beeld: ze controleren wat er gebeurt, niet hoe het
 eruitziet. Dit is gebouwd maar door mij nooit gezien. Laat het weten als iets er raar uitziet.
 
+- [ ] **Robots zien je alleen met een Scan (hoofdstuk 137)**: met tests gecontroleerd, niet in het spel gezien. Probeer de
+      showcase "Robots only see you with a Scan": alleen de robot die zijn Scan leest krijgt een ? en !.
 - [ ] **JEI en de werkbanken (hoofdstuk 153)**: alleen met tests gecontroleerd (JEI draait wel mee in de dev-omgeving, maar ik kan het scherm niet openen). Probeer met JEI erbij: (1) zoek Polymer en druk op R: staat de Polymerizer erbij met kool + water? (2) zoek een gun-onderdeel en druk op R: staat de Gunsmith Table erbij, en passen de vakjes en de pijl? (3) zoek een vest of plate: de Armor Workbench? (4) Copper Wire: de Crusher? (5) druk bij een Electric Furnace op U: zie je de smeltrecepten? (6) Reloading Bench op U: staat er een korte uitleg?
 - [ ] **Een f-tekst in een when-regel (hoofdstuk 135)**: met tests gecontroleerd, niet in het spel gezien. Probeer: (1) zet
       bovenaan `room = "Lab"` en daaronder `when keycard(f"{room} door"):` met `accept()`: werkt je lezer "Lab door"? (2)
@@ -585,15 +561,7 @@ Opgevallen in de showcase (door mij, op screenshots; nog uitzoeken):
       Jouw woorden: "al de attachments die in de game zitten mogen er wel opgezet worden"
       Mijn voorstel: de demper op de loop, de tweepoot onder de loop (één plek met de grip, je kiest er één), de verlengbuis achter de loop, op elk lasergeweer. Klopt dat, of zit het ergens anders?
 
-**Uit jouw lijst van 27 november** (hoofdstuk 162 t/m 167):
 
-- [ ] **Hoofdstuk 177: werkt de bril helemaal niet tijdens het laden?** Mijn voorstel: de bril is uit zolang de powerbank is ingestoken (geen HUD, geen stem), en de draad haal je er weer uit via hetzelfde scherm. Antwoord (19 december): goed.
-- [ ] **Hoofdstuk 177: waar open je dat scherm?** Mijn voorstel: powerbank in je hand en rechtsklikken. Of via het G-wiel (dat staat zonder toets, zie "geen standaardtoetsen"). Antwoord (19 december): goed.
-- [ ] **Hoofdstuk 179: telt de dikte mee in het gat?** Een 3x3 gat heeft 6 deurblokken (3 links, 3 rechts): sluit hij dan in het midden op een naad? En mag het gat ook 4x4, 2x3 enzovoort blijven (mijn voorstel: ja, links en rechts evenveel)? Antwoord (19 december): elke vorm van 1x1 tot 20x20, ook oneven of ongelijk (zie hoofdstuk 179). Nog open: komen er aparte deurblokken links en rechts van het gat, of is één motor met de muur als behuizing goed? Antwoord (19 december): aparte blokken links en rechts, zoals een laserpoort (zie hoofdstuk 179, opnieuw gebouwd).
-- [ ] **Hoofdstuk 179: kunnen oude vault doors in je werelden blijven?** Mijn voorstel: ze krijgen de nieuwe naam en werken door als security door; de dikte verandert dan wel. Antwoord (19 december): goed.
-
-- [ ] **Hoofdstuk 180: wat doen geboeide DLA-soldaten en robots zonder vasthouder?** Nu wurmt een soldaat zich los als niemand hem vasthoudt (30 seconden). Zonder vasthouder bestaat die regel niet meer. Mijn voorstel: ze wurmen zich na dezelfde tijd (instelbaar) nog steeds los, tenzij je ze met een Handcuff Key of door een nieuwe boei vastzet; een robot blijft geboeid tot hij een sleutel krijgt. Klopt dat? Antwoord (19 december): goed.
-- [ ] **Hoofdstuk 180: wil je de scanners op 16x16, zoals de lezers, en hoeveel detail?** Mijn voorstel: 16x16 met dezelfde opbouw als de keycardlezer en een simpel maar herkenbaar symbool. Je wilde eerder juist veel detail (kleine pixels); zeg als je een tussenweg wilt (bijvoorbeeld 16x16 voor het blok en alleen in de GUI meer detail). Antwoord (19 december): ja.
 ## Ideeën die we nog niet gekozen hebben
 
 Wel besproken, maar niet ingepland. Hier zodat ze niet verdwijnen.
@@ -603,7 +571,7 @@ Wel besproken, maar niet ingepland. Hier zodat ze niet verdwijnen.
 - ~~Mini-raketten die hun doel volgen~~ (gebouwd: `c030a4a`)
 - "Veronica": onderdelen van een harnas die naar je toe vliegen
 - ~~Drone-formaties (schild, pijl, cirkel)~~ (gebouwd: `065664e`)
-- Het harnas: onder water ademen
+- ~~Het harnas: onder water ademen~~ (gebouwd: hoofdstuk 181)
 
 **Basis en techniek**
 - ~~Een werkbank die harnasdelen maakt~~ (gebouwd: de Suit Workbench, `61fde87`)
@@ -625,6 +593,5 @@ Wel besproken, maar niet ingepland. Hier zodat ze niet verdwijnen.
 ## Besloten om niet te doen
 
 - **Linux en Mac ondersteunen.** Alleen Windows; de stem en de AI draaien op Windows-programma's.
-- **De mod publiceren.** Blijft voorlopig privé.
 - **Naar een nieuwere Minecraft-versie.** Voorlopig 1.21.1.
 

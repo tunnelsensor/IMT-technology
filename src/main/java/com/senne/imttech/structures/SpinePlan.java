@@ -108,7 +108,8 @@ public final class SpinePlan {
     /**
      * Hetzelfde, maar met de connectorblokken (alleen van de eerste kamer van een rij gelijke kamers, en niet van kamers die zelf
      * door een connector zijn neergezet) van de kamers ({@code connectorsOf}: wat er in het bestand van die kamer staat).
-     * Een regel "next" van een connector bepaalt waar de volgende kamer van de ruggengraat begint (die wint van in/out); elke
+     * Een regel "next" van een connector is een offset op de standaardregel (in/out): de volgende kamer van de ruggengraat
+     * komt op de gewone plek, verschoven met die offset (voor als de aansluiting niet precies klopt); elke
      * andere regel zet een kamer erbij, op de offset van het blok. Die kamers komen achter de ruggengraat en vóór de zijkamers
      * in de lijst, als "side" (ze tellen niet als ingang of kern).
      */
@@ -147,7 +148,8 @@ public final class SpinePlan {
                     for (Connectors.Link link : connector.links()) {
                         BlockPos entry = origin.offset(connector.at()).offset(link.offset());
                         if (link.isNext()) {
-                            joint = entry;
+                            // Alleen een correctie: de standaardregel (in/out) blijft, de offset schuift de volgende kamer op.
+                            joint = joint.offset(link.offset());
                         } else {
                             pending.add(new Pending(link.room(), entry, link.in(), part.terrain(), 1));
                         }

@@ -2220,12 +2220,15 @@ public final class ImtConfig {
         /** Ticks tussen twee schoten, naar de stijl van de armen (hoofdstuk 24). */
         @Tunable(value = "Ticks between two shots of a robot, by the style of its arms", min = 1, max = 1_200)
         public static float[] ARMS_FIRE_INTERVAL = {24.0f, 30.0f, 36.0f, 18.0f};
-        /** Hoe ver hij ziet (blokken), naar de stijl van het hoofd (hoofdstuk 24). */
-        @Tunable(value = "How far a robot sees (blocks), by the style of its head", min = 1, max = 64)
-        public static float[] HEAD_SCAN_RANGE = {14.0f, 12.0f, 10.0f, 12.0f};
-        /** Hoe breed hij kijkt (graden; 360 = rondom), naar de stijl van het hoofd (hoofdstuk 24). */
-        @Tunable(value = "How wide a robot looks (degrees, 360 = all around), by the style of its head", min = 10, max = 360)
-        public static float[] HEAD_SCAN_ANGLE = {120.0f, 360.0f, 90.0f, 70.0f};
+        /**
+         * Hoe ver zijn Scan kijkt (blokken), naar de stijl van het hoofd (hoofdstuk 24; hoofdstuk 137: "maak de scan range
+         * veel groter (30 blokken)", het beste hoofd 30 en de andere wat minder; tot dan 14, 12, 10 en 12). Hij kijkt
+         * altijd naar de hele voorste helft (voor, links, rechts, boven en onder; nooit achter hem): hoe breed staat niet
+         * meer in de config. Een nieuwe naam (was headScanRange, met headScanAngle erbij), zodat ook een bestaand
+         * configbestand de nieuwe getallen krijgt: een oud getal onder de oude naam laat NeoForge gewoon vallen.
+         */
+        @Tunable(value = "How far the Scan module of a robot sees (blocks), by the style of its head. It always sees the front half: ahead, left, right, up and down, never behind", min = 1, max = 64)
+        public static float[] HEAD_SCAN_REACH = {30.0f, 26.0f, 22.0f, 26.0f};
         /** De kans dat een onderdeel heel blijft als je een robot echt kapotmaakt (0 = nooit, 1 = altijd). */
         @Tunable(value = "Chance that each part survives when a robot is destroyed (0 = never, 1 = always)", max = 1)
         public static float PART_SURVIVE_CHANCE = 0.5f;
@@ -2343,12 +2346,13 @@ public final class ImtConfig {
         /** Zo snel vliegt hij (blokken per tick). */
         @Tunable(value = "How fast a security drone flies (blocks per tick; 0.15 = 3 blocks a second)", min = 0.01, max = 2)
         public static float DRONE_SPEED = 0.15f;
-        /** Zo ver kijkt zijn Scan-module. */
-        @Tunable(value = "How far a security drone sees (blocks)", min = 1, max = 64)
-        public static float DRONE_SCAN_RANGE = 16.0f;
-        /** Zo breed kijkt hij (graden; 360 = rondom, een drone heeft camera's aan alle kanten). */
-        @Tunable(value = "How wide a security drone looks (degrees, 360 = all around)", min = 10, max = 360)
-        public static float DRONE_SCAN_ANGLE = 360.0f;
+        /**
+         * Zo ver kijkt zijn Scan-module (hoofdstuk 137: 30 blokken en alleen de voorste helft, zoals een robot; tot dan 16
+         * en rondom). Een nieuwe naam (was droneScanRange, met droneScanAngle erbij), zodat ook een bestaand configbestand
+         * de nieuwe 30 krijgt.
+         */
+        @Tunable(value = "How far the Scan module of a security drone sees (blocks). It always sees the front half: ahead, left, right, up and down, never behind", min = 1, max = 64)
+        public static float DRONE_SCAN_REACH = 30.0f;
         /** Zoveel ticks tussen twee schoten. */
         @Tunable(value = "Ticks between two shots of a security drone", min = 1, max = 1_200)
         public static float DRONE_FIRE_INTERVAL = 30.0f;

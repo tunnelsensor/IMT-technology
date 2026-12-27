@@ -38,6 +38,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
  *   <li>Wie de toren hackt, krijgt ze: dan zijn ze van hem (zie TowerHack), met zijn regels voor vrienden.</li>
  *   <li>Een drone die kapot gaat, komt niet terug (de kern maakt geen gratis drones meer).</li>
  * </ul>
+ * Hoofdstuk 137: een drone ziet je alleen nog met een Scan die zijn programma leest, alleen aan de voorkant (30 blokken),
+ * en {@code when spotted:} bestaat niet meer. Het programma leest dus zelf zijn Scan: zijn laser staat aan en schiet op wie
+ * zijn Scan ziet, hij blijft hangen zolang hij iemand ziet, en is zijn meter vol ({@code drone.alert} 100), dan meldt hij
+ * één keer "contact". Een drone uit een oude wereld krijgt dit programma bij het laden ({@link #upgrade}).
  */
 public final class TowerDrones {
     private TowerDrones() {}
@@ -45,28 +49,54 @@ public final class TowerDrones {
     /** Hoe DLA zijn programma noemde (zo staat het in de app Robots). */
     public static final String PROGRAM_NAME = "Tower patrol";
 
-    /** DLA's programma: de hangar rondvliegen, op vreemden schieten, en komen kijken als het alarm gaat. */
+    /**
+     * Hoe DLA's programma begint (elke versie; oudere werelden schrijven nog "Biebia" of "Bibie"): zo herkennen we een
+     * oude versie bij het laden ({@link #upgrade}).
+     */
+    static final java.util.List<String> HEADERS = java.util.List.of("# DLA's drones:", "# Biebia's drones:", "# Bibie's drones:");
+
+    /**
+     * DLA's programma: de hangar rondvliegen, op vreemden schieten, en komen kijken als het alarm gaat. Sinds hoofdstuk
+     * 137 leest het zijn Scan ({@code read(scanPin)}): zonder dat zag hij niemand en schoot zijn laser recht vooruit.
+     */
     public static final String PROGRAM = """
-            # DLA's drones: patrol the hangar, shoot strangers, and come when the alarm goes off.
+            # DLA's drones: patrol the hangar, shoot strangers the Scan sees, call the others once,
+            # and come when the alarm goes off.
+            scanPin = pin(1)
             facePin = pin(2)
             laserPin = pin(3)
+            reported = false
+
+            def look():
+                if read(scanPin) and drone.alert >= 100:
+                    if not reported:
+                        reported = true
+                        send("contact")
+                elif drone.alert == 0:
+                    reported = false
 
             when started:
                 write(facePin, "strangers")
                 write(laserPin, true)
                 up(2)
                 while true:
+                    while read(scanPin):
+                        wait(0.5)
                     if drone.battery < 25:
                         charge()
                     forward(3)
                     turn_right()
 
-            when heard:
-                goto(sound.x, sound.y + 2, sound.z)
-                wait(3)
+            when started:
+                while true:
+                    look()
+                    wait(0.5)
 
-            when spotted:
-                send("contact")
+            when heard:
+                look()
+                if not read(scanPin):
+                    goto(sound.x, sound.y + 2, sound.z)
+                    wait(3)
 
             when body_seen:
                 send("man down")
@@ -93,6 +123,20 @@ public final class TowerDrones {
     public static LogicProgram program() {
         return new LogicProgram(PROGRAM_NAME, true, GraphConverter.toGraph(ScriptParser.parse(PROGRAM, ProgramKind.DRONE), null),
                 PROGRAM, ProgramKind.DRONE);
+    }
+
+    /**
+     * Hoofdstuk 137: is dit een oude versie van DLA's programma? Dan het nieuwe, anders null. Een oude versie zette zijn
+     * laser aan zonder zijn Scan te lezen: met de nieuwe regel zag hij niemand en schoot hij om de anderhalve seconde recht
+     * vooruit. We herkennen hem aan zijn naam en zijn eerste regel; wie de drone bezit, maakt niet uit (ook een gehackte
+     * drone draait nog DLA's code). Een programma dat je zelf schreef, raakt dit nooit.
+     */
+    public static @org.jetbrains.annotations.Nullable LogicProgram upgrade(LogicProgram program) {
+        if (program.kind() != ProgramKind.DRONE || program.locked() || !program.name().equals(PROGRAM_NAME)
+                || HEADERS.stream().noneMatch(program.source()::startsWith) || program.source().equals(PROGRAM)) {
+            return null;
+        }
+        return program();
     }
 
     /**

@@ -122,8 +122,15 @@ public class GuardDroneEntity extends BotEntity {
         net.minecraft.nbt.CompoundTag program = com.senne.imttech.logic.LockedPrograms.fromItem(
                 level() instanceof net.minecraft.server.level.ServerLevel server ? server : null, data.program());
         brain.setProgram(program.isEmpty() ? null : LogicProgram.load(program));
+        refreshTowerProgram(); // hoofdstuk 137: een opgepakte torendrone met DLA's oude programma
         setAmmo(data.ammo());
         updateState(false);
+    }
+
+    /** Hoofdstuk 137: DLA's oude "Tower patrol" wordt het nieuwe, dat zijn Scan leest (zie TowerDrones.upgrade). */
+    @Override
+    protected @Nullable LogicProgram newerTowerProgram(LogicProgram program) {
+        return TowerDrones.upgrade(program);
     }
 
     /** Wat er in zijn item komt als je hem oppakt (ook zijn schade). */
@@ -148,14 +155,10 @@ public class GuardDroneEntity extends BotEntity {
         return ImtConfig.Robots.DRONE_BATTERY;
     }
 
+    /** Hoe ver zijn Scan kijkt (hoofdstuk 137: 30 blokken, alleen de voorste helft; tot dan 16 en rondom). */
     @Override
     public double scanRange() {
-        return ImtConfig.Robots.DRONE_SCAN_RANGE;
-    }
-
-    @Override
-    public double scanAngle() {
-        return ImtConfig.Robots.DRONE_SCAN_ANGLE;
+        return ImtConfig.Robots.DRONE_SCAN_REACH;
     }
 
     @Override

@@ -764,10 +764,31 @@ public abstract class BotEntity extends PathfinderMob implements Bot, BaseTrust.
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
         squad = tag.getString("Squad");
+        refreshTowerProgram();
     }
 
     /** Wat zijn eigen soort bewaart en eerst terug moet zijn (bij een robot: zijn onderdelen). */
     protected void readBody(CompoundTag tag) {}
+
+    /**
+     * Hoofdstuk 137: is dit programma een oude versie van een programma van DLA (Tower guard of Tower patrol, van vóór de
+     * Scan-regel)? Dan het nieuwe; anders null. Een robot of drone weet zelf welk programma van DLA bij hem hoort.
+     */
+    protected @Nullable LogicProgram newerTowerProgram(LogicProgram program) {
+        return null;
+    }
+
+    /**
+     * Hoofdstuk 137: draait hij een oude versie van DLA's programma, dan krijgt hij het nieuwe, dat zijn Scan leest
+     * (anders zag hij niemand, en schoot een oude torendrone recht vooruit). Bij het laden en als hij uit een item komt.
+     */
+    protected void refreshTowerProgram() {
+        LogicProgram program = brain.program();
+        LogicProgram newer = program == null ? null : newerTowerProgram(program);
+        if (newer != null) {
+            brain.setProgram(newer);
+        }
+    }
 
     // ================================================================ Een machine, geen dier
 

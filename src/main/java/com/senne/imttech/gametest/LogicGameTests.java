@@ -11,6 +11,7 @@ import com.senne.imttech.logic.LogicEvents;
 import com.senne.imttech.logic.LogicRunner;
 import com.senne.imttech.logic.LogicServer;
 import com.senne.imttech.logic.LogicStats;
+import com.senne.imttech.logic.program.CodeUpgrade;
 import com.senne.imttech.logic.program.Expr;
 import com.senne.imttech.logic.program.ExprCache;
 import com.senne.imttech.logic.program.GraphConverter;
@@ -1264,6 +1265,139 @@ public final class LogicGameTests {
         entry.putInt("ys", yes);
         entry.putInt("no", no);
         return entry;
+    }
+
+    /**
+     * Hoofdstuk 137 (jouw antwoord: "de dingen when spotted moeten weg"): bewaarde code krijgt elke when spotted: als
+     * commentaar, met alles wat eronder inspringt (ook met Windows-regels, tabs, when spotted():, commentaar erachter en
+     * lege regels), en twee regels uitleg erboven; de when erna blijft staan, en twee keer omzetten verandert niets meer.
+     * Een oud robotprogramma laadt zonder de blokjes van die when (er blijft geen los blokje liggen), en zijn code past
+     * daarna nog precies bij de blokjes.
+     */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
+    public static void logic_old_spotted_becomes_a_comment(GameTestHelper helper) {
+        // De omzetter zelf.
+        String note = "# \"when spotted:\" no longer exists: a robot only sees you with a Scan its code reads.\n"
+                + "# Instead: scanPin = pin(1) at the top, and if read(scanPin): in a when.\n";
+        String old = """
+                scanPin = pin(1)
+
+                when spotted:  # someone!
+                    send("contact")
+
+                # a note at the left
+                    aim(target.x, target.y, target.z)
+                when heard:
+                    pass
+                """;
+        String expected = "scanPin = pin(1)\n\n" + note
+                + "# when spotted:  # someone!\n"
+                + "#     send(\"contact\")\n"
+                + "\n"
+                + "# a note at the left\n"
+                + "#     aim(target.x, target.y, target.z)\n"
+                + "when heard:\n"
+                + "    pass\n";
+        String upgraded = CodeUpgrade.spotted(old);
+        check(upgraded.equals(expected), "when spotted: werd niet goed commentaar:\n" + upgraded);
+        check(CodeUpgrade.spotted(upgraded).equals(upgraded), "Een tweede keer omzetten veranderde de code nog eens:\n"
+                + CodeUpgrade.spotted(upgraded));
+        check(CodeUpgrade.source(old).equals(expected), "CodeUpgrade.source zette when spotted: niet om:\n" + CodeUpgrade.source(old));
+        String windows = CodeUpgrade.spotted(old.replace("\n", "\r\n"));
+        check(windows.equals(expected.replace("\n", "\r\n")), "Met Windows-regels: " + windows.replace("\r", "\\r"));
+        String tabs = CodeUpgrade.spotted("when spotted():\n\tsend(\"contact\")\n\twait(1)");
+        check(tabs.equals(note + "# when spotted():\n# \tsend(\"contact\")\n# \twait(1)"), "Met tabs en when spotted(): " + tabs);
+        // Code zonder when spotted: precies dezelfde tekst terug, ook als het woord er ergens anders in staat.
+        String plain = "when heard:\n    pass\n";
+        check(CodeUpgrade.spotted(plain) == plain, "Code zonder spotted kwam niet ongemoeid terug");
+        String mention = "# the robot spotted someone\nwhen heard:\n    say(\"spotted\")\n";
+        check(CodeUpgrade.spotted(mention) == mention, "Code met het woord spotted (maar geen when spotted:) veranderde: "
+                + CodeUpgrade.spotted(mention));
+
+        // Een robotprogramma zoals een oude wereld het bewaarde: een blokje when spotted: met een rij (en een if) eronder.
+        String fresh = """
+                scanPin = pin(1)
+                seen = false
+
+                when started:
+                    while true:
+                        seen = read(scanPin)
+                        wait(0.5)
+
+                when heard:
+                    send("contact")
+                    if robot.alert > 50:
+                        aim(1, 2, 3)
+                    write(pin(3), true)
+
+                when body_seen:
+                    send("man down")
+                """;
+        String oldSource = """
+                # an old guard
+                scanPin = pin(1)
+                seen = false
+
+                when started:
+                    while true:
+                        seen = read(scanPin)
+                        wait(0.5)
+
+                when spotted:  # someone!
+                    send("contact")
+                    if robot.alert > 50:
+                        aim(target.x, target.y, target.z)
+                    write(pin(3), true)
+
+                when body_seen:
+                    send("man down")
+                """;
+        LogicGraph made = GraphConverter.toGraph(ScriptParser.parse(fresh, ProgramKind.ROBOT), null);
+        LogicGraph.Node heard = made.nodes().stream().filter(node -> node.op == Op.HEARD).findFirst().orElseThrow();
+        java.util.Set<Integer> chain = new java.util.HashSet<>();
+        java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>(List.of(heard.next));
+        while (!todo.isEmpty()) {
+            LogicGraph.Node node = made.node(todo.pop());
+            if (node != null && chain.add(node.id)) {
+                for (LogicGraph.Port port : node.ports()) {
+                    todo.push(node.link(port));
+                }
+            }
+        }
+        check(chain.size() == 4, "De rij onder when heard heeft " + chain.size() + " blokjes in plaats van 4");
+        CompoundTag tag = new LogicProgram("Old guard", true, made, fresh, ProgramKind.ROBOT).save();
+        tag.putString("Source", oldSource);
+        for (net.minecraft.nbt.Tag element : tag.getCompound("Graph").getList("Nodes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            if (entry.getInt("i") == heard.id) {
+                entry.putString("o", "SPOTTED");
+            } else if (entry.getString("o").equals("AIM")) {
+                entry.putString("e", "target.x, target.y, target.z"); // zoals het toen in de blokjes stond
+            }
+        }
+        LogicProgram loaded = LogicProgram.load(tag);
+        LogicGraph graph = loaded.graph();
+        check(loaded.kind() == ProgramKind.ROBOT, "Het oude programma is geen robotprogramma meer: " + loaded.kind());
+        check(graph.node(heard.id) == null, "Het blokje when spotted: bleef liggen");
+        for (int id : chain) {
+            check(graph.node(id) == null, "Blokje " + id + " onder de oude when spotted: bleef liggen");
+        }
+        check(graph.size() == graph.reachable().size(), "Er bleven losse blokjes liggen: " + graph.size() + " blokjes, waarvan "
+                + graph.reachable().size() + " in de code");
+        check(graph.size() == made.size() - 1 - chain.size(), "Er viel meer weg dan de when spotted: nog " + graph.size()
+                + " van de " + made.size() + " blokjes");
+        check(graph.problems(ProgramKind.ROBOT).isEmpty(), "De blokjes kloppen na het laden niet: " + graph.problems(ProgramKind.ROBOT));
+        check(loaded.source().equals(CodeUpgrade.spotted(oldSource))
+                        && loaded.source().contains("# when spotted:  # someone!\n#     send(\"contact\")\n")
+                        && loaded.source().contains("\nwhen body_seen:\n    send(\"man down\")\n"),
+                "De code van het oude programma werd niet goed omgezet:\n" + loaded.source());
+        String fromBlocks = ScriptPrinter.print(GraphConverter.toScript(graph));
+        String fromCode = ScriptPrinter.print(ScriptParser.parseUnchecked(loaded.source(), ProgramKind.ROBOT));
+        check(fromCode.equals(fromBlocks), "De omgezette code past niet meer bij de blokjes (dan viel je commentaar weg):\n"
+                + fromCode + "\n---\n" + fromBlocks);
+        check(fromBlocks.contains("when body_seen:") && fromBlocks.contains("seen = read(scanPin)"),
+                "Van de rest van het programma viel iets weg:\n" + fromBlocks);
+        helper.succeed();
     }
 
     /**
