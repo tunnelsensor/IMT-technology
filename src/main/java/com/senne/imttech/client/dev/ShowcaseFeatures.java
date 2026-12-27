@@ -1,5 +1,7 @@
 package com.senne.imttech.client.dev;
 
+import com.senne.imttech.security.SecurityCoreBlockEntity;
+import com.senne.imttech.client.os.SecurityOsScreen;
 import static com.senne.imttech.client.dev.ShowcaseScene.BLACK_BOX;
 import static com.senne.imttech.client.dev.ShowcaseScene.CHARGING_STATION;
 import static com.senne.imttech.client.dev.ShowcaseScene.CRASH_SITE;
@@ -1244,25 +1246,14 @@ final class ShowcaseFeatures {
         });
 
         // ---- Malware (hoofdstuk 133)
-        add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Je schrijft "
-                + "hem zelf in Logic (+ > Malware), zet hem op een SD-kaart (los of verstopt in een nuttig programma) en de "
-                + "ander installeert hem. Je ziet drie tutorials in de Browser: een spion, de achterdeur en sabotage, en hoe "
-                + "je malware in je logboek terugvindt. Er staat met opzet niets klaar op de kern: schrijf hem zelf.",
-                towerPoint(12.5, 57, 20.5), 90, 12, s -> {
-            BlockPos core = DLA_TOWER.offset(10, 57, 20);
-            s.onServer(0, player -> {
-                claimTowerCore(player, core);
-                com.senne.imttech.security.os.SecurityOs.open(player, core);
-            })
-                    .pause(60)
-                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Write a spy")))
-                    .pause(140)
-                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Back door and sabotage")))
-                    .pause(140)
-                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Find malware in your log")))
-                    .pause(140)
-                    .close(20);
-        });
+        add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Je ziet de hele "
+                + "weg. Op je kern draait al het diagram Watch: dat zet verdachte regels rood in Logs (zonder zo'n diagram bewaart "
+                + "je kern die regels niet). Eerst wat Seppe schrijft (de maker). Dan zijn SD-kaart: er staat alleen een onschuldig programma Lights "
+                + "op. Je installeert het en zet het aan, en de malware die erin verstopt zit gaat mee. Dan zie je in Logs elke "
+                + "actie, een voor een: een groet met je IP, een achterdeur, je bestand stelen, de torentjes uit, je bestand "
+                + "wissen en het wachtwoord dat je typt. Dan Seppes Messages met de buit, de rood gemarkeerde regels, en Lights "
+                + "weggooien (dan is de malware ook weg). Daarna de tutorials in de Browser.",
+                Vec3.atBottomCenterOf(MALWARE_CORE.offset(0, 0, 3)), 180, 20, ShowcaseFeatures::malwareDemo);
 
         // ---- De Browser op de core (hoofdstuk 152)
         add("Browser app", "Hoofdstuk 152. De app Browser op de beveiligingskern (het Help-paneel van Logic is weg). Links de "
@@ -3593,14 +3584,14 @@ final class ShowcaseFeatures {
                     scanRobot(level, at.offset(-2, 0, 0), "Reads", """
                             scanPin = pin(1)
 
-                            when every(0.5):
+                            when every(1):
                                 if read(scanPin):
                                     say("I see you")
                             """);
                     scanRobot(level, at.offset(2, 0, 0), "Blind", """
                             scanPin = pin(1)
 
-                            when every(0.5):
+                            when every(1):
                                 say("I never look")
                             """);
                 })
@@ -5969,6 +5960,223 @@ final class ShowcaseFeatures {
             be.ensureSystem(player.serverLevel());
             be.setPassword("bitech1", player.serverLevel().random);
         }
+    }
+
+    // ---------------------------------------------------------------- Malware (hoofdstuk 133)
+
+    private static final BlockPos MALWARE_CORE = new BlockPos(-90, -60, -50);
+    private static final BlockPos MAKER_CORE = MALWARE_CORE.offset(6, 0, 0);
+
+    private static final String MALWARE_SPY = """
+            # Seppe's malware: he hides it inside an innocent program
+            when installed:
+                send("Hello from " + victim.host + " (" + victim.ip + ")")
+                backdoor()
+                steal_file("/home/diary.txt")
+                disable("turrets", 30)
+                wipe("/home/diary.txt")
+
+            when password_typed:
+                send("Password: " + typed_password)
+            """;
+
+    private static final String MALWARE_LIGHTS = """
+            # Lights: says now and then that the lights are fine
+            when every(60):
+                say("Lights checked")
+            """;
+
+    private static final String MALWARE_WATCH = """
+            when logged:
+                if log.kind == "net":
+                    flag("Unknown connection")
+                if log.kind == "device":
+                    flag("Something switched")
+                if log.kind == "system":
+                    flag("Something changed")
+            """;
+
+    private static void malwareDemo(DevScript s) {
+        s.pause(40).onServer(0, ShowcaseFeatures::malwareStage).pause(40);
+        // 1. Wat de maker schrijft.
+        malwareCaption(s, "1. Seppe writes malware", "Six things, all only inside this game");
+        malwareDesktop(s, os -> os.tourLogicOpen("Spy"), 220);
+        // 2. De kaart: alleen Lights te zien.
+        malwareCaption(s, "2. His SD card", "You only see a harmless program: Lights");
+        s.onServer(0, ShowcaseFeatures::malwareMakeCard);
+        malwareDesktop(s, os -> os.tourLogicCardProgram("Lights"), 160);
+        // 3. Installeren en aanzetten: de echte weg van de kaart.
+        malwareCaption(s, "3. You install Lights", "and switch it on. The malware comes with it");
+        s.onServer(0, ShowcaseFeatures::malwareInstall);
+        malwareDesktop(s, os -> os.tourLogicOpen("Lights"), 140);
+        // 4. Wat hij doet, regel per regel in Logs.
+        malwareStep(s, "4. It wakes up", "Sends Seppe your computer name and IP");
+        malwareStep(s, "5. Back door", "Seppe can now log in without your password");
+        malwareStep(s, "6. Steals a file", "Your diary goes to Seppe");
+        malwareStep(s, "7. Turrets off", "For 30 seconds they shoot nobody");
+        malwareStep(s, "8. Wipes a file", "Your diary is gone");
+        malwareCaption(s, "9. Keylogger", "You type your password, Seppe gets it");
+        s.onServer(0, player -> {
+            SecurityCoreBlockEntity core = malwareCore(player);
+            if (core != null) {
+                com.senne.imttech.logic.Malware.passwordTyped(player.serverLevel(), core, "bitech1");
+            }
+        }).pause(10).onServer(0, ShowcaseFeatures::malwareHurry);
+        malwareDesktop(s, os -> os.tourLogsFlagged(false), 140);
+        // 10. De kant van de maker: zijn kern (even van jou, om te kijken).
+        malwareCaption(s, "What Seppe received", "Messages on his own core");
+        s.onServer(0, player -> {
+            if (player.serverLevel().getBlockEntity(MAKER_CORE) instanceof SecurityCoreBlockEntity maker) {
+                maker.setOwner(player);
+                maker.setPassword("bitech1", player.serverLevel().random);
+                com.senne.imttech.security.os.SecurityOs.open(player, MAKER_CORE);
+            }
+        }).pause(30).step(0, () -> desktop(os -> {
+            os.tourCloseAll();
+            os.tourOpen(SecurityOsScreen.App.MESSAGES);
+        })).pause(220).close(10);
+        // 11. Vinden en weghalen.
+        malwareCaption(s, "How you find it", "A diagram flags the net lines in your log");
+        malwareDesktop(s, os -> os.tourLogsFlagged(true), 160);
+        malwareCaption(s, "Delete Lights", "and the malware is gone with it");
+        s.onServer(0, player -> {
+            SecurityCoreBlockEntity core = malwareCore(player);
+            if (core != null) {
+                core.logic().remove("Lights");
+                core.setChanged();
+            }
+        });
+        malwareDesktop(s, os -> os.tourLogicOpen("Watch"), 120);
+        // En de tutorials.
+        malwareDesktop(s, os -> os.tourLogicHelpAt("Write a spy"), 120);
+        malwareDesktop(s, os -> os.tourLogicHelpAt("Find malware in your log"), 120);
+    }
+
+    private static void malwareCaption(DevScript s, String title, String subtitle) {
+        s.close(0).title(5, title, subtitle).pause(60);
+    }
+
+    /** De desktop van jouw kern openen op een app, en even laten staan. */
+    private static void malwareDesktop(DevScript s, java.util.function.Consumer<SecurityOsScreen> app, int ticks) {
+        s.onServer(0, player -> com.senne.imttech.security.os.SecurityOs.open(player, MALWARE_CORE))
+                .pause(20)
+                .step(0, () -> desktop(os -> {
+                    os.tourCloseAll();
+                    app.accept(os);
+                }))
+                .pause(ticks)
+                .close(10);
+    }
+
+    /** Een actie van de malware: de titel, hem meteen laten gebeuren, en het logboek. */
+    private static void malwareStep(DevScript s, String title, String subtitle) {
+        malwareCaption(s, title, subtitle);
+        s.onServer(0, ShowcaseFeatures::malwareHurry);
+        malwareDesktop(s, os -> os.tourLogsFlagged(false), 120);
+    }
+
+    private static @Nullable SecurityCoreBlockEntity malwareCore(net.minecraft.server.level.ServerPlayer player) {
+        return player.serverLevel().getBlockEntity(MALWARE_CORE) instanceof SecurityCoreBlockEntity core ? core : null;
+    }
+
+    private static void malwareHurry(net.minecraft.server.level.ServerPlayer player) {
+        SecurityCoreBlockEntity core = malwareCore(player);
+        if (core != null) {
+            com.senne.imttech.logic.Malware.hurry(player.serverLevel(), core);
+        }
+    }
+
+    /** Jouw kern met een dagboek en het diagram Watch, en de kern van Seppe ernaast (daar komt de buit aan). */
+    private static void malwareStage(net.minecraft.server.level.ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        net.minecraft.server.level.ServerPlayer seppe = ShowcaseScene.friend(player);
+        for (BlockPos pos : new BlockPos[] {MALWARE_CORE, MAKER_CORE}) {
+            if (level.getBlockEntity(pos) instanceof com.senne.imttech.sdcard.SdCardHolder holder) {
+                holder.takeSdCard();
+            }
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(pos.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+            if (level.getBlockEntity(pos.below()) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+                charger.fill(200_000);
+            }
+            level.setBlockAndUpdate(pos, ModBlocks.SECURITY_CORE.get().defaultBlockState()
+                    .setValue(com.senne.imttech.security.SecurityCoreBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        }
+        if (seppe != null && level.getBlockEntity(MAKER_CORE) instanceof SecurityCoreBlockEntity maker) {
+            maker.setOwner(seppe);
+            maker.ensureSystem(level);
+            maker.logic().wipe();
+        }
+        SecurityCoreBlockEntity core = malwareCore(player);
+        if (core != null) {
+            core.setOwner(player);
+            core.ensureSystem(level);
+            core.setPassword("bitech1", level.random);
+            core.logic().wipe();
+            core.fs().mkdir("/home");
+            core.fs().write("/home/diary.txt", "The key is under the mat.");
+            // Een rack met een SSD ernaast: de eigen 20 MB van de kern is te klein voor dit alles.
+            BlockPos rackPos = MALWARE_CORE.west();
+            level.setBlockAndUpdate(rackPos.below(), ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+            if (level.getBlockEntity(rackPos.below()) instanceof com.senne.imttech.station.ChargerBlockEntity charger) {
+                charger.fill(200_000);
+            }
+            level.setBlockAndUpdate(rackPos, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(rackPos, ModBlocks.SERVER_RACK.get().defaultBlockState());
+            if (level.getBlockEntity(rackPos) instanceof com.senne.imttech.logic.ServerRackBlockEntity rack) {
+                rack.insert(new ItemStack(ModItems.SERVER_CPU.get()));
+                rack.insert(new ItemStack(ModItems.SERVER_RAM.get()));
+                rack.insert(new ItemStack(ModItems.SERVER_SSD.get()));
+                rack.insert(new ItemStack(ModItems.SERVER_FAN.get()));
+            }
+            malwarePut(core, "Watch", MALWARE_WATCH, com.senne.imttech.logic.program.ProgramKind.SERVER);
+            malwarePut(core, "Spy", MALWARE_SPY, com.senne.imttech.logic.program.ProgramKind.MALWARE);
+        }
+    }
+
+    /** Seppes kaart: Lights, met zijn malware erin verstopt. Daarna staat er niets van op jouw kern. */
+    private static void malwareMakeCard(net.minecraft.server.level.ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        SecurityCoreBlockEntity core = malwareCore(player);
+        net.minecraft.server.level.ServerPlayer seppe = ShowcaseScene.friend(player);
+        if (core == null || seppe == null || core.logic().program("Spy") == null
+                || !(level.getBlockEntity(MAKER_CORE) instanceof SecurityCoreBlockEntity maker)) {
+            return;
+        }
+        var spy = core.logic().program("Spy");
+        core.putSdCard(new ItemStack(ModItems.SD_CARD_32GB.get()), player.getUUID());
+        malwarePut(core, "Lights", MALWARE_LIGHTS, com.senne.imttech.logic.program.ProgramKind.SERVER);
+        com.senne.imttech.sdcard.SdDesktop.copyToCard(player, core, com.senne.imttech.sdcard.SdDesktop.view(level, core),
+                "Lights", false, "");
+        var view = com.senne.imttech.sdcard.SdDesktop.view(level, core);
+        if (view != null) {
+            com.senne.imttech.sdcard.SdDesktop.hideEverywhere(level, view,
+                    new com.senne.imttech.logic.Malware.Payload(spy, seppe.getUUID(), "Seppe", maker.ip()));
+        }
+        core.logic().remove("Lights");
+        core.logic().remove("Spy");
+        core.setChanged();
+    }
+
+    private static void malwareInstall(net.minecraft.server.level.ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        SecurityCoreBlockEntity core = malwareCore(player);
+        if (core == null) {
+            return;
+        }
+        var result = com.senne.imttech.sdcard.SdDesktop.install(player, core,
+                com.senne.imttech.sdcard.SdDesktop.view(level, core), "Lights");
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(result.text()), false);
+        var lights = core.logic().program("Lights");
+        if (lights != null) {
+            core.logic().put("Lights", lights.withEnabled(true));
+            core.setChanged();
+        }
+    }
+
+    private static void malwarePut(SecurityCoreBlockEntity core, String name, String code,
+                                   com.senne.imttech.logic.program.ProgramKind kind) {
+        core.logic().put(null, program(name, code, kind));
     }
 
     // ---------------------------------------------------------------- Het lab van hoofdstuk 8
