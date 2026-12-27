@@ -233,6 +233,35 @@ public final class Tutorials {
                         say("Intruder at the cable, port 3 is shut")
                 """, null);
 
+        String malware = "Malware (only in this game)";
+        add(ProgramKind.MALWARE, malware, "Write a spy",
+                "Only in this game: it works on Security Cores of this mod. Make it with + > Malware. when installed: runs a while after it lands; send(...) goes to your glasses and Messages. It is slow, and every action leaves a line in their log.",
+                """
+                when installed:
+                    send("I am on " + victim.host + " " + victim.ip)
+
+                when password_typed:
+                    send(typed_password)
+                """);
+        add(ProgramKind.MALWARE, malware, "Back door and sabotage",
+                "Get it there on an SD card: Copy locked, or hide it in a useful program with Hide: on the card page. backdoor() lets your laptop in without the password. disable takes turrets, lasers, cameras or drones. Their program switched off = yours stops.",
+                """
+                when installed:
+                    backdoor()
+                    wait(60)
+                    disable("turrets", 30)
+                    spread()
+                """);
+        add(watch, "Find malware in your log",
+                "Malware leaves lines of kind net, with the name of the program it hides in. Delete that program and it is gone.",
+                """
+                when logged:
+                    if log.kind == "net":
+                        flag("Something sends data")
+                    if log.kind == "trap":
+                        flag("A trap file was opened")
+                """, null);
+
         String car = "RC Car and storage";
         add(ProgramKind.CAR, car, "Strip mine",
                 "A RC program is a list of defs; every def becomes a button on the car. The car breaks and moves with the commands below.",

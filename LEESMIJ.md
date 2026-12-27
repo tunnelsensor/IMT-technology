@@ -1339,7 +1339,9 @@ spel**: de woorden werken alleen op Security Cores van deze mod en lijken op nie
   Wat hij weet: `victim.ip`, `victim.host`, `victim.owner`, `victim.owner_online`, `victim.x/y/z`, `victim.devices`
   (de namen van de apparaten), `victim.trusted` (wie de kern vertrouwt), en na `when password_typed:` het wachtwoord in
   `typed_password`. Malware kent geen `say`, `log` of `alarm` (die zou zijn slachtoffer meteen zien), en geen global
-  scripts (die heeft de kern van een ander niet). Op jouw eigen kern draait hij nooit.
+  scripts (die heeft de kern van een ander niet; hun namen leest hij ook niet). Op jouw eigen kern draait hij nooit.
+  Voorbeelden staan in de app **Browser**, onder "Malware (only in this game)". Zet je slachtoffer het programma uit,
+  dan stopt alles, ook wat nog moest gebeuren en de achterdeur.
 - **Op iemands kern krijgen.** Vier manieren:
   1. **Los op een SD-kaart**: Copy locked (of Copy) zet hem erop als een gewoon diagram op slot, met dezelfde naam, waar
      niets in lijkt te staan.
@@ -1382,7 +1384,7 @@ spel**: de woorden werken alleen op Security Cores van deze mod en lijken op nie
   **Gebruik daarom nooit een echt wachtwoord** (een dat je buiten Minecraft gebruikt): Settings zegt het ook.
 - **Voor wie de server beheert** (`[malware]` in `imttech.toml`): `startDelaySeconds` (60), `sendSeconds` (5),
   `stealFileSeconds` (10), `backdoorSeconds` (60), `disableSeconds` (15), `wipeSeconds` (10), `spreadSeconds` (20),
-  `switchSeconds` (5), `maxStolenChars` (500) en `flagAlertSeconds` (10).
+  `switchSeconds` (5) en `maxStolenChars` (500).
 
 ### Licht: de Arc Lamp en de lichtschakelaar
 De **Arc Lamp** (ijzer, glazen ruiten, gloeisteen en een computerchip) is een lamp met **lichtniveau

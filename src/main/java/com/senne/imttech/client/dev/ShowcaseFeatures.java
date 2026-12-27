@@ -1243,6 +1243,27 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // ---- Malware (hoofdstuk 133)
+        add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Je schrijft "
+                + "hem zelf in Logic (+ > Malware), zet hem op een SD-kaart (los of verstopt in een nuttig programma) en de "
+                + "ander installeert hem. Je ziet drie tutorials in de Browser: een spion, de achterdeur en sabotage, en hoe "
+                + "je malware in je logboek terugvindt. Er staat met opzet niets klaar op de kern: schrijf hem zelf.",
+                towerPoint(12.5, 57, 20.5), 90, 12, s -> {
+            BlockPos core = DLA_TOWER.offset(10, 57, 20);
+            s.onServer(0, player -> {
+                claimTowerCore(player, core);
+                com.senne.imttech.security.os.SecurityOs.open(player, core);
+            })
+                    .pause(60)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Write a spy")))
+                    .pause(140)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Back door and sabotage")))
+                    .pause(140)
+                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Find malware in your log")))
+                    .pause(140)
+                    .close(20);
+        });
+
         // ---- De Browser op de core (hoofdstuk 152)
         add("Browser app", "Hoofdstuk 152. De app Browser op de beveiligingskern (het Help-paneel van Logic is weg). Links de "
                 + "tutorials per groep, rechts wat het doet en het ene voorbeeld, als Code en als Blocks. Eerst een tutorial voor "
