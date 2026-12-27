@@ -384,3 +384,19 @@ configurations.named('jarJar') {
     transitive = true
     attributes { attribute(moduleNamed, true) }
 }
+
+// Muziek staat altijd uit in elke Minecraft die vanuit dit project start (ook in een nieuwe run-map).
+tasks.withType(JavaExec).configureEach { task ->
+    if (task.name.startsWith('run')) {
+        task.doFirst {
+            def dir = task.hasProperty("gameDirectory") ? task.gameDirectory.get().asFile : task.workingDir
+            def file = new File(dir, "options.txt")
+            logger.lifecycle("Music off: " + file)
+            def lines = file.exists() ? file.readLines('UTF-8') : []
+            lines.removeAll { it.startsWith('soundCategory_music:') }
+            lines.add('soundCategory_music:0.0')
+            file.parentFile.mkdirs()
+            file.setText(lines.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
