@@ -132,7 +132,6 @@ Het geluid is gebouwd en gemerged (zie `plan_done.md`), maar niemand heeft het g
 
 Drie notities (feature 75, 97 en 100). Ik heb ze met de code vergeleken: geen is al gebouwd.
 
-- [ ] **Browser (75): echt een browser, genaamd IMT BrowsingPower.** Nu is `BrowserApp` een lijst tutorials links met één voorbeeld rechts, zonder zoekbalk. Wens: een zoekbalk waar je iets in typt zoals in Chrome, en de app heet IMT BrowsingPower. Antwoord: zie plan_done.md, Open vragen (zoekbalk over de tutorials, startpagina, terugknop, resultaten).
 - [ ] **Training (97): rapporten en info niet meer voorlezen.** Nu gaat alles van `Training.java` (aftellen, "go!", het rapport) als INFO/WARNING-melding naar de bril, en die spreekt I.M.T uit. Alleen het niveau SETTING is stil (`ImtMessagePayload.Level.spoken()`). Voorstel: rapporten en uitleg stil (alleen tekst in de HUD en het logboek), beantwoord: niets voorlezen, ook het aftellen en "go!" niet.
 - [ ] **Break-in drill (100): ook niet alles voorlezen, en geen voorgemaakte programma's.** Zelfde stilte voor de oefenmeldingen. En de showcase zet nu zelf een diagram "Drill" op de kern (`ShowcaseFeatures.buildDrill`, `when training_started(...)`): dat moet weg. Je maakt het zelf in je core-programmering, en de uitleg zegt dat in plaats van het er al te hebben staan.
 

@@ -131,6 +131,25 @@ public final class LogicGameTests {
         helper.succeed();
     }
 
+    /** Hoofdstuk 183: de zoekbalk van IMT BrowsingPower. */
+    @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
+    public static void browser_search_finds_tutorials(GameTestHelper helper) {
+        var all = com.senne.imttech.logic.program.Tutorials.all();
+        var found = com.senne.imttech.logic.program.Tutorials.search("  KEYCARD ");
+        if (found.isEmpty() || found.size() >= all.size()) {
+            throw new GameTestAssertException("keycard zou een deel van de tutorials moeten geven, niet " + found.size());
+        }
+        var door = com.senne.imttech.logic.program.Tutorials.search("card door");
+        if (door.isEmpty() || !door.getFirst().title().equals("Open a door for a valid card")) {
+            throw new GameTestAssertException("card door geeft niet eerst de kaartdeur: " + (door.isEmpty() ? "niets" : door.getFirst().title()));
+        }
+        if (com.senne.imttech.logic.program.Tutorials.search("").size() != all.size()
+                || !com.senne.imttech.logic.program.Tutorials.search("xqzzy").isEmpty()) {
+            throw new GameTestAssertException("Leeg hoort alles te geven en onzin niets");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 20, batch = "logic_language")
     public static void logic_code_errors(GameTestHelper helper) {
         expectError("when keycard(\"Lab\"):\n    opn(\"Door\")", 2, "Did you mean on?");

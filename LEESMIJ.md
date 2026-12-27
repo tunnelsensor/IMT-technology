@@ -1340,7 +1340,7 @@ spel**: de woorden werken alleen op Security Cores van deze mod en lijken op nie
   (de namen van de apparaten), `victim.trusted` (wie de kern vertrouwt), en na `when password_typed:` het wachtwoord in
   `typed_password`. Malware kent geen `say`, `log` of `alarm` (die zou zijn slachtoffer meteen zien), en geen global
   scripts (die heeft de kern van een ander niet; hun namen leest hij ook niet). Op jouw eigen kern draait hij nooit.
-  Voorbeelden staan in de app **Browser**, onder "Malware (game only)". Zet je slachtoffer het programma uit,
+  Voorbeelden staan in de app **IMT BrowsingPower**, onder "Malware (game only)". Zet je slachtoffer het programma uit,
   dan stopt alles, ook wat nog moest gebeuren en de achterdeur.
 - **Op iemands kern krijgen.** Vier manieren:
   1. **Los op een SD-kaart**: Copy locked (of Copy) zet hem erop als een gewoon diagram op slot, met dezelfde naam, waar
@@ -1525,7 +1525,7 @@ tegen de lezer, open dan de kluis 3 seconden; anders alarm". De server hangt aan
    spelers).
 4. **Programmeren**: de app **Logic** op de desktop. Links je diagrammen, rechts de code; de knop
    **Blocks** toont hetzelfde als blokjes met draadjes (en **Code** weer terug). **Check** zoekt
-   fouten, **Save** zet het op de server, de app **Browser** op de core heeft de tutorials (er is
+   fouten, **Save** zet het op de server, de app **IMT BrowsingPower** op de core heeft de tutorials (er is
    geen Help-paneel meer in Logic: zie hoofdstuk 152). **Ctrl+Spatie** in de code toont wat je op die plek kunt typen: aan de
    linkerkant de whens en `def`, in een blok de acties en je eigen defs, na `if` de gegevens die bij
    de trigger passen, en tussen aanhalingstekens de namen van je apparaten, lezers en panelen.
@@ -2662,7 +2662,7 @@ alleen oppakken, de cel eruit halen en de arm eraf halen moet van dichtbij (8 bl
 
 **Zijn programma** (sinds versie 2.18 op je server). Je schrijft het in de app **Logic** op de desktop van je Security
 Core: **+** en dan **RC program** (in de lijst met een groene **C**). Het is de editor die je kent: kleuren,
-**Ctrl+Spatie** toont wat je kunt typen, **Check** kijkt het na, **Save** bewaart het op de server, en de app **Browser**
+**Ctrl+Spatie** toont wat je kunt typen, **Check** kijkt het na, **Save** bewaart het op de server, en de app **IMT BrowsingPower**
 heeft tutorials voor de auto (Ctrl+Spatie in de editor toont alles wat de auto kent). Een RC program neemt evenveel plaats in als
 een serverdiagram of een robot- of droneprogramma: dezelfde ruimte op de SSD. Een maximum van 16 per server is er
 sinds 27 november niet meer: je maakt er zoveel als je opslag toelaat (alleen een veiligheidsgrens van 1000, `[logic]
@@ -4465,9 +4465,12 @@ Alleen een scherm bekijken zonder JEI? Dan zie je er niets van; er staat niets e
 
 ---
 
-### De Browser (hoofdstuk 152)
+### De Browser: IMT BrowsingPower (hoofdstuk 152 en 183)
 
-Op de beveiligingskern (niet op een Computer of de telefoon) staat de app **Browser**, het icoontje met de **W**. Hij
+Hij begint op een startpagina met een zoekbalk. Typ woorden en druk op Enter (of klik **All tutorials**): je ziet de tutorials die
+alle woorden bevatten. Klik een titel om hem te openen, **<** gaat terug. Het is geen echt internet.
+
+Op de beveiligingskern (niet op een Computer of de telefoon) staat de app **IMT BrowsingPower**, het icoontje met de **W**. Hij
 vervangt het Help-paneel van de app Logic. Links staan de tutorials per groep (Doors and readers, Devices, Alarms and
 messages, Names and repeating, Robots, squads and training, Watching your base, RC Car and storage); scrol met het muiswiel.
 Rechts staat wat de tutorial doet en **het ene nuttige voorbeeld**, als **Code** of als **Blocks** (dezelfde code, door het

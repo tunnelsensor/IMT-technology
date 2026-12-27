@@ -70,7 +70,7 @@ public class SecurityOsScreen extends Screen {
          */
         FORWARD("Forward", ">>", 400, 210),
         /** Hoofdstuk 152: de tutorials (blokjes en code) en een weg naar How it works; alleen op de kern zelf. */
-        BROWSER("Browser", "W", 420, 226),
+        BROWSER("IMT BrowsingPower", "W", 420, 226),
         /** Hoofdstuk 54: rechts de apps op het bureaublad (aan/uit, in twee kolommen), dus breder. */
         SETTINGS("Settings", "S", 400, 200);
 
@@ -547,6 +547,30 @@ public class SecurityOsScreen extends Screen {
     public void tourRobotsSquad() {
         openApp(App.ROBOTS);
         robots.tourSquad();
+    }
+
+    /** Alleen voor de screenshot-rondleiding: de startpagina van IMT BrowsingPower. */
+    public void tourBrowserHome() {
+        openApp(App.BROWSER);
+        browser.tourHome();
+    }
+
+    /** Alleen voor de screenshot-rondleiding: dit staat in de zoekbalk (nog niet gezocht). */
+    public void tourBrowserType(String words) {
+        openApp(App.BROWSER);
+        browser.tourType(words);
+    }
+
+    /** Alleen voor de screenshot-rondleiding: Enter in de zoekbalk. */
+    public void tourBrowserSearch() {
+        openApp(App.BROWSER);
+        browser.tourSearch();
+    }
+
+    /** Alleen voor de screenshot-rondleiding: de terugknop. */
+    public void tourBrowserBack() {
+        openApp(App.BROWSER);
+        browser.tourBack();
     }
 
     /** Alleen voor de screenshot-rondleiding: in de app Browser de blokjes (true) of de code (false) tonen. */
@@ -1079,6 +1103,15 @@ public class SecurityOsScreen extends Screen {
 
     // ================================================================ Toetsen
 
+    /** Een regel onder een icoontje, in kleine letters (0,6). */
+    private void iconLine(GuiGraphics g, String text, int centerX, int y) {
+        g.pose().pushPose();
+        g.pose().translate(centerX, y, 0.0f);
+        g.pose().scale(0.6f, 0.6f, 1.0f);
+        g.drawString(font, text, -font.width(text) / 2, 0, HudStyle.argb(220, HudStyle.WHITE), true);
+        g.pose().popPose();
+    }
+
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         Win top = focused();
@@ -1095,7 +1128,8 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.ZONE && zone.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.COMPUTERS && computers.charTyped(codePoint, modifiers)
                 || top != null && top.app == App.FORWARD && forward.charTyped(codePoint, modifiers)
-                || top != null && top.app == App.LOGS && logs.charTyped(codePoint, modifiers)) {
+                || top != null && top.app == App.LOGS && logs.charTyped(codePoint, modifiers)
+                || top != null && top.app == App.BROWSER && browser.charTyped(codePoint, modifiers)) {
             return true;
         }
         if (editingPassword && passwordText.length() < 8
@@ -1128,7 +1162,8 @@ public class SecurityOsScreen extends Screen {
                 || top != null && top.app == App.ZONE && zone.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.COMPUTERS && computers.keyPressed(keyCode, scanCode, modifiers)
                 || top != null && top.app == App.FORWARD && forward.keyPressed(keyCode, scanCode, modifiers)
-                || top != null && top.app == App.LOGS && logs.keyPressed(keyCode, scanCode, modifiers)) {
+                || top != null && top.app == App.LOGS && logs.keyPressed(keyCode, scanCode, modifiers)
+                || top != null && top.app == App.BROWSER && browser.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
         if (editingIp) {
@@ -1335,7 +1370,12 @@ public class SecurityOsScreen extends Screen {
             HudStyle.brackets(g, ix, iy, ix + ICON, iy + ICON, 5, HudStyle.argb(200, open ? HudStyle.CYAN : 0x33505F));
             g.drawString(font, app.glyph, ix + (ICON - font.width(app.glyph)) / 2, iy + ICON / 2 - 4,
                     HudStyle.argb(255, HudStyle.WHITE), false);
-            HudStyle.smallText(g, font, app.label, ix + ICON / 2, iy + ICON + 1, HudStyle.argb(220, HudStyle.WHITE));
+            if (app == App.BROWSER) { // te lang voor één regel: twee kleinere regels
+                iconLine(g, "IMT", ix + ICON / 2, iy + ICON + 1);
+                iconLine(g, "BrowsingPower", ix + ICON / 2, iy + ICON + 7);
+            } else {
+                HudStyle.smallText(g, font, app.label, ix + ICON / 2, iy + ICON + 1, HudStyle.argb(220, HudStyle.WHITE));
+            }
         }
         // De vensters, onderste eerst, elk een laagje hoger. Alleen het venster onder de muis krijgt
         // de muis (voor wat oplicht).

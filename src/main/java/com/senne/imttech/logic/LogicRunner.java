@@ -614,7 +614,8 @@ public final class LogicRunner {
         core.addMessage(text, true);
         ServerPlayer owner = owner(level, core);
         if (owner != null) {
-            ImtServer.send(owner, Component.literal(text), ImtMessagePayload.Level.WARNING);
+            // Stil (showcase-notitie 27 december): een gemarkeerde regel wordt niet voorgelezen.
+            ImtServer.send(owner, Component.literal(text), ImtMessagePayload.Level.SETTING);
         }
     }
 

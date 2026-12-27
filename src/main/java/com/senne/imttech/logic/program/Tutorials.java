@@ -1,7 +1,9 @@
 package com.senne.imttech.logic.program;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -297,4 +299,26 @@ public final class Tutorials {
         }
         return sections;
     }
+
+    /**
+     * De zoekbalk van IMT BrowsingPower: alle woorden moeten ergens in de tutorial staan (titel, groep, uitleg of code),
+     * hoofdletters maken niet uit. Tutorials met alle woorden in de titel of groep staan bovenaan. Niets typen geeft alles.
+     */
+    public static List<Tutorial> search(String query) {
+        String[] words = query.strip().toLowerCase(Locale.ROOT).split("\\s+");
+        List<Tutorial> inTitle = new ArrayList<>();
+        List<Tutorial> elsewhere = new ArrayList<>();
+        for (Tutorial tutorial : all()) {
+            String head = (tutorial.title() + " " + tutorial.section()).toLowerCase(Locale.ROOT);
+            String rest = head + " " + (tutorial.text() + " " + tutorial.code()).toLowerCase(Locale.ROOT);
+            if (Arrays.stream(words).allMatch(head::contains)) {
+                inTitle.add(tutorial);
+            } else if (Arrays.stream(words).allMatch(rest::contains)) {
+                elsewhere.add(tutorial);
+            }
+        }
+        inTitle.addAll(elsewhere);
+        return inTitle;
+    }
+
 }

@@ -1246,20 +1246,19 @@ final class ShowcaseFeatures {
         });
 
         // ---- Malware (hoofdstuk 133)
-        add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Je ziet de hele "
-                + "weg. Op je kern draait al het diagram Watch: dat zet verdachte regels rood in Logs (zonder zo'n diagram bewaart "
-                + "je kern die regels niet). Eerst wat Seppe schrijft (de maker). Dan zijn SD-kaart: er staat alleen een onschuldig programma Lights "
-                + "op. Je installeert het en zet het aan, en de malware die erin verstopt zit gaat mee. Dan zie je in Logs elke "
-                + "actie, een voor een: een groet met je IP, een achterdeur, je bestand stelen, de torentjes uit, je bestand "
-                + "wissen en het wachtwoord dat je typt. Dan Seppes Messages met de buit, de rood gemarkeerde regels, en Lights "
-                + "weggooien (dan is de malware ook weg). Daarna de tutorials in de Browser.",
+        add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Eerst wat Seppe "
+                + "schrijft, dan zijn SD-kaart: er staat alleen een onschuldig programma Lights op. Je installeert het en zet het "
+                + "aan, en de malware die erin verstopt zit gaat mee. Dan elke actie een voor een: een groet met je IP, een "
+                + "achterdeur, je dagboek stelen, de torentjes uit, je dagboek wissen en het wachtwoord dat je typt. Je Logs "
+                + "blijven leeg: niets wordt vanzelf gelogd of gemarkeerd, dat schrijf je zelf (when logged:, de Browser legt het "
+                + "uit). Dan Seppes Messages met de buit, en Lights weggooien (dan is de malware ook weg).",
                 Vec3.atBottomCenterOf(MALWARE_CORE.offset(0, 0, 3)), 180, 20, ShowcaseFeatures::malwareDemo);
 
         // ---- De Browser op de core (hoofdstuk 152)
-        add("Browser app", "Hoofdstuk 152. De app Browser op de beveiligingskern (het Help-paneel van Logic is weg). Links de "
-                + "tutorials per groep, rechts wat het doet en het ene voorbeeld, als Code en als Blocks. Eerst een tutorial voor "
-                + "een deur met een keycard (met een knop naar How it works), daarna dezelfde code als blokjes, en dan een "
-                + "tutorial van de RC Car met het opslagprogramma.",
+        add("IMT BrowsingPower", "Hoofdstuk 152 en 183. De browser op de beveiligingskern, nu zoals een echte: een startpagina "
+                + "met een zoekbalk (niet echt internet, je zoekt in de tutorials). Er wordt 'door' getypt en gezocht: je ziet de "
+                + "resultaten met adres, titel en eerste regel. Dan gaat de eerste open (de keycard-deur), als Code en als "
+                + "Blocks, met de knop naar How it works. Met < ga je terug naar de resultaten en naar de startpagina.",
                 towerPoint(12.5, 57, 20.5), 90, 12, s -> {
             BlockPos core = DLA_TOWER.offset(10, 57, 20);
             s.onServer(0, player -> {
@@ -1267,12 +1266,22 @@ final class ShowcaseFeatures {
                 com.senne.imttech.security.os.SecurityOs.open(player, core);
             })
                     .pause(60)
+                    .step(0, () -> desktop(os -> os.tourBrowserHome()))
+                    .pause(70);
+            for (String typed : new String[] {"d", "do", "doo", "door"}) {
+                s.step(0, () -> desktop(os -> os.tourBrowserType(typed))).pause(8);
+            }
+            s.pause(30)
+                    .step(0, () -> desktop(os -> os.tourBrowserSearch()))
+                    .pause(100)
                     .step(0, () -> desktop(os -> os.tourLogicHelpAt("Open a door for a valid card")))
                     .pause(110)
                     .step(0, () -> desktop(os -> os.tourBrowserBlocks(true)))
                     .pause(110)
-                    .step(0, () -> desktop(os -> os.tourLogicHelpAt("Fill a chest: a whole storage program")))
-                    .pause(110)
+                    .step(0, () -> desktop(os -> os.tourBrowserBack()))
+                    .pause(60)
+                    .step(0, () -> desktop(os -> os.tourBrowserBack()))
+                    .pause(60)
                     .close(20);
         });
 
@@ -3581,20 +3590,13 @@ final class ShowcaseFeatures {
                             com.senne.imttech.robot.GuardRobotEntity.class, new net.minecraft.world.phys.AABB(at).inflate(6))) {
                         old.discard();
                     }
-                    scanRobot(level, at.offset(-2, 0, 0), "Reads", """
-                            scanPin = pin(1)
-
-                            when every(1):
-                                if read(scanPin):
-                                    say("I see you")
-                            """);
-                    scanRobot(level, at.offset(2, 0, 0), "Blind", """
-                            scanPin = pin(1)
-
-                            when every(1):
-                                say("I never look")
-                            """);
+                    scanRobot(level, at.offset(-2, 0, 0), "Reads", SCAN_READS);
+                    scanRobot(level, at.offset(2, 0, 0), "Blind", SCAN_BLIND);
                 })
+                .step(40, () -> Minecraft.getInstance().setScreen(new CodeScreen(
+                        "Left robot: Reads", SCAN_READS, "Right robot: Blind", SCAN_BLIND)))
+                .pause(240)
+                .close(20)
                 .pause(300));
     }
 
@@ -5920,6 +5922,21 @@ final class ShowcaseFeatures {
      * Een eigen plek voor elke functie van 18-19 december. De wereld wordt tussen functies niet leeggehaald, dus als ze allemaal op START bouwden, stonden hun blokken door elkaar. Elke plek ligt 14 blokken van de vorige, op een vlakke strook ten zuiden van de rest.
      */
     /** Hoofdstuk 137: een guard robot van niemand met alleen een Scan op pin 1 en dit programma. */
+    private static final String SCAN_READS = """
+            scanPin = pin(1)
+
+            when every(1):
+                if read(scanPin):
+                    say("I see you")
+            """;
+
+    private static final String SCAN_BLIND = """
+            scanPin = pin(1)
+
+            when every(1):
+                say("I never look")
+            """;
+
     private static void scanRobot(net.minecraft.server.level.ServerLevel level, BlockPos pos, String name, String code) {
         level.setBlockAndUpdate(pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
         com.senne.imttech.robot.TowerRobots.spawn(level, pos, net.minecraft.core.Direction.SOUTH,
@@ -5986,16 +6003,6 @@ final class ShowcaseFeatures {
                 say("Lights checked")
             """;
 
-    private static final String MALWARE_WATCH = """
-            when logged:
-                if log.kind == "net":
-                    flag("Unknown connection")
-                if log.kind == "device":
-                    flag("Something switched")
-                if log.kind == "system":
-                    flag("Something changed")
-            """;
-
     private static void malwareDemo(DevScript s) {
         s.pause(40).onServer(0, ShowcaseFeatures::malwareStage).pause(40);
         // 1. Wat de maker schrijft.
@@ -6009,19 +6016,22 @@ final class ShowcaseFeatures {
         malwareCaption(s, "3. You install Lights", "and switch it on. The malware comes with it");
         s.onServer(0, ShowcaseFeatures::malwareInstall);
         malwareDesktop(s, os -> os.tourLogicOpen("Lights"), 140);
-        // 4. Wat hij doet, regel per regel in Logs.
+        // 4. Wat hij doet. Jouw Logs blijven leeg: niets wordt vanzelf gelogd of gemarkeerd.
+        malwareDesktop(s, os -> os.tourFiles("/home", "/home/diary.txt", false), 100);
         malwareStep(s, "4. It wakes up", "Sends Seppe your computer name and IP");
         malwareStep(s, "5. Back door", "Seppe can now log in without your password");
         malwareStep(s, "6. Steals a file", "Your diary goes to Seppe");
         malwareStep(s, "7. Turrets off", "For 30 seconds they shoot nobody");
-        malwareStep(s, "8. Wipes a file", "Your diary is gone");
+        malwareStep(s, "8. Wipes a file", "Look: your diary is gone");
+        malwareDesktop(s, os -> os.tourFiles("/home", "/home", false), 120);
         malwareCaption(s, "9. Keylogger", "You type your password, Seppe gets it");
         s.onServer(0, player -> {
             SecurityCoreBlockEntity core = malwareCore(player);
             if (core != null) {
                 com.senne.imttech.logic.Malware.passwordTyped(player.serverLevel(), core, "bitech1");
             }
-        }).pause(10).onServer(0, ShowcaseFeatures::malwareHurry);
+        }).pause(10).onServer(0, ShowcaseFeatures::malwareHurry).pause(10);
+        malwareCaption(s, "Your Logs are empty", "Nothing is logged or flagged unless you write it yourself");
         malwareDesktop(s, os -> os.tourLogsFlagged(false), 140);
         // 10. De kant van de maker: zijn kern (even van jou, om te kijken).
         malwareCaption(s, "What Seppe received", "Messages on his own core");
@@ -6036,8 +6046,8 @@ final class ShowcaseFeatures {
             os.tourOpen(SecurityOsScreen.App.MESSAGES);
         })).pause(220).close(10);
         // 11. Vinden en weghalen.
-        malwareCaption(s, "How you find it", "A diagram flags the net lines in your log");
-        malwareDesktop(s, os -> os.tourLogsFlagged(true), 160);
+        malwareCaption(s, "How you find it", "Write your own when logged: diagram. The browser shows how");
+        malwareDesktop(s, os -> os.tourLogicHelpAt("Find malware in your log"), 200);
         malwareCaption(s, "Delete Lights", "and the malware is gone with it");
         s.onServer(0, player -> {
             SecurityCoreBlockEntity core = malwareCore(player);
@@ -6046,10 +6056,9 @@ final class ShowcaseFeatures {
                 core.setChanged();
             }
         });
-        malwareDesktop(s, os -> os.tourLogicOpen("Watch"), 120);
+        malwareDesktop(s, os -> os.tourLogicEditor(), 80);
         // En de tutorials.
         malwareDesktop(s, os -> os.tourLogicHelpAt("Write a spy"), 120);
-        malwareDesktop(s, os -> os.tourLogicHelpAt("Find malware in your log"), 120);
     }
 
     private static void malwareCaption(DevScript s, String title, String subtitle) {
@@ -6071,8 +6080,7 @@ final class ShowcaseFeatures {
     /** Een actie van de malware: de titel, hem meteen laten gebeuren, en het logboek. */
     private static void malwareStep(DevScript s, String title, String subtitle) {
         malwareCaption(s, title, subtitle);
-        s.onServer(0, ShowcaseFeatures::malwareHurry);
-        malwareDesktop(s, os -> os.tourLogsFlagged(false), 120);
+        s.onServer(0, ShowcaseFeatures::malwareHurry).pause(20);
     }
 
     private static @Nullable SecurityCoreBlockEntity malwareCore(net.minecraft.server.level.ServerPlayer player) {
@@ -6086,7 +6094,7 @@ final class ShowcaseFeatures {
         }
     }
 
-    /** Jouw kern met een dagboek en het diagram Watch, en de kern van Seppe ernaast (daar komt de buit aan). */
+    /** Jouw kern met een dagboek (verder niets: geen diagram dat iets markeert), en de kern van Seppe ernaast. */
     private static void malwareStage(net.minecraft.server.level.ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         net.minecraft.server.level.ServerPlayer seppe = ShowcaseScene.friend(player);
@@ -6129,7 +6137,6 @@ final class ShowcaseFeatures {
                 rack.insert(new ItemStack(ModItems.SERVER_SSD.get()));
                 rack.insert(new ItemStack(ModItems.SERVER_FAN.get()));
             }
-            malwarePut(core, "Watch", MALWARE_WATCH, com.senne.imttech.logic.program.ProgramKind.SERVER);
             malwarePut(core, "Spy", MALWARE_SPY, com.senne.imttech.logic.program.ProgramKind.MALWARE);
         }
     }
