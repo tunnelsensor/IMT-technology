@@ -233,7 +233,7 @@ public final class Tutorials {
                         say("Intruder at the cable, port 3 is shut")
                 """, null);
 
-        String malware = "Malware (only in this game)";
+        String malware = "Malware (game only)";
         add(ProgramKind.MALWARE, malware, "Write a spy",
                 "Only in this game: it works on Security Cores of this mod. Make it with + > Malware. when installed: runs a while after it lands; send(...) goes to your glasses and Messages. It is slow, and every action leaves a line in their log.",
                 """
@@ -244,7 +244,7 @@ public final class Tutorials {
                     send(typed_password)
                 """);
         add(ProgramKind.MALWARE, malware, "Back door and sabotage",
-                "Get it there on an SD card: Copy locked, or hide it in a useful program with Hide: on the card page. backdoor() lets your laptop in without the password. disable takes turrets, lasers, cameras or drones. Their program switched off = yours stops.",
+                "Get it there on an SD card: Copy locked, or Hide: it in a useful program. backdoor() lets your laptop in without the password. disable takes turrets, lasers, cameras, drones.",
                 """
                 when installed:
                     backdoor()
@@ -253,7 +253,7 @@ public final class Tutorials {
                     spread()
                 """);
         add(watch, "Find malware in your log",
-                "Malware leaves lines of kind net, with the name of the program it hides in. Delete that program and it is gone.",
+                "Malware traffic is a log event of kind net, with the name of the program it hides in. Your core keeps no lines by itself: flag(...) keeps this one. Delete that program and the malware is gone.",
                 """
                 when logged:
                     if log.kind == "net":

@@ -11569,6 +11569,104 @@ GEBOUWD (22 december, versie 2.51, geen protocol-wijziging): `com.senne.imttech.
       raakte je de zijkant van een muur, dan kwam de drone ín de muur en stikte hij. Nu komt het
       veld bij het wezen waar je naar kijkt, of op de vrije plek voor de muur, en stikken drones
       niet meer. Twee nieuwe tests.
+
+### 133. Malware: iemands kern bespioneren of saboteren (16 november)
+
+Jouw wens: "Zorg dat je ook maleware of spyware kunt programeren: dit word een nieuw soort script, dit heeft andere soort
+programa code zoals get ip get password enzo. Dit kun je dan gebruiken om op iemand zijn seccuritycore te instaleren of die
+kaart te geven en het te laten instaleren, je kunt dit combineren met iets nuttig bijvoorbeel je eigen mining script maar
+stiekem zit er ook malaware in. Dit maakt dat je het deel van hacken en zo leuker maakt. Doe dit enkel virtueel zodat je er
+niet slimmer uit kunt worden hoe je iemand in real life zou kunnen hacken maar maak het wel logigs in game."
+
+Jouw antwoorden (één vragenronde): **alle vier** de soorten (bespioneren, wachtwoord stelen, achterdeur, saboteren);
+**alle vier** de manieren om erop te komen (verstopt in een nuttig programma, los op een SD-kaart, rechtstreeks als je
+ingehackt bent, een worm); tegenspel: geen antivirus, maar "het is niet omdat het op je securitycore opstaat dat alles
+meteen gaat + hoe meer je doet hoe harder het opvalt bijvoorbeel door logs, zorg ook dat je een script kunt maken waar je
+logs door kunt flaggen en zo malware dedecteren"; de buit **op je I.M.T-bril**.
+
+- [x] **Alleen in het spel.** De woorden (`victim.ip`, `send`, `backdoor()`, `disable("turrets", 30)`, `steal_file`,
+      `spread()`) werken alleen op de Security Cores van deze mod en lijken op niets van echte hacks: een "achterdeur" is een
+      vlag op de kern die je laptop laat binnenkomen, een "worm" kopieert zich naar SD-kaarten van deze mod. De Help van
+      malware zegt bovenaan "Only in this game".
+- [x] **Een nieuwe soort programma** (`ProgramKind.MALWARE`): in Logic **+ > Malware** (een rode M in de lijst). Begint met
+      `when installed:`, `when password_typed:` of `when every(...)`. Acties: `send`, `steal_file`, `backdoor`, `disable`,
+      `wipe`, `spread`, en `on`/`off`/`toggle`/`pulse`/`wait`. Wat hij weet: `victim.ip`, `.host`, `.owner`,
+      `.owner_online`, `.x/.y/.z`, `.devices`, `.trusted`, en `typed_password` (alleen na `when password_typed:`). Geen
+      `say`, `log` of `alarm` (dan zag je slachtoffer hem meteen) en geen global scripts (die heeft de kern van een ander
+      niet). Op je eigen kern draait hij nooit. Check en Save kennen de nieuwe woorden (`Op`, `Expr`, `Checks`:
+      `disable` alleen met turrets, lasers, cameras of drones, hooguit 300 seconden).
+- [x] **Waar hij woont** (`logic/Infection`, `LogicStore`): malware op een kern zit altijd **verstopt in een programma**
+      van die kern (de "drager"): het nuttige programma waarin hij meekwam, of een leeg diagram met de naam van de malware.
+      De app Logic ziet alleen dat programma. Weggooien gooit de malware mee weg; uitzetten zet hem stil (ook midden in een
+      lus); hernoemen neemt hem mee. Hij heeft een vast procesnummer (#1000-9999), en wordt bewaard en in backups
+      meegenomen. Zijn code gaat nooit naar iemands spel (zelfde regel als een programma op slot).
+- [x] **Erop krijgen** (`sdcard/SdDesktop`, `SdCards`, `sdcard/InventoryCardHolder`):
+      (1) een malware-programma met Copy of Copy locked op een kaart zetten: hij gaat altijd **op slot**, vermomd als een
+      leeg diagram met dezelfde naam; (2) **verstopt**: op de pagina van de kaart kies je met **Hide:** (rechtsboven) je
+      malware, en **Copy locked** verstopt hem in dat programma (open kan niet: dan zag de ander de code). Op de kaart is
+      zo'n programma groter dan het zelf is (een spoor); (3) **rechtstreeks**: ben je van ver ingelogd met je laptop, dan is
+      SD in Logic de kaart die **jij** bij je hebt (in je hand, dan de andere hand, dan de eerste in je inventaris; "in your
+      laptop" bij de naam), zodat je hem daar installeert en aanzet. Zonder kaart bij je blijft het de kaart in de kern;
+      (4) **een worm**: na `spread()` krijgt elke kaart die in die kern komt de malware verstopt in zijn programma's (niet
+      in global scripts), en een lege kaart krijgt hem vermomd.
+- [x] **Traag** (`logic/Malware`, `[malware]` in de config): hij begint pas **een minuut** nadat het programma waarin hij
+      zit aan staat (een geïnstalleerd diagram staat uit: pas als je slachtoffer het aanzet). Elke actie duurt even, en
+      zolang wacht zijn programma: send 5 s, steal_file 10 s, backdoor 60 s, disable 15 s, wipe 10 s, spread 20 s,
+      on/off 5 s.
+- [x] **Sporen**: elke actie schrijft een regel in het logboek van die kern met de naam van de drager en het procesnummer
+      (`net: Lights (#4711) sent 52 B to 10.4.7.2`, een nieuwe soort **NET**, geel in Logs; `device: ... switched the
+      turrets off for 30 s`; `system: ... deleted ...`). Monitor toont zijn proces ("Lights (#4711)"), de SSD's zijn voller
+      dan je programma's samen. Een **valstrik** vangt hem: opent hij er een, dan krijgt de eigenaar meteen een alarm en de
+      maker niets.
+- [x] **Detecteren** (jouw wens: "een script ... waar je logs door kunt flaggen"): in een serverdiagram
+      `when logged:` (bij elke nieuwe regel, met `log.text` en `log.kind`) en `flag("...")`. Een gemarkeerde regel is rood
+      in Logs met de reden ervoor, de knop **Flagged N** toont alleen die, en I.M.T waarschuwt de eigenaar (hooguit om de 10
+      seconden; `flagAlertSeconds`). Regels van diagrammen zelf (soort LOGIC en ALARM) starten `when logged:` niet: zo kan
+      een diagram zichzelf nooit eindeloos starten. Help van een serverdiagram: het kopje **WATCH YOUR LOG**.
+- [x] **De achterdeur**: na `backdoor()` komt alleen de maker met zijn **Hacking Laptop** binnen, met elk wachtwoord (ook
+      als de kern er geen heeft), zonder de regel "logged in remotely" en zonder alarm; wel `net: ... let a connection in on
+      port 44711`. Met een telefoon of een bril niet. Een buitensluiting door een valstrik geldt ook voor de achterdeur.
+- [x] **De keylogger**: het goede wachtwoord van ver (laptop, telefoon, bril) en een nieuw wachtwoord in Settings gaan
+      naar `when password_typed:`. **Settings** waarschuwt nu: "Never a real password: players can steal it."
+- [x] **De buit**: wat malware stuurt, komt als melding op de bril van de maker (als hij online is) en in **Messages** op
+      de kern waar hij hem op een kaart zette (als die nog van hem is): `[Spy on Base-7] ip 10.4.7.2`.
+- [x] **Saboteren** (`disable`): zet torentjes (die schieten niet meer op spelers), lasers, camera's of drones even uit,
+      en daarna weer zoals ze stonden. Dat staat in de kern zelf: gooi je de malware intussen weg, dan gaat het na zijn tijd
+      toch weer aan (ook zonder draaiende server).
+- [x] **Tests** (3 nieuwe, in de bestaande batch "security_os", dus nog altijd 192 batchnamen; `gametest/MalwareGameTests`,
+      met `Malware.hurry` zonder wachttijden): `malware_hides_in_a_program_and_spies` (niet in een open kopie; verstopt in
+      Lights; het slachtoffer ziet hem niet; niets zolang Lights uit staat; IP naar de maker; NET-spoor; achterdeur alleen
+      met de laptop en zonder LOGIN-regel; keylogger; bewaren en laden; weggooien), `log_watch_flags_malware_traces` (losse
+      malware vermomd op de kaart; steal_file; de valstrik; disable en weer aan; `when logged:` markeert de NET-regel;
+      Monitor; SSD) en `worm_spreads_over_sd_cards` (van je eigen kaart installeren met de laptop; de worm in Tool op een
+      kaart; besmet na installeren; een lege kaart krijgt hem vermomd). 662 tests.
+- [x] **Volledige ronde** (bovenop hoofdstuk 132): 661 van de 662 groen, alleen de bekende wiebeltest
+      `raid_drones_come_for_you` viel om. In de ronde ervoor viel alleen `bullets_break_glass_only_when_allowed` om ("Schot
+      3 ging niet af", een geweer dat haperde); in de volgende ronde was die groen. Alle malwaretests waren beide keren groen.
+- [x] **Mijn eigen nalezing** (geen aparte lezers: dat kost veel van je gebruikslimiet): de code van malware gaat nergens
+      naar een spel (de kern stuurt zijn opslag nooit naar spelers; backups en ingepakte kernen staan op de server; de
+      desktop krijgt alleen zichtbare programma's). Twee gaten gevonden en gedicht: een lus van malware liep door nadat je
+      zijn programma uitzette of weggooide, en torentjes die malware uitzette, bleven voor altijd uit als je de malware in
+      die tijd weggooide.
+- [x] LEESMIJ (een nieuw stuk "Malware: iemands kern bespioneren of saboteren"), CurseForge-beschrijving, versie 2.24.0,
+      protocol 51 (een nieuwe soort programma gaat heen en weer met de desktop: een oudere versie zou malware als gewoon
+      diagram terug bewaren).
+- **Nog niet in het spel bekeken**: de rondleiding staat klaar (`gradlew runVisualCheck -Ponly=malware`, mw01 tot mw10),
+  maar je speelde toen: ik heb hem niet gedraaid. Zie "Nog nooit in het spel bekeken".
+
+Mijn invullingen (zeg het als je iets anders wil): de wachttijden hierboven; malware zit altijd in een drager (zonder drager
+kan hij niet bestaan, dus weggooien werkt altijd); hij begint pas als de drager aan staat; een geïnstalleerd diagram staat
+uit (zoals in hoofdstuk 130); de buit ook in Messages van je eigen kern; steal_file hooguit 500 tekens, nooit
+security.conf; een valstrik vangt malware; disable hooguit 5 minuten; de achterdeur alleen met de laptop en alleen voor de
+maker; de laptop van ver leest je eigen kaart (eerst je hand); de worm slaat global scripts over en zet zich ook op een lege
+kaart; een verstopte malware blijft als je het zichtbare programma bewerkt (alleen weggooien haalt hem weg); geen `say`,
+`log` of `alarm` in malware; `when logged:` ziet geen LOGIC- en ALARM-regels.
+
+Gebouwd op 16 november, stilgelegd, en op 27 december overgezet en afgewerkt (versie 2.54, protocol 68). Wat anders is dan
+hierboven: de uitleg staat in de app **Browser** ("Malware (game only)") in plaats van in een Help-paneel; het logboek
+bewaart niets vanzelf (hoofdstuk 151), dus je vindt malware met `when logged:` en `flag(...)`. Van de nakijkronde van toen
+zijn de 7 middelzware punten opgelost; de lijst met de 27 kleine punten is verloren gegaan.
+
 ## Open vragen: beantwoord
 
 - [x] **Hoofdstuk 177: werkt de bril helemaal niet tijdens het laden?** Mijn voorstel: de bril is uit zolang de powerbank is ingestoken (geen HUD, geen stem), en de draad haal je er weer uit via hetzelfde scherm. Antwoord (19 december): goed.
