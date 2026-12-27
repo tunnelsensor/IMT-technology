@@ -1287,7 +1287,7 @@ final class ShowcaseFeatures {
 
         // ---- Loggen doe je zelf (hoofdstuk 184)
         add("Log events", "Hoofdstuk 184. Niets komt nog vanzelf in het logboek. Je schrijft zelf een diagram met een "
-                + "gebeurtenis (wrong_password, too_many_passwords, weird_connection, file_copied, entry, changed ...) en "
+                + "gebeurtenis (wrong_password, weird_connection, file_copied, entry, changed ...) en "
                 + "log(...). De vier voorbeelden staan in IMT BrowsingPower, onder Logs.",
                 towerPoint(12.5, 57, 20.5), 90, 12, s -> {
             BlockPos core = DLA_TOWER.offset(10, 57, 20);

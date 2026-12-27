@@ -79,8 +79,6 @@ public enum Op {
     WEIRD_CONNECTION(Kind.TRIGGER, "weird_connection", Arg.NONE, Arg.NONE, "A strange connection: an unknown laptop on a cable, a back door, something sent out, a break-in on a computer or phone: log.text, log.kind"),
     /** {@code when wrong_password:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
     WRONG_PASSWORD(Kind.TRIGGER, "wrong_password", Arg.NONE, Arg.NONE, "Someone typed a wrong password, code or PIN: log.text, log.kind"),
-    /** {@code when too_many_passwords:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
-    TOO_MANY_PASSWORDS(Kind.TRIGGER, "too_many_passwords", Arg.NONE, Arg.NONE, "Several wrong passwords shortly after each other: log.text, log.kind"),
     /** {@code when trap_opened:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
     TRAP_OPENED(Kind.TRIGGER, "trap_opened", Arg.NONE, Arg.NONE, "Someone opened a trap file: log.text, log.kind"),
     /** {@code when file_copied:}: een gebeurtenis om zelf te loggen (log.text, log.kind). */
@@ -602,7 +600,7 @@ public enum Op {
                  TRAINING_STARTED, TRAINING_HIT, TRAINING_ENDED, SQUAD_DOWN -> kind == ProgramKind.SERVER;
             // Hoofdstuk 138: het logboek nakijken doet de server.
             case LOGGED, FLAG, SEEN, RECOGNIZED, DEVICE_OFFLINE,
-                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> kind == ProgramKind.SERVER;
+                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> kind == ProgramKind.SERVER;
             // Hoofdstuk 148: een inbraak op het netwerk en de poorten van een switch horen bij je server.
             case NETWORK_INTRUSION, PORT -> kind == ProgramKind.SERVER;
             // Robots en squads aansturen kan ook een Training End-blok (hoofdstuk 26: deactivate("Wave 1")).
@@ -647,7 +645,7 @@ public enum Op {
             // Hoofdstuk 136: ook playsound en playtext zijn nieuw; een oud programma mag ze als eigen naam hebben.
             case TAKE, PUT, CHECK, ARM_UP, ARM_DOWN, LOGGED, DEVICE_OFFLINE, SEEN, RECOGNIZED, FLAG, PLAYSOUND, PLAYTEXT, NETWORK_INTRUSION, PORT,
                     INSTALLED, PASSWORD_TYPED, BACKDOOR, DISABLE, STEAL_FILE, WIPE, SPREAD,
-                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> false;
+                    ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> false;
             default -> true;
         };
     }
@@ -655,7 +653,7 @@ public enum Op {
     /** Een gebeurtenis van het logboek: hier bestaan log.text, log.kind en flag(...). */
     public boolean isLogEvent() {
         return switch (this) {
-            case LOGGED, ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TOO_MANY_PASSWORDS, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> true;
+            case LOGGED, ENTRY_EVENT, CONNECTED, WEIRD_CONNECTION, WRONG_PASSWORD, TRAP_OPENED, FILE_COPIED, PROGRAM_INSTALLED, SYSTEM_CHANGED, CHANGED, ZONE_CHANGED, EMERGENCY -> true;
             default -> false;
         };
     }

@@ -4475,7 +4475,7 @@ Niets komt vanzelf in Logs: geen kaartlezers, camera's, deuren, logins, alarmen 
 | `when entry:` | een lezer, paneel, knop of hendel wordt gebruikt |
 | `when connected:` | iemand logt in of verbindt (kern, computer, telefoon, bril, van ver) |
 | `when weird_connection:` | onbekende laptop aan een kabel, achterdeur, iets wat naar buiten gaat, inbraak |
-| `when wrong_password:` / `when too_many_passwords:` | een fout wachtwoord, code of PIN / 3 binnen 60 s (instelbaar) |
+| `when wrong_password:` | een fout wachtwoord, code of PIN |
 | `when trap_opened:` | een valstrikbestand gaat open |
 | `when file_copied:` / `when program_installed:` | naar of van een SD-kaart |
 | `when system_changed:` / `when changed:` / `when zone_changed:` | systeem / apparaten, diagrammen, keycards / de zone |

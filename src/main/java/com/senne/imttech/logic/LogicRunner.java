@@ -303,7 +303,6 @@ public final class LogicRunner {
         /** Per programma (naam) het diagram samengevoegd met de global scripts (hoofdstuk 43). */
         final Map<String, Merged> merged = new HashMap<>();
         /** Hoofdstuk 138: de eigen grens van when logged: (los van de andere triggers). */
-        final List<Long> wrongPasswords = new ArrayList<>();
         long loggedWindowStart;
         int loggedWindowCount;
         /** Hoofdstuk 151: per apparaat ("soort x y z") of het online was bij de laatste meting, voor when device_offline:. */
@@ -444,15 +443,10 @@ public final class LogicRunner {
         Runtime runtime = runtime(level, core);
         long now = level.getGameTime();
         int limit = Math.max(1, Math.round(com.senne.imttech.config.ImtConfig.Logic.LOGGED_PER_SECOND));
-        // Vooraf tellen: ook als de grens hieronder een regel overslaat, telt een fout wachtwoord mee.
-        boolean many = event == Op.WRONG_PASSWORD && tooMany(runtime, now);
-        // too_many_passwords gaat hooguit eens per paar pogingen af, dus die houdt de grens niet tegen.
-        boolean counted = event == Op.TOO_MANY_PASSWORDS;
-        boolean full = false;
+        boolean counted = false;
         for (LogicProgram program : runnable(core, stats)) {
             for (LogicGraph.Node node : program.graph().nodes()) {
-                if (node.op != Op.LOGGED && node.op != event
-                        && !(node.op == Op.TOO_MANY_PASSWORDS && event == Op.WRONG_PASSWORD)) {
+                if (node.op != Op.LOGGED && node.op != event) {
                     continue;
                 }
                 // De grens telt regels, niet when-blokken (de nalezing): een regel die erdoor mag, zien alle when logged:.
@@ -464,32 +458,14 @@ public final class LogicRunner {
                     }
                     if (++runtime.loggedWindowCount > limit) {
                         report(level, core, runtime, EventLog.Type.LOGIC, "Too many new log lines at once: when logged: skipped some");
-                        full = true;
+                        return;
                     }
-                }
-                if (full || node.op == Op.TOO_MANY_PASSWORDS && event == Op.WRONG_PASSWORD) {
-                    continue; // die gaat hieronder, als het er genoeg zijn
                 }
                 Context context = new Context(node.op, entry.text(), null, null, "", false, false, null, false,
                         entry.type().name().toLowerCase(java.util.Locale.ROOT), null, List.of(), false, false, false, "", false, entry);
                 enqueue(level, core, runtime, newRun(core, runtime, program, node.next, context, now + stats.reactionTicks()));
             }
         }
-        if (many) {
-            logged(level, core, entry, Op.TOO_MANY_PASSWORDS);
-        }
-    }
-
-    /** Zoveelste foute wachtwoord binnen de tijd? Dan opnieuw beginnen met tellen. */
-    private static boolean tooMany(Runtime runtime, long now) {
-        long window = Math.round(com.senne.imttech.config.ImtConfig.Logic.PASSWORD_WINDOW_SECONDS * 20);
-        runtime.wrongPasswords.removeIf(time -> now - time > window || time > now);
-        runtime.wrongPasswords.add(now);
-        if (runtime.wrongPasswords.size() < Math.round(com.senne.imttech.config.ImtConfig.Logic.TOO_MANY_PASSWORDS)) {
-            return false;
-        }
-        runtime.wrongPasswords.clear();
-        return true;
     }
 
     /** Bij welke gebeurtenis hoort dit soort regel? null = geen (wat een diagram of robot zelf meldt, en training). */

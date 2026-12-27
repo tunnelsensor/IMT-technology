@@ -239,7 +239,7 @@ public final class LogWatchGameTests {
         helper.succeed();
     }
 
-    /** Elke gebeurtenis start zijn eigen when; zonder log(...) komt er niets bij, en te veel foute wachtwoorden gaat één keer af. */
+    /** Elke gebeurtenis start zijn eigen when; zonder log(...) komt er niets bij,. */
     @GameTest(template = ARENA, timeoutTicks = 200, batch = "security_os")
     public static void log_events_only_save_what_you_write(GameTestHelper helper) {
         ServerPlayer owner = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(4, 3, 4), "le-owner");
@@ -247,7 +247,7 @@ public final class LogWatchGameTests {
         BlockPos rack = new BlockPos(4, 3, 2);
         ImtTechGameTests.placeServer(helper, rack, core);
         BlockPos abs = core.getBlockPos();
-        String[] events = {"connected", "weird_connection", "wrong_password", "too_many_passwords", "trap_opened",
+        String[] events = {"connected", "weird_connection", "wrong_password", "trap_opened",
                 "system_changed", "changed", "zone_changed", "emergency", "entry"};
         StringBuilder code = new StringBuilder();
         for (String event : events) {

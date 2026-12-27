@@ -51,13 +51,10 @@ public final class Tutorials {
                     log(log.text)
                 """, null);
         add(logs, "Wrong passwords and traps",
-                "wrong_password runs for every wrong password, code or PIN. too_many_passwords runs when several come shortly after each other.",
+                "wrong_password runs for every wrong password, code or PIN.",
                 """
                 when wrong_password:
                     log(log.text)
-
-                when too_many_passwords:
-                    alarm("Someone is guessing passwords")
 
                 when trap_opened:
                     flag("Trap")
