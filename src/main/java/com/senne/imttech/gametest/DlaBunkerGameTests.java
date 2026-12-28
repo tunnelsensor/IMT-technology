@@ -234,6 +234,43 @@ public final class DlaBunkerGameTests {
         helper.succeed();
     }
 
+    /**
+     * Elke deur in de bunker is die van de screenshot van 20 december: een muur van 3 dik, de laserzenders in het midden, en
+     * de lezers in de deuropening vlak voor of achter de zenderkolom. De doorgang moet als lucht in het bestand staan, anders
+     * blijft onder de grond het gesteente (of de muur van de gang) erin zitten.
+     */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void dla_bunker_doors_are_three_thick_and_carved_out(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int doors = 0;
+        for (String room : List.of("security", "storage", "workshop", "armory", "barracks", "canteen", "vault", "power",
+                "servers", "cliff", "gate", "auth", "gates", "core")) {
+            var template = level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room));
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+            java.util.Set<BlockPos> air = new java.util.HashSet<>();
+            template.filterBlocks(BlockPos.ZERO, settings, Blocks.AIR).forEach(info -> air.add(info.pos()));
+            java.util.Set<BlockPos> open = new java.util.HashSet<>(air);
+            template.filterBlocks(BlockPos.ZERO, settings, ModBlocks.KEYCARD_READER.get()).forEach(info -> open.add(info.pos()));
+            var emitters = template.filterBlocks(BlockPos.ZERO, settings, ModBlocks.LASER_EMITTER.get());
+            check(!emitters.isEmpty(), room + " heeft geen deur");
+            for (var emitter : emitters) {
+                var facing = emitter.state().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
+                for (int i = 1; i <= 3; i++) {
+                    BlockPos beam = emitter.pos().relative(facing, i);
+                    check(air.contains(beam), room + ": de doorgang is niet uitgehakt op " + beam.toShortString());
+                    check(open.contains(beam.north()) && open.contains(beam.south()),
+                            room + ": de deur is geen 3 dik bij " + beam.toShortString());
+                }
+                for (BlockPos jamb : List.of(emitter.pos().north(), emitter.pos().south())) {
+                    check(!open.contains(jamb), room + ": de zenders zitten niet midden in de muur, " + jamb.toShortString());
+                }
+                doors++;
+            }
+        }
+        check(doors > 0, "Geen deuren");
+        helper.succeed();
+    }
+
     // ================================================================ de echte wereldgenerator
 
     /**
@@ -330,7 +367,7 @@ public final class DlaBunkerGameTests {
     /**
      * De kernkamer zoals het bestand is (de testarena is de kamer zelf), met stroom en een server erbij: de kern neemt bij
      * zijn eerste tick zijn blauwdruk (programma's, keycardgroepen) over. Een officierskaart op de lezer "Core exit" (binnen; de
-     * "Core reader" hangt sinds de rework in de hal) zet de poort "Core gate" even uit; een kaart van de opslag niet, en die zet de bunker in lockdown (het alarm staat aan).
+     * "Core reader" hangt aan de andere kant van dezelfde deur) zet de poort "Core gate" even uit; een kaart van de opslag niet, en die zet de bunker in lockdown (het alarm staat aan).
      */
     /** De bunker hangt aan zijn kabels: in deze batch geldt de regel van het echte spel (zonder kabel geen netwerk). */
     @net.minecraft.gametest.framework.BeforeBatch(batch = "dla_bunker_net")
@@ -485,21 +522,21 @@ public final class DlaBunkerGameTests {
         ServerLevel level = helper.getLevel();
         // Een test zet zijn structuur één blok boven zijn hoek neer: plek (x, y, z) in het bestand = (x, y + 1, z) hier.
         // Geen robot, drone of torentjes in deze test (die zouden de testspeler aanvallen).
-        for (BlockPos pos : List.of(new BlockPos(1, 2, 9), new BlockPos(9, 2, 9), new BlockPos(2, 2, 7), new BlockPos(8, 2, 7))) {
+        for (BlockPos pos : List.of(new BlockPos(1, 2, 11), new BlockPos(9, 2, 11), new BlockPos(2, 2, 9), new BlockPos(8, 2, 9))) {
             helper.setBlock(pos, Blocks.AIR);
         }
-        BlockPos corePos = new BlockPos(5, 2, 9);
+        BlockPos corePos = new BlockPos(5, 2, 11);
         check(helper.getBlockEntity(corePos) instanceof SecurityCoreBlockEntity, "Geen kern in de kernkamer");
         SecurityCoreBlockEntity core = (SecurityCoreBlockEntity) helper.getBlockEntity(corePos);
         // Stroom onder de kern en een server op het netwerk (de PoE-lijn naar het dock loopt langs x 1).
         ImtTechGameTests.powerTurret(helper, corePos.below());
         ((com.senne.imttech.station.ChargerBlockEntity) helper.getBlockEntity(corePos.below())).fill(50_000);
-        BlockPos rack = new BlockPos(2, 2, 9);
+        BlockPos rack = new BlockPos(2, 2, 11);
         ImtTechGameTests.placeServer(helper, rack, core);
         ((com.senne.imttech.station.ChargerBlockEntity) helper.getBlockEntity(rack.below())).fill(50_000);
-        ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(7, 2, 1), "bunker-visitor");
-        BlockPos reader = new BlockPos(7, 3, 1);
-        BlockPos gate = new BlockPos(3, 2, 0);
+        ServerPlayer player = ImtTechGameTests.makeSurvivalOwner(helper, new BlockPos(7, 2, 4), "bunker-visitor");
+        BlockPos reader = new BlockPos(4, 3, 2);
+        BlockPos gate = new BlockPos(3, 2, 1);
         int[] number = {0, 0};
         long[] swiped = {-1, -1};
         helper.onEachTick(() -> {

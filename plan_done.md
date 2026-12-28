@@ -12217,3 +12217,7 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
 - [x] **Connectorblok is alleen nog een offset (28 december, protocol 70)**: scherm met X, Y, Z; de volgende kamer komt zoveel
       blokken van haar gewone plek. In een rij gelijke kamers (trap) alleen van trap naar trap. Geen extra kamers meer, de oude
       lijst telt als 0 0 0. Waar kamers overlappen, wist lucht niets van de eerdere kamer. 833 tests groen.
+- [x] **Bunkerdeuren zoals je screenshot van 20 december (28 december)**: elke deur (zijkamers, berg-ingang, voorpoort, gang,
+      laserpoorten, kern) is nu een muur van 3 dik met de zenders in het midden en de lezers in de deuropening; de lezer "Core reader"
+      verhuisde van de hal naar de kerndeur. Ook de lucht in de kamerbestanden staat terug (de hernoeming van 22 december had die
+      gewist, waardoor deuren en kamers onder de grond dicht zouden zitten). 834 tests groen.

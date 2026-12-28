@@ -22,11 +22,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  *   <li>Een kamer van de ruggengraat heeft een oneven breedte; je komt binnen aan de noordkant (z = 0), in het midden van de
  *   breedte, op hoogte {@code in} (de eerste rij lucht boven de vloer; standaard 1), en je gaat weg aan de zuidkant, op hoogte
  *   {@code out}. De volgende kamer begint precies achter de laatste rij (geen gedeelde muur).</li>
- *   <li>Een zijkamer heeft haar deur in het midden van haar noordmuur (z = 1), op hoogte 1. Die muur valt samen met de zijmuur
- *   van de gang (die wordt overschreven, met de deur erin): één blok dik, zoals een gewone deur (jouw wens van 5 december).
- *   Rij z = 0 ligt in de gang zelf, tegen die muur: daar staat alleen wat aan de gangkant van de muur hangt (de lezer
- *   "... OUT"); de rest van die rij is structure void, zodat de gang daar gang blijft. Is de plek leeg, dan blijft de muur
- *   van de gang dicht.</li>
+ *   <li>Een zijkamer heeft haar deur in het midden van haar noordmuur (z = 1 tot 3), op hoogte 1. De eerste rij van die muur
+ *   valt samen met de zijmuur van de gang (die wordt overschreven, met de deur erin). Rij z = 0 ligt in de gang zelf en
+ *   blijft structure void, zodat de gang daar gang blijft. Is de plek leeg, dan blijft de muur van de gang dicht.</li>
+ *   <li>Elke deur (jouw screenshot van 20 december): de muur is 3 dik, de doorgang 3 breed en 3 hoog, de laserzenders zitten
+ *   opzij in de middelste laag, en de lezers hangen in de deuropening: die aan de buitenkant in de eerste laag, die aan de
+ *   binnenkant in de derde, op hoogte 2. De doorgang moet als lucht (geen structure void) in het bestand staan.</li>
  *   <li>Kabels: de PoE-lijn loopt in elke kamer in het midden van het plafond, 4 boven de vloer waar je binnenkomt en weggaat
  *   (in + 4, out + 4), en bij elke zijplek dwars door het plafond tot in de zijmuren. Een zijkamer sluit aan in het midden
  *   van haar muur, ook 4 boven haar vloer (x = midden, y = 5, z = 1). Zo sluiten de kabels van alle kamers vanzelf op elkaar
