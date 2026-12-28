@@ -3318,8 +3318,8 @@ final class ShowcaseFeatures {
     private static void addScanners() {
         // ---------------------------------------------------------------- Scanners en mijnen (hoofdstuk 144)
         // versie 2.35
-        add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner en de oogscanner (twee oogjes) hebben dezelfde opbouw als de keycardlezer (16x16, rand, lampje, scherm en gleuf); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
-                + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
+        add("Scanners, skimmer, motion sensor and mine", "Nieuw op 28 december: de vingerscanner, de oogscanner, de bewegingssensor en het codepaneel zien eruit zoals de keycardlezer (zelfde kastje, rand, blauw schermpje); vergelijk ze met de lezer en het paneel die ertussen hangen. Zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met vijf apparaten: een "
+                + "Fingerprint Scanner, een Keycard Reader, een Eye Scanner, een Code Panel en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
                 + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
                 + "op de melding boven je hotbar). In je hotbar: Card Skimmer, Fake Fingerprint en Fake Eye (rechtsklik op een speler om te "
                 + "kopiëren). Loop je op de mine af (rechts van je): hij is scherp en gaat af.",
@@ -3342,6 +3342,8 @@ final class ShowcaseFeatures {
                     level.setBlockAndUpdate(base.offset(-2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.FINGERPRINT_SCANNER.get()));
                     level.setBlockAndUpdate(base.offset(0, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.EYE_SCANNER.get()));
                     level.setBlockAndUpdate(base.offset(2, 1, 1), props.apply(com.senne.imttech.scanner.ScannerRegistry.MOTION_SENSOR.get()));
+                    level.setBlockAndUpdate(base.offset(-1, 1, 1), props.apply(ModBlocks.KEYCARD_READER.get()));
+                    level.setBlockAndUpdate(base.offset(1, 1, 1), props.apply(ModBlocks.CODE_PANEL.get()));
                     level.setBlockAndUpdate(base.offset(3, 0, 2), Blocks.STONE.defaultBlockState());
                     level.setBlockAndUpdate(base.offset(3, 1, 2), com.senne.imttech.mine.MineRegistry.PROXIMITY_MINE.get().defaultBlockState());
                     player.getInventory().add(new ItemStack(com.senne.imttech.scanner.ScannerRegistry.CARD_SKIMMER.get()));

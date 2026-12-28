@@ -3835,12 +3835,14 @@ def code_panel_textures():
     for name, led in INPUT_LEDS.items():
         im = img(16 * scale, 16 * scale, body)
         d = ImageDraw.Draw(im)
-        # Het kastje, met een donkere rand van een halve blokpixel.
+        # Zoals de keycardlezer: een donkere rand, een blauw schermpje over de hele breedte en een balkje als lampje.
+        # De rand is 3 pixels (net geen blokpixel), want de toetsen beginnen op 23.
         d.rectangle([5 * scale, 3 * scale, 11 * scale - 1, 13 * scale - 1], fill=edge)
-        d.rectangle([5 * scale + 2, 3 * scale + 2, 11 * scale - 3, 13 * scale - 3], fill=body)
-        # Het schermpje (blokpixels 5,75 tot 9,25 breed en 3,75 tot 5 hoog), en rechts ervan het lampje.
-        d.rectangle([23, 15, 36, 19], fill=(8, 18, 22, 255), outline=CYAN_DARK)
-        d.rectangle([39, 16, 40, 18], fill=led)
+        d.rectangle([5 * scale + 3, 3 * scale + 3, 11 * scale - 4, 13 * scale - 4], fill=body)
+        # Het schermpje (de mod tekent bovenin de groene blokjes), met het lampje rechtsonder erin.
+        d.rectangle([23, 16, 40, 23], fill=CYAN_DARK)
+        d.rectangle([23, 20, 24, 23], fill=CYAN)
+        d.rectangle([33, 20, 40, 23], fill=led)
         for index, label in enumerate(labels):
             x0 = 23 + (index % 3) * 6
             y0 = 24 + (index // 3) * 6
