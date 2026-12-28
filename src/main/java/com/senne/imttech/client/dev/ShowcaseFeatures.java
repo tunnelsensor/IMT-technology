@@ -3943,7 +3943,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(400));
         // versie 2.56
-        add("Funnel", "Nieuw: de Funnel, zoals bij Create. Hij hangt tegen de zijkant van een kist, een blok boven een Belt. Links "
+        add("Funnel", "Nieuw: je klikt hem nu gewoon op een Belt (zonder sneaken) en hij staat erop; de kist mag ernaast of aan het eind van de band staan. Nieuw: de Funnel, zoals bij Create. Hij hangt tegen de zijkant van een kist, een blok boven een Belt. Links "
                 + "haalt hij grind uit de kist en legt het op de band (oranje kap), rechts stopt hij het in de andere kist (blauwe "
                 + "kap). Rechtsklik met een lege hand wisselt de richting; de band heeft stroom nodig.",
                 yard(9), 180, 25, s -> s

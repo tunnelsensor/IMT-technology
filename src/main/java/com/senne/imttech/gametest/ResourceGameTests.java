@@ -76,6 +76,27 @@ public final class ResourceGameTests {
         });
     }
 
+    /** Met een funnel in je hand op een band klikken (zonder sneaken) zet hem erop, met zijn rug naar de kist. */
+    @GameTest(template = ARENA, timeoutTicks = 40, batch = "resources")
+    public static void funnel_is_placed_on_a_belt_by_clicking_it(GameTestHelper helper) {
+        BlockPos belt = new BlockPos(6, 3, 6);
+        helper.setBlock(belt, ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, Direction.EAST));
+        helper.setBlock(belt.east(), Blocks.CHEST); // aan het eind van de band, op dezelfde hoogte
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(ModItems.FUNNEL.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        BlockPos at = helper.absolutePos(belt);
+        player.gameMode.useItemOn(player, helper.getLevel(), stack, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atBottomCenterOf(at).add(0, 0.25, 0),
+                        Direction.UP, at, false));
+        var placed = helper.getBlockState(belt.above());
+        check(placed.is(ModBlocks.FUNNEL.get()), "Geen funnel op de band");
+        check(placed.getValue(com.senne.imttech.resources.FunnelBlock.FACING) == Direction.WEST, "De rug wijst niet naar de kist");
+        check(!placed.getValue(com.senne.imttech.resources.FunnelBlock.OUT), "De band loopt naar de kist: hij hoort erin te stoppen");
+        helper.succeed();
+    }
+
     /** De Pomp op water, met stroom en een zeefblok met een mesh voor zich: van water komt zand. Zonder mesh niet. */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
     public static void pump_and_sieve_make_sand_from_water(GameTestHelper helper) {

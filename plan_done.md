@@ -12232,3 +12232,6 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
 - [x] **Funnel (showcase-notitie 28 december 21:52, 163)**: nieuw blok tegen de zijkant van een kist boven een Belt; haalt uit
       de kist op de band (oranje) of van de band in de kist (blauw), rechtsklik wisselt. Recept: 5 ijzer + 2 leer = 2 funnels
       (mijn invulling). Versie 2.56, protocol 72, 836 tests groen.
+- [x] **Funnel op de band (showcase-notitie 28 december 22:39)**: met een blok in je hand slikte de Belt de klik in (statusmelding),
+      daarom kon je er niets op zetten. Nu zet je hem er gewoon op; hij staat met zijn zijwanden op de band en de kist mag ook aan
+      het begin of eind van de band staan.

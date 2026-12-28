@@ -171,6 +171,16 @@ public class BeltBlock extends HorizontalDirectionalBlock implements EntityBlock
         return course == Course.UP || course == Course.DOWN ? SLOPE_SHAPE : SHAPE;
     }
 
+    /** Met een blok in je hand klik je er gewoon iets op (een Funnel bijvoorbeeld); de melding is er voor de lege hand. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+            net.minecraft.world.phys.BlockHitResult hit) {
+        return stack.getItem() instanceof net.minecraft.world.item.BlockItem
+                ? net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     /** Rechtsklik: zegt wat de band doet (stroom, wat hij draagt). Hoofdstuk 178: elk blok in de keten legt uit wat er mist. */
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,

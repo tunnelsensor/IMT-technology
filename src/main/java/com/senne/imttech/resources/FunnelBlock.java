@@ -28,7 +28,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * De Funnel: hangt tegen de zijkant van een kist (of iets anders met vakjes), een blok boven een Belt. {@code FACING} is de
+ * De Funnel: staat op een Belt, met zijn rug naar een kist (of iets anders met vakjes). {@code FACING} is de
  * kant van de mond, weg van de kist. {@code OUT}: haalt uit de kist en legt op de band eronder (de band moet stroom hebben);
  * anders neemt hij wat op de band onder hem ligt en stopt het in de kist. Bij het neerzetten volgt dat de richting van de
  * band; rechtsklik met een lege hand wisselt.
@@ -57,25 +57,66 @@ public class FunnelBlock extends HorizontalDirectionalBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState below = level.getBlockState(pos.below());
         Direction facing = face.getAxis().isHorizontal() ? face : context.getHorizontalDirection().getOpposite();
-        BlockState below = context.getLevel().getBlockState(context.getClickedPos().below());
+        if (!face.getAxis().isHorizontal() && below.getBlock() instanceof BeltBlock) {
+            facing = onBelt(level, pos, below.getValue(BeltBlock.FACING), facing);
+        }
         boolean out = below.getBlock() instanceof BeltBlock && below.getValue(BeltBlock.FACING) == facing;
         return defaultBlockState().setValue(FACING, facing).setValue(OUT, out);
+    }
+
+    /**
+     * Op een band geklikt: de rug naar de kist ernaast (eerst in het verlengde van de band, dan opzij); staat er nog geen
+     * kist, dan met de mond naar jou toe, in de lengte van de band.
+     */
+    private static Direction onBelt(Level level, BlockPos pos, Direction belt, Direction looking) {
+        for (Direction back : new Direction[] {belt, belt.getOpposite(), belt.getClockWise(), belt.getCounterClockWise()}) {
+            if (container(level, pos, back) != null) {
+                return back.getOpposite();
+            }
+        }
+        return looking.getAxis() == belt.getAxis() ? looking : belt.getOpposite();
+    }
+
+    /** De kist achter de funnel: op zijn eigen hoogte, of op de hoogte van de band (aan het begin of eind ervan). */
+    private static @org.jetbrains.annotations.Nullable IItemHandler container(Level level, BlockPos pos, Direction back) {
+        for (BlockPos at : new BlockPos[] {pos.relative(back), pos.relative(back).below()}) {
+            if (!(level.getBlockState(at).getBlock() instanceof BeltBlock)) {
+                IItemHandler found = level.getCapability(Capabilities.ItemHandler.BLOCK, at, back.getOpposite());
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(FACING)) {
-            case NORTH -> Block.box(1, 0, 8, 15, 12, 16);
-            case SOUTH -> Block.box(1, 0, 0, 15, 12, 8);
-            case WEST -> Block.box(8, 0, 1, 16, 12, 15);
-            default -> Block.box(0, 0, 1, 8, 12, 15);
+            case NORTH -> Block.box(0, 0, 6, 16, 4, 16);
+            case SOUTH -> Block.box(0, 0, 0, 16, 4, 10);
+            case WEST -> Block.box(6, 0, 0, 16, 4, 16);
+            default -> Block.box(0, 0, 0, 10, 4, 16);
         };
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty(); // voorwerpen en spelers blijven er niet achter haken
+    }
+
+    /** Met een blok in je hand klik je er gewoon iets op (een Funnel bijvoorbeeld); de melding is er voor de lege hand. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+            net.minecraft.world.phys.BlockHitResult hit) {
+        return stack.getItem() instanceof net.minecraft.world.item.BlockItem
+                ? net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -105,7 +146,7 @@ public class FunnelBlock extends HorizontalDirectionalBlock {
             return;
         }
         Direction back = state.getValue(FACING).getOpposite();
-        IItemHandler chest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(back), state.getValue(FACING));
+        IItemHandler chest = container(level, pos, back);
         if (chest == null) {
             return;
         }
