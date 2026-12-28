@@ -4581,19 +4581,22 @@ python tools/showcase.py
 ```
 
 Het spel start meteen op in een testwereld (dat duurt een halve tot een hele minuut). Intussen
-zie je de **inhoud**: alle functies per deel (De bril, Drones, Transport, ...), met hun nummer.
-Bovenaan staat **NIEUW**: wat je nog niet gezien hebt (ook in de delen gemarkeerd met een `*`).
-Dan vraagt het script `Wat wil je zien?`:
+zie je alleen de **versies** (x.y, nieuwste eerst, met een `*` waar iets nieuws bij zit). Het script vraagt
+`Welke versie?`:
 
-| Wat je typt | Wat je ziet |
+| Wat je typt | Wat je krijgt |
 |---|---|
-| Enter | alles |
-| `n` | alleen de nieuwe functies |
-| `3 7 12` | die functies |
-| `10-15` | functie 10 tot en met 15 |
-| `drones` | een heel deel (een stukje van de naam is genoeg: `bril`, `harnas`, `vijanden`...) |
+| `2.33` of `2.0-2.9` | de tabel met alleen die versie(s) |
+| `a` | de tabel met alles, per deel |
+| `drones` | de tabel van een deel (een stukje van de naam is genoeg: `bril`, `harnas`, `vijanden`...) |
+| `n` | meteen alle nieuwe functies |
+| `3 7 12` of `10-15` | meteen die functies |
 
-Je mag ze mengen, bijvoorbeeld `n 3-5 harnas`. Een functie gaat uit NIEUW zodra je hem bekeken
+Bij een tabel kies je dan: Enter = alles uit die tabel, nummers, `n` = de nieuwe daarvan, `b` = terug
+naar de versies. 1.0 en 1.1 zijn wat vóór 12 november 2.0 en 2.1 heette. Bij een nieuwe functie hoort
+boven haar `add(...)` een regel `// versie x.y`.
+
+Een functie gaat uit NIEUW zodra je hem bekeken
 hebt: hij speelde tot het eind, of je stopte hem pas na 8 seconden. Wat je meteen overslaat,
 blijft nieuw. Wat je gezien hebt staat in `showcase-gezien.json`; gooi dat weg en alles is
 weer nieuw.
@@ -4619,11 +4622,6 @@ functie speelt gewoon door. Typ je `s` en Enter (of `v`, `r`, `i`, `q` of een ge
 de functie meteen en gaat het script daarheen. Alleen wat je in zijn geheel typt telt: een S
 midden in een notitie slaat dus niets over. Klik wel eerst op de terminal, anders krijgt het
 spel je toetsen.
-
-**Per versie kiezen:** onderaan de inhoud staat **PER VERSIE**. Typ `2.33` voor alles wat in die versie
-nieuw was, of `2.0-2.9` voor een reeks (mengen mag: `n 2.12 harnas`). Alleen x.y telt, want het derde getal
-zijn bugfixes; versies zonder iets om te tonen staan er niet. 1.0 en 1.1 zijn wat vóór 12 november 2.0 en 2.1
-heette. Bij een nieuwe functie hoort boven haar `add(...)` een regel `// versie x.y`.
 
 Zonder inhoud meteen beginnen bij een bepaalde functie: `python tools/showcase.py --vanaf 30`.
 Alleen een stukje: `python tools/showcase.py --vanaf 30 --tot 34`.

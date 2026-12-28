@@ -3368,19 +3368,20 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- Naamtag uit in een zone (hoofdstuk 99)
         // versie 1.3
-        add("Name tags hidden in a protected zone", "Hoofdstuk 99. De basis is van Lotte, en Bram staat er vlak achter de "
-                + "deur. Jij bent een vreemde (survival): zijn naam boven zijn hoofd is weg. Dan valt de stroom van de kern "
-                + "uit: de zone beschermt niet meer en de naam verschijnt.", GameType.SURVIVAL, atZone, 0, 8, s -> s
+        add("Name tags hidden in a protected zone", "Hoofdstuk 99. De basis is van Lotte, en Bram staat er vlak voor de "
+                + "deur. Jij bent een vreemde (survival): zijn naam boven zijn hoofd is weg. Dan wordt de kern "
+                + "weggehaald: er is geen zone meer en de naam verschijnt.", GameType.SURVIVAL, atZone, 0, 8, s -> s
                 .onServer(0, player -> {
+                    player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY); // de doelanalyse van de bril noemt namen
                     buildZoneBase(player);
                     giveZoneBaseToLotte(player);
                     ServerPlayer bram = DevWorld.fakePlayerAt(player.serverLevel(), "Bram", zone.offset(5, 0, 3));
-                    bram.teleportTo(player.serverLevel(), zone.getX() + 6.0, zone.getY(), zone.getZ() + 3.5, 180, 0);
+                    bram.teleportTo(player.serverLevel(), zone.getX() + 6.0, zone.getY(), zone.getZ() + 1.5, 180, 0);
                 })
-                .title(40, "Power on", "a stranger sees no name")
+                .title(40, "Protected zone", "a stranger sees no name")
                 .pause(140)
-                .onServer(0, player -> player.serverLevel().removeBlock(zone.offset(4, -1, 5), false))
-                .title(10, "Power off", "the name is back")
+                .onServer(0, player -> player.serverLevel().removeBlock(zone.offset(4, 0, 5), false))
+                .title(10, "Core gone", "the name is back")
                 .pause(140)
                 .onServer(0, player -> {
                     ServerPlayer bram = player.server.getPlayerList().getPlayerByName("Bram");
@@ -3567,13 +3568,16 @@ final class ShowcaseFeatures {
         add("Spawn block for building", "Hoofdstuk 165a, het bouwgereedschap. Een spawnblok (/bw spawn): in zijn scherm kies "
                 + "je een bewakersrobot, drone of soldaat, met route en code. In een gebouwd gebouw verschijnt dat ding.",
                 at(ShowcaseScene.START), 180, 35, s -> s
-                .onServer(10, player -> player.serverLevel().setBlockAndUpdate(spawn,
-                        com.senne.imttech.registry.ModBlocks.SPAWN_BLOCK.get().defaultBlockState()))
-                .pause(80)
-                .onServer(0, player -> com.senne.imttech.bouwwereld.SpawnBlocks.open(player, spawn))
+                // Zetten en openen in dezelfde tik: in een gewone wereld doet het blok bij zijn eerste tik zijn werk.
+                .onServer(10, player -> {
+                    player.serverLevel().setBlockAndUpdate(spawn,
+                            com.senne.imttech.registry.ModBlocks.SPAWN_BLOCK.get().defaultBlockState());
+                    com.senne.imttech.bouwwereld.SpawnBlocks.open(player, spawn);
+                })
                 .pause(200)
                 .close(10)
-                .onServer(0, player -> player.serverLevel().removeBlock(spawn, false)));
+                .title(0, "In a building", "the block turns into what you chose")
+                .pause(100));
 
         // ---------------------------------------------------------------- MAC-filter en lockdown (hoofdstuk 147/148)
         BlockPos switchPos = lab.offset(0, 0, 3);
@@ -3595,7 +3599,7 @@ final class ShowcaseFeatures {
                 .onServer(20, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
                 .step(30, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.DEVICES)))
                 .pause(140)
-                .step(0, () -> desktop(os -> os.tourLogic("Lockdown", LOCKDOWN_CODE, false)))
+                .step(0, () -> desktop(os -> os.tourLogicOpen("Lockdown")))
                 .pause(120)
                 .close(20)
                 .onServer(10, player -> {
@@ -3605,19 +3609,40 @@ final class ShowcaseFeatures {
                                 "02:AA:BB:CC:DD:EE", "refused", switchPos);
                     }
                 })
-                .title(20, "Intruder refused", "port 3 is shut off")
+                .onServer(20, player -> {
+                    var state = player.serverLevel().getBlockState(switchPos);
+                    if (state.getBlock() instanceof com.senne.imttech.lan.NetworkSwitchBlock) {
+                        var port3 = state.getValue(com.senne.imttech.lan.NetworkSwitchBlock.FACING).getClockWise();
+                        boolean on = com.senne.imttech.lan.NetworkSwitchBlock.isOn(state, port3);
+                        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                                net.minecraft.network.chat.Component.literal("Intruder refused")));
+                        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                                net.minecraft.network.chat.Component.literal("Switch 1, port 3: " + (on ? "ON" : "OFF"))));
+                    }
+                })
                 .pause(140));
 
         // ---------------------------------------------------------------- Apparaat offline (hoofdstuk 151)
         // versie 2.42
         add("Trigger: when a device goes offline", "Hoofdstuk 151. Een diagram met when device_offline: schrijft welk apparaat "
-                + "uitviel en waarom. De stroom onder een serverrack gaat weg: in Logs staat de regel van het diagram.",
-                inLab, 180, 10, s -> s
+                + "uitviel en waarom. Onder een security turret wordt de generator weggehaald: in Logs staat de regel van "
+                + "het diagram.", new Vec3(lab.getX() - 1.5, lab.getY(), lab.getZ() + 5.5), 180, 20, s -> s
                 .onServer(0, ShowcaseFeatures::buildLogicLab)
-                .onServer(10, ShowcaseFeatures::wakeLabServer)
+                .onServer(10, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos turret = lab.offset(-2, 0, 2);
+                    level.setBlockAndUpdate(turret.below(),
+                            com.senne.imttech.registry.ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
+                    DevWorld.fillGenerator(level, turret.below());
+                    level.setBlockAndUpdate(turret,
+                            com.senne.imttech.registry.ModBlocks.SECURITY_TURRET.get().defaultBlockState());
+                    if (level.getBlockEntity(turret) instanceof com.senne.imttech.turret.TurretBlockEntity entity) {
+                        entity.setOwner(player);
+                    }
+                })
                 .onServer(20, player -> addProgram(player, "Offline", OFFLINE_CODE))
-                .title(10, "All online", "now the power under a rack is cut")
-                .onServer(80, player -> player.serverLevel().removeBlock(lab.offset(3, -1, 0), false))
+                .title(40, "Turret online", "now its generator is removed")
+                .onServer(80, player -> player.serverLevel().removeBlock(lab.offset(-2, -1, 2), false))
                 .onServer(100, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
                 .step(30, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.LOGS)))
                 .pause(160)
@@ -3636,7 +3661,7 @@ final class ShowcaseFeatures {
     private static final String LOG_WATCH = """
             when logged:
                 if log.kind == "login_fail":
-                    flag(f"Wrong password: {log.text}")
+                    flag("Someone is guessing the password")
             """;
 
     private static final String LOCKDOWN_CODE = """
