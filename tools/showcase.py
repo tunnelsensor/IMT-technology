@@ -11,6 +11,8 @@ Eerst zie je alleen de VERSIES. Terwijl je kiest, start het spel al op. Je typt:
     a            alles
     drones       een heel deel (een stukje van de naam is genoeg)
     n            meteen alle nieuwe
+    z glock      zoeken: alle functies met dat woord in de titel, uitleg of het deel
+                 (meer woorden: ze moeten er allemaal in staan; ook "zoek" en "search")
     3 7 12       meteen die functies (10-15: van tot)
 Na een versie, deel of "a" zie je de tabel, en kies je: Enter = die allemaal, nummers, n = de
 nieuwe daarvan, of b = terug naar de versies.
@@ -124,6 +126,7 @@ def read_contents():
         lines = FEATURES_JAVA.read_text(encoding="utf-8").splitlines()
     except OSError:
         return []
+    read_descriptions("\n".join(lines))
     # Knip het bestand in methodes (4 spaties ingesprongen) en onthoud het kopje erboven.
     methods = {}
     section = "Overig"
@@ -165,6 +168,30 @@ def read_contents():
     if "build" in methods:
         walk("build")
     return contents
+
+
+# {titel: uitleg}, ingevuld door read_contents(); om in te zoeken.
+DESCRIPTIONS = {}
+SEARCH_WORDS = ("z", "zoek", "search")
+JAVA_STRING = r'"(?:[^"\\\n]|\\.)*"'
+
+
+def read_descriptions(source):
+    """De uitleg van elke functie: de stukjes tekst (aan elkaar met +) na de titel in add(...)."""
+    pattern = rf'\badd\(\s*({JAVA_STRING})\s*,\s*((?:{JAVA_STRING}\s*\+?\s*)+)'
+    for title, text in re.findall(pattern, source):
+        parts = re.findall(JAVA_STRING, text)
+        DESCRIPTIONS[title[1:-1].replace('\\"', '"')] = "".join(p[1:-1] for p in parts).replace('\\"', '"')
+
+
+def search(words, contents):
+    """De nummers van de functies waarin al deze woorden voorkomen (hoofdletters maken niet uit)."""
+    found = []
+    for n, (section, title, _) in enumerate(contents, 1):
+        text = f"{section} {title} {DESCRIPTIONS.get(title, '')}".lower()
+        if all(word in text for word in words):
+            found.append(n)
+    return found
 
 
 def version_key(version):
@@ -251,6 +278,15 @@ def pick(answer, contents, seen):
     words = answer.replace(",", " ").lower().split()
     if not words or words in (["a"], ["alles"], ["all"]):
         return list(range(1, total + 1))
+    if words[0] in SEARCH_WORDS:
+        if not words[1:]:
+            print(f"  {ORANGE}Typ er een woord achter, bv. z glock.{RESET}")
+            return None
+        found = search(words[1:], contents)
+        if not found:
+            print(f"  {ORANGE}Niets gevonden met '{' '.join(words[1:])}'.{RESET}")
+            return None
+        return found
     chosen = set()
     for word in words:
         if word in ("n", "nieuw", "new"):
@@ -279,8 +315,10 @@ def pick(answer, contents, seen):
             chosen.update(range(max(1, first), min(total, last) + 1))
         else:
             matches = [n for n, (section, _, _) in enumerate(contents, 1) if word in section.lower()]
+            # Geen deel met die naam: dan zoeken we het woord in de titels en de uitleg.
+            matches = matches or search([word], contents)
             if not matches:
-                print(f"  {ORANGE}Geen deel met '{word}' in de naam.{RESET}")
+                print(f"  {ORANGE}Niets gevonden met '{word}'.{RESET}")
                 return None
             chosen.update(matches)
     return sorted(chosen)
@@ -293,10 +331,14 @@ def ask_playlist(contents, seen):
     """
     everything = list(range(1, len(contents) + 1))
     versioned = bool(by_version(contents))
+    again = None  # een zoekopdracht die je bij een tabel typte
     while True:
-        print_home(contents, seen)
-        answer = input(f"Welke versie? {GREY}(bv. 2.33 of 2.0-2.9; a = alles, n = alleen de nieuwe, "
-                       f"of een deel zoals drones){RESET}: ").strip()
+        if again:
+            answer, again = again, None
+        else:
+            print_home(contents, seen)
+            answer = input(f"Welke versie? {GREY}(bv. 2.33 of 2.0-2.9; a = alles, n = alleen de nieuwe, "
+                           f"z woord = zoeken, of een deel zoals drones){RESET}: ").strip()
         words = answer.lower().split()
         if not words and versioned:
             continue
@@ -312,7 +354,10 @@ def ask_playlist(contents, seen):
         print_contents(contents, seen, shown, "Alles" if shown == everything else answer)
         while True:
             choice = input(f"Wat wil je zien? {GREY}(Enter = deze {len(shown)}, nummers zoals 3 7 12 of 10-15, "
-                           f"n = de nieuwe hiervan, b = terug naar de versies){RESET}: ").strip().lower()
+                           f"n = de nieuwe hiervan, z woord = zoeken, b = terug naar de versies){RESET}: ").strip().lower()
+            if choice.split(" ")[0] in SEARCH_WORDS:
+                again = choice
+                break
             if choice in ("", "a", "alles"):
                 return shown
             if choice in ("b", "terug", "v"):
