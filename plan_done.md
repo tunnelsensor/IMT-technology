@@ -12221,3 +12221,7 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
       laserpoorten, kern) is nu een muur van 3 dik met de zenders in het midden en de lezers in de deuropening; de lezer "Core reader"
       verhuisde van de hal naar de kerndeur. Ook de lucht in de kamerbestanden staat terug (de hernoeming van 22 december had die
       gewist, waardoor deuren en kamers onder de grond dicht zouden zitten). 834 tests groen.
+- [x] **Showcase-notities van 28 december 18:43**: (156) de security door heeft een blastdoor-texture (32x32), het schuivende blad
+      schuift zijn plaatje mee in plaats van het samen te drukken; (159) het powerbankscherm is niet meer wazig; (161) pomp en
+      zeefblok zijn kleine modellen (`tools/generate_pump_sieve_models.py`) met een eigen vorm; (163) voorwerpen op een Belt liggen
+      plat op de band en schuin op hellingen (`BeltItemRenderer`). 834 tests groen, met screenshots nagekeken.

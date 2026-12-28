@@ -1,11 +1,16 @@
 package com.senne.imttech.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.senne.imttech.registry.ModBlocks;
 import com.senne.imttech.vault.VaultDoorBlock;
 import com.senne.imttech.vault.VaultDoorBlockEntity;
-import com.senne.imttech.vault.VaultDoorPanelBlock;
 import net.minecraft.client.Minecraft;
+import org.joml.Vector3f;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.RenderType;
+import com.senne.imttech.ImtTech;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -37,30 +42,64 @@ public class VaultDoorRenderer implements BlockEntityRenderer<VaultDoorBlockEnti
         float closed = door.closedness(partialTick);
         // Elk deurblok schuift zijn blad van zijn kant naar het midden: dicht is het blad de helft van het gat lang.
         double leaf = closed * gap / 2.0;
-        BlockState panel = ModBlocks.VAULT_DOOR_PANEL.get().defaultBlockState()
-                .setValue(VaultDoorPanelBlock.AXIS, along.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
         int lit = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().relative(along, 1));
-        segment(pose, buffers, panel, along, 0, leaf, 1, lit);
+        leaf(pose.last(), buffers.getBuffer(RenderType.solid()), along, (float) leaf, lit);
     }
 
-    /** Een stuk blad van afstand a tot b vanaf de rand van de opening, in stukjes van hooguit één blok, over de hele hoogte. */
-    private static void segment(PoseStack pose, MultiBufferSource buffers, BlockState panel, Direction along, double a, double b,
-                                int height, int light) {
-        for (double from = a; from < b - 1.0e-4; from += 1.0) {
-            double to = Math.min(b, from + 1.0);
-            // Plaats in de wereld (langs de as van de deur): de rand van de opening ligt op 1 (positieve richting) of 0.
-            double edge = along.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 : 0.0;
-            double p = edge + along.getAxisDirection().getStep() * from;
-            double q = edge + along.getAxisDirection().getStep() * to;
-            double min = Math.min(p, q);
-            double length = Math.abs(q - p);
-            for (int row = 0; row < height; row++) {
-                pose.pushPose();
-                pose.translate(along.getAxis() == Direction.Axis.X ? min : 0, row, along.getAxis() == Direction.Axis.Z ? min : 0);
-                pose.scale(along.getAxis() == Direction.Axis.X ? (float) length : 1f, 1f, along.getAxis() == Direction.Axis.Z ? (float) length : 1f);
-                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(panel, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-                pose.popPose();
+    /**
+     * Het blad van {@code length} blokken vanaf de rand van de opening, als dunne plaat. Het plaatje schuift mee uit de muur
+     * (het wordt niet samengedrukt): de voorkant van het blad toont altijd het eind van een heel paneel.
+     */
+    private static void leaf(PoseStack.Pose pose, VertexConsumer out, Direction along, float length, int light) {
+        TextureAtlasSprite face = sprite("vault_door_panel");
+        TextureAtlasSprite side = sprite("vault_door_side");
+        boolean x = along.getAxis() == Direction.Axis.X;
+        int step = along.getAxisDirection().getStep();
+        float edge = step > 0 ? 1f : 0f;
+        float near = 7f / 16f, far = 9f / 16f;
+        // Van het uiteinde terug naar de muur, per heel paneel: aan het uiteinde staat altijd de rand van het plaatje.
+        for (float to = length; to > 1.0e-4f; to -= 1f) {
+            float from = Math.max(0f, to - 1f);
+            float p = edge + step * from, q = edge + step * to;
+            float u0 = 1f - (to - from), u1 = 1f;
+            for (int s = 0; s < 2; s++) {
+                float depth = s == 0 ? near : far;
+                int normal = s == 0 ? -1 : 1;
+                quad(pose, out, face, light, x ? 0 : normal, 0, x ? normal : 0,
+                        at(x, p, 0, depth), at(x, q, 0, depth), at(x, q, 1, depth), at(x, p, 1, depth), u0, u1, 0, 1);
             }
+            quad(pose, out, side, light, 0, 1, 0, at(x, p, 1, near), at(x, q, 1, near), at(x, q, 1, far), at(x, p, 1, far),
+                    0, 1, 0, 0.125f);
+        }
+        float tip = edge + step * length;
+        quad(pose, out, side, light, x ? step : 0, 0, x ? 0 : step,
+                at(x, tip, 0, near), at(x, tip, 0, far), at(x, tip, 1, far), at(x, tip, 1, near), 0, 0.125f, 0, 1);
+    }
+
+    private static Vector3f at(boolean alongX, float along, float y, float depth) {
+        return alongX ? new Vector3f(along, y, depth) : new Vector3f(depth, y, along);
+    }
+
+    private static TextureAtlasSprite sprite(String name) {
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "block/" + name));
+    }
+
+    private static void quad(PoseStack.Pose pose, VertexConsumer out, TextureAtlasSprite sprite, int light, float nx, float ny,
+                             float nz, Vector3f a, Vector3f b, Vector3f c, Vector3f d, float u0, float u1, float v0, float v1) {
+        // De voorkant van een vlak ligt aan de kant waar de normaal heen wijst: anders de hoeken in omgekeerde volgorde.
+        boolean flip = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).dot(nx, ny, nz) < 0;
+        Vector3f[] corners = {a, b, c, d};
+        float[][] uv = {{u0, v1}, {u1, v1}, {u1, v0}, {u0, v0}};
+        float shade = ny != 0 ? 1f : nz != 0 ? 0.8f : 0.6f;
+        for (int i = 0; i < 4; i++) {
+            int k = flip ? 3 - i : i;
+            out.addVertex(pose, corners[k].x, corners[k].y, corners[k].z)
+                    .setColor(shade, shade, shade, 1f)
+                    .setUv(sprite.getU(uv[k][0]), sprite.getV(uv[k][1]))
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(pose, nx, ny, nz);
         }
     }
 

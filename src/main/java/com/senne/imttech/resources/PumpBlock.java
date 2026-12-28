@@ -31,6 +31,17 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(RUNNING, false));
     }
 
+    /** De kleine vorm: voet, motorhuis en de aansluitingen (in alle richtingen even ver, dus geen aparte vorm per kant). */
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            Block.box(3, 0, 3, 13, 12, 13), Block.box(6, 12, 6, 10, 16, 10),
+            Block.box(0, 5, 6, 16, 9, 10), Block.box(6, 5, 0, 10, 9, 16));
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+            BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return SHAPE;
+    }
+
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;

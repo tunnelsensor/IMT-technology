@@ -28,6 +28,18 @@ public class SieveBlock extends BaseEntityBlock {
         super(properties);
     }
 
+    /** Een klein bakje op poten, met aansluitstukjes voor pijpen. */
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            net.minecraft.world.level.block.Block.box(2, 0, 2, 14, 12, 14),
+            net.minecraft.world.level.block.Block.box(0, 6, 6, 16, 10, 10),
+            net.minecraft.world.level.block.Block.box(6, 6, 0, 10, 10, 16));
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+            BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return SHAPE;
+    }
+
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;

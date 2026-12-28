@@ -285,10 +285,11 @@ public class ImtTechClient {
         // De vuurwapens (hoofdstuk 52): de kogel als streepje, de huls als messing buisje.
         event.registerEntityRenderer(ModEntities.BULLET.get(), com.senne.imttech.client.guns.BulletRenderer::new);
         event.registerEntityRenderer(ModEntities.CASING.get(), com.senne.imttech.client.guns.CasingRenderer::new);
+        // Voorwerpen op een Belt liggen plat op de band (geen dobberen of draaien); elders zoals altijd.
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.ITEM, com.senne.imttech.client.resources.BeltItemRenderer::new);
         // De holotafel tekent zijn hologram zelf, bovenop het gewone blokmodel.
         event.registerBlockEntityRenderer(ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOME_GENERATOR.get(), DomeRenderer::new);
-        // Hoofdstuk 178: het voorwerp op een Belt schuift zichtbaar over de band.
         // Hoofdstuk 179: de bladen van een security door schuiven zichtbaar van de zijkanten naar het midden.
         event.registerBlockEntityRenderer(ModBlockEntities.VAULT_DOOR.get(), VaultDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TURRET.get(), com.senne.imttech.client.turret.TurretRenderer::new);

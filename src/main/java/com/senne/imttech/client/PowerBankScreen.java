@@ -121,7 +121,8 @@ public class PowerBankScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderTransparentBackground(g);
+        // Eerst alles van Screen (achtergrond, knoppen), dan pas ons paneel: anders ligt de vervaging van Minecraft eroverheen.
+        super.render(g, mouseX, mouseY, partialTick);
         int l = left(), t = top();
         g.fill(l, t, l + W, t + H, 0xE0101418);
         g.renderOutline(l, t, W, H, 0xFF3FD8FF);
@@ -158,7 +159,12 @@ public class PowerBankScreen extends Screen {
         String hint = glasses.isEmpty() ? "screen.imttech.power_bank.hint_no_glasses"
                 : plugged ? "screen.imttech.power_bank.hint_plugged" : "screen.imttech.power_bank.hint";
         g.drawCenteredString(font, Component.translatable(hint), l + W / 2, t + H - 22, plugged ? 0xFF7CFF9B : 0xFFB8C0CC);
-        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    /** Alleen donker maken, niet vervagen (dan blijft de wereld en het paneel scherp). */
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderTransparentBackground(g);
     }
 
     private void drawBox(GuiGraphics g, int x, int y, Component name, float fraction, String numbers) {
