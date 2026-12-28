@@ -1,34 +1,143 @@
 {
-  "variants": {
-    "facing=north,running=false": {
-      "model": "imttech:block/pump"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "imttech:block/pump"
+      }
     },
-    "facing=east,running=false": {
-      "model": "imttech:block/pump",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "imttech:block/pump",
+        "y": 90
+      }
     },
-    "facing=south,running=false": {
-      "model": "imttech:block/pump",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "imttech:block/pump",
+        "y": 180
+      }
     },
-    "facing=west,running=false": {
-      "model": "imttech:block/pump",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "imttech:block/pump",
+        "y": 270
+      }
     },
-    "facing=north,running=true": {
-      "model": "imttech:block/pump_running"
+    {
+      "when": {
+        "intake": "true",
+        "running": "false"
+      },
+      "apply": {
+        "model": "imttech:block/pump_intake"
+      }
     },
-    "facing=east,running=true": {
-      "model": "imttech:block/pump_running",
-      "y": 90
+    {
+      "when": {
+        "intake": "true",
+        "running": "true"
+      },
+      "apply": {
+        "model": "imttech:block/pump_intake_running"
+      }
     },
-    "facing=south,running=true": {
-      "model": "imttech:block/pump_running",
-      "y": 180
+    {
+      "when": {
+        "north": "pipe"
+      },
+      "apply": {
+        "model": "imttech:block/pump_pipe"
+      }
     },
-    "facing=west,running=true": {
-      "model": "imttech:block/pump_running",
-      "y": 270
+    {
+      "when": {
+        "north": "power"
+      },
+      "apply": {
+        "model": "imttech:block/pump_power"
+      }
+    },
+    {
+      "when": {
+        "east": "pipe"
+      },
+      "apply": {
+        "model": "imttech:block/pump_pipe",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "power"
+      },
+      "apply": {
+        "model": "imttech:block/pump_power",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "pipe"
+      },
+      "apply": {
+        "model": "imttech:block/pump_pipe",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "power"
+      },
+      "apply": {
+        "model": "imttech:block/pump_power",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "pipe"
+      },
+      "apply": {
+        "model": "imttech:block/pump_pipe",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "power"
+      },
+      "apply": {
+        "model": "imttech:block/pump_power",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "pipe"
+      },
+      "apply": {
+        "model": "imttech:block/pump_pipe_up"
+      }
+    },
+    {
+      "when": {
+        "up": "power"
+      },
+      "apply": {
+        "model": "imttech:block/pump_power_up"
+      }
     }
-  }
+  ]
 }

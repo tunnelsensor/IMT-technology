@@ -24,20 +24,59 @@ import org.jetbrains.annotations.Nullable;
 public class SieveBlock extends BaseEntityBlock {
     public static final MapCodec<SieveBlock> CODEC = simpleCodec(SieveBlock::new);
 
+    /** Aansluitstukjes, alleen aan de kant van een pijp of van een pomp die hierheen kijkt. */
+    public static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> PORTS =
+            java.util.Map.of(net.minecraft.core.Direction.NORTH, net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH,
+                    net.minecraft.core.Direction.EAST, net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST,
+                    net.minecraft.core.Direction.SOUTH, net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH,
+                    net.minecraft.core.Direction.WEST, net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST);
+
     public SieveBlock(Properties properties) {
         super(properties);
+        BlockState state = stateDefinition.any();
+        for (var port : PORTS.values()) {
+            state = state.setValue(port, false);
+        }
+        registerDefaultState(state);
     }
 
-    /** Een klein bakje op poten, met aansluitstukjes voor pijpen. */
-    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-            net.minecraft.world.level.block.Block.box(2, 0, 2, 14, 12, 14),
-            net.minecraft.world.level.block.Block.box(0, 6, 6, 16, 10, 10),
-            net.minecraft.world.level.block.Block.box(6, 6, 0, 10, 10, 16));
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        PORTS.values().forEach(builder::add);
+    }
+
+    public static BlockState connected(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+        for (var entry : PORTS.entrySet()) {
+            BlockState there = level.getBlockState(pos.relative(entry.getKey()));
+            state = state.setValue(entry.getValue(), there.getBlock() instanceof PipeBlock
+                    || there.getBlock() instanceof PumpBlock && there.getValue(PumpBlock.FACING) == entry.getKey().getOpposite());
+        }
+        return state;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        return connected(context.getLevel(), context.getClickedPos(), defaultBlockState());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, net.minecraft.core.Direction direction, BlockState neighbor,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return connected(level, pos, state);
+    }
 
     @Override
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
             BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return SHAPE;
+        var box = net.minecraft.world.level.block.Block.box(2, 0, 2, 14, 12, 14);
+        for (var entry : PORTS.entrySet()) {
+            if (state.getValue(entry.getValue())) {
+                int x = entry.getKey().getStepX(), z = entry.getKey().getStepZ();
+                box = net.minecraft.world.phys.shapes.Shapes.or(box, net.minecraft.world.level.block.Block.box(
+                        6 + x * 6, 6, 6 + z * 6, 10 + x * 6, 10, 10 + z * 6));
+            }
+        }
+        return box;
     }
 
     @Override

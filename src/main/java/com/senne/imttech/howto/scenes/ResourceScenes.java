@@ -33,9 +33,11 @@ public final class ResourceScenes {
         s.place(water, Blocks.WATER.defaultBlockState());
         s.place(gen, ModBlocks.HEAT_GENERATOR.get().defaultBlockState());
         s.idle(4);
-        s.place(pump, ModBlocks.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+        s.place(pump, ModBlocks.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST)
+                .setValue(PumpBlock.INTAKE, true).setValue(PumpBlock.PORTS.get(Direction.EAST), PumpBlock.Port.PIPE));
         s.idle(4);
-        s.place(sieve, ModBlocks.SIEVE.get().defaultBlockState());
+        s.place(sieve, ModBlocks.SIEVE.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST, true));
         s.idle(10);
         s.text(110, HowToSceneBuilder.top(pump).add(0, 0.4, 0), Side.LEFT,
                 "The *Pump* stands on water and needs power. It pushes water into the *Sieve* in front of it.");

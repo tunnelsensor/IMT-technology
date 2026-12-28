@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "imttech:block/pump_front",
+    "side": "imttech:block/pump_side",
+    "top": "imttech:block/pump_top",
+    "particle": "imttech:block/pump_side",
+    "water": "imttech:block/pump_front",
+    "power": "imttech:block/pump_power"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#water"
+        }
+      }
+    }
+  ]
+}

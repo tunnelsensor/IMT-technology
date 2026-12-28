@@ -19,17 +19,26 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class VaultDoorPanelBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    /** In de wereld tekent VaultDoorRenderer de hele deur als één geheel; het paneel zelf tekent dan niets. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty HIDDEN =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("hidden");
     private static final VoxelShape SHAPE_Z = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape SHAPE_X = Block.box(7, 0, 0, 9, 16, 16);
 
     public VaultDoorPanelBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HIDDEN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS);
+        builder.add(AXIS, HIDDEN);
+    }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return state.getValue(HIDDEN) ? net.minecraft.world.level.block.RenderShape.INVISIBLE
+                : net.minecraft.world.level.block.RenderShape.MODEL;
     }
 
     @Override

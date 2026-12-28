@@ -1698,27 +1698,31 @@ def backpack_zip():
 
 def vault_door_slide(opening):
     """
-    Hoofdstuk 182: de vault door schuift in 1,5 s (VAULT_DOOR_SLIDE_TICKS = 30). Een lage motor die aanloopt,
-    metaal dat over metaal schuurt, en aan het eind een zware klonk (open: de bladen in de zijkant; dicht: de
-    grendels schieten erin, met een tweede, hogere klik).
+    De security door als een blastdeur uit een sciencefictionfilm (eigen synthese, geen opname): een sissende drukstoot,
+    een servo die snel oploopt (open) of afloopt (dicht), een lichte rol over de rails en aan het eind een dubbele,
+    metalige klonk met een nasis. 1,5 s (VAULT_DOOR_SLIDE_TICKS = 30).
     """
     duration = 1.5
-    t = seconds(duration)
-    n = len(t)
-    ramp = np.sin(np.linspace(0, np.pi, n)) ** 0.7
-    # Motor: een brom die iets omhoog (open) of omlaag (dicht) loopt.
-    hz = np.linspace(48, 62, n) if opening else np.linspace(62, 48, n)
-    motor = np.sin(2 * np.pi * np.cumsum(hz) / RATE) * 0.5 + np.sin(2 * np.pi * np.cumsum(hz * 2.01) / RATE) * 0.2
-    # Schuren: gefilterde ruis met een langzaam trillen, zo lang als de beweging.
-    grind = bandpass(noise(duration), 180, 1400, order=3) * (0.55 + 0.45 * np.sin(2 * np.pi * 9 * t)) * 0.5
-    body = (motor * 0.7 + grind) * ramp
-    thunk_at = duration - 0.18
-    clunk = lowpass(noise(0.22), 420) * decay(0.22, 14) * 1.6 + np.sin(2 * np.pi * 55 * seconds(0.22)) * decay(0.22, 10) * 0.9
-    total = mix(body, place(np.zeros(n), clunk, thunk_at))
-    if not opening:
-        click = bandpass(noise(0.05), 1800, 5200) * decay(0.05, 70) * 0.9
-        total = mix(total, place(np.zeros(n), click, thunk_at + 0.07))
-    return finish(total, peak=0.8)
+    n = len(seconds(duration))
+    ramp = np.sin(np.linspace(0, np.pi, n)) ** 0.45
+    blank = lambda: np.zeros(n)
+    # Drukstoot: felle sis die snel wegsterft.
+    hiss = bandpass(noise(0.45), 2200, 9000, order=2) * decay(0.45, 7) * 0.9
+    # Servo: een zingende toon met boventoon.
+    hz = np.linspace(210, 520, n) if opening else np.linspace(520, 190, n)
+    phase = 2 * np.pi * np.cumsum(hz) / RATE
+    servo = (np.sin(phase) * 0.16 + np.sin(phase * 2.003) * 0.09 + np.sin(phase * 0.5) * 0.2) * ramp
+    # Woesj en rails.
+    whoosh = bandpass(noise(duration), 300, 2600, order=2) * ramp ** 2 * 0.35
+    rumble = lowpass(noise(duration), 140) * ramp * 1.3
+    total = mix(servo + whoosh + rumble, place(blank(), hiss, 0.0))
+    for at, hz_low, gain in ((duration - 0.3, 68, 1.0), (duration - 0.17, 48, 1.25)):
+        hit = (lowpass(noise(0.2), 500) * decay(0.2, 18) * 1.5 + np.sin(2 * np.pi * hz_low * seconds(0.2)) * decay(0.2, 12)
+               + bandpass(noise(0.2), 900, 2400) * decay(0.2, 30) * 0.5) * gain
+        total = mix(total, place(blank(), hit, at))
+    tail = bandpass(noise(0.14), 2600, 8000) * decay(0.14, 22) * 0.5
+    total = mix(total, place(blank(), tail, duration - 0.15))
+    return finish(total, peak=0.85)
 
 
 def vault_door_open():

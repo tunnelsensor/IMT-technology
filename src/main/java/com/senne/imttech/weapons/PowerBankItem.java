@@ -15,7 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 /**
  * De powerbank (hoofdstuk 150): een item dat je meeneemt om de bril onderweg op te laden. Drie maten (100k, 250k en 400k FE,
  * in de config). Zit er een powerbank met stroom in je inventaris, dan vult hij je gedragen bril elke seconde bij
- * (POWERBANK_RATE). Opladen doe je in het Charging Station, in het vak van de bril. Stapelt niet: elke powerbank heeft zijn
+ * (POWERBANK_CHARGE_PER_SECOND). Opladen doe je in het Charging Station, in het vak van de bril. Stapelt niet: elke powerbank heeft zijn
  * eigen lading (data component POWERBANK_ENERGY).
  *
  * Hoofdstuk 177 (jouw notitie van 19 december): een powerbank laadt niet meer altijd. Rechtsklik met hem in je hand opent
@@ -141,11 +141,11 @@ public class PowerBankItem extends Item {
 
     /**
      * Elke seconde: haalt stroom uit de powerbanks in de inventaris van de speler (de volste eerst) en stopt die in de
-     * gedragen bril, hooguit POWERBANK_RATE per seconde. Geeft terug hoeveel de bril erbij kreeg.
+     * gedragen bril, hooguit POWERBANK_CHARGE_PER_SECOND. Geeft terug hoeveel de bril erbij kreeg.
      */
     public static int topUp(ServerPlayer player, ItemStack glasses) {
         int room = (int) Math.min(ImtData.getMaxEnergy(glasses) - Math.floor(ImtData.getExactEnergy(glasses)),
-                Math.max(0, ImtConfig.Power.POWERBANK_RATE));
+                Math.max(0, ImtConfig.Power.POWERBANK_CHARGE_PER_SECOND));
         if (room <= 0) {
             // De bril is vol: elke ingestoken powerbank trekt zijn draad eruit.
             for (ItemStack stack : player.getInventory().items) {

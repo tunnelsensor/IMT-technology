@@ -147,6 +147,13 @@ public class SieveBlockEntity extends BaseContainerBlockEntity implements Worldl
     // ================================================================ Elke tick (alleen server)
 
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        if (level.getGameTime() % 20 == 0) {
+            BlockState now = SieveBlock.connected(level, pos, state);
+            if (now != state) {
+                level.setBlock(pos, now, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                state = now;
+            }
+        }
         int mesh = SieveMeshes.level(items.get(SLOT_MESH));
         ItemStack input = items.get(SLOT_IN);
         boolean sieveItem = isSievable(input);

@@ -70,7 +70,7 @@ public final class ModNetwork {
      * 64 (hoofdstuk 177): een powerbank steek je in je bril via een scherm (PowerBankOpenPayload, PowerBankPlugPayload).
      * Een oudere versie zou de powerbank niet kunnen insteken en dus niet kunnen laden.
      */
-    private static final String PROTOCOL_VERSION = "70";
+    private static final String PROTOCOL_VERSION = "71";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);

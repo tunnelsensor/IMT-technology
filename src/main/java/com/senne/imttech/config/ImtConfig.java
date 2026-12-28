@@ -280,9 +280,9 @@ public final class ImtConfig {
         public static float POWERBANK_MEDIUM = 250_000.0f;
         @Tunable(value = "Energy a large power bank stores", min = 1, max = 100_000_000, energy = true)
         public static float POWERBANK_LARGE = 400_000.0f;
-        /** Hoeveel een powerbank in je inventaris de bril per seconde bijvult. */
-        @Tunable(value = "Energy per second a power bank in your inventory puts into your worn glasses", energy = true)
-        public static float POWERBANK_RATE = 2_000.0f;
+        /** Hoeveel een ingestoken powerbank de bril per seconde bijvult: 56 = een bril van 10k is in 3 minuten vol. */
+        @Tunable(value = "Energy per second a plugged power bank puts into your worn glasses (56 fills 10k in 3 minutes)", energy = true)
+        public static float POWERBANK_CHARGE_PER_SECOND = 56.0f;
         /** Hoeveel het station per tick uit het net mag halen om de bril te laden (ruim meer dan één paneel maakt). */
         @Tunable(value = "Energy per tick a charging station draws from the grid to charge the glasses", energy = true)
         public static float STATION_GRID_RATE = 200.0f;

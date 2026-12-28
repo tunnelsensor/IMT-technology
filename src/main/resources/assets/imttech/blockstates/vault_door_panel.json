@@ -1,9 +1,16 @@
 {
   "variants": {
-    "axis=z": {
+    "axis=z,hidden=false": {
       "model": "imttech:block/vault_door_panel"
     },
-    "axis=x": {
+    "axis=z,hidden=true": {
+      "model": "imttech:block/vault_door_panel"
+    },
+    "axis=x,hidden=false": {
+      "model": "imttech:block/vault_door_panel",
+      "y": 90
+    },
+    "axis=x,hidden=true": {
       "model": "imttech:block/vault_door_panel",
       "y": 90
     }

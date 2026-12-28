@@ -1,110 +1,139 @@
 package com.senne.imttech.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.senne.imttech.vault.VaultDoorBlock;
 import com.senne.imttech.vault.VaultDoorBlockEntity;
-import net.minecraft.client.Minecraft;
-import org.joml.Vector3f;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.RenderType;
-import com.senne.imttech.ImtTech;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.senne.imttech.vault.VaultDoorPanelBlock;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 /**
- * Hoofdstuk 179 (jouw notitie: "meer een block zoals de laserdoors maar dan smooth dichtgaat, pixel per pixel, de dikte van een
- * laserdoor pane, van de zijkanten naar het midden"): de bladen van een security door. Zolang ze schuiven, tekent de motor ze:
- * elk deurblok één blad, van zijn kant tot de helft van het gat als de deur dicht
- * is. Staan ze stil dicht, dan zijn het gewone panelen (VaultDoorPanelBlock), met dezelfde dunne plaat: je ziet geen sprong.
+ * De bladen van een security door (hoofdstuk 179), open, dicht en onderweg: de hele deur is één ontwerp dat met de breedte en
+ * de hoogte meegroeit ({@link VaultDoorDesign}). Elk deurblok tekent zijn rij van zijn eigen helft. Schuiven is hetzelfde
+ * plaatje, verschoven en bij de muur afgeknipt: daarom is er geen sprong als de deur stilvalt. De panelen zelf tekenen niets.
  */
 public class VaultDoorRenderer implements BlockEntityRenderer<VaultDoorBlockEntity> {
+    /** Zo lang (ticks) onthoudt een deurblok zijn maten: het zoeken kijkt tot 20 blokken ver. */
+    private static final int REMEMBER = 10;
+    private static final int MAX_ROWS = 24;
+    private static final float NEAR = 7f / 16f, FAR = 9f / 16f;
+
     public VaultDoorRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
     public void render(VaultDoorBlockEntity door, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (door.getLevel() == null || !door.sliding()) {
+        Level level = door.getLevel();
+        if (level == null) {
             return;
         }
         BlockState state = door.getBlockState();
-        int gap = VaultDoorBlock.gap(door.getLevel(), door.getBlockPos(), state);
+        boolean sliding = door.sliding();
+        if (!sliding && state.getValue(VaultDoorBlock.OPEN)) {
+            return;
+        }
+        int[] shape = shape(door, level, state);
+        int gap = shape[0];
         if (gap <= 0) {
             return;
         }
-        Direction along = state.getValue(VaultDoorBlock.FACING);
-        float closed = door.closedness(partialTick);
-        // Elk deurblok schuift zijn blad van zijn kant naar het midden: dicht is het blad de helft van het gat lang.
-        double leaf = closed * gap / 2.0;
-        int lit = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().relative(along, 1));
-        leaf(pose.last(), buffers.getBuffer(RenderType.solid()), along, (float) leaf, gap / 2.0f, lit);
+        float full = gap / 2.0f;
+        float length = (sliding ? door.closedness(partialTick) : 1f) * full;
+        if (length <= 1.0e-4f) {
+            return;
+        }
+        leaf(pose.last(), buffers.getBuffer(RenderType.entitySolid(VaultDoorDesign.texture(gap, shape[1]))), level,
+                door.getBlockPos(), state.getValue(VaultDoorBlock.FACING), length, full, shape[1], shape[2], sliding);
     }
 
-    /**
-     * Het blad van {@code length} blokken vanaf de rand van de opening, als dunne plaat; {@code full} is de lengte als de deur
-     * dicht is. Het plaatje schuift mee uit de muur (het wordt niet samengedrukt) en staat bij {@code length == full} precies
-     * zoals op de stilstaande panelen: geen sprong als die het overnemen.
-     */
-    private static void leaf(PoseStack.Pose pose, VertexConsumer out, Direction along, float length, float full, int light) {
-        TextureAtlasSprite face = sprite("vault_door_panel");
-        TextureAtlasSprite side = sprite("vault_door_side");
+    private static int[] shape(VaultDoorBlockEntity door, Level level, BlockState state) {
+        long now = level.getGameTime();
+        if (door.drawnShape == null || now < door.drawnShapeAt || now - door.drawnShapeAt > REMEMBER) {
+            BlockPos pos = door.getBlockPos();
+            int gap = VaultDoorBlock.gap(level, pos, state);
+            int below = 0, above = 0;
+            while (below < MAX_ROWS && sameRow(level, pos.below(below + 1), state, gap)) {
+                below++;
+            }
+            while (above < MAX_ROWS && sameRow(level, pos.above(above + 1), state, gap)) {
+                above++;
+            }
+            door.drawnShape = new int[] {gap, below + above + 1, below};
+            door.drawnShapeAt = now;
+        }
+        return door.drawnShape;
+    }
+
+    private static boolean sameRow(Level level, BlockPos pos, BlockState state, int gap) {
+        BlockState there = level.getBlockState(pos);
+        return there.getBlock() instanceof VaultDoorBlock
+                && there.getValue(VaultDoorBlock.FACING) == state.getValue(VaultDoorBlock.FACING)
+                && VaultDoorBlock.gap(level, pos, there) == gap;
+    }
+
+    /** Eén rij van één blad: {@code length} blokken vanaf de muur, {@code full} als de deur dicht is. */
+    private static void leaf(PoseStack.Pose pose, VertexConsumer out, Level level, BlockPos pos, Direction along, float length,
+                             float full, int rows, int row, boolean sliding) {
         boolean x = along.getAxis() == Direction.Axis.X;
         int step = along.getAxisDirection().getStep();
         float edge = step > 0 ? 1f : 0f;
-        float near = 7f / 16f, far = 9f / 16f;
-        float shift = full - length; // zoveel van het blad zit nog niet op zijn eindplaats
-        // Per heel blok van de eindstand (plek "final" vanaf de muur), van het uiteinde tot aan de muur.
-        for (float from = shift; from < full - 1.0e-4f; ) {
-            float to = Math.min(full, (float) Math.floor(from + 1.0e-4f) + 1f);
-            float p = edge + step * (from - shift), q = edge + step * (to - shift);
-            // Waar dit stuk straks staat, in blokken langs de as: daaruit volgt de u, net als bij het gewone blokmodel.
-            float wp = edge + step * from, wq = edge + step * to;
-            float base = (float) Math.floor(Math.min(wp, wq) + 1.0e-4f);
-            for (int s = 0; s < 2; s++) {
-                float depth = s == 0 ? near : far;
-                int normal = s == 0 ? -1 : 1;
-                boolean rising = x == (s == 1);
-                float u0 = rising ? wp - base : 1f - (wp - base);
-                float u1 = rising ? wq - base : 1f - (wq - base);
-                quad(pose, out, face, light, x ? 0 : normal, 0, x ? normal : 0,
-                        at(x, p, 0, depth), at(x, q, 0, depth), at(x, q, 1, depth), at(x, p, 1, depth), u0, u1, 0, 1);
+        float shift = full - length; // zoveel van het ontwerp zit nog in de muur
+        float v0 = (float) (rows - row - 1) / rows, v1 = (float) (rows - row) / rows;
+        // Per blok van de opening, vanaf de muur.
+        for (int cell = 0; cell < length - 1.0e-4f; cell++) {
+            float from = cell, to = Math.min(length, cell + 1f);
+            BlockPos at = pos.relative(along, cell + 1);
+            // Stil en dicht: alleen waar echt een paneel staat (een gat waar iemand in staat, mag er niet dicht uitzien).
+            if (!sliding) {
+                BlockState there = level.getBlockState(at);
+                if (!(there.getBlock() instanceof VaultDoorPanelBlock) || !there.getValue(VaultDoorPanelBlock.HIDDEN)) {
+                    continue;
+                }
             }
-            quad(pose, out, side, light, 0, 1, 0, at(x, p, 1, near), at(x, q, 1, near), at(x, q, 1, far), at(x, p, 1, far),
-                    0, 1, 0, 0.125f);
-            from = to;
+            int light = LevelRenderer.getLightColor(level, at);
+            float p = edge + step * from, q = edge + step * to;
+            float u0 = (from + shift) / full, u1 = (to + shift) / full;
+            for (int s = 0; s < 2; s++) {
+                float depth = s == 0 ? NEAR : FAR;
+                int normal = s == 0 ? -1 : 1;
+                quad(pose, out, light, x ? 0 : normal, 0, x ? normal : 0,
+                        at(x, p, 0, depth), at(x, q, 0, depth), at(x, q, 1, depth), at(x, p, 1, depth), u0, u1, v0, v1);
+            }
+            if (row == rows - 1) {
+                quad(pose, out, light, 0, 1, 0, at(x, p, 1, NEAR), at(x, q, 1, NEAR), at(x, q, 1, FAR), at(x, p, 1, FAR),
+                        u0, u1, v0, v0 + 0.01f);
+            }
+            if (to >= length - 1.0e-4f) { // het uiteinde
+                quad(pose, out, light, x ? step : 0, 0, x ? 0 : step,
+                        at(x, q, 0, NEAR), at(x, q, 0, FAR), at(x, q, 1, FAR), at(x, q, 1, NEAR), 0.98f, 1f, v0, v1);
+            }
         }
-        float tip = edge + step * length;
-        quad(pose, out, side, light, x ? step : 0, 0, x ? 0 : step,
-                at(x, tip, 0, near), at(x, tip, 0, far), at(x, tip, 1, far), at(x, tip, 1, near), 0, 0.125f, 0, 1);
     }
 
     private static Vector3f at(boolean alongX, float along, float y, float depth) {
         return alongX ? new Vector3f(along, y, depth) : new Vector3f(depth, y, along);
     }
 
-    private static TextureAtlasSprite sprite(String name) {
-        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(ResourceLocation.fromNamespaceAndPath(ImtTech.MODID, "block/" + name));
-    }
-
-    private static void quad(PoseStack.Pose pose, VertexConsumer out, TextureAtlasSprite sprite, int light, float nx, float ny,
-                             float nz, Vector3f a, Vector3f b, Vector3f c, Vector3f d, float u0, float u1, float v0, float v1) {
+    private static void quad(PoseStack.Pose pose, VertexConsumer out, int light, float nx, float ny, float nz,
+                             Vector3f a, Vector3f b, Vector3f c, Vector3f d, float u0, float u1, float v0, float v1) {
         // De voorkant van een vlak ligt aan de kant waar de normaal heen wijst: anders de hoeken in omgekeerde volgorde.
         boolean flip = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).dot(nx, ny, nz) < 0;
         Vector3f[] corners = {a, b, c, d};
         float[][] uv = {{u0, v1}, {u1, v1}, {u1, v0}, {u0, v0}};
-        float shade = ny != 0 ? 1f : nz != 0 ? 0.8f : 0.6f;
         for (int i = 0; i < 4; i++) {
             int k = flip ? 3 - i : i;
             out.addVertex(pose, corners[k].x, corners[k].y, corners[k].z)
-                    .setColor(shade, shade, shade, 1f)
-                    .setUv(sprite.getU(uv[k][0]), sprite.getV(uv[k][1]))
+                    .setColor(1f, 1f, 1f, 1f)
+                    .setUv(uv[k][0], uv[k][1])
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setLight(light)
                     .setNormal(pose, nx, ny, nz);
@@ -117,7 +146,12 @@ public class VaultDoorRenderer implements BlockEntityRenderer<VaultDoorBlockEnti
     }
 
     @Override
+    public int getViewDistance() {
+        return 256; // de panelen tekenen zelf niets: een dichte deur mag op afstand niet verdwijnen
+    }
+
+    @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(VaultDoorBlockEntity door) {
-        return new net.minecraft.world.phys.AABB(door.getBlockPos()).inflate(9, 4, 9);
+        return new net.minecraft.world.phys.AABB(door.getBlockPos()).inflate(11, 1, 11);
     }
 }

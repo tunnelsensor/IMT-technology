@@ -1,7 +1,44 @@
 {
-  "variants": {
-    "": {
-      "model": "imttech:block/sieve"
+  "multipart": [
+    {
+      "apply": {
+        "model": "imttech:block/sieve"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "imttech:block/sieve_port"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "imttech:block/sieve_port",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "imttech:block/sieve_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "imttech:block/sieve_port",
+        "y": 270
+      }
     }
-  }
+  ]
 }

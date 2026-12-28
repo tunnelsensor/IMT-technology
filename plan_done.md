@@ -12225,3 +12225,7 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
       schuift zijn plaatje mee in plaats van het samen te drukken; (159) het powerbankscherm is niet meer wazig; (161) pomp en
       zeefblok zijn kleine modellen (`tools/generate_pump_sieve_models.py`) met een eigen vorm; (163) voorwerpen op een Belt liggen
       plat op de band en schuin op hellingen (`BeltItemRenderer`). 834 tests groen, met screenshots nagekeken.
+- [x] **Showcase-notities van 28 december 20:49**: (156) de security door is één ontwerp dat met de maat meegroeit
+      (`VaultDoorDesign`), met een nieuw blastdeur-geluid; (159) powerbank laadt 56 per seconde (10k in 3 minuten,
+      sleutel `powerbankChargePerSecond`); (161) pomp en zeef tonen alleen aansluitstukjes waar iets hangt; (163) kleinere
+      voorwerpen op de Belt. Protocol 71.

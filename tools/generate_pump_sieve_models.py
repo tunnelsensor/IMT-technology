@@ -32,25 +32,60 @@ def write(name, textures, elements, display=None):
     (OUT / f"{name}.json").write_text(json.dumps(model, indent=2) + "\n")
 
 
-def pump(name, screw_texture):
+def port(name, tex, parts):
+    write(name, tex, parts)
+
+
+def state(name, apply):
+    path = OUT.parent.parent / "blockstates" / f"{name}.json"
+    path.write_text(json.dumps({"multipart": apply}, indent=2) + "\n")
+
+
+ROT = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+
+def part(model, side=None, **when):
+    apply = {"model": f"imttech:block/{model}"}
+    if side and ROT[side]:
+        apply["y"] = ROT[side]
+    return {"when": when, "apply": apply}
+
+
+def pump():
     t = {k: f"imttech:block/pump_{k}" for k in ("front", "side", "top")}
-    t["particle"] = t["side"]
-    t["screw"] = f"imttech:block/{screw_texture}"
-    t["water"] = "imttech:block/pump_front"
-    t["power"] = "imttech:block/pump_power"
-    write(name, t, [
+    t.update(particle=t["side"], water=t["front"], power="imttech:block/pump_power")
+    body = [
         box((3, 0, 3), (13, 2, 13)),                                   # voetplaat
         box((4, 2, 4), (12, 10, 12), up="#top", skip=("down",)),       # pomphuis
         box((5, 10, 5), (11, 12, 11), up="#top", skip=("down",)),      # motorkap
-        box((6.5, 12, 6.5), (9.5, 16, 9.5), up="#water", skip=("down",)),  # aansluiting boven
-        box((6, 5, 0), (10, 9, 4), skip=("south",)),                   # uitlaat (voorkant)
-        box((5, 4, -0.5), (11, 10, 1), north="#front"),                # flens van de uitlaat
-        box((6.5, 5.5, 12), (9.5, 8.5, 16), south="#water", skip=("north",)),          # aansluiting achter
-        box((0, 5.5, 6.5), (4, 8.5, 9.5), west="#power", skip=("east",)),             # aansluitingen opzij (kabel)
-        box((12, 5.5, 6.5), (16, 8.5, 9.5), east="#power", skip=("west",)),
-        screw((6, -5, 6), (10, 0, 10)),                                # inlaat met schroef in het water
-        box((5, -5.5, 5), (11, -4, 11)),
-    ], display={"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [0.68, 0.68, 0.68]}})
+        box((6, 5, 3.5), (10, 9, 4), north="#water", skip=("south",)),  # blauw merk: hierheen pompt hij
+    ]
+    # Aansluitstukjes, naar het noorden getekend (de blockstate draait ze).
+    pipe = [box((6, 5, 0), (10, 9, 3.5), skip=("south",)), box((5, 4, 0), (11, 10, 1.5), north="#water")]
+    power = [box((6.5, 1, 0), (9.5, 4, 4), north="#power", skip=("south",))]  # op de hoogte van een getekende kabel
+    power[0]["faces"]["north"]["uv"] = [6.5, 7.5, 9.5, 10.5]
+    pipe_up = [box((6, 12, 6), (10, 16, 10), up="#water", skip=("down",))]
+    power_up = [box((6.5, 12, 6.5), (9.5, 16, 9.5), up="#power", skip=("down",))]
+    write("pump", t, body)
+    write("pump_pipe", t, pipe)
+    write("pump_power", t, power)
+    write("pump_pipe_up", t, pipe_up)
+    write("pump_power_up", t, power_up)
+    intake = lambda tex: [screw((6, -5, 6), (10, 0, 10)), box((5, -5.5, 5), (11, -4, 11))]
+    for name, tex in (("pump_intake", "pump_screw_still"), ("pump_intake_running", "pump_screw")):
+        write(name, dict(t, screw=f"imttech:block/{tex}"), intake(tex))
+    write("pump_item", dict(t, screw="imttech:block/pump_screw_still"), body + pipe + intake(None),
+          display={"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [0.68, 0.68, 0.68]}})
+    parts = [part("pump", side, facing=side) for side in ROT]
+    parts.append(part("pump_intake", intake="true", running="false"))
+    parts.append(part("pump_intake_running", intake="true", running="true"))
+    for side in ROT:
+        parts.append(part("pump_pipe", side, **{side: "pipe"}))
+        parts.append(part("pump_power", side, **{side: "power"}))
+    parts.append(part("pump_pipe_up", up="pipe"))
+    parts.append(part("pump_power_up", up="power"))
+    state("pump", parts)
+    (OUT.parent / "item" / "pump.json").write_text('{\n  "parent": "imttech:block/pump_item"\n}\n')
 
 
 def sieve():
@@ -65,15 +100,12 @@ def sieve():
         box((2, 6, 3.5), (3.5, 12, 12.5), skip=("north", "south")),
         box((12.5, 6, 3.5), (14, 12, 12.5), skip=("north", "south")),
         mesh,
-        box((6, 6.5, 0), (10, 9.5, 2), skip=("south",)),               # aansluitstukjes voor pijpen
-        box((6, 6.5, 14), (10, 9.5, 16), skip=("north",)),
-        box((0, 6.5, 6), (2, 9.5, 10), skip=("east",)),
-        box((14, 6.5, 6), (16, 9.5, 10), skip=("west",)),
     ], display={"gui": {"rotation": [30, 225, 0], "scale": [0.68, 0.68, 0.68]},
                 "fixed": {"scale": [0.6, 0.6, 0.6]}})
+    write("sieve_port", t, [box((6, 6.5, 0), (10, 9.5, 2), skip=("south",))])
+    state("sieve", [{"apply": {"model": "imttech:block/sieve"}}] + [part("sieve_port", side, **{side: "true"}) for side in ROT])
 
 
 if __name__ == "__main__":
-    pump("pump", "pump_screw_still")
-    pump("pump_running", "pump_screw")
+    pump()
     sieve()

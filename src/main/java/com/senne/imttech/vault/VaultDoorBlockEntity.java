@@ -20,6 +20,10 @@ public class VaultDoorBlockEntity extends BlockEntity implements BaseTrust.Place
     private int slideTicks;
     private boolean closing;
 
+    /** Alleen op de client: {gat, rijen, deze rij van onderaf}, af en toe opnieuw uitgerekend door de renderer. */
+    public int[] drawnShape;
+    public long drawnShapeAt;
+
     public VaultDoorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.VAULT_DOOR.get(), pos, state);
     }

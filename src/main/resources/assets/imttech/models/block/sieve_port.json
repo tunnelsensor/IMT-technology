@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top": "imttech:block/sieve_top",
+    "side": "imttech:block/sieve_side",
+    "particle": "imttech:block/sieve_side"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6.5,
+        0
+      ],
+      "to": [
+        10,
+        9.5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

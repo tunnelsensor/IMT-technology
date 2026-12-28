@@ -26,20 +26,81 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty RUNNING =
             net.minecraft.world.level.block.state.properties.BooleanProperty.create("running");
 
-    public PumpBlock(Properties properties) {
-        super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(RUNNING, false));
+    /** Wat er aan een kant van de pomp zit: niets, een vloeistofaansluiting (pijp of zeef) of een stroompunt. */
+    public enum Port implements net.minecraft.util.StringRepresentable {
+        NONE, PIPE, POWER;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
-    /** De kleine vorm: voet, motorhuis en de aansluitingen (in alle richtingen even ver, dus geen aparte vorm per kant). */
-    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
-            Block.box(3, 0, 3, 13, 12, 13), Block.box(6, 12, 6, 10, 16, 10),
-            Block.box(0, 5, 6, 16, 9, 10), Block.box(6, 5, 0, 10, 9, 16));
+    /** De aansluitstukjes, per kant in de wereld (onderaan zit de inlaat). Ze staan er alleen als er iets aan hangt. */
+    public static final java.util.Map<Direction, net.minecraft.world.level.block.state.properties.EnumProperty<Port>> PORTS;
+    static {
+        var ports = new java.util.EnumMap<Direction, net.minecraft.world.level.block.state.properties.EnumProperty<Port>>(Direction.class);
+        for (Direction dir : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP}) {
+            ports.put(dir, net.minecraft.world.level.block.state.properties.EnumProperty.create(dir.getSerializedName(), Port.class));
+        }
+        PORTS = java.util.Collections.unmodifiableMap(ports);
+    }
+    /** Staat hij op een bron-blok? Dan steekt de inlaat erin. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty INTAKE =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("intake");
 
+    public PumpBlock(Properties properties) {
+        super(properties);
+        BlockState state = stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(RUNNING, false).setValue(INTAKE, false);
+        for (var port : PORTS.values()) {
+            state = state.setValue(port, Port.NONE);
+        }
+        registerDefaultState(state);
+    }
+
+    /** De toestand met de aansluitingen zoals de buren nu zijn (getekende kabels zijn geen blokken: daarom ook elke tick). */
+    public static BlockState connected(net.minecraft.world.level.Level level, BlockPos pos, BlockState state) {
+        for (var entry : PORTS.entrySet()) {
+            Direction dir = entry.getKey();
+            BlockPos next = pos.relative(dir);
+            net.minecraft.world.level.block.Block block = level.getBlockState(next).getBlock();
+            Port port = Port.NONE;
+            if (block instanceof PipeBlock || (block instanceof SieveBlock && dir == state.getValue(FACING))) {
+                port = Port.PIPE;
+            } else if (com.senne.imttech.energy.Cables.has(com.senne.imttech.energy.CableKind.POWER, level, next)
+                    || block instanceof com.senne.imttech.energy.PowerCableBlock
+                    || level.getBlockEntity(next) instanceof com.senne.imttech.energy.EnergySource) {
+                port = Port.POWER;
+            }
+            state = state.setValue(entry.getValue(), port);
+        }
+        var below = level.getFluidState(pos.below());
+        return state.setValue(INTAKE, !below.isEmpty() && below.isSource());
+    }
+
+    /** Het huis, en per kant alleen een stukje als er iets aan hangt. */
     @Override
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
             BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return SHAPE;
+        var shape = Block.box(3, 0, 3, 13, 12, 13);
+        for (var entry : PORTS.entrySet()) {
+            if (state.getValue(entry.getValue()) != Port.NONE) {
+                if (state.getValue(entry.getValue()) == Port.POWER && entry.getKey() != Direction.UP) {
+                    int x = entry.getKey().getStepX(), z = entry.getKey().getStepZ(); // laag, op kabelhoogte
+                    shape = net.minecraft.world.phys.shapes.Shapes.or(shape,
+                            Block.box(6 + x * 6, 1, 6 + z * 6, 10 + x * 6, 4, 10 + z * 6));
+                    continue;
+                }
+                shape = net.minecraft.world.phys.shapes.Shapes.or(shape, switch (entry.getKey()) {
+                    case NORTH -> Block.box(5, 4, 0, 11, 10, 4);
+                    case SOUTH -> Block.box(5, 4, 12, 11, 10, 16);
+                    case WEST -> Block.box(0, 4, 5, 4, 10, 11);
+                    case EAST -> Block.box(12, 4, 5, 16, 10, 11);
+                    default -> Block.box(5, 12, 5, 11, 16, 11);
+                });
+            }
+        }
+        return shape;
     }
 
     @Override
@@ -49,12 +110,14 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, RUNNING);
+        builder.add(FACING, RUNNING, INTAKE);
+        PORTS.values().forEach(builder::add);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        return connected(context.getLevel(), context.getClickedPos(),
+                defaultBlockState().setValue(FACING, context.getHorizontalDirection()));
     }
 
     @Override
@@ -69,8 +132,9 @@ public class PumpBlock extends HorizontalDirectionalBlock implements PowerConnec
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         level.scheduleTick(pos, this, 1);
         boolean pumped = pump(level, pos, state);
-        if (pumped != state.getValue(RUNNING)) {
-            level.setBlock(pos, state.setValue(RUNNING, pumped), 3);
+        BlockState now = connected(level, pos, state.setValue(RUNNING, pumped));
+        if (now != state) {
+            level.setBlock(pos, now, 3);
         }
     }
 

@@ -65,6 +65,25 @@ public final class PowerBankGameTests {
         helper.succeed();
     }
 
+    /** Een powerbank vult 10k in ongeveer 3 minuten (dus een bril van 100k in een half uur) (topUp loopt één keer per seconde). */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "powerbank")
+    public static void power_bank_takes_three_minutes(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack glasses = new ItemStack(ModItems.IMT_GLASSES.get());
+        ImtData.setEnergy(glasses, 0);
+        ItemStack bank = ModItems.POWER_BANK_LARGE.get().full();
+        PowerBankItem.setPlugged(bank, true);
+        player.getInventory().add(bank);
+        int seconds = 0;
+        while (seconds < 5000 && PowerBankItem.topUp(player, glasses) > 0) {
+            seconds++;
+        }
+        int full = ImtData.getMaxEnergy(glasses);
+        check(ImtData.getEnergy(glasses) == full, "De bril werd niet vol: " + ImtData.getEnergy(glasses));
+        check(seconds >= full / 60 && seconds <= full / 52, "Vol in " + seconds + " seconden voor " + full);
+        helper.succeed();
+    }
+
     /** Een powerbank in het vak van het Charging Station wordt opgeladen met de stroom van het station. */
     @GameTest(template = "empty", timeoutTicks = 40, batch = "powerbank")
     public static void power_bank_charges_in_station(GameTestHelper helper) {

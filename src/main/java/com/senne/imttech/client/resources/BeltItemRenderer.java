@@ -64,7 +64,7 @@ public class BeltItemRenderer extends ItemEntityRenderer {
         BakedModel model = items.getModel(stack, entity.level(), null, entity.getId());
         // Alleen een blok staat rechtop; al de rest (ook een wapen of magazijn met een 3D-model) ligt op zijn zij.
         boolean block = model.isGui3d() && stack.getItem() instanceof net.minecraft.world.item.BlockItem;
-        double half = model.isGui3d() ? 0.05 : 0.017;
+        double half = model.isGui3d() ? 0.032 : 0.012;
         pose.pushPose();
         pose.translate(0, surface - y, 0);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot())); // lokaal -z is de looprichting
@@ -77,15 +77,15 @@ public class BeltItemRenderer extends ItemEntityRenderer {
         for (int i = 0; i < copies; i++) {
             pose.pushPose();
             // Elk volgend exemplaar iets verschoven; een plat voorwerp ligt een laagje hoger, een blok staat ernaast.
-            double dx = i == 0 ? 0 : (i == 2 ? 0.07 : -0.06);
-            double dz = i == 0 ? 0 : (i == 1 ? 0.07 : -0.07);
+            double dx = i == 0 ? 0 : (i == 2 ? 0.045 : -0.04);
+            double dz = i == 0 ? 0 : (i == 1 ? 0.045 : -0.045);
             if (block) {
-                pose.translate(dx, 0.2 + i * 0.002, dz);
-                pose.scale(0.8f, 0.8f, 0.8f);
-            } else {
-                pose.translate(dx, half + i * 0.032, dz);
-                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.translate(dx, 0.125 + i * 0.002, dz);
                 pose.scale(0.5f, 0.5f, 0.5f);
+            } else {
+                pose.translate(dx, half + i * 0.021, dz);
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.scale(0.32f, 0.32f, 0.32f);
             }
             items.render(stack, ItemDisplayContext.FIXED, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
             pose.popPose();
