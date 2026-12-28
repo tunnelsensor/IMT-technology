@@ -80,13 +80,15 @@ public final class DevWorld {
         mc.getTutorial().setStep(TutorialSteps.NONE);
         // Geen chat in beeld: die stond over de voeten (en straalvlammen) van het harnas.
         mc.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+        // De muziek staat altijd uit, in elke Minecraft die vanuit het project start.
+        mc.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
         if (mute) {
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
         } else {
-            // De showcase: alle geluid op 100%, ook als het bij een vorige keer lager stond, en de balk van I.M.T op
+            // De showcase: alle geluid behalve de muziek op 100%, ook als het bij een vorige keer lager stond, en de balk van I.M.T op
             // zijn standaardstand (zo hoort iedereen de mod de eerste keer).
             for (SoundSource source : SoundSource.values()) {
-                mc.options.getSoundSourceOptionInstance(source).set(1.0);
+                mc.options.getSoundSourceOptionInstance(source).set(source == SoundSource.MUSIC ? 0.0 : 1.0);
             }
             com.senne.imttech.client.ImtVolume.set(com.senne.imttech.client.ImtVolume.DEFAULT);
         }
