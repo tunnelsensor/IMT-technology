@@ -315,7 +315,7 @@ public final class ClientPayloadHandlers {
     public static void onConnectorOpen(com.senne.imttech.network.ConnectorOpenPayload payload, IPayloadContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null) {
-            mc.setScreen(new com.senne.imttech.client.os.ConnectorScreen(payload.pos(), payload.text(), payload.rooms()));
+            mc.setScreen(new com.senne.imttech.client.os.ConnectorScreen(payload.pos(), payload.offset()));
         }
     }
 

@@ -112,11 +112,11 @@ public final class TestGebouw {
         List<com.senne.imttech.structures.SpinePlan.Placed> plan;
         try {
             // De connectorblokken van elke kamer zoals ze nu op haar kavel staan.
-            java.util.Map<String, List<com.senne.imttech.structures.Connectors.Connector>> connectors = new java.util.HashMap<>();
-            plan = com.senne.imttech.structures.SpinePlan.plan(rules, variant, new Random(), sizeOf, room -> connectors.computeIfAbsent(room, r -> {
+            java.util.Map<String, BlockPos> offsets = new java.util.HashMap<>();
+            plan = com.senne.imttech.structures.SpinePlan.plan(rules, variant, new Random(), sizeOf, room -> offsets.computeIfAbsent(room, r -> {
                 Kavels.Kavel kavel = kavels.get(building + "/" + r);
                 if (kavel == null) {
-                    return List.of();
+                    return BlockPos.ZERO;
                 }
                 CompoundTag tag = KamerBestand.capture(level, kavel.origin(), kavel.size(), KamerBestand.read(building + "/" + r));
                 return com.senne.imttech.structures.Connectors.of(KamerBestand.template(level, tag));

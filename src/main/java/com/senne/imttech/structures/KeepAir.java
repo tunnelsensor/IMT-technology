@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Voor een kamer die in een andere kamer steekt (connectorblok met een negatieve offset): binnen de kubus van die andere kamers
+ * Voor een kamer die in een andere kamer steekt (verschoven met een connectorblok): binnen de kubus van die andere kamers
  * overschrijft de lucht van deze kamer niets, alleen haar echte blokken. Zo kan een trap door een gang heen steken zonder dat
  * de gang een gat in zijn vloer krijgt. Buiten die kubussen graaft de lucht gewoon, zoals altijd.
  *

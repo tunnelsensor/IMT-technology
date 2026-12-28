@@ -58,7 +58,7 @@ public final class SpinePlan {
         }
 
         /**
-         * De kubussen van de kamers waar deze in steekt (connectorblok met negatieve offset): daarbinnen overschrijft haar
+         * De kubussen van de kamers waar deze in steekt (verschoven met een connectorblok): daarbinnen overschrijft haar
          * lucht niets (zie KeepAir). {@code all} is de lijst waar deze kamer in zit.
          */
         public List<BoundingBox> keepBoxes(List<Placed> all, Function<String, Vec3i> sizeOf) {
@@ -97,30 +97,23 @@ public final class SpinePlan {
      * maat van een kamer (uit het bestand, of in de bouwwereld uit het kavel).
      */
     public static List<Placed> plan(BuildingRules rules, String variant, Random random, Function<String, Vec3i> sizeOf) {
-        return plan(rules, variant, random, sizeOf, room -> List.of());
+        return plan(rules, variant, random, sizeOf, room -> BlockPos.ZERO);
     }
 
-    /** Een kamer die aan een connectorblok hangt, nog te plaatsen: waar haar ingang komt, en hoe diep in de ketting we zijn. */
-    private record Pending(String room, BlockPos entry, int in, String terrain, int depth) {}
-
-    private static final int MAX_ATTACHED = 48;
-
     /**
-     * Hetzelfde, maar met de connectorblokken (alleen van de eerste kamer van een rij gelijke kamers, en niet van kamers die zelf
-     * door een connector zijn neergezet) van de kamers ({@code connectorsOf}: wat er in het bestand van die kamer staat).
-     * Een regel "next" van een connector is een offset op de standaardregel (in/out): de volgende kamer van de ruggengraat
-     * komt op de gewone plek, verschoven met die offset (voor als de aansluiting niet precies klopt); elke
-     * andere regel zet een kamer erbij, op de offset van het blok. Die kamers komen achter de ruggengraat en vóór de zijkamers
-     * in de lijst, als "side" (ze tellen niet als ingang of kern).
+     * Hetzelfde, maar met de correctie van de connectorblokken ({@code offsetOf}: wat er in het bestand van een kamer staat,
+     * zie {@link Connectors}). Staat een kamer een paar keer achter elkaar, dan geldt de correctie alleen tussen die kamers
+     * onderling; bij een kamer die er maar één keer kan staan, voor de kamer die erna komt. Vanaf de eerste verschuiving
+     * wist de lucht van een latere kamer niets van de eerdere kamers (zie KeepAir), voor als ze nu in elkaar steken.
      */
     public static List<Placed> plan(BuildingRules rules, String variant, Random random, Function<String, Vec3i> sizeOf,
-                                    Function<String, List<Connectors.Connector>> connectorsOf) {
+                                    Function<String, BlockPos> offsetOf) {
         List<BuildingRules.Part> parts = new ArrayList<>(rules.entrances.getOrDefault(variant, List.of()));
         parts.addAll(rules.spine);
         List<Placed> axis = new ArrayList<>();
         List<Placed> sides = new ArrayList<>();
-        List<Pending> pending = new ArrayList<>();
         BlockPos joint = BlockPos.ZERO;
+        boolean shifted = false;
         for (BuildingRules.Part part : parts) {
             int count = part.min() + random.nextInt(part.max() - part.min() + 1);
             Vec3i size = sizeOf.apply(part.room());
@@ -134,7 +127,11 @@ public final class SpinePlan {
             List<BlockPos[]> slots = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 BlockPos origin = joint.offset(-c, -part.in(), 0);
-                axis.add(new Placed(part.room(), origin, Rotation.NONE, part.terrain(), false));
+                List<Integer> keep = new ArrayList<>();
+                for (int k = 0; shifted && k < axis.size(); k++) {
+                    keep.add(k);
+                }
+                axis.add(new Placed(part.room(), origin, Rotation.NONE, part.terrain(), false, keep));
                 // De vloer van een zijkamer ligt even hoog als de vloer van de gang op de plek waar je binnenkomt.
                 int floor = origin.getY() + part.in() - 1;
                 for (int slot : part.slots()) {
@@ -142,41 +139,15 @@ public final class SpinePlan {
                             new BlockPos(origin.getX() + size.getX() - 1, floor, origin.getZ() + slot)});
                 }
                 joint = origin.offset(c, part.out(), size.getZ());
-                // Alleen de eerste van een rij gelijke kamers (de trap staat 4-5 keer achter elkaar) gebruikt zijn connector;
-                // anders stapelt hij zich elke keer opnieuw.
-                for (Connectors.Connector connector : i == 0 ? connectorsOf.apply(part.room()) : List.<Connectors.Connector>of()) {
-                    for (Connectors.Link link : connector.links()) {
-                        BlockPos entry = origin.offset(connector.at()).offset(link.offset());
-                        if (link.isNext()) {
-                            // Alleen een correctie: de standaardregel (in/out) blijft, de offset schuift de volgende kamer op.
-                            joint = joint.offset(link.offset());
-                        } else {
-                            pending.add(new Pending(link.room(), entry, link.in(), part.terrain(), 1));
-                        }
-                    }
+                if (part.max() == 1 || i < count - 1) {
+                    BlockPos offset = offsetOf.apply(part.room());
+                    joint = joint.offset(offset);
+                    shifted |= !offset.equals(BlockPos.ZERO);
                 }
             }
             sides.addAll(fillSides(part, slots, random, sizeOf));
         }
         List<Placed> all = new ArrayList<>(axis);
-        // De kamers aan connectorblokken, breed na breed (zonder ketting: die kamers hebben geen eigen connector).
-        for (int i = 0; i < pending.size() && i < MAX_ATTACHED; i++) {
-            Pending next = pending.get(i);
-            Vec3i size = sizeOf.apply(next.room());
-            if (size == null) {
-                throw new PlanException("A connector asks for room '" + next.room() + "', but there is no file for it.");
-            }
-            if (size.getX() % 2 == 0) {
-                throw new PlanException("Room '" + next.room() + "' must have an odd width (now " + size.getX() + ").");
-            }
-            BlockPos origin = next.entry().offset(-(size.getX() - 1) / 2, -next.in(), 0);
-            List<Integer> keep = new ArrayList<>();
-            for (int k = 0; k < all.size(); k++) {
-                keep.add(k);
-            }
-            all.add(new Placed(next.room(), origin, Rotation.NONE, next.terrain(), true, keep));
-            // Een kamer die door een connector is neergezet, gebruikt haar eigen connector niet meer (geen ketting).
-        }
         all.addAll(sides);
         return all;
     }

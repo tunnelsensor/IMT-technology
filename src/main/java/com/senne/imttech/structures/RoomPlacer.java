@@ -46,9 +46,9 @@ public final class RoomPlacer {
         }
         java.util.function.Function<String, net.minecraft.core.Vec3i> sizeOf =
                 room -> level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)).getSize();
-        java.util.function.Function<String, List<Connectors.Connector>> connectorsOf =
+        java.util.function.Function<String, BlockPos> offsetOf =
                 room -> Connectors.of(level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)));
-        List<SpinePlan.Placed> placed = DlaBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf, connectorsOf),
+        List<SpinePlan.Placed> placed = DlaBunkerStructure.placedAt(SpinePlan.plan(rules, variant, random, sizeOf, offsetOf),
                 entrance, turn);
         for (SpinePlan.Placed piece : placed) {
             placeTemplate(level, level.getStructureManager().getOrCreate(DlaBunkerPiece.template(piece.room())), piece.pos(),

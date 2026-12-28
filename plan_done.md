@@ -12214,3 +12214,6 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
 
 - [x] Alleen `log(...)` en `flag(...)` van een diagram of robot bewaren een regel (ook alarm, `say` en server offline niet meer; de optie `automaticLogs` is weg).
 - [x] Nieuwe triggers: entry, connected, weird_connection, wrong_password, trap_opened, file_copied, program_installed, system_changed, changed, zone_changed, emergency. `when logged:` vangt alles. Versie 2.55 / protocol 69.
+- [x] **Connectorblok is alleen nog een offset (28 december, protocol 70)**: scherm met X, Y, Z; de volgende kamer komt zoveel
+      blokken van haar gewone plek. In een rij gelijke kamers (trap) alleen van trap naar trap. Geen extra kamers meer, de oude
+      lijst telt als 0 0 0. Waar kamers overlappen, wist lucht niets van de eerdere kamer. 833 tests groen.

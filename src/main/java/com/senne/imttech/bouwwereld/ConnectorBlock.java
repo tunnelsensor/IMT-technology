@@ -2,7 +2,6 @@ package com.senne.imttech.bouwwereld;
 
 import com.mojang.serialization.MapCodec;
 import com.senne.imttech.registry.ModBlockEntities;
-import com.senne.imttech.structures.Connectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,8 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Het connectorblok (/bw connector): in een kamerbestand zegt het welke kamers eraan moeten hangen en met welke offset (zie
- * {@link Connectors}). In de bouwwereld zie je het en open je het met een rechtsklik (met cheats, in creative); in een gebouw in
+ * Het connectorblok (/bw connector): in een kamerbestand zegt het hoeveel de volgende kamer van haar gewone plek verschuift (zie
+ * {@link com.senne.imttech.structures.Connectors}). In de bouwwereld zie je het en open je het met een rechtsklik (met cheats, in creative); in een gebouw in
  * de wereld is het onzichtbaar en haalt het zichzelf bij de eerste tick weg, na het plaatsen van het gebouw.
  */
 public class ConnectorBlock extends BaseEntityBlock {
@@ -61,29 +60,10 @@ public class ConnectorBlock extends BaseEntityBlock {
                 serverPlayer.displayClientMessage(Component.literal("Only in creative, with cheats (the build world)."), true);
             } else if (level.getBlockEntity(pos) instanceof ConnectorBlockEntity block) {
                 com.senne.imttech.network.ModNetwork.sendTo(serverPlayer,
-                        new com.senne.imttech.network.ConnectorOpenPayload(pos.immutable(), Connectors.format(block.links()),
-                                roomsNextTo(serverPlayer.serverLevel(), pos)));
+                        new com.senne.imttech.network.ConnectorOpenPayload(pos.immutable(), block.offset()));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /** Wat je in het vakje "Room" kunt kiezen: "next" en de kamers van hetzelfde gebouw als de kavel waar dit blok staat. */
-    private static java.util.List<String> roomsNextTo(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
-        java.util.List<String> rooms = new java.util.ArrayList<>();
-        rooms.add(Connectors.NEXT);
-        Kavels kavels = Kavels.get(level);
-        Kavels.Kavel here = kavels.at(pos);
-        for (Kavels.Kavel kavel : kavels.all()) {
-            if (here == null || kavel.building().equals(here.building())) {
-                String name = kavel.name().contains("/") ? kavel.name().substring(kavel.name().indexOf('/') + 1) : kavel.name();
-                if (name.matches("[a-z0-9_]{1,40}") && !rooms.contains(name) && rooms.size() < 64) {
-                    rooms.add(name);
-                }
-            }
-        }
-        java.util.Collections.sort(rooms); // alfabetisch (next staat er gewoon tussen)
-        return rooms;
     }
 
     @Override

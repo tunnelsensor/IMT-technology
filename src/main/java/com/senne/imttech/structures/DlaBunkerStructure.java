@@ -83,8 +83,8 @@ public class DlaBunkerStructure extends Structure {
         Map<String, Vec3i> sizes = new HashMap<>();
         Function<String, Vec3i> sizeOf = room -> sizes.computeIfAbsent(room,
                 r -> context.structureTemplateManager().getOrCreate(DlaBunkerPiece.template(r)).getSize());
-        Map<String, List<Connectors.Connector>> connectors = new HashMap<>();
-        Function<String, List<Connectors.Connector>> connectorsOf = room -> connectors.computeIfAbsent(room,
+        Map<String, BlockPos> offsets = new HashMap<>();
+        Function<String, BlockPos> offsetOf = room -> offsets.computeIfAbsent(room,
                 r -> Connectors.of(context.structureTemplateManager().getOrCreate(DlaBunkerPiece.template(r))));
         int midX = context.chunkPos().getMiddleBlockX();
         int midZ = context.chunkPos().getMiddleBlockZ();
@@ -95,10 +95,10 @@ public class DlaBunkerStructure extends Structure {
         Site site = null;
         // In de bergen, of op hoge grond (heuvels en hoogvlaktes): eerst een deur in een rotswand proberen.
         if ((isMountain(context, midX, ground, midZ) || ground >= HIGH_GROUND) && rules.entrances.containsKey("mountain")) {
-            site = findMountain(context, rules, random, sizeOf, connectorsOf);
+            site = findMountain(context, rules, random, sizeOf, offsetOf);
         }
         if (site == null && rules.entrances.containsKey("underground")) {
-            site = findUnderground(context, rules, random, sizeOf, connectorsOf);
+            site = findUnderground(context, rules, random, sizeOf, offsetOf);
         }
         if (site == null) {
             return Optional.empty();
@@ -116,12 +116,12 @@ public class DlaBunkerStructure extends Structure {
 
     private static @Nullable Site findUnderground(GenerationContext context, BuildingRules rules, Random random,
                                                   Function<String, Vec3i> sizeOf,
-                                                  Function<String, List<Connectors.Connector>> connectorsOf) {
+                                                  Function<String, BlockPos> offsetOf) {
         for (int attempt = 0; attempt < TRIES; attempt++) {
             Rotation turn = Rotation.values()[random.nextInt(4)];
             List<SpinePlan.Placed> plan;
             try {
-                plan = SpinePlan.plan(rules, "underground", random, sizeOf, connectorsOf);
+                plan = SpinePlan.plan(rules, "underground", random, sizeOf, offsetOf);
             } catch (SpinePlan.PlanException e) {
                 return null;
             }
@@ -174,13 +174,13 @@ public class DlaBunkerStructure extends Structure {
 
     private static @Nullable Site findMountain(GenerationContext context, BuildingRules rules, Random random,
                                                Function<String, Vec3i> sizeOf,
-                                               Function<String, List<Connectors.Connector>> connectorsOf) {
+                                               Function<String, BlockPos> offsetOf) {
         for (int attempt = 0; attempt < MOUNTAIN_TRIES; attempt++) {
             Rotation turn = Rotation.values()[random.nextInt(4)];
             Direction out = turn.rotate(Direction.NORTH);
             List<SpinePlan.Placed> plan;
             try {
-                plan = SpinePlan.plan(rules, "mountain", random, sizeOf, connectorsOf);
+                plan = SpinePlan.plan(rules, "mountain", random, sizeOf, offsetOf);
             } catch (SpinePlan.PlanException e) {
                 return null;
             }

@@ -70,7 +70,7 @@ public final class ModNetwork {
      * 64 (hoofdstuk 177): een powerbank steek je in je bril via een scherm (PowerBankOpenPayload, PowerBankPlugPayload).
      * Een oudere versie zou de powerbank niet kunnen insteken en dus niet kunnen laden.
      */
-    private static final String PROTOCOL_VERSION = "69";
+    private static final String PROTOCOL_VERSION = "70";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -266,7 +266,7 @@ public final class ModNetwork {
                 com.senne.imttech.bouwwereld.SpawnBlocks.save(player, payload);
             }
         });
-        // Het connectorblok: de lijst bewaren.
+        // Het connectorblok: de correctie bewaren.
         registrar.playToServer(ConnectorSavePayload.TYPE, ConnectorSavePayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.senne.imttech.bouwwereld.ConnectorBlocks.save(player, payload);

@@ -2,12 +2,12 @@ package com.senne.imttech.bouwwereld;
 
 import com.senne.imttech.network.ConnectorSavePayload;
 import com.senne.imttech.structures.Connectors;
-import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Het scherm van een connectorblok bewaren: alles opnieuw nakijken (wie het mag, de regels). */
+/** Het scherm van een connectorblok bewaren: alles opnieuw nakijken (wie het mag, de grenzen). */
 public final class ConnectorBlocks {
     private ConnectorBlocks() {}
 
@@ -16,15 +16,14 @@ public final class ConnectorBlocks {
                 || !(player.serverLevel().getBlockEntity(payload.pos()) instanceof ConnectorBlockEntity block)) {
             return;
         }
-        List<Connectors.Link> links;
-        try {
-            links = Connectors.parse(payload.text());
-        } catch (IllegalArgumentException e) {
-            player.displayClientMessage(Component.literal("Not saved. " + e.getMessage()).withStyle(ChatFormatting.RED), false);
+        BlockPos offset = payload.offset();
+        if (!Connectors.allowed(offset)) {
+            player.displayClientMessage(Component.literal("Not saved. At most " + Connectors.MAX_OFFSET + " blocks each way.")
+                    .withStyle(ChatFormatting.RED), false);
             return;
         }
-        block.setLinks(links);
-        player.displayClientMessage(Component.literal("Connector saved (" + links.size() + " room" + (links.size() == 1 ? "" : "s")
+        block.setOffset(offset);
+        player.displayClientMessage(Component.literal("Connector saved (" + offset.getX() + " " + offset.getY() + " " + offset.getZ()
                 + "). Use /bw save to keep it in the room file.").withStyle(ChatFormatting.GREEN), true);
     }
 }

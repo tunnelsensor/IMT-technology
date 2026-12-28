@@ -115,46 +115,39 @@ public final class DlaBunkerGameTests {
                 r -> level.getStructureManager().getOrCreate(DlaBunkerPiece.template(r)).getSize());
     }
 
-    /** Het connectorblok (/bw connector): de tekst, "next" en een kamer die in een andere steekt. */
+    /** Het connectorblok (/bw connector): x, y, z bewaren, en alleen van trap naar trap verschuiven. */
     @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
-    public static void connector_block_sets_next_room_and_attaches_rooms(GameTestHelper helper) {
+    public static void connector_block_shifts_stair_to_stair(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BuildingRules rules = BuildingRules.get(DlaBunkerPiece.BUILDING);
         Function<String, Vec3i> sizeOf = dlaSizes(level);
-        // De tekst.
-        List<com.senne.imttech.structures.Connectors.Link> links = com.senne.imttech.structures.Connectors.parse(
-                "# note\nnext 0 -2 7\n corridor -3 4 -5 9 # steekt erin\n");
-        check(links.size() == 2 && links.get(0).isNext() && links.get(0).offset().equals(new BlockPos(0, -2, 7)), "next: " + links);
-        check(links.get(1).room().equals("corridor") && links.get(1).in() == 9 && links.get(1).offset().getX() == -3, "regel 2: " + links);
-        check(com.senne.imttech.structures.Connectors.parse(com.senne.imttech.structures.Connectors.format(links)).equals(links),
-                "tekst -> regels -> tekst");
-        boolean refused = false;
-        try {
-            com.senne.imttech.structures.Connectors.parse("stairs 1 2");
-        } catch (IllegalArgumentException e) {
-            refused = e.getMessage().startsWith("Line 1");
+        BlockPos offset = new BlockPos(-1, 2, -3);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        com.senne.imttech.structures.Connectors.write(tag, offset);
+        check(com.senne.imttech.structures.Connectors.read(tag).equals(offset), "bewaren: " + tag);
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        old.put("Links", new net.minecraft.nbt.ListTag());
+        check(com.senne.imttech.structures.Connectors.read(old).equals(BlockPos.ZERO), "een oud connectorblok is 0 0 0");
+        List<SpinePlan.Placed> plain = SpinePlan.plan(rules, "underground", new Random(7), sizeOf);
+        List<SpinePlan.Placed> plan = SpinePlan.plan(rules, "underground", new Random(7), sizeOf,
+                room -> room.equals("stairs") ? offset : BlockPos.ZERO);
+        check(plain.size() == plan.size(), "een connector zet er geen kamers bij");
+        int stairs = (int) plan.stream().filter(p -> p.room().equals("stairs")).count();
+        check(stairs >= 4, "trappen: " + stairs);
+        int seen = 0;
+        for (int i = 0; i < plan.size(); i++) {
+            if (plan.get(i).side()) {
+                continue;
+            }
+            // De n-de trap schuift n keer op; alles na de laatste trap net zo veel als die trap.
+            int times = Math.min(seen, stairs - 1);
+            BlockPos expected = plain.get(i).pos().offset(offset.multiply(times));
+            check(plan.get(i).pos().equals(expected), plan.get(i).room() + ": " + plan.get(i).pos() + " in plaats van " + expected);
+            if (plan.get(i).room().equals("stairs")) {
+                seen++;
+            }
         }
-        check(refused, "een regel met te weinig getallen moet met 'Line 1' geweigerd worden");
-        // Het plan: de eerste trap krijgt een connector.
-        BlockPos at = new BlockPos(2, 5, 3);
-        Function<String, List<com.senne.imttech.structures.Connectors.Connector>> connectorsOf = room -> room.equals("stairs")
-                ? List.of(new com.senne.imttech.structures.Connectors.Connector(at, links)) : List.of();
-        List<SpinePlan.Placed> plain = SpinePlan.plan(rules, "mountain", new Random(7), sizeOf);
-        List<SpinePlan.Placed> plan = SpinePlan.plan(rules, "mountain", new Random(7), sizeOf, connectorsOf);
-        int stairs = (int) plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).count();
-        List<SpinePlan.Placed> extra = plan.stream().filter(p -> p.room().equals("corridor") && p.side() && !p.keep().isEmpty()).toList();
-        check(stairs >= 1 && extra.size() == 1, "alleen de eerste trap hangt een gang aan zich (geen stapeling): " + extra.size() + " voor " + stairs + " trappen");
-        // De kamer na de eerste trap begint op de gewone plek (in/out van de regels), verschoven met de offset van "next".
-        SpinePlan.Placed lastStairs = plan.stream().filter(p -> p.room().equals("stairs") && !p.side()).findFirst().orElseThrow();
-        SpinePlan.Placed after = plan.get(plan.indexOf(lastStairs) + 1);
-        Vec3i afterSize = sizeOf.apply(after.room());
-        BlockPos entry = after.pos().offset((afterSize.getX() - 1) / 2, after.room().equals("stairs") ? 9 : 1, 0);
-        Vec3i stairsSize = sizeOf.apply("stairs");
-        BlockPos normal = lastStairs.pos().offset((stairsSize.getX() - 1) / 2, 1, stairsSize.getZ()); // out = 1 van de trap
-        check(entry.equals(normal.offset(0, -2, 7)), "de volgende kamer moet op de standaardplek + offset van next beginnen: " + entry);
-        check(!plain.equals(plan), "het plan moet door de connector veranderen");
-        // De gang die erin steekt: haar lucht blijft binnen de kubus van de eerdere kamers weg (KeepAir).
-        check(!extra.getFirst().keepBoxes(plan, sizeOf).isEmpty(), "keepBoxes is leeg");
+        check(!plan.stream().filter(p -> p.room().equals("gate")).findFirst().orElseThrow().keep().isEmpty(), "keep is leeg");
         helper.succeed();
     }
 
@@ -384,16 +377,16 @@ public final class DlaBunkerGameTests {
             wanted.addAll(part.sidePool());
         });
         // De kamers hebben connectors (/bw connector): het plan houdt er net zo rekening mee als de wereldgenerator.
-        Function<String, List<com.senne.imttech.structures.Connectors.Connector>> connectorsOf = room ->
+        Function<String, BlockPos> offsetOf = room ->
                 com.senne.imttech.structures.Connectors.of(level.getStructureManager().getOrCreate(DlaBunkerPiece.template(room)));
         long seed = 165L;
-        while (!SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, connectorsOf).stream().map(SpinePlan.Placed::room).toList()
+        while (!SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, offsetOf).stream().map(SpinePlan.Placed::room).toList()
                 .containsAll(wanted)) {
             seed++;
             check(seed < 1165L, "Geen zaadje met elke zijkamer: " + wanted);
         }
         List<SpinePlan.Placed> plan = DlaBunkerStructure.placedAt(
-                SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, connectorsOf), entrance,
+                SpinePlan.plan(rules, "underground", new Random(seed), sizeOf, offsetOf), entrance,
                 net.minecraft.world.level.block.Rotation.NONE);
         BoundingBox all = SpinePlan.bounds(plan, sizeOf);
         for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++) {

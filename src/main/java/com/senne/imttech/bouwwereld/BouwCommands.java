@@ -403,9 +403,9 @@ public final class BouwCommands {
             return 0;
         }
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.senne.imttech.registry.ModItems.CONNECTOR_BLOCK.get()));
-        context.getSource().sendSystemMessage(Component.literal("Connector: place it in a room, right-click it and list the rooms "
-                + "that hang on it as 'room dx dy dz' (dx dy dz = from the connector to that room's entrance; negative is fine). "
-                + "'next' only nudges the next spine room away from its normal place (an offset, not a replacement).").withStyle(ChatFormatting.GREEN));
+        context.getSource().sendSystemMessage(Component.literal("Connector: place it in a room, right-click it and fill in X, Y, Z. "
+                + "The next room then spawns that far from its normal place (0 0 0 = the normal rule). "
+                + "In a row of the same rooms (the stairs) it only counts from one to the next.").withStyle(ChatFormatting.GREEN));
         return 1;
     }
 

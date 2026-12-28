@@ -2,8 +2,6 @@ package com.senne.imttech.bouwwereld;
 
 import com.senne.imttech.registry.ModBlockEntities;
 import com.senne.imttech.structures.Connectors;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,9 +10,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Wat een connectorblok onthoudt: de lijst "kamer dx dy dz" (zie {@link Connectors}). */
+/** Wat een connectorblok onthoudt: de correctie x, y, z (zie {@link Connectors}). */
 public class ConnectorBlockEntity extends BlockEntity {
-    private List<Connectors.Link> links = new ArrayList<>();
+    private BlockPos offset = BlockPos.ZERO;
 
     public ConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONNECTOR_BLOCK.get(), pos, state);
@@ -27,26 +25,24 @@ public class ConnectorBlockEntity extends BlockEntity {
         }
     }
 
-    public List<Connectors.Link> links() {
-        return List.copyOf(links);
+    public BlockPos offset() {
+        return offset;
     }
 
-    void setLinks(List<Connectors.Link> links) {
-        this.links = new ArrayList<>(links);
+    void setOffset(BlockPos offset) {
+        this.offset = offset;
         setChanged();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!links.isEmpty()) {
-            tag.put("Links", Connectors.write(links));
-        }
+        Connectors.write(tag, offset);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        links = new ArrayList<>(Connectors.read(tag));
+        offset = Connectors.read(tag);
     }
 }
