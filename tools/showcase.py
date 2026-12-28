@@ -6,17 +6,14 @@ Gebruik (vanuit de projectmap):
     python tools/showcase.py --vanaf 12     # begin bij functie 12
     python tools/showcase.py --vanaf 12 --tot 15   # alleen functie 12 tot en met 15
 
-Eerst zie je de INHOUD: alle functies per deel (De bril, Drones, ...), met bovenaan het kopje
-NIEUW voor wat je nog niet gezien hebt. Terwijl je leest, start het spel al op. Dan kies je
-wat je wilt zien:
-    Enter        alles
-    n            alleen de nieuwe
-    3 7 12       die functies
-    10-15        functie 10 tot en met 15
-    2.33         alles wat in versie 2.33 is bijgekomen (lijst PER VERSIE in de inhoud)
-    2.0-2.9      alle versies van 2.0 tot en met 2.9
-    drones       een heel deel (een stukje van de naam is genoeg: bril, harnas, vijanden...)
-Je mag ze mengen, bijvoorbeeld "n 3-5 harnas 2.12".
+Eerst zie je alleen de VERSIES. Terwijl je kiest, start het spel al op. Je typt:
+    2.33         de functies van versie 2.33 (2.0-2.9: een reeks)
+    a            alles
+    drones       een heel deel (een stukje van de naam is genoeg)
+    n            meteen alle nieuwe
+    3 7 12       meteen die functies (10-15: van tot)
+Na een versie, deel of "a" zie je de tabel, en kies je: Enter = die allemaal, nummers, n = de
+nieuwe daarvan, of b = terug naar de versies.
 
 Versies zijn altijd x.y: het derde getal zijn bugfixes. Boven elke add(...) in
 ShowcaseFeatures.java staat "// versie 2.12" (meer mag: "// versie 2.0, 2.1"): de versie
@@ -196,8 +193,8 @@ def save_seen(seen):
     SEEN.write_text(json.dumps({"gezien": sorted(seen)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def print_contents(contents, seen):
-    """Alle functies per deel, met bovenaan NIEUW. Twee kolommen als de terminal breed genoeg is."""
+def print_contents(contents, seen, only, heading_text):
+    """De gekozen functies (nummers in only) per deel. Twee kolommen als de terminal breed genoeg is."""
     width = shutil.get_terminal_size((100, 30)).columns
     columns = 2 if width >= 96 else 1
     column_width = (width - 4) // columns
@@ -216,33 +213,33 @@ def print_contents(contents, seen):
             cells = [items[row + rows * c] for c in range(columns) if row + rows * c < len(items)]
             print("  " + "".join(entry(*cell) for cell in cells).rstrip())
 
-    print(f"\n{BOLD}Inhoud{RESET}  {GREY}({len(contents)} functies; {ORANGE}*{GREY} = nieuw){RESET}")
-    new = [(n, title, True) for n, (_, title, _) in enumerate(contents, 1) if title not in seen]
-    if new:
-        block(f"NIEUW ({len(new)})", new, ORANGE)
+    new_count = sum(1 for n in only if contents[n - 1][1] not in seen)
+    print(f"\n{BOLD}{heading_text}{RESET}  {GREY}({len(only)} functies, {new_count} nieuw; "
+          f"{ORANGE}*{GREY} = nieuw){RESET}")
     sections = []
-    for n, (section, title, _) in enumerate(contents, 1):
+    for n in only:
+        section, title, _ = contents[n - 1]
         if not sections or sections[-1][0] != section:
             sections.append((section, []))
         sections[-1][1].append((n, title, title not in seen))
     for section, items in sections:
         block(section, items)
-    print_versions(contents, seen, width)
     print()
 
 
-def print_versions(contents, seen, width):
-    """Wat je per versie kunt kiezen: de versie en de titels die erin bijkwamen."""
-    versions = by_version(contents)
-    if not versions:
-        return
-    print(f"\n  {BOLD}{CYAN}PER VERSIE{RESET}  {GREY}(typ het nummer van de versie, bv. {next(iter(versions))}){RESET}")
-    for version, numbers in versions.items():
+def print_home(contents, seen):
+    """Het beginscherm: alleen de versies, met hoeveel er in elke versie bijkwam."""
+    width = shutil.get_terminal_size((100, 30)).columns
+    cells = []
+    for version, numbers in by_version(contents).items():
         mark = f"{ORANGE}*{RESET}" if any(contents[n - 1][1] not in seen for n in numbers) else " "
-        titles = ", ".join(contents[n - 1][1] for n in numbers)
-        room = max(20, width - 18)
-        text = titles if len(titles) <= room else titles[:room - 1] + "…"
-        print(f"  {mark}{BOLD}{version:>5}{RESET} {GREY}{len(numbers):>3}x{RESET}  {text}")
+        cells.append(f"{mark}{BOLD}{version:>5}{RESET} {GREY}{len(numbers):>3}x{RESET}")
+    columns = max(1, (width - 2) // 15)
+    rows = (len(cells) + columns - 1) // columns
+    print(f"\n  {BOLD}{CYAN}VERSIES{RESET}  {GREY}(nieuwste eerst; {ORANGE}*{GREY} = daar zit iets nieuws bij){RESET}\n")
+    for row in range(rows):
+        print("  " + "    ".join(cells[row::rows]))
+    print()
 
 
 def pick(answer, contents, seen):
@@ -290,15 +287,45 @@ def pick(answer, contents, seen):
 
 
 def ask_playlist(contents, seen):
-    """Laat de inhoud zien en vraag wat je wilt zien. Geeft de nummers terug."""
-    print_contents(contents, seen)
-    hint = "n = de nieuwe, " if any(title not in seen for _, title, _ in contents) else ""
+    """
+    Eerst kies je een versie (het beginscherm), dan pas zie je wat erin zit en kies je daaruit.
+    Geeft de nummers terug.
+    """
+    everything = list(range(1, len(contents) + 1))
+    versioned = bool(by_version(contents))
     while True:
-        answer = input(f"Wat wil je zien? {GREY}(Enter = alles, {hint}nummers zoals 3 7 12, "
-                       f"van-tot zoals 10-15, een versie zoals 2.33, of een deel zoals drones){RESET}: ")
-        playlist = pick(answer, contents, seen)
-        if playlist:
-            return playlist
+        print_home(contents, seen)
+        answer = input(f"Welke versie? {GREY}(bv. 2.33 of 2.0-2.9; a = alles, n = alleen de nieuwe, "
+                       f"of een deel zoals drones){RESET}: ").strip()
+        words = answer.lower().split()
+        if not words and versioned:
+            continue
+        if words == ["n"] or (words and all(re.fullmatch(r"\d+(-\d+)?", w) for w in words)):
+            # Nummers of "de nieuwe": meteen spelen.
+            playlist = pick(answer, contents, seen)
+            if playlist:
+                return playlist
+            continue
+        shown = everything if words in ([], ["a"], ["alles"], ["all"]) else pick(answer, contents, seen)
+        if not shown:
+            continue
+        print_contents(contents, seen, shown, "Alles" if shown == everything else answer)
+        while True:
+            choice = input(f"Wat wil je zien? {GREY}(Enter = deze {len(shown)}, nummers zoals 3 7 12 of 10-15, "
+                           f"n = de nieuwe hiervan, b = terug naar de versies){RESET}: ").strip().lower()
+            if choice in ("", "a", "alles"):
+                return shown
+            if choice in ("b", "terug", "v"):
+                break
+            if choice == "n":
+                new = [n for n in shown if contents[n - 1][1] not in seen]
+                if new:
+                    return new
+                print(f"  {ORANGE}Hier is niets nieuws: je hebt ze al gezien.{RESET}")
+                continue
+            playlist = pick(choice, contents, seen)
+            if playlist:
+                return playlist
 
 
 # ================================================================ Het spel

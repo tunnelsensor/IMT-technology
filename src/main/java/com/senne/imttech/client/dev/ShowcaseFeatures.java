@@ -3308,6 +3308,7 @@ final class ShowcaseFeatures {
         addGas();
         addScanners();
         addNewBlocks();
+        addMissingVersions();
     }
 
     /**
@@ -3358,6 +3359,311 @@ final class ShowcaseFeatures {
         }
     }
 
+    // ---------------------------------------------------------------- Versies die nog geen showcase hadden (28 december)
+    private static void addMissingVersions() {
+        BlockPos zone = ZONE_BASE;
+        BlockPos lab = LOGIC_LAB;
+        Vec3 inLab = new Vec3(lab.getX() + 1.5, lab.getY(), lab.getZ() + 3.5);
+        Vec3 atZone = new Vec3(zone.getX() + 6.0, zone.getY(), zone.getZ() - 5.5);
+
+        // ---------------------------------------------------------------- Naamtag uit in een zone (hoofdstuk 99)
+        // versie 1.3
+        add("Name tags hidden in a protected zone", "Hoofdstuk 99. De basis is van Lotte, en Bram staat er vlak achter de "
+                + "deur. Jij bent een vreemde (survival): zijn naam boven zijn hoofd is weg. Dan valt de stroom van de kern "
+                + "uit: de zone beschermt niet meer en de naam verschijnt.", GameType.SURVIVAL, atZone, 0, 8, s -> s
+                .onServer(0, player -> {
+                    buildZoneBase(player);
+                    giveZoneBaseToLotte(player);
+                    ServerPlayer bram = DevWorld.fakePlayerAt(player.serverLevel(), "Bram", zone.offset(5, 0, 3));
+                    bram.teleportTo(player.serverLevel(), zone.getX() + 6.0, zone.getY(), zone.getZ() + 3.5, 180, 0);
+                })
+                .title(40, "Power on", "a stranger sees no name")
+                .pause(140)
+                .onServer(0, player -> player.serverLevel().removeBlock(zone.offset(4, -1, 5), false))
+                .title(10, "Power off", "the name is back")
+                .pause(140)
+                .onServer(0, player -> {
+                    ServerPlayer bram = player.server.getPlayerList().getPlayerByName("Bram");
+                    if (bram != null) {
+                        player.server.getPlayerList().remove(bram);
+                    }
+                }));
+
+        // ---------------------------------------------------------------- Een keycard aan je nek (hoofdstuk 100)
+        // versie 1.4
+        add("Keycard on your neck", "Hoofdstuk 100. Een keycard hangt aan twee koordjes op je borst (nekvakje naast je "
+                + "rugzak). Je trekt hem over wat je vasthoudt (wiel of eigen toets): je zwaard blijft eronder, en daarna "
+                + "hangt de kaart weer aan je nek.", at(ShowcaseScene.START), 180, 0, s -> s
+                .onServer(0, player -> {
+                    player.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                    player.containerMenu = player.inventoryMenu;
+                    player.inventoryMenu.setCarried(new ItemStack(com.senne.imttech.registry.ModItems.KEYCARD.get()));
+                    com.senne.imttech.guns.Gear.click(player, com.senne.imttech.guns.Gear.NECK);
+                    player.inventoryMenu.setCarried(ItemStack.EMPTY);
+                })
+                .step(0, () -> hotbar(0))
+                .camera(0, net.minecraft.client.CameraType.THIRD_PERSON_FRONT)
+                .title(20, "Around your neck", "others can see it")
+                .pause(100)
+                .onServer(0, player -> com.senne.imttech.guns.NeckCard.draw(player))
+                .title(0, "Drawn", "over your sword")
+                .pause(100)
+                .onServer(0, player -> com.senne.imttech.guns.NeckCard.putBack(player))
+                .title(0, "Put away", "your sword is back")
+                .pause(80)
+                .camera(0, net.minecraft.client.CameraType.FIRST_PERSON));
+
+        // ---------------------------------------------------------------- How it works van de nieuwe wapens (hoofdstuk 103)
+        // versie 2.9
+        add("How it works: the new firearms", "Hoofdstuk 103, stap 9. De uitleg (houd W op een wapen) van de MP5 en AK-47, "
+                + "de AWP, de Remington 870 en de attachments, na elkaar. Typ s om door te gaan.",
+                at(ShowcaseScene.START), 180, 0, s -> {
+            for (com.senne.imttech.howto.HowToTopic topic : com.senne.imttech.howto.HowToTopics.ALL) {
+                if (List.of("mp5_ak47", "awp", "remington_870", "attachments").contains(topic.id())) {
+                    s.step(0, () -> com.senne.imttech.client.howto.HowToScreen.open(topic))
+                            .waitUntil(4000, () -> Minecraft.getInstance().screen
+                                    instanceof com.senne.imttech.client.howto.HowToScreen screen && screen.devAllDone())
+                            .pause(20)
+                            .close(5);
+                }
+            }
+        });
+
+        // ---------------------------------------------------------------- I.M.T minder sterk (hoofdstuk 106)
+        // versie 2.10
+        add("Ore scan cooldown and the glasses datacenter", "Hoofdstuk 106. De ertsen-scan (hier twee keer) heeft nu een "
+                + "minuut wachttijd: de tweede keer weigert I.M.T. Daarna geldt de datacenter-regel: navigeren zonder "
+                + "datacenter wordt geweigerd. (In de Nether en het End kun je ook geen drones uit je baan oproepen.)",
+                at(ShowcaseScene.START), 180, 40, s -> s
+                .action(20, ImtAction.ORE_SCAN)
+                .pause(120)
+                .action(0, ImtAction.ORE_SCAN)
+                .title(5, "Too soon", "one minute between ore scans")
+                .pause(100)
+                .onServer(0, player -> com.senne.imttech.logic.DatacenterGlasses.overrideRequired(true))
+                .step(0, () -> navigate(0))
+                .title(5, "No datacenter", "navigating is refused")
+                .pause(140)
+                .onServer(0, player -> com.senne.imttech.logic.DatacenterGlasses.overrideRequired(false)));
+
+        // ---------------------------------------------------------------- Je zone blijft geladen (hoofdstuk 120)
+        // versie 2.19
+        add("Your zone stays loaded", "Hoofdstuk 120. Je vliegt 2000 blokken weg van je basis. Daarna zegt de titel wat de "
+                + "server nog geladen heeft: het stuk van je kern wel, een even ver stuk zonder zone niet. Dan vlieg je "
+                + "terug.", atZone, 0, 8, s -> s
+                .onServer(0, ShowcaseFeatures::buildZoneBase)
+                .pause(80)
+                .stand(0, zone.getX() + 2000.5, zone.getY() + 40, zone.getZ() + 0.5, 0, 20)
+                .pause(200)
+                .onServer(0, player -> {
+                    var chunks = player.serverLevel().getChunkSource();
+                    BlockPos core = zone.offset(4, 0, 5);
+                    boolean mine = chunks.hasChunk(core.getX() >> 4, core.getZ() >> 4);
+                    boolean other = chunks.hasChunk(core.getX() >> 4, (core.getZ() >> 4) - 60);
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                            net.minecraft.network.chat.Component.literal("Core: " + (mine ? "LOADED" : "unloaded"))));
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                            net.minecraft.network.chat.Component.literal("same distance, no zone: "
+                                    + (other ? "loaded" : "unloaded"))));
+                })
+                .pause(160)
+                .stand(0, atZone.x, atZone.y, atZone.z, 0, 8)
+                .pause(60));
+
+        // ---------------------------------------------------------------- Lege programma's en templates (hoofdstuk 125)
+        // versie 2.21
+        add("Empty scripts and your own templates", "Hoofdstuk 125. Een nieuw robotprogramma is leeg, zonder "
+                + "voorbeeldcode. Je typt iets, bewaart het als template 'Patrol', en laadt het in een nieuw programma.",
+                inLab, 180, 10, s -> s
+                .onServer(0, ShowcaseFeatures::buildLogicLab)
+                .onServer(20, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
+                .step(30, () -> desktop(os -> os.tourLogicNewEmpty(com.senne.imttech.logic.program.ProgramKind.ROBOT)))
+                .pause(100)
+                .step(0, () -> desktop(os -> {
+                    os.tourLogic("Robot 1", PATROL_TEMPLATE, false);
+                    os.tourLogicTemplates(true, "Patrol");
+                }))
+                .pause(100)
+                .step(0, () -> desktop(com.senne.imttech.client.os.SecurityOsScreen::tourLogicSaveTemplate))
+                .pause(80)
+                .step(0, () -> desktop(os -> os.tourLogicNewEmpty(com.senne.imttech.logic.program.ProgramKind.ROBOT)))
+                .pause(80)
+                .step(0, () -> desktop(os -> os.tourLogicLoadTemplate("Patrol")))
+                .pause(120)
+                .step(0, () -> desktop(os -> os.tourLogicForgetTemplate(
+                        com.senne.imttech.logic.program.ProgramKind.ROBOT, "Patrol")))
+                .close(20));
+
+        // ---------------------------------------------------------------- Het logboek laten nakijken (hoofdstuk 138)
+        // versie 2.24
+        add("Log watcher: when logged and flag", "Hoofdstuk 138. Een diagram met when logged: markeert elk fout wachtwoord. "
+                + "Er probeert iemand drie keer verkeerd in te loggen: in Logs worden die regels rood, met de reden, en "
+                + "de knop Flagged toont alleen die.", inLab, 180, 10, s -> s
+                .onServer(0, ShowcaseFeatures::buildLogicLab)
+                .onServer(20, player -> addProgram(player, "Watch", LOG_WATCH))
+                .onServer(40, player -> {
+                    if (player.serverLevel().getBlockEntity(lab)
+                            instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                        for (int i = 1; i <= 3; i++) {
+                            core.logEvent(com.senne.imttech.security.os.EventLog.Type.LOGIN_FAIL,
+                                    "Wrong password from Seppe (try " + i + ")");
+                        }
+                        core.logEvent(com.senne.imttech.security.os.EventLog.Type.SYSTEM, "Door opened by you");
+                    }
+                })
+                .onServer(40, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
+                .step(30, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.LOGS)))
+                .pause(140)
+                .step(0, () -> desktop(os -> os.tourLogsFlagged(true)))
+                .pause(120)
+                .step(0, () -> desktop(os -> os.tourLogsFlagged(false)))
+                .close(20));
+
+        // ---------------------------------------------------------------- De e-chest hack (hoofdstuk 164)
+        BlockPos yard = CrystalTour.YARD;
+        BlockPos cradle = CrystalTour.cradle(yard);
+        // versie 2.28
+        add("E-chest hack: Soul Crystal and Blood Drop", "Hoofdstuk 164. De kluis van het End Lab: de Crystal Cradle met een "
+                + "Focus Laser aan elke kant. Hij laadt het kristal, dan gaat de Blood Drop van Lotte erin: 10 seconden "
+                + "lang is elke ender chest die van Lotte.",
+                new Vec3(cradle.getX() + 0.5, cradle.getY() + 3.2, cradle.getZ() - 3.5), 0, 38, s -> s
+                .onServer(20, player -> CrystalTour.build(player.serverLevel(), yard))
+                .view(40, cradle.getX() + 0.5, cradle.getY() + 3.2, cradle.getZ() - 3.5, 0, 38)
+                .onServer(20, player -> {
+                    if (player.serverLevel().getBlockEntity(cradle)
+                            instanceof com.senne.imttech.crystal.CrystalCradleBlockEntity machine && !machine.isOn()) {
+                        machine.toggle(player);
+                    }
+                })
+                .title(0, "Charging", "the lasers feed the crystal")
+                .pause(200)
+                .onServer(0, player -> {
+                    if (player.serverLevel().getBlockEntity(cradle)
+                            instanceof com.senne.imttech.crystal.CrystalCradleBlockEntity machine) {
+                        ServerPlayer victim = DevWorld.fakePlayerAt(player.serverLevel(), "Lotte", yard.offset(-3, 1, -10));
+                        victim.getEnderChestInventory().setItem(0,
+                                new ItemStack(net.minecraft.world.item.Items.DIAMOND, 24));
+                        victim.getEnderChestInventory().setItem(13, new ItemStack(net.minecraft.world.item.Items.ELYTRA));
+                        machine.insertBlood(player, com.senne.imttech.crystal.Blood.drop(victim.getUUID(), "Lotte"));
+                        machine.forceFate(false, 0);
+                    }
+                })
+                .title(0, "The blood drop", "Lotte's")
+                .pause(110)
+                .onServer(0, player -> {
+                    var link = com.senne.imttech.crystal.SoulLink.of(player);
+                    if (link != null && player.serverLevel().getBlockEntity(cradle.offset(4, 0, 3))
+                            instanceof net.minecraft.world.level.block.entity.EnderChestBlockEntity chest) {
+                        com.senne.imttech.crystal.StolenChest.open(player, link, chest);
+                    }
+                })
+                .pause(100)
+                .close(0)
+                .onServer(0, player -> com.senne.imttech.crystal.SoulLink.end(player.server, player.getUUID())));
+
+        // ---------------------------------------------------------------- Het spawnblok (hoofdstuk 165a)
+        BlockPos spawn = ShowcaseScene.START.north(4);
+        // versie 2.30
+        add("Spawn block for building", "Hoofdstuk 165a, het bouwgereedschap. Een spawnblok (/bw spawn): in zijn scherm kies "
+                + "je een bewakersrobot, drone of soldaat, met route en code. In een gebouwd gebouw verschijnt dat ding.",
+                at(ShowcaseScene.START), 180, 35, s -> s
+                .onServer(10, player -> player.serverLevel().setBlockAndUpdate(spawn,
+                        com.senne.imttech.registry.ModBlocks.SPAWN_BLOCK.get().defaultBlockState()))
+                .pause(80)
+                .onServer(0, player -> com.senne.imttech.bouwwereld.SpawnBlocks.open(player, spawn))
+                .pause(200)
+                .close(10)
+                .onServer(0, player -> player.serverLevel().removeBlock(spawn, false)));
+
+        // ---------------------------------------------------------------- MAC-filter en lockdown (hoofdstuk 147/148)
+        BlockPos switchPos = lab.offset(0, 0, 3);
+        // versie 2.38
+        add("Network lockdown: MAC addresses and when intrusion", "Hoofdstuk 147 en 148. Devices toont van elk apparaat een IP "
+                + "en MAC. Daarna hangt er zogenaamd een vreemde laptop aan de kabel: jouw diagram when network_intrusion: "
+                + "zet poort 3 van de switch uit (kijk naar het lampje en de titel).",
+                new Vec3(switchPos.getX() + 0.5, switchPos.getY(), switchPos.getZ() + 2.5), 180, 30, s -> s
+                .onServer(0, ShowcaseFeatures::buildLogicLab)
+                .onServer(10, player -> {
+                    player.serverLevel().setBlockAndUpdate(switchPos,
+                            com.senne.imttech.registry.ModBlocks.NETWORK_SWITCH.get().defaultBlockState());
+                    if (player.serverLevel().getBlockEntity(switchPos)
+                            instanceof com.senne.imttech.lan.NetworkSwitchBlockEntity entity) {
+                        entity.setName("Switch 1");
+                    }
+                })
+                .onServer(20, player -> addProgram(player, "Lockdown", LOCKDOWN_CODE))
+                .onServer(20, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
+                .step(30, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.DEVICES)))
+                .pause(140)
+                .step(0, () -> desktop(os -> os.tourLogic("Lockdown", LOCKDOWN_CODE, false)))
+                .pause(120)
+                .close(20)
+                .onServer(10, player -> {
+                    if (player.serverLevel().getBlockEntity(lab)
+                            instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+                        com.senne.imttech.logic.LogicRunner.networkIntrusion(player.serverLevel(), core,
+                                "02:AA:BB:CC:DD:EE", "refused", switchPos);
+                    }
+                })
+                .title(20, "Intruder refused", "port 3 is shut off")
+                .pause(140));
+
+        // ---------------------------------------------------------------- Apparaat offline (hoofdstuk 151)
+        // versie 2.42
+        add("Trigger: when a device goes offline", "Hoofdstuk 151. Een diagram met when device_offline: schrijft welk apparaat "
+                + "uitviel en waarom. De stroom onder een serverrack gaat weg: in Logs staat de regel van het diagram.",
+                inLab, 180, 10, s -> s
+                .onServer(0, ShowcaseFeatures::buildLogicLab)
+                .onServer(10, ShowcaseFeatures::wakeLabServer)
+                .onServer(20, player -> addProgram(player, "Offline", OFFLINE_CODE))
+                .title(10, "All online", "now the power under a rack is cut")
+                .onServer(80, player -> player.serverLevel().removeBlock(lab.offset(3, -1, 0), false))
+                .onServer(100, player -> com.senne.imttech.security.os.SecurityOs.open(player, lab))
+                .step(30, () -> desktop(os -> os.tourOpen(com.senne.imttech.client.os.SecurityOsScreen.App.LOGS)))
+                .pause(160)
+                .close(20));
+    }
+
+    private static final String PATROL_TEMPLATE = """
+            when started:
+                while true:
+                    if robot.battery < 20:
+                        charge()
+                    forward(4)
+                    turn_right()
+            """;
+
+    private static final String LOG_WATCH = """
+            when logged:
+                if log.kind == "login_fail":
+                    flag(f"Wrong password: {log.text}")
+            """;
+
+    private static final String LOCKDOWN_CODE = """
+            when network_intrusion:
+                if intrusion.result == "refused":
+                    port("Switch 1", 3, false)
+            """;
+
+    private static final String OFFLINE_CODE = """
+            when device_offline:
+                log(device.name + " offline: " + device.status)
+            """;
+
+    /** Een serverdiagram op de kern van het lab zetten (vervangt een diagram met dezelfde naam). */
+    private static void addProgram(ServerPlayer player, String name, String code) {
+        if (player.serverLevel().getBlockEntity(LOGIC_LAB)
+                instanceof com.senne.imttech.security.SecurityCoreBlockEntity core) {
+            core.logic().remove(name);
+            var graph = com.senne.imttech.logic.program.GraphConverter.toGraph(
+                    com.senne.imttech.logic.program.ScriptParser.parse(code,
+                            com.senne.imttech.logic.program.ProgramKind.SERVER), null);
+            core.logic().put(null, new com.senne.imttech.logic.program.LogicProgram(name, true, graph, code));
+            core.setChanged();
+            com.senne.imttech.logic.LogicServer.forgetAll();
+        }
+    }
+
     // ---------------------------------------------------------------- Nieuwe blokken en items (18 december)
     /** 18 december: alle nieuwe blokken en items, per hoofdstuk (het kopje erboven is het hoofdstuk in het menu). */
     private static void addNewBlocks() {
@@ -3386,7 +3692,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
         // ---------------------------------------------------------------- De security door en de lezer (hoofdstuk 12/150)
-        // versie 2.43, 2.48
+        // versie 2.43, 2.47, 2.48
         add("Vault door", "Bijgewerkt (3e ronde 20 december): naast de deur staat nu een kern met een netwerkkabel, en een knop \"Door button\"; het diagram \"Door\" van de kern zet de deur open en dicht op zijn naam \"Main door\" (zo zie je dat scripts hem kunnen schakelen), en het onderhoud is gelijk aan een laserzender (10 per tick). Bijgewerkt (2e ronde 20 december): de deur sluit nu aan op het netwerk (zoals een laserzender), dus diagrammen en scripts kunnen hem op naam schakelen; en hij kijkt zoals een laserzender naar het gat als je hem in de gang tegen de muur zet. Bijgewerkt op 20 december: een deurblok dat je in een aambeeld een naam gaf, geeft die naam aan de hele deur; en een deur blijft nu open na \"on\" in een diagram (voorheen viel hij na een seconde dicht als het bovenste blok geen eigen generator had; het onderhoud kost nu 2 per tick per blok). Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
@@ -3517,7 +3823,7 @@ final class ShowcaseFeatures {
                     }
                 })
                 .pause(300));
-        // versie 2.27
+        // versie 2.27, 2.42
         add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter op een steenvloer, in je hotbar een Hacking Laptop en "
                 + "een I.M.T Phone. Zo'n blok laat een laptop, telefoon of forward een kern in een andere dimensie bereiken: je "
                 + "hebt er een nodig bij de kern (zijn dimensie) en een bij jou (in jouw dimensie), allebei met stroom. Eerst "
@@ -3556,7 +3862,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
         // ---------------------------------------------------------------- Grondstoffen: pomp, zeef, smelter en band (hoofdstuk 142)
-        // versie 2.39
+        // versie 2.39, 2.46
         add("Pump and sieve", "Bijgewerkt (3e ronde 20 december): pijpen sluiten nu aan op het zeefblok en brengen er water naartoe. Bijgewerkt (2e ronde 20 december): geen dubbele vlakken meer in de onderkant van de zeef. Bijgewerkt op 20 december: voorwerpen op een band zijn nu echte voorwerpen (zie Belt); de zeef pakt wat de band eraan geeft. Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
@@ -3609,7 +3915,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
                 })
                 .pause(400));
-        // versie 2.39
+        // versie 2.39, 2.46
         add("Belt", "Bijgewerkt (6e ronde 20 december): zet je een band dwars van het eind van een rij af, dan draait het laatste blok van die rij mee en wordt de bocht (zo teken je een L zonder iets te draaien); het lichaam onder de bocht steekt niet meer buiten de boog. Bijgewerkt (5e ronde 20 december): de bocht is nu even breed als de rechte band (de boog loopt over het hele blok). Bijgewerkt (4e ronde 20 december): de lichtblauwe gaten onder de band zijn weg (het blok sneed de grond eronder af), de helling is een schuine plank die precies aansluit op de platte stukken, en de bocht is een dunne gebogen band met een lichaam dat de boog volgt; voorwerpen volgen de helling. Bijgewerkt (3e ronde 20 december): de bocht is nu een gebogen band (vijf stukjes), zonder het vierkante blok eromheen. Bijgewerkt (2e ronde 20 december): echte bochten (een gebogen band met pijlen over de boog), één band met een voorwerp laat de hele keten lopen, en voorwerpen op de band kun je niet per ongeluk oppakken. Bijgewerkt op 20 december, zoals bij Create: voorwerpen liggen echt op de band en rijden mee (ook wat je erop gooit, elk voorwerp); aan het eind vallen ze eraf als er geen blok staat, of liggen ze tegen een muur; één band met stroom voedt alle banden die eraan vastzitten; de pijlen lopen alleen als er iets op ligt. Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
@@ -5308,7 +5614,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
-        // versie 2.7
+        // versie 2.7, 2.37
         add("Attachments on laser guns", "Hoofdstuk 103. De Red Dot Sight, de Sniper Scope en de grips passen ook op de "
                 + "lasergeweren; je zet ze erop op de Laser Workbench. Eerst die tafel met een Laser Rifle: de plekken SIGHT en "
                 + "UNDERBARREL, en dan een red dot en een greep erop (het eigen gouden vizier van de rifle verdwijnt: de kijker "
