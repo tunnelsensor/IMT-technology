@@ -3942,6 +3942,35 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
                 })
                 .pause(400));
+        // versie 2.56
+        add("Funnel", "Nieuw: de Funnel, zoals bij Create. Hij hangt tegen de zijkant van een kist, een blok boven een Belt. Links "
+                + "haalt hij grind uit de kist en legt het op de band (oranje kap), rechts stopt hij het in de andere kist (blauwe "
+                + "kap). Rechtsklik met een lege hand wisselt de richting; de band heeft stroom nodig.",
+                yard(9), 180, 25, s -> s
+                .onServer(0, player -> {
+                    ServerLevel level = player.serverLevel();
+                    BlockPos first = player.blockPosition().offset(-1, 0, -4);
+                    for (int x = 0; x < 3; x++) {
+                        level.setBlockAndUpdate(first.east(x), ModBlocks.BELT.get().defaultBlockState()
+                                .setValue(com.senne.imttech.resources.BeltBlock.FACING, Direction.EAST));
+                    }
+                    powerAt(level, first.east().north());
+                    for (BlockPos chest : new BlockPos[] {first.west(), first.east(3)}) {
+                        level.setBlockAndUpdate(chest, Blocks.STONE_BRICKS.defaultBlockState());
+                        level.setBlockAndUpdate(chest.above(), Blocks.CHEST.defaultBlockState());
+                    }
+                    if (level.getBlockEntity(first.west().above()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                        chest.setItem(0, new ItemStack(Items.GRAVEL, 64));
+                    }
+                    var funnel = ModBlocks.FUNNEL.get().defaultBlockState();
+                    level.setBlockAndUpdate(first.above(), funnel
+                            .setValue(com.senne.imttech.resources.FunnelBlock.FACING, Direction.EAST)
+                            .setValue(com.senne.imttech.resources.FunnelBlock.OUT, true));
+                    level.setBlockAndUpdate(first.east(2).above(), funnel
+                            .setValue(com.senne.imttech.resources.FunnelBlock.FACING, Direction.WEST));
+                    player.getInventory().add(new ItemStack(ModItems.FUNNEL.get(), 4));
+                })
+                .pause(400));
         // versie 2.39, 2.46
         add("Belt", "Nieuw (29 december): de voorwerpen op de band zijn kleiner. Bijgewerkt op 28 december: voorwerpen liggen nu echt op de band, zoals bij Create: ze dobberen en draaien niet meer, een plat voorwerp ligt plat, een blok staat erop, en op een helling liggen ze schuin mee. Bijgewerkt (6e ronde 20 december): zet je een band dwars van het eind van een rij af, dan draait het laatste blok van die rij mee en wordt de bocht (zo teken je een L zonder iets te draaien); het lichaam onder de bocht steekt niet meer buiten de boog. Bijgewerkt (5e ronde 20 december): de bocht is nu even breed als de rechte band (de boog loopt over het hele blok). Bijgewerkt (4e ronde 20 december): de lichtblauwe gaten onder de band zijn weg (het blok sneed de grond eronder af), de helling is een schuine plank die precies aansluit op de platte stukken, en de bocht is een dunne gebogen band met een lichaam dat de boog volgt; voorwerpen volgen de helling. Bijgewerkt (3e ronde 20 december): de bocht is nu een gebogen band (vijf stukjes), zonder het vierkante blok eromheen. Bijgewerkt (2e ronde 20 december): echte bochten (een gebogen band met pijlen over de boog), één band met een voorwerp laat de hele keten lopen, en voorwerpen op de band kun je niet per ongeluk oppakken. Bijgewerkt op 20 december, zoals bij Create: voorwerpen liggen echt op de band en rijden mee (ook wat je erop gooit, elk voorwerp); aan het eind vallen ze eraf als er geen blok staat, of liggen ze tegen een muur; één band met stroom voedt alle banden die eraan vastzitten; de pijlen lopen alleen als er iets op ligt. Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "

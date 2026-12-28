@@ -413,6 +413,15 @@ public final class ModBlocks {
                     .strength(2.0f, 4.0f)
                     .sound(SoundType.METAL));
 
+    /** De Funnel: tussen een kist en een Belt eronder. */
+    public static final DeferredBlock<com.senne.imttech.resources.FunnelBlock> FUNNEL = BLOCKS.registerBlock(
+            "funnel", com.senne.imttech.resources.FunnelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .noOcclusion()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0f, 4.0f)
+                    .sound(SoundType.METAL));
+
     /** Hoofdstuk 142, ronde 2: smelter (met zijn casings), pijp en gietvorm. */
     public static final DeferredBlock<com.senne.imttech.resources.SmelterBlock> SMELTER = BLOCKS.registerBlock(
             "smelter", com.senne.imttech.resources.SmelterBlock::new,

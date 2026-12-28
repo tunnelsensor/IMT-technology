@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,out=false": {
+      "model": "imttech:block/funnel_in"
+    },
+    "facing=north,out=true": {
+      "model": "imttech:block/funnel_out"
+    },
+    "facing=east,out=false": {
+      "model": "imttech:block/funnel_in",
+      "y": 90
+    },
+    "facing=east,out=true": {
+      "model": "imttech:block/funnel_out",
+      "y": 90
+    },
+    "facing=south,out=false": {
+      "model": "imttech:block/funnel_in",
+      "y": 180
+    },
+    "facing=south,out=true": {
+      "model": "imttech:block/funnel_out",
+      "y": 180
+    },
+    "facing=west,out=false": {
+      "model": "imttech:block/funnel_in",
+      "y": 270
+    },
+    "facing=west,out=true": {
+      "model": "imttech:block/funnel_out",
+      "y": 270
+    }
+  }
+}

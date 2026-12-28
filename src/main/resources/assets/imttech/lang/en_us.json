@@ -1849,6 +1849,8 @@
   "block.imttech.sieve": "Sieve",
   "block.imttech.pump": "Pump",
   "block.imttech.belt": "Belt",
+  "block.imttech.funnel": "Funnel",
+  "tooltip.imttech.funnel": "Put it on the side of a chest, one block above a Belt. A belt running away from the chest gets items out of it; a belt running towards it brings items in. Right-click with an empty hand to switch.",
   "block.imttech.smelter": "Smelter",
   "block.imttech.smelter_casing": "Smelter Casing",
   "block.imttech.pipe": "Pipe",

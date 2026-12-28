@@ -223,6 +223,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.PUMP.get());
                 output.accept(ModItems.SIEVE.get());
                 output.accept(ModItems.BELT.get());
+                output.accept(ModItems.FUNNEL.get());
                 output.accept(ModItems.MESH_STRING.get());
                 output.accept(ModItems.MESH_IRON.get());
                 output.accept(ModItems.MESH_DIAMOND.get());

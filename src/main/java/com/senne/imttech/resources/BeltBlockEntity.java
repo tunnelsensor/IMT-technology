@@ -152,9 +152,14 @@ public class BeltBlockEntity extends BlockEntity {
         return chain(level).source();
     }
 
-    private static List<ItemEntity> itemsOn(ServerLevel level, BlockPos pos) {
+    static List<ItemEntity> itemsOn(ServerLevel level, BlockPos pos) {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).expandTowards(0, 0.4, 0), item ->
                 item.isAlive() && item.blockPosition().getX() == pos.getX() && item.blockPosition().getZ() == pos.getZ());
+    }
+
+    /** Krijgt de keten van deze band stroom? (Voor de Funnel: alleen dan haalt hij iets uit een kist.) */
+    boolean powered(ServerLevel level) {
+        return chainSource(level) != null;
     }
 
     /** Een voorwerp op het begin van de band leggen. */

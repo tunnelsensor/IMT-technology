@@ -12229,3 +12229,6 @@ when spotted), de drones al bij het opstijgen (zoals vroeger); ook gehackte tore
       (`VaultDoorDesign`), met een nieuw blastdeur-geluid; (159) powerbank laadt 56 per seconde (10k in 3 minuten,
       sleutel `powerbankChargePerSecond`); (161) pomp en zeef tonen alleen aansluitstukjes waar iets hangt; (163) kleinere
       voorwerpen op de Belt. Protocol 71.
+- [x] **Funnel (showcase-notitie 28 december 21:52, 163)**: nieuw blok tegen de zijkant van een kist boven een Belt; haalt uit
+      de kist op de band (oranje) of van de band in de kist (blauw), rechtsklik wisselt. Recept: 5 ijzer + 2 leer = 2 funnels
+      (mijn invulling). Versie 2.56, protocol 72, 836 tests groen.

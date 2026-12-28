@@ -52,6 +52,30 @@ public final class ResourceGameTests {
         ((ChargerBlockEntity) helper.getBlockEntity(pos)).fill(20_000);
     }
 
+    /** Een Funnel haalt uit een kist en legt op de band eronder; de Funnel aan het eind stopt het in de andere kist. */
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "resources")
+    public static void funnels_move_items_from_chest_over_belt_into_chest(GameTestHelper helper) {
+        BlockPos first = new BlockPos(4, 3, 6);
+        for (int x = 0; x < 3; x++) {
+            helper.setBlock(first.east(x), ModBlocks.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, Direction.EAST));
+        }
+        power(helper, first.north());
+        BlockPos from = first.above().west();
+        BlockPos to = first.above().east(3);
+        helper.setBlock(from, Blocks.CHEST);
+        helper.setBlock(to, Blocks.CHEST);
+        ((ChestBlockEntity) helper.getBlockEntity(from)).setItem(0, new ItemStack(Items.GRAVEL, 6));
+        var funnel = ModBlocks.FUNNEL.get().defaultBlockState();
+        helper.setBlock(first.above(), funnel.setValue(com.senne.imttech.resources.FunnelBlock.FACING, Direction.EAST)
+                .setValue(com.senne.imttech.resources.FunnelBlock.OUT, true));
+        helper.setBlock(first.above().east(2), funnel.setValue(com.senne.imttech.resources.FunnelBlock.FACING, Direction.WEST));
+        helper.succeedWhen(() -> {
+            ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(to);
+            int moved = chest.countItem(Items.GRAVEL);
+            check(moved == 6, "In de tweede kist: " + moved);
+        });
+    }
+
     /** De Pomp op water, met stroom en een zeefblok met een mesh voor zich: van water komt zand. Zonder mesh niet. */
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "resources")
     public static void pump_and_sieve_make_sand_from_water(GameTestHelper helper) {
