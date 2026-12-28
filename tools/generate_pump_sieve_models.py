@@ -36,16 +36,18 @@ def pump(name, screw_texture):
     t = {k: f"imttech:block/pump_{k}" for k in ("front", "side", "top")}
     t["particle"] = t["side"]
     t["screw"] = f"imttech:block/{screw_texture}"
+    t["water"] = "imttech:block/pump_front"
+    t["power"] = "imttech:block/pump_power"
     write(name, t, [
         box((3, 0, 3), (13, 2, 13)),                                   # voetplaat
         box((4, 2, 4), (12, 10, 12), up="#top", skip=("down",)),       # pomphuis
         box((5, 10, 5), (11, 12, 11), up="#top", skip=("down",)),      # motorkap
-        box((6.5, 12, 6.5), (9.5, 16, 9.5), up="#top", skip=("down",)),  # aansluiting boven
-        box((6, 5, 0), (10, 9, 4), north="#front", skip=("south",)),   # uitlaat (voorkant)
+        box((6.5, 12, 6.5), (9.5, 16, 9.5), up="#water", skip=("down",)),  # aansluiting boven
+        box((6, 5, 0), (10, 9, 4), skip=("south",)),                   # uitlaat (voorkant)
         box((5, 4, -0.5), (11, 10, 1), north="#front"),                # flens van de uitlaat
-        box((6.5, 5.5, 12), (9.5, 8.5, 16), skip=("north",)),          # aansluiting achter
-        box((0, 5.5, 6.5), (4, 8.5, 9.5), skip=("east",)),             # aansluitingen opzij (kabel)
-        box((12, 5.5, 6.5), (16, 8.5, 9.5), skip=("west",)),
+        box((6.5, 5.5, 12), (9.5, 8.5, 16), south="#water", skip=("north",)),          # aansluiting achter
+        box((0, 5.5, 6.5), (4, 8.5, 9.5), west="#power", skip=("east",)),             # aansluitingen opzij (kabel)
+        box((12, 5.5, 6.5), (16, 8.5, 9.5), east="#power", skip=("west",)),
         screw((6, -5, 6), (10, 0, 10)),                                # inlaat met schroef in het water
         box((5, -5.5, 5), (11, -4, 11)),
     ], display={"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [0.68, 0.68, 0.68]}})

@@ -43,33 +43,41 @@ public class VaultDoorRenderer implements BlockEntityRenderer<VaultDoorBlockEnti
         // Elk deurblok schuift zijn blad van zijn kant naar het midden: dicht is het blad de helft van het gat lang.
         double leaf = closed * gap / 2.0;
         int lit = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().relative(along, 1));
-        leaf(pose.last(), buffers.getBuffer(RenderType.solid()), along, (float) leaf, lit);
+        leaf(pose.last(), buffers.getBuffer(RenderType.solid()), along, (float) leaf, gap / 2.0f, lit);
     }
 
     /**
-     * Het blad van {@code length} blokken vanaf de rand van de opening, als dunne plaat. Het plaatje schuift mee uit de muur
-     * (het wordt niet samengedrukt): de voorkant van het blad toont altijd het eind van een heel paneel.
+     * Het blad van {@code length} blokken vanaf de rand van de opening, als dunne plaat; {@code full} is de lengte als de deur
+     * dicht is. Het plaatje schuift mee uit de muur (het wordt niet samengedrukt) en staat bij {@code length == full} precies
+     * zoals op de stilstaande panelen: geen sprong als die het overnemen.
      */
-    private static void leaf(PoseStack.Pose pose, VertexConsumer out, Direction along, float length, int light) {
+    private static void leaf(PoseStack.Pose pose, VertexConsumer out, Direction along, float length, float full, int light) {
         TextureAtlasSprite face = sprite("vault_door_panel");
         TextureAtlasSprite side = sprite("vault_door_side");
         boolean x = along.getAxis() == Direction.Axis.X;
         int step = along.getAxisDirection().getStep();
         float edge = step > 0 ? 1f : 0f;
         float near = 7f / 16f, far = 9f / 16f;
-        // Van het uiteinde terug naar de muur, per heel paneel: aan het uiteinde staat altijd de rand van het plaatje.
-        for (float to = length; to > 1.0e-4f; to -= 1f) {
-            float from = Math.max(0f, to - 1f);
-            float p = edge + step * from, q = edge + step * to;
-            float u0 = 1f - (to - from), u1 = 1f;
+        float shift = full - length; // zoveel van het blad zit nog niet op zijn eindplaats
+        // Per heel blok van de eindstand (plek "final" vanaf de muur), van het uiteinde tot aan de muur.
+        for (float from = shift; from < full - 1.0e-4f; ) {
+            float to = Math.min(full, (float) Math.floor(from + 1.0e-4f) + 1f);
+            float p = edge + step * (from - shift), q = edge + step * (to - shift);
+            // Waar dit stuk straks staat, in blokken langs de as: daaruit volgt de u, net als bij het gewone blokmodel.
+            float wp = edge + step * from, wq = edge + step * to;
+            float base = (float) Math.floor(Math.min(wp, wq) + 1.0e-4f);
             for (int s = 0; s < 2; s++) {
                 float depth = s == 0 ? near : far;
                 int normal = s == 0 ? -1 : 1;
+                boolean rising = x == (s == 1);
+                float u0 = rising ? wp - base : 1f - (wp - base);
+                float u1 = rising ? wq - base : 1f - (wq - base);
                 quad(pose, out, face, light, x ? 0 : normal, 0, x ? normal : 0,
                         at(x, p, 0, depth), at(x, q, 0, depth), at(x, q, 1, depth), at(x, p, 1, depth), u0, u1, 0, 1);
             }
             quad(pose, out, side, light, 0, 1, 0, at(x, p, 1, near), at(x, q, 1, near), at(x, q, 1, far), at(x, p, 1, far),
                     0, 1, 0, 0.125f);
+            from = to;
         }
         float tip = edge + step * length;
         quad(pose, out, side, light, x ? step : 0, 0, x ? 0 : step,
