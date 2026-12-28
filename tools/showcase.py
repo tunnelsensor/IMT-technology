@@ -13,8 +13,15 @@ wat je wilt zien:
     n            alleen de nieuwe
     3 7 12       die functies
     10-15        functie 10 tot en met 15
+    2.33         alles wat in versie 2.33 is bijgekomen (lijst PER VERSIE in de inhoud)
+    2.0-2.9      alle versies van 2.0 tot en met 2.9
     drones       een heel deel (een stukje van de naam is genoeg: bril, harnas, vijanden...)
-Je mag ze mengen, bijvoorbeeld "n 3-5 harnas".
+Je mag ze mengen, bijvoorbeeld "n 3-5 harnas 2.12".
+
+Versies zijn altijd x.y: het derde getal zijn bugfixes. Boven elke add(...) in
+ShowcaseFeatures.java staat "// versie 2.12" (meer mag: "// versie 2.0, 2.1"): de versie
+waarin dat ding NIEUW was, niet wanneer de showcase geschreven is. Zet die regel ook bij elke
+nieuwe functie. 1.0 en 1.1 heetten toen 2.0 en 2.1; de nummering is op 12 november teruggezet.
 
 Een functie gaat uit NIEUW zodra je hem bekeken hebt: hij speelde tot het eind, of je stopte
 hem pas na 8 seconden. Wat je meteen overslaat, blijft nieuw. Wat je gezien hebt, staat in
@@ -110,7 +117,7 @@ def read_contents():
     """
     Leest de functies uit ShowcaseFeatures.java: elke add("Titel", ...) is een functie, en een
     kopje "// ------ Naam" erboven zegt bij welk deel hij hoort. Geeft een lijst van
-    (deel, titel), in de volgorde van de showcase (dus functie 1 is de eerste).
+    (deel, titel, versies), in de volgorde van de showcase (dus functie 1 is de eerste).
 
     De volgorde is die van build(): onderaan roept build() hulpmethodes aan (addBattery(),
     addNewBlocks(), ...), en hun functies komen op die plek in de lijst, niet waar de methode
@@ -139,14 +146,20 @@ def read_contents():
 
     def walk(name, depth=0):
         section = methods[name]["start"]
+        versions = ()  # uit de regel "// versie x.y" boven de volgende add(...)
         for line in methods[name]["lines"]:
             heading = re.match(r"\s*// -{10,}\s*(.+?)\s*$", line)
             if heading:
                 section = heading.group(1)
                 continue
+            tag = re.match(r"\s*// versie (\d+\.\d+(?:\s*,\s*\d+\.\d+)*)\s*$", line)
+            if tag:
+                versions = tuple(x.strip() for x in tag.group(1).split(","))
+                continue
             feature = re.match(r'\s*add\("((?:[^"\\]|\\.)*)"', line)
             if feature:
-                contents.append((section, feature.group(1).replace('\\"', '"')))
+                contents.append((section, feature.group(1).replace('\\"', '"'), versions))
+                versions = ()
                 continue
             call = re.match(r"\s*(\w+)\(\);\s*$", line)
             if call and call.group(1) in methods and call.group(1) != name and depth < 5:
@@ -155,6 +168,20 @@ def read_contents():
     if "build" in methods:
         walk("build")
     return contents
+
+
+def version_key(version):
+    """2.9 komt voor 2.10: als getallen vergelijken, niet als tekst."""
+    return tuple(int(x) for x in version.split("."))
+
+
+def by_version(contents):
+    """{versie: [nummers]}, de nieuwste versie eerst."""
+    found = {}
+    for n, (_, _, versions) in enumerate(contents, 1):
+        for version in versions:
+            found.setdefault(version, []).append(n)
+    return {version: found[version] for version in sorted(found, key=version_key, reverse=True)}
 
 
 def load_seen():
@@ -190,17 +217,32 @@ def print_contents(contents, seen):
             print("  " + "".join(entry(*cell) for cell in cells).rstrip())
 
     print(f"\n{BOLD}Inhoud{RESET}  {GREY}({len(contents)} functies; {ORANGE}*{GREY} = nieuw){RESET}")
-    new = [(n, title, True) for n, (_, title) in enumerate(contents, 1) if title not in seen]
+    new = [(n, title, True) for n, (_, title, _) in enumerate(contents, 1) if title not in seen]
     if new:
         block(f"NIEUW ({len(new)})", new, ORANGE)
     sections = []
-    for n, (section, title) in enumerate(contents, 1):
+    for n, (section, title, _) in enumerate(contents, 1):
         if not sections or sections[-1][0] != section:
             sections.append((section, []))
         sections[-1][1].append((n, title, title not in seen))
     for section, items in sections:
         block(section, items)
+    print_versions(contents, seen, width)
     print()
+
+
+def print_versions(contents, seen, width):
+    """Wat je per versie kunt kiezen: de versie en de titels die erin bijkwamen."""
+    versions = by_version(contents)
+    if not versions:
+        return
+    print(f"\n  {BOLD}{CYAN}PER VERSIE{RESET}  {GREY}(typ het nummer van de versie, bv. {next(iter(versions))}){RESET}")
+    for version, numbers in versions.items():
+        mark = f"{ORANGE}*{RESET}" if any(contents[n - 1][1] not in seen for n in numbers) else " "
+        titles = ", ".join(contents[n - 1][1] for n in numbers)
+        room = max(20, width - 18)
+        text = titles if len(titles) <= room else titles[:room - 1] + "…"
+        print(f"  {mark}{BOLD}{version:>5}{RESET} {GREY}{len(numbers):>3}x{RESET}  {text}")
 
 
 def pick(answer, contents, seen):
@@ -215,13 +257,21 @@ def pick(answer, contents, seen):
     chosen = set()
     for word in words:
         if word in ("n", "nieuw", "new"):
-            new = [n for n, (_, title) in enumerate(contents, 1) if title not in seen]
+            new = [n for n, (_, title, _) in enumerate(contents, 1) if title not in seen]
             if not new:
                 print(f"  {ORANGE}Er is niets nieuws: je hebt alles al gezien.{RESET}")
                 return None
             chosen.update(new)
         elif word in ("a", "alles", "all"):
             chosen.update(range(1, total + 1))
+        elif re.fullmatch(r"v?\d+\.\d+(-v?\d+\.\d+)?", word):
+            ends = sorted((version_key(x.lstrip("v")) for x in word.split("-")))
+            matches = [n for version, numbers in by_version(contents).items()
+                       if ends[0] <= version_key(version) <= ends[-1] for n in numbers]
+            if not matches:
+                print(f"  {ORANGE}Bij versie {word} is niets om te laten zien (zie PER VERSIE).{RESET}")
+                return None
+            chosen.update(matches)
         elif re.fullmatch(r"\d+", word):
             if not 1 <= int(word) <= total:
                 print(f"  {ORANGE}Er is geen functie {word} (1 tot {total}).{RESET}")
@@ -231,7 +281,7 @@ def pick(answer, contents, seen):
             first, last = sorted(int(x) for x in word.split("-"))
             chosen.update(range(max(1, first), min(total, last) + 1))
         else:
-            matches = [n for n, (section, _) in enumerate(contents, 1) if word in section.lower()]
+            matches = [n for n, (section, _, _) in enumerate(contents, 1) if word in section.lower()]
             if not matches:
                 print(f"  {ORANGE}Geen deel met '{word}' in de naam.{RESET}")
                 return None
@@ -242,10 +292,10 @@ def pick(answer, contents, seen):
 def ask_playlist(contents, seen):
     """Laat de inhoud zien en vraag wat je wilt zien. Geeft de nummers terug."""
     print_contents(contents, seen)
-    hint = "n = de nieuwe, " if any(title not in seen for _, title in contents) else ""
+    hint = "n = de nieuwe, " if any(title not in seen for _, title, _ in contents) else ""
     while True:
         answer = input(f"Wat wil je zien? {GREY}(Enter = alles, {hint}nummers zoals 3 7 12, "
-                       f"van-tot zoals 10-15, of een deel zoals drones){RESET}: ")
+                       f"van-tot zoals 10-15, een versie zoals 2.33, of een deel zoals drones){RESET}: ")
         playlist = pick(answer, contents, seen)
         if playlist:
             return playlist
@@ -502,6 +552,9 @@ def main():
     game = start_game()
     contents = read_contents()
     seen = load_seen()
+    untagged = [title for _, title, versions in contents if not versions]
+    if untagged:
+        print(f"{ORANGE}Zonder '// versie x.y' in ShowcaseFeatures.java: {', '.join(untagged)}{RESET}")
     playlist = None  # None = kies straks, als we het totaal kennen (met --vanaf/--tot of --test)
     if not args.test and args.vanaf == 0 and args.tot == 0 and contents:
         playlist = ask_playlist(contents, seen)
@@ -520,11 +573,11 @@ def main():
         print(f"{ORANGE}Het spel is gesloten.{RESET}")
         return
     total = len(features)
-    if [title for _, title in contents] != [title for title, _ in features]:
+    if [title for _, title, _ in contents] != [title for title, _ in features]:
         # Bv. een functie toegevoegd zonder add("...") aan het begin van de regel. Dan geldt de
         # lijst van het spel, en zonder delen.
         print(f"{ORANGE}Let op: de inhoud uit ShowcaseFeatures.java klopt niet helemaal met het spel.{RESET}")
-        contents = [("Alles", title) for title, _ in features]
+        contents = [("Alles", title, ()) for title, _ in features]
         if playlist is not None:
             playlist = [n for n in playlist if n <= total]
     if playlist is None:

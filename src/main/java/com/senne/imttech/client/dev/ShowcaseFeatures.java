@@ -154,6 +154,7 @@ final class ShowcaseFeatures {
         Vec3 range = new Vec3(0.5, -60, -8.5);
 
         // ---------------------------------------------------------------- De bril
+        // versie 1.0
         add("I.M.T glasses", "De opstart van de bril (ruim 5 seconden): groot I.M.T-logo in "
                 + "reactorringen, een laadbalk met wat er geladen wordt (je echte drones en batterij), dan "
                 + "scant hij je gezicht terwijl de balk op 90% wacht, IDENTITY CONFIRMED met je naam, en "
@@ -165,12 +166,14 @@ final class ShowcaseFeatures {
                 .onServer(0, DevWorld::wearGlasses)
                 .pause(200));
 
+        // versie 1.0
         add("I.M.T sounds", "Alle eigen geluiden van I.M.T, één voor één, met hun naam in beeld: "
                 + "meldingen (info zoals 'aangekomen', waarschuwing, geweigerd), scan, menu, laadstation, "
                 + "drones, satelliet, comms, laser cannon en het opstarten. Zeg bij een nummer welke je anders wilt. "
                 + "Te luid? Opties > Muziek & geluid > I.M.T Technology (hoofdstuk 140; standaard op 50%).",
                 start, 180, 0, ShowcaseFeatures::soundTour);
 
+        // versie 1.0
         add("Owner lock", "Een bril van iemand anders (Seppe): 'Access denied'. Alleen de eigenaar "
                 + "kan hem gebruiken. Daarna weer je eigen bril.", start, 180, 0, s -> s
                 .onServer(0, player -> {
@@ -183,6 +186,7 @@ final class ShowcaseFeatures {
                 .onServer(0, DevWorld::wearGlasses)
                 .pause(120));
 
+        // versie 1.0
         add("Transfer glasses", "Een bril doorgeven. Eerst geef jij je eigen bril vrij (G > Systems > "
                 + "'Transfer ownership'): I.M.T meldt dat de volgende die hem opzet de nieuwe eigenaar "
                 + "wordt; nog eens drukken = annuleren. Daarna heeft Seppe zíjn bril vrijgegeven en zet jij "
@@ -195,6 +199,7 @@ final class ShowcaseFeatures {
                 .onServer(0, ShowcaseFeatures::wearFriendsReleasedGlasses)
                 .pause(240));
 
+        // versie 1.0
         add("Target analysis", "Kijk naar een husk: rechts verschijnt de doelanalyse "
                 + "(leven, pantser, afstand, dreigingsniveau) en hoekjes rond het doelwit.", range, 180, 0, s -> s
                 .lookAt(10, mob(TARGETS.get(1)))
@@ -202,12 +207,14 @@ final class ShowcaseFeatures {
                 .lookAt(0, mob(TARGETS.get(0)))
                 .pause(60));
 
+        // versie 1.0
         add("Mark targets (R)", "Kijk naar een vijand en druk R: hij krijgt een markering. Drones en de "
                 + "satelliet gaan straks achter gemarkeerde doelwitten aan.", range, 180, 0, s -> {
             markAll(s);
             s.lookAt(0, mob(TARGETS.get(1))).pause(80);
         });
 
+        // versie 1.0
         add("Threat scan (H)", "Twee husks in een dichte bunker willen naar je toe. Met de dreigingsscan "
                 + "zie je ze door de muur heen, met hun afstand.", GameType.SURVIVAL,
                 new Vec3(-23.5, -60, -9.5), 180, 0, s -> s
@@ -220,6 +227,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.TOGGLE_THREAT_SCAN)
                 .pause(20));
 
+        // versie 1.0
         add("Night vision (N)", "Het wordt nacht. Eerst zonder, dan met nachtzicht van de bril.",
                 start, -90, 0, s -> s
                 .command(0, "time set midnight")
@@ -230,6 +238,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.TOGGLE_NIGHT_VISION)
                 .command(10, "time set noon"));
 
+        // versie 1.0
         add("Zoom (V)", "Inzoomen op de DLA Tower in de verte, met een afstandsmeter naast het vizier.",
                 start, -90, 0, s -> s
                 .lookAt(5, towerCentre().add(0, 10, 0))
@@ -239,11 +248,13 @@ final class ShowcaseFeatures {
                 .key(0, () -> ImtKeys.ZOOM, false)
                 .pause(20));
 
+        // versie 1.0
         add("Ore scanner (B)", "Een scan door de grond: ertsen onder je voeten worden gemarkeerd, "
                 + "met hun soort en kleur.", start, 180, 55, s -> s
                 .action(10, ImtAction.ORE_SCAN)
                 .pause(160));
 
+        // versie 1.0
         add("I.M.T menu (G)", "Het ronde menu met alle functies, tabblad voor tabblad: Combat "
                 + "(laser cannon, raketten, rayshield), Satellite & Arsenal (de drie satellietaanvallen apart, "
                 + "het satellietscherm en het arsenaal), Drones, Recon drones (camera en spion), Transport, "
@@ -257,6 +268,7 @@ final class ShowcaseFeatures {
         });
 
         // ---------------------------------------------------------------- Drones
+        // versie 1.0
         add("Drone swarm (J)", "Markeer de husks en stuur de zwerm: de drones duiken van heel hoog "
                 + "uit hun baan naar beneden en vallen de doelwitten aan.", range, 180, 0, s -> {
             markAll(s);
@@ -267,12 +279,14 @@ final class ShowcaseFeatures {
                     .pause(220);
         });
 
+        // versie 1.0
         add("Single drone (L)", "Eén drone op één doelwit: goedkoper dan een zwerm, en hij jaagt "
                 + "tot het doelwit dood is.", range, 180, 0, s -> s
                 .lookAt(10, mob(TARGETS.get(0)))
                 .action(5, ImtAction.DRONE_STRIKE)
                 .pause(300));
 
+        // versie 1.0
         add("Escort drones", "Drones die om je heen vliegen en je beschermen, tot je ze uitzet.",
                 start, 180, -10, s -> s
                 .action(10, ImtAction.TOGGLE_GUARD_DRONES)
@@ -284,6 +298,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.TOGGLE_GUARD_DRONES)
                 .pause(60));
 
+        // versie 1.0
         add("Drone formations", "Je escorte in een vorm (G > Drones > Formation), van buitenaf bekeken. Eerst "
                 + "Orbit (rondcirkelen, zoals altijd), dan Shield (een snel draaiende ring dicht om je heen: wat "
                 + "op je af komt, raakt eerst een drone), Arrow (een V schuin boven en achter je; kijk hoe hij "
@@ -307,6 +322,7 @@ final class ShowcaseFeatures {
                 .action(10, ImtAction.TOGGLE_GUARD_DRONES)
                 .pause(20));
 
+        // versie 1.0
         add("Damaged drones", "Schade zie je aan de drone zelf: van links naar rechts heel, 70%, 45% en 15% "
                 + "leven, en een raiddrone. Krassen en roet, een kromme rotor, een ontbrekende rotor, rook, "
                 + "vonken, brandende brokjes en haperende lampjes.", new Vec3(4.5, -60, 1.5), 180, 5, s -> s
@@ -318,6 +334,7 @@ final class ShowcaseFeatures {
                         new net.minecraft.world.phys.AABB(0, -62, -6, 12, -56, -2), e -> e instanceof net.minecraft.world.entity.Mob)
                         .forEach(net.minecraft.world.entity.Entity::discard)));
 
+        // versie 1.0
         add("Stand down (,)", "Een zwerm valt aan, en 'stand down' roept alles terug: de drones "
                 + "vliegen weg en de markeringen verdwijnen.", range, 180, 0, s -> {
             markAll(s);
@@ -328,6 +345,7 @@ final class ShowcaseFeatures {
                     .pause(140);
         });
 
+        // versie 1.0
         add("Satellite: precision (K)", "De satelliet: eerst een rode richtstraal en een ring op de "
                 + "grond, dan valt er een echte raket uit de ruimte (je hoort hem aankomen) die precies op nul "
                 + "inslaat. Geen standen meer: K vuurt meteen. Richt op de verre husk.", range, 180, 0, s -> s
@@ -336,6 +354,7 @@ final class ShowcaseFeatures {
                 .action(10, ImtAction.STRIKE_PRECISION)
                 .pause(220));
 
+        // versie 1.0
         add("Satellite: bombardment (P)", "Een eigen toets, P: een regen van raketten rond het doel, "
                 + "elk met een krater.", range, 180, 0, s -> s
                 .onServer(0, ShowcaseFeatures::unlockSatelliteModes)
@@ -343,6 +362,7 @@ final class ShowcaseFeatures {
                 .action(10, ImtAction.STRIKE_BOMBARDMENT)
                 .pause(260));
 
+        // versie 1.0
         add("Satellite: sweep (C)", "De schuivende laser op C, met een zelfgekozen begin en eind: kijk naar de "
                 + "linker husk en druk C (het beginpunt krijgt een markering), kijk naar de rechter husk en druk "
                 + "nog eens C. Na het opladen trekt de laser van links naar rechts over alle drie.",
@@ -356,6 +376,7 @@ final class ShowcaseFeatures {
                 .lookAt(10, mob(TARGETS.get(1)))
                 .pause(240));
 
+        // versie 1.0
         add("Satellite upgrades", "Het satellietscherm (G > Satellite & Arsenal > Satellite): links de satelliet met al "
                 + "zijn getallen, rechts de upgrades met hun kosten. Kijk hoe de satelliet groeit: niveau 1, 4, 7 "
                 + "en tot slot de creative-knop 'Max all' (langere panelen, raketkokers, het kanon, een grotere "
@@ -371,6 +392,7 @@ final class ShowcaseFeatures {
                 .pause(140)
                 .close(0));
 
+        // versie 1.0
         add("Drone camera (Y)", "Je kijkt door een verkenningsdrone en bestuurt hem zelf "
                 + "(vooruit, omhoog). Daarna kijk je weer door je eigen ogen.", start, 180, 0, s -> s
                 .action(10, ImtAction.DRONE_CAMERA)
@@ -383,6 +405,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.DRONE_CAMERA)
                 .pause(60));
 
+        // versie 1.0
         add("Spy drone (.)", "Een spionagedrone volgt Seppe stiekem: sinds hoofdstuk 140 is hij te zien (een kleine drone, 10 "
                 + "blokken achter Seppe en 6 erboven) en kan Seppe hem neerhalen. Links zie je waar hij is; "
                 + "daarna kijk je even live mee en krijg je het rapport.", new Vec3(0.5, -60, -2.5), 180, 0, s -> s
@@ -398,6 +421,7 @@ final class ShowcaseFeatures {
                 .action(10, ImtAction.SPY_DRONE)
                 .pause(40));
 
+        // versie 1.0
         add("Hack a player (;)", "Hack Seppe: zijn privéberichten (en de antwoorden) verschijnen "
                 + "boven zijn hoofd, zolang jij naar hem kijkt.", new Vec3(2.5, -60, -3.5), 180, 0, s -> s
                 .lookAt(10, eyes(FRIEND_SPOT))
@@ -412,6 +436,7 @@ final class ShowcaseFeatures {
                 .action(0, ImtAction.HACK_STOP)
                 .pause(20));
 
+        // versie 1.0
         add("Comms and pings (O, U)", "Het comms-scherm, dan een I.M.T-bericht van Seppe, en "
                 + "een ping op de grond die iedereen met een bril ziet.", start, 180, 0, s -> s
                 .open(10, CommsScreen::new)
@@ -428,6 +453,7 @@ final class ShowcaseFeatures {
                 .look(20, 180, 10)
                 .pause(100));
 
+        // versie 1.0
         add("Navigation (M)", "Het navigatiescherm met je waypoints, dan navigeren naar 'Home': "
                 + "een marker in beeld en op het kompas, met de afstand.", start, 180, 0, s -> s
                 .open(10, NavigationScreen::new)
@@ -436,6 +462,7 @@ final class ShowcaseFeatures {
                 .lookAt(10, Vec3.atCenterOf(HOME))
                 .pause(120));
 
+        // versie 1.0
         add("Edit a waypoint", "Het potloodje naast een waypoint in het navigatiescherm: een andere naam "
                 + "of kleur geven, of hem weggooien. De plek zelf blijft waar je hem opsloeg.", start, 180, 0, s -> s
                 .open(10, NavigationScreen::new)
@@ -444,6 +471,7 @@ final class ShowcaseFeatures {
                 .close(0));
 
         // ---------------------------------------------------------------- Transport
+        // versie 1.0
         add("Fly with drones", "Een drone pikt je op (alleen die ene: de twee die meevlogen zijn sinds hoofdstuk 140 weg) en je stuurt zelf: je vliegt waar je kijkt. "
                 + "Daarna land je weer.", GameType.SURVIVAL, start, 180, 10, s -> s
                 .action(10, ImtAction.TRANSPORT_RIDE)
@@ -454,12 +482,14 @@ final class ShowcaseFeatures {
                 .action(20, ImtAction.TRANSPORT_RIDE)
                 .pause(140));
 
+        // versie 1.0
         add("Autopilot", "Navigeer naar 'Home' en laat de drone je er zelf heen brengen.",
                 GameType.SURVIVAL, start, -45, 0, s -> s
                 .step(5, () -> navigate(0))
                 .action(10, ImtAction.TRANSPORT_AUTOPILOT)
                 .pause(500));
 
+        // versie 1.0
         add("Cargo drone", "Kijk naar de kist: een vrachtdrone haalt de spullen op en brengt ze naar "
                 + "de kist bij 'Home'.", start, 180, 0, s -> s
                 .step(5, () -> navigate(0))
@@ -469,6 +499,7 @@ final class ShowcaseFeatures {
                 .lookAt(0, Vec3.atCenterOf(HOME))
                 .pause(260));
 
+        // versie 1.0
         add("Carry a creature", "Kijk naar de koe: drones pakken haar op en zetten haar bij 'Home' neer.",
                 start, 180, 0, s -> s
                 .step(5, () -> navigate(0))
@@ -479,6 +510,7 @@ final class ShowcaseFeatures {
                 .pause(280));
 
         // ---------------------------------------------------------------- Tech
+        // versie 1.0
         add("Redstone relay (')", "Het relaisscherm, dan zet I.M.T de lamp op afstand aan en uit "
                 + "(ook met je stem: 'turn on the lamp').", new Vec3(3.5, -60, 2.5), 0, 20, s -> s
                 .onServer(0, DevNetworks::connectRelayCore)
@@ -493,6 +525,7 @@ final class ShowcaseFeatures {
                 .step(0, () -> relay(ImtRedstone.Op.OFF))
                 .onServer(5, DevNetworks::disconnect));
 
+        // versie 1.0
         add("Relay: name and group", "Een relais een naam geven (rechtsklik op het relais, ook zonder bril, of "
                 + "'rename' in het relaisscherm). Onder 'Group' staat waar het in zit ('No group' als het nergens in "
                 + "zit); een groep kiezen doe je sinds 16 oktober in de app Groups op de desktop (dat zegt de regel "
@@ -504,6 +537,7 @@ final class ShowcaseFeatures {
                 .close(0)
                 .onServer(0, DevNetworks::disconnect));
 
+        // versie 1.0
         add("Relay groups, invert and emitter", "13 en 14 oktober. Drie relais met een redstonelamp erachter: "
                 + "'Door 1' en 'Door 2' in de groep 'security room' (in 'restricted', in 'base', jouw voorbeeld), en "
                 + "'Garden light' in 'garden', omgekeerd (Invert, rode rand om zijn lampje): zijn lamp brandt terwijl "
@@ -540,6 +574,7 @@ final class ShowcaseFeatures {
                 .pause(60)
                 .onServer(0, DevNetworks::disconnect));
 
+        // versie 1.0
         add("Rayshield: personal shield", "Een energieschild om je heen (van buitenaf bekeken): sinds hoofdstuk 54 zie je "
                 + "het als een blauwe bol om je lijf, die zacht klopt (jouw notitie). Dan komen er drie pijlen van opzij op je "
                 + "af: het schild vangt ze op (blauwe flits en een tik) en elke treffer kost wat energie van de bril (kijk "
@@ -559,6 +594,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .action(0, ImtAction.TOGGLE_SHIELD));
 
+        // versie 1.0
         add("Rayshield: laser gate", "Een laserzender (vol blok met een lens). Hoofdstuk 39: geen redstone meer; hij "
                 + "staat aan zolang hij stroom heeft, en je schakelt hem op zijn naam (I.M.T, je stem, een diagram). Aan: "
                 + "de energiewand schuift uit de lens naar de overkant, altijd van één kant (niet meer van twee kanten "
@@ -571,6 +607,7 @@ final class ShowcaseFeatures {
                 .onServer(0, player -> ShowcaseScene.lasers(player.serverLevel(), false))
                 .pause(80));
 
+        // versie 1.0
         add("Rayshield: laser settings", "13 oktober. Gewoon rechtsklikken op een zender doet niets meer (zo leg je "
                 + "makkelijk een kabel); sneak + rechtsklik met een lege hand opent zijn scherm, alleen voor wie hem "
                 + "neerzette of wie vertrouwd is in de zone. Rood; dan Switch ON (hoofdstuk 39: aan, zonder redstone): "
@@ -599,6 +636,7 @@ final class ShowcaseFeatures {
                     laser(player, LaserActionPayload.Op.COLOR, ShieldColor.BLUE.ordinal());
                 }));
 
+        // versie 1.0
         add("Rayshield: dome", "De schildkoepel gaat aan (sinds hoofdstuk 54 een hele bol, die ook onder de generator doorloopt: "
                 + "op een berg beschermt hij de hele berg): eerst een straal omhoog, dan vouwt hij bovenin open "
                 + "en zakt hij in één vloeiende beweging als koepel naar beneden (zonder hapering). De straal uit "
@@ -615,6 +653,7 @@ final class ShowcaseFeatures {
                 .onServer(0, player -> ShowcaseScene.dome(player).setEnabled(false))
                 .pause(40));
 
+        // versie 1.0
         add("Dome under attack", "Je staat onder de schildkoepel en drie raiddrones vallen aan. Ze komen "
                 + "niet binnen: wie de rand raakt, wordt met vonken teruggeduwd, en hun laserschoten stuiten "
                 + "op de koepel. Elke treffer kost schildkracht; is die bijna op, dan flakkert de koepel, en "
@@ -631,6 +670,7 @@ final class ShowcaseFeatures {
                 .pause(20));
 
         // ---------------------------------------------------------------- Illusies
+        // versie 1.0
         add("Illusion: wall", "Een valse muur (van het blok in je andere hand). Eerst richten: je kijkt "
                 + "door de drone, vliegt omhoog en ziet de muur als voorvertoning waar je naar kijkt (blauw "
                 + "kader). Linkermuisknop zet hem neer. Alleen beeld: de echte wereld verandert niet.",
@@ -647,6 +687,7 @@ final class ShowcaseFeatures {
                 .pause(160)
                 .action(0, ImtAction.ILLUSION_STOP));
 
+        // versie 1.0
         add("Illusion: army", "Een nep-leger (zombies, of wat er in het spawn-ei in je hand zit). Ook "
                 + "richten met de drone: kijk naar de piramide, dan staan de zombies op de treden (niet "
                 + "in de grond). Dan gaan ze op Seppe af: ze lopen de piramide af, gaan in een kring om hem "
@@ -663,6 +704,7 @@ final class ShowcaseFeatures {
                 .pause(180)
                 .action(0, ImtAction.ILLUSION_STOP));
 
+        // versie 1.0
         add("Illusion: cloak", "Alles in het veld verdwijnt uit beeld: kijk naar de koe en Seppe.",
                 start, 180, 5, s -> s
                 .lookAt(5, mob(COW))
@@ -670,6 +712,7 @@ final class ShowcaseFeatures {
                 .pause(200)
                 .action(0, ImtAction.ILLUSION_STOP));
 
+        // versie 1.0
         add("E.M.P.", "Eerst een valse muur, dan een E.M.P.-puls: alle illusies in de buurt vallen weg.",
                 start, 180, 12, s -> s
                 .action(10, ImtAction.ILLUSION_WALL)
@@ -680,6 +723,7 @@ final class ShowcaseFeatures {
                 .pause(120));
 
         // ---------------------------------------------------------------- Het harnas
+        // versie 1.0
         add("tech suit", "Het harnas: borstplaat, broek en laarzen (rood en goud). Een eigen 3D-model: "
                 + "een reactor die uitsteekt en blauw gloeit (ook in het donker), borst- en buikplaten, een "
                 + "rugplaat met straalopeningen, schouderplaten, onderarmbeschermers, kniestukken en "
@@ -693,6 +737,7 @@ final class ShowcaseFeatures {
                 .pause(40)
                 .camera(0, CameraType.FIRST_PERSON));
 
+        // versie 1.0
         add("Laser cannon (I, then attack)", "Toets I zet de laser cannon aan (geluid + ring rond het vizier): "
                 + "je arm gaat omhoog, de hand geknikt met een zacht gloeiende handpalm. Linkermuisknop "
                 + "vuurt: de palm flitst, je arm slaat terug, en er schiet een zelf getekende straal (witte "
@@ -715,6 +760,7 @@ final class ShowcaseFeatures {
                 .step(10, LaserCannonControl::toggle)
                 .pause(30));
 
+        // versie 1.0
         add("Mini rockets (X)", "Eerst het raketpakket inbouwen: met de borstplaat aan klik je rechts met "
                 + "het pakket in je hand (onderin: Rocket pack installed; op je rug verschijnen twee rode "
                 + "buizen). Dan markeer je twee doelwitten (R) en druk je X: zes raketten schieten om de beurt "
@@ -737,6 +783,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(30));
 
+        // versie 1.0
         add("Suit workbench hologram", "DLA's lab: boven de harnas-werkbank zweeft het harnas als hologram "
                 + "(de werkbank heeft stroom van de warmtegenerator ernaast). Er is geen scherm meer. Kijk naar een "
                 + "stuk: het licht op, en naast je vizier staat wat een klik doet en wat het kost (groen = genoeg bij "
@@ -792,6 +839,7 @@ final class ShowcaseFeatures {
                     .pause(40);
         });
 
+        // versie 1.0
         add("Suit flight", "Dubbel spatie: stuwraketten aan. Stijgen, stilhangen, vooruit met de "
                 + "naverbrander (sprint), opzij (het beeld helt over), uitglijden en zelf landen. "
                 + "Links van het vizier: stuwkracht, snelheid en hoogte. Op het eind van achteren: de "
@@ -819,12 +867,14 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- Basis
         Vec3 atTable = new Vec3(0.5, -60, 3.2);
+        // versie 1.0
         add("Holo table: map", "Een reliëfkaart van de omgeving als hologram: de piramide, de toren, "
                 + "je waypoints (paaltjes), spelers (wit), dieren (groen) en vijanden (rood). De tafel draait "
                 + "op stroom (kabel in de grond, zie 'Power grid').", atTable, 0, 22, s -> s
                 .step(5, () -> holo(HoloActionPayload.Op.MODE, HoloMode.MAP.ordinal()))
                 .pause(180));
 
+        // versie 1.0
         add("Holo table: blueprint", "Rechtsklik met een voorwerp: het hologram laat zien hoe je het "
                 + "maakt (hier het laadstation).", atTable, 0, 22, s -> s
                 .onServer(0, player -> player.setItemSlot(EquipmentSlot.MAINHAND,
@@ -832,6 +882,7 @@ final class ShowcaseFeatures {
                 .step(10, () -> rightClick(HOLO_TABLE))
                 .pause(160));
 
+        // versie 1.0
         add("Holo table: arsenal", "Je drones als kleine hologrammen van het echte drone-model, rond een "
                 + "bolletje en met hun neus in de vliegrichting. De kleur is hun schade (groen heel, oranje "
                 + "geraakt, rood bijna kapot); een drone die buiten is, knippert.", atTable, 0, 22, s -> s
@@ -839,6 +890,7 @@ final class ShowcaseFeatures {
                 .pause(160)
                 .step(0, () -> holo(HoloActionPayload.Op.MODE, HoloMode.MAP.ordinal())));
 
+        // versie 1.0
         add("Holo table: satellite", "De vierde stand: je satelliet groot als hologram, met de onderdelen "
                 + "van zijn upgrades. De ring eronder heeft zes stukken (één per upgrade) met tien streepjes: "
                 + "fel wat je hebt. Eerst de satelliet van het begin, dan alles op niveau 6, dan alles op 10 "
@@ -853,6 +905,7 @@ final class ShowcaseFeatures {
                 .onServer(0, player -> player.setData(ModAttachments.SATELLITE, SatelliteUpgrades.START))
                 .step(0, () -> holo(HoloActionPayload.Op.MODE, HoloMode.MAP.ordinal())));
 
+        // versie 1.0
         add("Holo table: ores", "De vijfde stand: de ertsen in de grond onder de tafel, als gekleurde blokjes "
                 + "in een doorzichtig blok aarde (tot 16 blokken opzij en 48 diep). Dezelfde kleuren als de "
                 + "ertsscanner; diamanten en smaragden knipperen, kolen en koper zijn zwakker. Het witte "
@@ -861,6 +914,7 @@ final class ShowcaseFeatures {
                 .pause(160)
                 .step(0, () -> holo(HoloActionPayload.Op.MODE, HoloMode.MAP.ordinal())));
 
+        // versie 1.0
         add("Holo table: settings", "Rechtsklik met een lege hand: het instelscherm. Kleur, bereik en "
                 + "grootte veranderen meteen achter het scherm.", atTable, 0, 22, s -> s
                 .step(10, () -> rightClick(HOLO_TABLE))
@@ -873,6 +927,7 @@ final class ShowcaseFeatures {
                 .step(0, () -> holo(HoloActionPayload.Op.RANGE, 1))
                 .close(20));
 
+        // versie 1.0
         add("Drone arsenal", "Het arsenaal-scherm: al je drones in hun baan, met hun schade.",
                 start, 180, 0, s -> s
                 .onServer(0, player -> {
@@ -886,6 +941,7 @@ final class ShowcaseFeatures {
                 .pause(140)
                 .close(0));
 
+        // versie 1.0
         add("Recall a drone", "Een drone komt uit zijn baan naar beneden en landt naast je, zodat je "
                 + "hem kunt repareren (rechtsklik met ijzer).", start, 180, -30, s -> s
                 .onServer(10, player -> {
@@ -898,6 +954,7 @@ final class ShowcaseFeatures {
                 .look(0, 180, 30)
                 .pause(200));
 
+        // versie 1.0
         add("Repair a drone", "Een gehavende drone (30% leven, rook en een kromme rotor) roep je terug; hij "
                 + "landt naast je. Rechtsklik met ijzer in je rugzak: vonkjes, en hij is weer heel. Nog een "
                 + "rechtsklik als hij heel is (of shift-rechtsklik, ook als hij nog stuk is): hij vliegt terug "
@@ -912,6 +969,7 @@ final class ShowcaseFeatures {
                 .look(10, 180, -60)
                 .pause(100));
 
+        // versie 1.0
         add("Build a drone", "Een zelfgebouwde drone gebruiken: hij vliegt omhoog naar zijn baan en "
                 + "komt in je arsenaal.", start, 180, -20, s -> s
                 .onServer(0, player -> player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.DRONE.get())))
@@ -919,6 +977,7 @@ final class ShowcaseFeatures {
                 .look(10, 180, -60)
                 .pause(160));
 
+        // versie 1.0
         add("Charging station", "Het laadstation: alleen nog een bril (of een energiecel) laden (hoofdstuk 54, jouw "
                 + "notitie: geen balk onder de bril, geen redstone-vakje en geen upgrade-pijl meer). Stroom komt van het net "
                 + "(de kabel eronder), maar alleen als er een bril in ligt die nog niet vol is. Een bijna lege bril ligt "
@@ -929,6 +988,7 @@ final class ShowcaseFeatures {
                 .pause(120)
                 .close(0));
 
+        // versie 1.0
         add("Glasses upgrades", "De bril upgraden gaat sinds hoofdstuk 54 aan de harnas-werkbank, net als het harnas: "
                 + "de bril is het vierde stuk op het hologram (na de laarzen). Het hologram toont één stuk tegelijk "
                 + "(hoofdstuk 62): een klik op de werkbank zelf gaat naar het volgende stuk, sneak + klik naar het vorige. Je "
@@ -979,6 +1039,7 @@ final class ShowcaseFeatures {
             });
         });
 
+        // versie 1.0
         add("Solar panel and heat generator", "Stroom maken: een zonnepaneel (een schuin paneel op een "
                 + "paaltje) en een warmtegenerator op magma (een kast met koelribben, koperen pijpen achter "
                 + "en voorin een rooster dat oranje gloeit zolang hij warmte opwekt). Daarna hun schermen.",
@@ -988,6 +1049,7 @@ final class ShowcaseFeatures {
                 .step(10, () -> rightClick(HEAT_GENERATOR))
                 .close(90));
 
+        // versie 1.0
         add("Power grid (power cables)", "Het stroomnet: de stroomkabel in de grond verbindt de "
                 + "warmtegenerator en het zonnepaneel met het laadstation en de holotafel (kabels sluiten "
                 + "vanzelf aan). Dan wordt de kabel doorgeknipt: de holotafel valt uit (alleen een rood "
@@ -1001,6 +1063,7 @@ final class ShowcaseFeatures {
                         com.senne.imttech.registry.ModBlocks.CABLE.get().defaultBlockState()))
                 .pause(80));
 
+        // versie 1.0
         add("Arc Lamp and light switch", "9 oktober: een lamp met lichtniveau 100 (een gewone lamp stopt bij 15). "
                 + "Het is nacht. Een generator, een kabel over het gras met halverwege een lichtschakelaar (uit, "
                 + "rood lampje), en aan het eind een Arc Lamp op een paal: donker. Je klikt op de schakelaar (het "
@@ -1048,6 +1111,7 @@ final class ShowcaseFeatures {
                 .command(0, "time set noon"));
 
         // ---------------------------------------------------------------- Vijanden en wereld
+        // versie 1.0
         add("Raid drones", "Vijandige drones (donker, oranje lampjes) duiken uit de lucht, cirkelen "
                 + "om je heen en schieten. Ze komen vanzelf als je de bril draagt. Hoofdstuk 54: een raid begint altijd "
                 + "buiten een basis (een beveiligingskern met haar zone), en in een beschermde zone breken ze niet zomaar "
@@ -1064,6 +1128,7 @@ final class ShowcaseFeatures {
                 .look(0, 0, -45)
                 .pause(80));
 
+        // versie 1.0
         add("DLA soldiers", "Nieuwe vijanden: DLA-soldaten, die de DLA bunker bewaken. Zwart tactisch "
                 + "pak met vest, magazijntasjes, een radio op de rug en een vizier op de helm. Sinds hoofdstuk 54 dragen ze de "
                 + "wapens van de mod: de helft een Glock 19 (echte kogels), de rest een laser rifle of laser pistol, en sommigen "
@@ -1078,6 +1143,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(60));
 
+        // versie 1.1
         add("Guards like in Hitman", "Hoofdstuk 60: een DLA-soldaat is een bewaker zoals in Hitman. Hij loopt zijn route "
                 + "met zijn rug naar je toe en ziet je niet. Dan klinkt er lawaai vlak voor je: boven zijn hoofd verschijnt "
                 + "een geel ? en hij komt kijken. Zodra hij je ziet, loopt het oog op je bril vol (wit, oranje, rood): hij "
@@ -1097,6 +1163,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .pause(40));
 
+        // versie 1.0
         add("Automatic turrets", "Een DLA-torentje (gemaakt met een DLA-onderdeel) met een warmtegenerator "
                 + "ernaast: de kop kijkt rustig rond tot er monsters komen (eerst misschien een slijmpje), "
                 + "draait dan naar het dichtstbijzijnde en blijft daarop schieten tot het neer is: een blauwe "
@@ -1117,6 +1184,7 @@ final class ShowcaseFeatures {
                 .look(0, 150, 10)
                 .pause(70));
 
+        // versie 1.0
         add("Raid drones: breaking in", "Verstop je in een dichte hut (stenen muren, glazen dak) en de "
                 + "raiddrones zien je niet. Dan komen ze dichterbij en schieten ze zich naar binnen: om de "
                 + "anderhalve seconde verdwijnt er een blok (laserstraal en vonken), tot ze je zien. Kijk "
@@ -1132,6 +1200,7 @@ final class ShowcaseFeatures {
                 .pause(110)
                 .command(0, "gamerule imttechRaidGriefing false"));
 
+        // versie 1.0
         add("DLA Tower", "Het gebouw waar je de bril vindt: rondvliegen om de DLA Tower. Let op het "
                 + "DLA-logo van koperen lampen op de gevel, de lampjes langs elk terras, de kluis bovenin "
                 + "(donker, maar met hetzelfde ritme als de rest) en de blauwe lichtstraal uit de kroon.",
@@ -1148,6 +1217,7 @@ final class ShowcaseFeatures {
             s.view(0, centre.x, 60, centre.z - 60, 0, 30).pause(80);
         });
 
+        // versie 1.0
         add("DLA Tower: laser corridor", "Binnen in de toren: de lasergang naar de kluis (acht rijen "
                 + "rayshields). Ze draaien op stroom van een verborgen krachtcentrale een verdieping lager: "
                 + "daarna zie je het dichtgemetselde blok in de hoek en de kabels in het plafond. Knip je "
@@ -1159,6 +1229,7 @@ final class ShowcaseFeatures {
                 .lookAt(10, towerPoint(21, 66.5, 14))
                 .pause(80));
 
+        // versie 1.0
         add("DLA Tower: floors", "Elke verdieping van binnen, van onder naar boven: lobby (receptie met "
                 + "logowand, vitrines, zithoeken, de glazen liftkoker), lab (watertanks, pakstelling, "
                 + "teslaspoel, werkbanken), archief, hangar (landingscirkel, dockingstations, hangardeur), "
@@ -1176,6 +1247,7 @@ final class ShowcaseFeatures {
             }
         });
 
+        // versie 1.0
         add("DLA Tower: vault trap", "De val in de kluis: voor de kluiskist ligt een drukplaat, met in de "
                 + "vloer eromheen vier laserzenders die omhoog kijken. Stap je erop, dan schieten er vier rode "
                 + "laserzuilen tot aan het plafond: je staat in een kooi. Eruit door een zender uit de vloer "
@@ -1189,6 +1261,7 @@ final class ShowcaseFeatures {
                 .view(20, DLA_TOWER.getX() + 20.5, DLA_TOWER.getY() + 80, DLA_TOWER.getZ() + 15.5, 0, 25)
                 .pause(80));
 
+        // versie 1.0
         add("DLA Tower: security and hack", "De beveiliging van de toren, in survival. Je staat op de "
                 + "beveiligingsverdieping naast de Security Core (de serverkast met het rode lampje, in de rij "
                 + "serverkasten). De kern stuurt vier beveiligingsdrones met rode lampjes de lucht in, en die en de "
@@ -1220,6 +1293,7 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
+        // versie 2.33
         add("Hacking a player's core: its own password", "Hoofdstuk 169. Dezelfde toren, maar de kern heeft nu een wachtwoord dat "
                 + "de eigenaar koos (copper7). In de geheugendump van de hack staat dat echte wachtwoord tussen zeven "
                 + "woorden die erop lijken; een fout woord laat zien welke letters goed staan en komt als een regel voor een "
@@ -1246,6 +1320,7 @@ final class ShowcaseFeatures {
         });
 
         // ---- Malware (hoofdstuk 133)
+        // versie 2.54
         add("Malware", "Hoofdstuk 133. Alleen in het spel: malware werkt enkel op Security Cores van deze mod. Eerst wat Seppe "
                 + "schrijft, dan zijn SD-kaart: er staat alleen een onschuldig programma Lights op. Je installeert het en zet het "
                 + "aan, en de malware die erin verstopt zit gaat mee. Dan elke actie een voor een: een groet met je IP, een "
@@ -1255,6 +1330,7 @@ final class ShowcaseFeatures {
                 Vec3.atBottomCenterOf(MALWARE_CORE.offset(0, 0, 3)), 180, 20, ShowcaseFeatures::malwareDemo);
 
         // ---- De Browser op de core (hoofdstuk 152)
+        // versie 2.50, 2.54
         add("IMT BrowsingPower", "Hoofdstuk 152 en 183. De browser op de beveiligingskern, nu zoals een echte: een startpagina "
                 + "met een zoekbalk (niet echt internet, je zoekt in de tutorials). Er wordt 'door' getypt en gezocht: je ziet de "
                 + "resultaten met adres, titel en eerste regel. Dan gaat de eerste open (de keycard-deur), als Code en als "
@@ -1286,6 +1362,7 @@ final class ShowcaseFeatures {
         });
 
         // ---- Loggen doe je zelf (hoofdstuk 184)
+        // versie 2.55
         add("Log events", "Hoofdstuk 184. Niets komt nog vanzelf in het logboek. Je schrijft zelf een diagram met een "
                 + "gebeurtenis (wrong_password, weird_connection, file_copied, entry, changed ...) en "
                 + "log(...). De vier voorbeelden staan in IMT BrowsingPower, onder Logs.",
@@ -1302,6 +1379,7 @@ final class ShowcaseFeatures {
             s.close(20);
         });
 
+        // versie 1.0
         add("Security OS desktop", "De Security OS-desktop op de beveiligingskern (hier is de toren van jou). "
                 + "Rechtsklik met een lege hand op de kern opent hem: sleepbare vensters, icoontjes links en een "
                 + "taakbalk. Achter elkaar: Files met de map /etc (security.conf is een systeembestand: SYS, "
@@ -1338,6 +1416,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // versie 1.0
         add("Security cameras", "De bewakingsmuur van de toren (de app Cameras): zes camera's, drie op de "
                 + "beveiligingsverdieping en een in de lobby, de lasergang en de kluis. Elk beeldje is live, met een "
                 + "CRT-randje, de naam en een knipperend REC; de mod tekent ze zelf, een paar keer per seconde. Dan "
@@ -1372,6 +1451,7 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
+        // versie 1.0
         add("Server racks and Logic", "Hoofdstuk 8: je redstone programmeren. Een klein lab met een eigen "
                 + "beveiligingskern en drie serverracks (lampjes knipperen: ze draaien mee; samen 2 CPU's, 2 RAM, "
                 + "2 SSD's). In de muur een ijzeren deur, links een keycardlezer, rechts een codepaneel en een lamp. "
@@ -1441,6 +1521,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // versie 1.0
         add("Logic: names, sums and loops", "Hoofdstuk 20: de taal groeit. Hetzelfde lab, met een tweede diagram "
                 + "'Blink': count = 0 helemaal links (een naam voor het hele programma), en als de lamp aangaat telt "
                 + "het één op, zegt I.M.T 'The lights went on 1 times' (een berekend bericht: tekst + een getal), "
@@ -1474,6 +1555,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // versie 1.0, 2.20
         add("The datacenter", "Hoofdstuk 9: het datacenter (in survival), sinds hoofdstuk 64 zonder scherm op het rack. Het lab "
                 + "van hiervoor: drie racks (lab-1, lab-2 en lab-3, zo heten ze in de app Monitor), elk met zijn eigen temperatuur "
                 + "en dus zijn eigen fan, maar lab-3 heeft nu twee GPU's bovenaan en geen fan meer. Eerst de app Monitor met "
@@ -1541,6 +1623,7 @@ final class ShowcaseFeatures {
                     .pause(70);
         });
 
+        // versie 2.35
         add("Waypoints on the SSD", "Hoofdstuk 145 en 18 december. Het tweede datacenter (dev-vault) met twee SSD's in zijn rack; jouw bril is "
                 + "ermee verbonden en bewaart drie waypoints op die SSD's (elk waypoint is hier bijna de helft van een SSD). Eerst je "
                 + "lijst met waypoints (scherm Navigation): alle drie. Dan haal je een SSD uit het rack: de opslag past niet meer, dus "
@@ -1625,6 +1708,7 @@ final class ShowcaseFeatures {
                     });
         });
 
+        // versie 1.0
         add("Protected zones", "Hoofdstuk 10: zones (in survival). Een L-vormige basis met een torentje; de kern binnen "
                 + "is van jou. Je ziet de blauwe rand: twee kubussen (waar ze tegen elkaar liggen, geen wand), met een "
                 + "raster op elke blokrand. Dan de Zone Marker in je hand: een oranje doos (een schuurtje aan de "
@@ -1687,6 +1771,7 @@ final class ShowcaseFeatures {
                     .onServer(0, player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         });
 
+        // versie 1.1
         add("Zone autoscan", "Hoofdstuk 45: de Autoscan (in survival). Naast de basis staat een dichte bunker van stenen "
                 + "bakstenen. Je staat erin met een Zone Marker zonder hoeken en doet sluipen + rechtsklik: 'Autoscan "
                 + "(rooms): 1 box added', en de blauwe rand ligt om de kamer en " + Math.round(com.senne.imttech.config.ImtConfig.Security.ZONE_SCAN_MARGIN)
@@ -1738,6 +1823,7 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
+        // versie 2.35
         add("Merge cores", "Hoofdstuk 149: twee security cores samenvoegen (survival). Twee kernen met een zone die tegen "
                 + "elkaar ligt (links de basis, rechts een tweede kern met een eigen zone). Op de eerste kern: Settings, knop "
                 + "'Merge...' (IP en wachtwoord van de andere). Hier gaat het in één keer: de melding zegt 'Merged ... into this "
@@ -1784,6 +1870,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(80));
 
+        // versie 2.17
         add("Zone autoscan cave", "Hoofdstuk 116: de Autoscan ziet een grot (in survival). Een bunker van stenen bakstenen "
                 + "(met een vloer van gewone steen) heeft een gat in de oostmuur, en daarachter ligt een 'grot' van steen. De "
                 + "kamergrens staat in deze demo even op 1000 blokken, zodat deze kleine grot al telt. Sluipen + rechtsklik met "
@@ -1856,6 +1943,7 @@ final class ShowcaseFeatures {
                     .onServer(0, player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         });
 
+        // versie 1.0
         add("Remote Frag", "Hoofdstuk 35 (in plaats van C4): de Remote Frag (in survival). Eerst ben jij de eigenaar "
                 + "van de basis: iemand plakt een Remote Frag op je muur. I.M.T zegt waar ('Remote Frag planted at your "
                 + "zone', zonder naam) en je ziet een knipperend rood bordje 'FRAG!'. Met je hand krijg je hem er niet af; "
@@ -1929,6 +2017,7 @@ final class ShowcaseFeatures {
                     });
         });
 
+        // versie 1.0
         add("Repairing cracks", "Hoofdstuk 11: barsten herstellen (in survival). Je basis kreeg klappen: een paar "
                 + "stenen bakstenen in de zuidmuur hebben barsten (die genezen niet vanzelf). Je smeert Repair Paste "
                 + "op het linker blok: de barsten zijn weg, maar onderaan staat dat het blok nog 85% sterk is. Het "
@@ -1987,6 +2076,7 @@ final class ShowcaseFeatures {
                     .onServer(0, player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         });
 
+        // versie 1.1
         add("Block Reinforcer", "Hoofdstuk 44: de Block Reinforcer (in survival). Twee muurtjes van kwarts voor de basis. "
                 + "Je houdt de Block Reinforcer vast (met 16 Reinforcement Plates in je rugzak) en sluipt + klikt op het "
                 + "linker muurtje: 'Reinforced 9 blocks (7 plates left)', en door je bril zie je een staalblauw randje om "
@@ -2025,6 +2115,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
 
+        // versie 1.0, 2.29
         add("Hacking and pickpocketing", "Bijgewerkt op 19 december: de kabels in de lezer hebben een vast palet (koper zonder stroom, geel met stroom) en de witte rand om het vakje onder je muis blijft zichtbaar. Hoofdstuk 12: inbreken (in survival). In het lab van hiervoor, met de "
                 + "Bypass Kit in je hand. Eerst de keycardlezer: je kiest een kaart van de groep lab, en draait de stukjes "
                 + "draad tot het blauwe signaal van CARD naar ACCEPT loopt (raakt het even een ALARM, dan knippert "
@@ -2115,6 +2206,7 @@ final class ShowcaseFeatures {
                     .pause(50);
         });
 
+        // versie 1.0
         add("Guard robots", "Hoofdstuk 21: een guard robot bouwen. Een kleine robotwerkplaats: links de Robot Assembler, "
                 + "rechts twee Robot Docks (laadstations) met een warmtegenerator ertussen, achteraan een "
                 + "beveiligingskern. Eerst het scherm van de assembler: links vier onderdelen (een Commando-hoofd, "
@@ -2192,6 +2284,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // versie 1.0
         add("Soldering modules", "Hoofdstuk 22: modules solderen. Dezelfde werkplaats; op de printplaat van de Commando "
                 + "rechts zitten al een Scan (pin 1) en een Laser (pin 3), en er loopt een verstopte soldeerbrug van pin 3 "
                 + "naar pin 4. Eerst het bordscherm (Board in het robotscherm): de hittebalk boven pin 2 (je houdt er "
@@ -2257,6 +2350,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
 
+        // versie 1.0
         add("Robot programs", "Hoofdstuk 23: robots programmeren. Dezelfde werkplaats, nu met een serverrack naast de "
                 + "kern. Eerst de app Logic met het robotprogramma Patrol (geel R in de lijst): when started, dan steeds "
                 + "3 vooruit, een kwartslag rechts en send(\"corner\"); en when ordered(\"wave\"): een paar keer links-rechts "
@@ -2317,6 +2411,7 @@ final class ShowcaseFeatures {
                     .pause(160);
         });
 
+        // versie 1.0
         add("Robot senses and weapons", "Hoofdstuk 24: zien en schieten. In de werkplaats staan twee Commando-robots naar "
                 + "het noorden te kijken, met elk een husk vijf blokken voor zich. De linker heeft een Laser (pin 3), de rechter "
                 + "een Gun (pin 4) met 6 Robot Ammo; hun programma: write(pin, true), dus het wapen staat aan en schiet zodra "
@@ -2387,6 +2482,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
 
+        // versie 1.0
         add("Security drones", "Hoofdstuk 25: programmeerbare security drones. In de werkplaats staan nu ook twee Drone Docks, "
                 + "elk met een warmtegenerator ernaast; op elk zet jij een Security Drone met het item (Drone 1 links, Drone 2 "
                 + "rechts). Eerst het scherm van Drone 1 (sneak + rechtsklik): zoals bij een robot, maar zonder onderdelen; dan "
@@ -2482,6 +2578,7 @@ final class ShowcaseFeatures {
                     .pause(160);
         });
 
+        // versie 2.12, 2.16, 2.18
         add("RC Car", "Hoofdstuk 108: de RC Car, een autootje dat je programmeert om te mijnen en te bouwen. Voor je staat "
                 + "Digger (geel, met een boor vooraan, een laadbak achterop, twee koplampen, en achter de boor de gele "
                 + "behuizing van zijn RC Robot Arm) voor een blok steen; rechts "
@@ -2509,6 +2606,7 @@ final class ShowcaseFeatures {
                 + "rugzak, met zijn programma, zijn cel, zijn boorkop, zijn arm en zijn kofferbak.",
                 RcCarTour.SHOW_FROM, 143, 15, RcCarTour::showcase);
 
+        // versie 2.37
         add("Farming RC Car", "Hoofdstuk 141: de farming RC Car. Voor je staat Farmer (een RC Car met zijn RC Robot Arm) voor een rij van "
                 + "zes tarwe, om en om jong en volgroeid, met de basis van de auto's schuin achter je. Eerst zijn scherm "
                 + "(sneak + rechtsklik): onderaan staan nu ook de knoppen Program en Code. Code opent de editor met zijn eigen "
@@ -2518,6 +2616,7 @@ final class ShowcaseFeatures {
                 + "kofferbak vult zich met tarwe.",
                 RcCarTour.FARM_FROM, 143, 15, RcCarTour::farmShowcase);
 
+        // versie 1.0, 2.52
         add("Training", "Hoofdstuk 26 en 154: training zoals in een trainingskamp. In de werkplaats staat achteraan een "
                 + "netwerkknop endgoal (het doel; zonder Training Start-, Goal- en End-blokken, die zijn weg) en rechts een donkere "
                 + "Super Battle-robot (squad Wave 2). Links en rechts in het midden "
@@ -2568,6 +2667,7 @@ final class ShowcaseFeatures {
 
         // ---- Spydrone-rapporten op de kern (hoofdstuk 155)
         // ---- Onder water ademen met het harnas (hoofdstuk 181)
+        // versie 2.53
         add("Suit breathes under water", "Hoofdstuk 181: het hele harnas laat je onder water ademen (in survival). Je staat in een glazen "
                 + "bak met water, met je ogen onder water, nog zonder harnas: na een paar seconden verschijnen de luchtbelletjes "
                 + "en loopt je luchtbalk leeg. Dan trek je het hele harnas aan (met stroom in je bril): de luchtbalk loopt weer "
@@ -2606,6 +2706,7 @@ final class ShowcaseFeatures {
                     });
         });
 
+        // versie 2.49
         add("Spy reports on the core", "Hoofdstuk 155: rapporten blijven op de kern. Dezelfde werkplaats. Op de kern staan twee "
                 + "spydrone-rapporten (zo komen ze er vanzelf als een spydrone-opdracht eindigt, met 'Report saved on ...' in je "
                 + "chat). Je opent de app Training: onder REPORTS staan rechts de knoppen Training en Spy drone. Spy drone toont "
@@ -2635,6 +2736,7 @@ final class ShowcaseFeatures {
                     .close(10);
         });
 
+        // versie 1.0
         add("Break-in drill", "Hoofdstuk 27: hoe moeilijk is het om in je eigen basis in te breken? Dezelfde werkplaats. In het "
                 + "app Training staat Kind nu op Break-in drill (oranje: 'you are the intruder'), met 10 levens. "
                 + "Dan start jij de oefening (in survival): I.M.T telt af en zegt 'go! Your base treats you as an intruder now. Hack the "
@@ -2681,6 +2783,7 @@ final class ShowcaseFeatures {
                     .close(10);
         });
 
+        // versie 1.0
         add("DLA Tower: hangar and HomeChargingPad", "De toren is van jou (gehackt). In de hangar staan zes Drone Docks "
                 + "langs de muur; op vier staan de security drones die DLA programmeerde (hoofdstuk 25: Tower drone 1 tot 4, "
                 + "programma Tower patrol, met Scan, Face Recognition, Laser en Pathfinding). Na de hack zijn ze van jou: ze "
@@ -2719,6 +2822,7 @@ final class ShowcaseFeatures {
                     .pause(80);
         });
 
+        // versie 1.0
         add("Crashed satellite", "Een nieuwe structuur: het wrak van een oude DLA-satelliet in een krater. "
                 + "Eerst van boven: de rook (blauw uit de romp, van de reactor), de voor aan de oostkant waar hij "
                 + "binnenkwam, het zonnepaneel dat nog schuin omhoog steekt, het afgebroken paneel op de helling, "
@@ -2745,6 +2849,7 @@ final class ShowcaseFeatures {
                     .close(0);
         });
 
+        // versie 1.0, 2.31, 2.32
         add("DLA bunker", "De geheime DLA-basis, uitgehakt in een berg (Winter Soldier). In een echte "
                 + "wereld zoekt de mod een steile helling in de bergen; hier staat hij in een zelfgebouwde berg. "
                 + "Buiten: de betonnen gevel met het rode embleem en twee DLA-torentjes. Binnen: de gang met "
@@ -2775,6 +2880,7 @@ final class ShowcaseFeatures {
         });
 
         // ---------------------------------------------------------------- Schermen en overige
+        // versie 1.0
         add("Voice commands", "De editor voor spraakcommando's (het woordenboek). De stem zelf moet "
                 + "je eerst installeren via G > Systems; dat doet de showcase niet. Sinds hoofdstuk 140: typ onderaan rechts "
                 + "een zin die al bestaat (radar) en je ziet dat hij geweigerd wordt.", start, 180, 0, s -> s
@@ -2782,6 +2888,7 @@ final class ShowcaseFeatures {
                 .pause(140)
                 .close(0));
 
+        // versie 1.0
         add("AI Brain", "Het scherm G > Systems > AI Brain: woordenboek, lokaal model of Claude (met je eigen "
                 + "API-sleutel), en 'Speaks on her own'. Daarna praat je (hier als tekst, zonder microfoon) tegen "
                 + "het lokale model: een vraag over je batterij, twee dingen tegelijk, iets onthouden en terugvragen, "
@@ -2814,18 +2921,21 @@ final class ShowcaseFeatures {
             s.step(0, () -> com.senne.imttech.client.voice.ImtBrain.setMode(com.senne.imttech.client.voice.BrainMode.DICTIONARY));
         });
 
+        // versie 1.0
         add("Music (Spotify)", "Het muziekscherm: eenmalig Spotify koppelen, daarna 'I.M.T play X "
                 + "by Y'.", start, 180, 0, s -> s
                 .open(10, MusicScreen::new)
                 .pause(120)
                 .close(0));
 
+        // versie 1.0
         add("Advancements", "De prestaties onder 'DLA': de rode draad door de mod.",
                 start, 180, 0, s -> s
                 .step(10, ShowcaseFeatures::openAdvancements)
                 .pause(140)
                 .close(0));
 
+        // versie 1.0
         add("I.M.T Technology items", "Alles wat de mod toevoegt, in de tien creative-tabbladen van I.M.T, elk twee "
                 + "seconden: Resources (chips en upgrades), Equipment (de bril, het harnas, de holster, de pouches en de "
                 + "rugzakken), Weapons (alle geweren met hun magazijnen en munitie, de granaten en de banken), Gun Parts (de "
@@ -2843,6 +2953,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Laserbrug
         // Hoofdstuk 34 (25 oktober), achteraan zodat de nummers van je notities blijven kloppen.
         BlockPos bridge = ShowcaseScene.BRIDGE;
+        // versie 1.0
         add("Laser bridge", "Hoofdstuk 34. Een gracht met drie brugzenders in de westrand (in de vloer, met pijlpunten "
                 + "erop). Aan (hoofdstuk 39: op zijn naam, zoals I.M.T hem schakelt): de brug schuift uit, drie breed, cyaan, met een fel randje aan de buitenkant en "
                 + "aan het eind, en een glans die eroverheen trekt. Je loopt eroverheen (de plaat ligt net onder de rand, "
@@ -2877,6 +2988,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Wapens
         // Hoofdstuk 35 (25 oktober), ook achteraan.
         BlockPos weapons = ShowcaseScene.WEAPONS;
+        // versie 1.0
         add("EMP and frag grenades", "Hoofdstuk 35. Een veld met een guard robot en een raketturret voor een muur. Je "
                 + "gooit een EMP Grenade (de bol): hij stuitert, rolt, piept steeds sneller en gaat af in een bol van "
                 + "blauw licht; de robot valt neer en de loop van de turret hangt omlaag (20 seconden). Daarna een Sticky "
@@ -2905,6 +3017,7 @@ final class ShowcaseFeatures {
                     player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 }));
 
+        // versie 1.0
         add("Smoke grenade and flashbang", "Hoofdstuk 35. De raketturret schiet op een husk; je rolt een Smoke "
                 + "Grenade ertussen: hij sist, er groeit een wolk, en de turret stopt (machines kijken niet door rook). "
                 + "Dan een rode smokebom (gemaakt met rode kleurstof). Tot slot een Flashbang vlak voor je: je kijkt "
@@ -2930,6 +3043,7 @@ final class ShowcaseFeatures {
                 .pause(140)
                 .onServer(0, player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
 
+        // versie 1.0
         add("Laser guns", "Hoofdstuk 35. De vier lasergeweren, zoals in TACZ: het pistool (vanuit de heup, dan door het "
                 + "vizier, een paar schoten), het geweer (inhouden: automatisch, met terugslag en laserbouten; dan R: een "
                 + "cel uit je magazijnpouch kiezen en wisselen (hoofdstuk 57: zonder pouch haalt R de cel eruit en rechtsklik "
@@ -2976,6 +3090,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Het netwerk
         // Hoofdstuk 38 (29 oktober), ook achteraan.
         BlockPos lan = NET_YARD;
+        // versie 1.0
         add("Network cables", "Hoofdstuk 38. Een desktop (Security Core) met drie soorten kabel: een groene PoE-kabel naar "
                 + "een Network Switch, daarachter een witte netwerkkabel (een stukje onder een blok: met de bril zie je hem "
                 + "er wit doorheen) naar een keycardlezer, een PoE-kabel naar een camera, en een grijze stroomkabel die de "
@@ -3011,6 +3126,7 @@ final class ShowcaseFeatures {
                 .pause(100)
                 .close(20));
 
+        // versie 2.15
         add("Storage system", "Hoofdstuk 113: het opslagsysteem met de RC Car. Voor je staat een opslagkamer: links de Storage "
                 + "Interface (een stalen kast met een scherm) met de gele auto Porter ervoor op een RC-Charger, en rechts een "
                 + "gang langs vier stapels tonnen van drie hoog. Boven op twee stapels zit een Chest Sensor (een zwart kastje met "
@@ -3027,6 +3143,7 @@ final class ShowcaseFeatures {
                 + "twee bestellingen bij (met een > ervoor). Porter haalt eerst de stenen bij de interface en legt ze in de ton "
                 + "waar al cobblestone ligt, dan de diamanten bij de diamanten. Tot slot het scherm: alles done, de vakjes leeg.",
                 StorageTour.SHOW_FROM, 180, 15, StorageTour::showcase);
+        // versie 2.14
         add("Access Point", "Hoofdstuk 112: het Access Point, het netwerk zonder kabel naar elk apparaat. Links staat een Security Core met "
                 + "één groene PoE-kabel naar een plat zwart kastje met twee antennes en vier lampjes: Access Point 1. Daaromheen staan, "
                 + "zonder kabels, een relais met een lamp (Front door), een camera en een keycardlezer op een pilaar (Lab door); "
@@ -3040,6 +3157,7 @@ final class ShowcaseFeatures {
                 + "is Access Point 1), en van boven gaat ook de lamp bij Access Point 2 aan: twee sprongen door de lucht naar de kern.",
                 RouterTour.SHOW_FROM, 180, 20, RouterTour::showcase);
 
+        // versie 2.22, 2.25
         add("Speaker", "Hoofdstuk 126 en 136: de Speaker. Links een Security Core met een groene PoE-kabel naar twee "
                 + "speakers: Speaker 1 aan een muurtje en Speaker 2 op de vloer. Het geluid staat in de kern, in Files > sounds "
                 + "(air_raid_siren, een sirene die op en neer gaat). Vanzelf spelen ze nooit iets: de showcase doet wat een "
@@ -3050,6 +3168,7 @@ final class ShowcaseFeatures {
                 + "Test en waar de geluiden staan.",
                 AlarmTour.SHOW_FROM, 180, 20, AlarmTour::showcase);
 
+        // versie 1.0
         add("Network button and lever", "Hoofdstuk 38. Een netwerkhendel en een netwerkknop op de vloer, met een PoE-kabel "
                 + "naar de desktop, en een diagram op de server: when lever(\"Night mode\") en when button(\"Doorbell\"). De "
                 + "hendel gaat om: een vakje loopt over de kabel naar de kern en I.M.T zegt \"Night mode on\" (lever.on). "
@@ -3078,6 +3197,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- De laptop overal, en computers
         // Hoofdstuk 40 (30 oktober), ook achteraan.
         BlockPos pc = PC_DESK;
+        // versie 1.0
         add("Hacking Laptop: log in from anywhere", "Hoofdstuk 40. Rechtsklik met de Hacking Laptop in de lucht: het "
                 + "inlogscherm (SSH login) met het IP van een kern en zijn wachtwoord (sterretjes). Eerst een fout "
                 + "wachtwoord: rood \"Permission denied\" (en de eigenaar krijgt een alarm). Dan het goede: de desktop van "
@@ -3104,6 +3224,7 @@ final class ShowcaseFeatures {
                 .close(20)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 1.0
         add("Computer and monitor", "Hoofdstuk 40. Een receptie: twee Computers aan het netwerk van een kern, elk met een "
                 + "Monitor ernaast (het scherm licht op als de computer werkt). Eerst de app Computers op de kern: per "
                 + "computer wie hem mag gebruiken, een code, en per app Off, View of Use. Dan rechtsklik op de monitor van "
@@ -3136,6 +3257,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- De schermmuur
         // 19 oktober (gebouwd op 31 oktober), ook achteraan.
         BlockPos room = WALL_ROOM;
+        // versie 1.0
         add("Camera wall", "Jouw notitie van 19 oktober: fysieke cameraschermen. Zes Camera Monitors tegen een muur zijn samen één "
                 + "scherm van 3 x 2, met één PoE-kabel naar de kern. Eerst donkerblauw: er staat nog niets op. Rechtsklik: het "
                 + "instelscherm met het hele scherm als rooster en rechts je camera's. Lobby wordt een groot vak van 2 x 2 (je "
@@ -3194,6 +3316,7 @@ final class ShowcaseFeatures {
      */
     private static void addScanners() {
         // ---------------------------------------------------------------- Scanners en mijnen (hoofdstuk 144)
+        // versie 2.35
         add("Scanners, skimmer, motion sensor and mine", "Nieuw op 19 december: de vingerscanner en de oogscanner (twee oogjes) hebben dezelfde opbouw als de keycardlezer (16x16, rand, lampje, scherm en gleuf); zonder netwerk of server zegt een scanner \"No server response\". Hoofdstuk 144. Voor je een stenen muur met drie apparaten: een "
                 + "Fingerprint Scanner, een Eye Scanner en een Motion Sensor (zonder kern doen ze niets, het gaat om hoe ze eruitzien en "
                 + "aanvoelen). Op de grond ligt een Proximity Mine; sneak + rechtsklik met een lege hand wisselt voor wie hij afgaat (let "
@@ -3239,6 +3362,7 @@ final class ShowcaseFeatures {
     /** 18 december: alle nieuwe blokken en items, per hoofdstuk (het kopje erboven is het hoofdstuk in het menu). */
     private static void addNewBlocks() {
         // ---------------------------------------------------------------- De kern zonder racks (hoofdstuk 175)
+        // versie 2.44
         add("Security core without racks", "Hoofdstuk 175. De kern heeft zelf een CPU, 1 GB RAM en 20 MB opslag: zonder een enkel "
                 + "serverrack draait hij al als server, dus diagrammen werken meteen. In de app Monitor staat Core: 1 CPU, 1 GB RAM, "
                 + "20 MB; racks komen er bovenop. Het brein van I.M.T en de bril hebben nog altijd echte racks nodig.",
@@ -3262,6 +3386,7 @@ final class ShowcaseFeatures {
                     .close(20);
         });
         // ---------------------------------------------------------------- De security door en de lezer (hoofdstuk 12/150)
+        // versie 2.43, 2.48
         add("Vault door", "Bijgewerkt (3e ronde 20 december): naast de deur staat nu een kern met een netwerkkabel, en een knop \"Door button\"; het diagram \"Door\" van de kern zet de deur open en dicht op zijn naam \"Main door\" (zo zie je dat scripts hem kunnen schakelen), en het onderhoud is gelijk aan een laserzender (10 per tick). Bijgewerkt (2e ronde 20 december): de deur sluit nu aan op het netwerk (zoals een laserzender), dus diagrammen en scripts kunnen hem op naam schakelen; en hij kijkt zoals een laserzender naar het gat als je hem in de gang tegen de muur zet. Bijgewerkt op 20 december: een deurblok dat je in een aambeeld een naam gaf, geeft die naam aan de hele deur; en een deur blijft nu open na \"on\" in een diagram (voorheen viel hij na een seconde dicht als het bovenste blok geen eigen generator had; het onderhoud kost nu 2 per tick per blok). Gerepareerd: de bladen liggen nu in het vlak van de muur. Hoofdstuk 167 en 179. De security door, gebouwd zoals een laserpoort: links en rechts van het gat een kolom "
                 + "deurblokken die naar elkaar kijken (hier 2 hoog en 5 breed; het kan van 1 tot 20 blokken). Onder elke kolom een "
                 + "hittegenerator met stroom. De deur staat eerst dicht met dunne stalen panelen. Na een paar seconden opent hij op zijn "
@@ -3320,6 +3445,7 @@ final class ShowcaseFeatures {
                 .pause(80)
                 .onServer(0, player -> useControl(player, player.blockPosition().offset(-3, 0, -3)))
                 .pause(240));
+        // versie 1.0
         add("Reader receiver and remote", "Hoofdstuk 12. De Reader Receiver en de Reader Remote in je hotbar. Lees de tooltips: de remote en de receiver horen bij elkaar en werken samen met een keycardlezer.",
                 yard(11), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3331,6 +3457,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Stroom, zuiger en transmitter (hoofdstuk 143/150/166)
+        // versie 2.34
         add("Relay Piston", "Hoofdstuk 166. Twee zuigers van I.M.T (een gewone en een plakkerige) die geen redstone willen maar "
                 + "relais-commando's: voor elke staat een stenen blok. Na een paar seconden gaat de gewone aan (de steen schuift "
                 + "een blok op), dan de plakkerige, die zijn blok terugtrekt. Dan beide uit. Ze lijken op een zuiger met een blauw "
@@ -3363,6 +3490,7 @@ final class ShowcaseFeatures {
                             com.senne.imttech.redstone.ImtRedstone.Op.OFF, 0);
                 })
                 .pause(80));
+        // versie 2.41, 2.45
         add("Power banks", "Hoofdstuk 150 en 177. In je hotbar een kleine, middelgrote en grote Power Bank, alle drie vol (de balkjes "
                 + "onder de items), en je bril staat bijna leeg. Een powerbank laadt niet vanzelf: je steekt hem in je bril "
                 + "(rechtsklik met de powerbank in je hand, sleep de draad naar de bril). Hier steekt de showcase de grote voor je "
@@ -3389,6 +3517,7 @@ final class ShowcaseFeatures {
                     }
                 })
                 .pause(300));
+        // versie 2.27
         add("Interdimensional Transmitter", "Hoofdstuk 143/158. Een Interdimensional Transmitter op een steenvloer, in je hotbar een Hacking Laptop en "
                 + "een I.M.T Phone. Zo'n blok laat een laptop, telefoon of forward een kern in een andere dimensie bereiken: je "
                 + "hebt er een nodig bij de kern (zijn dimensie) en een bij jou (in jouw dimensie), allebei met stroom. Eerst "
@@ -3427,6 +3556,7 @@ final class ShowcaseFeatures {
                     .pause(100);
         });
         // ---------------------------------------------------------------- Grondstoffen: pomp, zeef, smelter en band (hoofdstuk 142)
+        // versie 2.39
         add("Pump and sieve", "Bijgewerkt (3e ronde 20 december): pijpen sluiten nu aan op het zeefblok en brengen er water naartoe. Bijgewerkt (2e ronde 20 december): geen dubbele vlakken meer in de onderkant van de zeef. Bijgewerkt op 20 december: voorwerpen op een band zijn nu echte voorwerpen (zie Belt); de zeef pakt wat de band eraan geeft. Gerepareerd: de zeef had een kapot model (magenta). Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Bijgewerkt op 19 december: de zeef is nu een echte bak met een mesh erin en de pomp heeft een draaiende schroef als hij pompt. Nieuw op 19 december: de pomp heeft een echt model (motorhuis, uitlaat, inlaat), rechtsklik zegt wat er mist, en je kunt een mesh of zand/grind met rechtsklik in de zeef stoppen. Hoofdstuk 142. Een Pump (blauw pijpje) op een gat met water, met een hittegenerator ernaast voor stroom, "
                 + "en een Sieve ervoor. De pomp duwt water in de zeef; met een touwmesh erin zeeft hij zand uit het water. Kijk naar "
                 + "het waterniveau in de zeef, en na een paar seconden naar de zandkorrels die erin verschijnen (rechtsklik "
@@ -3450,6 +3580,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.MESH_DIAMOND.get()));
                 })
                 .pause(400));
+        // versie 2.39
         add("Smelter and cast", "Bijgewerkt op 20 december: gietvorm en pijpen in dezelfde stalen stijl als de smelter, en het ijzer stroomt door pijpen vooruit en omlaag zonder pomp (omhoog kost nog een pomp). Gerepareerd: het blok in je hand is niet meer te groot. Nieuw uiterlijk: stalen platen met klinknagels, een ovendeur die gloeit als hij smelt en een gietvorm met een rand en een echte ingot. Schermen: rechtsklik op de zeef, de smelter of de gietvorm opent een eigen scherm met vakjes, een meter voor water of gesmolten ijzer en wat hij doet. Nieuw op 19 december: rechtsklik op de smelter of de gietvorm zegt wat er ontbreekt (geen stroom, wacht op nuggets, vol...). Hoofdstuk 142. Een kubus van Smelter Casings met de Smelter aan de voorkant (naar jou toe) en "
                 + "een Cast ertegen, een hittegenerator ernaast voor stroom. In de smelter gaan negen ijzerklompjes: ze worden "
                 + "vloeibaar en de gietvorm vult zich met een ijzerstaaf. Duurt even: kijk naar het glimmen van de smelter.",
@@ -3478,6 +3609,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.SMELTER_CASING.get(), 16));
                 })
                 .pause(400));
+        // versie 2.39
         add("Belt", "Bijgewerkt (6e ronde 20 december): zet je een band dwars van het eind van een rij af, dan draait het laatste blok van die rij mee en wordt de bocht (zo teken je een L zonder iets te draaien); het lichaam onder de bocht steekt niet meer buiten de boog. Bijgewerkt (5e ronde 20 december): de bocht is nu even breed als de rechte band (de boog loopt over het hele blok). Bijgewerkt (4e ronde 20 december): de lichtblauwe gaten onder de band zijn weg (het blok sneed de grond eronder af), de helling is een schuine plank die precies aansluit op de platte stukken, en de bocht is een dunne gebogen band met een lichaam dat de boog volgt; voorwerpen volgen de helling. Bijgewerkt (3e ronde 20 december): de bocht is nu een gebogen band (vijf stukjes), zonder het vierkante blok eromheen. Bijgewerkt (2e ronde 20 december): echte bochten (een gebogen band met pijlen over de boog), één band met een voorwerp laat de hele keten lopen, en voorwerpen op de band kun je niet per ongeluk oppakken. Bijgewerkt op 20 december, zoals bij Create: voorwerpen liggen echt op de band en rijden mee (ook wat je erop gooit, elk voorwerp); aan het eind vallen ze eraf als er geen blok staat, of liggen ze tegen een muur; één band met stroom voedt alle banden die eraan vastzitten; de pijlen lopen alleen als er iets op ligt. Gerepareerd: zonder stroom staan de pijlen en voorwerpen stil (de band is dan uit); een bocht werkt alleen met stroom op die band, sluit hem aan op een kabel of generator. Nieuw op 19 december: hellingen en bochten (zet banden schuin boven elkaar of om de hoek, dan buigt of stijgt hij vanzelf), gele pijlpunten lopen over de band en het voorwerp schuift zichtbaar over het blok; rechtsklik zegt wat hij draagt. Hoofdstuk 142. Een kist met grind, daarvoor een Belt (met de pijl naar rechts) en een Sieve met een mesh. "
                 + "De Belt heeft stroom nodig (hittegenerator erboven): na een paar seconden haalt hij grind uit de kist en legt "
                 + "het in de zeef, die er ijzerklompjes en ander spul uit haalt. Haal je de stroom weg, dan stopt hij.",
@@ -3499,6 +3631,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(ModItems.BELT.get()));
                 })
                 .pause(400));
+        // versie 2.39
         add("Steel, titanium, drill heads and iron mesh", "Hoofdstuk 142. Staal- en titaniummengsel, de stalen en titanium boorkoppen van de RC Car en een ijzeren mesh voor de Sieve in je hotbar. Kijk naar de tooltips: welke kop welk blok aankan.",
                 yard(14), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3513,6 +3646,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Lasergeweren en pakmodules (hoofdstuk 35/55)
+        // versie 1.1
         add("Laser guns and suit modules", "Hoofdstuk 35/55. In je hotbar de vier lasergeweren (Laser Pistol, Rifle, Shotgun en Sniper) en de pakmodules Laser Cannon Capacitor, Armor Plating, Rocket Warhead en Rocket Magazine. Pak elk geweer in je hand: let op het model, de tooltip en het geluid van een schot; de modules zijn voor de Suit Workbench.",
                 yard(8), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3530,6 +3664,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Laserwand en laserbrug (hoofdstuk 34)
+        // versie 1.0
         add("Laser wall and laser bridge plate", "Hoofdstuk 34. Een Laser Wall en een Laser Bridge Plate naast elkaar op de grond (ze hebben een laserzender en stroom nodig om echt te werken; dit is hoe ze eruitzien en aanvoelen).",
                 yard(15), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3541,6 +3676,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Zakken, magazijnen en munitie (hoofdstuk 67/103)
+        // versie 1.1
         add("Patrol pack, MOLLE pouches and ammo box", "Hoofdstuk 67/109. Een Patrol Pack met vier MOLLE-zakken (magazijn, granaat, dump en utility) in je hotbar en een Ammo Box voor je neus. Trek de rugzak aan en klik de zakken erop; kijk hoe de box zijn munitie sorteert.",
                 yard(9), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3555,6 +3691,7 @@ final class ShowcaseFeatures {
                     player.getInventory().add(new ItemStack(com.senne.imttech.backpack.BackpackRegistry.UTILITY_POUCH.get()));
                 })
                 .pause(160));
+        // versie 1.1, 2.0, 2.1, 2.2, 2.3
         add("Magazines and ammunition", "Hoofdstuk 103. De magazijnen van de Glock 19, MP5, AK-47 en AWP, hagelpatronen (12G) en munitie voor een robot in je hotbar. Kijk naar de tooltips en hoe elk magazijn eruitziet in je hand.",
                 yard(10), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3570,6 +3707,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- DLA (hoofdstuk 54)
+        // versie 1.0
         add("DLA turret and DLA spawn eggs", "Hoofdstuk 54. Een DLA Turret vlak voor je (zonder basis doet hij niets, het gaat om zijn uiterlijk), een DLA Circuit en de spawn eggs van de DLA-soldaat en de bewakingsrobot in je hotbar.",
                 yard(12), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3583,6 +3721,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Upgrades en de SD-kaart (hoofdstuk 130)
+        // versie 2.23
         add("Upgrades and the 128 GB SD card", "Hoofdstuk 130. De Scanner Upgrade, de Drone Upgrade en een SD-kaart van 128 GB in je hotbar. Kijk naar de tooltips van de upgrades en hoeveel de kaart kan bewaren.",
                 yard(13), 180, 10, s -> s
                 .onServer(0, player -> {
@@ -3595,6 +3734,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(160));
         // ---------------------------------------------------------------- Robots zien je alleen met een Scan (hoofdstuk 137)
+        // versie 2.53
         add("Robots only see you with a Scan", "Hoofdstuk 137. Voor je staan twee guard robots met dezelfde Scan-module op "
                 + "pin 1. De linker leest zijn Scan (read(scanPin)): boven zijn hoofd komt een ? en dan een !, en jouw "
                 + "oog loopt vol. De rechter noemt de pin alleen en ziet je niet. Stap achter de linker: daar ziet hij "
@@ -3624,6 +3764,7 @@ final class ShowcaseFeatures {
         double gy = o.getY() + 1;
         double gz = o.getZ() + 0.5;
         // ---------------------------------------------------------------- Gifgas, het gasmasker en granaten uit een dispenser (hoofdstuk 160)
+        // versie 2.26
         add("Poison gas, the gas mask and grenades from a dispenser", "Hoofdstuk 160. Je draagt een gasmasker over je neus en mond "
                 + "(van voren in derde persoon; je bril past erboven). Dan je inventaris: het maskervakje links naast je helm, boven "
                 + "het vest-vakje, met het balkje van de filter. Dan rolt er een Poison Grenade in een kamer met een glazen dak: na 2 "
@@ -3670,6 +3811,7 @@ final class ShowcaseFeatures {
         BlockPos b = BATTERY_YARD;
         BlockPos port = b.offset(0, 0, 2);
         BlockPos lid = b.offset(2, 3, 2);
+        // versie 1.1
         add("Power Battery", "Hoofdstuk 47: de Power Battery, zoals bij Mekanism. Een doos van 5 x 4 x 5 Battery Casing met "
                 + "een raam van Battery Glass (daarachter de 18 Battery Cells) en een Battery Port links en rechts onderaan. "
                 + "Links komt een kabel van een warmtegenerator en een zonnepaneel; rechts gaat een kabel naar een holotafel "
@@ -3713,6 +3855,7 @@ final class ShowcaseFeatures {
         BlockPos b = CUFF_YARD;
         Vec3 bram = Vec3.atBottomCenterOf(b.offset(2, 0, 4)).add(0, 1.2, 0);
         Vec3 soldier = Vec3.atBottomCenterOf(b.offset(4, 0, 4)).add(0, 1.2, 0);
+        // versie 1.1
         add("Handcuffs", "Nieuw op 19 december: de boeien vertragen niet meer, je kunt weer sprinten en er is geen lead meer: je boeit iemand en hoeft hem niet vast te houden (alleen je handen zijn vast). Hoofdstuk 48 (en 54): handboeien (in survival). Voor je staat Bram met zijn rug naar je toe, rechts "
                 + "van hem een DLA-soldaat die bijna dood is, links naast je een guard robot die neerligt; achter je een cel van "
                 + "tralies. Boeien kan alleen via de rug. Je houdt rechtsklik op Bram vast: onderaan telt 'Handcuffing Bram... "
@@ -3760,6 +3903,7 @@ final class ShowcaseFeatures {
         BlockPos y = AUTH_YARD;
         BlockPos panel = y.offset(1, 0, 4);
         BlockPos console = y.offset(3, 0, 4);
+        // versie 1.1
         add("Authorization codes and the Auth Console", "Hoofdstuk 49. Achter je een kern met een server; voor je een muurtje "
                 + "met een codepaneel 'Vault' en een Auth Console 'Gate', en Bram ernaast. Eerst de desktop: in Status staat de "
                 + "autorisatiecode van dit moment (en wanneer de volgende komt); in Settings stel je in hoe lang hij is, om de "
@@ -3809,6 +3953,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- De I.M.T Phone (hoofdstuk 50)
         BlockPos y = AUTH_YARD;
         BlockPos console = y.offset(3, 0, 4);
+        // versie 1.1
         add("I.M.T Phone", "Hoofdstuk 50. Dezelfde kern als hiervoor, en een I.M.T Phone in je hand. Rechtsklik: het scherm "
                 + "'connect to a system' met het IP en het wachtwoord van je kern (zoals de laptop). Dan kies je een PIN van vier "
                 + "cijfers, en de desktop van de telefoon gaat open: bovenaan I.M.T PHONE, en alleen Status (met de "
@@ -3857,6 +4002,7 @@ final class ShowcaseFeatures {
     private static void addRooms() {
         // ---------------------------------------------------------------- Torens en bunkers uit kamers (hoofdstuk 51)
         BlockPos y = ROOMS_YARD;
+        // versie 1.1
         add("Towers and bunkers built from rooms", "Hoofdstuk 51. In de wereld wordt elke DLA Tower nu uit kamers "
                 + "gestapeld: de lobby onderaan en de lasergang, de kluis en het dak bovenaan liggen vast; daartussen 5 tot 8 "
                 + "verdiepingen in een willekeurige keuze en volgorde (de beveiliging met de kern zit er altijd bij, en sinds "
@@ -3893,6 +4039,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Vuurwapens: de Glock 19 (hoofdstuk 52)
         BlockPos w = ShowcaseScene.WEAPONS;
         Vec3 stand = new Vec3(w.getX() + 0.5, w.getY() + 1, w.getZ() + 0.5);
+        // versie 1.1
         add("Glock 19: parts, magazines and casings", "Hoofdstuk 52. Een Glock 19 (uit zes onderdelen, hier van staal). Je richt "
                 + "over de korrel en de keep en schiet drie keer: de slede schiet terug, een gele vlam, de huls springt rechts "
                 + "uit het pistool en tinkelt op de vloer; rechtsonder telt het magazijn af ('13 +1 / 15'). Dan R: het magazijn "
@@ -3987,6 +4134,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Vuurwapens: de Glock 19 (hoofdstuk 52)
         BlockPos w = ShowcaseScene.WEAPONS;
         Vec3 stand = new Vec3(w.getX() + 0.5, w.getY() + 1, w.getZ() + 0.5);
+        // versie 1.1
         add("Holster, pouches and the quickdraw wheel", "Hoofdstuk 52, stap 2. Je draagt een Holster (met je Glock 19 erin), een "
                 + "Grenade Pouch (twee EMP-granaten en een flashbang) en een Magazine Pouch (twee magazijnen): eerst zie je ze in "
                 + "je inventaris in de drie eigen vakjes rechts van je poppetje (zonder Curios; met Curios zitten ze in "
@@ -4053,6 +4201,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Vuurwapens: de Glock 19 (hoofdstuk 52)
         BlockPos w = ShowcaseScene.WEAPONS;
         Vec3 stand = new Vec3(w.getX() + 0.5, w.getY() + 1, w.getZ() + 0.5);
+        // versie 1.1
         add("Gun skills", "Hoofdstuk 52, stap 3. Alles wat je met een pistool doet geeft ervaring (een schot, een treffer, "
                 + "herladen, een tap-rack, een patroon in een magazijn, trekken); elke keer dat de balk vol is krijg je een "
                 + "skillpunt, en elk volgend punt kost meer. Je begint hier met 7 punten. De toets Gun skills (F6): links de "
@@ -4095,6 +4244,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- Lasergeweren uit onderdelen (hoofdstuk 55)
         BlockPos w = ShowcaseScene.WEAPONS;
         Vec3 stand = new Vec3(w.getX() + 0.5, w.getY() + 1, w.getZ() + 0.5);
+        // versie 1.1
         add("Laser guns from parts: the Laser Workbench, the Nether Star and the sling", "Nieuw op 19 december: de Laser Sniper heeft een iron sight in plaats van een scope-onderdeel. Hoofdstuk 55. De lasergeweren bouw je nu "
                 + "net als de Glock uit zes onderdelen (frame, receiver, emitter, optics, capacitor, trigger) in titanium of "
                 + "netherite, plus een Nether Star als kern en (bij de rifle, sniper en shotgun) een sling. Je houdt een titanium "
@@ -4138,6 +4288,7 @@ final class ShowcaseFeatures {
                 .close(0)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 1.1
         add("Laser pistol in the holster, guns on your slings, cells in the pouch", "Hoofdstuk 55. Een geweer met een sling past in "
                 + "een van de twee sling-vakjes (op je rug en voor je borst; in je inventaris staan ze onder het craftraster, met "
                 + "Curios in het slot 'Sling'), en het laserpistool past in de holster. Je draagt een lege holster, een rifle op je "
@@ -4191,6 +4342,7 @@ final class ShowcaseFeatures {
                 .onServer(0, player -> player.getInventory().clearContent()));
 
         // ---------------------------------------------------------------- How it works (hoofdstuk 63)
+        // versie 1.1
         add("How it works (hold W on an item)", "Hoofdstuk 63, zoals Ponder van Create. In je werkbalk ligt een Battery "
                 + "Casing en je muis staat erop: in de tooltip staat 'Hold [W]: How it works'. Dan wordt W echt ingedrukt: de "
                 + "regel loopt vol en na 0,6 seconde gaat de animatie van de Power Battery open. Let op: de doos van casing valt "
@@ -4248,6 +4400,7 @@ final class ShowcaseFeatures {
                 .close(5)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 1.1
         add("How it works: every animation", "Alle animaties van How it works, na elkaar (ook de hele categorie Breach: frags, "
                 + "de stroom eraf, torentjes, bewakers, de Bypass Kit, een keycard stelen, inloggen met een wachtwoord en de "
                 + "hack in twee delen). Elk onderwerp speelt zichzelf uit, alle delen, en sluit dan. Het zijn er veel: "
@@ -4264,6 +4417,7 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- De armory (hoofdstuk 67)
         BlockPos ay = ARMORY_YARD;
+        // versie 1.1
         add("Armory: Pegboard and Ammo Box", "Hoofdstuk 67. Een wand van 5 x 2 Pegboards vol wapens (sniper, rifle, shotgun, "
                 + "Glock, laserpistool, magazijnen, cellen, granaten, holster, pouches, sling, triggers, Ion Blaster) en vier Ammo "
                 + "Boxes ervoor: patronen, hulzen, magazijnen en cellen, met op het etiket een plaatje en het aantal. Let op: met de "
@@ -4324,6 +4478,7 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- Granaten terugwerpen (hoofdstuk 69)
         BlockPos tb = ShowcaseScene.WEAPONS;
+        // versie 1.1
         add("Throwing grenades back", "Hoofdstuk 69. Je hebt een Glock in je hand en een lege holster om; voor je voeten ligt "
                 + "een scherpe EMP-granaat. Rechtsklik erop: let op, de granaat zit nu in je hand (hij glimt), de Glock zit in je "
                 + "holster, en onderaan je scherm telt hij af ('Live EMP Grenade: 4.0 s! Right-click to throw it back'). "
@@ -4417,6 +4572,7 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- Het Pegboard bijgesteld (hoofdstuk 70)
         Vec3 freePanel = new Vec3(ay.getX() - 1.5, ay.getY() + 2.5, ay.getZ() + 3.9);
+        // versie 1.1
         add("Pegboard: lock, shadow, corner", "Hoofdstuk 70 en 71. Het armory-veldje, nu met een zijmuur links: de linkerkolom "
                 + "van de wand is een hoek, met een paneel tegen elke muur. Op de zijmuur hangt een vastgezette Laser Rifle (een "
                 + "grijs randje eromheen, op het paneel geverfd) en de lichtgrijze schaduw van een shotgun die iemand pakte. "
@@ -4487,6 +4643,7 @@ final class ShowcaseFeatures {
 
         // ---------------------------------------------------------------- De militaire rugzakken (hoofdstuk 72)
         BlockPos packs = BackpackTour.YARD;
+        // versie 1.1
         add("Military backpacks", "Hoofdstuk 72, stap 1. Een veldje met zes neergezette rugzakken: voor de drie maten (een "
                 + "olijfgroene Assault Pack, een rode Patrol Pack en een Rucksack in camo), achter een blauwe Rucksack, een "
                 + "zwarte Assault Pack en een oranje Patrol Pack (rood + geel gemengd). Jij draagt een olijfgroene Patrol Pack "
@@ -4537,6 +4694,7 @@ final class ShowcaseFeatures {
                     player.getInventory().clearContent();
                     com.senne.imttech.guns.Gear.setBack(player, ItemStack.EMPTY);
                 }));
+        // versie 1.1
         add("MOLLE pouches", "Hoofdstuk 72, stap 2. Hetzelfde veldje; op de voorste rij rugzakken hangen nu MOLLE-pouches (een IFAK "
                 + "met een rood kruis, een dump pouch, magazijn-, granaat- en utility pouches). Jij draagt een Rucksack met vier "
                 + "pouches en hebt een Glock in je hand, zonder heup-pouch. Eerst het scherm van de rugzak: rechts de strook "
@@ -4591,6 +4749,7 @@ final class ShowcaseFeatures {
                     player.getInventory().clearContent();
                     com.senne.imttech.guns.Gear.setBack(player, ItemStack.EMPTY);
                 }));
+        // versie 1.1
         add("Opening a backpack from behind", "Hoofdstuk 72, stap 3. Lotte staat met haar rug naar je toe, met een bruine Patrol "
                 + "Pack. Jij sluipt achter haar met een lege hand; kijk je naar haar rugzak, dan staat onder je vizier \"Right-click: "
                 + "open Lotte's backpack\" (op haar heupen zou het zakkenrollen zijn). Je rits hem open: zachter dan je eigen "
@@ -4649,6 +4808,7 @@ final class ShowcaseFeatures {
                         victim.teleportTo(player.serverLevel(), victim.getX(), victim.getY() - 40, victim.getZ(), 0, 0);
                     }
                 }));
+        // versie 1.1
         add("Player bodies", "Hoofdstuk 72, stap 4. Lotte staat voor je, met een helm, een borstplaat, een zwaard, diamanten en haar "
                 + "rugzak. Ze valt dood: er valt niets op de grond, maar er ligt een lichaam, op haar buik, met haar harnas aan en "
                 + "haar rugzak bovenop. Kijk je naar de rugzak, dan zegt de hint \"Right-click: open the backpack. Sneak: take it "
@@ -4757,6 +4917,7 @@ final class ShowcaseFeatures {
                     player.getInventory().clearContent();
                     com.senne.imttech.guns.Gear.setBack(player, ItemStack.EMPTY);
                 }));
+        // versie 1.1
         add("Backpacks on the pegboard, DLA packs", "Hoofdstuk 72, stap 5. Achter het veldje hangt een wand van zes Pegboards: "
                 + "links een olijfgroene Assault Pack, in het midden een Patrol Pack in camo, rechts een blauwe Rucksack, elk met "
                 + "zijn MOLLE-pouches erop en met de banden naar je toe; eronder de vijf losse pouches (magazijnen, granaten, dump "
@@ -4810,6 +4971,7 @@ final class ShowcaseFeatures {
         double vx = vests.getX() + 0.5;
         double vy = vests.getY() + 1;
         double vz = vests.getZ() + 0.5;
+        // versie 2.11, 2.13
         add("Body armor: the Plate Carrier", "Hoofdstuk 109. Je draagt een antracietgrijs vest met SWAT op je rug: eerst van "
                 + "achteren in derde persoon (de tekst op het zwarte klittenbandvlak), dan van voren (drie magazijnvakjes op je "
                 + "buik, twee met een magazijn erin). Links naast je hartjes staan je twee plates, voor en achter. Dan het scherm "
@@ -4861,6 +5023,7 @@ final class ShowcaseFeatures {
         // ---------------------------------------------------------------- De Glock in de stijl van TACZ (hoofdstuk 74)
         BlockPos range = ShowcaseScene.WEAPONS;
         Vec3 aimFrom = new Vec3(range.getX() + 0.5, range.getY() + 1, range.getZ() + 0.5);
+        // versie 1.1
         add("Glock 19 in the style of TACZ", "Hoofdstuk 74. De Glock 19 is een echt 3D-model (nagemeten van een foto van een "
                 + "echte Glock 19 Gen 3) met echte geluiden. Eerst van dichtbij in je hand: links GLOCK 19 / AUSTRIA 9x19 op de "
                 + "slede, de groeven, de keep met de witte U. Dan H: hij draait en je ziet de rechterkant (de uitwerpopening met "
@@ -4916,6 +5079,7 @@ final class ShowcaseFeatures {
         int pump = Math.round(com.senne.imttech.guns.FirearmType.REMINGTON_870.cycleTicks());
         int shell = Math.round(com.senne.imttech.config.ImtConfig.Guns.LOAD_SHELL_TICKS);
 
+        // versie 2.0, 2.1
         add("MP5 and AK-47: the fire selector", "Hoofdstuk 103, de grote update. In je werkbalk een MP5 en een AK-47 (echte "
                 + "3D-modellen, nagemeten van een foto, zoals de Glock). Eerst de MP5: je richt door de ring van het vizier en "
                 + "schiet een keer (SEMI). Dan X: rechtsonder staat BURST, en een klik geeft drie schoten. Nog eens X: AUTO, en "
@@ -4982,6 +5146,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 2.2, 2.4, 2.5
         add("AWP: the bolt, the Sniper Scope and the bipod", "Hoofdstuk 103. Eerst een AWP zonder kijker: je richt over het "
                 + "ijzeren vizier en schiet. Rechtsonder staat nu in het rood PRESS R en de trekker doet niets: het is een "
                 + "grendelgeweer. R: je rechterhand tilt de knop op, trekt de grendel naar achteren (de huls springt eruit), "
@@ -5040,6 +5205,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 2.3
         add("Remington 870: the pump and the tube", "Hoofdstuk 103. Een pompgeweer: elk schot is acht korrels hagel die "
                 + "uitwaaieren (kijk naar de husks: van dichtbij raken ze allemaal). Na het schot staat er PRESS R: R trekt het "
                 + "voorhout naar achteren (de rode huls springt eruit) en duwt het weer naar voren. Nog een schot en nog eens "
@@ -5081,6 +5247,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 2.4, 2.5, 2.6
         add("Attachments: sights, suppressors, grips", "Hoofdstuk 103. Attachments maak je en zet je erop op de Gunsmith "
                 + "Table. Het scherm van de tafel met een complete AK-47: boven, voor en onder het wapen staan gestippelde vakken "
                 + "(SIGHT, MUZZLE, UNDERBARREL), links je attachments (bij de tweepoot 'does not fit': die is voor de AWP). Een "
@@ -5141,6 +5308,7 @@ final class ShowcaseFeatures {
                 .camera(0, CameraType.FIRST_PERSON)
                 .onServer(0, player -> player.getInventory().clearContent()));
 
+        // versie 2.7
         add("Attachments on laser guns", "Hoofdstuk 103. De Red Dot Sight, de Sniper Scope en de grips passen ook op de "
                 + "lasergeweren; je zet ze erop op de Laser Workbench. Eerst die tafel met een Laser Rifle: de plekken SIGHT en "
                 + "UNDERBARREL, en dan een red dot en een greep erop (het eigen gouden vizier van de rifle verdwijnt: de kijker "
@@ -5190,6 +5358,7 @@ final class ShowcaseFeatures {
         BlockPos yard = VisualCheck.DLA_YARD;
         double yardX = yard.getX() + 0.5;
         double yardY = yard.getY() + 1;
+        // versie 2.40
         add("Camera chips", "Hoofdstuk 146. Een bewakingscamera vlak voor je, en in je hotbar een Face Chip, een AI Chip, een "
                 + "Fototoestel en een Foto. Rechtsklik de camera met de Face Chip: hij meldt dan wie hij ziet (when seen:). "
                 + "Met een AI Chip herkent hij zelf (when recognized:). Met het Fototoestel maak je een foto van een speler; "
@@ -5213,6 +5382,7 @@ final class ShowcaseFeatures {
                 .pause(100));
 
         // ---------------------------------------------------------------- JEI: de werkbanken en machines (hoofdstuk 153)
+        // versie 2.51
         add("JEI: workbenches and machines", "Hoofdstuk 153. Alleen als de mod JEI erbij heeft (zit in de dev-omgeving). Voor "
                 + "je staan een Gunsmith Table en een Polymerizer; in je hotbar de Polymer, de Copper Wire en de Armor "
                 + "Workbench. Druk met je muis op een item in je inventaris op R (recept) en U (gebruik): bij Polymer zie je "
@@ -5231,6 +5401,7 @@ final class ShowcaseFeatures {
                 })
                 .pause(100));
 
+        // versie 2.8
         add("DLA soldiers with the new guns", "Hoofdstuk 103. DLA-soldaten dragen nu ook de nieuwe wapens. Vijf soldaten op "
                 + "een rij, van links naar rechts met een Glock 19 (met een demper), een MP5 (red dot), een AK-47 (greep), een "
                 + "AWP (de sluipschutter, altijd met zijn kijker) en een Remington 870. In rust dragen ze een lang wapen met twee "

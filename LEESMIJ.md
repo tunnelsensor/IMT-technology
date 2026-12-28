@@ -4620,6 +4620,11 @@ de functie meteen en gaat het script daarheen. Alleen wat je in zijn geheel typt
 midden in een notitie slaat dus niets over. Klik wel eerst op de terminal, anders krijgt het
 spel je toetsen.
 
+**Per versie kiezen:** onderaan de inhoud staat **PER VERSIE**. Typ `2.33` voor alles wat in die versie
+nieuw was, of `2.0-2.9` voor een reeks (mengen mag: `n 2.12 harnas`). Alleen x.y telt, want het derde getal
+zijn bugfixes; versies zonder iets om te tonen staan er niet. 1.0 en 1.1 zijn wat vóór 12 november 2.0 en 2.1
+heette. Bij een nieuwe functie hoort boven haar `add(...)` een regel `// versie x.y`.
+
 Zonder inhoud meteen beginnen bij een bepaalde functie: `python tools/showcase.py --vanaf 30`.
 Alleen een stukje: `python tools/showcase.py --vanaf 30 --tot 34`.
 
