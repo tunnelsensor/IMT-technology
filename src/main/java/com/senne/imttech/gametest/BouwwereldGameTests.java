@@ -213,6 +213,50 @@ public final class BouwwereldGameTests {
     }
 
     /** Stap 5: de route van een spawnblok draait mee met het gebouw (het blok onthoudt naar waar het keek toen je hem schreef). */
+    /** /bw core: bij het sluiten van de desktop verandert in het kamerbestand alleen de kern. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
+    public static void saving_a_building_core_changes_only_the_core(GameTestHelper helper) {
+        net.minecraft.nbt.CompoundTag core = new net.minecraft.nbt.CompoundTag();
+        core.putString("Name", "imttech:security_core");
+        net.minecraft.nbt.CompoundTag air = new net.minecraft.nbt.CompoundTag();
+        air.putString("Name", "minecraft:air");
+        net.minecraft.nbt.ListTag palette = new net.minecraft.nbt.ListTag();
+        palette.add(air);
+        palette.add(core);
+        net.minecraft.nbt.ListTag blocks = new net.minecraft.nbt.ListTag();
+        for (int x = 0; x < 2; x++) {
+            net.minecraft.nbt.CompoundTag block = new net.minecraft.nbt.CompoundTag();
+            net.minecraft.nbt.ListTag pos = new net.minecraft.nbt.ListTag();
+            for (int value : new int[] {x, 0, 0}) {
+                pos.add(net.minecraft.nbt.IntTag.valueOf(value));
+            }
+            block.put("pos", pos);
+            block.putInt("state", x);
+            blocks.add(block);
+        }
+        net.minecraft.nbt.CompoundTag file = new net.minecraft.nbt.CompoundTag();
+        file.put("palette", palette);
+        file.put("blocks", blocks);
+        net.minecraft.nbt.CompoundTag before = file.copy();
+        net.minecraft.nbt.CompoundTag blueprint = new net.minecraft.nbt.CompoundTag();
+        blueprint.putBoolean("Blueprint", true);
+        if (com.senne.imttech.bouwwereld.GebouwKern.patch(file, net.minecraft.core.BlockPos.ZERO, blueprint) || !file.equals(before)) {
+            helper.fail("Een plek zonder kern werd veranderd");
+        }
+        if (!com.senne.imttech.bouwwereld.GebouwKern.patch(file, new net.minecraft.core.BlockPos(1, 0, 0), blueprint)) {
+            helper.fail("De kern werd niet gevonden");
+        }
+        net.minecraft.nbt.CompoundTag patched = file.getList("blocks", 10).getCompound(1);
+        if (!patched.getCompound("nbt").equals(blueprint)) {
+            helper.fail("De kern kreeg zijn nieuwe gegevens niet");
+        }
+        patched.remove("nbt");
+        if (!file.equals(before)) {
+            helper.fail("Er veranderde meer dan de kern");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 20, batch = "rooms")
     public static void a_spawn_block_route_turns_with_the_building(GameTestHelper helper) {
         BlockPos pos = new BlockPos(100, 64, 100);

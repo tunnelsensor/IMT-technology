@@ -143,6 +143,9 @@ public final class Bouwwereld {
         }
     }
 
+    /** {@code /bw core}: de volgende desktop die opengaat, begint in de app Logic (de bouwwereld is één proces). */
+    public static volatile boolean openLogic;
+
     /** Is dit de bouwwereld zelf (en niet een gewone proefwereld van {@code -Pproef})? */
     public static boolean isBuildWorld(ServerLevel level) {
         return "Bouwwereld".equals(level.getServer().getWorldData().getLevelName());

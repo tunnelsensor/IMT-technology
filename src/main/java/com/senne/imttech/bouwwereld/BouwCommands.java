@@ -40,6 +40,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * /bw reset &lt;room&gt;           de kamer terug zoals zijn bestand
  * /bw test &lt;building&gt; [rooms] het hele gebouw in elkaar op de testplek
  * /bw test clear              de testplek leeg
+ * /bw core &lt;building&gt;         de desktop van de kern van een gebouw (sluiten = bewaren)
  * </pre>
  */
 public final class BouwCommands {
@@ -106,6 +107,9 @@ public final class BouwCommands {
                 .then(Commands.literal("program").then(inRoom(null,
                         Commands.argument("name", StringArgumentType.string())
                                 .then(Commands.argument("file", StringArgumentType.greedyString()).executes(BouwCommands::program)))))
+                .then(Commands.literal("core").then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+                        .executes(context -> context.getSource().getEntity() instanceof ServerPlayer player
+                                && GebouwKern.open(player, StringArgumentType.getString(context, "building")) ? 1 : 0)))
                 .then(Commands.literal("cable")
                         .then(Commands.literal("clear").then(Commands.argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                                 .then(Commands.argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
@@ -180,6 +184,7 @@ public final class BouwCommands {
         line(source, "/bw zone", "show or hide the zone of every core (orange boxes, through walls)");
         line(source, "/bw structurevoid", "toggle: all air in every room becomes structure void (rock stays in the real game), or back to air");
         line(source, "/bw outline", "the outline of every room: red = width, green = height, blue = depth");
+        line(source, "/bw core <building>", "open the security core of a building from anywhere; closing it saves the core");
         line(source, "/bw test <building> [rooms]", "assemble the whole building on the test site");
         line(source, "/bw test clear", "empty the test site");
         line(source, "/bw goto <room> [n]", "go inside a room of the test building (the n-th one, like a corridor)");

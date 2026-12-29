@@ -77,7 +77,9 @@ public final class BouwwereldClient {
     private static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (opened && mc.player != null && mc.getSingleplayerServer() != null && !AUTO.isEmpty()
-                && (mc.screen == null || mc.screen instanceof com.senne.imttech.client.os.SpawnBlockScreen)) {
+                && (mc.screen == null || mc.screen instanceof com.senne.imttech.client.os.SpawnBlockScreen
+                        || mc.screen instanceof com.senne.imttech.client.os.SecurityOsScreen
+                        || mc.screen instanceof BouwScreen)) {
             autoTick(mc);
         }
         if (opened || !(mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen)) {

@@ -26,6 +26,7 @@ In het spel (typ /bw voor de hulp):
     /bw test dla_bunker        de bunker van DLA's (ondergronds); met "mountain" erachter: de ingang in een berg
     /bw goto corridor 2          naar binnen in een kamer van de testopbouw (hier: de tweede gang)
     /bw test clear               de testplek weer leeg
+    /bw core dla_bunker          de desktop van de kern van een gebouw, van overal; sluiten bewaart de kern
     /bw resize [kamer] 11 6 11   groter of kleiner (zonder naam: de kamer waar je in staat)
     /bw outline                  de omtrek van elke kamer: rood = width, groen = height, blauw = depth
     /bw xray, /bw cables         alle kabels door muren heen zien; de losse kabels opnoemen

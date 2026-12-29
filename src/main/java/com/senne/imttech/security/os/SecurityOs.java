@@ -371,7 +371,14 @@ public final class SecurityOs {
         Session session = SESSIONS.remove(player.getUUID());
         if (session != null) {
             ModNetwork.sendTo(player, OsOpenPayload.close(session.core()));
+            buildingCoreClosed(player, session);
         }
+    }
+
+    /** De bouwwereld: de desktop van de kern van een gebouw ({@code /bw core}) gaat dicht, dan wordt hij bewaard. */
+    private static void buildingCoreClosed(ServerPlayer player, Session session) {
+        com.senne.imttech.bouwwereld.GebouwKern.closed(player.server,
+                net.minecraft.core.GlobalPos.of(session.dimension(), session.core()));
     }
 
     /** Hoofdstuk 40: deze Computer is weg (afgebroken): wie hem open had, krijgt hem dicht. */
@@ -2474,7 +2481,7 @@ public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, Str
             // Met de telefoon (hoofdstuk 50): die moet nog in je rugzak zitten en niet geblokkeerd zijn.
             boolean lostDevice = session.phone() != null
                     ? !Phones.hasPhone(player, session.phone()) || core.phoneBlocked(session.phone())
-                    : !hasLaptop(player);
+                    : !hasLaptop(player) && !com.senne.imttech.bouwwereld.Bouwwereld.isRoomPlot(level, session.core());
             if (lostDevice) {
                 close(player);
                 player.displayClientMessage(Component.translatable(
@@ -2498,7 +2505,10 @@ public static @Nullable SecurityCoreBlockEntity connect(ServerPlayer player, Str
     }
 
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        SESSIONS.remove(event.getEntity().getUUID());
+        Session session = SESSIONS.remove(event.getEntity().getUUID());
+        if (session != null && event.getEntity() instanceof ServerPlayer player) {
+            buildingCoreClosed(player, session);
+        }
         com.senne.imttech.logic.DatacenterBrain.forget(event.getEntity().getUUID());
         com.senne.imttech.logic.DatacenterGlasses.forget(event.getEntity().getUUID());
     }

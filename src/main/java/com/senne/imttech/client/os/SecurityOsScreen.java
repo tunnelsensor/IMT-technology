@@ -231,6 +231,11 @@ public class SecurityOsScreen extends Screen {
         if (((first && fresh) || closedAny) && opensByItself && windows.isEmpty() && !visible.isEmpty()) {
             openApp(visible.getFirst());
         }
+        // De bouwwereld, knop "Program": meteen bij de programma's.
+        if (first && com.senne.imttech.bouwwereld.Bouwwereld.openLogic && shows(App.LOGIC)) {
+            com.senne.imttech.bouwwereld.Bouwwereld.openLogic = false;
+            openApp(App.LOGIC);
+        }
         if (snapshot.contains("fs")) {
             files.update(snapshot.getList("fs", Tag.TAG_COMPOUND));
         }

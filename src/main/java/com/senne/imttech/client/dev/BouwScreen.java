@@ -230,7 +230,7 @@ public final class BouwScreen extends Screen {
                 + "It moves to the end of its street. Save afterwards.", this::resize);
 
         y = top + 66;
-        panel(0, x - 4, y - 14, w + 8, 66, "BUILDING", BUILDING_COLOUR);
+        panel(0, x - 4, y - 14, w + 8, 88, "BUILDING", BUILDING_COLOUR);
         int h2 = (w - 2) / 2;
         button(0, x, y, h2, "Save building", SAFE, "Write every room of the chosen building back to its file (/bw save <building>).",
                 () -> building("save"));
@@ -240,6 +240,18 @@ public final class BouwScreen extends Screen {
         button(0, x, y, h2, "Test building", GO, "Assemble the whole building on the test site and teleport there (/bw test).",
                 () -> building("test"));
         button(0, x + h2 + 2, y, h2, "Test clear", NEUTRAL, "Empty the test site (/bw test clear).", () -> send("bw test clear"));
+        y += 22;
+        button(0, x, y, w, "Program (security core)", GO, "Open the security core of the chosen building: all its programs, with the devices "
+                + "of every room. Closing the desktop saves the core into the building (/bw core).", this::core);
+    }
+
+    private void core() {
+        if (buildingName().isEmpty()) {
+            say("Pick a building on the Rooms page first.");
+        } else {
+            onClose();
+            send("bw core " + buildingName());
+        }
     }
 
     /** Blad 2: alles tegelijk, schakelaars, nieuwe kamer, apparaten. */

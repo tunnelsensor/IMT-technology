@@ -3226,6 +3226,10 @@ de bunker-kamers ook. Ze staan in `data/imttech/structure/tower/` en `bunker/`.
 - **Zonder kijken**: `/bw nameat <plek> <naam>`, `/bw groupat <plek> <groep>`, `/bw run <kamer> <commando>` (met
   `~x ~y ~z` vanaf de hoek van de kamer), `/bw hang <plek> <x> <y> <item>` (aan een pegboard) en
   `/bw program <kamer> <naam> <bestand>`.
+- **De kern van een heel gebouw**: kies in `/bw gui` een gebouw en klik **Program (security core)** (of typ
+  `/bw core dla_bunker`). De desktop van de kern gaat open in de app Logic, waar je ook staat, met ook de apparaten
+  met een naam uit de andere kamers. Sluit je de desktop, dan wordt de kern in zijn kamerbestand bewaard (alleen de
+  kern, niet de rest van de kamer). Een programma met een fout erin wordt niet bewaard.
 
 #### De bunker, tweede ronde (versie 2.32)
 

@@ -113,6 +113,16 @@ public final class LogicDevices {
                 }
             }
         }
+        // De bouwwereld (/bw core): ook wat in de andere kamers van het gebouw staat.
+        for (var other : com.senne.imttech.bouwwereld.GebouwKern.devices(level, core)) {
+            if (other.trigger() == null) {
+                for (String name : new String[] {other.name(), other.group()}) {
+                    if (!name.isBlank()) {
+                        add(fresh, name, new LogicStore.Target(other.pos(), -1));
+                    }
+                }
+            }
+        }
         core.logic().setDevices(fresh); // niet bewaard: het wordt elke keer opnieuw opgebouwd
     }
 
@@ -245,6 +255,11 @@ public final class LogicDevices {
             }
         }
         inputs.addAll(forwardedInputs(level, core));
+        for (var other : com.senne.imttech.bouwwereld.GebouwKern.devices(level, core)) {
+            if (other.trigger() != null) {
+                inputs.add(new Input(other.name(), other.trigger(), other.pos()));
+            }
+        }
         return inputs;
     }
 
